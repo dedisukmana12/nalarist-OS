@@ -249,7 +249,12 @@ class Keuangan extends CI_Controller
         $approve = ((string)$this->input->post('aksi', true) === 'setuju');
         $note    = trim((string)$this->input->post('catatan', true));
 
-        $res = $this->keu->verifyParentPayment($txId, $approve, $user->id, $note);
+        $batchRef = trim((string)$this->input->post('batch_ref', true));
+        if ($batchRef !== '') {
+            $res = $this->keu->verifyBatch($batchRef, $approve, $user->id, $note);
+        } else {
+            $res = $this->keu->verifyAndNotify($txId, $approve, $user->id, $note);
+        }
         $this->outputJson($res);
     }
 

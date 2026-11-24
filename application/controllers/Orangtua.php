@@ -300,7 +300,34 @@ class Orangtua extends CI_Controller
             return;
         }
 
-        $res = $this->keu->submitParentPayment([
+        $tagihanIds = $this->input->post('tagihan_ids');
+        $sukarelaIn = $this->input->post('sukarela');
+        if ((is_array($tagihanIds) && !empty($tagihanIds)) || (is_array($sukarelaIn) && !empty($sukarelaIn))) {
+            $sukarela = [];
+            if (is_array($sukarelaIn)) {
+                foreach ($sukarelaIn as $iid => $nom) {
+                    $v = (float)preg_replace('/[^0-9.]/', '', (string)$nom);
+                    if ($v > 0) {
+                        $sukarela[(int)$iid] = $v;
+                    }
+                }
+            }
+            $resBatch = $this->keu->submitParentPaymentBatch([
+                'id_siswa'    => (int)$activeChild->id_siswa,
+                'tagihan_ids' => is_array($tagihanIds) ? $tagihanIds : [],
+                'sukarela'    => $sukarela,
+                'metode_id'   => (int)$this->input->post('metode_id'),
+                'bukti_file'  => 'uploads/keuangan/bukti/' . $fname,
+                'catatan'     => trim((string)$this->input->post('catatan', true)),
+                'user_id'     => (int)$user->id,
+                'id_tp'       => $ctx['id_tp'],
+                'id_smt'      => $ctx['id_smt'],
+            ]);
+            $this->outputJson($resBatch);
+            return;
+        }
+
+        $res = $this->keu->submitParentPaymentNotify([
             'id_siswa'      => (int)$activeChild->id_siswa,
             'tagihan_id'    => (int)$this->input->post('tagihan_id'),
             'item_id'       => (int)$this->input->post('item_id'),

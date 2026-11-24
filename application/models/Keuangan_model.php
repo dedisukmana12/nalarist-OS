@@ -229,6 +229,11 @@ class Keuangan_model extends CI_Model
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
 
+        // Fase C2: group several bills paid with one proof into a single verification batch
+        if (!$this->db->field_exists('batch_ref', 'keu_transaksi')) {
+            $this->db->query("ALTER TABLE `keu_transaksi` ADD COLUMN `batch_ref` VARCHAR(40) DEFAULT NULL AFTER `gateway_status`, ADD KEY `idx_ktx_batch` (`batch_ref`)");
+        }
+
         // Seed starter Payment Methods if empty (100% editable/deletable by Admin)
         if ((int)$this->db->count_all('keu_metode_bayar') === 0) {
             $this->db->insert_batch('keu_metode_bayar', [
@@ -943,7 +948,254 @@ class Keuangan_model extends CI_Model
         return [
             'status'      => $ok,
             'no_kwitansi' => $noKwt,
+            'transaksi_id' => $ok ? (int)$this->db->insert_id() : 0,
             'message'     => $ok ? 'Bukti pembayaran berhasil dikirim (' . $noKwt . '). Menunggu verifikasi Bendahara Sekolah.' : 'Gagal mengirim bukti pembayaran.',
+        ];
+    }
+
+    /* ======================================================================
+       FASE C2: Fast-Response Notices (template based) & Multi-Bill Checklist Payment
+       NOTE: AI never validates payments. Only Admin/Bendahara can mark a payment SAH.
+       ====================================================================== */
+
+    private function notifyParentThread($parentUserId, $idSiswa, $text)
+    {
+        $parentUserId = (int)$parentUserId;
+        if ($parentUserId <= 0 || trim((string)$text) === '') {
+            return;
+        }
+        try {
+            $CI =& get_instance();
+            $CI->load->model('Komunikasi_model', 'komunikasi');
+            $thread = $CI->komunikasi->getOrCreateAiThread($parentUserId, ((int)$idSiswa > 0) ? (int)$idSiswa : null);
+            $CI->komunikasi->addMessage($thread->id, 'ai_cs', null, $text);
+        } catch (Throwable $e) {
+            log_message('error', 'notifyParentThread: ' . $e->getMessage());
+        }
+    }
+
+    public function getTxRowsForNotice($txId, $batchRef = '')
+    {
+        $txId     = (int)$txId;
+        $batchRef = trim((string)$batchRef);
+        if ($txId <= 0 && $batchRef === '') {
+            return [];
+        }
+
+        $this->db->select('tx.id, tx.no_kwitansi, tx.batch_ref, tx.id_siswa, tx.nominal_bayar, tx.created_by, tx.sumber, kpi.nama AS nama_item, kt.periode_label, km.nama AS nama_metode');
+        $this->db->from('keu_transaksi tx');
+        $this->db->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left');
+        $this->db->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left');
+        $this->db->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left');
+        $this->db->where('tx.status', 'menunggu_verifikasi');
+        if ($batchRef !== '') {
+            $this->db->where('tx.batch_ref', $batchRef);
+        } else {
+            $this->db->where('tx.id', $txId);
+        }
+        return $this->db->order_by('tx.id', 'ASC')->get()->result();
+    }
+
+    private function composeNotice($rows, $kind, $note = '')
+    {
+        if (empty($rows)) {
+            return '';
+        }
+        $total = 0.0;
+        $lines = [];
+        foreach ($rows as $r) {
+            $nom    = (float)$r->nominal_bayar;
+            $total += $nom;
+            $label  = trim((string)$r->nama_item) . (!empty($r->periode_label) ? ' (' . $r->periode_label . ')' : ' (partisipasi sukarela)');
+            $lines[] = '- ' . $label . ': Rp ' . number_format($nom, 0, ',', '.');
+        }
+        $list     = implode("\n", $lines);
+        $totalStr = 'Rp ' . number_format($total, 0, ',', '.');
+        $metode   = $rows[0]->nama_metode ?: '-';
+        $ref      = !empty($rows[0]->batch_ref) ? $rows[0]->batch_ref : $rows[0]->no_kwitansi;
+
+        if ($kind === 'received') {
+            return "Terima kasih Bapak/Ibu atas pembayarannya.\n\nBukti pembayaran telah kami terima:\n{$list}\n\nTotal: {$totalStr} via {$metode}\nReferensi: {$ref}\n\nSaat ini bukti Anda sedang diperiksa oleh Bendahara Sekolah. Kami akan memberi kabar di sini setelah pembayaran disahkan.";
+        }
+        if ($kind === 'approved') {
+            return "Pembayaran Anda telah diverifikasi dan disahkan oleh Bendahara Sekolah. Terima kasih.\n\n{$list}\n\nTotal: {$totalStr}\nReferensi: {$ref}\n\nKwitansi digital dapat dilihat di menu Keuangan > Riwayat & Kwitansi.";
+        }
+        return "Mohon maaf, bukti pembayaran Anda (Referensi {$ref}) belum dapat kami verifikasi.\n\n{$list}\n\nTotal: {$totalStr}\nAlasan: {$note}\n\nSilakan kirim ulang bukti pembayaran yang jelas, atau hubungi Bendahara melalui tombol \"Sambungkan ke Petugas Sekolah\".";
+    }
+
+    /**
+     * Single-bill upload + instant thank-you notice in the parent's NOS Care chat.
+     */
+    public function submitParentPaymentNotify($params)
+    {
+        $res = $this->submitParentPayment($params);
+        if (!empty($res['status']) && !empty($res['transaksi_id'])) {
+            $rows = $this->getTxRowsForNotice((int)$res['transaksi_id'], '');
+            if (!empty($rows)) {
+                $this->notifyParentThread($params['user_id'] ?? 0, $params['id_siswa'] ?? 0, $this->composeNotice($rows, 'received'));
+            }
+        }
+        return $res;
+    }
+
+    /**
+     * Parent checks several bills (and/or voluntary items) and pays them with ONE proof.
+     * Amounts of bills are always recomputed from the database, never trusted from the browser.
+     */
+    public function submitParentPaymentBatch($params)
+    {
+        $idSiswa    = (int)($params['id_siswa'] ?? 0);
+        $metodeId   = (int)($params['metode_id'] ?? 0);
+        $buktiFile  = $params['bukti_file'] ?? null;
+        $catatan    = trim((string)($params['catatan'] ?? ''));
+        $userId     = (int)($params['user_id'] ?? 0);
+        $idTp       = (int)($params['id_tp'] ?? 0);
+        $idSmt      = (int)($params['id_smt'] ?? 0);
+        $tagihanIds = array_values(array_unique(array_filter(array_map('intval', (array)($params['tagihan_ids'] ?? [])))));
+        $sukarela   = (array)($params['sukarela'] ?? []);
+
+        if ($idSiswa <= 0 || $metodeId <= 0) {
+            return ['status' => false, 'message' => 'Pilih metode pembayaran terlebih dahulu.'];
+        }
+        if (empty($buktiFile)) {
+            return ['status' => false, 'message' => 'Unggah foto/tangkapan layar bukti pembayaran terlebih dahulu.'];
+        }
+        if (!$this->db->get_where('keu_metode_bayar', ['id' => $metodeId, 'aktif' => 1])->row()) {
+            return ['status' => false, 'message' => 'Metode pembayaran tidak valid.'];
+        }
+
+        $lines   = [];
+        $skipped = 0;
+
+        foreach ($tagihanIds as $tid) {
+            $t = $this->db->select('id, item_id, nominal_netto, total_terbayar, status')
+                ->from('keu_tagihan')
+                ->where('id', $tid)
+                ->where('id_siswa', $idSiswa)
+                ->get()
+                ->row();
+            if (!$t || in_array($t->status, ['lunas', 'bebas'], true)) {
+                $skipped++;
+                continue;
+            }
+            $pending = (int)$this->db->where('tagihan_id', $tid)->where('status', 'menunggu_verifikasi')->count_all_results('keu_transaksi');
+            if ($pending > 0) {
+                $skipped++;
+                continue;
+            }
+            $sisa = max(0.0, round((float)$t->nominal_netto - (float)$t->total_terbayar, 2));
+            if ($sisa <= 0) {
+                $skipped++;
+                continue;
+            }
+            $lines[] = ['tagihan_id' => $tid, 'item_id' => (int)$t->item_id, 'nominal' => $sisa];
+        }
+
+        foreach ($sukarela as $iid => $nom) {
+            $iid = (int)$iid;
+            $nom = (float)$nom;
+            if ($iid <= 0 || $nom <= 0) {
+                continue;
+            }
+            $item = $this->db->get_where('keu_pos_item', ['id' => $iid, 'aktif' => 1, 'sifat_tagihan' => 'sukarela'])->row();
+            if (!$item) {
+                $skipped++;
+                continue;
+            }
+            $lines[] = ['tagihan_id' => null, 'item_id' => $iid, 'nominal' => $nom];
+        }
+
+        if (empty($lines)) {
+            return ['status' => false, 'message' => 'Tidak ada item yang valid untuk dibayar (mungkin sudah lunas atau bukti sebelumnya masih menunggu verifikasi).'];
+        }
+
+        $batchRef = 'BP' . date('ymdHis') . strtoupper(bin2hex(random_bytes(2)));
+        $total    = 0.0;
+
+        $this->db->trans_start();
+        foreach ($lines as $i => $ln) {
+            $total += (float)$ln['nominal'];
+            $this->db->insert('keu_transaksi', [
+                'no_kwitansi'        => $this->generateNoKwitansi() . '-' . ($i + 1),
+                'tagihan_id'         => $ln['tagihan_id'],
+                'item_id'            => $ln['item_id'],
+                'id_siswa'           => $idSiswa,
+                'id_tp'              => $idTp ?: null,
+                'id_smt'             => $idSmt ?: null,
+                'metode_id'          => $metodeId,
+                'tanggal_bayar'      => date('Y-m-d H:i:s'),
+                'nominal_bayar'      => $ln['nominal'],
+                'nominal_diterapkan' => 0.00,
+                'nominal_kelebihan'  => 0.00,
+                'pakai_deposit'      => 0.00,
+                'sumber'             => 'orangtua',
+                'bukti_file'         => $buktiFile,
+                'batch_ref'          => $batchRef,
+                'status'             => 'menunggu_verifikasi',
+                'catatan'            => $catatan,
+                'created_by'         => $userId,
+            ]);
+        }
+        $this->db->trans_complete();
+
+        if (!$this->db->trans_status()) {
+            return ['status' => false, 'message' => 'Gagal mengirim bukti pembayaran.'];
+        }
+
+        $rows = $this->getTxRowsForNotice(0, $batchRef);
+        $this->notifyParentThread($userId, $idSiswa, $this->composeNotice($rows, 'received'));
+
+        return [
+            'status'    => true,
+            'batch_ref' => $batchRef,
+            'total'     => $total,
+            'count'     => count($lines),
+            'message'   => 'Bukti pembayaran untuk ' . count($lines) . ' item (Total Rp ' . number_format($total, 0, ',', '.') . ') berhasil dikirim. Ucapan terima kasih dan status verifikasi tersedia di menu NOS Care.',
+        ];
+    }
+
+    /**
+     * Single verification + notice back to the parent's NOS Care chat.
+     */
+    public function verifyAndNotify($txId, $approve, $adminUserId, $rejectNote = '')
+    {
+        $rows = $this->getTxRowsForNotice((int)$txId, '');
+        $res  = $this->verifyParentPayment($txId, $approve, $adminUserId, $rejectNote);
+        if (!empty($res['status']) && !empty($rows) && $rows[0]->sumber === 'orangtua') {
+            $note = trim((string)$rejectNote) ?: 'Bukti pembayaran tidak sesuai / belum masuk rekening.';
+            $this->notifyParentThread($rows[0]->created_by, $rows[0]->id_siswa, $this->composeNotice($rows, $approve ? 'approved' : 'rejected', $note));
+        }
+        return $res;
+    }
+
+    /**
+     * Verify every item that was paid with one proof in a single decision.
+     */
+    public function verifyBatch($batchRef, $approve, $adminUserId, $rejectNote = '')
+    {
+        $rows = $this->getTxRowsForNotice(0, $batchRef);
+        if (empty($rows)) {
+            return ['status' => false, 'message' => 'Batch pembayaran tidak ditemukan atau sudah diverifikasi.'];
+        }
+
+        $okCount = 0;
+        foreach ($rows as $r) {
+            $res = $this->verifyParentPayment((int)$r->id, $approve, $adminUserId, $rejectNote);
+            if (!empty($res['status'])) {
+                $okCount++;
+            }
+        }
+
+        if ($okCount > 0 && $rows[0]->sumber === 'orangtua') {
+            $note = trim((string)$rejectNote) ?: 'Bukti pembayaran tidak sesuai / belum masuk rekening.';
+            $this->notifyParentThread($rows[0]->created_by, $rows[0]->id_siswa, $this->composeNotice($rows, $approve ? 'approved' : 'rejected', $note));
+        }
+
+        return [
+            'status'  => $okCount > 0,
+            'message' => $okCount > 0
+                ? ($approve ? $okCount . ' item pembayaran disetujui (SAH) dan orang tua sudah diberi kabar.' : $okCount . ' item pembayaran ditolak dan orang tua sudah diberi kabar.')
+                : 'Gagal memproses batch pembayaran.',
         ];
     }
 
