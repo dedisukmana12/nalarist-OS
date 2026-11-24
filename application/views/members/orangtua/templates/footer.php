@@ -20,9 +20,9 @@ $curNav = $active_nav ?? 'beranda';
         <?= nos_icon('shield', 19) ?>
         <span>Disiplin</span>
     </a>
-    <a href="<?= base_url('orangtua/pengumuman') ?>" class="<?= $curNav === 'pengumuman' ? 'active' : '' ?>">
-        <?= nos_icon('megaphone', 19) ?>
-        <span>Info</span>
+    <a href="<?= base_url('orangtua/layanan') ?>" class="<?= $curNav === 'layanan' ? 'active' : '' ?>">
+        <?= nos_icon('sparkles', 19) ?>
+        <span>NOS Care</span>
     </a>
 </nav>
 

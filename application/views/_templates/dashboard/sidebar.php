@@ -51,6 +51,7 @@ $admin_menus = [
             ],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1'],
             ['name' => 'Kedisiplinan & BK', 'link' => 'kedisiplinan', 'icon' => 'shield', 'cbt' => '1'],
+            ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1'],
             [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'is_ai' => true,
                 'submenu' => [

@@ -214,6 +214,268 @@ class Orangtua extends CI_Controller
     }
 
     /**
+     * Tahap 4: NOS Care AI CS + Chat 2-Arah Sekolah + Pesan Blast Sekolah
+     */
+    public function layanan()
+    {
+        $this->requireParent();
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $ctx = $this->getParentContext();
+        $user = $ctx['user'];
+        $activeChild = $ctx['active_child'];
+
+        $aiThread = $this->komunikasi->getOrCreateAiThread($user->id, $activeChild ? $activeChild->id_siswa : null);
+        $aiMsgs   = $this->komunikasi->getMessages($aiThread->id, 60);
+
+        $childIds = [];
+        $classIds = [];
+        foreach ($ctx['children'] as $ch) {
+            $childIds[] = (int)$ch->id_siswa;
+            if (!empty($ch->id_kelas)) {
+                $classIds[] = (int)$ch->id_kelas;
+            }
+        }
+
+        $schoolThreads = $this->komunikasi->getParentSchoolThreads($user->id);
+        $blasts        = $this->komunikasi->getBlastsForParent($user->id, $childIds, $classIds);
+
+        $data = array_merge($ctx, [
+            'judul'          => 'NOS Care & Komunikasi',
+            'active_nav'     => 'layanan',
+            'ai_thread'      => $aiThread,
+            'ai_messages'    => $aiMsgs,
+            'school_threads' => $schoolThreads,
+            'blasts'         => $blasts,
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/layanan', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
+     * Tahap 4: POST JSON — Send message to NOS Care AI CS (Tier-1 Triage before School)
+     */
+    public function layanan_ai_send()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $this->load->model('Kedisiplinan_model', 'disiplin');
+        $this->load->library('MantaAiClient');
+
+        $ctx         = $this->getParentContext();
+        $user        = $ctx['user'];
+        $activeChild = $ctx['active_child'];
+        $setting     = $ctx['setting'];
+
+        $message = trim((string)$this->input->post('message', true));
+        if ($message === '') {
+            $this->outputJson(['status' => false, 'message' => 'Pesan tidak boleh kosong.']);
+            return;
+        }
+        if (mb_strlen($message) > 2000) {
+            $this->outputJson(['status' => false, 'message' => 'Pesan maksimal 2.000 karakter.']);
+            return;
+        }
+
+        $aiThread = $this->komunikasi->getOrCreateAiThread($user->id, $activeChild ? $activeChild->id_siswa : null);
+        $this->komunikasi->addMessage($aiThread->id, 'parent', $user->id, $message);
+
+        // Build strictly isolated Parent CS context (School FAQ + ONLY this parent's active child)
+        $faqs = $this->komunikasi->getFaqs(true);
+        $faqText = '';
+        foreach ($faqs as $f) {
+            $faqText .= "- [{$f->kategori}] T: {$f->pertanyaan} | J: {$f->jawaban}\n";
+        }
+
+        $childBlock = 'Belum ada anak tertaut.';
+        if ($activeChild) {
+            $stats = $this->orangtua->getChildSummaryStats($activeChild->id_siswa, $activeChild->id_kelas ?? 0, $ctx['id_tp'], $ctx['id_smt']);
+            $disc  = $this->disiplin->getChildDisciplineSummary($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt']);
+            $childBlock = "Nama Anak: {$activeChild->nama}, Kelas: " . ($activeChild->nama_kelas ?: '-') .
+                ", Log Kehadiran/Materi: {$stats['kehadiran_log']}, Tugas Selesai: {$stats['tugas_selesai']}" .
+                ", Rata-rata CBT: " . ($stats['rata_nilai_cbt'] !== null ? $stats['rata_nilai_cbt'] : 'belum ada') .
+                ", Poin Pelanggaran: {$disc['poin_pelanggaran']}, Poin Prestasi: {$disc['poin_prestasi']}.";
+        }
+
+        $schoolName = !empty($setting->sekolah) ? $setting->sekolah : 'Sekolah';
+        $systemPrompt = "Anda adalah NOS Care, asisten layanan pelanggan (Customer Service AI) resmi untuk orang tua di {$schoolName}.\n" .
+            "ATURAN KETAT:\n" .
+            "1. Jawab sopan, ringkas, jelas dalam Bahasa Indonesia.\n" .
+            "2. Gunakan informasi FAQ Sekolah dan ringkasan data anak milik orang tua ini saja. JANGAN pernah mengarang kebijakan atau menyebut data siswa lain.\n" .
+            "3. Jika orang tua mengajukan izin resmi tidak masuk, keluhan/komplain, masalah kedisiplinan/konseling BK, atau butuh konfirmasi langsung petugas, sarankan dengan ramah agar menekan tombol 'Sambungkan ke Petugas Sekolah'.\n\n" .
+            "DATA ANAK ORANG TUA INI:\n{$childBlock}\n\n" .
+            "FAQ & SOP SEKOLAH:\n{$faqText}";
+
+        $history = $this->komunikasi->getMessages($aiThread->id, 12);
+        $apiMessages = [['role' => 'system', 'content' => $systemPrompt]];
+        foreach ($history as $h) {
+            $apiMessages[] = [
+                'role'    => ($h->sender_type === 'parent') ? 'user' : 'assistant',
+                'content' => (string)$h->message,
+            ];
+        }
+
+        $replyText = '';
+        $activeCfg = $this->mantaaiclient->getActiveConfig();
+        $canCallAi = ($activeCfg['provider'] === 'custom') || !MantaAiClient::isPlaceholderKey($activeCfg['api_key']);
+
+        if ($canCallAi) {
+            try {
+                $aiRes = $this->mantaaiclient->chat($apiMessages, ['temperature' => 0.35, 'max_tokens' => 700]);
+                $replyText = trim((string)($aiRes['reply'] ?? ''));
+            } catch (Exception $e) {
+                $replyText = '';
+            }
+        }
+
+        // Graceful FAQ fallback when AI API is unavailable/unconfigured
+        if ($replyText === '') {
+            $qLower = mb_strtolower($message);
+            $matchedFaq = null;
+            foreach ($faqs as $f) {
+                $words = preg_split('/\s+/', mb_strtolower($f->pertanyaan . ' ' . $f->kategori));
+                foreach ($words as $w) {
+                    if (mb_strlen($w) >= 4 && mb_strpos($qLower, $w) !== false) {
+                        $matchedFaq = $f;
+                        break 2;
+                    }
+                }
+            }
+            if ($matchedFaq) {
+                $replyText = $matchedFaq->jawaban . "\n\nJika masih memerlukan bantuan lanjutan, silakan klik tombol \"Sambungkan ke Petugas Sekolah\" di bawah.";
+            } else {
+                $replyText = "Terima kasih telah menghubungi NOS Care {$schoolName}. Pertanyaan Anda memerlukan penanganan langsung dari pihak sekolah. Silakan klik tombol \"Sambungkan ke Petugas Sekolah\" untuk meneruskan percakapan ini ke Wali Kelas, Guru BK, Waka Kesiswaan, atau Admin.";
+            }
+        }
+
+        $this->komunikasi->addMessage($aiThread->id, 'ai_cs', null, $replyText);
+
+        // Suggest escalation if sensitive/actionable keywords detected
+        $escalateHint = (bool)preg_match('/(izin|sakit|keluhan|komplain|konseling|bk|panggilan|sp1|sp2|sp3|biaya|spp|surat|bertemu|hubungi|wali kelas|admin)/i', $message);
+
+        $this->outputJson([
+            'status'             => true,
+            'thread_id'          => (int)$aiThread->id,
+            'reply'              => $replyText,
+            'escalate_suggested' => $escalateHint,
+        ]);
+    }
+
+    /**
+     * Tahap 4: POST JSON — Escalate AI CS conversation to School Staff (Human Handoff)
+     */
+    public function layanan_eskalasi()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $ctx         = $this->getParentContext();
+        $user        = $ctx['user'];
+        $activeChild = $ctx['active_child'];
+
+        $tujuan   = trim((string)$this->input->post('tujuan', true)) ?: 'wali_kelas';
+        $kategori = trim((string)$this->input->post('kategori', true)) ?: 'umum';
+        $subjek   = trim((string)$this->input->post('subjek', true));
+        $catatan  = trim((string)$this->input->post('catatan', true));
+
+        $aiThread = $this->komunikasi->getOrCreateAiThread($user->id, $activeChild ? $activeChild->id_siswa : null);
+        if ($catatan !== '') {
+            $this->komunikasi->addMessage($aiThread->id, 'parent', $user->id, $catatan);
+        }
+
+        $msgs = $this->komunikasi->getMessages($aiThread->id, 10);
+        $summaryLines = [];
+        foreach (array_slice($msgs, -6) as $m) {
+            $who = ($m->sender_type === 'parent') ? 'Orang Tua' : (($m->sender_type === 'ai_cs') ? 'NOS Care AI' : 'Sekolah');
+            $summaryLines[] = $who . ': ' . mb_substr(preg_replace('/\s+/', ' ', strip_tags($m->message)), 0, 160);
+        }
+        $aiSummary = !empty($summaryLines) ? implode("\n", $summaryLines) : 'Eskalasi langsung oleh orang tua.';
+
+        if ($subjek === '') {
+            $subjek = 'Layanan Orang Tua' . ($activeChild ? ' (' . $activeChild->nama . ')' : '');
+        }
+
+        $ok = $this->komunikasi->escalateThread($aiThread->id, $user->id, $tujuan, $kategori, $subjek, $aiSummary);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Percakapan berhasil diteruskan ke petugas sekolah.' : 'Gagal meneruskan percakapan.',
+        ]);
+    }
+
+    public function layanan_thread_messages($threadId = 0)
+    {
+        $this->requireParent();
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $user   = $this->ion_auth->user()->row();
+        $thread = $this->komunikasi->getThreadById((int)$threadId);
+
+        if (!$thread || (int)$thread->parent_user_id !== (int)$user->id) {
+            $this->outputJson(['status' => false, 'message' => 'Percakapan tidak ditemukan.'], 404);
+            return;
+        }
+
+        $this->outputJson([
+            'status'   => true,
+            'thread'   => $thread,
+            'messages' => $this->komunikasi->getMessages($thread->id, 100),
+        ]);
+    }
+
+    public function layanan_send_reply()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $user     = $this->ion_auth->user()->row();
+        $threadId = (int)$this->input->post('thread_id');
+        $message  = trim((string)$this->input->post('message', true));
+
+        $thread = $this->komunikasi->getThreadById($threadId);
+        if (!$thread || (int)$thread->parent_user_id !== (int)$user->id) {
+            $this->outputJson(['status' => false, 'message' => 'Percakapan tidak ditemukan.'], 404);
+            return;
+        }
+        if ($message === '') {
+            $this->outputJson(['status' => false, 'message' => 'Pesan tidak boleh kosong.']);
+            return;
+        }
+
+        $this->komunikasi->addMessage($threadId, 'parent', $user->id, $message);
+        $this->komunikasi->updateThreadStatus($threadId, 'menunggu_sekolah');
+        $this->outputJson(['status' => true, 'message' => 'Pesan terkirim ke sekolah.']);
+    }
+
+    public function layanan_mark_blast_read()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false], 405);
+            return;
+        }
+        $this->load->model('Komunikasi_model', 'komunikasi');
+        $user    = $this->ion_auth->user()->row();
+        $blastId = (int)$this->input->post('blast_id');
+        if ($blastId > 0) {
+            $this->komunikasi->markBlastRead($blastId, $user->id);
+        }
+        $this->outputJson(['status' => true]);
+    }
+
+    /**
      * Tahap 2: Feed Pengumuman Sekolah Lengkap
      */
     public function pengumuman()
