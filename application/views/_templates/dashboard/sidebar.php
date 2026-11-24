@@ -1,205 +1,225 @@
+<?php
+$page     = strtolower((string)$this->uri->segment(1));
+$pageact  = strtolower((string)$this->uri->segment(2));
+$logo_app = empty($setting->logo_kiri) ? base_url('assets/img/brand-mark.svg') : base_url($setting->logo_kiri);
+$app_name = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
+$school_name = !empty($setting->sekolah) ? $setting->sekolah : 'Portal Akademik';
+$avatar   = empty($profile->foto) ? base_url('assets/img/user.jpg') : base_url($profile->foto);
+$prof_name = empty($profile->nama_lengkap) ? 'Administrator' : $profile->nama_lengkap;
+$prof_role = empty($profile->jabatan) ? 'Administrator' : $profile->jabatan;
+
+$admin_menus = [
+    [
+        'header' => 'UTAMA', 'cbt' => '1',
+        'menu' => [
+            ['name' => 'Dashboard', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1'],
+            [
+                'name' => 'Data Umum', 'icon' => 'layers', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Tahun Pelajaran', 'link' => 'datatahun', 'icon' => 'calendar'],
+                    ['name' => 'Mata Pelajaran', 'link' => 'datamapel', 'icon' => 'book'],
+                    ['name' => 'Jurusan', 'link' => 'datajurusan', 'icon' => 'flask'],
+                    ['name' => 'Siswa', 'link' => 'datasiswa', 'icon' => 'users'],
+                    ['name' => 'Kelas / Rombel', 'link' => 'datakelas', 'icon' => 'school'],
+                    ['name' => 'Ekstrakurikuler', 'link' => 'dataekstra', 'icon' => 'award'],
+                    ['name' => 'Guru', 'link' => 'dataguru', 'icon' => 'user-check'],
+                ],
+            ],
+            [
+                'name' => 'Data E-Learning', 'icon' => 'book-open', 'cbt' => '0',
+                'submenu' => [
+                    ['name' => 'Jadwal Pelajaran', 'link' => 'kelasjadwal', 'icon' => 'calendar'],
+                    ['name' => 'Materi', 'link' => 'kelasmateri/materi', 'icon' => 'file-text'],
+                    ['name' => 'Tugas', 'link' => 'kelasmateri/tugas', 'icon' => 'clipboard'],
+                    ['name' => 'Jadwal Materi/Tugas', 'link' => 'kelasmaterijadwal', 'icon' => 'clock'],
+                ],
+            ],
+            [
+                'name' => 'Data Ujian', 'icon' => 'graduation', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Jenis Ujian', 'link' => 'cbtjenis', 'icon' => 'layers'],
+                    ['name' => 'Sesi', 'link' => 'cbtsesi', 'icon' => 'clock'],
+                    ['name' => 'Ruang', 'link' => 'cbtruang', 'icon' => 'door'],
+                    ['name' => 'Atur Ruang/Sesi', 'link' => 'cbtsesisiswa', 'icon' => 'sliders'],
+                    ['name' => 'Nomor Peserta', 'link' => 'cbtnomorpeserta', 'icon' => 'id-card'],
+                    ['name' => 'Bank Soal', 'link' => 'cbtbanksoal', 'icon' => 'folder'],
+                    ['name' => 'Jadwal Ujian', 'link' => 'cbtjadwal', 'icon' => 'calendar'],
+                    ['name' => 'Alokasi Waktu', 'link' => 'cbtalokasi', 'icon' => 'clock'],
+                    ['name' => 'Pengawas', 'link' => 'cbtpengawas', 'icon' => 'briefcase'],
+                    ['name' => 'Token', 'link' => 'cbttoken', 'icon' => 'key'],
+                ],
+            ],
+            ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1'],
+            ['name' => 'AI Chat', 'link' => 'aichat', 'icon' => 'sparkles', 'cbt' => '1'],
+        ],
+    ],
+    [
+        'header' => 'PELAKSANAAN', 'cbt' => '1',
+        'menu' => [
+            [
+                'name' => 'Hasil E-Learning', 'icon' => 'activity', 'cbt' => '0',
+                'submenu' => [
+                    ['name' => 'Nilai Harian', 'link' => 'kelasstatus', 'icon' => 'clipboard'],
+                    ['name' => 'Kehadiran Harian', 'link' => 'kelasabsensiharian', 'icon' => 'user-check'],
+                    ['name' => 'Kehadiran Bulanan', 'link' => 'kelasabsensibulanan', 'icon' => 'calendar'],
+                    ['name' => 'Rekap Nilai', 'link' => 'kelasnilai', 'icon' => 'award'],
+                ],
+            ],
+            [
+                'name' => 'Pelaksanaan Ujian', 'icon' => 'check-square', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Cetak Administrasi', 'link' => 'cbtcetak', 'icon' => 'printer'],
+                    ['name' => 'Status Siswa', 'link' => 'cbtstatus', 'icon' => 'activity'],
+                    ['name' => 'Hasil Ujian', 'link' => 'cbtnilai', 'icon' => 'file-text'],
+                    ['name' => 'Analisis Soal', 'link' => 'cbtanalisis', 'icon' => 'chart'],
+                    ['name' => 'Rekap Nilai', 'link' => 'cbtrekap', 'icon' => 'award'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'header' => 'RAPOR', 'cbt' => '1',
+        'menu' => [
+            ['name' => 'Setting Rapor', 'link' => 'rapor', 'icon' => 'book', 'cbt' => '1'],
+            ['name' => 'Kumpulan Nilai Rapor', 'link' => 'bukurapor', 'icon' => 'archive', 'cbt' => '0'],
+            ['name' => 'Alumni', 'link' => 'dataalumni', 'icon' => 'graduation', 'cbt' => '0'],
+        ],
+    ],
+    [
+        'header' => 'PENGATURAN', 'cbt' => '1',
+        'menu' => [
+            ['name' => 'Profil Sekolah', 'link' => 'settings', 'icon' => 'school', 'cbt' => '1'],
+            ['name' => 'Pengaturan AI', 'link' => 'aigenerator', 'icon' => 'sparkles', 'cbt' => '1'],
+            ['name' => 'Perpustakaan AI (KBA)', 'link' => 'aiknowledge', 'icon' => 'brain', 'cbt' => '1'],
+            [
+                'name' => 'User Management', 'icon' => 'shield', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Administrator', 'link' => 'useradmin', 'icon' => 'settings'],
+                    ['name' => 'Guru', 'link' => 'userguru', 'icon' => 'user-check'],
+                    ['name' => 'Siswa', 'link' => 'usersiswa', 'icon' => 'users'],
+                ],
+            ],
+            [
+                'name' => 'Database', 'icon' => 'database', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Backup', 'link' => 'dbmanager', 'icon' => 'archive'],
+                    ['name' => 'Data Manager', 'link' => 'dbclear', 'icon' => 'database'],
+                ],
+            ],
+        ],
+    ],
+];
+?>
 <!-- Main Sidebar Container -->
-<aside class="main-sidebar sidebar-light-teal my-shadow">
+<aside class="main-sidebar sidebar-light-teal">
     <!-- Brand Logo -->
-    <a href="<?= base_url(); ?>" class="brand-link bg-white">
-        <?php $logo_app = $setting->logo_kiri == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kiri; ?>
-        <img src="<?= $logo_app ?>" alt="App Logo" class="brand-image"
-             style="opacity: .8">
-        <span class="brand-text font-weight-light"><?= $setting->nama_aplikasi ?></span>
+    <a href="<?= base_url('dashboard') ?>" class="brand-link">
+        <img src="<?= $logo_app ?>" alt="<?= html_escape($app_name) ?>" class="brand-image" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
+        <div class="nos-brand-stack">
+            <span class="brand-text"><?= html_escape($app_name) ?></span>
+            <span class="nos-brand-sub"><?= html_escape($school_name) ?></span>
+        </div>
     </a>
 
     <!-- Sidebar -->
     <div class="sidebar">
-        <?php $avatar = $profile->foto == null ? base_url() . 'assets/adminlte/dist/img/avatar5.png' : base_url() . $profile->foto; ?>
-        <!-- Sidebar user panel (optional) -->
-        <div class="user-panel border-0 d-flex mt-3 mb-3">
-            <div class="image">
-                <img src="<?= $avatar ?>" class="img-circle elevation-2" alt="User Image">
-            </div>
-            <div class="info">
-                <a href="#" class="d-block" style="line-height: 1">
-                    <?= $profile->nama_lengkap == null ? 'NoName' : $profile->nama_lengkap ?>
-                    <br>
-                    <small class="text-muted">
-                        <?= $profile->jabatan == null ? 'Admin' : $profile->jabatan ?>
-                    </small>
-                </a>
+        <!-- Executive User Card -->
+        <div class="nos-sidebar-user-card">
+            <img src="<?= $avatar ?>" alt="<?= html_escape($prof_name) ?>" onerror="this.src='<?= base_url('assets/img/user.jpg') ?>'">
+            <div class="nos-sidebar-user-info">
+                <div class="nos-sidebar-user-name"><?= html_escape($prof_name) ?></div>
+                <div class="nos-sidebar-user-role"><?= html_escape($prof_role) ?></div>
             </div>
         </div>
 
-        <!-- Sidebar Menu -->
-        <nav class="mt-2 mb-5">
+        <!-- Server-Rendered Sidebar Menu (Zero FOUC) -->
+        <nav class="mb-4">
             <ul class="nav nav-pills nav-sidebar flex-column nav-child-indent"
                 id="tree-menus" data-widget="treeview" role="menu" data-accordion="false">
+                <?php foreach ($admin_menus as $group): ?>
+                    <li class="nav-header" data-cbt="<?= $group['cbt'] ?>"><?= html_escape($group['header']) ?></li>
+                    <?php foreach ($group['menu'] as $item): ?>
+                        <?php if (!empty($item['submenu'])):
+                            $is_open = false;
+                            foreach ($item['submenu'] as $sub) {
+                                $sub_link = strtolower($sub['link']);
+                                $sub_parts = explode('/', $sub_link);
+                                if (($page . '/' . $pageact) === $sub_link || $page === $sub_link || (count($sub_parts) > 1 && $pageact === $sub_parts[1] && $page === $sub_parts[0])) {
+                                    $is_open = true;
+                                    break;
+                                }
+                            }
+                            ?>
+                            <li class="nav-item has-treeview <?= $is_open ? 'menu-open' : '' ?>" data-cbt="<?= $item['cbt'] ?>">
+                                <a href="#" class="nav-link <?= $is_open ? 'active' : '' ?>">
+                                    <?= nos_icon($item['icon'], 17) ?>
+                                    <p><?= html_escape($item['name']) ?><i class="fas fa-angle-left right"></i></p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <?php foreach ($item['submenu'] as $sub):
+                                        $sub_link = strtolower($sub['link']);
+                                        $sub_active = (($page . '/' . $pageact) === $sub_link || $page === $sub_link);
+                                        ?>
+                                        <li class="nav-item">
+                                            <a href="<?= base_url($sub['link']) ?>"
+                                               class="nav-link <?= $sub_active ? 'active' : '' ?>"
+                                               data-group="<?= html_escape($item['name']) ?>">
+                                                <?= nos_icon($sub['icon'], 15) ?>
+                                                <p><?= html_escape($sub['name']) ?></p>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </li>
+                        <?php else:
+                            $item_active = ($page === strtolower($item['link']));
+                            ?>
+                            <li class="nav-item" data-cbt="<?= $item['cbt'] ?>">
+                                <a href="<?= base_url($item['link']) ?>"
+                                   class="nav-link <?= $item_active ? 'active' : '' ?>"
+                                   data-group="<?= html_escape($group['header']) ?>">
+                                    <?= nos_icon($item['icon'], 17) ?>
+                                    <p><?= html_escape($item['name']) ?></p>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+
+                <li class="nos-sidebar-divider"></li>
+                <li class="nav-item">
+                    <a href="javascript:void(0)" onclick="logout()" class="nav-link nos-sidebar-logout">
+                        <?= nos_icon('logout', 17) ?>
+                        <p>Keluar</p>
+                    </a>
+                </li>
             </ul>
         </nav>
-        <!-- /.sidebar-menu -->
     </div>
-    <!-- /.sidebar -->
 </aside>
 
-<script>
-    const page = '<?= $this->uri->segment(1)?>';
-    const pageact = '<?= $this->uri->segment(2); ?>';
-    const menus = [
-        {
-            'header': 'HOME', 'cbt': '1',
-            'menu': [
-                {'name': 'Dashboard', 'link': 'dashboard', 'icon': 'fas fa-desktop', 'cbt': '1'},
-                {
-                    'name': 'Data Umum', 'icon': 'fas fa-server', 'cbt': '1',
-                    'submenu': [
-                        {'name':"Tahun Pelajaran", 'link':"datatahun", 'icon': 'far fa-calendar-check'},
-                        {'name':"Mata Pelajaran", 'link':"datamapel", 'icon': 'fa fa-book'},
-                        {'name':"Jurusan", 'link':"datajurusan", 'icon': 'fa fa-flask'},
-                        {'name':"Siswa", 'link':"datasiswa", 'icon': 'fa fa-users'},
-                        {'name':"Kelas / Rombel", 'link':"datakelas", 'icon': 'fa fa-school'},
-                        {'name':"Ekstrakurikuler", 'link':"dataekstra", 'icon': 'fa fa-chess'},
-                        {'name':"Guru", 'link':"dataguru", 'icon': 'fa fa-chalkboard-teacher'}
-                    ]
-                },
-                {
-                    'name': 'Data E-Learning', 'icon': 'fas fa-chalkboard', 'cbt': '0',
-                    'submenu': [
-                        {'name': "Jadwal Pelajaran", 'link': "kelasjadwal", 'icon': 'fa fa-calendar-alt'},
-                        {'name': "Materi", 'link': "kelasmateri/materi", 'icon': 'fa fa-pencil-ruler'},
-                        {'name': "Tugas", 'link': "kelasmateri/tugas", 'icon': 'fa fa-drafting-compass'},
-                        {'name': "Jadwal Materi/Tugas", 'link': "kelasmaterijadwal", 'icon': 'fa fa-calendar-alt'},
-                    ]
-                },
-                {
-                    'name': 'Data Ujian', 'icon': 'fa fa-user-graduate', 'cbt': '1',
-                    'submenu': [
-                        {'name':"Jenis Ujian", 'link':"cbtjenis", 'icon': 'fa fa-project-diagram'},
-                        {'name':"Sesi", 'link':"cbtsesi", 'icon': 'far fa-clock'},
-                        {'name':"Ruang", 'link':"cbtruang", 'icon': 'fa fa-door-open'},
-                        {'name':"Atur Ruang/Sesi", 'link':"cbtsesisiswa", 'icon': 'fa fa-user-clock'},
-                        {'name':"Nomor Peserta", 'link':"cbtnomorpeserta", 'icon': 'far fa-id-card'},
-                        {'name':"Bank Soal", 'link':"cbtbanksoal", 'icon': 'far fa-folder-open'},
-                        {'name':"Jadwal", 'link':"cbtjadwal", 'icon': 'far fa-calendar-alt'},
-                        {'name':"Alokasi Waktu", 'link':"cbtalokasi", 'icon': 'fa fa-clock-o'},
-                        {'name':"Pengawas", 'link':"cbtpengawas", 'icon': 'fa fa-briefcase'},
-                        {'name':"Token", 'link':"cbttoken", 'icon': 'fa fa-key'}
-                    ]
-                },
-                {
-                    'name': 'Pengumuman', 'link': 'pengumuman', 'icon': 'fas fa-bullhorn', 'cbt': '1'
-                },
-                {
-                    'name': 'AI Chat', 'link': 'aichat', 'icon': 'fas fa-comments', 'cbt': '1'
-                },
-            ]
-        },
-        {
-            'header': 'PELAKSANAAN', 'cbt': '1',
-            'menu': [
-                {
-                    'name': 'Hasil E-Learning', 'icon': 'fas fa-microscope', 'cbt': '0',
-                    'submenu': [
-                        {'name': 'Nilai Harian', 'link':"kelasstatus", 'icon': 'far fa-clipboard'},
-                        {'name': 'Kehadiran Harian', 'link':"kelasabsensiharian", 'icon': 'fa fa-user-check'},
-                        {'name': 'Kehadiran Bulanan', 'link':"kelasabsensibulanan", 'icon': 'fa fa-tasks'},
-                        {'name': 'Rekap Nilai', 'link':"kelasnilai", 'icon': 'fa fa-trophy'},
-                    ]
-                },
-                {
-                    'name': 'Pelaksanaan Ujian', 'icon': 'fas fa-graduation-cap', 'cbt': '1',
-                    'submenu': [
-                        {'name': 'Cetak', 'link':"cbtcetak", 'icon': 'fa fa-print'},
-                        {'name': 'Status Siswa', 'link':"cbtstatus", 'icon': 'fa fa-user-clock'},
-                        {'name': 'Hasil Ujian', 'link':"cbtnilai", 'icon': 'fa fa-file-alt'},
-                        {'name': 'Analisis Soal', 'link':"cbtanalisis", 'icon': 'fa fa-chart-line'},
-                        {'name': 'Rekap Nilai', 'link':"cbtrekap", 'icon': 'fas fa-trophy'},
-                    ]
-                },
-            ]
-        },
-        {
-            'header': 'RAPOR', 'cbt': '1',
-            'menu': [
-                {'name': 'Setting Rapor', 'link': 'rapor', 'icon': 'fas fa-book', 'cbt': '1'},
-                {'name': 'Kumpulan Nilai Rapor', 'link': 'bukurapor', 'icon': 'fas fa-book', 'cbt': '0'},
-                {'name': 'Alumni', 'link': 'dataalumni', 'icon': 'fa fa-users', 'cbt': '0'},
-            ]
-        },
-        {
-            'header': 'PENGATURAN',  'cbt': '1',
-            'menu': [
-                {'name': 'Profile Sekolah', 'link': 'settings', 'icon': 'fas fa-university', 'cbt': '1',},
-                {'name': 'Pengaturan AI', 'link': 'aigenerator', 'icon': 'fas fa-robot', 'cbt': '1',},
-                {'name': 'Perpustakaan AI (KBA)', 'link': 'aiknowledge', 'icon': 'fas fa-brain', 'cbt': '1',},
-                {
-                    'name': 'User Management', 'icon': 'fa fa-users-cog', 'cbt': '1',
-                    'submenu': [
-                        {'name': 'Administrator', 'link':"useradmin", 'icon': 'fas fa-cog'},
-                        {'name': 'Guru', 'link':"userguru", 'icon': 'fas fa-user-tie'},
-                        {'name': 'Siswa', 'link':"usersiswa", 'icon': 'fas fa-users'}
-                    ]
-                },
-                {
-                    'name': 'Database', 'icon': 'fa fa-users-cog', 'cbt': '1',
-                    'submenu': [
-                        {'name': 'Backup', 'link':"dbmanager", 'icon': 'fas fa-database'},
-                        {'name': 'Data Manager', 'link':"dbclear", 'icon': 'fas fa-database'},
-                        //{'name': 'Update', 'link':"update", 'icon': ''}
-                    ]
-                },
-            ]
-        },
-        {'name': 'LOGOUT', 'link': 'pengumuman', 'icon': 'fas fa-sign-out-alt',  'cbt': '1'},
-    ];
+<!-- Command Palette Quick Search Modal (Ctrl+K) -->
+<div class="nos-cmd-backdrop" id="nosCmdBackdrop" role="dialog" aria-modal="true" aria-label="Pencarian Cepat Menu">
+    <div class="nos-cmd-dialog">
+        <div class="nos-cmd-input-wrap">
+            <?= nos_icon('search', 18) ?>
+            <input type="text" id="nosCmdInput" class="nos-cmd-input" placeholder="Ketik nama menu, mis. Bank Soal, Siswa, Token..." autocomplete="off">
+            <span class="nos-cmd-kbd">ESC</span>
+        </div>
+        <div class="nos-cmd-list" id="nosCmdList"></div>
+        <div class="nos-cmd-footer">
+            <span>Gunakan panah atas/bawah &amp; Enter</span>
+            <span>Navigasi Cepat</span>
+        </div>
+    </div>
+</div>
 
-    const isLogin = localStorage.getItem('nos.cbtMode')
-    const isCbtMode = isLogin ? isLogin === '1' : false
-    let htmlMenu = '';
-    menus.forEach(function (header) {
-        //console.log(header)
-        if (isCbtMode && header.cbt === '0') {
-            return
+<script>
+    (function () {
+        const isLogin = localStorage.getItem('nos.cbtMode');
+        if (isLogin === '1') {
+            var nodes = document.querySelectorAll('#tree-menus [data-cbt="0"]');
+            for (var i = 0; i < nodes.length; i++) nodes[i].style.display = 'none';
         }
-        if (header.header) {
-            htmlMenu += `<li class="nav-header">${header.header}</li>`;
-            header.menu.forEach(function (menu) {
-                if (isCbtMode && menu.cbt === '0') {
-                    return
-                }
-                if (menu.submenu) {
-                    var subs = menu.submenu.map(function(item) {
-                        if (item['link'].includes('/')) {
-                            return item['link'].split('/')[1]
-                        } else return item['link'];
-                    });
-                    htmlMenu += `<li class="nav-item has-treeview ${subs.includes(pageact) || subs.includes(page) ? "menu-open" : ""}">
-                    <a href="#" class="nav-link ${subs.includes(pageact) || subs.includes(page) ? "active" : ""}">
-                        <i class="nav-icon ${menu.icon}"></i>
-                        <p>${menu.name}<i class="fas fa-angle-left right"></i></p>
-                    </a><ul class="nav nav-treeview">`;
-                    menu.submenu.forEach(function (sub) {
-                        htmlMenu += `<li class="nav-item">
-                            <a href="${base_url + sub.link}"
-                               class="nav-link ${page+'/'+pageact === sub.link || page === sub.link ? "active" : ""}">
-                                <i class="${sub.icon} nav-icon"></i>
-                                <p>${sub.name}</p>
-                            </a>
-                        </li>`;
-                    })
-                    htmlMenu += `</ul></li>`;
-                } else {
-                    htmlMenu += `<li class="nav-item"><a href="${base_url + menu.link}"
-                       class="nav-link ${page === menu.link ? "active" : ""}">
-                        <i class="nav-icon ${menu.icon}"></i>
-                        <p>${menu.name}</p>
-                    </a></li>`
-                }
-            })
-        } else {
-            htmlMenu += `<hr /><li class="nav-item">
-                    <a href="#" onclick="logout()" class="nav-link">
-                        <i class="${header.icon} nav-icon"></i>
-                        <p>${header.name}</p>
-                    </a>
-                </li>`;
-        }
-    })
-    $('#tree-menus').html(htmlMenu)
+    })();
 </script>

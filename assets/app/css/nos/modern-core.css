@@ -1,0 +1,886 @@
+/* ==========================================================================
+   NOS Design System — Core Layout, Typography, Navigation & Shell
+   Executive Emerald (Light Sidebar + Optional Dark Mode)
+   ========================================================================== */
+
+@media screen {
+    /* ---------- Base Canvas & Typography ---------- */
+    html {
+        font-size: 16px;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+        font-family: var(--nos-font-sans);
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: var(--nos-text);
+        background-color: var(--nos-canvas);
+        -webkit-tap-highlight-color: rgba(var(--nos-primary-rgb), 0.14);
+    }
+
+    /* Override cramped AdminLTE text-sm & 130 views with hardcoded bg-white */
+    body.text-sm {
+        font-size: 0.885rem !important;
+    }
+
+    .wrapper,
+    .content-wrapper,
+    .content-wrapper.bg-white {
+        background-color: var(--nos-canvas) !important;
+        color: var(--nos-text);
+    }
+
+    .content-wrapper > .content-header {
+        padding: 1.15rem 1.25rem 0.5rem;
+    }
+
+    .content-wrapper > .content-header h1 {
+        font-size: 1.35rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+        color: var(--nos-text);
+        margin: 0;
+    }
+
+    .content-wrapper > .content {
+        padding: 0.5rem 1.25rem 1.75rem;
+    }
+
+    a {
+        color: var(--nos-primary);
+        transition: color var(--nos-transition);
+    }
+
+    a:hover {
+        color: var(--nos-primary-hover);
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+        color: var(--nos-text);
+        font-weight: 600;
+        letter-spacing: -0.015em;
+    }
+
+    .text-muted {
+        color: var(--nos-text-muted) !important;
+    }
+
+    .text-dark {
+        color: var(--nos-text) !important;
+    }
+
+    .bg-light {
+        background-color: var(--nos-surface-subtle) !important;
+    }
+
+    hr {
+        border-top-color: var(--nos-divider);
+    }
+
+    .nos-tabular,
+    #live-clock,
+    #timer,
+    .info-box-number,
+    .small-box h3,
+    .small-box h5 {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Crisp Custom Scrollbar ---------- */
+    ::-webkit-scrollbar {
+        width: 7px;
+        height: 7px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: var(--nos-border-strong);
+        border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: var(--nos-text-muted);
+    }
+
+    /* ---------- Admin & Guru Top Navbar ---------- */
+    .sidebar-mini .main-header.navbar {
+        height: var(--nos-navbar-height);
+        background: var(--nos-navbar-bg) !important;
+        border-bottom: 1px solid var(--nos-navbar-border) !important;
+        box-shadow: var(--nos-shadow-xs) !important;
+        padding: 0 1rem;
+        gap: 0.5rem;
+        -webkit-backdrop-filter: blur(8px);
+        backdrop-filter: blur(8px);
+    }
+
+    body.layout-navbar-fixed .wrapper .content-wrapper {
+        margin-top: var(--nos-navbar-height);
+    }
+
+    .nos-nav-icon-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: var(--nos-radius-sm);
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--nos-text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background var(--nos-transition), color var(--nos-transition), border-color var(--nos-transition);
+        padding: 0;
+        text-decoration: none !important;
+    }
+
+    .nos-nav-icon-btn:hover,
+    .nos-nav-icon-btn:focus {
+        background: var(--nos-surface-hover);
+        color: var(--nos-primary);
+        border-color: var(--nos-border);
+        outline: none;
+    }
+
+    .nos-page-crumb {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-width: 0;
+    }
+
+    .nos-page-crumb-title {
+        font-size: 0.95rem;
+        font-weight: 700;
+        color: var(--nos-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 240px;
+    }
+
+    .nos-term-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.72rem;
+        border-radius: var(--nos-radius-pill);
+        background: var(--nos-primary-soft);
+        border: 1px solid var(--nos-primary-border);
+        color: var(--nos-primary);
+        font-size: 0.76rem;
+        font-weight: 600;
+        white-space: nowrap;
+        letter-spacing: 0.01em;
+    }
+
+    .nos-term-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: var(--nos-accent);
+        flex-shrink: 0;
+    }
+
+    .nos-cmd-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        height: 36px;
+        padding: 0 0.75rem;
+        border-radius: var(--nos-radius-sm);
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border);
+        color: var(--nos-text-muted);
+        font-size: 0.8rem;
+        cursor: pointer;
+        transition: all var(--nos-transition);
+    }
+
+    .nos-cmd-trigger:hover {
+        border-color: var(--nos-primary-border);
+        color: var(--nos-text);
+        background: var(--nos-surface);
+    }
+
+    .nos-cmd-kbd {
+        font-family: var(--nos-font-mono);
+        font-size: 0.68rem;
+        font-weight: 600;
+        padding: 0.1rem 0.38rem;
+        border-radius: 5px;
+        background: var(--nos-surface);
+        border: 1px solid var(--nos-border);
+        color: var(--nos-text-secondary);
+    }
+
+    .nos-clock-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        padding: 0.28rem 0.65rem;
+        border-radius: var(--nos-radius-sm);
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border);
+        color: var(--nos-text-secondary);
+        font-size: 0.8rem;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .nos-clock-pill .text-lg {
+        font-size: 0.86rem !important;
+        font-weight: 700;
+        color: var(--nos-text);
+    }
+
+    /* Profile Dropdown Trigger */
+    .nos-user-trigger {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.2rem 0.55rem 0.2rem 0.25rem;
+        border-radius: var(--nos-radius-pill);
+        border: 1px solid var(--nos-border);
+        background: var(--nos-surface);
+        color: var(--nos-text);
+        cursor: pointer;
+        transition: all var(--nos-transition);
+        text-decoration: none !important;
+    }
+
+    .nos-user-trigger:hover {
+        border-color: var(--nos-primary-border);
+        background: var(--nos-surface-subtle);
+    }
+
+    .nos-user-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 1.5px solid var(--nos-primary-border);
+        background: var(--nos-primary-soft);
+    }
+
+    .nos-user-meta {
+        display: flex;
+        flex-direction: column;
+        line-height: 1.15;
+        text-align: left;
+    }
+
+    .nos-user-name {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--nos-text);
+        max-width: 120px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nos-user-role {
+        font-size: 0.67rem;
+        color: var(--nos-text-muted);
+    }
+
+    /* ---------- Admin & Guru Light Executive Sidebar ---------- */
+    .sidebar-mini .main-sidebar {
+        background: var(--nos-sidebar-bg) !important;
+        border-right: 1px solid var(--nos-sidebar-border) !important;
+        box-shadow: none !important;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link {
+        height: var(--nos-navbar-height);
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0 1rem !important;
+        background: var(--nos-sidebar-bg) !important;
+        border-bottom: 1px solid var(--nos-sidebar-border) !important;
+        box-shadow: none !important;
+        color: var(--nos-text) !important;
+        text-decoration: none;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .brand-image {
+        float: none !important;
+        margin: 0 !important;
+        width: 34px;
+        height: 34px;
+        max-height: 34px !important;
+        border-radius: 9px;
+        object-fit: contain;
+        background: var(--nos-primary-soft);
+        padding: 3px;
+        border: 1px solid var(--nos-primary-border);
+        opacity: 1 !important;
+        box-shadow: none !important;
+        flex-shrink: 0;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .nos-brand-stack {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+        line-height: 1.18;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .brand-text {
+        font-size: 0.94rem !important;
+        font-weight: 700 !important;
+        color: var(--nos-text) !important;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        letter-spacing: -0.015em;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .nos-brand-sub {
+        font-size: 0.68rem;
+        font-weight: 500;
+        color: var(--nos-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nos-brand-stack,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nos-sidebar-user-card,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-header {
+        display: none !important;
+    }
+
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .brand-link {
+        justify-content: center;
+        padding: 0 !important;
+    }
+
+    .main-sidebar .sidebar {
+        padding: 0.65rem 0.65rem 1.5rem;
+    }
+
+    .nos-sidebar-user-card {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.65rem 0.72rem;
+        margin-bottom: 0.75rem;
+        border-radius: var(--nos-radius-md);
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border);
+    }
+
+    .nos-sidebar-user-card img {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--nos-primary-border);
+        flex-shrink: 0;
+    }
+
+    .nos-sidebar-user-info {
+        min-width: 0;
+        line-height: 1.25;
+    }
+
+    .nos-sidebar-user-name {
+        font-size: 0.83rem;
+        font-weight: 600;
+        color: var(--nos-text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nos-sidebar-user-role {
+        font-size: 0.71rem;
+        color: var(--nos-text-muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    /* Sidebar Navigation Items */
+    .nav-sidebar .nav-header {
+        font-size: 0.67rem !important;
+        font-weight: 700 !important;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--nos-sidebar-header-text) !important;
+        padding: 0.9rem 0.75rem 0.35rem !important;
+        background: transparent !important;
+    }
+
+    .nav-sidebar .nav-item {
+        margin-bottom: 2px;
+    }
+
+    .nav-sidebar .nav-link {
+        display: flex !important;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.52rem 0.72rem !important;
+        border-radius: var(--nos-radius-sm) !important;
+        color: var(--nos-sidebar-text) !important;
+        font-size: 0.84rem;
+        font-weight: 500;
+        transition: background var(--nos-transition), color var(--nos-transition);
+        position: relative;
+    }
+
+    .nav-sidebar .nav-link .nos-svg-icon,
+    .nav-sidebar .nav-link .nav-icon {
+        width: 18px !important;
+        height: 18px !important;
+        min-width: 18px;
+        margin: 0 !important;
+        color: var(--nos-sidebar-icon);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition: color var(--nos-transition);
+    }
+
+    .nav-sidebar .nav-link p {
+        margin: 0 !important;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nav-sidebar .nav-link p .right {
+        position: static !important;
+        font-size: 0.72rem;
+        color: var(--nos-text-muted);
+        transition: transform 0.2s ease;
+    }
+
+    .nav-sidebar .menu-open > .nav-link p .right {
+        transform: rotate(-90deg);
+    }
+
+    .nav-sidebar .nav-link:hover {
+        background: var(--nos-sidebar-hover-bg) !important;
+        color: var(--nos-text) !important;
+    }
+
+    .nav-sidebar .nav-link:hover .nos-svg-icon,
+    .nav-sidebar .nav-link:hover .nav-icon {
+        color: var(--nos-primary);
+    }
+
+    .sidebar-light-teal .nav-sidebar > .nav-item > .nav-link.active,
+    .nav-sidebar > .nav-item > .nav-link.active {
+        background: var(--nos-sidebar-active-bg) !important;
+        color: var(--nos-sidebar-active-text) !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    .nav-sidebar > .nav-item > .nav-link.active::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 6px;
+        bottom: 6px;
+        width: 3px;
+        border-radius: 0 3px 3px 0;
+        background: var(--nos-primary);
+    }
+
+    .nav-sidebar > .nav-item > .nav-link.active .nos-svg-icon,
+    .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+        color: var(--nos-sidebar-active-text) !important;
+    }
+
+    .nav-treeview {
+        padding-left: 0.65rem !important;
+        margin-top: 2px;
+        margin-bottom: 4px;
+        border-left: 1px solid var(--nos-divider);
+        margin-left: 1rem;
+    }
+
+    .nav-treeview > .nav-item > .nav-link {
+        padding: 0.42rem 0.68rem !important;
+        font-size: 0.81rem;
+    }
+
+    .nav-treeview > .nav-item > .nav-link.active {
+        background: var(--nos-primary-soft) !important;
+        color: var(--nos-sidebar-active-text) !important;
+        font-weight: 600 !important;
+        box-shadow: none !important;
+    }
+
+    .nav-treeview > .nav-item > .nav-link.active .nos-svg-icon,
+    .nav-treeview > .nav-item > .nav-link.active .nav-icon {
+        color: var(--nos-sidebar-active-text) !important;
+    }
+
+    .nos-sidebar-divider {
+        border-top: 1px solid var(--nos-divider);
+        margin: 0.75rem 0.4rem;
+    }
+
+    .nos-sidebar-logout {
+        color: var(--nos-danger) !important;
+    }
+
+    .nos-sidebar-logout .nos-svg-icon {
+        color: var(--nos-danger) !important;
+    }
+
+    .nos-sidebar-logout:hover {
+        background: var(--nos-danger-soft) !important;
+        color: var(--nos-danger) !important;
+    }
+
+    /* ---------- Main Footer ---------- */
+    .main-footer {
+        background: var(--nos-surface) !important;
+        border-top: 1px solid var(--nos-border) !important;
+        color: var(--nos-text-muted) !important;
+        font-size: 0.8rem;
+        padding: 0.8rem 1.25rem;
+    }
+
+    .main-footer strong {
+        color: var(--nos-text);
+        font-weight: 600;
+    }
+
+    /* ---------- Command Palette (Ctrl+K) ---------- */
+    .nos-cmd-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 2050;
+        background: rgba(15, 23, 42, 0.52);
+        -webkit-backdrop-filter: blur(4px);
+        backdrop-filter: blur(4px);
+        display: none;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 10vh 16px 24px;
+    }
+
+    .nos-cmd-backdrop.open {
+        display: flex;
+    }
+
+    .nos-cmd-dialog {
+        width: 100%;
+        max-width: 560px;
+        background: var(--nos-surface-elevated);
+        border: 1px solid var(--nos-border);
+        border-radius: var(--nos-radius-lg);
+        box-shadow: var(--nos-shadow-lg);
+        overflow: hidden;
+        animation: nosModalIn 150ms ease-out;
+    }
+
+    .nos-cmd-input-wrap {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--nos-border);
+    }
+
+    .nos-cmd-input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: var(--nos-text);
+        font-size: 0.95rem;
+        outline: none;
+        font-family: var(--nos-font-sans);
+    }
+
+    .nos-cmd-input::placeholder {
+        color: var(--nos-input-placeholder);
+    }
+
+    .nos-cmd-list {
+        max-height: 360px;
+        overflow-y: auto;
+        padding: 0.5rem;
+    }
+
+    .nos-cmd-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--nos-radius-sm);
+        color: var(--nos-text);
+        text-decoration: none !important;
+        cursor: pointer;
+        transition: background var(--nos-transition);
+    }
+
+    .nos-cmd-item:hover,
+    .nos-cmd-item.active {
+        background: var(--nos-primary-soft);
+        color: var(--nos-primary);
+    }
+
+    .nos-cmd-item-left {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+    }
+
+    .nos-cmd-item-label {
+        font-size: 0.86rem;
+        font-weight: 600;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nos-cmd-item-group {
+        font-size: 0.72rem;
+        color: var(--nos-text-muted);
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border);
+        border-radius: var(--nos-radius-pill);
+        padding: 0.12rem 0.5rem;
+        white-space: nowrap;
+    }
+
+    .nos-cmd-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0.55rem 1rem;
+        border-top: 1px solid var(--nos-border);
+        background: var(--nos-surface-subtle);
+        font-size: 0.72rem;
+        color: var(--nos-text-muted);
+    }
+
+    /* ======================================================================
+       PORTAL SISWA — Executive Emerald App Shell (Fast, Clean, Mobile-First)
+       ====================================================================== */
+    body.layout-top-nav .main-header.nos-siswa-navbar {
+        background: var(--nos-surface) !important;
+        border-bottom: 1px solid var(--nos-border) !important;
+        box-shadow: var(--nos-shadow-xs) !important;
+        min-height: 60px;
+        padding: 0.4rem 1rem;
+    }
+
+    .nos-siswa-navbar-inner {
+        width: 100%;
+        max-width: 1140px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+    }
+
+    .nos-siswa-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.65rem;
+        min-width: 0;
+        text-decoration: none !important;
+    }
+
+    .nos-siswa-brand img {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        object-fit: contain;
+        background: var(--nos-primary-soft);
+        padding: 3px;
+        border: 1px solid var(--nos-primary-border);
+        flex-shrink: 0;
+    }
+
+    .nos-siswa-brand-title {
+        font-size: 0.96rem;
+        font-weight: 700;
+        color: var(--nos-text);
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nos-siswa-brand-sub {
+        font-size: 0.72rem;
+        color: var(--nos-text-muted);
+        display: block;
+    }
+
+    /* Refined hero band replacing legacy bgx.jpg + heavy sticky overlap */
+    body.layout-top-nav .sticky {
+        position: relative !important;
+        background: linear-gradient(135deg, #064E3B 0%, #047857 58%, #059669 100%) !important;
+        background-image:
+            radial-gradient(circle at 85% 20%, rgba(245, 158, 11, 0.20) 0%, transparent 40%),
+            linear-gradient(135deg, #064E3B 0%, #047857 60%, #059669 100%) !important;
+        height: 168px !important;
+        padding: 0 !important;
+        border-bottom-left-radius: 24px;
+        border-bottom-right-radius: 24px;
+        box-shadow: none;
+    }
+
+    body.layout-top-nav .overlap {
+        margin-top: -148px !important;
+        position: relative;
+        z-index: 2;
+    }
+
+    .siswa-profile-bar {
+        background: rgba(255, 255, 255, 0.14) !important;
+        border: 1px solid rgba(255, 255, 255, 0.24) !important;
+        border-radius: var(--nos-radius-lg) !important;
+        padding: 12px 16px !important;
+        margin-bottom: 16px !important;
+        box-shadow: none !important;
+        display: flex !important;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .siswa-profile-bar .avatar {
+        width: 58px !important;
+        height: 58px !important;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2.5px solid rgba(255, 255, 255, 0.88);
+        flex-shrink: 0;
+    }
+
+    /* Subtle Announcement Strip (replaces 1990s dark green marquee) */
+    .nos-ticker-bar {
+        background: var(--nos-surface);
+        border-top: 1px solid var(--nos-border);
+        color: var(--nos-text-secondary);
+        padding: 0.45rem 1rem;
+        font-size: 0.8rem;
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+    }
+
+    .nos-ticker-badge {
+        background: var(--nos-accent-soft);
+        color: var(--nos-accent);
+        border: 1px solid var(--nos-accent-border);
+        font-size: 0.68rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        padding: 0.12rem 0.5rem;
+        border-radius: var(--nos-radius-pill);
+        flex-shrink: 0;
+    }
+
+    /* Mobile Bottom Navigation Bar for Siswa (non-exam pages) */
+    .nos-bottom-nav {
+        display: none;
+    }
+
+    @media (max-width: 767.98px) {
+        .content-wrapper > .content-header {
+            padding: 0.85rem 0.85rem 0.35rem;
+        }
+
+        .content-wrapper > .content {
+            padding: 0.4rem 0.85rem 1.5rem;
+        }
+
+        .sidebar-mini .main-header.navbar {
+            padding: 0 0.65rem;
+        }
+
+        .nos-page-crumb-title {
+            max-width: 145px;
+            font-size: 0.86rem;
+        }
+
+        body.layout-top-nav .sticky {
+            height: 146px !important;
+            border-bottom-left-radius: 18px;
+            border-bottom-right-radius: 18px;
+        }
+
+        body.layout-top-nav .overlap {
+            margin-top: -130px !important;
+        }
+
+        body.nos-has-bottom-nav .content-wrapper {
+            padding-bottom: 72px !important;
+        }
+
+        body.nos-has-bottom-nav .nos-bottom-nav {
+            position: fixed;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            z-index: 1040;
+            height: 62px;
+            background: var(--nos-surface);
+            border-top: 1px solid var(--nos-border);
+            box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            padding: 0 4px;
+        }
+
+        .nos-bottom-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            color: var(--nos-text-muted);
+            font-size: 0.66rem;
+            font-weight: 600;
+            text-decoration: none !important;
+            transition: color var(--nos-transition);
+        }
+
+        .nos-bottom-nav-item.active,
+        .nos-bottom-nav-item:hover {
+            color: var(--nos-primary);
+        }
+
+        .nos-bottom-nav-item.active .nos-svg-icon {
+            transform: translateY(-1px);
+        }
+    }
+
+    @keyframes nosModalIn {
+        from {
+            opacity: 0;
+            transform: translateY(8px) scale(0.985);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+    }
+}

@@ -1,141 +1,145 @@
+<?php
+$dash = strtolower((string)$this->uri->segment(1));
+$cbt  = strtolower((string)$this->uri->segment(2));
+$is_exam_page    = ($cbt === 'penilaian');
+$need_summernote = in_array($cbt, ['penilaian', 'bukamateri', 'bukatugas', 'materi', 'tugas'], true);
+$need_datatables = !$is_exam_page && $cbt !== 'konfirmasi';
+$need_dropify    = in_array($cbt, ['bukamateri', 'bukatugas'], true);
+$has_ticker      = !$is_exam_page && !empty($running_text);
+?>
 </div>
 <!-- /.content-wrapper -->
 
-<!-- Main Footer -->
-<script src="<?= base_url() ?>/assets/app/js/jquery.marquee.min.js"></script>
-<?php $is_exam_page = $this->uri->segment(2) == 'penilaian'; ?>
-<div class="ej-ticker-bar <?= $is_exam_page ? 'd-none' : '' ?>">
-    <div id="running-text-siswa" class="marquee" style="overflow: hidden;"></div>
-</div>
+<?php if ($has_ticker): ?>
+    <div class="nos-ticker-bar">
+        <span class="nos-ticker-badge">Info</span>
+        <div id="running-text-siswa" class="marquee flex-grow-1" style="overflow: hidden;"></div>
+    </div>
+<?php endif; ?>
+
+<?php if (!$is_exam_page): ?>
+    <!-- Mobile Bottom Navigation Bar (Siswa) -->
+    <nav class="nos-bottom-nav" id="nosSiswaBottomNav" aria-label="Navigasi Siswa">
+        <a href="<?= base_url('dashboard') ?>" class="nos-bottom-nav-item <?= $dash === 'dashboard' ? 'active' : '' ?>" data-cbt="0">
+            <?= nos_icon('home', 19) ?><span>Beranda</span>
+        </a>
+        <a href="<?= base_url('siswa/jadwalpelajaran') ?>" class="nos-bottom-nav-item <?= $cbt === 'jadwalpelajaran' ? 'active' : '' ?>" data-cbt="0">
+            <?= nos_icon('calendar', 19) ?><span>Jadwal</span>
+        </a>
+        <a href="<?= base_url('siswa/materi') ?>" class="nos-bottom-nav-item <?= in_array($cbt, ['materi', 'bukamateri', 'tugas', 'bukatugas'], true) ? 'active' : '' ?>" data-cbt="0">
+            <?= nos_icon('book-open', 19) ?><span>Materi</span>
+        </a>
+        <a href="<?= base_url('siswa/cbt') ?>" class="nos-bottom-nav-item <?= in_array($cbt, ['cbt', 'konfirmasi'], true) ? 'active' : '' ?>" data-cbt="1">
+            <?= nos_icon('graduation', 19) ?><span>Ujian</span>
+        </a>
+        <a href="<?= base_url('siswa/hasil') ?>" class="nos-bottom-nav-item <?= $cbt === 'hasil' ? 'active' : '' ?>" data-cbt="1">
+            <?= nos_icon('award', 19) ?><span>Nilai</span>
+        </a>
+    </nav>
+<?php endif; ?>
 
 <footer class="main-footer d-none">
     <strong><?= !empty($setting->sekolah) ? html_escape($setting->sekolah) : (!empty($setting->nama_aplikasi) ? html_escape($setting->nama_aplikasi) : 'NOS') ?></strong>
-    <div class="float-right d-none d-sm-inline-block">
-        &copy; <?= date('Y') ?>
-    </div>
+    <div class="float-right d-none d-sm-inline-block">&copy; <?= date('Y') ?></div>
 </footer>
 
-<!-- Control Sidebar -->
-<aside class="control-sidebar control-sidebar-dark">
-    <!-- Control sidebar content goes here -->
-</aside>
-<!-- /.control-sidebar -->
+<aside class="control-sidebar control-sidebar-dark"></aside>
 
-<!-- Required JS -->
-<!-- v3 -->
-<!-- Resolve conflict in jQuery UI tooltip with Bootstrap tooltip -->
+</div>
+
+<!-- Core Runtime JS -->
 <script>
-    $.widget.bridge('uibutton', $.ui.button);
-
-    var runningText = JSON.parse('<?= json_encode($running_text) ?>');
-    //console.log('runn', runningText);
-    var teks = '';
-    $.each(runningText, function (i, v) {
-        teks += '<span class="ml-3 mr-3">' + v.text + '</span> &bull; '
-    });
-
-    $('#running-text-siswa').html(teks);
-
-    $('.marquee').marquee({
-        duration: 15000,
-        //gap in pixels between the tickers
-        gap: 20,
-        delayBeforeStart: 1,
-        direction: 'left',
-        //true or false - should the marquee be duplicated to show an effect of continues flow
-        duplicated: true
-    });
-
+    if ($.widget && $.ui && $.ui.button) {
+        $.widget.bridge('uibutton', $.ui.button);
+    }
 </script>
-<!-- DataTables -->
-<script src="<?= base_url() ?>/assets/plugins/datatables/jquery.dataTables.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js"></script>
+<script src="<?= base_url('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 
-<script src="<?= base_url() ?>/assets/plugins/pace-progress/pace.min.js"></script>
-<!-- Bootstrap 4 -->
-<script src="<?= base_url() ?>/assets/plugins/bootstrap/js/bootstrap.bundle.min.js"></script>
-<!-- Summernote -->
-<script src="<?= base_url() ?>/assets/plugins/summernote/summernote-bs4.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/summernote/plugin/audio/summernote-audio.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/summernote/plugin/file/summernote-file.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/summernote/plugin/gallery/dist/summernote-gallery.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/summernote/plugin/math/summernote-math.js"></script>
-<!-- overlayScrollbars -->
-<script src="<?= base_url() ?>/assets/plugins/overlayScrollbars/js/jquery.overlayScrollbars.min.js"></script>
-<!-- Toastr -->
-<script src="<?= base_url() ?>/assets/plugins/toastr/toastr.min.js"></script>
-<!-- Select2 -->
-<script src="<?= base_url() ?>/assets/plugins/select2/js/select2.full.min.js"></script>
-<!-- multi select -->
-<script src="<?= base_url() ?>/assets/plugins/multiselect/js/jquery.multi-select.js"></script>
-<!-- Bootstrap Switch -->
-<script src="<?= base_url() ?>/assets/plugins/bootstrap-switch/js/bootstrap-switch.min.js"></script>
-<script src="<?= base_url() ?>/assets/plugins/dropify/js/dropify.min.js"></script>
-<script src="<?= base_url() ?>/assets/app/js/jquery.toast.min.js"></script>
+<?php if ($has_ticker): ?>
+    <script src="<?= base_url('assets/app/js/jquery.marquee.min.js') ?>"></script>
+    <script>
+        (function () {
+            try {
+                var runningText = <?= json_encode($running_text) ?>;
+                var teks = '';
+                $.each(runningText || [], function (i, v) {
+                    if (v && v.text) teks += '<span class="mx-3">' + v.text + '</span> &bull; ';
+                });
+                if (teks) {
+                    $('#running-text-siswa').html(teks).marquee({
+                        duration: 18000, gap: 24, delayBeforeStart: 1, direction: 'left', duplicated: true
+                    });
+                }
+            } catch (e) {}
+        })();
+    </script>
+<?php endif; ?>
 
-<!-- TimeAgo -->
-<script src="<?= base_url() ?>/assets/plugins/jquery-timeago/jquery.timeago.js" type="text/javascript"></script>
-<!-- AdminLTE App -->
-<script src="<?= base_url() ?>/assets/adminlte/dist/js/adminlte.js"></script>
+<?php if ($need_datatables): ?>
+    <script src="<?= base_url('assets/plugins/datatables/jquery.dataTables.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/datatables-bs4/js/dataTables.bootstrap4.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/datatables-responsive/js/dataTables.responsive.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/datatables-responsive/js/responsive.bootstrap4.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/select2/js/select2.full.min.js') ?>"></script>
+<?php endif; ?>
 
-<!-- App JS -->
-<script src="<?= base_url() ?>/assets/app/js/show.toast.js"></script>
-<script src="<?= base_url() ?>/assets/app/js/dashboard_guru.js"></script>
+<?php if ($need_summernote): ?>
+    <script src="<?= base_url('assets/plugins/summernote/summernote-bs4.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/summernote/plugin/audio/summernote-audio.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/summernote/plugin/file/summernote-file.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/summernote/plugin/gallery/dist/summernote-gallery.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/summernote/plugin/math/summernote-math.js') ?>"></script>
+<?php endif; ?>
 
-<!-- Custom JS -->
+<?php if ($need_dropify): ?>
+    <script src="<?= base_url('assets/plugins/dropify/js/dropify.min.js') ?>"></script>
+<?php endif; ?>
+
+<script src="<?= base_url('assets/plugins/jquery-timeago/jquery.timeago.js') ?>"></script>
+<script src="<?= base_url('assets/adminlte/dist/js/adminlte.min.js') ?>"></script>
+<script src="<?= base_url('assets/app/js/nos-ui.js?v=20261124') ?>"></script>
+
 <script type="text/javascript">
-    $.fn.dataTableExt.oApi.fnPagingInfo = function (oSettings) {
-        return {
-            "iStart": oSettings._iDisplayStart,
-            "iEnd": oSettings.fnDisplayEnd(),
-            "iLength": oSettings._iDisplayLength,
-            "iTotal": oSettings.fnRecordsTotal(),
-            "iFilteredTotal": oSettings.fnRecordsDisplay(),
-            "iPage": Math.ceil(oSettings._iDisplayStart / oSettings._iDisplayLength),
-            "iTotalPages": Math.ceil(oSettings.fnRecordsDisplay() / oSettings._iDisplayLength)
+    if ($.fn.dataTableExt && $.fn.dataTableExt.oApi) {
+        $.fn.dataTableExt.oApi.fnPagingInfo = function (oSettings) {
+            return {
+                "iStart": oSettings._iDisplayStart,
+                "iEnd": oSettings.fnDisplayEnd(),
+                "iLength": oSettings._iDisplayLength,
+                "iTotal": oSettings.fnRecordsTotal(),
+                "iFilteredTotal": oSettings.fnRecordsDisplay(),
+                "iPage": Math.ceil(oSettings._iDisplayStart / oSettings._iDisplayLength),
+                "iTotalPages": Math.ceil(oSettings.fnRecordsDisplay() / oSettings._iDisplayLength)
+            };
         };
-    };
+    }
 
     function ajaxcsrf() {
         var csrfname = '<?= $this->security->get_csrf_token_name() ?>';
         var csrfhash = '<?= $this->security->get_csrf_hash() ?>';
         var csrf = {};
         csrf[csrfname] = csrfhash;
-        $.ajaxSetup({
-            "data": csrf
-        });
+        $.ajaxSetup({ "data": csrf });
     }
 
     function reload_ajax() {
-        table.ajax.reload();
+        if (typeof table !== 'undefined' && table && table.ajax) {
+            table.ajax.reload();
+        }
     }
 
-    var initDestroyTimeOutPace = function () {
-        var counter = 0;
-
-        var refreshIntervalId = setInterval(function () {
-            var progress;
-
-            if (typeof $('.pace-progress').attr('data-progress-text') !== 'undefined') {
-                progress = Number($('.pace-progress').attr('data-progress-text').replace("%", ''));
+    $(document).ready(function () {
+        ajaxcsrf();
+        if (localStorage.getItem('nos.cbtMode') === '1') {
+            var nav = document.getElementById('nosSiswaBottomNav');
+            if (nav) {
+                var hidden = nav.querySelectorAll('[data-cbt="0"]');
+                for (var i = 0; i < hidden.length; i++) hidden[i].style.display = 'none';
+                nav.style.gridTemplateColumns = 'repeat(2, 1fr)';
             }
-
-            if (progress === 99) {
-                counter++;
-            }
-
-            if (counter > 50) {
-                clearInterval(refreshIntervalId);
-                Pace.stop();
-            }
-        }, 100);
-    };
-    initDestroyTimeOutPace();
-
+        }
+    });
 </script>
 
 </body>
-
 </html>

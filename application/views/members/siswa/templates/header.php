@@ -1,192 +1,151 @@
+<?php
+require_once(APPPATH . 'views/_templates/nos_icons.php');
+$dash = strtolower((string)$this->uri->segment(1));
+$cbt  = strtolower((string)$this->uri->segment(2));
+$is_exam_page = ($cbt === 'penilaian');
+$need_summernote = in_array($cbt, ['penilaian', 'bukamateri', 'bukatugas', 'materi', 'tugas'], true);
+$need_datatables = !$is_exam_page && $cbt !== 'konfirmasi';
+$need_dropify    = in_array($cbt, ['bukamateri', 'bukatugas'], true);
+$need_katex      = in_array($cbt, ['penilaian', 'bukamateri', 'bukatugas', 'hasil'], true);
+
+$logo_app = empty($setting->logo_kiri) ? base_url('assets/img/brand-mark.svg') : base_url($setting->logo_kiri);
+$app_name = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
+?>
 <!DOCTYPE html>
-<html>
+<html lang="id" data-theme="light">
 
 <head>
-
-    <!-- Meta Tag -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title><?= $judul ?></title>
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    <?php $logo_app = $setting->logo_kiri == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kiri; ?>
-    <link rel="shortcut icon" href="<?= $logo_app ?>" type="image/x-icon">
+    <title><?= html_escape($judul) ?> — <?= html_escape($app_name) ?></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="shortcut icon" href="<?= empty($setting->logo_kiri) ? base_url('assets/img/favicon.png') : base_url($setting->logo_kiri) ?>" type="image/x-icon">
 
-    <!-- Required CSS -->
-    <!-- v3 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet"
-          href="<?= base_url() ?>/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/all.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/fontawesome.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/v4-shims.min.css">
-    <!-- Ionicons -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/Ionicons/css/ionicons.min.css">
-    <!-- pace-progress -->
-    <link rel="stylesheet"
-          href="<?= base_url() ?>/assets/plugins/pace-progress/themes/silver/pace-theme-center-circle.css">
-    <!-- Select2 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2/css/select2.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
-    <!-- multi select -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/multiselect/css/multi-select.css">
-    <!-- overlayScrollbars -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
-    <!-- summernote -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/summernote/summernote-bs4.css">
-    <!-- iCheck for checkboxes and radio inputs -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
-    <!-- Toastr -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/jquery.toast.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/toastr/toastr.min.css">
-    <!-- SweetAlert2 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/dropify/css/dropify.min.css">
+    <!-- Self-hosted Modern Typography -->
+    <link rel="stylesheet" href="<?= base_url('assets/fonts/plus-jakarta-sans/plus-jakarta-sans.css') ?>">
 
-    <!-- Datatables Buttons -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+    <!-- Core UI & Icons -->
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/fontawesome-free/css/all.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/fontawesome-free/css/v4-shims.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
 
-    <!-- textarea editor -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/katex/katex.css">
-    <!-- /texarea editor; -->
+    <?php if ($need_datatables): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/select2/css/select2.min.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_dropify): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/dropify/css/dropify.min.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_summernote): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/summernote/summernote-bs4.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_katex): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/katex/katex.css') ?>">
+    <?php endif; ?>
+    <?php if ($is_exam_page): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/fields-linker/fieldsLinker.css') ?>">
+    <?php endif; ?>
 
-    <!-- fonts -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/poppins.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/calibri.css">
+    <!-- Base Engine + NOS Executive Emerald Design System -->
+    <link rel="stylesheet" href="<?= base_url('assets/adminlte/dist/css/adminlte.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/mystyle.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-core.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-components.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/print-safe.css?v=20261124') ?>">
 
-    <!-- Theme style -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/adminlte.min.css">
-
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/show.toast.css">
-    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/plugins/fields-linker/fieldsLinker.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/emerald-jelly.css?v=20261122">
-
-    <!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-    <!--[if lt IE 9]>
-    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-    <![endif]-->
-
-    <!-- jQuery -->
-    <script src="<?= base_url() ?>/assets/plugins/jquery/jquery.min.js"></script>
-    <!-- jQuery UI 1.11.4 -->
-    <script src="<?= base_url() ?>/assets/plugins/jquery-ui/jquery-ui.min.js"></script>
-
-    <!-- SweetAlert2 -->
-    <script src="<?= base_url() ?>/assets/plugins/sweetalert2/sweetalert2.min.js"></script>
-
-    <script defer src="<?= base_url() ?>/assets/plugins/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
+    <!-- Core Head Scripts -->
+    <script src="<?= base_url('assets/plugins/jquery/jquery.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/jquery-ui/jquery-ui.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/sweetalert2/sweetalert2.min.js') ?>"></script>
+    <?php if ($need_katex): ?>
+        <script defer src="<?= base_url('assets/plugins/katex/contrib/auto-render.min.js') ?>" onload="if(typeof renderMathInElement==='function')renderMathInElement(document.body);"></script>
+    <?php endif; ?>
 
     <style>
-        .linker-list p {
-            margin-bottom: .5rem;
-            margin-top: .5rem;
-        }
+        .linker-list p { margin-bottom: .5rem; margin-top: .5rem; }
     </style>
 </head>
 
 <script type="text/javascript">
-    let base_url = '<?=base_url()?>';
+    let base_url = '<?= base_url() ?>';
 </script>
 
 <?php
-
-function buat_tanggal($str)
-{
-    $str = str_replace("Jan", "Januari", $str);
-    $str = str_replace("Feb", "Februari", $str);
-    $str = str_replace("Mar", "Maret", $str);
-    $str = str_replace("Apr", "April", $str);
-    $str = str_replace("May", "Mei", $str);
-    $str = str_replace("Jun", "Juni", $str);
-    $str = str_replace("Jul", "Juli", $str);
-    $str = str_replace("Aug", "Agustus", $str);
-    $str = str_replace("Sep", "September", $str);
-    $str = str_replace("Oct", "Oktober", $str);
-    $str = str_replace("Nov", "Nopember", $str);
-    $str = str_replace("Dec", "Desember", $str);
-    $str = str_replace("Mon", "Senin", $str);
-    $str = str_replace("Tue", "Selasa", $str);
-    $str = str_replace("Wed", "Rabu", $str);
-    $str = str_replace("Thu", "Kamis", $str);
-    $str = str_replace("Fri", "Jumat", $str);
-    $str = str_replace("Sat", "Sabtu", $str);
-    $str = str_replace("Sun", "Minggu", $str);
-    return $str;
+if (!function_exists('buat_tanggal')) {
+    function buat_tanggal($str)
+    {
+        $map = [
+            'Jan'=>'Januari','Feb'=>'Februari','Mar'=>'Maret','Apr'=>'April','May'=>'Mei','Jun'=>'Juni',
+            'Jul'=>'Juli','Aug'=>'Agustus','Sep'=>'September','Oct'=>'Oktober','Nov'=>'Nopember','Dec'=>'Desember',
+            'Mon'=>'Senin','Tue'=>'Selasa','Wed'=>'Rabu','Thu'=>'Kamis','Fri'=>'Jumat','Sat'=>'Sabtu','Sun'=>'Minggu'
+        ];
+        return strtr($str, $map);
+    }
 }
 
-function singkat_tanggal($str)
-{
-    $str = str_replace("Jan", "Jan", $str);
-    $str = str_replace("Feb", "Feb", $str);
-    $str = str_replace("Mar", "Mar", $str);
-    $str = str_replace("Apr", "Apr", $str);
-    $str = str_replace("May", "Mei", $str);
-    $str = str_replace("Jun", "Jun", $str);
-    $str = str_replace("Jul", "Jul", $str);
-    $str = str_replace("Aug", "Aug", $str);
-    $str = str_replace("Sep", "Sep", $str);
-    $str = str_replace("Oct", "Okt", $str);
-    $str = str_replace("Nov", "Nov", $str);
-    $str = str_replace("Dec", "Des", $str);
-    $str = str_replace("Mon", "Sen", $str);
-    $str = str_replace("Tue", "Sel", $str);
-    $str = str_replace("Wed", "Rab", $str);
-    $str = str_replace("Thu", "Kam", $str);
-    $str = str_replace("Fri", "Jum", $str);
-    $str = str_replace("Sat", "Sab", $str);
-    $str = str_replace("Sun", "Min", $str);
-    return $str;
+if (!function_exists('singkat_tanggal')) {
+    function singkat_tanggal($str)
+    {
+        $map = [
+            'May'=>'Mei','Oct'=>'Okt','Dec'=>'Des',
+            'Mon'=>'Sen','Tue'=>'Sel','Wed'=>'Rab','Thu'=>'Kam','Fri'=>'Jum','Sat'=>'Sab','Sun'=>'Min'
+        ];
+        return strtr($str, $map);
+    }
 }
 
-$dash = $this->uri->segment(1);
-$cbt = $this->uri->segment(2);
 $exludes = ["dashboard", "penilaian"];
 $dnone = in_array($dash, $exludes) || in_array($cbt, $exludes) ? 'invisible' : '';
-
-$display_clock = $this->uri->segment(2) == "penilaian" ? '' : 'd-none';
-$display_logout = $this->uri->segment(2) == "penilaian" ? 'd-none' : '';
+$display_clock  = $is_exam_page ? '' : 'd-none';
+$display_logout = $is_exam_page ? 'd-none' : '';
 ?>
 
-<body class="layout-top-nav layout-navbar-fixed">
+<body class="layout-top-nav layout-navbar-fixed <?= $is_exam_page ? '' : 'nos-has-bottom-nav' ?>">
 <div class="wrapper">
-    <nav class="main-header navbar navbar-expand-md navbar-dark navbar-green border-bottom-0">
-        <ul class="navbar-nav ml-2 <?= $dnone ?>" id="back">
-            <li class="nav-item">
-                <a href="<?= base_url('dashboard') ?>" type="button" class="btn btn-success" id="url-back">
-                    <i class="fas fa-arrow-left mr-2"></i><span class="d-none d-sm-inline-block ml-1">Beranda</span>
+    <nav class="main-header navbar navbar-expand-md navbar-light nos-siswa-navbar">
+        <div class="nos-siswa-navbar-inner">
+            <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                <div class="<?= $dnone ?>" id="back">
+                    <a href="<?= base_url('dashboard') ?>" class="btn btn-sm btn-default" id="url-back">
+                        <?= nos_icon('arrow-left', 15) ?>
+                        <span class="d-none d-sm-inline-block">Beranda</span>
+                    </a>
+                </div>
+                <a href="<?= base_url($is_exam_page ? '#' : 'dashboard') ?>" class="nos-siswa-brand" <?= $is_exam_page ? 'onclick="return false;"' : '' ?>>
+                    <img src="<?= $logo_app ?>" alt="<?= html_escape($app_name) ?>" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
+                    <div style="min-width:0;">
+                        <div class="nos-siswa-brand-title"><?= html_escape($app_name) ?></div>
+                        <span class="nos-siswa-brand-sub">TP <?= html_escape($tp_active->tahun) ?> &bull; Smt <?= html_escape($smt_active->smt) ?></span>
+                    </div>
                 </a>
-            </li>
-        </ul>
-        <div class="mx-auto text-white text-center" style="line-height: 1">
-            <span class="text-lg p-0"><?= $setting->nama_aplikasi ?></span>
-            <br>
-            <small>Tahun Pelajaran: <?= $tp_active->tahun ?> Smt:<?= $smt_active->smt ?></small>
+            </div>
+
+            <div class="d-flex align-items-center" style="gap: 0.45rem;">
+                <div class="nos-clock-pill <?= $display_clock ?>">
+                    <?= nos_icon('clock', 14) ?>
+                    <div id="live-clock">--:--</div>
+                </div>
+                <div class="<?= $display_logout ?>">
+                    <button type="button" onclick="logout()" class="btn btn-sm btn-outline-danger font-weight-bold">
+                        <?= nos_icon('logout', 15) ?>
+                        <span class="d-none d-sm-inline-block">Keluar</span>
+                    </button>
+                </div>
+            </div>
         </div>
-        <ul class="navbar-nav <?= $display_clock ?>">
-            <li class="nav-item">
-                <div id="live-clock" class="text-right text-white"></div>
-            </li>
-        </ul>
-        <ul class="navbar-nav <?= $display_logout ?>">
-            <li class="nav-item">
-                <button onclick="logout()" class="btn btn-danger btn-outline-light">
-                    <span class="d-none d-sm-inline-block mr-2">Logout</span><i class="fas fa-sign-out-alt"></i>
-                </button>
-            </li>
-        </ul>
     </nav>
 
     <script type="text/javascript">
-        const isLogin = localStorage.getItem('nos.cbtMode')
-        const isCbtMode = isLogin ? isLogin === '1' : false
+        const isLogin = localStorage.getItem('nos.cbtMode');
+        const isCbtMode = isLogin ? isLogin === '1' : false;
         if (isCbtMode) {
             $("a#url-back").attr("href", base_url + 'siswa/cbt');
             if ('<?= $cbt ?>' === 'cbt') {
-                $('#back').addClass('d-none')
+                $('#back').addClass('d-none');
             }
         }
     </script>

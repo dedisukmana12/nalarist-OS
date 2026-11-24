@@ -1,137 +1,114 @@
+<?php
+require_once(APPPATH . 'views/_templates/nos_icons.php');
+$uri1 = strtolower((string)$this->uri->segment(1));
+$logo_app = empty($setting->logo_kiri) ? base_url('assets/img/favicon.png') : base_url($setting->logo_kiri);
+$app_name = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
+
+$need_dt_buttons = in_array($uri1, ['cbtbanksoal', 'users', 'useradmin', 'userguru', 'usersiswa', 'datasiswa', 'datamapel', 'dataguru', 'cbtnilai', 'cbtrekap', 'cbtanalisis', 'dataalumni'], true);
+$need_summernote = in_array($uri1, ['cbtbanksoal', 'kelasmateri', 'kelastugas', 'pengumuman', 'cbtanalisis', 'cbtnilai', 'cbtstatus'], true);
+$need_dropify    = in_array($uri1, ['settings', 'datasiswa', 'dataguru', 'cbtbanksoal', 'kelasmateri', 'kelastugas', 'pengumuman', 'useradmin', 'users', 'rapor', 'bukurapor', 'dataalumni'], true);
+$need_dualselect = ($uri1 === 'datakelas');
+$need_pignose    = ($uri1 === 'kelasmateri');
+$need_banksoal   = ($uri1 === 'cbtbanksoal');
+$need_katex      = in_array($uri1, ['cbtbanksoal', 'cbtanalisis', 'cbtnilai', 'cbtstatus', 'kelasmateri', 'kelastugas', 'aichat', 'aiknowledge'], true);
+?>
 <!DOCTYPE html>
-<html>
+<html lang="id" data-theme="light">
 
 <head>
-
-    <!-- Meta Tag -->
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
-    <title><?= $judul ?></title>
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" name="viewport">
-    <?php $logo_app = $setting->logo_kiri == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kiri; ?>
+    <title><?= html_escape($judul) ?> — <?= html_escape($app_name) ?></title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="shortcut icon" href="<?= $logo_app ?>" type="image/x-icon">
 
-    <!-- Required CSS -->
-    <!-- v3 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css">
-    <link rel="stylesheet"
-          href="<?= base_url() ?>/assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css">
-    <!-- Font Awesome -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/all.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/fontawesome.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/fontawesome-free/css/v4-shims.min.css">
-    <!-- Ionicons -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/Ionicons/css/ionicons.min.css">
-    <!-- iCheck -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css">
-    <!-- JQVMap -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/jqvmap/jqvmap.min.css">
-    <!-- pace-progress -->
-    <link rel="stylesheet"
-          href="<?= base_url() ?>/assets/plugins/pace-progress/themes/silver/pace-theme-center-circle.css">
-    <!-- Select2 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2/css/select2.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css">
-    <!-- multi select -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/multiselect/css/multi-select.css">
-    <!-- overlayScrollbars -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css">
-    <!-- Datetime picker -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/jquery-datetimepicker/jquery.datetimepicker.min.css">
-    <!-- Tempusdominus Bbootstrap 4 -->
-    <link rel="stylesheet"
-          href="<?= base_url() ?>/assets/plugins/tempusdominus-bootstrap-4/css/tempusdominus-bootstrap-4.min.css">
-    <!-- Toastr -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/jquery.toast.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/toastr/toastr.min.css">
-    <!-- SweetAlert2 -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/dropify/css/dropify.min.css">
+    <!-- Prevent Dark Mode flash before first paint -->
+    <script>
+        (function(){try{var t=localStorage.getItem('nos.theme');if(t==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}})();
+    </script>
 
-    <!-- Datatables Buttons -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css">
+    <!-- Self-hosted Modern Typography (100% Offline LAN Ready) -->
+    <link rel="stylesheet" href="<?= base_url('assets/fonts/plus-jakarta-sans/plus-jakarta-sans.css') ?>">
 
-    <!-- fonts -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/poppins.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/calibri.css">
-    <!--
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/montserrat.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/fonts.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/uthmanic.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/scheherazade.css">
-	-->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/show.toast.css">
+    <!-- Core UI & Icons -->
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/fontawesome-free/css/all.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/fontawesome-free/css/v4-shims.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-bs4/css/dataTables.bootstrap4.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-responsive/css/responsive.bootstrap4.min.css') ?>">
+    <?php if ($need_dt_buttons): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/datatables-buttons/css/buttons.bootstrap4.min.css') ?>">
+    <?php endif; ?>
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/icheck-bootstrap/icheck-bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/select2/css/select2.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/overlayScrollbars/css/OverlayScrollbars.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/jquery-datetimepicker/jquery.datetimepicker.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/sweetalert2-theme-bootstrap-4/bootstrap-4.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/pace-progress/themes/silver/pace-theme-center-circle.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/plugins/ios-switch/component-custom-switch.min.css') ?>">
 
-    <!-- Theme style -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/adminlte/dist/css/adminlte.min.css">
+    <!-- Conditional Plugin CSS -->
+    <?php if ($need_dropify): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/dropify/css/dropify.min.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_summernote): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/summernote/summernote-bs4.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/summernote/plugin/audio/summernote-audio.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_katex): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/katex/katex.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_dualselect): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/multiselect/css/multi-select.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/DualSelectList/css/bala.DualSelectList.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_pignose): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/pignose/css/pignose.calendar.css') ?>">
+    <?php endif; ?>
+    <?php if ($need_banksoal): ?>
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/bootstrap-icon/bootstrap-icons.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/plugins/fields-linker/fieldsLinker.css') ?>">
+        <link rel="stylesheet" href="<?= base_url('assets/app/css/stylised.css') ?>">
+    <?php endif; ?>
 
-    <!-- textarea editor -->
-    <!-- summernote -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/summernote/summernote-bs4.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/summernote/plugin/audio/summernote-audio.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/katex/katex.css">
-    <!-- /texarea editor; -->
-    <!-- Custom CSS -->
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/mystyle.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/DualSelectList/css/bala.DualSelectList.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/weekCalendar.css">
+    <!-- Base Bootstrap/AdminLTE Engine + Legacy Helpers -->
+    <link rel="stylesheet" href="<?= base_url('assets/adminlte/dist/css/adminlte.min.css') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/mystyle.css') ?>">
 
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/bootstrap-icon/bootstrap-icons.css">
+    <!-- NOS Executive Emerald Design System (Modular & Print-Safe) -->
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-core.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-components.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/print-safe.css?v=20261124') ?>">
 
-    <link href="<?= base_url() ?>/assets/plugins/ios-switch/component-custom-switch.min.css" rel="stylesheet">
-	<!-- HTML5 Shim and Respond.js IE8 support of HTML5 elements and media queries -->
-    <!-- WARNING: Respond.js doesn't work if you view the page via file:// -->
-    <!--[if lt IE 9]>
-    <script src="https://oss.maxcdn.com/html5shiv/3.7.3/html5shiv.min.js"></script>
-    <script src="https://oss.maxcdn.com/respond/1.4.2/respond.min.js"></script>
-    <![endif]-->
-
-    <!-- jQuery -->
-    <script src="<?= base_url() ?>/assets/plugins/jquery/jquery.min.js"></script>
-    <!-- jQuery UI 1.11.4 -->
-    <script src="<?= base_url() ?>/assets/plugins/jquery-ui/jquery-ui.min.js"></script>
-
-    <script type="text/javascript"
-            src="<?= base_url() ?>/assets/plugins/DualSelectList/js/bala.DualSelectList.jquery.js"></script>
-
-    <script defer src="<?= base_url() ?>/assets/plugins/katex/contrib/auto-render.min.js" onload="renderMathInElement(document.body);"></script>
-    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/app/css/stylised.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/plugins/contextmenu/jquery.contextmenu.css">
-    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/plugins/fields-linker/fieldsLinker.css">
-    <link rel="stylesheet" type="text/css" href="<?= base_url() ?>/assets/plugins/pignose/css/pignose.calendar.css">
-    <link rel="stylesheet" href="<?= base_url() ?>/assets/app/css/emerald-jelly.css?v=20261122">
+    <!-- Core Head Scripts (jQuery must load before inline view scripts) -->
+    <script src="<?= base_url('assets/plugins/jquery/jquery.min.js') ?>"></script>
+    <script src="<?= base_url('assets/plugins/jquery-ui/jquery-ui.min.js') ?>"></script>
+    <?php if ($need_dualselect): ?>
+        <script src="<?= base_url('assets/plugins/DualSelectList/js/bala.DualSelectList.jquery.js') ?>"></script>
+    <?php endif; ?>
+    <?php if ($need_katex): ?>
+        <script defer src="<?= base_url('assets/plugins/katex/contrib/auto-render.min.js') ?>" onload="if(typeof renderMathInElement==='function')renderMathInElement(document.body);"></script>
+    <?php endif; ?>
 
     <style>
         page {
             background: white;
             display: block;
-            margin: 0 auto;
-            margin-bottom: 0.5cm;
+            margin: 0 auto 0.5cm;
             box-shadow: none;
         }
-
-        page[size="A4"][layout="potrait"] {
-            width: 21cm;
-            height: 29.7cm;
-        }
-
-        page[size="A4"] {
-            width: 29.7cm;
-            height: 21cm;
-        }
-
-        .linker-list p {
-            margin-bottom: .5rem;
-            margin-top: .5rem;
-        }
+        page[size="A4"][layout="potrait"] { width: 21cm; height: 29.7cm; }
+        page[size="A4"] { width: 29.7cm; height: 21cm; }
+        .linker-list p { margin-bottom: .5rem; margin-top: .5rem; }
     </style>
 </head>
 <script>
-    let base_url = '<?=base_url()?>';
+    let base_url = '<?= base_url() ?>';
     let globalToken;
     let adaJadwalUjian;
 </script>
-<script src="<?= base_url() ?>/assets/app/js/generate.js"></script>
+<script src="<?= base_url('assets/app/js/generate.js') ?>"></script>
 <script type="text/javascript">
     let tp_active = '<?= $tp_active->tahun ?>';
     let smt_active = '<?= $smt_active->smt ?>';
@@ -140,43 +117,24 @@
 
     function startTime() {
         var today = new Date();
-        var h = today.getHours();
-        var m = today.getMinutes();
-        var s = today.getSeconds();
-        m = checkTime(m);
-        s = checkTime(s);
-
+        var h = checkTime(today.getHours());
+        var m = checkTime(today.getMinutes());
+        var s = checkTime(today.getSeconds());
         $('#live-clock').html('<span class="text-lg">' + h + ':' + m + '</span>:' + s);
         setTimeout(startTime, 1000);
     }
 
     function checkTime(i) {
-        if (i < 10) {
-            i = "0" + i
-        }
-        return i;
+        return i < 10 ? "0" + i : i;
     }
 
     function buat_tanggal_indonesia(str) {
-        str = str.replace("Jan", "Januari");
-        str = str.replace("Feb", "Februari");
-        str = str.replace("Mar", "Maret");
-        str = str.replace("Apr", "April");
-        str = str.replace("May", "Mei");
-        str = str.replace("Jun", "Juni");
-        str = str.replace("Jul", "Juli");
-        str = str.replace("Aug", "Agustus");
-        str = str.replace("Sep", "September");
-        str = str.replace("Oct", "Oktober");
-        str = str.replace("Nov", "Nopember");
-        str = str.replace("Dec", "Desember");
-        str = str.replace("Mon", "Senin");
-        str = str.replace("Tue", "Selasa");
-        str = str.replace("Wed", "Rabu");
-        str = str.replace("Thu", "Kamis");
-        str = str.replace("Fri", "Jumat");
-        str = str.replace("Sat", "Sabtu");
-        str = str.replace("Sun", "Minggu");
+        var map = {
+            Jan:'Januari', Feb:'Februari', Mar:'Maret', Apr:'April', May:'Mei', Jun:'Juni',
+            Jul:'Juli', Aug:'Agustus', Sep:'September', Oct:'Oktober', Nov:'Nopember', Dec:'Desember',
+            Mon:'Senin', Tue:'Selasa', Wed:'Rabu', Thu:'Kamis', Fri:'Jumat', Sat:'Sabtu', Sun:'Minggu'
+        };
+        for (var k in map) { str = str.replace(k, map[k]); }
         return str;
     }
 
@@ -184,85 +142,48 @@
         return unsanitized.replace(/\\/g, "\\\\").replace(/\n/g, "\\n").replace(/\r/g, "\\r").replace(/\t/g, "\\t").replace(/\f/g, "\\f").replace(/"/g, "\\\"").replace(/'/g, "\\\'").replace(/\&/g, "\\&");
     }
 
-    var bulans = ['Januari', 'Februari', 'Maret', 'April',
-        'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    var bulans = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
     var arrhari = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jum\'at', 'Sabtu'];
 
     function stringToDate(dateStr) {
         var parts = dateStr.split("-");
-        return new Date(parts[0], parts[1] - 1, parts[2])
+        return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
     function dateToString(date) {
-        let year = date.getFullYear();
-        //let month = (1 + date.getMonth()).toString().padStart(2, '0');
-        const month = date.getMonth();
-        let day = date.getDate().toString().padStart(2, '0');
-        return day + ' ' + bulans[month] + ' ' + year;
+        return date.getDate().toString().padStart(2, '0') + ' ' + bulans[date.getMonth()] + ' ' + date.getFullYear();
     }
 
     function dateToStringDay(date) {
-        let year = date.getFullYear();
-        //let month = (1 + date.getMonth()).toString().padStart(2, '0');
-        const month = date.getMonth();
-        let day = date.getDate().toString().padStart(2, '0');
-        return arrhari[date.getDay()] + ', ' + day + ' ' + bulans[month] + ' ' + year;
+        return arrhari[date.getDay()] + ', ' + date.getDate().toString().padStart(2, '0') + ' ' + bulans[date.getMonth()] + ' ' + date.getFullYear();
     }
-
 </script>
 
 <?php
-
-function buat_tanggal($str)
-{
-    $str = str_replace("Jan", "Januari", $str);
-    $str = str_replace("Feb", "Februari", $str);
-    $str = str_replace("Mar", "Maret", $str);
-    $str = str_replace("Apr", "April", $str);
-    $str = str_replace("May", "Mei", $str);
-    $str = str_replace("Jun", "Juni", $str);
-    $str = str_replace("Jul", "Juli", $str);
-    $str = str_replace("Aug", "Agustus", $str);
-    $str = str_replace("Sep", "September", $str);
-    $str = str_replace("Oct", "Oktober", $str);
-    $str = str_replace("Nov", "Nopember", $str);
-    $str = str_replace("Dec", "Desember", $str);
-    $str = str_replace("Mon", "Senin", $str);
-    $str = str_replace("Tue", "Selasa", $str);
-    $str = str_replace("Wed", "Rabu", $str);
-    $str = str_replace("Thu", "Kamis", $str);
-    $str = str_replace("Fri", "Jum'at", $str);
-    $str = str_replace("Sat", "Sabtu", $str);
-    $str = str_replace("Sun", "Minggu", $str);
-    return $str;
+if (!function_exists('buat_tanggal')) {
+    function buat_tanggal($str)
+    {
+        $map = [
+            'Jan'=>'Januari','Feb'=>'Februari','Mar'=>'Maret','Apr'=>'April','May'=>'Mei','Jun'=>'Juni',
+            'Jul'=>'Juli','Aug'=>'Agustus','Sep'=>'September','Oct'=>'Oktober','Nov'=>'Nopember','Dec'=>'Desember',
+            'Mon'=>'Senin','Tue'=>'Selasa','Wed'=>'Rabu','Thu'=>'Kamis','Fri'=>"Jum'at",'Sat'=>'Sabtu','Sun'=>'Minggu'
+        ];
+        return strtr($str, $map);
+    }
 }
 
-function singkat_tanggal($str)
-{
-    $str = str_replace("Jan", "Jan", $str);
-    $str = str_replace("Feb", "Feb", $str);
-    $str = str_replace("Mar", "Mar", $str);
-    $str = str_replace("Apr", "Apr", $str);
-    $str = str_replace("May", "Mei", $str);
-    $str = str_replace("Jun", "Jun", $str);
-    $str = str_replace("Jul", "Jul", $str);
-    $str = str_replace("Aug", "Agt", $str);
-    $str = str_replace("Sep", "Sep", $str);
-    $str = str_replace("Oct", "Okt", $str);
-    $str = str_replace("Nov", "Nov", $str);
-    $str = str_replace("Dec", "Des", $str);
-    $str = str_replace("Mon", "Senin", $str);
-    $str = str_replace("Tue", "Selasa", $str);
-    $str = str_replace("Wed", "Rabu", $str);
-    $str = str_replace("Thu", "Kamis", $str);
-    $str = str_replace("Fri", "Jum'at", $str);
-    $str = str_replace("Sat", "Sabtu", $str);
-    $str = str_replace("Sun", "Minggu", $str);
-    return $str;
+if (!function_exists('singkat_tanggal')) {
+    function singkat_tanggal($str)
+    {
+        $map = [
+            'May'=>'Mei','Aug'=>'Agt','Oct'=>'Okt','Dec'=>'Des',
+            'Mon'=>'Senin','Tue'=>'Selasa','Wed'=>'Rabu','Thu'=>'Kamis','Fri'=>"Jum'at",'Sat'=>'Sabtu','Sun'=>'Minggu'
+        ];
+        return strtr($str, $map);
+    }
 }
-
 ?>
-<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed text-sm" onload="startTime()">
+<body class="hold-transition sidebar-mini layout-fixed layout-navbar-fixed" onload="startTime()">
 <div class="wrapper">
 
     <!-- Navbar -->

@@ -38,6 +38,7 @@
 }
 
 @media screen {
+
     /* ---------- Global Canvas & Typography ---------- */
     body {
         font-family: var(--ej-font);
@@ -85,18 +86,18 @@
     }
 
     /* Keep colored AdminLTE card headers legible with jelly gloss */
-    .card-primary:not(.card-outline) > .card-header,
-    .card-success:not(.card-outline) > .card-header,
-    .card-teal:not(.card-outline) > .card-header,
-    .card-blue:not(.card-outline) > .card-header {
+    .card-primary:not(.card-outline)>.card-header,
+    .card-success:not(.card-outline)>.card-header,
+    .card-teal:not(.card-outline)>.card-header,
+    .card-blue:not(.card-outline)>.card-header {
         background: var(--ej-jelly-grad) !important;
         box-shadow: var(--ej-jelly-shine);
         color: #fff;
         border-bottom: none;
     }
 
-    .card-red:not(.card-outline) > .card-header,
-    .card-danger:not(.card-outline) > .card-header {
+    .card-red:not(.card-outline)>.card-header,
+    .card-danger:not(.card-outline)>.card-header {
         background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
         box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
         border-bottom: none;
@@ -151,14 +152,14 @@
         color: var(--ej-primary-deep) !important;
     }
 
-    .sidebar-light-teal .nav-sidebar > .nav-item > .nav-link.active,
+    .sidebar-light-teal .nav-sidebar>.nav-item>.nav-link.active,
     .nav-pills .nav-link.active {
         background: var(--ej-jelly-grad) !important;
         color: #ffffff !important;
         box-shadow: var(--ej-shadow-jelly) !important;
     }
 
-    .nav-treeview > .nav-item > .nav-link.active {
+    .nav-treeview>.nav-item>.nav-link.active {
         background: rgba(16, 185, 129, 0.16) !important;
         color: var(--ej-primary-dark) !important;
         font-weight: 600;
@@ -503,7 +504,7 @@
         transition: all 0.16s ease;
     }
 
-    .container-jawaban input:checked ~ .checkmark {
+    .container-jawaban input:checked~.checkmark {
         background: var(--ej-jelly-grad) !important;
         border-color: rgba(255, 255, 255, 0.55) !important;
         color: #ffffff !important;
@@ -541,7 +542,7 @@
         border-radius: 6px;
     }
 
-    #konten-jawaban .custom-control-input:checked ~ .custom-control-label::before {
+    #konten-jawaban .custom-control-input:checked~.custom-control-label::before {
         background-color: var(--ej-primary);
         border-color: var(--ej-primary);
     }
@@ -816,6 +817,7 @@
    PRINT SAFETY — Keep Rapor / Kartu Ujian / Daftar Hadir Clean White
    ========================================================================== */
 @media print {
+
     body,
     .content-wrapper,
     .card,

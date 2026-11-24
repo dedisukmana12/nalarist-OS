@@ -1,186 +1,209 @@
-<!-- Main Sidebar Container -->
-<aside class="main-sidebar sidebar-light-teal my-shadow">
-    <!-- Brand Logo -->
-    <a href="<?= base_url(); ?>" class="brand-link bg-white">
-        <?php $logo_app = $setting->logo_kiri == null ? base_url() . 'assets/img/favicon.png' : base_url() . $setting->logo_kiri; ?>
-        <img src="<?= $logo_app ?>" alt="App Logo" class="brand-image"
-             style="opacity: .8">
-        <span class="brand-text text-sm"><?= $setting->nama_aplikasi ?></span>
+<?php
+$page        = strtolower((string)$this->uri->segment(1));
+$pageact     = strtolower((string)$this->uri->segment(2));
+$is_wali     = ((string)($guru->id_jabatan ?? '') === '4');
+$logo_app    = empty($setting->logo_kiri) ? base_url('assets/img/brand-mark.svg') : base_url($setting->logo_kiri);
+$app_name    = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
+$school_name = !empty($setting->sekolah) ? $setting->sekolah : 'Portal Guru';
+$guru_avatar = !empty($guru->foto) ? base_url($guru->foto) : base_url('assets/img/user.jpg');
+$guru_name   = !empty($guru->nama_guru) ? $guru->nama_guru : 'Guru';
+$guru_role   = $is_wali ? 'Wali Kelas' : 'Guru Mata Pelajaran';
+
+$guru_menus = [
+    [
+        'header' => 'UTAMA', 'cbt' => '1', 'wali' => false,
+        'menu' => [
+            ['name' => 'Beranda', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Profil', 'link' => 'guruview', 'icon' => 'user', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false],
+            ['name' => 'AI Chat', 'link' => 'aichat', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false],
+            [
+                'name' => 'Wali Kelas', 'icon' => 'school', 'cbt' => '1', 'wali' => true,
+                'submenu' => [
+                    ['name' => 'Siswa', 'link' => 'walisiswa', 'icon' => 'users'],
+                    ['name' => 'Struktur Kelas', 'link' => 'walistruktur', 'icon' => 'layers'],
+                    ['name' => 'Catatan Wali', 'link' => 'walicatatan', 'icon' => 'edit'],
+                ],
+            ],
+            [
+                'name' => 'E-Learning', 'icon' => 'book-open', 'cbt' => '0', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Jadwal Pelajaran', 'link' => 'kelasjadwal', 'icon' => 'calendar'],
+                    ['name' => 'Materi', 'link' => 'kelasmateri/materi', 'icon' => 'file-text'],
+                    ['name' => 'Tugas', 'link' => 'kelasmateri/tugas', 'icon' => 'clipboard'],
+                    ['name' => 'Jadwal Materi/Tugas', 'link' => 'kelasmaterijadwal', 'icon' => 'clock'],
+                    ['name' => 'Nilai Harian', 'link' => 'kelasstatus', 'icon' => 'check-square'],
+                    ['name' => 'Kehadiran Harian', 'link' => 'kelasabsensiharian', 'icon' => 'user-check'],
+                    ['name' => 'Kehadiran Bulanan', 'link' => 'kelasabsensibulanan', 'icon' => 'calendar'],
+                    ['name' => 'Rekap Nilai', 'link' => 'kelasnilai', 'icon' => 'award'],
+                    ['name' => 'Catatan Guru', 'link' => 'kelascatatan', 'icon' => 'edit'],
+                ],
+            ],
+            [
+                'name' => 'Ulangan / Ujian', 'icon' => 'graduation', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Bank Soal', 'link' => 'cbtbanksoal', 'icon' => 'folder'],
+                    ['name' => 'Jadwal Ujian', 'link' => 'cbtjadwal', 'icon' => 'calendar'],
+                    ['name' => 'Cetak Administrasi', 'link' => 'cbtcetak', 'icon' => 'printer'],
+                    ['name' => 'Status Siswa', 'link' => 'cbtstatus', 'icon' => 'activity'],
+                    ['name' => 'Hasil Ujian', 'link' => 'cbtnilai', 'icon' => 'file-text'],
+                    ['name' => 'Analisis Soal', 'link' => 'cbtanalisis', 'icon' => 'chart'],
+                    ['name' => 'Rekap Nilai', 'link' => 'cbtrekap', 'icon' => 'award'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'header' => 'PENILAIAN', 'cbt' => '0', 'wali' => false,
+        'menu' => [
+            [
+                'name' => 'Data Rapor', 'icon' => 'sliders', 'cbt' => '0', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'KKM dan Bobot', 'link' => 'rapor/raporkkm', 'icon' => 'scale'],
+                    ['name' => 'Indikator Nilai', 'link' => 'rapor/raporkikd', 'icon' => 'book'],
+                ],
+            ],
+            ['name' => 'Input Nilai', 'link' => 'rapor/rapornilai', 'icon' => 'edit', 'cbt' => '0', 'wali' => false],
+            ['name' => 'Periksa Nilai', 'link' => 'rapor/rapornilaiguru', 'icon' => 'check-square', 'cbt' => '0', 'wali' => true],
+            [
+                'name' => 'Input Wali Kelas', 'icon' => 'clipboard', 'cbt' => '0', 'wali' => true,
+                'submenu' => [
+                    ['name' => 'Sikap Spiritual', 'link' => 'rapor/raporspiritual', 'icon' => 'heart'],
+                    ['name' => 'Sikap Sosial', 'link' => 'rapor/raporsosial', 'icon' => 'users'],
+                    ['name' => 'Prestasi', 'link' => 'rapor/raporprestasi', 'icon' => 'award'],
+                    ['name' => 'Kehadiran', 'link' => 'rapor/raporcatatan', 'icon' => 'user-check'],
+                    ['name' => 'Kenaikan Kelas', 'link' => 'rapor/rapornaik', 'icon' => 'trending-up'],
+                ],
+            ],
+        ],
+    ],
+    [
+        'header' => 'CETAK', 'cbt' => '0', 'wali' => true,
+        'menu' => [
+            ['name' => 'Rapor PTS', 'link' => 'rapor/cetakpts', 'icon' => 'printer', 'cbt' => '0', 'wali' => true],
+            ['name' => 'Rapor Akhir', 'link' => 'rapor/cetakakhir', 'icon' => 'book', 'cbt' => '0', 'wali' => true],
+            ['name' => 'Ledger', 'link' => 'rapor/cetakleger', 'icon' => 'file-text', 'cbt' => '0', 'wali' => true],
+            ['name' => 'DKN', 'link' => 'rapor/dkn', 'icon' => 'layers', 'cbt' => '0', 'wali' => true],
+        ],
+    ],
+    [
+        'header' => 'ARSIP', 'cbt' => '0', 'wali' => true,
+        'menu' => [
+            ['name' => 'Arsip Rapor', 'link' => 'bukurapor', 'icon' => 'archive', 'cbt' => '0', 'wali' => true],
+        ],
+    ],
+];
+?>
+<!-- Main Sidebar Container (Guru) -->
+<aside class="main-sidebar sidebar-light-teal">
+    <a href="<?= base_url('dashboard') ?>" class="brand-link">
+        <img src="<?= $logo_app ?>" alt="<?= html_escape($app_name) ?>" class="brand-image" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
+        <div class="nos-brand-stack">
+            <span class="brand-text"><?= html_escape($app_name) ?></span>
+            <span class="nos-brand-sub"><?= html_escape($school_name) ?></span>
+        </div>
     </a>
 
-    <!-- Sidebar -->
     <div class="sidebar">
-        <!-- Sidebar user panel (optional) -->
-        <div class="user-panel mt-3 d-flex">
-            <div class="image">
-                <img src="<?= $guru->foto != null ? base_url() . $guru->foto : base_url('assets/img/user.jpg') ?>"
-                     class="img-circle elevation-2" alt="User Image" style="height: 40px; width: 40px">
-            </div>
-            <div class="info">
-                <a href="#" class="d-block text-wrap">
-                    <p><?= $guru->nama_guru ?></p>
-                </a>
+        <div class="nos-sidebar-user-card">
+            <img src="<?= $guru_avatar ?>" alt="<?= html_escape($guru_name) ?>" onerror="this.src='<?= base_url('assets/img/user.jpg') ?>'">
+            <div class="nos-sidebar-user-info">
+                <div class="nos-sidebar-user-name"><?= html_escape($guru_name) ?></div>
+                <div class="nos-sidebar-user-role"><?= html_escape($guru_role) ?></div>
             </div>
         </div>
 
-        <!-- Sidebar Menu -->
-        <nav class="mt-2 mb-5">
-            <ul class="nav nav-pills nav-sidebar flex-column nav-child-indent" data-widget="treeview" role="menu"
-                id="tree-menus" data-accordion="false">
+        <nav class="mb-4">
+            <ul class="nav nav-pills nav-sidebar flex-column nav-child-indent"
+                data-widget="treeview" role="menu" id="tree-menus" data-accordion="false">
+                <?php foreach ($guru_menus as $group):
+                    if (!empty($group['wali']) && !$is_wali) continue;
+                    ?>
+                    <li class="nav-header" data-cbt="<?= $group['cbt'] ?>"><?= html_escape($group['header']) ?></li>
+                    <?php foreach ($group['menu'] as $item):
+                        if (!empty($item['wali']) && !$is_wali) continue;
+                        if (!empty($item['submenu'])):
+                            $is_open = false;
+                            foreach ($item['submenu'] as $sub) {
+                                $sub_link = strtolower($sub['link']);
+                                $sub_parts = explode('/', $sub_link);
+                                if (($page . '/' . $pageact) === $sub_link || $page === $sub_link || (count($sub_parts) > 1 && $pageact === $sub_parts[1] && $page === $sub_parts[0])) {
+                                    $is_open = true;
+                                    break;
+                                }
+                            }
+                            ?>
+                            <li class="nav-item has-treeview <?= $is_open ? 'menu-open' : '' ?>" data-cbt="<?= $item['cbt'] ?>">
+                                <a href="#" class="nav-link <?= $is_open ? 'active' : '' ?>">
+                                    <?= nos_icon($item['icon'], 17) ?>
+                                    <p><?= html_escape($item['name']) ?><i class="fas fa-angle-left right"></i></p>
+                                </a>
+                                <ul class="nav nav-treeview">
+                                    <?php foreach ($item['submenu'] as $sub):
+                                        $sub_link = strtolower($sub['link']);
+                                        $sub_active = (($page . '/' . $pageact) === $sub_link || $page === $sub_link);
+                                        ?>
+                                        <li class="nav-item">
+                                            <a href="<?= base_url($sub['link']) ?>"
+                                               class="nav-link <?= $sub_active ? 'active' : '' ?>"
+                                               data-group="<?= html_escape($item['name']) ?>">
+                                                <?= nos_icon($sub['icon'], 15) ?>
+                                                <p><?= html_escape($sub['name']) ?></p>
+                                            </a>
+                                        </li>
+                                    <?php endforeach; ?>
+                                </ul>
+                            </li>
+                        <?php else:
+                            $item_link = strtolower($item['link']);
+                            $item_active = (($page . '/' . $pageact) === $item_link || $page === $item_link);
+                            ?>
+                            <li class="nav-item" data-cbt="<?= $item['cbt'] ?>">
+                                <a href="<?= base_url($item['link']) ?>"
+                                   class="nav-link <?= $item_active ? 'active' : '' ?>"
+                                   data-group="<?= html_escape($group['header']) ?>">
+                                    <?= nos_icon($item['icon'], 17) ?>
+                                    <p><?= html_escape($item['name']) ?></p>
+                                </a>
+                            </li>
+                        <?php endif; ?>
+                    <?php endforeach; ?>
+                <?php endforeach; ?>
+
+                <li class="nos-sidebar-divider"></li>
+                <li class="nav-item">
+                    <a href="javascript:void(0)" onclick="logout()" class="nav-link nos-sidebar-logout">
+                        <?= nos_icon('logout', 17) ?>
+                        <p>Keluar</p>
+                    </a>
+                </li>
             </ul>
         </nav>
-        <!-- /.sidebar-menu -->
     </div>
-    <!-- /.sidebar -->
 </aside>
 
-<script>
-    const page = '<?= $this->uri->segment(1)?>';
-    const jabatan = '<?=$guru->id_jabatan?>';
-    const pageact = '<?= $this->uri->segment(2); ?>';
-    const menus = [
-        {
-            'header': 'HOME', 'cbt': '1',
-            'menu': [
-                {'name': 'Beranda', 'link': 'dashboard', 'icon': 'fas fa-desktop', 'cbt': '1'},
-                {'name': 'Profile', 'link': 'guruview', 'icon': 'fas fa-user', 'cbt': '1'},
-                {'name': 'Pengumuman', 'link': 'pengumuman', 'icon': 'fas fa-bullhorn', 'cbt': '1'},
-                {'name': 'AI Chat', 'link': 'aichat', 'icon': 'fas fa-robot', 'cbt': '1'},
-                {
-                    'name': 'Wali Kelas', 'icon': 'fas fa-chart-pie', 'cbt': '1', 'wali': true,
-                    'submenu': [
-                        {'name': 'Siswa', 'link':"walisiswa", 'icon': 'fas fa-users'},
-                        {'name': 'Struktur', 'link':"walistruktur", 'icon': 'far fa-circle'},
-                        {'name': 'Catatan', 'link':"walicatatan", 'icon': 'fa fa-pencil-alt'}
-                    ]
-                },
-                {
-                    'name': 'E-Learning', 'icon': 'fas fa-chalkboard', 'cbt': '0',
-                    'submenu': [
-                        {'name': "Jadwal Pelajaran", 'link': "kelasjadwal", 'icon': 'fa fa-calendar-alt'},
-                        {'name': "Materi", 'link': "kelasmateri/materi", 'icon': 'fa fa-pencil-ruler'},
-                        {'name': "Tugas", 'link': "kelasmateri/tugas", 'icon': 'fa fa-drafting-compass'},
-                        {'name': "Jadwal Materi/Tugas", 'link': "kelasmaterijadwal", 'icon': 'fa fa-calendar-alt'},
-                        {'name': 'Nilai Harian', 'link':"kelasstatus", 'icon': 'far fa-clipboard'},
-                        {'name': 'Kehadiran Harian', 'link':"kelasabsensiharian", 'icon': 'fa fa-user-check'},
-                        {'name': 'Kehadiran Bulanan', 'link':"kelasabsensibulanan", 'icon': 'fa fa-tasks'},
-                        {'name': 'Rekap Nilai', 'link':"kelasnilai", 'icon': 'fa fa-trophy'},
-                        {'name': 'Catatan Guru', 'link':"kelascatatan", 'icon': 'fa fa-pencil-alt'},
-                    ]
-                },
-                {
-                    'name': 'Ulangan / Ujian', 'icon': 'fa fa-user-graduate', 'cbt': '1',
-                    'submenu': [
-                        {'name':"Bank Soal", 'link':"cbtbanksoal", 'icon': 'far fa-folder-open'},
-                        {'name':"Jadwal", 'link':"cbtjadwal", 'icon': 'far fa-calendar-alt'},
-                        {'name': 'Cetak', 'link':"cbtcetak", 'icon': 'fa fa-print'},
-                        {'name': 'Status Siswa', 'link':"cbtstatus", 'icon': 'fa fa-user-clock'},
-                        {'name': 'Hasil Ujian', 'link':"cbtnilai", 'icon': 'fa fa-file-alt'},
-                        {'name': 'Analisis Soal', 'link':"cbtanalisis", 'icon': 'fa fa-chart-line'},
-                        {'name': 'Rekap Nilai', 'link':"cbtrekap", 'icon': 'fas fa-trophy'},
-                    ]
-                },
-            ]
-        },
-        {
-            'header': 'PENILAIAN', 'cbt': '0',
-            'menu': [
-                {
-                    'name': 'Data Rapor', 'icon': 'fas fa-chart-pie', 'cbt': '0',
-                    'submenu': [
-                        {'name': 'KKM dan Bobot', 'link': 'rapor/raporkkm', 'icon': 'fa fa-balance-scale-right', 'cbt': '0'},
-                        {'name': 'Indikator Nilai', 'link': 'rapor/raporkikd', 'icon': 'fas fa-book', 'cbt': '0'},
-                    ]
-                },
-                {'name': 'Input Nilai', 'link': 'rapor/rapornilai', 'icon': 'fa fa-users', 'cbt': '0'},
-                {'name': 'Periksa Nilai', 'link': 'rapor/rapornilaiguru', 'icon': 'fa fa-users', 'cbt': '0', 'wali': true},
-                {
-                    'name': 'Input Wali Kelas', 'icon': 'fas fa-chart-pie', 'cbt': '0', 'wali': true,
-                    'submenu': [
-                        {'name': 'Sikap Spiritual', 'link': 'rapor/raporspiritual', 'icon': 'fas fa-book', 'cbt': '0'},
-                        {'name': 'Sikap Sosial', 'link': 'rapor/raporsosial', 'icon': 'fas fa-book', 'cbt': '0'},
-                        {'name': 'Prestasi', 'link': 'rapor/raporprestasi', 'icon': 'fa fa-users', 'cbt': '0'},
-                        {'name': 'Kehadiran', 'link': 'rapor/raporcatatan', 'icon': 'fa fa-users', 'cbt': '0'},
-                        {'name': 'Kenaikan', 'link': 'rapor/rapornaik', 'icon': 'fa fa-users', 'cbt': '0'},
-                    ]
-                },
-            ]
-        },
-        {
-            'header': 'CETAK', 'cbt': '0', 'wali': true,
-            'menu': [
-                {'name': 'Rapor PTS', 'link': 'rapor/cetakpts', 'icon': 'fas fa-book', 'cbt': '0'},
-                {'name': 'Rapor Akhir', 'link': 'rapor/cetakakhir', 'icon': 'fas fa-book', 'cbt': '0'},
-                {'name': 'Ledger', 'link': 'rapor/cetakleger', 'icon': 'fa fa-users', 'cbt': '0'},
-                {'name': 'DKN', 'link': 'rapor/dkn', 'icon': 'fa fa-users', 'cbt': '0'},
-            ]
-        },
-        {
-            'header': 'ARSIP', 'cbt': '0', 'wali': true,
-            'menu': [
-                {'name': 'Arsip Rapor', 'link': 'bukurapor', 'icon': 'fas fa-university', 'cbt': '0',},
-            ]
-        },
-        {'name': 'LOGOUT', 'link': '', 'icon': 'fas fa-sign-out-alt', 'cbt': '1'},
-    ];
+<!-- Command Palette Quick Search Modal (Ctrl+K) -->
+<div class="nos-cmd-backdrop" id="nosCmdBackdrop" role="dialog" aria-modal="true" aria-label="Pencarian Cepat Menu">
+    <div class="nos-cmd-dialog">
+        <div class="nos-cmd-input-wrap">
+            <?= nos_icon('search', 18) ?>
+            <input type="text" id="nosCmdInput" class="nos-cmd-input" placeholder="Ketik nama menu, mis. Bank Soal, Jadwal, Rapor..." autocomplete="off">
+            <span class="nos-cmd-kbd">ESC</span>
+        </div>
+        <div class="nos-cmd-list" id="nosCmdList"></div>
+        <div class="nos-cmd-footer">
+            <span>Gunakan panah atas/bawah &amp; Enter</span>
+            <span>Navigasi Cepat</span>
+        </div>
+    </div>
+</div>
 
-    const isLogin = localStorage.getItem('nos.cbtMode')
-    const isCbtMode = isLogin ? isLogin === '1' : false
-    let htmlMenu = '';
-    menus.forEach(function (header) {
-        console.log(header)
-        if (isCbtMode && header.cbt === '0') {
-            return
+<script>
+    (function () {
+        const isLogin = localStorage.getItem('nos.cbtMode');
+        if (isLogin === '1') {
+            var nodes = document.querySelectorAll('#tree-menus [data-cbt="0"]');
+            for (var i = 0; i < nodes.length; i++) nodes[i].style.display = 'none';
         }
-        if (jabatan !== '4' && header.wali) {
-            return
-        }
-        if (header.header) {
-            htmlMenu += `<li class="nav-header">${header.header}</li>`;
-            header.menu.forEach(function (menu) {
-                if (isCbtMode && menu.cbt === '0') {
-                    return
-                }
-                if (jabatan !== '4' && menu.wali) {
-                    return
-                }
-                if (menu.submenu) {
-                    var subs = menu.submenu.map(function(item) {
-                        if (item['link'].includes('/')) {
-                            return item['link'].split('/')[1]
-                        } else return item['link'];
-                    });
-                    htmlMenu += `<li class="nav-item has-treeview ${subs.includes(pageact) || subs.includes(page) ? "menu-open" : ""}">
-                    <a href="#" class="nav-link ${subs.includes(pageact) || subs.includes(page) ? "active" : ""}">
-                        <i class="nav-icon ${menu.icon}"></i>
-                        <p>${menu.name}<i class="fas fa-angle-left right"></i></p>
-                    </a><ul class="nav nav-treeview">`;
-                    menu.submenu.forEach(function (sub) {
-                        htmlMenu += `<li class="nav-item">
-                            <a href="${base_url + sub.link}"
-                               class="nav-link ${page+'/'+pageact === sub.link || page === sub.link ? "active" : ""}">
-                                <i class="${sub.icon} nav-icon"></i>
-                                <p>${sub.name}</p>
-                            </a>
-                        </li>`;
-                    })
-                    htmlMenu += `</ul></li>`;
-                } else {
-                    htmlMenu += `<li class="nav-item"><a href="${base_url + menu.link}"
-                       class="nav-link ${page === menu.link ? "active" : ""}">
-                        <i class="nav-icon ${menu.icon}"></i>
-                        <p>${menu.name}</p>
-                    </a></li>`
-                }
-            })
-        } else {
-            htmlMenu += `<hr /><li class="nav-item">
-                    <a href="#" onclick="logout()" class="nav-link">
-                        <i class="${header.icon} nav-icon"></i>
-                        <p>${header.name}</p>
-                    </a>
-                </li>`;
-        }
-    })
-    $('#tree-menus').html(htmlMenu)
+    })();
 </script>

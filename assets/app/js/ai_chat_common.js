@@ -29,7 +29,7 @@ window.NosAiChatHelper = (function () {
 
     function isArabicDominant(line) {
         var arabic = (line.match(/[\u0600-\u06FF]/g) || []).length;
-        var latin  = (line.match(/[A-Za-z]/g) || []).length;
+        var latin = (line.match(/[A-Za-z]/g) || []).length;
         return arabic >= 4 && arabic >= latin;
     }
 
@@ -73,11 +73,11 @@ window.NosAiChatHelper = (function () {
                 var cb = codeBlocks[parseInt(cbMatch[1], 10)];
                 html.push(
                     '<div class="ai-code-wrap">' +
-                        '<div class="ai-code-header">' +
-                            '<span>' + escapeHtml(cb.lang) + '</span>' +
-                            '<button type="button" class="btn btn-xs btn-outline-light ai-copy-code-btn" data-code="' + encodeURIComponent(cb.code) + '"><i class="far fa-copy mr-1"></i>Salin</button>' +
-                        '</div>' +
-                        '<pre class="ai-code-pre"><code>' + escapeHtml(cb.code) + '</code></pre>' +
+                    '<div class="ai-code-header">' +
+                    '<span>' + escapeHtml(cb.lang) + '</span>' +
+                    '<button type="button" class="btn btn-xs btn-outline-light ai-copy-code-btn" data-code="' + encodeURIComponent(cb.code) + '"><i class="far fa-copy mr-1"></i>Salin</button>' +
+                    '</div>' +
+                    '<pre class="ai-code-pre"><code>' + escapeHtml(cb.code) + '</code></pre>' +
                     '</div>'
                 );
                 i++;
@@ -224,7 +224,7 @@ window.NosAiChatHelper = (function () {
         document.body.appendChild(ta);
         ta.focus();
         ta.select();
-        try { document.execCommand('copy'); } catch (e) {}
+        try { document.execCommand('copy'); } catch (e) { }
         document.body.removeChild(ta);
         if (cb) cb();
     }

@@ -1,0 +1,50 @@
+/* ==========================================================================
+   NOS Print Isolation Layer
+   Protects all 13 print views (Kartu Peserta, Absen, Berita Acara, Rapor)
+   ========================================================================== */
+
+@media print {
+    html,
+    body,
+    .wrapper,
+    .content-wrapper,
+    .content-wrapper.bg-white,
+    .card,
+    .card-header,
+    .card-body,
+    .card-footer,
+    page {
+        background: #ffffff !important;
+        background-image: none !important;
+        color: #000000 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+
+    .main-header,
+    .main-sidebar,
+    .main-footer,
+    .nos-cmd-backdrop,
+    .nos-toast-container,
+    .nos-bottom-nav,
+    #aiFloatFab,
+    #aiFloatBox,
+    .no-print {
+        display: none !important;
+    }
+
+    .content-wrapper {
+        margin-left: 0 !important;
+        margin-top: 0 !important;
+        padding: 0 !important;
+    }
+
+    .table,
+    .table th,
+    .table td {
+        background: #ffffff !important;
+        color: #000000 !important;
+    }
+}
