@@ -29,6 +29,7 @@ $admin_menus = [
                 'name' => 'Data E-Learning', 'icon' => 'book-open', 'cbt' => '0',
                 'submenu' => [
                     ['name' => 'Jadwal Pelajaran', 'link' => 'kelasjadwal', 'icon' => 'calendar'],
+                    ['name' => 'Generator Jadwal', 'link' => 'jadwalgenerator', 'icon' => 'sliders'],
                     ['name' => 'Materi', 'link' => 'kelasmateri/materi', 'icon' => 'file-text'],
                     ['name' => 'Tugas', 'link' => 'kelasmateri/tugas', 'icon' => 'clipboard'],
                     ['name' => 'Jadwal Materi/Tugas', 'link' => 'kelasmaterijadwal', 'icon' => 'clock'],
