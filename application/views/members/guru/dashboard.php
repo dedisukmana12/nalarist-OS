@@ -25,7 +25,7 @@ $guru_kpi_map = [
                     <a href="<?= base_url('cbtbanksoal') ?>" class="nos-welcome-btn"><?= nos_icon('folder', 15) ?> Bank Soal</a>
                     <a href="<?= base_url('cbtjadwal') ?>" class="nos-welcome-btn"><?= nos_icon('calendar', 15) ?> Jadwal Ujian</a>
                     <a href="<?= base_url('cbtnilai') ?>" class="nos-welcome-btn"><?= nos_icon('file-text', 15) ?> Hasil Ujian</a>
-                    <a href="<?= base_url('aichat') ?>" class="nos-welcome-btn"><?= nos_icon('sparkles', 15) ?> AI Asisten</a>
+                    <a href="<?= base_url('aichat') ?>" class="nos-welcome-btn"><?= nos_icon('sparkles', 15) ?> NOS AI</a>
                 </div>
             </div>
 

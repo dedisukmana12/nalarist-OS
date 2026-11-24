@@ -73,7 +73,7 @@ $guru_role   = ((string)($guru->id_jabatan ?? '') === '4') ? 'Wali Kelas' : 'Gur
                     <?= nos_icon('user', 15) ?> <span>Profil Saya</span>
                 </a>
                 <a class="dropdown-item" href="<?= base_url('aichat') ?>">
-                    <?= nos_icon('sparkles', 15) ?> <span>AI Asisten</span>
+                    <?= nos_icon('sparkles', 15) ?> <span>NOS AI</span>
                 </a>
                 <a class="dropdown-item" href="#" data-nos-theme-toggle>
                     <?= nos_icon('moon', 15) ?> <span class="nos-theme-label">Mode Gelap</span>

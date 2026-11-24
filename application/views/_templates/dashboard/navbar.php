@@ -79,7 +79,7 @@ $nav_role   = empty($profile->jabatan) ? 'Administrator' : $profile->jabatan;
                     <?= nos_icon('school', 15) ?> <span>Profil Sekolah</span>
                 </a>
                 <a class="dropdown-item" href="<?= base_url('aichat') ?>">
-                    <?= nos_icon('sparkles', 15) ?> <span>AI Asisten</span>
+                    <?= nos_icon('sparkles', 15) ?> <span>NOS AI</span>
                 </a>
                 <a class="dropdown-item" href="#" data-nos-theme-toggle>
                     <?= nos_icon('moon', 15) ?> <span class="nos-theme-label">Mode Gelap</span>
