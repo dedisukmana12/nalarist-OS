@@ -55,6 +55,9 @@ $admin_menus = [
             [
                 'name' => 'Keuangan Siswa', 'icon' => 'briefcase', 'cbt' => '1',
                 'submenu' => [
+                    ['name' => 'Loket Kasir', 'link' => 'keuangan/kasir', 'icon' => 'clipboard'],
+                    ['name' => 'Tagihan Siswa', 'link' => 'keuangan/tagihan', 'icon' => 'file-text'],
+                    ['name' => 'Kas Kelas', 'link' => 'kaskelas', 'icon' => 'layers'],
                     ['name' => 'Master & Kebijakan', 'link' => 'keuangan/pengaturan', 'icon' => 'sliders'],
                 ],
             ],

@@ -65,11 +65,166 @@ class Keuangan extends CI_Controller
     }
 
     /**
-     * Default entry -> Pengaturan & Master Keuangan (Fase A)
+     * Default entry -> Loket Kasir Pembayaran (Fase B)
      */
     public function index()
     {
-        $this->pengaturan();
+        $this->kasir();
+    }
+
+    /* ---------------- FASE B: Tagihan Massal, Loket Kasir, Void & Kwitansi ---------------- */
+    public function tagihan()
+    {
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $filters = [
+            'id_kelas' => (int)$this->input->get('id_kelas'),
+            'item_id'  => (int)$this->input->get('item_id'),
+            'status'   => trim((string)$this->input->get('status', true)),
+        ];
+
+        $data = [
+            'judul'    => 'Tagihan Siswa',
+            'subjudul' => 'Generate Tagihan Massal & Pantauan Status Pembayaran',
+            'items'    => $this->keu->getItems(true),
+            'classes'  => $this->keu->getActiveClasses($idTp, $idSmt),
+            'tagihan'  => $this->keu->getTagihanList($idTp, $idSmt, $filters, 200),
+            'filters'  => $filters,
+        ];
+
+        $this->renderAdminView('keuangan/tagihan.php', $data);
+    }
+
+    public function generate_tagihan()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $itemId       = (int)$this->input->post('item_id');
+        $idKelas      = (int)$this->input->post('id_kelas') ?: null;
+        $periodeLabel = trim((string)$this->input->post('periode_label', true));
+        $jatuhTempo   = trim((string)$this->input->post('jatuh_tempo', true)) ?: null;
+
+        if ($itemId <= 0 || $periodeLabel === '') {
+            $this->outputJson(['status' => false, 'message' => 'Item pembayaran dan label periode wajib diisi (mis. November 2026 / Event Perpisahan).']);
+            return;
+        }
+
+        $periodeKey = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', $periodeLabel)) . '_tp' . $idTp;
+        $res = $this->keu->generateTagihanBulk($itemId, $idTp, $idSmt, $periodeKey, $periodeLabel, $jatuhTempo, $idKelas);
+        $this->outputJson($res);
+    }
+
+    public function kasir()
+    {
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $data = [
+            'judul'        => 'Loket Kasir Pembayaran',
+            'subjudul'     => 'Pembayaran Tunai, Cicilan, Sukarela/Event, Saldo Deposit & Kwitansi',
+            'config'       => $this->keu->getConfig(),
+            'students'     => $this->keu->getStudentsWithClass($idTp, $idSmt),
+            'items'        => $this->keu->getItems(true),
+            'metodes'      => $this->keu->getMetode(true),
+            'recent_tx'    => $this->keu->getRecentTransactions(30),
+        ];
+
+        $this->renderAdminView('keuangan/kasir.php', $data);
+    }
+
+    public function student_card($idSiswa = 0)
+    {
+        $idSiswa = (int)$idSiswa;
+        $tp      = $this->dashboard->getTahunActive();
+        $smt     = $this->dashboard->getSemesterActive();
+        $idTp    = $tp ? (int)$tp->id_tp : 0;
+        $idSmt   = $smt ? (int)$smt->id_smt : 0;
+
+        $siswa = $this->db->select('ms.id_siswa, ms.nis, ms.nama, mk.nama_kelas')
+            ->from('master_siswa ms')
+            ->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa AND ks.id_tp = ' . $idTp . ' AND ks.id_smt = ' . $idSmt, 'left')
+            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
+            ->where('ms.id_siswa', $idSiswa)
+            ->get()
+            ->row();
+
+        if (!$siswa) {
+            $this->outputJson(['status' => false, 'message' => 'Siswa tidak ditemukan.'], 404);
+            return;
+        }
+
+        $this->outputJson([
+            'status'       => true,
+            'siswa'        => $siswa,
+            'deposit'      => $this->keu->getStudentDeposit($idSiswa),
+            'tagihan'      => $this->keu->getTagihanList($idTp, $idSmt, ['id_siswa' => $idSiswa], 100),
+            'transactions' => $this->keu->getStudentTransactions($idSiswa, 40),
+        ]);
+    }
+
+    public function bayar()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $user  = $this->ion_auth->user()->row();
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+
+        $res = $this->keu->recordCashierPayment([
+            'id_siswa'      => (int)$this->input->post('id_siswa'),
+            'tagihan_id'    => (int)$this->input->post('tagihan_id'),
+            'item_id'       => (int)$this->input->post('item_id'),
+            'metode_id'     => (int)$this->input->post('metode_id'),
+            'nominal_bayar' => (float)preg_replace('/[^0-9.]/', '', (string)$this->input->post('nominal_bayar')),
+            'pakai_deposit' => (int)$this->input->post('pakai_deposit') === 1,
+            'catatan'       => trim((string)$this->input->post('catatan', true)),
+            'user_id'       => (int)$user->id,
+            'id_tp'         => $tp ? (int)$tp->id_tp : 0,
+            'id_smt'        => $smt ? (int)$smt->id_smt : 0,
+        ]);
+
+        $this->outputJson($res);
+    }
+
+    public function void_transaksi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $user   = $this->ion_auth->user()->row();
+        $txId   = (int)$this->input->post('id');
+        $reason = trim((string)$this->input->post('reason', true));
+        $res    = $this->keu->voidTransaction($txId, $reason, $user->id);
+        $this->outputJson($res);
+    }
+
+    public function kwitansi($txId = 0)
+    {
+        $tx = $this->keu->getReceiptById((int)$txId);
+        if (!$tx) {
+            show_404();
+            return;
+        }
+        $data = [
+            'tx'      => $tx,
+            'setting' => $this->dashboard->getSetting(),
+        ];
+        $this->load->view('keuangan/kwitansi.php', $data);
     }
 
     public function pengaturan()

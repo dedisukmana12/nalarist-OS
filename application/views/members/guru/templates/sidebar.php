@@ -32,6 +32,7 @@ $guru_menus = [
                     ['name' => 'Siswa', 'link' => 'walisiswa', 'icon' => 'users'],
                     ['name' => 'Struktur Kelas', 'link' => 'walistruktur', 'icon' => 'layers'],
                     ['name' => 'Catatan Wali', 'link' => 'walicatatan', 'icon' => 'edit'],
+                    ['name' => 'Kas Kelas', 'link' => 'kaskelas', 'icon' => 'briefcase'],
                 ],
             ],
             [

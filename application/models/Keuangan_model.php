@@ -410,4 +410,469 @@ class Keuangan_model extends CI_Model
             ->get()
             ->result();
     }
+
+    /* ======================================================================
+       FASE B: Generator Tagihan, Loket Kasir, Cicilan, Deposit, Void & Kwitansi
+       ====================================================================== */
+
+    /**
+     * Resolve effective discount amount for a student on a specific item.
+     */
+    public function calculateStudentDiscount($idSiswa, $itemId, $idTp, $baseNominal)
+    {
+        $rows = $this->db->from('keu_keringanan')
+            ->where('id_siswa', (int)$idSiswa)
+            ->where('aktif', 1)
+            ->group_start()
+                ->where('item_id', (int)$itemId)
+                ->or_where('item_id IS NULL', null, false)
+            ->group_end()
+            ->group_start()
+                ->where('id_tp', (int)$idTp)
+                ->or_where('id_tp IS NULL', null, false)
+            ->group_end()
+            ->order_by('item_id', 'DESC')
+            ->get()
+            ->result();
+
+        if (empty($rows)) {
+            return 0.0;
+        }
+
+        // Apply best matching rule (item-specific prioritized over global)
+        $rule = $rows[0];
+        if ($rule->tipe_potongan === 'persen') {
+            $disc = round($baseNominal * ((float)$rule->nilai / 100.0), 2);
+        } else {
+            $disc = (float)$rule->nilai;
+        }
+        return min($baseNominal, max(0.0, $disc));
+    }
+
+    /**
+     * Bulk generate invoices for active students (all classes or specific class).
+     * Strictly skips items with sifat_tagihan = 'sukarela' (no arrears for voluntary items!).
+     */
+    public function generateTagihanBulk($itemId, $idTp, $idSmt, $periodeKey, $periodeLabel, $jatuhTempo = null, $idKelas = null)
+    {
+        $item = $this->db->get_where('keu_pos_item', ['id' => (int)$itemId, 'aktif' => 1])->row();
+        if (!$item) {
+            return ['status' => false, 'message' => 'Item pembayaran tidak ditemukan atau nonaktif.'];
+        }
+        if ($item->sifat_tagihan === 'sukarela') {
+            return ['status' => false, 'message' => 'Item bersifat Sukarela/Partisipatif tidak dibuatkan tagihan tunggakan. Pembayaran langsung dicatat di Loket Kasir.'];
+        }
+
+        $tarifMap = $this->getTarifKelasMap($item->id);
+
+        $this->db->select('ks.id_siswa, ks.id_kelas, ms.nis, ms.nama');
+        $this->db->from('kelas_siswa ks');
+        $this->db->join('master_siswa ms', 'ms.id_siswa = ks.id_siswa', 'inner');
+        $this->db->where('ks.id_tp', (int)$idTp);
+        $this->db->where('ks.id_smt', (int)$idSmt);
+        if ($idKelas && (int)$idKelas > 0) {
+            $this->db->where('ks.id_kelas', (int)$idKelas);
+        }
+        $students = $this->db->get()->result();
+
+        if (empty($students)) {
+            return ['status' => false, 'message' => 'Tidak ada siswa aktif pada kelas/tahun pelajaran yang dipilih.'];
+        }
+
+        $created = 0;
+        $skipped = 0;
+        foreach ($students as $st) {
+            $exists = $this->db->get_where('keu_tagihan', [
+                'id_siswa'    => (int)$st->id_siswa,
+                'item_id'     => (int)$item->id,
+                'periode_key' => $periodeKey,
+            ])->row();
+            if ($exists) {
+                $skipped++;
+                continue;
+            }
+
+            $base = isset($tarifMap[(int)$st->id_kelas]) ? (float)$tarifMap[(int)$st->id_kelas] : (float)$item->nominal_default;
+            $pot  = $this->calculateStudentDiscount($st->id_siswa, $item->id, $idTp, $base);
+            $net  = max(0.0, $base - $pot);
+            $stStatus = ($net <= 0.0) ? 'bebas' : 'belum_bayar';
+            $kode = 'INV-' . date('ym') . '-' . $item->id . '-' . $st->id_siswa . '-' . substr(md5($periodeKey), 0, 4);
+
+            $this->db->insert('keu_tagihan', [
+                'kode_tagihan'   => strtoupper($kode),
+                'id_siswa'       => (int)$st->id_siswa,
+                'id_kelas'       => (int)$st->id_kelas,
+                'id_tp'          => (int)$idTp,
+                'id_smt'         => (int)$idSmt,
+                'item_id'        => (int)$item->id,
+                'periode_key'    => $periodeKey,
+                'periode_label'  => $periodeLabel,
+                'nominal_awal'   => $base,
+                'potongan'       => $pot,
+                'nominal_netto'  => $net,
+                'total_terbayar' => 0.00,
+                'jatuh_tempo'    => $jatuhTempo ?: null,
+                'status'         => $stStatus,
+            ]);
+            $created++;
+        }
+
+        return [
+            'status'  => true,
+            'created' => $created,
+            'skipped' => $skipped,
+            'message' => "Generate tagihan selesai: {$created} tagihan baru dibuat, {$skipped} sudah ada sebelumnya.",
+        ];
+    }
+
+    public function getTagihanList($idTp, $idSmt, $filters = [], $limit = 150)
+    {
+        $this->db->select('kt.*, kpi.nama AS nama_item, kpi.kode AS kode_item, kpi.jenis_periode, ms.nama AS nama_siswa, ms.nis, mk.nama_kelas');
+        $this->db->from('keu_tagihan kt');
+        $this->db->join('keu_pos_item kpi', 'kpi.id = kt.item_id', 'inner');
+        $this->db->join('master_siswa ms', 'ms.id_siswa = kt.id_siswa', 'inner');
+        $this->db->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left');
+        if ($idTp) {
+            $this->db->where('kt.id_tp', (int)$idTp);
+        }
+        if (!empty($filters['id_kelas'])) {
+            $this->db->where('kt.id_kelas', (int)$filters['id_kelas']);
+        }
+        if (!empty($filters['item_id'])) {
+            $this->db->where('kt.item_id', (int)$filters['item_id']);
+        }
+        if (!empty($filters['status']) && in_array($filters['status'], ['belum_bayar', 'cicil', 'lunas', 'bebas'], true)) {
+            $this->db->where('kt.status', $filters['status']);
+        }
+        if (!empty($filters['id_siswa'])) {
+            $this->db->where('kt.id_siswa', (int)$filters['id_siswa']);
+        }
+        $this->db->order_by("FIELD(kt.status, 'belum_bayar', 'cicil', 'lunas', 'bebas')", '', false);
+        $this->db->order_by('kt.id', 'DESC');
+        $this->db->limit((int)$limit);
+        return $this->db->get()->result();
+    }
+
+    public function getStudentDeposit($idSiswa)
+    {
+        $row = $this->db->get_where('keu_saldo_deposit', ['id_siswa' => (int)$idSiswa])->row();
+        return $row ? (float)$row->saldo : 0.0;
+    }
+
+    public function adjustStudentDeposit($idSiswa, $delta, $tipe, $transaksiId, $keterangan, $userId)
+    {
+        $idSiswa = (int)$idSiswa;
+        $cur = $this->getStudentDeposit($idSiswa);
+        $newSaldo = max(0.0, round($cur + (float)$delta, 2));
+
+        $exists = $this->db->get_where('keu_saldo_deposit', ['id_siswa' => $idSiswa])->row();
+        if ($exists) {
+            $this->db->where('id_siswa', $idSiswa)->update('keu_saldo_deposit', ['saldo' => $newSaldo]);
+        } else {
+            $this->db->insert('keu_saldo_deposit', ['id_siswa' => $idSiswa, 'saldo' => $newSaldo]);
+        }
+
+        $this->db->insert('keu_mutasi_saldo', [
+            'id_siswa'     => $idSiswa,
+            'transaksi_id' => $transaksiId ? (int)$transaksiId : null,
+            'tipe'         => $tipe,
+            'nominal'      => abs((float)$delta),
+            'keterangan'   => $keterangan,
+            'created_by'   => (int)$userId,
+        ]);
+        return $newSaldo;
+    }
+
+    public function getStudentTransactions($idSiswa, $limit = 40)
+    {
+        return $this->db->select('tx.*, kpi.nama AS nama_item, kt.periode_label, km.nama AS nama_metode, u.first_name AS kasir_nama')
+            ->from('keu_transaksi tx')
+            ->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left')
+            ->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left')
+            ->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left')
+            ->join('users u', 'u.id = tx.created_by', 'left')
+            ->where('tx.id_siswa', (int)$idSiswa)
+            ->order_by('tx.id', 'DESC')
+            ->limit((int)$limit)
+            ->get()
+            ->result();
+    }
+
+    public function getRecentTransactions($limit = 30)
+    {
+        return $this->db->select('tx.*, kpi.nama AS nama_item, kt.periode_label, km.nama AS nama_metode, ms.nama AS nama_siswa, ms.nis, u.first_name AS kasir_nama')
+            ->from('keu_transaksi tx')
+            ->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left')
+            ->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left')
+            ->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left')
+            ->join('master_siswa ms', 'ms.id_siswa = tx.id_siswa', 'inner')
+            ->join('users u', 'u.id = tx.created_by', 'left')
+            ->order_by('tx.id', 'DESC')
+            ->limit((int)$limit)
+            ->get()
+            ->result();
+    }
+
+    public function generateNoKwitansi()
+    {
+        $cfg = $this->getConfig();
+        $prefix = $cfg['kwitansi_prefix'] ?: 'KWT-NOS';
+        return $prefix . '-' . date('YmdHis') . '-' . strtoupper(substr(bin2hex(random_bytes(2)), 0, 4));
+    }
+
+    /**
+     * Record a cashier payment (full, cicilan, using deposit, overpayment -> deposit, OR voluntary sukarela).
+     */
+    public function recordCashierPayment($params)
+    {
+        $idSiswa    = (int)($params['id_siswa'] ?? 0);
+        $tagihanId  = (int)($params['tagihan_id'] ?? 0);
+        $itemId     = (int)($params['item_id'] ?? 0);
+        $metodeId   = (int)($params['metode_id'] ?? 0);
+        $nominalIn  = max(0.0, (float)($params['nominal_bayar'] ?? 0));
+        $useDeposit = !empty($params['pakai_deposit']);
+        $catatan    = trim((string)($params['catatan'] ?? ''));
+        $userId     = (int)($params['user_id'] ?? 0);
+        $idTp       = (int)($params['id_tp'] ?? 0);
+        $idSmt      = (int)($params['id_smt'] ?? 0);
+
+        if ($idSiswa <= 0 || $metodeId <= 0) {
+            return ['status' => false, 'message' => 'Siswa dan metode pembayaran wajib dipilih.'];
+        }
+
+        $tagihan = null;
+        if ($tagihanId > 0) {
+            $tagihan = $this->db->get_where('keu_tagihan', ['id' => $tagihanId, 'id_siswa' => $idSiswa])->row();
+            if (!$tagihan) {
+                return ['status' => false, 'message' => 'Tagihan tidak ditemukan.'];
+            }
+            if ($tagihan->status === 'lunas' || $tagihan->status === 'bebas') {
+                return ['status' => false, 'message' => 'Tagihan ini sudah lunas / bebas biaya.'];
+            }
+            $itemId = (int)$tagihan->item_id;
+        } else {
+            // Direct sukarela / event payment without invoice
+            $item = $this->db->get_where('keu_pos_item', ['id' => $itemId, 'aktif' => 1])->row();
+            if (!$item) {
+                return ['status' => false, 'message' => 'Item pembayaran tidak ditemukan.'];
+            }
+            if ($nominalIn <= 0) {
+                return ['status' => false, 'message' => 'Nominal pembayaran harus lebih dari 0.'];
+            }
+        }
+
+        $this->db->trans_start();
+
+        $pakaiDep   = 0.0;
+        $diterapkan = $nominalIn;
+        $kelebihan  = 0.0;
+
+        if ($tagihan) {
+            $sisa = max(0.0, round((float)$tagihan->nominal_netto - (float)$tagihan->total_terbayar, 2));
+            if ($useDeposit) {
+                $availDep = $this->getStudentDeposit($idSiswa);
+                $pakaiDep = min($availDep, $sisa);
+            }
+            $totalDana = round($nominalIn + $pakaiDep, 2);
+            if ($totalDana <= 0) {
+                $this->db->trans_rollback();
+                return ['status' => false, 'message' => 'Total pembayaran harus lebih dari 0.'];
+            }
+
+            if ($totalDana > $sisa) {
+                $diterapkan = $sisa;
+                $kelebihan  = round($totalDana - $sisa, 2);
+            } else {
+                $diterapkan = $totalDana;
+                $kelebihan  = 0.0;
+            }
+        }
+
+        $noKwt = $this->generateNoKwitansi();
+        $this->db->insert('keu_transaksi', [
+            'no_kwitansi'        => $noKwt,
+            'tagihan_id'         => $tagihan ? (int)$tagihan->id : null,
+            'item_id'            => $itemId,
+            'id_siswa'           => $idSiswa,
+            'id_tp'              => $idTp ?: null,
+            'id_smt'             => $idSmt ?: null,
+            'metode_id'          => $metodeId,
+            'tanggal_bayar'      => date('Y-m-d H:i:s'),
+            'nominal_bayar'      => $nominalIn,
+            'nominal_diterapkan' => $diterapkan,
+            'nominal_kelebihan'  => $kelebihan,
+            'pakai_deposit'      => $pakaiDep,
+            'sumber'             => 'loket',
+            'status'             => 'sah',
+            'catatan'            => $catatan,
+            'created_by'         => $userId,
+            'verified_by'        => $userId,
+            'verified_at'        => date('Y-m-d H:i:s'),
+        ]);
+        $txId = (int)$this->db->insert_id();
+
+        if ($tagihan) {
+            $newPaid = round((float)$tagihan->total_terbayar + $diterapkan, 2);
+            $newStatus = ($newPaid >= (float)$tagihan->nominal_netto) ? 'lunas' : 'cicil';
+            $this->db->where('id', (int)$tagihan->id)->update('keu_tagihan', [
+                'total_terbayar' => $newPaid,
+                'status'         => $newStatus,
+            ]);
+        }
+
+        if ($pakaiDep > 0) {
+            $this->adjustStudentDeposit($idSiswa, -$pakaiDep, 'debit_pakai', $txId, 'Pemotongan saldo deposit untuk ' . $noKwt, $userId);
+        }
+        if ($kelebihan > 0) {
+            $this->adjustStudentDeposit($idSiswa, $kelebihan, 'kredit_kelebihan', $txId, 'Kelebihan bayar dari ' . $noKwt, $userId);
+        }
+
+        $this->db->trans_complete();
+        if (!$this->db->trans_status()) {
+            return ['status' => false, 'message' => 'Gagal membukukan pembayaran.'];
+        }
+
+        $msg = 'Pembayaran berhasil dibukukan (' . $noKwt . ').';
+        if ($kelebihan > 0) {
+            $msg .= ' Kelebihan Rp ' . number_format($kelebihan, 0, ',', '.') . ' otomatis masuk Saldo Deposit siswa.';
+        }
+
+        return [
+            'status'       => true,
+            'transaksi_id' => $txId,
+            'no_kwitansi'  => $noKwt,
+            'message'      => $msg,
+        ];
+    }
+
+    /**
+     * Immutable Audit Void — reverses payment & deposit adjustments without deleting DB row.
+     */
+    public function voidTransaction($txId, $reason, $userId)
+    {
+        $tx = $this->db->get_where('keu_transaksi', ['id' => (int)$txId])->row();
+        if (!$tx || $tx->status !== 'sah') {
+            return ['status' => false, 'message' => 'Transaksi tidak ditemukan atau sudah dibatalkan.'];
+        }
+        if (trim($reason) === '') {
+            return ['status' => false, 'message' => 'Alasan pembatalan (Void) wajib diisi untuk jejak audit.'];
+        }
+
+        $this->db->trans_start();
+
+        $this->db->where('id', (int)$tx->id)->update('keu_transaksi', [
+            'status'      => 'void',
+            'void_reason' => substr(trim($reason), 0, 255),
+            'void_by'     => (int)$userId,
+            'void_at'     => date('Y-m-d H:i:s'),
+        ]);
+
+        if (!empty($tx->tagihan_id)) {
+            $t = $this->db->get_where('keu_tagihan', ['id' => (int)$tx->tagihan_id])->row();
+            if ($t) {
+                $newPaid = max(0.0, round((float)$t->total_terbayar - (float)$tx->nominal_diterapkan, 2));
+                $newStatus = ($newPaid <= 0) ? 'belum_bayar' : (($newPaid >= (float)$t->nominal_netto) ? 'lunas' : 'cicil');
+                $this->db->where('id', (int)$t->id)->update('keu_tagihan', [
+                    'total_terbayar' => $newPaid,
+                    'status'         => $newStatus,
+                ]);
+            }
+        }
+
+        if ((float)$tx->pakai_deposit > 0) {
+            $this->adjustStudentDeposit($tx->id_siswa, (float)$tx->pakai_deposit, 'koreksi_void', $tx->id, 'Pengembalian deposit akibat Void ' . $tx->no_kwitansi, $userId);
+        }
+        if ((float)$tx->nominal_kelebihan > 0) {
+            $this->adjustStudentDeposit($tx->id_siswa, -(float)$tx->nominal_kelebihan, 'koreksi_void', $tx->id, 'Pembatalan kelebihan bayar akibat Void ' . $tx->no_kwitansi, $userId);
+        }
+
+        $this->db->trans_complete();
+        return ['status' => (bool)$this->db->trans_status(), 'message' => 'Transaksi dibatalkan (Void) dan saldo/tagihan telah dikembalikan.'];
+    }
+
+    public function getReceiptById($txId)
+    {
+        return $this->db->select('tx.*, kpi.nama AS nama_item, kpi.kode AS kode_item, kt.kode_tagihan, kt.periode_label, kt.nominal_netto, kt.total_terbayar, kt.status AS status_tagihan, km.nama AS nama_metode, ms.nama AS nama_siswa, ms.nis, mk.nama_kelas, u.first_name AS kasir_nama')
+            ->from('keu_transaksi tx')
+            ->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left')
+            ->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left')
+            ->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left')
+            ->join('master_siswa ms', 'ms.id_siswa = tx.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left')
+            ->join('users u', 'u.id = tx.created_by', 'left')
+            ->where('tx.id', (int)$txId)
+            ->get()
+            ->row();
+    }
+
+    /* ======================================================================
+       RING-FENCED KAS KELAS LEDGER (Strictly separated from school tuition)
+       ====================================================================== */
+    public function getKasKelasSummary($idKelas, $idTp, $idSmt)
+    {
+        $row = $this->db->select("
+            SUM(CASE WHEN tipe IN ('masuk_iuran','masuk_lain') THEN nominal ELSE 0 END) AS total_masuk,
+            SUM(CASE WHEN tipe = 'keluar' THEN nominal ELSE 0 END) AS total_keluar
+        ", false)
+            ->from('keu_kas_kelas_mutasi')
+            ->where('id_kelas', (int)$idKelas)
+            ->where('id_tp', (int)$idTp)
+            ->where('id_smt', (int)$idSmt)
+            ->get()
+            ->row();
+
+        $masuk  = $row ? (float)$row->total_masuk : 0.0;
+        $keluar = $row ? (float)$row->total_keluar : 0.0;
+        return [
+            'total_masuk'  => $masuk,
+            'total_keluar' => $keluar,
+            'saldo'        => round($masuk - $keluar, 2),
+        ];
+    }
+
+    public function getKasKelasMutasi($idKelas, $idTp, $idSmt, $limit = 100)
+    {
+        return $this->db->select('kkm.*, ms.nama AS nama_siswa, u.first_name AS pencatat_nama')
+            ->from('keu_kas_kelas_mutasi kkm')
+            ->join('master_siswa ms', 'ms.id_siswa = kkm.id_siswa', 'left')
+            ->join('users u', 'u.id = kkm.created_by', 'left')
+            ->where('kkm.id_kelas', (int)$idKelas)
+            ->where('kkm.id_tp', (int)$idTp)
+            ->where('kkm.id_smt', (int)$idSmt)
+            ->order_by('kkm.tanggal', 'DESC')
+            ->order_by('kkm.id', 'DESC')
+            ->limit((int)$limit)
+            ->get()
+            ->result();
+    }
+
+    public function getStudentsByClass($idKelas, $idTp, $idSmt)
+    {
+        return $this->db->select('ms.id_siswa, ms.nis, ms.nama')
+            ->from('kelas_siswa ks')
+            ->join('master_siswa ms', 'ms.id_siswa = ks.id_siswa', 'inner')
+            ->where('ks.id_kelas', (int)$idKelas)
+            ->where('ks.id_tp', (int)$idTp)
+            ->where('ks.id_smt', (int)$idSmt)
+            ->order_by('ms.nama', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    public function getAllClassesKasOverview($idTp, $idSmt)
+    {
+        return $this->db->select("
+            mk.id_kelas, mk.nama_kelas,
+            COALESCE(SUM(CASE WHEN kkm.tipe IN ('masuk_iuran','masuk_lain') THEN kkm.nominal ELSE 0 END), 0) AS total_masuk,
+            COALESCE(SUM(CASE WHEN kkm.tipe = 'keluar' THEN kkm.nominal ELSE 0 END), 0) AS total_keluar
+        ", false)
+            ->from('master_kelas mk')
+            ->join('keu_kas_kelas_mutasi kkm', 'kkm.id_kelas = mk.id_kelas AND kkm.id_tp = ' . (int)$idTp . ' AND kkm.id_smt = ' . (int)$idSmt, 'left')
+            ->where('mk.id_tp', (int)$idTp)
+            ->where('mk.id_smt', (int)$idSmt)
+            ->group_by('mk.id_kelas, mk.nama_kelas')
+            ->order_by('mk.nama_kelas', 'ASC')
+            ->get()
+            ->result();
+    }
 }
