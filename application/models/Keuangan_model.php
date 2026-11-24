@@ -1316,4 +1316,278 @@ class Keuangan_model extends CI_Model
             'tagihan'         => $tagihan,
         ];
     }
+
+    /* ---------------- FASE D: Laporan Tunggakan, Rekapitulasi & Buku Kas ---------------- */
+
+    /**
+     * Get students with active arrears (tunggakan), grouped by student with breakdown of overdue items.
+     * Filterable by id_kelas, item_id, search (nama/nis).
+     */
+    public function getLaporanTunggakan($idTp, $idSmt, $filters = [])
+    {
+        $this->db->select('kt.id AS tagihan_id, kt.id_siswa, kt.id_kelas, kt.item_id, kt.nominal_netto, kt.total_terbayar, kt.status, kt.periode_label, kt.jatuh_tempo,
+                           ms.nama AS nama_siswa, ms.nis, ms.nisn, mk.nama_kelas, kpi.nama AS nama_item, kpi.tipe AS tipe_item')
+            ->from('keu_tagihan kt')
+            ->join('master_siswa ms', 'ms.id_siswa = kt.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left')
+            ->join('keu_pos_item kpi', 'kpi.id = kt.item_id', 'inner')
+            ->where_in('kt.status', ['belum_bayar', 'cicil']);
+
+        if (!empty($idTp)) {
+            $this->db->where('kt.id_tp', (int)$idTp);
+        }
+        if (!empty($idSmt)) {
+            $this->db->where('kt.id_smt', (int)$idSmt);
+        }
+        if (!empty($filters['id_kelas'])) {
+            $this->db->where('kt.id_kelas', (int)$filters['id_kelas']);
+        }
+        if (!empty($filters['item_id'])) {
+            $this->db->where('kt.item_id', (int)$filters['item_id']);
+        }
+        if (!empty($filters['q'])) {
+            $q = trim($filters['q']);
+            $this->db->group_start()
+                ->like('ms.nama', $q)
+                ->or_like('ms.nis', $q)
+                ->group_end();
+        }
+
+        $rows = $this->db->order_by('mk.nama_kelas', 'ASC')
+            ->order_by('ms.nama', 'ASC')
+            ->order_by('kt.id', 'ASC')
+            ->get()
+            ->result();
+
+        // Group rows per student
+        $students = [];
+        $totalNominalTunggakan = 0.0;
+        $totalItemCount = 0;
+
+        foreach ($rows as $r) {
+            $sisa = max(0.0, round((float)$r->nominal_netto - (float)$r->total_terbayar, 2));
+            if ($sisa <= 0) continue;
+
+            $sid = (int)$r->id_siswa;
+            if (!isset($students[$sid])) {
+                // Get linked parent count / names
+                $parents = $this->db->select('u.id, u.first_name, u.phone')
+                    ->from('parent_student ps')
+                    ->join('users u', 'u.id = ps.parent_user_id', 'inner')
+                    ->where('ps.id_siswa', $sid)
+                    ->get()
+                    ->result();
+
+                $students[$sid] = [
+                    'id_siswa'       => $sid,
+                    'nama_siswa'     => $r->nama_siswa,
+                    'nis'            => $r->nis,
+                    'nisn'           => $r->nisn,
+                    'nama_kelas'     => $r->nama_kelas ?: '-',
+                    'parents'        => $parents,
+                    'parent_count'   => count($parents),
+                    'total_sisa'     => 0.0,
+                    'items'          => [],
+                ];
+            }
+
+            $students[$sid]['total_sisa'] += $sisa;
+            $students[$sid]['items'][] = [
+                'tagihan_id'    => (int)$r->tagihan_id,
+                'nama_item'     => $r->nama_item,
+                'periode_label' => $r->periode_label,
+                'jatuh_tempo'   => $r->jatuh_tempo,
+                'nominal_netto' => (float)$r->nominal_netto,
+                'total_terbayar'=> (float)$r->total_terbayar,
+                'sisa'          => $sisa,
+                'status'        => $r->status,
+            ];
+
+            $totalNominalTunggakan += $sisa;
+            $totalItemCount++;
+        }
+
+        return [
+            'students'         => array_values($students),
+            'total_students'   => count($students),
+            'total_items'      => $totalItemCount,
+            'total_tunggakan'  => $totalNominalTunggakan,
+        ];
+    }
+
+    /**
+     * Send 1-click reminders to parents of students with arrears.
+     * Can target a single student ($targetSiswaId > 0) or all students matching the current filtered list.
+     */
+    public function blastTunggakanReminder($idTp, $idSmt, $filters = [], $senderUserId = 1, $customNote = '')
+    {
+        $report = $this->getLaporanTunggakan($idTp, $idSmt, $filters);
+        $countSent = 0;
+        $this->load->model('Komunikasi_model', 'kom');
+
+        foreach ($report['students'] as $st) {
+            $sid = (int)$st['id_siswa'];
+            $namaSiswa = $st['nama_siswa'];
+            $namaKelas = $st['nama_kelas'];
+            $totalSisa = 'Rp ' . number_format($st['total_sisa'], 0, ',', '.');
+
+            // Format items list
+            $itemLines = [];
+            foreach ($st['items'] as $it) {
+                $itemLines[] = "- {$it['nama_item']} ({$it['periode_label']}): Rp " . number_format($it['sisa'], 0, ',', '.');
+            }
+            $itemsText = implode("\n", $itemLines);
+
+            $judul = "Pengingat Administrasi & SPP - Ananda {$namaSiswa} ({$namaKelas})";
+            $pesan = "Yth. Bapak/Ibu Orang Tua/Wali Ananda {$namaSiswa},\n\n" .
+                     "Kami dari pihak sekolah ingin menyampaikan informasi rekapitulasi administrasi/tagihan pendidikan ananda yang saat ini masih terbuka:\n\n" .
+                     "{$itemsText}\n\n" .
+                     "Total Tagihan Terbuka: {$totalSisa}\n\n" .
+                     (!empty($customNote) ? "Catatan Sekolah:\n{$customNote}\n\n" : "") .
+                     "Pembayaran dapat dilakukan melalui loket sekolah atau ditransfer melalui rekening/QRIS resmi sekolah yang tertera pada menu Keuangan di aplikasi ini. Jika sudah melakukan transfer, silakan kirimkan bukti bayar melalui menu Keuangan.\n\n" .
+                     "Terima kasih atas perhatian dan kerja sama Bapak/Ibu.";
+
+            // 1. Create parent_blast targeting this student
+            $this->kom->createBlast($senderUserId, $judul, $pesan, 'siswa', $sid);
+
+            // 2. Also inject directly into 2-way parent threads if exists
+            $parents = $st['parents'];
+            foreach ($parents as $p) {
+                $thread = $this->db->get_where('parent_threads', [
+                    'parent_user_id' => (int)$p->id,
+                    'id_siswa'       => $sid,
+                ])->row();
+
+                if ($thread) {
+                    $this->db->insert('parent_messages', [
+                        'thread_id'       => (int)$thread->id,
+                        'sender_type'     => 'admin',
+                        'sender_user_id'  => (int)$senderUserId,
+                        'pesan'           => $pesan,
+                        'is_ai_generated' => 0,
+                        'created_at'      => date('Y-m-d H:i:s'),
+                    ]);
+                    $this->db->where('id', (int)$thread->id)->update('parent_threads', [
+                        'last_message_at' => date('Y-m-d H:i:s'),
+                        'last_message_by' => 'admin',
+                        'status'          => 'open',
+                    ]);
+                }
+            }
+
+            $countSent++;
+        }
+
+        return [
+            'status'     => true,
+            'count_sent' => $countSent,
+            'message'    => "Pesan pengingat berhasil dikirimkan kepada {$countSent} siswa/orang tua.",
+        ];
+    }
+
+    /**
+     * Get financial transaction recap (Rekapitulasi Pembayaran)
+     * Filterable by date range, payment method (metode_id), item pos (item_id), class (id_kelas), status ('sah', etc.)
+     */
+    public function getRekapTransaksi($filters = [], $limit = 500, $offset = 0)
+    {
+        $this->db->select('tx.*, kpi.nama AS nama_item, kt.periode_label, km.nama AS nama_metode, km.tipe AS tipe_metode,
+                           ms.nama AS nama_siswa, ms.nis, mk.nama_kelas, u.first_name AS nama_kasir')
+            ->from('keu_transaksi tx')
+            ->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left')
+            ->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left')
+            ->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left')
+            ->join('master_siswa ms', 'ms.id_siswa = tx.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left')
+            ->join('users u', 'u.id = tx.created_by', 'left');
+
+        if (!empty($filters['tgl_mulai'])) {
+            $this->db->where('DATE(tx.tanggal_bayar) >=', $filters['tgl_mulai']);
+        }
+        if (!empty($filters['tgl_akhir'])) {
+            $this->db->where('DATE(tx.tanggal_bayar) <=', $filters['tgl_akhir']);
+        }
+        if (!empty($filters['metode_id'])) {
+            $this->db->where('tx.metode_id', (int)$filters['metode_id']);
+        }
+        if (!empty($filters['item_id'])) {
+            $this->db->where('tx.item_id', (int)$filters['item_id']);
+        }
+        if (!empty($filters['id_kelas'])) {
+            $this->db->where('kt.id_kelas', (int)$filters['id_kelas']);
+        }
+        if (!empty($filters['status'])) {
+            $this->db->where('tx.status', $filters['status']);
+        } else {
+            $this->db->where('tx.status', 'sah'); // default only valid transactions
+        }
+        if (!empty($filters['q'])) {
+            $q = trim($filters['q']);
+            $this->db->group_start()
+                ->like('ms.nama', $q)
+                ->or_like('ms.nis', $q)
+                ->or_like('tx.no_kwitansi', $q)
+                ->group_end();
+        }
+
+        $this->db->order_by('tx.tanggal_bayar', 'DESC')->order_by('tx.id', 'DESC');
+        if ($limit > 0) {
+            $this->db->limit((int)$limit, (int)$offset);
+        }
+
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Get aggregate cashbook summary per payment method (Buku Kas per Metode: Cash, QRIS, Transfer, DANA)
+     */
+    public function getBukuKasSummary($tglMulai = null, $tglAkhir = null)
+    {
+        $this->db->select('km.id AS metode_id, km.nama AS nama_metode, km.tipe AS tipe_metode,
+                           COUNT(tx.id) AS total_transaksi,
+                           COALESCE(SUM(tx.nominal_bayar), 0) AS total_masuk,
+                           COALESCE(SUM(tx.nominal_diterapkan), 0) AS total_diterapkan,
+                           COALESCE(SUM(tx.nominal_kelebihan), 0) AS total_kelebihan')
+            ->from('keu_metode_bayar km')
+            ->join('keu_transaksi tx', 'tx.metode_id = km.id AND tx.status = "sah"', 'left');
+
+        if (!empty($tglMulai)) {
+            $this->db->where('DATE(tx.tanggal_bayar) >=', $tglMulai);
+        }
+        if (!empty($tglAkhir)) {
+            $this->db->where('DATE(tx.tanggal_bayar) <=', $tglAkhir);
+        }
+
+        $res = $this->db->group_by('km.id')->order_by('km.tipe', 'ASC')->order_by('km.id', 'ASC')->get()->result();
+
+        $grandTotal = 0.0;
+        $grandTx = 0;
+        foreach ($res as $r) {
+            $grandTotal += (float)$r->total_masuk;
+            $grandTx += (int)$r->total_transaksi;
+        }
+
+        return [
+            'methods'     => $res,
+            'grand_total' => $grandTotal,
+            'grand_tx'    => $grandTx,
+        ];
+    }
+
+    /**
+     * Get Overpayment Deposit Report (Laporan Saldo Kelebihan Bayar / Deposit Siswa)
+     */
+    public function getLaporanDeposit($limit = 100)
+    {
+        return $this->db->select('kd.*, ms.nama AS nama_siswa, ms.nis, ms.nisn, mk.nama_kelas')
+            ->from('keu_deposit kd')
+            ->join('master_siswa ms', 'ms.id_siswa = kd.id_siswa', 'inner')
+            ->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa', 'left')
+            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
+            ->where('kd.saldo >', 0)
+            ->order_by('kd.saldo', 'DESC')
+            ->limit((int)$limit)
+            ->get()
+            ->result();
+    }
 }

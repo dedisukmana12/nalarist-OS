@@ -58,6 +58,8 @@ $admin_menus = [
                     ['name' => 'Loket Kasir', 'link' => 'keuangan/kasir', 'icon' => 'clipboard'],
                     ['name' => 'Tagihan Siswa', 'link' => 'keuangan/tagihan', 'icon' => 'file-text'],
                     ['name' => 'Verifikasi Bayar', 'link' => 'keuangan/verifikasi', 'icon' => 'check-square'],
+                    ['name' => 'Laporan Tunggakan', 'link' => 'keuangan/tunggakan', 'icon' => 'alert-circle'],
+                    ['name' => 'Rekap & Buku Kas', 'link' => 'keuangan/rekap', 'icon' => 'trending-up'],
                     ['name' => 'Kas Kelas', 'link' => 'kaskelas', 'icon' => 'layers'],
                     ['name' => 'Master & Kebijakan', 'link' => 'keuangan/pengaturan', 'icon' => 'sliders'],
                 ],

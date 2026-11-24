@@ -258,6 +258,193 @@ class Keuangan extends CI_Controller
         $this->outputJson($res);
     }
 
+    /* ---------------- FASE D: Laporan Tunggakan, Blast Reminder & Rekapitulasi ---------------- */
+
+    /**
+     * Laporan Tunggakan Siswa & 1-Click Reminder
+     */
+    public function tunggakan()
+    {
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $filters = [
+            'id_kelas' => (int)$this->input->get('id_kelas'),
+            'item_id'  => (int)$this->input->get('item_id'),
+            'q'        => trim((string)$this->input->get('q', true)),
+        ];
+
+        $report = $this->keu->getLaporanTunggakan($idTp, $idSmt, $filters);
+
+        $data = [
+            'judul'    => 'Laporan Tunggakan Siswa',
+            'subjudul' => 'Monitoring Siswa yang Memiliki Sisa Tagihan & Pengingat SPP ke Orang Tua',
+            'report'   => $report,
+            'classes'  => $this->keu->getActiveClasses($idTp, $idSmt),
+            'items'    => $this->keu->getItems(true),
+            'filters'  => $filters,
+        ];
+        $this->renderAdminView('keuangan/laporan_tunggakan.php', $data);
+    }
+
+    /**
+     * Kirim Pengingat Tunggakan (1-Click Blast)
+     */
+    public function blast_tunggakan()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $user  = $this->ion_auth->user()->row();
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $singleSiswaId = (int)$this->input->post('id_siswa');
+        $filters = [
+            'id_kelas' => (int)$this->input->post('id_kelas'),
+            'item_id'  => (int)$this->input->post('item_id'),
+        ];
+        if ($singleSiswaId > 0) {
+            $filters['q'] = ''; // target directly in model if passed
+            // override report logic to single student
+        }
+
+        $customNote = trim((string)$this->input->post('catatan_sekolah', true));
+
+        // Delegate to model blast
+        $res = $this->keu->blastTunggakanReminder($idTp, $idSmt, $singleSiswaId > 0 ? ['id_siswa' => $singleSiswaId] : $filters, $user->id, $customNote);
+        $this->outputJson($res);
+    }
+
+    /**
+     * Rekapitulasi Pembayaran & Buku Kas Masuk
+     */
+    public function rekap()
+    {
+        $tp    = $this->dashboard->getTahunActive();
+        $smt   = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $tglMulai = $this->input->get('tgl_mulai') ?: date('Y-m-01');
+        $tglAkhir = $this->input->get('tgl_akhir') ?: date('Y-m-d');
+
+        $filters = [
+            'tgl_mulai' => $tglMulai,
+            'tgl_akhir' => $tglAkhir,
+            'metode_id' => (int)$this->input->get('metode_id'),
+            'item_id'   => (int)$this->input->get('item_id'),
+            'id_kelas'  => (int)$this->input->get('id_kelas'),
+            'q'         => trim((string)$this->input->get('q', true)),
+        ];
+
+        $transactions = $this->keu->getRekapTransaksi($filters, 500);
+        $bukuKas      = $this->keu->getBukuKasSummary($tglMulai, $tglAkhir);
+        $deposits     = $this->keu->getLaporanDeposit(50);
+
+        $data = [
+            'judul'        => 'Rekapitulasi Keuangan & Buku Kas',
+            'subjudul'     => 'Laporan Penerimaan Kas Sekolah per Periode, Metode Pembayaran & Deposit Siswa',
+            'transactions' => $transactions,
+            'buku_kas'     => $bukuKas,
+            'deposits'     => $deposits,
+            'classes'      => $this->keu->getActiveClasses($idTp, $idSmt),
+            'items'        => $this->keu->getItems(false),
+            'metodes'      => $this->keu->getMetode(false),
+            'filters'      => $filters,
+        ];
+        $this->renderAdminView('keuangan/rekap.php', $data);
+    }
+
+    /**
+     * Export CSV Laporan Rekapitulasi / Tunggakan
+     */
+    public function export_csv()
+    {
+        $type = $this->input->get('type');
+        $tp   = $this->dashboard->getTahunActive();
+        $smt  = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt= $smt ? (int)$smt->id_smt : 0;
+
+        if ($type === 'tunggakan') {
+            $filters = [
+                'id_kelas' => (int)$this->input->get('id_kelas'),
+                'item_id'  => (int)$this->input->get('item_id'),
+                'q'        => trim((string)$this->input->get('q', true)),
+            ];
+            $report = $this->keu->getLaporanTunggakan($idTp, $idSmt, $filters);
+
+            $filename = 'Laporan_Tunggakan_Siswa_' . date('Ymd_His') . '.csv';
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename=' . $filename);
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['NIS', 'Nama Siswa', 'Kelas', 'Nama Item', 'Periode', 'Jatuh Tempo', 'Nominal Tagihan', 'Terbayar', 'Sisa Tunggakan']);
+
+            foreach ($report['students'] as $st) {
+                foreach ($st['items'] as $it) {
+                    fputcsv($out, [
+                        $st['nis'],
+                        $st['nama_siswa'],
+                        $st['nama_kelas'],
+                        $it['nama_item'],
+                        $it['periode_label'],
+                        $it['jatuh_tempo'],
+                        $it['nominal_netto'],
+                        $it['total_terbayar'],
+                        $it['sisa'],
+                    ]);
+                }
+            }
+            fclose($out);
+            exit;
+        } else {
+            // Rekap Transaksi
+            $tglMulai = $this->input->get('tgl_mulai') ?: date('Y-m-01');
+            $tglAkhir = $this->input->get('tgl_akhir') ?: date('Y-m-d');
+            $filters = [
+                'tgl_mulai' => $tglMulai,
+                'tgl_akhir' => $tglAkhir,
+                'metode_id' => (int)$this->input->get('metode_id'),
+                'item_id'   => (int)$this->input->get('item_id'),
+                'id_kelas'  => (int)$this->input->get('id_kelas'),
+                'q'         => trim((string)$this->input->get('q', true)),
+            ];
+            $rows = $this->keu->getRekapTransaksi($filters, 0);
+
+            $filename = 'Rekap_Penerimaan_Keuangan_' . date('Ymd_His') . '.csv';
+            header('Content-Type: text/csv; charset=utf-8');
+            header('Content-Disposition: attachment; filename=' . $filename);
+            $out = fopen('php://output', 'w');
+            fputcsv($out, ['No Kwitansi', 'Tanggal Bayar', 'NIS', 'Nama Siswa', 'Kelas', 'Item Pembayaran', 'Periode', 'Metode Bayar', 'Nominal Masuk', 'Diterapkan', 'Kelebihan', 'Kasir / Pencatat']);
+
+            foreach ($rows as $r) {
+                fputcsv($out, [
+                    $r->no_kwitansi,
+                    $r->tanggal_bayar,
+                    $r->nis,
+                    $r->nama_siswa,
+                    $r->nama_kelas ?: '-',
+                    $r->nama_item,
+                    $r->periode_label ?: 'Sukarela',
+                    $r->nama_metode,
+                    $r->nominal_bayar,
+                    $r->nominal_diterapkan,
+                    $r->nominal_kelebihan,
+                    $r->nama_kasir ?: 'Online Portal',
+                ]);
+            }
+            fclose($out);
+            exit;
+        }
+    }
+
     public function pengaturan()
     {
         $tp    = $this->dashboard->getTahunActive();
