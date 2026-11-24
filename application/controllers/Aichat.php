@@ -50,6 +50,7 @@ class Aichat extends CI_Controller
         $this->load->library('MantaAiClient');
         $this->load->library('AiKnowledgeEngine');
         $this->load->library('AiDocxExporter');
+        $this->load->library('AiAttachmentExtractor');
         $this->load->model('Aichat_model', 'aichat');
         $this->load->model('Aiknowledge_model', 'aiknowledge');
         $this->load->model('Dashboard_model', 'dashboard');
@@ -372,11 +373,33 @@ class Aichat extends CI_Controller
             $skillObj = $this->resolveSkill($rawSkill, $scope);
             $skillCode = $skillObj ? (string)$skillObj->skill_code : 'asisten_umum';
 
-            if ($message === '') {
-                $this->sendJsonError(400, 'Pesan tidak boleh kosong.');
+            // Tangani lampiran file opsional (.docx, .xlsx, .pptx, .pdf, .csv, .txt, .md, .json)
+            $attachmentInfo = null;
+            if (!empty($_FILES['attachment']) && isset($_FILES['attachment']['error']) && (int)$_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
+                $attachmentInfo = $this->aiattachmentextractor->extractFromUpload($_FILES['attachment'], 24000);
+            }
+
+            if ($message === '' && $attachmentInfo === null) {
+                $this->sendJsonError(400, 'Pesan atau lampiran file tidak boleh kosong.');
+            }
+            if ($message === '' && $attachmentInfo !== null) {
+                $message = 'Tolong analisis, ringkas poin-poin utamanya, dan berikan rekomendasi perbaikan dari dokumen terlampir ini.';
             }
             if (mb_strlen($message) > 12000) {
                 $this->sendJsonError(400, 'Pesan terlalu panjang (maksimal 12.000 karakter).');
+            }
+
+            // Pesan yang disimpan & ditampilkan di riwayat chat (ringkas + badge lampiran)
+            $savedUserMessage = $attachmentInfo
+                ? "📎 [Lampiran: {$attachmentInfo['filename']} ({$attachmentInfo['size_label']})]\n{$message}"
+                : $message;
+
+            // Pesan lengkap yang dikirim ke LLM API (termasuk isi teks hasil ekstraksi file)
+            $llmUserMessage = $message;
+            if ($attachmentInfo) {
+                $llmUserMessage .= "\n\n=== ISI DOKUMEN LAMPIRAN: {$attachmentInfo['filename']} ({$attachmentInfo['size_label']}, {$attachmentInfo['char_count']} karakter) ===\n"
+                    . $attachmentInfo['text']
+                    . "\n=== AKHIR DOKUMEN LAMPIRAN ===";
             }
 
             // Pastikan atau buat sesi
@@ -386,8 +409,9 @@ class Aichat extends CI_Controller
             }
 
             $activeCfg = $this->mantaaiclient->getActiveConfig();
+            $titleSeed = $attachmentInfo ? ($attachmentInfo['filename'] . ' — ' . $message) : $message;
             if (!$session) {
-                $autoTitle = $this->makeAutoTitle($message);
+                $autoTitle = $this->makeAutoTitle($titleSeed);
                 $sessionId = $this->aichat->createSession($userId, $this->roleName, $autoTitle, $skillCode, $activeCfg['model'], $scope);
                 $session   = $this->aichat->getSession($sessionId, $userId);
             } else {
@@ -397,14 +421,15 @@ class Aichat extends CI_Controller
                     $session->scope  = $scope;
                 }
                 if ($session->title === 'Percakapan Baru') {
-                    $autoTitle = $this->makeAutoTitle($message);
+                    $autoTitle = $this->makeAutoTitle($titleSeed);
                     $this->aichat->updateSessionTitle($sessionId, $userId, $autoTitle);
                     $session->title = $autoTitle;
                 }
             }
 
             // 1. Retrieval KBA Kanonik terisolasi per scope ('dinas' vs 'kemenag')
-            $rag = $this->aiknowledgeengine->retrieve($message, $scope, $skillObj, 4);
+            $ragQuery = $attachmentInfo ? ($message . ' ' . $attachmentInfo['filename'] . ' ' . mb_substr($attachmentInfo['text'], 0, 300)) : $message;
+            $rag = $this->aiknowledgeengine->retrieve($ragQuery, $scope, $skillObj, 4);
 
             // 2. Bangun System Prompt: SOP Skill + Konteks Lembaga/Guru Live + Rujukan KBA Kanonik
             $institutionBlock = $this->buildLiveInstitutionContext($setting, $scope);
@@ -437,7 +462,7 @@ class Aichat extends CI_Controller
             }
             $apiMessages[] = [
                 'role'    => 'user',
-                'content' => $message
+                'content' => $llmUserMessage
             ];
 
             $temperature = ($skillObj && isset($skillObj->temperature)) ? (float)$skillObj->temperature : 0.65;
@@ -449,7 +474,7 @@ class Aichat extends CI_Controller
             ]);
 
             // 5. Simpan ke database
-            $userMsgId = $this->aichat->addMessage($sessionId, 'user', $message, null, null, []);
+            $userMsgId = $this->aichat->addMessage($sessionId, 'user', $savedUserMessage, null, null, []);
             $aiMsgId   = $this->aichat->addMessage(
                 $sessionId,
                 'assistant',
@@ -465,11 +490,20 @@ class Aichat extends CI_Controller
             $this->sendJsonSuccess([
                 'status'  => true,
                 'session' => $session,
+                'reply'   => $aiResult['reply'],
+                'assistant_message_id' => $aiMsgId,
+                'cited_sources'        => $rag['sources'],
+                'attachment'           => $attachmentInfo ? [
+                    'filename'   => $attachmentInfo['filename'],
+                    'size_label' => $attachmentInfo['size_label'],
+                    'char_count' => $attachmentInfo['char_count'],
+                    'truncated'  => $attachmentInfo['truncated'],
+                ] : null,
                 'user_message' => [
                     'id'            => $userMsgId,
                     'session_id'    => $sessionId,
                     'role'          => 'user',
-                    'content'       => $message,
+                    'content'       => $savedUserMessage,
                     'cited_sources' => [],
                     'created_at'    => $nowStr
                 ],

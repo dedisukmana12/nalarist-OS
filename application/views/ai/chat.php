@@ -786,18 +786,35 @@ $greetingName = !empty($display_name) ? $display_name : 'Rekan Pendidik';
 
 <!-- Single Shared Pill Composer Element (moved cleanly between Empty Center & Bottom Dock) -->
 <div class="d-none" id="aiComposerStorage">
-    <div class="nos-ai-composer-box" id="aiComposerBox">
-        <div class="dropdown dropup">
-            <button type="button" class="nos-ai-plus-btn" data-toggle="dropdown" title="Pilih Skill Cepat" aria-label="Pilih Skill Cepat">
-                <i class="fas fa-plus"></i>
+    <div id="aiComposerBox" style="width: 100%;">
+        <!-- Attachment Preview Chip -->
+        <div id="aiAttachPreview" class="d-none align-items-center justify-content-between px-3 py-1 mb-2 rounded border small" style="background: #ecfdf5; border-color: #a7f3d0 !important; color: #065f46;">
+            <div class="d-flex align-items-center text-truncate" style="gap: 0.45rem;">
+                <i class="fas fa-paperclip"></i>
+                <strong id="aiAttachName" class="text-truncate" style="max-width: 280px;"></strong>
+                <span id="aiAttachSize" class="text-muted"></span>
+            </div>
+            <button type="button" class="btn btn-xs btn-link text-danger p-0 ml-2" id="btnRemoveAiAttach" title="Hapus lampiran">
+                <i class="fas fa-times"></i>
             </button>
-            <div class="dropdown-menu" id="aiPlusSkillMenu" style="min-width: 260px; max-height: 320px; overflow-y: auto;"></div>
         </div>
-        <textarea id="aiChatInput" rows="1" placeholder="Tanyakan sesuatu atau minta buat soal, RPP..."></textarea>
-        <span class="badge badge-primary d-none d-md-inline-flex align-self-center mb-1" id="aiComposerSkillPill" style="font-size: 0.7rem;">Umum</span>
-        <button type="button" class="nos-ai-send-btn" id="btnSendAiChat" title="Kirim (Enter)">
-            <i class="fas fa-arrow-up"></i>
-        </button>
+        <div class="nos-ai-composer-box" id="aiComposerInner">
+            <div class="dropdown dropup">
+                <button type="button" class="nos-ai-plus-btn" data-toggle="dropdown" title="Pilih Skill Cepat" aria-label="Pilih Skill Cepat">
+                    <i class="fas fa-plus"></i>
+                </button>
+                <div class="dropdown-menu" id="aiPlusSkillMenu" style="min-width: 260px; max-height: 320px; overflow-y: auto;"></div>
+            </div>
+            <button type="button" class="nos-ai-plus-btn" id="btnAttachAiFile" title="Lampirkan Dokumen (.docx, .xlsx, .pptx, .pdf, .csv, .txt, .md, .json)" aria-label="Lampirkan Dokumen">
+                <i class="fas fa-paperclip"></i>
+            </button>
+            <input type="file" id="aiFileInput" class="d-none" accept=".docx,.xlsx,.pptx,.pdf,.csv,.txt,.md,.markdown,.json,.yaml,.yml">
+            <textarea id="aiChatInput" rows="1" placeholder="Tanyakan sesuatu atau lampirkan .docx, .xlsx, .pdf..."></textarea>
+            <span class="badge badge-primary d-none d-md-inline-flex align-self-center mb-1" id="aiComposerSkillPill" style="font-size: 0.7rem;">Umum</span>
+            <button type="button" class="nos-ai-send-btn" id="btnSendAiChat" title="Kirim (Enter)">
+                <i class="fas fa-arrow-up"></i>
+            </button>
+        </div>
     </div>
 </div>
 
@@ -858,6 +875,36 @@ $(function () {
     var pinnedCollapsed = false;
     var allSessions = [];
     var isSending = false;
+    var pendingFile = null;
+
+    function formatAttachSize(bytes) {
+        if (bytes >= 1048576) return (bytes / 1048576).toFixed(2) + ' MB';
+        if (bytes >= 1024) return (bytes / 1024).toFixed(1) + ' KB';
+        return bytes + ' B';
+    }
+
+    function setPendingAttachment(file) {
+        if (!file) {
+            pendingFile = null;
+            $('#aiFileInput').val('');
+            $('#aiAttachPreview').addClass('d-none').removeClass('d-flex');
+            return;
+        }
+        var allowed = ['docx','xlsx','pptx','pdf','csv','txt','md','markdown','json','yaml','yml'];
+        var ext = (file.name.split('.').pop() || '').toLowerCase();
+        if (allowed.indexOf(ext) === -1) {
+            showDangerToast('Format .' + ext + ' belum didukung. Gunakan .docx, .xlsx, .pptx, .pdf, .csv, .txt, .md, atau .json.');
+            return;
+        }
+        if (file.size > 10485760) {
+            showDangerToast('Ukuran file maksimal 10 MB.');
+            return;
+        }
+        pendingFile = file;
+        $('#aiAttachName').text(file.name);
+        $('#aiAttachSize').text('(' + formatAttachSize(file.size) + ')');
+        $('#aiAttachPreview').removeClass('d-none').addClass('d-flex');
+    }
     var ctxTargetSession = null;
 
     var $shell = $('#nosAiShell');
@@ -1157,38 +1204,53 @@ $(function () {
     function sendMessage() {
         if (isSending) return;
         var text = $.trim($input.val());
-        if (!text) return;
+        if (!text && !pendingFile) return;
+
+        var fileToSend = pendingFile;
+        var displayText = text || 'Tolong analisis dan ringkas dokumen terlampir ini.';
+        if (fileToSend) {
+            displayText = '📎 [Lampiran: ' + fileToSend.name + ' (' + formatAttachSize(fileToSend.size) + ')]\n' + displayText;
+        }
 
         isSending = true;
         $('#btnSendAiChat').prop('disabled', true);
         setComposerPlacement(true);
 
-        $messages.append(renderMessageRow({ role: 'user', content: text }));
+        $messages.append(renderMessageRow({ role: 'user', content: displayText }));
         $input.val('').css('height', 'auto');
+        setPendingAttachment(null);
         appendTyping();
 
-        var postData = getCsrfPayload();
-        postData.session_id = currentSessionId;
-        postData.preset = currentSkill;
-        postData.scope = currentScope;
-        postData.message = text;
+        var csrfPayload = getCsrfPayload();
+        var formData = new FormData();
+        Object.keys(csrfPayload).forEach(function (k) { formData.append(k, csrfPayload[k]); });
+        formData.append('session_id', currentSessionId);
+        formData.append('preset', currentSkill);
+        formData.append('scope', currentScope);
+        formData.append('message', text);
+        if (fileToSend) {
+            formData.append('attachment', fileToSend);
+        }
 
         $.ajax({
             url: base_url + 'aichat/send',
             type: 'POST',
             dataType: 'json',
-            data: postData,
+            data: formData,
+            processData: false,
+            contentType: false,
             success: function (res) {
                 removeTyping();
                 if (res && res.status) {
                     if (res.session && res.session.id) {
                         currentSessionId = parseInt(res.session.id, 10);
                     }
+                    var botMsg = res.assistant_message || {};
                     $messages.append(renderMessageRow({
-                        id: res.assistant_message_id || 0,
+                        id: botMsg.id || res.assistant_message_id || 0,
                         role: 'assistant',
-                        content: res.reply || '',
-                        cited_sources: res.cited_sources || []
+                        content: botMsg.content || res.reply || '',
+                        cited_sources: botMsg.cited_sources || res.cited_sources || []
                     }));
                     scrollToBottom();
                     if (showingArchived) {
@@ -1214,6 +1276,30 @@ $(function () {
             }
         });
     }
+
+    // Event handlers untuk Upload Lampiran & Drag-Drop
+    $(document).on('click', '#btnAttachAiFile', function () {
+        $('#aiFileInput').trigger('click');
+    });
+    $(document).on('change', '#aiFileInput', function () {
+        if (this.files && this.files[0]) {
+            setPendingAttachment(this.files[0]);
+        }
+    });
+    $(document).on('click', '#btnRemoveAiAttach', function () {
+        setPendingAttachment(null);
+    });
+    $(document).on('dragover', '#aiComposerBox', function (e) {
+        e.preventDefault();
+        $('#aiComposerInner').css('border-color', '#10b981');
+    });
+    $(document).on('dragleave drop', '#aiComposerBox', function (e) {
+        e.preventDefault();
+        $('#aiComposerInner').css('border-color', '');
+        if (e.type === 'drop' && e.originalEvent.dataTransfer && e.originalEvent.dataTransfer.files.length) {
+            setPendingAttachment(e.originalEvent.dataTransfer.files[0]);
+        }
+    });
 
     function findSessionById(id) {
         id = parseInt(id, 10);
