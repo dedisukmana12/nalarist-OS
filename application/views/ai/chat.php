@@ -2,459 +2,866 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 $csrfName = $this->security->get_csrf_token_name();
 $csrfHash = $this->security->get_csrf_hash();
+$greetingName = !empty($display_name) ? $display_name : 'Rekan Pendidik';
 ?>
 <style>
-    .ai-chat-shell {
+    /* ======================================================================
+       NOS AI — Clean ChatGPT-Inspired Layout (Executive Emerald Light/Dark)
+       ====================================================================== */
+    .nos-ai-shell {
         display: flex;
-        height: calc(100vh - 150px);
-        min-height: 560px;
-        border: 1px solid #dee2e6;
-        border-radius: 0.5rem;
+        height: calc(100vh - 112px);
+        min-height: 540px;
+        background: var(--nos-surface);
+        border: 1px solid var(--nos-border);
+        border-radius: var(--nos-radius-lg);
+        box-shadow: var(--nos-shadow-sm);
         overflow: hidden;
-        background: #ffffff;
+        position: relative;
     }
-    .ai-chat-sidebar {
-        width: 285px;
-        min-width: 265px;
-        background: #f8f9fa;
-        border-right: 1px solid #dee2e6;
+
+    /* Left AI History Sidebar */
+    .nos-ai-sidebar {
+        width: 260px;
+        min-width: 260px;
+        background: var(--nos-surface-subtle);
+        border-right: 1px solid var(--nos-border);
         display: flex;
         flex-direction: column;
+        transition: width 180ms ease, min-width 180ms ease, opacity 160ms ease;
+        overflow: hidden;
     }
-    .ai-chat-sidebar-header {
-        padding: 0.85rem;
-        border-bottom: 1px solid #e9ecef;
+
+    .nos-ai-shell.sidebar-collapsed .nos-ai-sidebar {
+        width: 0;
+        min-width: 0;
+        border-right: none;
+        opacity: 0;
+        pointer-events: none;
     }
-    .ai-session-list {
-        flex: 1;
-        overflow-y: auto;
-        padding: 0.5rem;
-    }
-    .ai-session-item {
+
+    .nos-ai-sb-top {
+        height: 50px;
+        padding: 0 0.75rem;
         display: flex;
         align-items: center;
         justify-content: space-between;
-        padding: 0.55rem 0.65rem;
-        border-radius: 0.4rem;
-        cursor: pointer;
-        margin-bottom: 0.25rem;
-        transition: background 0.15s ease;
-        border: 1px solid transparent;
-    }
-    .ai-session-item:hover {
-        background: #e9ecef;
-    }
-    .ai-session-item.active {
-        background: #e6f4f1;
-        border-color: #20c997;
-    }
-    .ai-session-meta {
-        flex: 1;
-        min-width: 0;
-        padding-right: 0.35rem;
-    }
-    .ai-session-title {
-        font-size: 0.86rem;
-        font-weight: 600;
-        color: #212529;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    .ai-session-sub {
-        font-size: 0.71rem;
-        color: #6c757d;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        margin-top: 2px;
-    }
-    .ai-session-actions {
-        display: none;
         flex-shrink: 0;
     }
-    .ai-session-item:hover .ai-session-actions,
-    .ai-session-item.active .ai-session-actions {
-        display: flex;
-        gap: 2px;
-    }
-    .ai-chat-main {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        min-width: 0;
-        background: #ffffff;
-    }
-    .ai-chat-topbar {
-        padding: 0.6rem 1rem;
-        border-bottom: 1px solid #e9ecef;
+
+    .nos-ai-sb-brand {
         display: flex;
         align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        gap: 0.5rem;
-        background: #fcfdfd;
+        gap: 0.45rem;
+        font-weight: 700;
+        font-size: 0.9rem;
+        color: var(--nos-text);
     }
-    .ai-scope-switcher .btn {
-        font-size: 0.78rem;
-        font-weight: 600;
-        padding: 0.28rem 0.65rem;
-    }
-    .ai-scope-switcher .btn-scope-kemenag.active {
-        background: #0d9488;
-        border-color: #0d9488;
-        color: #fff;
-    }
-    .ai-scope-switcher .btn-scope-dinas.active {
-        background: #1d4ed8;
-        border-color: #1d4ed8;
-        color: #fff;
-    }
-    .ai-chat-messages {
-        flex: 1;
-        overflow-y: auto;
-        padding: 1.2rem;
-        background: #f4f6f9;
-    }
-    .ai-empty-state {
-        max-width: 860px;
-        margin: 0.75rem auto;
-    }
-    .ai-skill-card {
-        cursor: pointer;
-        transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-        border: 1px solid #dee2e6;
-        height: 100%;
-    }
-    .ai-skill-card:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        border-color: #20c997;
-    }
-    .ai-msg-row {
-        display: flex;
-        margin-bottom: 1rem;
-        align-items: flex-start;
-    }
-    .ai-msg-row.user {
-        flex-direction: row-reverse;
-    }
-    .ai-msg-avatar {
-        width: 34px;
-        height: 34px;
-        border-radius: 50%;
-        display: flex;
+
+    .nos-ai-icon-btn {
+        width: 32px;
+        height: 32px;
+        border-radius: 8px;
+        border: none;
+        background: transparent;
+        color: var(--nos-text-secondary);
+        display: inline-flex;
         align-items: center;
         justify-content: center;
+        cursor: pointer;
+        transition: background var(--nos-transition), color var(--nos-transition);
+        text-decoration: none !important;
+    }
+
+    .nos-ai-icon-btn:hover {
+        background: var(--nos-surface-hover);
+        color: var(--nos-text);
+    }
+
+    .nos-ai-sb-search {
+        padding: 0 0.75rem 0.55rem;
+        display: none;
+    }
+
+    .nos-ai-sb-search.open {
+        display: block;
+    }
+
+    .nos-ai-sb-nav {
+        padding: 0.25rem 0.5rem 0.5rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
         flex-shrink: 0;
+    }
+
+    .nos-ai-nav-item {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.46rem 0.65rem;
+        border-radius: 9px;
+        border: none;
+        background: transparent;
+        color: var(--nos-text);
+        font-size: 0.83rem;
+        font-weight: 500;
+        text-align: left;
+        width: 100%;
+        cursor: pointer;
+        text-decoration: none !important;
+        transition: background var(--nos-transition), color var(--nos-transition);
+    }
+
+    .nos-ai-nav-item:hover,
+    .nos-ai-nav-item.active {
+        background: var(--nos-surface-hover);
+        color: var(--nos-primary);
+    }
+
+    .nos-ai-nav-item i,
+    .nos-ai-nav-item svg {
+        width: 16px;
+        text-align: center;
+        color: var(--nos-text-muted);
+        flex-shrink: 0;
+    }
+
+    .nos-ai-nav-item:hover i,
+    .nos-ai-nav-item.active i {
+        color: var(--nos-primary);
+    }
+
+    .nos-ai-sessions {
+        flex: 1;
+        overflow-y: auto;
+        padding: 0.35rem 0.5rem 0.75rem;
+    }
+
+    .nos-ai-group-label {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.6rem 0.6rem 0.25rem;
+        font-size: 0.71rem;
+        font-weight: 700;
+        color: var(--nos-text-muted);
+        letter-spacing: 0.02em;
+        cursor: pointer;
+        user-select: none;
+    }
+
+    .nos-ai-session-row {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.35rem;
+        padding: 0.44rem 0.55rem 0.44rem 0.65rem;
+        border-radius: 9px;
+        cursor: pointer;
+        color: var(--nos-text);
+        font-size: 0.82rem;
+        transition: background var(--nos-transition);
+        margin-bottom: 1px;
+    }
+
+    .nos-ai-session-row:hover {
+        background: var(--nos-surface-hover);
+    }
+
+    .nos-ai-session-row.active {
+        background: var(--nos-primary-soft);
+        color: var(--nos-primary);
+        font-weight: 600;
+    }
+
+    .nos-ai-session-title {
+        flex: 1;
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .nos-ai-session-trailing {
+        display: flex;
+        align-items: center;
+        gap: 2px;
+        flex-shrink: 0;
+    }
+
+    .nos-ai-pin-dot {
+        font-size: 0.68rem;
+        color: var(--nos-accent);
+        margin-right: 2px;
+    }
+
+    .nos-ai-more-btn {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+        border: none;
+        background: transparent;
+        color: var(--nos-text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        cursor: pointer;
+        transition: opacity 120ms ease, background 120ms ease;
+    }
+
+    .nos-ai-session-row:hover .nos-ai-more-btn,
+    .nos-ai-session-row.active .nos-ai-more-btn,
+    .nos-ai-more-btn.menu-open {
+        opacity: 1;
+    }
+
+    .nos-ai-more-btn:hover {
+        background: var(--nos-border);
+        color: var(--nos-text);
+    }
+
+    /* Floating Three-Dot Context Menu (ChatGPT-style) */
+    .nos-ai-ctx-menu {
+        position: fixed;
+        z-index: 2200;
+        min-width: 196px;
+        background: var(--nos-surface-elevated);
+        border: 1px solid var(--nos-border);
+        border-radius: 14px;
+        box-shadow: var(--nos-shadow-lg);
+        padding: 0.38rem;
+        display: none;
+        animation: nosModalIn 120ms ease-out;
+    }
+
+    .nos-ai-ctx-menu.open {
+        display: block;
+    }
+
+    .nos-ai-ctx-item {
+        width: 100%;
+        border: none;
+        background: transparent;
+        color: var(--nos-text);
+        border-radius: 8px;
+        padding: 0.48rem 0.68rem;
+        font-size: 0.82rem;
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem;
+        cursor: pointer;
+        text-align: left;
+    }
+
+    .nos-ai-ctx-item:hover {
+        background: var(--nos-surface-hover);
+    }
+
+    .nos-ai-ctx-item.danger {
+        color: var(--nos-danger);
+    }
+
+    .nos-ai-ctx-item.danger:hover {
+        background: var(--nos-danger-soft);
+    }
+
+    .nos-ai-ctx-kbd {
+        font-size: 0.7rem;
+        color: var(--nos-text-muted);
+        font-family: var(--nos-font-mono);
+    }
+
+    .nos-ai-sb-foot {
+        padding: 0.5rem 0.7rem;
+        border-top: 1px solid var(--nos-divider);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 0.74rem;
+        color: var(--nos-text-muted);
+        flex-shrink: 0;
+    }
+
+    /* Main Chat Area */
+    .nos-ai-main {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        background: var(--nos-surface);
+        position: relative;
+    }
+
+    .nos-ai-topbar {
+        height: 50px;
+        padding: 0 1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        border-bottom: 1px solid var(--nos-divider);
+        flex-shrink: 0;
+    }
+
+    .nos-ai-reopen-btn {
+        display: none;
+    }
+
+    .nos-ai-shell.sidebar-collapsed .nos-ai-reopen-btn {
+        display: inline-flex;
+    }
+
+    .nos-ai-selector-btn {
+        border: 1px solid transparent;
+        background: transparent;
+        color: var(--nos-text);
+        border-radius: 10px;
+        padding: 0.34rem 0.65rem;
         font-size: 0.9rem;
-        color: #fff;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        cursor: pointer;
+        transition: background var(--nos-transition), border-color var(--nos-transition);
     }
-    .ai-msg-row.user .ai-msg-avatar {
-        background: #007bff;
-        margin-left: 0.65rem;
+
+    .nos-ai-selector-btn:hover {
+        background: var(--nos-surface-hover);
+        border-color: var(--nos-border);
     }
-    .ai-msg-row.assistant .ai-msg-avatar {
-        background: #20c997;
-        margin-right: 0.65rem;
+
+    .nos-ai-scope-btn {
+        border: 1px solid var(--nos-border);
+        background: var(--nos-surface-subtle);
+        color: var(--nos-text-secondary);
+        border-radius: 999px;
+        padding: 0.28rem 0.7rem;
+        font-size: 0.76rem;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.38rem;
+        cursor: pointer;
     }
-    .ai-msg-bubble {
-        max-width: 84%;
-        border-radius: 0.65rem;
-        padding: 0.75rem 1rem;
-        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.07);
+
+    .nos-ai-scope-btn:hover {
+        border-color: var(--nos-primary-border);
+        color: var(--nos-primary);
+    }
+
+    /* Centered Chat Stream & Empty State */
+    .nos-ai-stage {
+        flex: 1;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        padding: 1.25rem 1rem;
+    }
+
+    .nos-ai-stage.is-empty {
+        justify-content: center;
+        align-items: center;
+    }
+
+    .nos-ai-empty-wrap {
+        width: 100%;
+        max-width: 720px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .nos-ai-greeting {
+        font-size: 1.65rem;
+        font-weight: 600;
+        letter-spacing: -0.025em;
+        color: var(--nos-text);
+        text-align: center;
+        margin-bottom: 1.5rem;
+    }
+
+    .nos-ai-stream {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+    }
+
+    /* User message: soft pill on right */
+    .nos-ai-msg-user {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .nos-ai-user-pill {
+        max-width: 78%;
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border);
+        color: var(--nos-text);
+        padding: 0.7rem 1.05rem;
+        border-radius: 20px;
+        border-bottom-right-radius: 6px;
         font-size: 0.92rem;
         line-height: 1.55;
         word-wrap: break-word;
     }
-    .ai-msg-row.user .ai-msg-bubble {
-        background: #007bff;
-        color: #ffffff;
-        border-top-right-radius: 0.15rem;
-    }
-    .ai-msg-row.assistant .ai-msg-bubble {
-        background: #ffffff;
-        color: #212529;
-        border: 1px solid #e3e6ea;
-        border-top-left-radius: 0.15rem;
-    }
-    .ai-cited-box {
-        margin-top: 0.65rem;
-        padding-top: 0.45rem;
-        border-top: 1px dashed #e3e6ea;
+
+    /* Assistant message: clean flowing typography on left */
+    .nos-ai-msg-bot {
         display: flex;
-        flex-wrap: wrap;
+        align-items: flex-start;
+        gap: 0.85rem;
+    }
+
+    .nos-ai-bot-avatar {
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: var(--nos-primary-soft);
+        border: 1px solid var(--nos-primary-border);
+        color: var(--nos-primary);
+        display: inline-flex;
         align-items: center;
-        gap: 0.32rem;
-    }
-    .ai-cited-label {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: #495057;
-        margin-right: 2px;
-    }
-    .ai-cited-badge {
-        font-size: 0.7rem;
-        font-weight: 500;
-        padding: 0.2rem 0.48rem;
-        border-radius: 0.25rem;
-        border: 1px solid transparent;
-    }
-    .ai-cited-badge.scope-kemenag {
-        background: #e6f7f5;
-        color: #0f766e;
-        border-color: #99e2d8;
-    }
-    .ai-cited-badge.scope-dinas {
-        background: #eff6ff;
-        color: #1d4ed8;
-        border-color: #bfdbfe;
-    }
-    .ai-cited-badge.scope-umum {
-        background: #f3f4f6;
-        color: #374151;
-        border-color: #d1d5db;
-    }
-    .ai-msg-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        flex-wrap: wrap;
-        margin-top: 0.45rem;
-        padding-top: 0.35rem;
-        border-top: 1px solid #f0f2f5;
-        font-size: 0.74rem;
-        color: #6c757d;
-        gap: 0.5rem;
-    }
-    .ai-msg-row.user .ai-msg-footer {
-        border-top-color: rgba(255, 255, 255, 0.22);
-        color: rgba(255, 255, 255, 0.85);
-        justify-content: flex-end;
-    }
-    .ai-md-p { margin-bottom: 0.55rem; }
-    .ai-md-p:last-child { margin-bottom: 0; }
-    .ai-md-h { font-weight: 700; margin: 0.75rem 0 0.4rem; color: #1b2a4a; }
-    .ai-md-list { padding-left: 1.35rem; margin-bottom: 0.55rem; }
-    .ai-md-quote {
-        border-left: 3px solid #20c997;
-        background: #f8fbfa;
-        padding: 0.4rem 0.75rem;
-        margin: 0.5rem 0;
-        color: #495057;
-    }
-    .ai-md-table { font-size: 0.84rem; background: #fff; }
-    .ai-md-table th { background: #e9f5f2; }
-    .ai-inline-code {
-        background: #f1f3f5;
-        color: #c92a2a;
-        padding: 0.1rem 0.32rem;
-        border-radius: 0.25rem;
-        font-size: 0.85em;
-    }
-    .ai-code-wrap {
-        margin: 0.55rem 0;
-        border-radius: 0.4rem;
-        overflow: hidden;
-        border: 1px solid #2d3436;
-    }
-    .ai-code-header {
-        background: #2d3436;
-        color: #dfe6e9;
-        padding: 0.3rem 0.65rem;
-        font-size: 0.75rem;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-    .ai-code-pre {
-        background: #1e272e;
-        color: #f5f6fa;
-        padding: 0.75rem;
-        margin: 0;
-        overflow-x: auto;
+        justify-content: center;
         font-size: 0.82rem;
+        flex-shrink: 0;
+        margin-top: 2px;
     }
-    .ai-arabic-rtl {
-        direction: rtl;
-        text-align: right;
-        font-size: 1.25rem;
-        line-height: 2;
-        font-family: 'Traditional Arabic', Calibri, serif;
-        margin: 0.5rem 0;
-        padding: 0.35rem 0.6rem;
-        background: #f8faf9;
-        border-right: 3px solid #20c997;
+
+    .nos-ai-bot-body {
+        flex: 1;
+        min-width: 0;
+        font-size: 0.93rem;
+        line-height: 1.65;
+        color: var(--nos-text);
     }
-    .ai-chat-composer {
-        padding: 0.7rem 1rem;
-        border-top: 1px solid #dee2e6;
-        background: #ffffff;
+
+    .nos-ai-bot-actions {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+        margin-top: 0.5rem;
+        font-size: 0.74rem;
+        color: var(--nos-text-muted);
     }
-    .ai-composer-box {
+
+    .nos-ai-act-btn {
+        border: none;
+        background: transparent;
+        color: var(--nos-text-muted);
+        padding: 0.22rem 0.5rem;
+        border-radius: 6px;
+        font-size: 0.74rem;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        cursor: pointer;
+        text-decoration: none !important;
+    }
+
+    .nos-ai-act-btn:hover {
+        background: var(--nos-surface-hover);
+        color: var(--nos-text);
+    }
+
+    /* Pill Composer (Centered in Empty State & Docked at Bottom in Chat) */
+    .nos-ai-composer-dock {
+        width: 100%;
+        padding: 0.5rem 1rem 0.95rem;
+        flex-shrink: 0;
+    }
+
+    .nos-ai-composer-box {
+        width: 100%;
+        max-width: 760px;
+        margin: 0 auto;
+        background: var(--nos-surface-subtle);
+        border: 1px solid var(--nos-border-strong);
+        border-radius: 26px;
+        padding: 0.45rem 0.55rem 0.45rem 0.65rem;
         display: flex;
         align-items: flex-end;
-        gap: 0.5rem;
+        gap: 0.45rem;
+        box-shadow: var(--nos-shadow-sm);
+        transition: border-color var(--nos-transition), box-shadow var(--nos-transition), background var(--nos-transition);
     }
+
+    .nos-ai-composer-box:focus-within {
+        background: var(--nos-surface);
+        border-color: var(--nos-primary);
+        box-shadow: 0 0 0 3px var(--nos-input-focus-ring);
+    }
+
+    .nos-ai-plus-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: none;
+        background: transparent;
+        color: var(--nos-text-secondary);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+    }
+
+    .nos-ai-plus-btn:hover {
+        background: var(--nos-surface-hover);
+        color: var(--nos-primary);
+    }
+
     #aiChatInput {
+        flex: 1;
+        border: none;
+        background: transparent;
+        color: var(--nos-text);
+        font-family: var(--nos-font-sans);
+        font-size: 0.93rem;
+        line-height: 1.5;
         resize: none;
         max-height: 160px;
-        min-height: 44px;
-        border-radius: 0.5rem;
-        font-size: 0.92rem;
+        min-height: 36px;
+        padding: 0.35rem 0.2rem;
+        outline: none;
     }
-    .ai-typing-dots span {
-        display: inline-block;
-        width: 7px;
-        height: 7px;
-        margin: 0 2px;
-        background: #20c997;
+
+    #aiChatInput::placeholder {
+        color: var(--nos-input-placeholder);
+    }
+
+    .nos-ai-send-btn {
+        width: 36px;
+        height: 36px;
         border-radius: 50%;
-        animation: aiDotBounce 1.2s infinite ease-in-out both;
+        border: none;
+        background: var(--nos-primary);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background var(--nos-transition), transform var(--nos-transition);
     }
+
+    .nos-ai-send-btn:hover:not(:disabled) {
+        background: var(--nos-primary-hover);
+        transform: scale(1.04);
+    }
+
+    .nos-ai-send-btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+    }
+
+    /* Minimal Suggestions List (Directly under empty-state pill composer) */
+    .nos-ai-suggestions {
+        width: 100%;
+        max-width: 720px;
+        margin-top: 1.1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .nos-ai-suggest-row {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        padding: 0.55rem 0.85rem;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
+        color: var(--nos-text-secondary);
+        font-size: 0.86rem;
+        font-weight: 500;
+        text-align: left;
+        width: 100%;
+        cursor: pointer;
+        transition: background var(--nos-transition), color var(--nos-transition);
+    }
+
+    .nos-ai-suggest-row:hover {
+        background: var(--nos-surface-hover);
+        color: var(--nos-text);
+    }
+
+    .nos-ai-suggest-row i {
+        width: 18px;
+        text-align: center;
+        color: var(--nos-primary);
+    }
+
+    /* Markdown & Code Blocks inside AI messages */
+    .ai-cited-box { margin-top: 0.55rem; display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem; }
+    .ai-cited-badge { font-size: 0.7rem; font-weight: 600; padding: 0.16rem 0.45rem; border-radius: 6px; border: 1px solid var(--nos-border); background: var(--nos-surface-subtle); color: var(--nos-text-secondary); }
+    .ai-cited-badge.scope-kemenag { background: var(--nos-primary-soft); color: var(--nos-primary); border-color: var(--nos-primary-border); }
+    .ai-cited-badge.scope-dinas { background: var(--nos-info-soft); color: var(--nos-info); border-color: var(--nos-info-border); }
+    .ai-md-p { margin-bottom: 0.55rem; }
+    .ai-md-p:last-child { margin-bottom: 0; }
+    .ai-md-h { font-weight: 700; margin: 0.85rem 0 0.4rem; color: var(--nos-text); }
+    .ai-md-list { padding-left: 1.35rem; margin-bottom: 0.55rem; }
+    .ai-md-quote { border-left: 3px solid var(--nos-primary); background: var(--nos-primary-soft); padding: 0.45rem 0.75rem; margin: 0.5rem 0; border-radius: 0 8px 8px 0; color: var(--nos-text-secondary); }
+    .ai-md-table { font-size: 0.84rem; background: var(--nos-surface); color: var(--nos-text); }
+    .ai-md-table th { background: var(--nos-table-head-bg); }
+    .ai-inline-code { background: var(--nos-surface-subtle); color: var(--nos-danger); padding: 0.08rem 0.3rem; border-radius: 5px; font-size: 0.86em; }
+    .ai-code-wrap { margin: 0.55rem 0; border-radius: 10px; overflow: hidden; border: 1px solid #2d3436; }
+    .ai-code-header { background: #1e293b; color: #e2e8f0; padding: 0.3rem 0.65rem; font-size: 0.74rem; display: flex; justify-content: space-between; align-items: center; }
+    .ai-code-pre { background: #0f172a; color: #f8fafc; padding: 0.75rem; margin: 0; overflow-x: auto; font-size: 0.82rem; }
+    .ai-arabic-rtl { direction: rtl; text-align: right; font-size: 1.25rem; line-height: 2; font-family: 'Traditional Arabic', Calibri, serif; margin: 0.5rem 0; padding: 0.35rem 0.65rem; background: var(--nos-primary-soft); border-right: 3px solid var(--nos-primary); border-radius: 6px 0 0 6px; }
+    .ai-typing-dots span { display: inline-block; width: 6px; height: 6px; margin: 0 2px; background: var(--nos-primary); border-radius: 50%; animation: aiDotBounce 1.2s infinite ease-in-out both; }
     .ai-typing-dots span:nth-child(1) { animation-delay: -0.24s; }
     .ai-typing-dots span:nth-child(2) { animation-delay: -0.12s; }
-    @keyframes aiDotBounce {
-        0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; }
-        40% { transform: scale(1); opacity: 1; }
-    }
+    @keyframes aiDotBounce { 0%, 80%, 100% { transform: scale(0.4); opacity: 0.4; } 40% { transform: scale(1); opacity: 1; } }
+
     @media (max-width: 767.98px) {
-        .ai-chat-shell {
-            height: calc(100vh - 135px);
-            position: relative;
+        .nos-ai-shell {
+            height: calc(100vh - 96px);
         }
-        .ai-chat-sidebar {
+        .nos-ai-sidebar {
             position: absolute;
             top: 0;
             bottom: 0;
             left: 0;
-            z-index: 20;
-            transform: translateX(-100%);
-            transition: transform 0.2s ease;
-            box-shadow: 2px 0 14px rgba(0, 0, 0, 0.15);
+            z-index: 30;
+            box-shadow: var(--nos-shadow-lg);
         }
-        .ai-chat-sidebar.open {
-            transform: translateX(0);
+        .nos-ai-shell.mobile-open .nos-ai-sidebar {
+            width: 264px;
+            min-width: 264px;
+            opacity: 1;
+            pointer-events: auto;
         }
-        .ai-msg-bubble {
-            max-width: 93%;
+        .nos-ai-shell:not(.mobile-open) .nos-ai-sidebar {
+            width: 0;
+            min-width: 0;
+            opacity: 0;
+            pointer-events: none;
+            border-right: none;
+        }
+        .nos-ai-reopen-btn {
+            display: inline-flex !important;
+        }
+        .nos-ai-greeting {
+            font-size: 1.3rem;
+        }
+        .nos-ai-user-pill {
+            max-width: 90%;
+        }
+        .nos-ai-more-btn {
+            opacity: 1;
         }
     }
 </style>
 
-<div class="content-wrapper bg-white pt-3">
+<div class="content-wrapper pt-2">
     <section class="content">
         <div class="container-fluid">
             <?php if (!$ai_configured): ?>
-                <div class="alert alert-warning py-2 mb-2">
-                    <i class="fas fa-exclamation-triangle mr-1"></i>
-                    <b>Konfigurasi AI belum lengkap.</b>
+                <div class="alert alert-default-warning py-2 mb-2 d-flex align-items-center justify-content-between flex-wrap" style="gap: 0.5rem;">
+                    <span>
+                        <i class="fas fa-exclamation-triangle mr-1"></i>
+                        <strong>Konfigurasi AI belum lengkap.</strong>
+                        <?= $is_admin ? 'Silakan lengkapi API Key di Pengaturan AI.' : 'Hubungi Administrator sekolah untuk mengatur API Key.' ?>
+                    </span>
                     <?php if ($is_admin): ?>
-                        Silakan lengkapi API Key di menu <a href="<?= base_url('aigenerator') ?>" class="alert-link">Pengaturan AI</a> terlebih dahulu.
-                    <?php else: ?>
-                        Mohon hubungi Administrator sekolah untuk mengatur API Key di menu Pengaturan AI.
+                        <a href="<?= base_url('aigenerator') ?>" class="btn btn-xs btn-primary">Buka Pengaturan AI</a>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
 
-            <div class="ai-chat-shell my-shadow">
-                <!-- Sidebar Riwayat Percakapan -->
-                <div class="ai-chat-sidebar" id="aiChatSidebar">
-                    <div class="ai-chat-sidebar-header">
-                        <button type="button" class="btn btn-teal bg-teal btn-sm btn-block font-weight-bold mb-2" id="btnNewChat">
-                            <i class="fas fa-plus mr-1"></i> Percakapan Baru
-                        </button>
-                        <div class="input-group input-group-sm">
-                            <input type="text" class="form-control" id="aiSessionSearch" placeholder="Cari riwayat chat...">
-                            <div class="input-group-append">
-                                <span class="input-group-text"><i class="fas fa-search"></i></span>
-                            </div>
+            <div class="nos-ai-shell" id="nosAiShell">
+                <!-- Left ChatGPT-Style Sidebar -->
+                <aside class="nos-ai-sidebar" id="aiChatSidebar">
+                    <div class="nos-ai-sb-top">
+                        <div class="nos-ai-sb-brand">
+                            <img src="<?= base_url('assets/img/brand-mark.svg') ?>" width="22" height="22" alt="NOS">
+                            <span>NOS AI</span>
+                        </div>
+                        <div class="d-flex align-items-center" style="gap: 2px;">
+                            <button type="button" class="nos-ai-icon-btn" id="btnToggleAiSearch" title="Cari obrolan">
+                                <?= nos_icon('search', 16) ?>
+                            </button>
+                            <button type="button" class="nos-ai-icon-btn" id="btnCollapseAiSidebar" title="Tutup sidebar">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
+                            </button>
                         </div>
                     </div>
 
-                    <div class="ai-session-list" id="aiSessionList">
+                    <div class="nos-ai-sb-search" id="aiSearchWrap">
+                        <input type="text" class="form-control form-control-sm" id="aiSessionSearch" placeholder="Cari riwayat obrolan...">
+                    </div>
+
+                    <div class="nos-ai-sb-nav">
+                        <button type="button" class="nos-ai-nav-item" id="btnNewChat">
+                            <i class="far fa-edit"></i>
+                            <span>Obrolan baru</span>
+                        </button>
+                        <button type="button" class="nos-ai-nav-item" id="btnOpenSkillsModal">
+                            <i class="fas fa-th-large"></i>
+                            <span>Jelajahi Skills</span>
+                        </button>
+                        <button type="button" class="nos-ai-nav-item" id="btnToggleArchive">
+                            <i class="fas fa-archive"></i>
+                            <span id="lblToggleArchive">Arsip obrolan</span>
+                        </button>
+                        <?php if ($is_admin): ?>
+                            <a href="<?= base_url('aiknowledge') ?>" class="nos-ai-nav-item">
+                                <i class="fas fa-book-open"></i>
+                                <span>Pustaka KBA</span>
+                            </a>
+                            <a href="<?= base_url('aigenerator') ?>" class="nos-ai-nav-item">
+                                <i class="fas fa-sliders-h"></i>
+                                <span>Pengaturan AI</span>
+                            </a>
+                        <?php endif; ?>
+                    </div>
+
+                    <div class="nos-ai-sessions" id="aiSessionList">
                         <div class="text-center text-muted py-4 small">
                             <i class="fas fa-spinner fa-spin mr-1"></i> Memuat riwayat...
                         </div>
                     </div>
 
-                    <div class="p-2 border-top d-flex justify-content-between align-items-center bg-white">
-                        <small class="text-muted"><i class="fas fa-database mr-1"></i>Tersimpan otomatis</small>
-                        <button type="button" class="btn btn-xs btn-outline-danger" id="btnClearAllChats" title="Hapus seluruh riwayat Anda">
-                            <i class="far fa-trash-alt mr-1"></i>Bersihkan
+                    <div class="nos-ai-sb-foot">
+                        <span class="text-truncate" style="max-width: 145px;" title="Model Aktif: <?= html_escape($ai_model) ?>">
+                            <?= html_escape($ai_model) ?>
+                        </span>
+                        <button type="button" class="nos-ai-act-btn text-danger" id="btnClearAllChats" title="Hapus seluruh riwayat">
+                            <i class="far fa-trash-alt"></i> Bersihkan
                         </button>
                     </div>
-                </div>
+                </aside>
 
-                <!-- Area Chat Utama -->
-                <div class="ai-chat-main">
-                    <div class="ai-chat-topbar">
-                        <div class="d-flex align-items-center">
-                            <button type="button" class="btn btn-sm btn-outline-secondary d-md-none mr-2" id="btnToggleHistory" title="Riwayat Chat">
-                                <i class="fas fa-bars"></i>
+                <!-- Main Chat Canvas -->
+                <main class="nos-ai-main">
+                    <!-- Minimal 50px Header -->
+                    <header class="nos-ai-topbar">
+                        <div class="d-flex align-items-center" style="gap: 0.4rem; min-width: 0;">
+                            <button type="button" class="nos-ai-icon-btn nos-ai-reopen-btn" id="btnReopenAiSidebar" title="Buka sidebar">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
                             </button>
-                            <div>
-                                <div class="font-weight-bold text-dark" id="aiCurrentTitle" style="font-size: 0.96rem;">
-                                    <i class="fas fa-robot text-teal mr-1"></i>AI Asisten Pendidikan
-                                </div>
-                                <small class="text-muted">
-                                    Model: <code><?= html_escape($ai_model) ?></code>
-                                    &bull; <span id="aiKbaStatusBadge" class="text-success font-weight-bold"><i class="fas fa-book mr-1"></i><span id="aiKbaCountVal">0</span> KBA Aktif</span>
-                                    <?php if ($is_admin): ?>
-                                        &bull; <a href="<?= base_url('aiknowledge') ?>"><i class="fas fa-brain mr-1"></i>Kelola KBA &amp; Skills</a>
-                                        &bull; <a href="<?= base_url('aigenerator') ?>">Pengaturan AI</a>
-                                    <?php endif; ?>
-                                </small>
-                            </div>
-                        </div>
 
-                        <div class="d-flex align-items-center flex-wrap" style="gap: 0.45rem;">
-                            <!-- Switcher Jalur Lembaga (SaaS Cross-Institution) -->
-                            <div class="btn-group btn-group-sm ai-scope-switcher" role="group" aria-label="Jalur Lembaga">
-                                <button type="button" class="btn btn-outline-secondary btn-scope-kemenag" data-scope="kemenag" title="Madrasah (KMA 1503 &amp; 6077/2025 KBC + Standar Nasional)">
-                                    <i class="fas fa-mosque mr-1"></i>Kemenag (KBC)
+                            <!-- ChatGPT-Style Skill Selector Dropdown -->
+                            <div class="dropdown">
+                                <button type="button" class="nos-ai-selector-btn dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="aiSkillDropdownBtn">
+                                    <span id="aiActiveSkillLabel">Asisten Pendidikan</span>
                                 </button>
-                                <button type="button" class="btn btn-outline-secondary btn-scope-dinas" data-scope="dinas" title="Sekolah Dinas (BSKAP 046 &amp; 058/2025, Permendikdasmen 10, 12, 13/2025 &amp; 1/2026)">
-                                    <i class="fas fa-school mr-1"></i>Dinas (Kemendikdasmen)
+                                <div class="dropdown-menu" id="aiSkillDropdownMenu" style="min-width: 280px; max-height: 360px; overflow-y: auto;"></div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex align-items-center" style="gap: 0.45rem;">
+                            <span class="badge badge-primary d-none d-sm-inline-flex" id="aiKbaStatusBadge" title="Dokumen Regulasi KBA Aktif">
+                                <span id="aiKbaCountVal">0</span>&nbsp;KBA
+                            </span>
+
+                            <!-- Compact Scope Dropdown -->
+                            <div class="dropdown">
+                                <button type="button" class="nos-ai-scope-btn dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="aiScopeDropdownBtn">
+                                    <i class="fas fa-mosque" id="aiScopeIcon"></i>
+                                    <span id="aiScopeLabel">Kemenag (KBC)</span>
                                 </button>
-                            </div>
-
-                            <!-- Pilihan Skill Dinamis per Scope -->
-                            <select id="aiSkillSelect" class="form-control form-control-sm" style="width: auto; min-width: 190px; max-width: 245px;"></select>
-                        </div>
-                    </div>
-
-                    <div class="ai-chat-messages" id="aiChatMessages">
-                        <!-- Empty state + Kartu Skills Dinamis -->
-                        <div class="ai-empty-state" id="aiEmptyState">
-                            <div class="text-center mb-3">
-                                <div class="d-inline-flex align-items-center justify-content-center rounded-circle bg-teal text-white mb-2" style="width: 54px; height: 54px; font-size: 1.45rem;">
-                                    <i class="fas fa-graduation-cap"></i>
+                                <div class="dropdown-menu dropdown-menu-right" style="min-width: 220px;">
+                                    <button type="button" class="dropdown-item ai-scope-opt" data-scope="kemenag">
+                                        <i class="fas fa-mosque text-success"></i>
+                                        <span>Kemenag (Madrasah KBC)</span>
+                                    </button>
+                                    <button type="button" class="dropdown-item ai-scope-opt" data-scope="dinas">
+                                        <i class="fas fa-school text-info"></i>
+                                        <span>Dinas (Kemendikdasmen)</span>
+                                    </button>
                                 </div>
-                                <h4 class="font-weight-bold mb-1">Asisten AI Pendidikan<?= !empty($setting->sekolah) ? ' &mdash; ' . html_escape($setting->sekolah) : '' ?></h4>
-                                <p class="text-muted mb-2 small" id="aiScopeSubtitle"></p>
                             </div>
-
-                            <div class="row" id="aiSkillCardsGrid"></div>
                         </div>
+                    </header>
+
+                    <!-- Stage: Empty State OR Message Stream -->
+                    <div class="nos-ai-stage is-empty" id="aiStage">
+                        <div class="nos-ai-empty-wrap" id="aiEmptyState">
+                            <h2 class="nos-ai-greeting">Hai, <?= html_escape($greetingName) ?>. Siap mulai?</h2>
+                            <div id="aiEmptyComposerSlot" class="w-100"></div>
+                            <div class="nos-ai-suggestions" id="aiSuggestionsList"></div>
+                        </div>
+
+                        <div class="nos-ai-stream d-none" id="aiChatMessages"></div>
                     </div>
 
-                    <div class="ai-chat-composer">
-                        <div class="ai-composer-box">
-                            <textarea id="aiChatInput" class="form-control" rows="1" placeholder="Ketik pertanyaan atau instruksi untuk AI... (Enter untuk kirim, Shift+Enter untuk baris baru)"></textarea>
-                            <button type="button" class="btn btn-teal bg-teal font-weight-bold px-3" id="btnSendAiChat" style="height: 44px;">
-                                <i class="fas fa-paper-plane"></i><span class="d-none d-sm-inline ml-1">Kirim</span>
-                            </button>
-                        </div>
-                        <div class="d-flex justify-content-between align-items-center mt-1 flex-wrap" style="gap: 0.35rem;">
-                            <small class="text-muted" id="aiSkillHint">Skill aktif: <b>Asisten Pendidikan Umum</b></small>
-                            <small class="text-muted"><span id="aiCharCount">0</span> / 12.000</small>
-                        </div>
-                    </div>
-                </div>
+                    <!-- Docked Composer Slot (used when chat has messages) -->
+                    <div class="nos-ai-composer-dock d-none" id="aiBottomComposerDock"></div>
+                </main>
             </div>
         </div>
     </section>
+</div>
+
+<!-- Single Shared Pill Composer Element (moved cleanly between Empty Center & Bottom Dock) -->
+<div class="d-none" id="aiComposerStorage">
+    <div class="nos-ai-composer-box" id="aiComposerBox">
+        <div class="dropdown dropup">
+            <button type="button" class="nos-ai-plus-btn" data-toggle="dropdown" title="Pilih Skill Cepat" aria-label="Pilih Skill Cepat">
+                <i class="fas fa-plus"></i>
+            </button>
+            <div class="dropdown-menu" id="aiPlusSkillMenu" style="min-width: 260px; max-height: 320px; overflow-y: auto;"></div>
+        </div>
+        <textarea id="aiChatInput" rows="1" placeholder="Tanyakan sesuatu atau minta buat soal, RPP..."></textarea>
+        <span class="badge badge-primary d-none d-md-inline-flex align-self-center mb-1" id="aiComposerSkillPill" style="font-size: 0.7rem;">Umum</span>
+        <button type="button" class="nos-ai-send-btn" id="btnSendAiChat" title="Kirim (Enter)">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+</div>
+
+<!-- Floating Three-Dot Context Menu -->
+<div class="nos-ai-ctx-menu" id="aiSessionContextMenu" role="menu">
+    <button type="button" class="nos-ai-ctx-item" id="ctxPinBtn">
+        <span><i class="fas fa-thumbtack mr-2 text-muted"></i><span id="ctxPinLabel">Sematkan</span></span>
+        <span class="nos-ai-ctx-kbd">P</span>
+    </button>
+    <button type="button" class="nos-ai-ctx-item" id="ctxRenameBtn">
+        <span><i class="fas fa-pen mr-2 text-muted"></i>Ganti nama</span>
+        <span class="nos-ai-ctx-kbd">R</span>
+    </button>
+    <button type="button" class="nos-ai-ctx-item" id="ctxArchiveBtn">
+        <span><i class="fas fa-archive mr-2 text-muted"></i><span id="ctxArchiveLabel">Arsipkan</span></span>
+        <span class="nos-ai-ctx-kbd">A</span>
+    </button>
+    <div class="dropdown-divider my-1"></div>
+    <button type="button" class="nos-ai-ctx-item danger" id="ctxDeleteBtn">
+        <span><i class="far fa-trash-alt mr-2"></i>Hapus</span>
+    </button>
+</div>
+
+<!-- Modal Jelajahi Skills -->
+<div class="modal fade" id="aiSkillsModal" tabindex="-1" role="dialog" aria-labelledby="aiSkillsModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="aiSkillsModalLabel">Jelajahi Skills Pendidikan</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Tutup">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row" id="aiSkillCardsGrid"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
 </div>
 
 <script src="<?= base_url('assets/app/js/ai_chat_common.js') ?>"></script>
@@ -468,17 +875,25 @@ $(function () {
     var INITIAL_SESSION = <?= (int)$initial_session ?>;
 
     var currentScope = (DEFAULT_SCOPE === 'dinas') ? 'dinas' : 'kemenag';
+    var currentSkill = 'asisten_umum';
     var currentSessionId = 0;
+    var showingArchived = false;
+    var pinnedCollapsed = false;
     var allSessions = [];
     var isSending = false;
+    var ctxTargetSession = null;
 
-    var $messages = $('#aiChatMessages');
+    var $shell = $('#nosAiShell');
+    var $stage = $('#aiStage');
     var $emptyState = $('#aiEmptyState');
+    var $messages = $('#aiChatMessages');
+    var $composerBox = $('#aiComposerBox');
+    var $emptySlot = $('#aiEmptyComposerSlot');
+    var $bottomDock = $('#aiBottomComposerDock');
     var $input = $('#aiChatInput');
-    var $skillSel = $('#aiSkillSelect');
     var $sessionList = $('#aiSessionList');
+    var $ctxMenu = $('#aiSessionContextMenu');
 
-    // Indeks global skill untuk lookup badge pada riwayat
     var allSkillsMap = {};
     ['dinas', 'kemenag'].forEach(function (sc) {
         (SKILLS_BY_SCOPE[sc] || []).forEach(function (sk) {
@@ -501,296 +916,284 @@ $(function () {
         for (var i = 0; i < list.length; i++) {
             if (list[i].code === code) return list[i];
         }
-        return allSkillsMap[code] || (list[0] || { code: 'asisten_umum', label: 'Asisten Umum', short: 'Umum', color: 'teal', icon: 'fas fa-robot', starter: '' });
+        return allSkillsMap[code] || list[0] || { code: 'asisten_umum', label: 'Asisten Pendidikan', short: 'Umum', icon: 'fas fa-robot', starter: '' };
     }
 
-    function applyScope(scope, preferredSkillCode) {
-        currentScope = (scope === 'dinas') ? 'dinas' : 'kemenag';
-
-        // Update tombol toggle
-        $('.ai-scope-switcher .btn').removeClass('active');
-        $('.ai-scope-switcher .btn[data-scope="' + currentScope + '"]').addClass('active');
-
-        // Update jumlah KBA aktif & subtitle
-        var kbaCount = KBA_COUNTS[currentScope] || 0;
-        $('#aiKbaCountVal').text(kbaCount);
-        if (currentScope === 'dinas') {
-            $('#aiScopeSubtitle').html(
-                '<span class="badge badge-primary mr-1">Mode Dinas / Kemendikdasmen</span> ' +
-                'Dibekali KBA kanonik <b>BSKAP 046 &amp; 058/2025</b>, <b>Permendikdasmen 10, 12, 13/2025 &amp; 1/2026</b> (Deep Learning &amp; 8 Dimensi Profil Lulusan). Terisolasi dari regulasi Kemenag.'
-            );
+    function setComposerPlacement(hasMessages) {
+        if (hasMessages) {
+            $stage.removeClass('is-empty');
+            $emptyState.addClass('d-none');
+            $messages.removeClass('d-none');
+            $bottomDock.removeClass('d-none').append($composerBox);
         } else {
-            $('#aiScopeSubtitle').html(
-                '<span class="badge badge-teal bg-teal mr-1">Mode Kemenag / Madrasah KBC</span> ' +
-                'Dibekali KBA kanonik <b>KMA 1503/2025</b> &amp; <b>Kepdirjen Pendis 6077/2025 (Kurikulum Berbasis Cinta)</b> terpadu dengan standar nasional 2025/2026.'
-            );
+            $stage.addClass('is-empty');
+            $messages.addClass('d-none');
+            $bottomDock.addClass('d-none');
+            $emptyState.removeClass('d-none');
+            $emptySlot.append($composerBox);
         }
+    }
 
-        // Populate dropdown skills
-        var list = getScopeSkills(currentScope);
-        var prevCode = preferredSkillCode || $skillSel.val() || 'asisten_umum';
-        var foundCode = null;
-        var optHtml = '';
-        list.forEach(function (sk) {
-            if (sk.code === prevCode) foundCode = sk.code;
-            var tag = (sk.scope === 'kemenag') ? ' [KBC]' : ((sk.scope === 'dinas') ? ' [Dinas]' : '');
-            optHtml += '<option value="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
-                NosAiChatHelper.escapeHtml(sk.label + tag) + '</option>';
-        });
-        $skillSel.html(optHtml);
-        if (foundCode) {
-            $skillSel.val(foundCode);
-        } else if (list.length) {
-            $skillSel.val(list[0].code);
+    function applyScopeUi(scope, preferredSkill) {
+        currentScope = (scope === 'dinas') ? 'dinas' : 'kemenag';
+        var skills = getScopeSkills(currentScope);
+
+        if (currentScope === 'kemenag') {
+            $('#aiScopeIcon').attr('class', 'fas fa-mosque');
+            $('#aiScopeLabel').text('Kemenag (KBC)');
+        } else {
+            $('#aiScopeIcon').attr('class', 'fas fa-school');
+            $('#aiScopeLabel').text('Dinas');
         }
-        updateSkillHint();
+        $('#aiKbaCountVal').text(KBA_COUNTS[currentScope] || 0);
 
-        // Populate kartu skill pada empty state
+        // Populate Topbar Skill Dropdown + Composer '+' Menu + Modal Grid
+        var dropHtml = '';
+        var plusHtml = '';
         var cardsHtml = '';
-        list.forEach(function (sk) {
-            var scopePill = '';
-            if (sk.scope === 'kemenag') {
-                scopePill = '<span class="badge badge-success float-right" style="font-size: 0.65rem;">Kemenag KBC</span>';
-            } else if (sk.scope === 'dinas') {
-                scopePill = '<span class="badge badge-primary float-right" style="font-size: 0.65rem;">Dinas</span>';
-            }
-            cardsHtml += '<div class="col-12 col-sm-6 col-lg-4 mb-3">' +
-                '<div class="card ai-skill-card mb-0" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
+        var validSkill = null;
+
+        skills.forEach(function (sk) {
+            if (preferredSkill && sk.code === preferredSkill) validSkill = sk.code;
+            var tag = sk.institution === 'kemenag' ? '<span class="badge badge-success ml-auto">KBC</span>' :
+                      (sk.institution === 'dinas' ? '<span class="badge badge-info ml-auto">Dinas</span>' : '');
+            dropHtml += '<button type="button" class="dropdown-item ai-pick-skill" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
+                '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + ' text-muted"></i>' +
+                '<span class="flex-grow-1 text-truncate">' + NosAiChatHelper.escapeHtml(sk.label) + '</span>' + tag +
+                '</button>';
+
+            plusHtml += '<button type="button" class="dropdown-item ai-pick-starter" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '" data-starter="' + NosAiChatHelper.escapeHtml(sk.starter || '') + '">' +
+                '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-bolt') + ' text-muted"></i>' +
+                '<span class="text-truncate">' + NosAiChatHelper.escapeHtml(sk.short || sk.label) + '</span>' +
+                '</button>';
+
+            cardsHtml += '<div class="col-md-6 mb-3">' +
+                '<div class="card ai-skill-card mb-0 h-100" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
                     '<div class="card-body p-3">' +
-                        '<div class="d-flex align-items-center mb-2">' +
-                            '<span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'teal') + ' p-2 mr-2">' +
-                                '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i>' +
-                            '</span>' +
-                            '<div class="flex-grow-1" style="min-width:0;">' +
-                                scopePill +
-                                '<h6 class="font-weight-bold mb-0" style="font-size: 0.87rem;">' + NosAiChatHelper.escapeHtml(sk.label) + '</h6>' +
-                            '</div>' +
+                        '<div class="d-flex align-items-center mb-2" style="gap: 0.55rem;">' +
+                            '<span class="badge badge-primary p-2"><i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i></span>' +
+                            '<div class="font-weight-bold" style="font-size: 0.88rem;">' + NosAiChatHelper.escapeHtml(sk.label) + '</div>' +
                         '</div>' +
-                        '<p class="text-muted mb-0" style="font-size: 0.78rem; line-height: 1.4;">' +
-                            NosAiChatHelper.escapeHtml(sk.description || '') +
-                        '</p>' +
+                        '<p class="text-muted mb-0 small">' + NosAiChatHelper.escapeHtml(sk.description || '') + '</p>' +
                     '</div>' +
                 '</div>' +
             '</div>';
         });
+
+        $('#aiSkillDropdownMenu').html(dropHtml);
+        $('#aiPlusSkillMenu').html(plusHtml);
         $('#aiSkillCardsGrid').html(cardsHtml);
+
+        selectSkill(validSkill || (skills[0] ? skills[0].code : 'asisten_umum'), false);
+
+        // Render 4 clean suggestion rows (no bulky card borders)
+        var sugHtml = '';
+        skills.slice(1, 5).forEach(function (sk) {
+            sugHtml += '<button type="button" class="nos-ai-suggest-row" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '" data-starter="' + NosAiChatHelper.escapeHtml(sk.starter || '') + '">' +
+                '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-bolt') + '"></i>' +
+                '<span>' + NosAiChatHelper.escapeHtml(sk.label) + '</span>' +
+                '</button>';
+        });
+        $('#aiSuggestionsList').html(sugHtml);
     }
 
-    function updateSkillHint() {
-        var code = $skillSel.val() || 'asisten_umum';
-        var sk = findSkill(code, currentScope);
-        var trackLbl = (currentScope === 'dinas') ? 'Dinas / Kemendikdasmen' : 'Kemenag / Madrasah KBC';
-        $('#aiSkillHint').html(
-            'Jalur: <b>' + trackLbl + '</b> &bull; Skill: <b>' + NosAiChatHelper.escapeHtml(sk.label) + '</b>'
-        );
-    }
-
-    function autoResizeTextarea() {
-        var el = $input[0];
-        el.style.height = '44px';
-        el.style.height = Math.min(el.scrollHeight, 160) + 'px';
-        $('#aiCharCount').text($input.val().length);
-    }
-
-    function scrollToBottom() {
-        $messages.scrollTop($messages[0].scrollHeight);
-    }
-
-    function renderCitedSources(sources) {
-        if (!Array.isArray(sources) || !sources.length) return '';
-        var badges = sources.map(function (s) {
-            var sc = (s.scope === 'kemenag' || s.scope === 'dinas') ? s.scope : 'umum';
-            var shortCode = s.doc_code || s.title || 'KBA';
-            return '<span class="ai-cited-badge scope-' + sc + '" title="' + NosAiChatHelper.escapeHtml(s.title || shortCode) + '">' +
-                '<i class="fas fa-book-open mr-1"></i>' + NosAiChatHelper.escapeHtml(shortCode) +
-            '</span>';
-        }).join('');
-        return '<div class="ai-cited-box">' +
-            '<span class="ai-cited-label"><i class="fas fa-check-circle text-teal mr-1"></i>Rujukan KBA:</span>' +
-            badges +
-        '</div>';
-    }
-
-    function renderMessageBubble(msg) {
-        var isUser = msg.role === 'user';
-        var avatarIcon = isUser ? 'fas fa-user' : 'fas fa-robot';
-        var bodyHtml = isUser
-            ? NosAiChatHelper.escapeHtml(msg.content).replace(/\n/g, '<br>')
-            : NosAiChatHelper.renderMarkdown(msg.content);
-
-        var citedHtml = !isUser ? renderCitedSources(msg.cited_sources) : '';
-
-        var footerHtml = '';
-        if (!isUser) {
-            var metaParts = [];
-            if (msg.model) metaParts.push('<span>' + NosAiChatHelper.escapeHtml(msg.model) + '</span>');
-            if (msg.latency_ms) metaParts.push('<span>' + (msg.latency_ms / 1000).toFixed(1) + ' dtk</span>');
-            if (msg.created_at) metaParts.push('<span>' + NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(msg.created_at)) + '</span>');
-
-            var docxBtn = (msg.id && parseInt(msg.id, 10) > 0)
-                ? '<a href="' + base_url + 'aichat/export_docx/' + parseInt(msg.id, 10) + '" class="btn btn-xs btn-outline-primary" title="Unduh jawaban ini dalam format Microsoft Word (.docx) ber-kop lembaga">' +
-                    '<i class="far fa-file-word mr-1"></i>Unduh Word</a>'
-                : '';
-
-            footerHtml = '<div class="d-flex flex-wrap" style="gap: 0.45rem;">' + metaParts.join(' &bull; ') + '</div>' +
-                '<div class="d-flex align-items-center" style="gap: 0.35rem;">' +
-                    docxBtn +
-                    '<button type="button" class="btn btn-xs btn-outline-secondary ai-copy-msg-btn" data-raw="' + encodeURIComponent(msg.content || '') + '">' +
-                        '<i class="far fa-copy mr-1"></i>Salin</button>' +
-                '</div>';
-        } else {
-            footerHtml = '<span>' + NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(msg.created_at)) + '</span>';
+    function selectSkill(code, fillStarter) {
+        currentSkill = code || 'asisten_umum';
+        var sk = findSkill(currentSkill, currentScope);
+        $('#aiActiveSkillLabel').text(sk.label || 'Asisten Pendidikan');
+        $('#aiComposerSkillPill').text(sk.short || sk.label || 'Umum');
+        if (fillStarter && sk.starter && $.trim($input.val()) === '') {
+            $input.val(sk.starter).trigger('input').focus();
         }
-
-        return '<div class="ai-msg-row ' + (isUser ? 'user' : 'assistant') + '">' +
-            '<div class="ai-msg-avatar"><i class="' + avatarIcon + '"></i></div>' +
-            '<div class="ai-msg-bubble">' +
-                '<div class="ai-msg-body">' + bodyHtml + '</div>' +
-                citedHtml +
-                '<div class="ai-msg-footer">' + footerHtml + '</div>' +
-            '</div>' +
-        '</div>';
     }
 
-    function renderTypingIndicator() {
-        var lbl = (currentScope === 'dinas') ? 'Mencari KBA Dinas & menyusun jawaban...' : 'Mencari KBA Kemenag/KBC & menyusun jawaban...';
-        return '<div class="ai-msg-row assistant" id="aiTypingRow">' +
-            '<div class="ai-msg-avatar"><i class="fas fa-robot"></i></div>' +
-            '<div class="ai-msg-bubble">' +
-                '<div class="d-flex align-items-center" style="gap: 0.6rem;">' +
-                    '<div class="ai-typing-dots"><span></span><span></span><span></span></div>' +
-                    '<span class="text-muted small">' + lbl + '</span>' +
+    function buildCitedHtml(sources) {
+        if (!Array.isArray(sources) || !sources.length) return '';
+        var html = '<div class="ai-cited-box">';
+        sources.forEach(function (s) {
+            var sc = (s.scope === 'dinas' || s.scope === 'kemenag') ? s.scope : 'umum';
+            var code = s.doc_code || s.title || 'KBA';
+            html += '<span class="ai-cited-badge scope-' + sc + '" title="' + NosAiChatHelper.escapeHtml(s.title || code) + '">' +
+                '<i class="fas fa-book-open mr-1"></i>' + NosAiChatHelper.escapeHtml(code) + '</span>';
+        });
+        return html + '</div>';
+    }
+
+    function renderMessageRow(msg) {
+        if (msg.role === 'user') {
+            var uText = NosAiChatHelper.escapeHtml(msg.content).replace(/\n/g, '<br>');
+            return '<div class="nos-ai-msg-user"><div class="nos-ai-user-pill">' + uText + '</div></div>';
+        }
+        var bHtml = NosAiChatHelper.renderMarkdown(msg.content);
+        var citedHtml = buildCitedHtml(msg.cited_sources);
+        var exportBtn = (msg.id && parseInt(msg.id, 10) > 0)
+            ? '<a href="' + base_url + 'aichat/export_docx/' + parseInt(msg.id, 10) + '" class="nos-ai-act-btn" target="_blank"><i class="far fa-file-word"></i> Export Word</a>'
+            : '';
+        return '<div class="nos-ai-msg-bot" data-raw="' + encodeURIComponent(msg.content || '') + '">' +
+            '<div class="nos-ai-bot-avatar"><i class="fas fa-sparkles"></i><i class="fas fa-robot"></i></div>' +
+            '<div class="nos-ai-bot-body">' +
+                '<div class="ai-msg-content">' + bHtml + '</div>' +
+                citedHtml +
+                '<div class="nos-ai-bot-actions">' +
+                    '<button type="button" class="nos-ai-act-btn btn-copy-msg"><i class="far fa-copy"></i> Salin</button>' +
+                    exportBtn +
                 '</div>' +
             '</div>' +
         '</div>';
     }
 
+    function appendTyping() {
+        removeTyping();
+        $messages.append(
+            '<div class="nos-ai-msg-bot" id="aiTypingRow">' +
+                '<div class="nos-ai-bot-avatar"><i class="fas fa-robot"></i></div>' +
+                '<div class="nos-ai-bot-body"><div class="ai-typing-dots py-2"><span></span><span></span><span></span></div></div>' +
+            '</div>'
+        );
+        scrollToBottom();
+    }
+
+    function removeTyping() { $('#aiTypingRow').remove(); }
+    function scrollToBottom() { $stage.scrollTop($stage[0].scrollHeight); }
+
+    function dateGroupFor(dateStr) {
+        if (!dateStr) return 'Sebelumnya';
+        var d = new Date(dateStr.replace(' ', 'T'));
+        if (isNaN(d.getTime())) return 'Sebelumnya';
+        var now = new Date();
+        var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var diffDays = Math.floor((today - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+        if (diffDays <= 0) return 'Hari Ini';
+        if (diffDays <= 7) return '7 Hari Terakhir';
+        return 'Sebelumnya';
+    }
+
+    function buildSessionRowHtml(s) {
+        var active = (parseInt(s.id, 10) === currentSessionId) ? ' active' : '';
+        var isPinned = String(s.is_pinned) === '1';
+        return '<div class="nos-ai-session-row' + active + '" data-id="' + s.id + '">' +
+            '<span class="nos-ai-session-title" title="' + NosAiChatHelper.escapeHtml(s.title) + '">' + NosAiChatHelper.escapeHtml(s.title) + '</span>' +
+            '<span class="nos-ai-session-trailing">' +
+                (isPinned ? '<i class="fas fa-thumbtack nos-ai-pin-dot" title="Disematkan"></i>' : '') +
+                '<button type="button" class="nos-ai-more-btn" data-id="' + s.id + '" title="Opsi obrolan">' +
+                    '<i class="fas fa-ellipsis-h"></i>' +
+                '</button>' +
+            '</span>' +
+        '</div>';
+    }
+
     function renderSessionList(filterText) {
-        var q = String(filterText || '').toLowerCase().trim();
+        var q = $.trim(filterText || '').toLowerCase();
         var filtered = allSessions.filter(function (s) {
-            if (!q) return true;
-            return (s.title || '').toLowerCase().indexOf(q) !== -1 ||
-                   (s.last_preview || '').toLowerCase().indexOf(q) !== -1;
+            return !q || (s.title || '').toLowerCase().indexOf(q) !== -1;
         });
 
         if (!filtered.length) {
             $sessionList.html(
                 '<div class="text-center text-muted py-4 px-2 small">' +
-                    '<i class="far fa-comments d-block mb-2" style="font-size: 1.5rem; opacity: 0.5;"></i>' +
-                    (q ? 'Tidak ada percakapan yang cocok.' : 'Belum ada riwayat percakapan.<br>Pilih Skill atau mulai chat di kanan.') +
+                (showingArchived ? 'Belum ada obrolan yang diarsipkan.' : (q ? 'Obrolan tidak ditemukan.' : 'Belum ada riwayat obrolan.')) +
                 '</div>'
             );
             return;
         }
 
-        var html = '';
+        var pinned = [];
+        var groups = { 'Hari Ini': [], '7 Hari Terakhir': [], 'Sebelumnya': [] };
         filtered.forEach(function (s) {
-            var isActive = parseInt(s.id, 10) === parseInt(currentSessionId, 10);
-            var sk = findSkill(s.preset || 'asisten_umum', s.scope || currentScope);
-            var scopeBadge = (s.scope === 'dinas')
-                ? '<span class="badge badge-primary mr-1" style="font-size: 0.62rem;">Dinas</span>'
-                : '<span class="badge badge-success mr-1" style="font-size: 0.62rem;">Kemenag</span>';
-            html += '<div class="ai-session-item ' + (isActive ? 'active' : '') + '" data-id="' + s.id + '">' +
-                '<div class="ai-session-meta">' +
-                    '<div class="ai-session-title">' + NosAiChatHelper.escapeHtml(s.title) + '</div>' +
-                    '<div class="ai-session-sub">' +
-                        scopeBadge +
-                        '<span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'secondary') + ' mr-1" style="font-size: 0.62rem;">' + NosAiChatHelper.escapeHtml(sk.short || 'Umum') + '</span>' +
-                        NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(s.updated_at)) +
-                    '</div>' +
-                '</div>' +
-                '<div class="ai-session-actions">' +
-                    '<button type="button" class="btn btn-xs btn-light btn-rename-session" data-id="' + s.id + '" data-title="' + NosAiChatHelper.escapeHtml(s.title) + '" title="Ubah Judul"><i class="fas fa-pen"></i></button>' +
-                    '<button type="button" class="btn btn-xs btn-light text-danger btn-delete-session" data-id="' + s.id + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
-                '</div>' +
-            '</div>';
+            if (!showingArchived && String(s.is_pinned) === '1') pinned.push(s);
+            else groups[dateGroupFor(s.updated_at)].push(s);
         });
+
+        var html = '';
+        if (pinned.length) {
+            html += '<div class="nos-ai-group-label" id="aiPinnedHeader"><span>Disematkan</span> <i class="fas fa-chevron-' + (pinnedCollapsed ? 'right' : 'down') + '" style="font-size: 0.65rem;"></i></div>';
+            if (!pinnedCollapsed) {
+                pinned.forEach(function (s) { html += buildSessionRowHtml(s); });
+            }
+        }
+
+        if (showingArchived) {
+            html += '<div class="nos-ai-group-label">Arsip Obrolan</div>';
+            filtered.forEach(function (s) { html += buildSessionRowHtml(s); });
+        } else {
+            ['Hari Ini', '7 Hari Terakhir', 'Sebelumnya'].forEach(function (gName) {
+                if (groups[gName].length) {
+                    html += '<div class="nos-ai-group-label">' + gName + '</div>';
+                    groups[gName].forEach(function (s) { html += buildSessionRowHtml(s); });
+                }
+            });
+        }
         $sessionList.html(html);
     }
 
-    function loadSessions(callback) {
-        $.getJSON(base_url + 'aichat/sessions', function (res) {
+    function loadSessions(selectId) {
+        var url = base_url + 'aichat/sessions' + (showingArchived ? '?archived=1' : '');
+        $.getJSON(url, function (res) {
             if (res && res.status) {
                 allSessions = res.sessions || [];
                 renderSessionList($('#aiSessionSearch').val());
-                if (typeof callback === 'function') callback();
+                if (selectId && parseInt(selectId, 10) > 0) {
+                    openSession(parseInt(selectId, 10));
+                }
             }
         });
+    }
+
+    function startNewChat() {
+        currentSessionId = 0;
+        $messages.empty();
+        setComposerPlacement(false);
+        renderSessionList($('#aiSessionSearch').val());
+        $shell.removeClass('mobile-open');
+        $input.focus();
     }
 
     function openSession(sessionId) {
-        currentSessionId = parseInt(sessionId, 10) || 0;
-        $('#aiChatSidebar').removeClass('open');
-        if (currentSessionId <= 0) {
-            startNewChatView();
-            return;
-        }
+        currentSessionId = sessionId;
+        $shell.removeClass('mobile-open');
+        renderSessionList($('#aiSessionSearch').val());
+        setComposerPlacement(true);
+        $messages.html('<div class="text-center py-4 text-muted small"><i class="fas fa-spinner fa-spin mr-1"></i> Memuat percakapan...</div>');
 
-        $emptyState.hide();
-        $messages.find('.ai-msg-row').remove();
-        $messages.append('<div class="text-center text-muted py-4 ai-msg-row justify-content-center"><i class="fas fa-spinner fa-spin mr-2"></i>Memuat percakapan...</div>');
-
-        $.getJSON(base_url + 'aichat/messages/' + currentSessionId, function (res) {
-            $messages.find('.ai-msg-row').remove();
+        $.getJSON(base_url + 'aichat/messages/' + sessionId, function (res) {
             if (!res || !res.status) {
-                startNewChatView();
+                $messages.html('<div class="alert alert-default-danger">Gagal memuat percakapan.</div>');
                 return;
             }
-            var sess = res.session;
-            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(sess.title));
-            applyScope(sess.scope || DEFAULT_SCOPE, sess.preset || 'asisten_umum');
+            var sess = res.session || {};
+            applyScopeUi(sess.scope || currentScope, sess.preset || 'asisten_umum');
 
             var msgs = res.messages || [];
             if (!msgs.length) {
-                $emptyState.show();
-            } else {
-                $emptyState.hide();
-                msgs.forEach(function (m) {
-                    $messages.append(renderMessageBubble(m));
-                });
-                scrollToBottom();
+                setComposerPlacement(false);
+                return;
             }
-            renderSessionList($('#aiSessionSearch').val());
+            var html = '';
+            msgs.forEach(function (m) { html += renderMessageRow(m); });
+            $messages.html(html);
+            scrollToBottom();
         }).fail(function () {
-            $messages.find('.ai-msg-row').remove();
-            startNewChatView();
+            $messages.html('<div class="alert alert-default-danger">Tidak dapat memuat riwayat percakapan.</div>');
         });
-    }
-
-    function startNewChatView() {
-        currentSessionId = 0;
-        $messages.find('.ai-msg-row').remove();
-        $emptyState.show();
-        $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>AI Asisten Pendidikan');
-        renderSessionList($('#aiSessionSearch').val());
-        $input.focus();
     }
 
     function sendMessage() {
         if (isSending) return;
-        var text = $input.val().trim();
+        var text = $.trim($input.val());
         if (!text) return;
 
         isSending = true;
-        $emptyState.hide();
-        $input.val('');
-        autoResizeTextarea();
         $('#btnSendAiChat').prop('disabled', true);
+        setComposerPlacement(true);
 
-        var nowLabel = new Date().toTimeString().slice(0, 5);
-        var $tempUser = $(renderMessageBubble({
-            role: 'user',
-            content: text,
-            created_at: nowLabel
-        })).attr('data-temp-user', '1');
-        $messages.append($tempUser);
-        $messages.append(renderTypingIndicator());
-        scrollToBottom();
+        $messages.append(renderMessageRow({ role: 'user', content: text }));
+        $input.val('').css('height', 'auto');
+        appendTyping();
 
         var postData = getCsrfPayload();
         postData.session_id = currentSessionId;
+        postData.preset = currentSkill;
         postData.scope = currentScope;
-        postData.skill = $skillSel.val() || 'asisten_umum';
         postData.message = text;
 
         $.ajax({
@@ -799,34 +1202,33 @@ $(function () {
             dataType: 'json',
             data: postData,
             success: function (res) {
-                $('#aiTypingRow').remove();
+                removeTyping();
                 if (res && res.status) {
-                    currentSessionId = parseInt(res.session.id, 10);
-                    $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(res.session.title));
-                    $tempUser.replaceWith(renderMessageBubble(res.user_message));
-                    $messages.append(renderMessageBubble(res.assistant_message));
+                    if (res.session && res.session.id) {
+                        currentSessionId = parseInt(res.session.id, 10);
+                    }
+                    $messages.append(renderMessageRow({
+                        id: res.assistant_message_id || 0,
+                        role: 'assistant',
+                        content: res.reply || '',
+                        cited_sources: res.cited_sources || []
+                    }));
                     scrollToBottom();
-                    loadSessions();
+                    if (showingArchived) {
+                        showingArchived = false;
+                        $('#btnToggleArchive').removeClass('active');
+                        $('#lblToggleArchive').text('Arsip obrolan');
+                    }
+                    loadSessions(0);
                 } else {
-                    $tempUser.remove();
-                    $input.val(text);
-                    autoResizeTextarea();
-                    if (!$messages.find('.ai-msg-row').length) $emptyState.show();
-                    swal.fire('Gagal', (res && res.message) ? res.message : 'Gagal mengirim pesan ke AI.', 'error');
+                    showDangerToast((res && res.message) || 'AI gagal merespons.');
                 }
             },
             error: function (xhr) {
-                $('#aiTypingRow').remove();
-                $tempUser.remove();
-                $input.val(text);
-                autoResizeTextarea();
-                if (!$messages.find('.ai-msg-row').length) $emptyState.show();
-                var errMsg = 'Terjadi kesalahan saat menghubungi server AI.';
-                try {
-                    var j = JSON.parse(xhr.responseText);
-                    if (j && j.message) errMsg = j.message;
-                } catch (e) {}
-                swal.fire('Gagal Mengirim', errMsg, 'error');
+                removeTyping();
+                var errMsg = 'Koneksi ke AI gagal.';
+                if (xhr.responseJSON && xhr.responseJSON.message) errMsg = xhr.responseJSON.message;
+                showDangerToast(errMsg);
             },
             complete: function () {
                 isSending = false;
@@ -836,31 +1238,227 @@ $(function () {
         });
     }
 
-    // Event bindings
-    $('.ai-scope-switcher .btn').on('click', function () {
-        var newScope = $(this).data('scope');
-        if (newScope && newScope !== currentScope) {
-            applyScope(newScope);
+    function findSessionById(id) {
+        id = parseInt(id, 10);
+        for (var i = 0; i < allSessions.length; i++) {
+            if (parseInt(allSessions[i].id, 10) === id) return allSessions[i];
         }
+        return null;
+    }
+
+    function closeContextMenu() {
+        $ctxMenu.removeClass('open');
+        $('.nos-ai-more-btn.menu-open').removeClass('menu-open');
+        ctxTargetSession = null;
+    }
+
+    function openContextMenu(btnEl, sess) {
+        ctxTargetSession = sess;
+        var isPinned = String(sess.is_pinned) === '1';
+        var isArch = String(sess.is_archived) === '1';
+        $('#ctxPinLabel').text(isPinned ? 'Lepas sematan' : 'Sematkan');
+        $('#ctxArchiveLabel').text(isArch ? 'Pulihkan dari arsip' : 'Arsipkan');
+        $('#ctxPinBtn').toggle(!isArch);
+
+        var rect = btnEl.getBoundingClientRect();
+        var menuW = 200;
+        var menuH = 195;
+        var left = Math.min(window.innerWidth - menuW - 12, Math.max(12, rect.right - 10));
+        var top = (rect.bottom + menuH > window.innerHeight) ? Math.max(12, rect.top - menuH) : rect.bottom + 4;
+
+        $ctxMenu.css({ top: top + 'px', left: left + 'px' }).addClass('open');
+        $(btnEl).addClass('menu-open');
+    }
+
+    function doPinSession(sess) {
+        if (!sess) return;
+        var nextPin = String(sess.is_pinned) === '1' ? '0' : '1';
+        var post = getCsrfPayload();
+        post.session_id = sess.id;
+        post.pinned = nextPin;
+        $.post(base_url + 'aichat/pin_session', post, function (res) {
+            if (res && res.status) loadSessions(0);
+        }, 'json');
+    }
+
+    function doArchiveSession(sess) {
+        if (!sess) return;
+        var nextArch = String(sess.is_archived) === '1' ? '0' : '1';
+        var post = getCsrfPayload();
+        post.session_id = sess.id;
+        post.archived = nextArch;
+        $.post(base_url + 'aichat/archive_session', post, function (res) {
+            if (res && res.status) {
+                if (parseInt(sess.id, 10) === currentSessionId) startNewChat();
+                loadSessions(0);
+                showSuccessToast(nextArch === '1' ? 'Obrolan diarsipkan.' : 'Obrolan dipulihkan.');
+            }
+        }, 'json');
+    }
+
+    function doRenameSession(sess) {
+        if (!sess) return;
+        Swal.fire({
+            title: 'Ganti Nama Obrolan',
+            input: 'text',
+            inputValue: sess.title || '',
+            showCancelButton: true,
+            confirmButtonText: 'Simpan',
+            cancelButtonText: 'Batal',
+            inputValidator: function (v) { if (!$.trim(v)) return 'Judul tidak boleh kosong'; }
+        }).then(function (r) {
+            if (r.value) {
+                var post = getCsrfPayload();
+                post.session_id = sess.id;
+                post.title = r.value;
+                $.post(base_url + 'aichat/rename_session', post, function (res) {
+                    if (res && res.status) loadSessions(0);
+                }, 'json');
+            }
+        });
+    }
+
+    function doDeleteSession(sess) {
+        if (!sess) return;
+        Swal.fire({
+            title: 'Hapus Obrolan?',
+            text: 'Percakapan ini akan dihapus permanen.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Hapus',
+            cancelButtonText: 'Batal'
+        }).then(function (r) {
+            if (r.value) {
+                var post = getCsrfPayload();
+                post.session_id = sess.id;
+                $.post(base_url + 'aichat/delete_session', post, function (res) {
+                    if (res && res.status) {
+                        if (parseInt(sess.id, 10) === currentSessionId) startNewChat();
+                        loadSessions(0);
+                    }
+                }, 'json');
+            }
+        });
+    }
+
+    /* ---------- Event Bindings ---------- */
+    $('#btnCollapseAiSidebar').on('click', function () {
+        if (window.innerWidth < 768) $shell.removeClass('mobile-open');
+        else $shell.addClass('sidebar-collapsed');
     });
 
-    $('#btnNewChat').on('click', function () {
-        $('#aiChatSidebar').removeClass('open');
-        startNewChatView();
+    $('#btnReopenAiSidebar').on('click', function () {
+        if (window.innerWidth < 768) $shell.toggleClass('mobile-open');
+        else $shell.removeClass('sidebar-collapsed');
     });
 
-    $('#btnToggleHistory').on('click', function () {
-        $('#aiChatSidebar').toggleClass('open');
+    $('#btnToggleAiSearch').on('click', function () {
+        $('#aiSearchWrap').toggleClass('open');
+        if ($('#aiSearchWrap').hasClass('open')) $('#aiSessionSearch').focus();
+        else { $('#aiSessionSearch').val(''); renderSessionList(''); }
     });
 
     $('#aiSessionSearch').on('input', function () {
         renderSessionList($(this).val());
     });
 
-    $skillSel.on('change', updateSkillHint);
+    $('#btnNewChat').on('click', startNewChat);
+    $('#btnOpenSkillsModal').on('click', function () { $('#aiSkillsModal').modal('show'); });
 
-    $input.on('input', autoResizeTextarea);
-    $input.on('keydown', function (e) {
+    $('#btnToggleArchive').on('click', function () {
+        showingArchived = !showingArchived;
+        $(this).toggleClass('active', showingArchived);
+        $('#lblToggleArchive').text(showingArchived ? 'Kembali ke Riwayat' : 'Arsip obrolan');
+        loadSessions(0);
+    });
+
+    $(document).on('click', '#aiPinnedHeader', function () {
+        pinnedCollapsed = !pinnedCollapsed;
+        renderSessionList($('#aiSessionSearch').val());
+    });
+
+    $(document).on('click', '.ai-scope-opt', function () {
+        applyScopeUi($(this).data('scope'), currentSkill);
+    });
+
+    $(document).on('click', '.ai-pick-skill', function () {
+        selectSkill($(this).data('skill'), false);
+    });
+
+    $(document).on('click', '.ai-pick-starter, .nos-ai-suggest-row', function () {
+        selectSkill($(this).data('skill'), false);
+        var starter = $(this).data('starter') || '';
+        if (starter) $input.val(starter).trigger('input');
+        $input.focus();
+    });
+
+    $(document).on('click', '.ai-skill-card', function () {
+        selectSkill($(this).data('skill'), true);
+        $('#aiSkillsModal').modal('hide');
+    });
+
+    $(document).on('click', '.nos-ai-session-row', function (e) {
+        if ($(e.target).closest('.nos-ai-more-btn').length) return;
+        openSession(parseInt($(this).data('id'), 10));
+    });
+
+    $(document).on('click', '.nos-ai-more-btn', function (e) {
+        e.stopPropagation();
+        var id = $(this).data('id');
+        var alreadyOpen = $ctxMenu.hasClass('open') && ctxTargetSession && String(ctxTargetSession.id) === String(id);
+        closeContextMenu();
+        if (!alreadyOpen) {
+            var sess = findSessionById(id);
+            if (sess) openContextMenu(this, sess);
+        }
+    });
+
+    $('#ctxPinBtn').on('click', function () { var s = ctxTargetSession; closeContextMenu(); doPinSession(s); });
+    $('#ctxRenameBtn').on('click', function () { var s = ctxTargetSession; closeContextMenu(); doRenameSession(s); });
+    $('#ctxArchiveBtn').on('click', function () { var s = ctxTargetSession; closeContextMenu(); doArchiveSession(s); });
+    $('#ctxDeleteBtn').on('click', function () { var s = ctxTargetSession; closeContextMenu(); doDeleteSession(s); });
+
+    $(document).on('click', function (e) {
+        if ($ctxMenu.hasClass('open') && !$(e.target).closest('#aiSessionContextMenu, .nos-ai-more-btn').length) {
+            closeContextMenu();
+        }
+    });
+
+    $(document).on('keydown', function (e) {
+        if (!$ctxMenu.hasClass('open') || !ctxTargetSession) return;
+        var k = String(e.key).toLowerCase();
+        if (k === 'escape') { closeContextMenu(); return; }
+        var s = ctxTargetSession;
+        if (k === 'p') { e.preventDefault(); closeContextMenu(); doPinSession(s); }
+        else if (k === 'r') { e.preventDefault(); closeContextMenu(); doRenameSession(s); }
+        else if (k === 'a') { e.preventDefault(); closeContextMenu(); doArchiveSession(s); }
+    });
+
+    $('#btnClearAllChats').on('click', function () {
+        Swal.fire({
+            title: 'Bersihkan Semua Riwayat?',
+            text: 'Seluruh obrolan Anda akan dihapus permanen.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Hapus Semua',
+            cancelButtonText: 'Batal'
+        }).then(function (r) {
+            if (r.value) {
+                $.post(base_url + 'aichat/clear_sessions', getCsrfPayload(), function (res) {
+                    if (res && res.status) {
+                        allSessions = [];
+                        startNewChat();
+                        showSuccessToast('Riwayat obrolan dibersihkan.');
+                    }
+                }, 'json');
+            }
+        });
+    });
+
+    $input.on('input', function () {
+        this.style.height = 'auto';
+        this.style.height = Math.min(this.scrollHeight, 160) + 'px';
+    }).on('keydown', function (e) {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
             sendMessage();
@@ -869,121 +1467,18 @@ $(function () {
 
     $('#btnSendAiChat').on('click', sendMessage);
 
-    // Klik kartu Skill -> pilih skill & isi starter prompt siap edit/kirim
-    $(document).on('click', '.ai-skill-card', function () {
-        var code = $(this).data('skill');
-        var sk = findSkill(code, currentScope);
-        if (sk) {
-            $skillSel.val(sk.code);
-            updateSkillHint();
-            $input.val(sk.starter || '');
-            autoResizeTextarea();
-            $input.focus();
-        }
-    });
-
-    // Klik item sesi di sidebar
-    $(document).on('click', '.ai-session-item', function (e) {
-        if ($(e.target).closest('.ai-session-actions').length) return;
-        openSession($(this).data('id'));
-    });
-
-    // Rename sesi
-    $(document).on('click', '.btn-rename-session', function (e) {
-        e.stopPropagation();
-        var id = $(this).data('id');
-        var oldTitle = $(this).attr('data-title') || '';
-        swal.fire({
-            title: 'Ubah Judul Percakapan',
-            input: 'text',
-            inputValue: oldTitle,
-            showCancelButton: true,
-            confirmButtonText: 'Simpan',
-            cancelButtonText: 'Batal',
-            inputValidator: function (val) {
-                if (!val || !val.trim()) return 'Judul tidak boleh kosong!';
-            }
-        }).then(function (result) {
-            if (result.value) {
-                var postData = getCsrfPayload();
-                postData.session_id = id;
-                postData.title = result.value.trim();
-                $.post(base_url + 'aichat/rename_session', postData, function (res) {
-                    if (res && res.status) {
-                        if (parseInt(currentSessionId, 10) === parseInt(id, 10)) {
-                            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(res.session.title));
-                        }
-                        loadSessions();
-                    }
-                }, 'json');
-            }
-        });
-    });
-
-    // Hapus satu sesi
-    $(document).on('click', '.btn-delete-session', function (e) {
-        e.stopPropagation();
-        var id = $(this).data('id');
-        swal.fire({
-            title: 'Hapus percakapan ini?',
-            text: 'Seluruh pesan dalam percakapan ini akan dihapus permanen.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            confirmButtonText: 'Hapus',
-            cancelButtonText: 'Batal'
-        }).then(function (result) {
-            if (result.value) {
-                var postData = getCsrfPayload();
-                postData.session_id = id;
-                $.post(base_url + 'aichat/delete_session', postData, function (res) {
-                    if (res && res.status) {
-                        if (parseInt(currentSessionId, 10) === parseInt(id, 10)) {
-                            startNewChatView();
-                        }
-                        loadSessions();
-                    }
-                }, 'json');
-            }
-        });
-    });
-
-    // Hapus semua riwayat
-    $('#btnClearAllChats').on('click', function () {
-        if (!allSessions.length) return;
-        swal.fire({
-            title: 'Hapus semua riwayat?',
-            text: 'Seluruh sesi percakapan AI Chat Anda akan dihapus permanen.',
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#d33',
-            confirmButtonText: 'Ya, Hapus Semua',
-            cancelButtonText: 'Batal'
-        }).then(function (result) {
-            if (result.value) {
-                $.post(base_url + 'aichat/clear_sessions', getCsrfPayload(), function (res) {
-                    if (res && res.status) {
-                        allSessions = [];
-                        startNewChatView();
-                        renderSessionList('');
-                    }
-                }, 'json');
-            }
-        });
-    });
-
-    // Salin pesan AI
-    $(document).on('click', '.ai-copy-msg-btn', function () {
-        var raw = decodeURIComponent($(this).attr('data-raw') || '');
+    $(document).on('click', '.btn-copy-msg', function () {
+        var raw = decodeURIComponent($(this).closest('.nos-ai-msg-bot').attr('data-raw') || '');
         NosAiChatHelper.copyText(raw, this);
     });
 
-    // Inisialisasi
-    applyScope(currentScope);
-    loadSessions(function () {
-        if (INITIAL_SESSION > 0) {
-            openSession(INITIAL_SESSION);
-        }
+    $(document).on('click', '.ai-copy-code-btn', function () {
+        NosAiChatHelper.copyText(decodeURIComponent($(this).attr('data-code') || ''), this);
     });
+
+    /* ---------- Initial Boot ---------- */
+    setComposerPlacement(false);
+    applyScopeUi(DEFAULT_SCOPE, 'asisten_umum');
+    loadSessions(INITIAL_SESSION);
 });
 </script>

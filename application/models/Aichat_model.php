@@ -34,12 +34,22 @@ class Aichat_model extends CI_Model
                 `preset` VARCHAR(60) NOT NULL DEFAULT 'asisten_umum',
                 `scope` ENUM('dinas','kemenag') NOT NULL DEFAULT 'kemenag',
                 `model` VARCHAR(120) DEFAULT NULL,
+                `is_pinned` TINYINT(1) NOT NULL DEFAULT 0,
+                `is_archived` TINYINT(1) NOT NULL DEFAULT 0,
                 `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 PRIMARY KEY (`id`),
                 KEY `idx_aichat_user_updated` (`user_id`, `updated_at`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
+
+        // Auto-migrate existing tables without is_pinned / is_archived
+        if ($this->db->query("SHOW COLUMNS FROM `{$this->tblSessions}` LIKE 'is_pinned'")->num_rows() === 0) {
+            $this->db->query("ALTER TABLE `{$this->tblSessions}` ADD COLUMN `is_pinned` TINYINT(1) NOT NULL DEFAULT 0 AFTER `model`");
+        }
+        if ($this->db->query("SHOW COLUMNS FROM `{$this->tblSessions}` LIKE 'is_archived'")->num_rows() === 0) {
+            $this->db->query("ALTER TABLE `{$this->tblSessions}` ADD COLUMN `is_archived` TINYINT(1) NOT NULL DEFAULT 0 AFTER `is_pinned`");
+        }
 
         $this->db->query("
             CREATE TABLE IF NOT EXISTS `{$this->tblMessages}` (
@@ -58,18 +68,41 @@ class Aichat_model extends CI_Model
         ");
     }
 
-    public function getSessionsByUser(int $userId, int $limit = 40): array
+    public function getSessionsByUser(int $userId, int $limit = 60, bool $archived = false): array
     {
+        $archFlag = $archived ? 1 : 0;
         $sql = "
-            SELECT s.id, s.user_id, s.role, s.title, s.preset, s.scope, s.model, s.created_at, s.updated_at,
+            SELECT s.id, s.user_id, s.role, s.title, s.preset, s.scope, s.model, s.is_pinned, s.is_archived, s.created_at, s.updated_at,
                    (SELECT COUNT(*) FROM `{$this->tblMessages}` m WHERE m.session_id = s.id) AS message_count,
                    (SELECT LEFT(m2.content, 90) FROM `{$this->tblMessages}` m2 WHERE m2.session_id = s.id ORDER BY m2.id DESC LIMIT 1) AS last_preview
             FROM `{$this->tblSessions}` s
-            WHERE s.user_id = ?
-            ORDER BY s.updated_at DESC, s.id DESC
+            WHERE s.user_id = ? AND s.is_archived = ?
+            ORDER BY s.is_pinned DESC, s.updated_at DESC, s.id DESC
             LIMIT ?
         ";
-        return $this->db->query($sql, [$userId, $limit])->result();
+        return $this->db->query($sql, [$userId, $archFlag, $limit])->result();
+    }
+
+    public function setSessionPinned(int $sessionId, int $userId, bool $pinned): bool
+    {
+        $this->db
+            ->where('id', $sessionId)
+            ->where('user_id', $userId)
+            ->update($this->tblSessions, ['is_pinned' => $pinned ? 1 : 0]);
+        return $this->db->affected_rows() >= 0;
+    }
+
+    public function setSessionArchived(int $sessionId, int $userId, bool $archived): bool
+    {
+        $update = ['is_archived' => $archived ? 1 : 0];
+        if ($archived) {
+            $update['is_pinned'] = 0;
+        }
+        $this->db
+            ->where('id', $sessionId)
+            ->where('user_id', $userId)
+            ->update($this->tblSessions, $update);
+        return $this->db->affected_rows() >= 0;
     }
 
     public function getSession(int $sessionId, int $userId)

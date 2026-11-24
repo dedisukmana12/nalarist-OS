@@ -104,12 +104,16 @@ class Aichat extends CI_Controller
         ];
 
         if ($this->isAdmin) {
-            $data['profile'] = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $profile = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $data['profile'] = $profile;
+            $data['display_name'] = !empty($profile->nama_lengkap) ? $profile->nama_lengkap : ($this->currentUser->first_name ?: $this->currentUser->username);
             $this->load->view('_templates/dashboard/_header', $data);
             $this->load->view('ai/chat', $data);
             $this->load->view('_templates/dashboard/_footer');
         } else {
-            $data['guru'] = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $tp->id_tp, $smt->id_smt);
+            $guru = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $tp->id_tp, $smt->id_smt);
+            $data['guru'] = $guru;
+            $data['display_name'] = !empty($guru->nama_guru) ? $guru->nama_guru : ($this->currentUser->first_name ?: $this->currentUser->username);
             $this->load->view('members/guru/templates/header', $data);
             $this->load->view('ai/chat', $data);
             $this->load->view('members/guru/templates/footer');
@@ -145,13 +149,15 @@ class Aichat extends CI_Controller
     public function sessions()
     {
         try {
-            $sessions = $this->aichat->getSessionsByUser((int)$this->currentUser->id, 50);
+            $archived = ((string)$this->input->get('archived', true) === '1');
+            $sessions = $this->aichat->getSessionsByUser((int)$this->currentUser->id, 60, $archived);
             $activeCfg = $this->mantaaiclient->getActiveConfig();
             $isConfigured = ($activeCfg['provider'] === 'custom') || !MantaAiClient::isPlaceholderKey($activeCfg['api_key']);
 
             $this->sendJsonSuccess([
                 'status'        => true,
                 'sessions'      => $sessions,
+                'archived'      => $archived,
                 'model'         => $activeCfg['model'],
                 'ai_configured' => $isConfigured
             ]);
@@ -243,6 +249,60 @@ class Aichat extends CI_Controller
                 $this->sendJsonError(404, 'Percakapan tidak ditemukan.');
             }
             $this->aichat->updateSessionTitle($sessionId, (int)$this->currentUser->id, $title);
+            $updated = $this->aichat->getSession($sessionId, (int)$this->currentUser->id);
+
+            $this->sendJsonSuccess([
+                'status'  => true,
+                'session' => $updated
+            ]);
+        } catch (Exception $e) {
+            $this->sendJsonError(500, $e->getMessage());
+        }
+    }
+
+    /**
+     * POST: Sematkan atau lepas sematan sesi percakapan.
+     */
+    public function pin_session()
+    {
+        try {
+            $sessionId = (int)$this->input->post('session_id', true);
+            $pinned    = ((string)$this->input->post('pinned', true) === '1');
+            if ($sessionId <= 0) {
+                $this->sendJsonError(400, 'ID percakapan tidak valid.');
+            }
+            $session = $this->aichat->getSession($sessionId, (int)$this->currentUser->id);
+            if (!$session) {
+                $this->sendJsonError(404, 'Percakapan tidak ditemukan.');
+            }
+            $this->aichat->setSessionPinned($sessionId, (int)$this->currentUser->id, $pinned);
+            $updated = $this->aichat->getSession($sessionId, (int)$this->currentUser->id);
+
+            $this->sendJsonSuccess([
+                'status'  => true,
+                'session' => $updated
+            ]);
+        } catch (Exception $e) {
+            $this->sendJsonError(500, $e->getMessage());
+        }
+    }
+
+    /**
+     * POST: Arsipkan atau pulihkan sesi percakapan.
+     */
+    public function archive_session()
+    {
+        try {
+            $sessionId = (int)$this->input->post('session_id', true);
+            $archived  = ((string)$this->input->post('archived', true) === '1');
+            if ($sessionId <= 0) {
+                $this->sendJsonError(400, 'ID percakapan tidak valid.');
+            }
+            $session = $this->aichat->getSession($sessionId, (int)$this->currentUser->id);
+            if (!$session) {
+                $this->sendJsonError(404, 'Percakapan tidak ditemukan.');
+            }
+            $this->aichat->setSessionArchived($sessionId, (int)$this->currentUser->id, $archived);
             $updated = $this->aichat->getSession($sessionId, (int)$this->currentUser->id);
 
             $this->sendJsonSuccess([

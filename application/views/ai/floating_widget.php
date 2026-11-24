@@ -197,19 +197,26 @@ if ($wUser) {
 <div id="aiFloatBox" role="dialog" aria-label="AI Asisten Pendidikan">
     <div class="ai-float-header">
         <div class="d-flex align-items-center">
-            <i class="fas fa-graduation-cap mr-2" style="font-size: 1.15rem;"></i>
+            <i class="fas fa-graduation-cap mr-2" style="font-size: 1.05rem;"></i>
             <div>
-                <div class="font-weight-bold" style="font-size: 0.92rem; line-height: 1.15;">AI Asisten Pendidikan</div>
-                <small style="opacity: 0.92; font-size: 0.71rem;">KBA Regulasi 2025/2026 &bull; Riwayat Otomatis</small>
+                <div class="font-weight-bold" style="font-size: 0.9rem; line-height: 1.15;">NOS AI</div>
+                <small style="opacity: 0.88; font-size: 0.7rem;">Asisten Pendidikan</small>
             </div>
         </div>
         <div class="d-flex align-items-center" style="gap: 4px;">
-            <button type="button" class="btn btn-xs btn-outline-light" id="aiFloatNewBtn" title="Percakapan Baru">
-                <i class="fas fa-plus"></i>
-            </button>
-            <a href="<?= base_url('aichat') ?>" class="btn btn-xs btn-outline-light" id="aiFloatExpandBtn" title="Buka Halaman Penuh">
-                <i class="fas fa-expand-arrows-alt"></i>
-            </a>
+            <div class="dropdown">
+                <button type="button" class="btn btn-xs btn-outline-light" data-toggle="dropdown" title="Menu">
+                    <i class="fas fa-ellipsis-h"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-right" style="min-width: 170px;">
+                    <button type="button" class="dropdown-item" id="aiFloatNewBtn">
+                        <i class="far fa-edit"></i> Obrolan baru
+                    </button>
+                    <a href="<?= base_url('aichat') ?>" class="dropdown-item" id="aiFloatExpandBtn">
+                        <i class="fas fa-expand-arrows-alt"></i> Buka layar penuh
+                    </a>
+                </div>
+            </div>
             <button type="button" class="btn btn-xs btn-outline-light" id="aiFloatCloseBtn" title="Tutup">
                 <i class="fas fa-times"></i>
             </button>
