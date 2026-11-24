@@ -100,6 +100,7 @@ class Jadwalgenerator extends CI_Controller
         $gurus      = $this->db->select('id_guru, nama_guru')->from('master_guru')->order_by('nama_guru', 'ASC')->get()->result();
         $config     = $this->generator->getJadwalConfig($idTp, $idSmt);
         $availList  = $this->generator->getGuruAvailability($idTp, $idSmt);
+        $bobotMapel = $this->generator->getMapelBobot($idTp, $idSmt);
 
         $data = [
             'judul'          => 'Generator Jadwal Pelajaran',
@@ -113,6 +114,7 @@ class Jadwalgenerator extends CI_Controller
             'gurus'          => $gurus,
             'config'         => $config,
             'availabilities' => $availList,
+            'bobot_mapel'    => $bobotMapel,
             'tp_active'      => $tp,
             'smt_active'     => $smt,
         ];
@@ -143,11 +145,62 @@ class Jadwalgenerator extends CI_Controller
             'jam_masuk'          => trim((string)$this->input->post('jam_masuk', true)),
             'durasi_mapel_menit' => (int)$this->input->post('durasi_mapel_menit'),
             'jml_jam_hari'       => (int)$this->input->post('jml_jam_hari'),
+            'jml_jam_jumat'      => (int)$this->input->post('jml_jam_jumat'),
             'istirahat_slots'    => trim((string)$this->input->post('istirahat_slots', true)),
         ];
 
         $ok = $this->generator->saveJadwalConfig($idTp, $idSmt, $payload);
         $this->outputJson(['status' => (bool)$ok, 'message' => $ok ? 'Konfigurasi jam sekolah disimpan.' : 'Gagal menyimpan.']);
+    }
+
+    /**
+     * Simpan Beban JP & Alokasi Blok Mata Pelajaran (Kurikulum)
+     */
+    public function save_bobot()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $tp   = $this->dashboard->getTahunActive();
+        $smt  = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt= $smt ? (int)$smt->id_smt : 0;
+
+        $items = $this->input->post('bobot');
+        if (empty($items) || !is_array($items)) {
+            $this->outputJson(['status' => false, 'message' => 'Data beban JP tidak valid.'], 400);
+            return;
+        }
+
+        $ok = $this->generator->saveMapelBobot($idTp, $idSmt, $items);
+        $this->outputJson([
+            'status'  => (bool)$ok,
+            'message' => $ok ? 'Beban JP mata pelajaran berhasil diperbarui.' : 'Gagal menyimpan beban JP.',
+        ]);
+    }
+
+    /**
+     * Reset Beban JP Mata Pelajaran ke Standar Kurikulum
+     */
+    public function reset_bobot()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $tp   = $this->dashboard->getTahunActive();
+        $smt  = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt= $smt ? (int)$smt->id_smt : 0;
+
+        $this->generator->resetMapelBobot($idTp, $idSmt);
+        $this->outputJson([
+            'status'  => true,
+            'message' => 'Beban JP mata pelajaran berhasil direset ke standar kurikulum (4 JP untuk MTK, B. Indo, B. Inggris; 2 JP untuk mapel lainnya).',
+        ]);
     }
 
     /**

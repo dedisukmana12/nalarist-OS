@@ -25,6 +25,9 @@ $namaHari = [
                     <a href="<?= base_url('jadwalgenerator/cetak_induk') ?>" target="_blank" class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-print mr-1"></i> Cetak Jadwal Induk
                     </a>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#modalBebanMapel">
+                        <i class="fas fa-book-open mr-1"></i> Beban JP Mapel (Kurikulum)
+                    </button>
                     <button type="button" class="btn btn-sm btn-outline-info" data-toggle="modal" data-target="#modalConfigSekolah">
                         <i class="fas fa-school mr-1"></i> Jam Sekolah &amp; Hari (<?= $config->jml_jam_hari ?> Jam / <?= $config->durasi_mapel_menit ?>m)
                     </button>
@@ -264,20 +267,97 @@ $namaHari = [
                     </div>
 
                     <div class="form-row">
-                        <div class="col-6 form-group">
+                        <div class="col-4 form-group">
                             <label class="font-weight-bold small">Jumlah JP per Hari</label>
                             <input type="number" name="jml_jam_hari" class="form-control" min="4" max="12" value="<?= (int)$config->jml_jam_hari ?>" required>
+                            <small class="text-muted">Senin - Kamis &amp; Sabtu</small>
                         </div>
-                        <div class="col-6 form-group">
+                        <div class="col-4 form-group">
+                            <label class="font-weight-bold small">Maks JP Hari Jumat</label>
+                            <input type="number" name="jml_jam_jumat" class="form-control" min="3" max="8" value="<?= (int)($config->jml_jam_jumat ?? 5) ?>" required>
+                            <small class="text-muted">Sebelum Sholat Jum'at</small>
+                        </div>
+                        <div class="col-4 form-group">
                             <label class="font-weight-bold small">Slot Istirahat</label>
                             <input type="text" name="istirahat_slots" class="form-control" placeholder="4:20,7:30" value="<?= html_escape($config->istirahat_slots) ?>">
-                            <small class="text-muted">Format jam:durasi (4:20 = istirahat jam 4 selama 20m)</small>
+                            <small class="text-muted">Format jam:durasi (4:20)</small>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
                     <button type="submit" class="btn btn-primary" id="btnSaveConfigSekolah">Simpan Konfigurasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Beban JP Kurikulum (Mata Pelajaran) -->
+<div class="modal fade" id="modalBebanMapel" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <form id="formBebanMapel">
+                <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title font-weight-bold mb-0">Beban JP Mata Pelajaran (Kurikulum)</h5>
+                        <small class="text-muted">Atur alokasi jam mingguan per mapel (misal 4 JP [2+2 di 2 hari berbeda] atau 2 JP [1 pertemuan])</small>
+                    </div>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body p-0">
+                    <div class="p-3 bg-light border-bottom d-flex align-items-center justify-content-between flex-wrap" style="gap: 0.5rem;">
+                        <span class="small text-muted">
+                            <i class="fas fa-info-circle mr-1 text-primary"></i>
+                            Mapel <strong>4 JP (2+2)</strong> akan otomatis dipecah menjadi 2 kali pertemuan pada hari yang berbeda agar siswa tidak jenuh.
+                        </span>
+                        <button type="button" class="btn btn-xs btn-outline-danger" id="btnResetBobot">
+                            <i class="fas fa-undo mr-1"></i> Reset Standar Kurikulum
+                        </button>
+                    </div>
+                    <div class="table-responsive" style="max-height: 480px; overflow-y: auto;">
+                        <table class="table table-sm table-hover mb-0">
+                            <thead class="thead-light" style="position: sticky; top: 0; z-index: 2;">
+                            <tr>
+                                <th style="width: 50px;" class="text-center">#</th>
+                                <th>Mata Pelajaran</th>
+                                <th style="width: 100px;">Kode</th>
+                                <th style="width: 220px;">Beban &amp; Alokasi Pertemuan</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <?php foreach ($bobot_mapel as $idx => $bm): ?>
+                                <tr>
+                                    <td class="text-center align-middle small text-muted"><?= $idx + 1 ?></td>
+                                    <td class="align-middle font-weight-bold small">
+                                        <?= html_escape($bm->nama_mapel) ?>
+                                        <input type="hidden" name="bobot[<?= $idx ?>][id_mapel]" value="<?= (int)$bm->id_mapel ?>">
+                                    </td>
+                                    <td class="align-middle small text-muted nos-tabular"><?= html_escape($bm->kode) ?></td>
+                                    <td class="align-middle">
+                                        <select name="bobot[<?= $idx ?>][alokasi_combo]" class="form-control form-control-sm select-alokasi" data-idx="<?= $idx ?>">
+                                            <option value="4|2+2" <?= ($bm->beban_jp == 4 && $bm->alokasi_blok === '2+2') ? 'selected' : '' ?>>4 JP (2+2 JP di 2 Hari Berbeda)</option>
+                                            <option value="4|4" <?= ($bm->beban_jp == 4 && $bm->alokasi_blok === '4') ? 'selected' : '' ?>>4 JP (1 Hari Blok Penuh 4 JP)</option>
+                                            <option value="3|2+1" <?= ($bm->beban_jp == 3 && $bm->alokasi_blok === '2+1') ? 'selected' : '' ?>>3 JP (2+1 JP di 2 Hari Berbeda)</option>
+                                            <option value="3|3" <?= ($bm->beban_jp == 3 && $bm->alokasi_blok === '3') ? 'selected' : '' ?>>3 JP (1 Hari Blok 3 JP)</option>
+                                            <option value="2|2" <?= ($bm->beban_jp == 2 && $bm->alokasi_blok === '2') ? 'selected' : '' ?>>2 JP (1 Hari Blok 2 JP)</option>
+                                            <option value="1|1" <?= ($bm->beban_jp == 1 && $bm->alokasi_blok === '1') ? 'selected' : '' ?>>1 JP (1 Hari 1 JP)</option>
+                                        </select>
+                                        <input type="hidden" name="bobot[<?= $idx ?>][beban_jp]" id="jp_<?= $idx ?>" value="<?= (int)$bm->beban_jp ?>">
+                                        <input type="hidden" name="bobot[<?= $idx ?>][alokasi_blok]" id="blok_<?= $idx ?>" value="<?= html_escape($bm->alokasi_blok) ?>">
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveBobot">
+                        <i class="fas fa-save mr-1"></i> Simpan Beban Mapel
+                    </button>
                 </div>
             </form>
         </div>
@@ -400,11 +480,68 @@ $(function () {
         return o;
     }
 
+    // Combo Change untuk Beban JP
+    $(document).on('change', '.select-alokasi', function () {
+        var idx = $(this).data('idx');
+        var val = $(this).val();
+        var parts = val.split('|');
+        if (parts.length === 2) {
+            $('#jp_' + idx).val(parts[0]);
+            $('#blok_' + idx).val(parts[1]);
+        }
+    });
+
+    // Simpan Beban JP Mapel
+    $('#formBebanMapel').on('submit', function (e) {
+        e.preventDefault();
+        var fd = $(this).serializeArray();
+        fd.push({ name: CSRF_NAME, value: getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || CSRF_HASH });
+        var $b = $('#btnSaveBobot').prop('disabled', true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Menyimpan...');
+        $.post(base_url + 'jadwalgenerator/save_bobot', fd, function (res) {
+            $b.prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan Beban Mapel');
+            if (res && res.status) {
+                Swal.fire('Berhasil!', res.message, 'success').then(function () {
+                    location.reload();
+                });
+            } else {
+                showDangerToast((res && res.message) || 'Gagal menyimpan.');
+            }
+        }, 'json').fail(function () {
+            $b.prop('disabled', false).html('<i class="fas fa-save mr-1"></i> Simpan Beban Mapel');
+            showDangerToast('Gagal terhubung ke server.');
+        });
+    });
+
+    // Reset Beban JP Mapel
+    $('#btnResetBobot').on('click', function () {
+        Swal.fire({
+            title: 'Reset Beban JP?',
+            text: 'Kembalikan beban JP semua mapel ke standar kurikulum (4 JP [2+2] untuk mapel utama & 2 JP untuk lainnya)?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Reset',
+            cancelButtonText: 'Batal'
+        }).then(function (r) {
+            if (r.value) {
+                var p = csrfObj();
+                $.post(base_url + 'jadwalgenerator/reset_bobot', p, function (res) {
+                    if (res && res.status) {
+                        Swal.fire('Direset!', res.message, 'success').then(function () {
+                            location.reload();
+                        });
+                    } else {
+                        showDangerToast((res && res.message) || 'Gagal mereset.');
+                    }
+                }, 'json');
+            }
+        });
+    });
+
     // Trigger Generator Otomatis
     $('#btnTriggerGenerate').on('click', function () {
         Swal.fire({
             title: 'Generate Jadwal Otomatis?',
-            text: 'Mesin cerdas akan menyusun jadwal seluruh rombel dan guru secara otomatis dengan mematuhi hari efektif, durasi JP, dan request slot berhalangan guru.',
+            text: 'Mesin cerdas akan menyusun jadwal seluruh rombel dan guru secara otomatis tanpa jam bolong, mematuhi beban JP kurikulum (4 JP di 2 hari berbeda), hari efektif, dan request ketersediaan guru.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Ya, Jalankan Generator',
@@ -413,11 +550,12 @@ $(function () {
             if (r.value) {
                 var p = csrfObj();
                 p.max_jam_hari = <?= (int)$config->jml_jam_hari ?>;
+                p.jml_jam_jumat = <?= (int)($config->jml_jam_jumat ?? 5) ?>;
                 p.hari_aktif = [<?= $config->hari_aktif ?>];
 
                 Swal.fire({
                     title: 'Memproses Penjadwalan...',
-                    html: '<i class="fas fa-spinner fa-spin fa-2x text-primary my-3"></i><br>Menghitung kecocokan slot guru & rombel...',
+                    html: '<i class="fas fa-spinner fa-spin fa-2x text-primary my-3"></i><br>Menghitung kecocokan slot guru & rombel secara padat anti-bentrok...',
                     showConfirmButton: false,
                     allowOutsideClick: false
                 });
