@@ -58,7 +58,7 @@ $school_addr = !empty($setting->alamat) ? $setting->alamat : '';
             <?= form_open("auth/cek_login", array('id' => 'login')); ?>
 
             <div class="nos-auth-field">
-                <label for="identity">Username / NIS</label>
+                <label for="identity">Username / NIS / No. HP</label>
                 <div class="nos-auth-input-wrap">
                     <span class="nos-auth-input-icon"><?= nos_icon('user', 17) ?></span>
                     <?= form_input($identity, '', 'required autocomplete="username"'); ?>
@@ -92,6 +92,13 @@ $school_addr = !empty($setting->alamat) ? $setting->alamat : '';
             <?= form_submit('submit', lang('login_submit_btn'), array('id' => 'submit', 'class' => 'btn btn-primary nos-auth-submit')); ?>
 
             <?= form_close(); ?>
+
+            <div class="text-center mt-3 pt-3" style="border-top: 1px solid var(--nos-divider); font-size: 0.82rem;">
+                <span class="text-muted">Orang Tua / Wali Siswa?</span>
+                <a href="<?= base_url('orangtua/aktivasi') ?>" class="font-weight-bold ml-1" style="color: var(--nos-primary);">
+                    Aktivasi Akun via No. HP &rarr;
+                </a>
+            </div>
         </div>
 
         <div class="text-center text-muted mt-3 d-lg-none" style="font-size: 0.78rem;">
@@ -140,7 +147,9 @@ $school_addr = !empty($setting->alamat) ? $setting->alamat : '';
                         const isLogin = localStorage.getItem('nos.cbtMode');
                         const isCbtMode = isLogin ? isLogin === '1' : false;
                         let go = base_url + data.url;
-                        if (isCbtMode && data.role === 'siswa') {
+                        if (data.role === 'orangtua') {
+                            go = base_url + 'orangtua';
+                        } else if (isCbtMode && data.role === 'siswa') {
                             go = base_url + 'siswa/cbt';
                         }
                         window.location.href = go;
