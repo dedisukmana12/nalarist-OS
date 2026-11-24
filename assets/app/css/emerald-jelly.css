@@ -1,0 +1,831 @@
+/* ==========================================================================
+   MA BojongJati — Emerald Jelly Glassmorphism Theme (Android & Performance First)
+   Safe overlay for Bootstrap 4 + AdminLTE 3 + GarudaCBT
+   ========================================================================== */
+
+:root {
+    --ej-primary: #059669;
+    --ej-primary-light: #10b981;
+    --ej-primary-bright: #34d399;
+    --ej-primary-deep: #047857;
+    --ej-primary-dark: #064e3b;
+    --ej-mint-50: #ecfdf5;
+    --ej-mint-100: #d1fae5;
+    --ej-mint-200: #a7f3d0;
+
+    --ej-glass-bg: rgba(255, 255, 255, 0.78);
+    --ej-glass-bg-strong: rgba(255, 255, 255, 0.90);
+    --ej-glass-tint: rgba(236, 253, 245, 0.78);
+    --ej-glass-border: rgba(255, 255, 255, 0.72);
+    --ej-glass-emerald-border: rgba(16, 185, 129, 0.24);
+
+    --ej-jelly-grad: linear-gradient(135deg, #10b981 0%, #059669 55%, #047857 100%);
+    --ej-jelly-grad-hover: linear-gradient(135deg, #34d399 0%, #10b981 55%, #059669 100%);
+    --ej-jelly-soft: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(52, 211, 153, 0.10) 100%);
+    --ej-jelly-shine: inset 0 1px 1px rgba(255, 255, 255, 0.50), inset 0 -2px 6px rgba(4, 120, 87, 0.22);
+
+    --ej-shadow-sm: 0 4px 14px -2px rgba(6, 78, 59, 0.08), 0 2px 6px -1px rgba(16, 185, 129, 0.06);
+    --ej-shadow-md: 0 10px 28px -6px rgba(6, 78, 59, 0.12), 0 4px 12px -4px rgba(16, 185, 129, 0.10);
+    --ej-shadow-jelly: 0 8px 20px -4px rgba(5, 150, 105, 0.38), var(--ej-jelly-shine);
+
+    --ej-radius-sm: 10px;
+    --ej-radius-md: 16px;
+    --ej-radius-lg: 22px;
+    --ej-radius-pill: 999px;
+
+    --ej-text: #0f172a;
+    --ej-text-muted: #475569;
+    --ej-font: 'Poppins', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+@media screen {
+    /* ---------- Global Canvas & Typography ---------- */
+    body {
+        font-family: var(--ej-font);
+        color: var(--ej-text);
+        -webkit-tap-highlight-color: rgba(16, 185, 129, 0.18);
+    }
+
+    body:not(.emerald-login-page),
+    .content-wrapper {
+        background-color: #ecfdf5 !important;
+        background-image:
+            radial-gradient(circle at 12% 10%, rgba(52, 211, 153, 0.22) 0%, transparent 42%),
+            radial-gradient(circle at 88% 18%, rgba(16, 185, 129, 0.18) 0%, transparent 45%),
+            radial-gradient(circle at 50% 92%, rgba(110, 231, 183, 0.18) 0%, transparent 48%);
+        background-attachment: fixed;
+    }
+
+    /* ---------- Glassmorphism Cards ---------- */
+    .card {
+        background: var(--ej-glass-bg);
+        -webkit-backdrop-filter: blur(12px) saturate(150%);
+        backdrop-filter: blur(12px) saturate(150%);
+        border: 1px solid var(--ej-glass-border);
+        border-radius: var(--ej-radius-md) !important;
+        box-shadow: var(--ej-shadow-md) !important;
+        transition: box-shadow 0.2s ease, transform 0.2s ease;
+    }
+
+    .card.my-shadow {
+        box-shadow: var(--ej-shadow-md) !important;
+    }
+
+    .card-header {
+        background: linear-gradient(180deg, rgba(255, 255, 255, 0.72) 0%, rgba(236, 253, 245, 0.45) 100%);
+        border-bottom: 1px solid var(--ej-glass-emerald-border);
+        border-top-left-radius: var(--ej-radius-md) !important;
+        border-top-right-radius: var(--ej-radius-md) !important;
+    }
+
+    .card-footer {
+        background: rgba(236, 253, 245, 0.55);
+        border-top: 1px solid var(--ej-glass-emerald-border);
+        border-bottom-left-radius: var(--ej-radius-md) !important;
+        border-bottom-right-radius: var(--ej-radius-md) !important;
+    }
+
+    /* Keep colored AdminLTE card headers legible with jelly gloss */
+    .card-primary:not(.card-outline) > .card-header,
+    .card-success:not(.card-outline) > .card-header,
+    .card-teal:not(.card-outline) > .card-header,
+    .card-blue:not(.card-outline) > .card-header {
+        background: var(--ej-jelly-grad) !important;
+        box-shadow: var(--ej-jelly-shine);
+        color: #fff;
+        border-bottom: none;
+    }
+
+    .card-red:not(.card-outline) > .card-header,
+    .card-danger:not(.card-outline) > .card-header {
+        background: linear-gradient(135deg, #f43f5e 0%, #e11d48 100%) !important;
+        box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.4);
+        border-bottom: none;
+    }
+
+    /* ---------- Admin & Guru Navbar & Sidebar (Emerald Jelly Glass) ---------- */
+    .sidebar-mini .main-header.navbar {
+        background: rgba(255, 255, 255, 0.80) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(160%);
+        backdrop-filter: blur(14px) saturate(160%);
+        border-bottom: 1px solid var(--ej-glass-emerald-border) !important;
+        box-shadow: var(--ej-shadow-sm) !important;
+    }
+
+    .sidebar-mini .main-sidebar {
+        background: rgba(255, 255, 255, 0.82) !important;
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        backdrop-filter: blur(16px) saturate(160%);
+        border-right: 1px solid var(--ej-glass-emerald-border) !important;
+        box-shadow: 4px 0 24px rgba(6, 78, 59, 0.08) !important;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link {
+        background: var(--ej-jelly-grad) !important;
+        color: #ffffff !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+        box-shadow: var(--ej-jelly-shine);
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .brand-text {
+        color: #ffffff !important;
+        font-weight: 600 !important;
+        letter-spacing: 0.2px;
+    }
+
+    .sidebar-mini .main-sidebar .brand-link .brand-image {
+        opacity: 1 !important;
+        background: rgba(255, 255, 255, 0.92);
+        border-radius: 10px;
+        padding: 2px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    .nav-sidebar .nav-link {
+        border-radius: 11px !important;
+        margin-bottom: 3px;
+        transition: all 0.18s ease;
+    }
+
+    .nav-sidebar .nav-link:hover {
+        background: rgba(16, 185, 129, 0.11) !important;
+        color: var(--ej-primary-deep) !important;
+    }
+
+    .sidebar-light-teal .nav-sidebar > .nav-item > .nav-link.active,
+    .nav-pills .nav-link.active {
+        background: var(--ej-jelly-grad) !important;
+        color: #ffffff !important;
+        box-shadow: var(--ej-shadow-jelly) !important;
+    }
+
+    .nav-treeview > .nav-item > .nav-link.active {
+        background: rgba(16, 185, 129, 0.16) !important;
+        color: var(--ej-primary-dark) !important;
+        font-weight: 600;
+        box-shadow: none !important;
+    }
+
+    .main-footer {
+        background: rgba(255, 255, 255, 0.74) !important;
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid var(--ej-glass-emerald-border) !important;
+        color: var(--ej-primary-dark);
+    }
+
+    /* ---------- Jelly Buttons & Form Controls ---------- */
+    .btn {
+        border-radius: var(--ej-radius-sm);
+        font-weight: 500;
+        transition: transform 0.14s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+
+    .btn:active:not(:disabled) {
+        transform: scale(0.98);
+    }
+
+    .btn-primary,
+    .btn-success {
+        background: var(--ej-jelly-grad) !important;
+        border: 1px solid rgba(255, 255, 255, 0.30) !important;
+        color: #ffffff !important;
+        box-shadow: var(--ej-shadow-jelly);
+    }
+
+    .btn-primary:hover,
+    .btn-success:hover,
+    .btn-primary:focus,
+    .btn-success:focus {
+        background: var(--ej-jelly-grad-hover) !important;
+        box-shadow: 0 10px 24px -4px rgba(5, 150, 105, 0.45), var(--ej-jelly-shine);
+        color: #ffffff !important;
+    }
+
+    .btn-oval-sm {
+        border-radius: var(--ej-radius-pill) !important;
+        min-height: 40px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 0.35rem 1rem;
+    }
+
+    .form-control,
+    .custom-select {
+        border-radius: var(--ej-radius-sm);
+        border: 1px solid rgba(16, 185, 129, 0.28);
+        background-color: rgba(255, 255, 255, 0.90);
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .form-control:focus,
+    .custom-select:focus {
+        border-color: var(--ej-primary-light);
+        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+        background-color: #ffffff;
+    }
+
+    .modal-content {
+        background: rgba(255, 255, 255, 0.92);
+        -webkit-backdrop-filter: blur(16px) saturate(160%);
+        backdrop-filter: blur(16px) saturate(160%);
+        border: 1px solid var(--ej-glass-border);
+        border-radius: var(--ej-radius-lg) !important;
+        box-shadow: 0 24px 48px -12px rgba(6, 78, 59, 0.25);
+        overflow: hidden;
+    }
+
+    .modal-header {
+        background: var(--ej-jelly-soft);
+        border-bottom: 1px solid var(--ej-glass-emerald-border);
+    }
+
+    /* ---------- Info Boxes & Small Boxes ---------- */
+    .small-box {
+        border-radius: var(--ej-radius-md) !important;
+        box-shadow: var(--ej-shadow-sm);
+        overflow: hidden;
+    }
+
+    .small-box.bg-gradient-success {
+        background: var(--ej-jelly-grad) !important;
+        box-shadow: var(--ej-shadow-jelly);
+    }
+
+    .alert {
+        border-radius: var(--ej-radius-sm);
+    }
+
+    /* ======================================================================
+       PORTAL SISWA — Emerald Jelly Header, Banner & Android-First Layout
+       ====================================================================== */
+    body.layout-top-nav .main-header.navbar-green {
+        background: linear-gradient(135deg, rgba(4, 120, 87, 0.90) 0%, rgba(16, 185, 129, 0.88) 100%) !important;
+        -webkit-backdrop-filter: blur(14px) saturate(170%);
+        backdrop-filter: blur(14px) saturate(170%);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.28) !important;
+        box-shadow: 0 8px 24px -6px rgba(6, 78, 59, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+        padding: 0.5rem 0.75rem;
+    }
+
+    /* Replace old tiled bgx.jpg sticky header with silky emerald jelly banner */
+    .sticky {
+        background-image:
+            radial-gradient(circle at 20% 25%, rgba(110, 231, 183, 0.38) 0%, transparent 50%),
+            radial-gradient(circle at 82% 20%, rgba(52, 211, 153, 0.32) 0%, transparent 48%),
+            linear-gradient(135deg, #065f46 0%, #059669 52%, #10b981 100%) !important;
+        background-size: cover !important;
+        background-repeat: no-repeat !important;
+        height: 230px !important;
+        padding: 24px !important;
+        border-bottom-left-radius: 28px;
+        border-bottom-right-radius: 28px;
+        box-shadow: 0 12px 30px -10px rgba(6, 78, 59, 0.32);
+    }
+
+    .overlap {
+        margin-top: -210px !important;
+    }
+
+    /* Student top profile banner */
+    .siswa-profile-bar {
+        background: rgba(255, 255, 255, 0.16);
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.30);
+        border-radius: var(--ej-radius-md);
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .siswa-profile-bar .avatar {
+        width: 68px !important;
+        height: 68px !important;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 3px solid rgba(255, 255, 255, 0.85);
+        box-shadow: 0 4px 12px rgba(6, 78, 59, 0.25);
+        flex-shrink: 0;
+    }
+
+    /* Sleek running text ticker for students (non-exam pages) */
+    .ej-ticker-bar {
+        position: -webkit-sticky;
+        position: sticky;
+        bottom: 0;
+        z-index: 1020;
+        padding: 6px 12px;
+        background: linear-gradient(90deg, rgba(6, 78, 59, 0.90), rgba(5, 150, 105, 0.90));
+        -webkit-backdrop-filter: blur(10px);
+        backdrop-filter: blur(10px);
+        border-top: 1px solid rgba(255, 255, 255, 0.25);
+        font-size: 11.5pt;
+        color: #ecfdf5;
+    }
+
+    /* ======================================================================
+       LAYAR UJIAN CBT — Android-First, Ultra-Readable, Thumb-Friendly
+       ====================================================================== */
+    .exam-brand-bar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        background: rgba(255, 255, 255, 0.16);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border: 1px solid rgba(255, 255, 255, 0.32);
+        border-radius: var(--ej-radius-md);
+        padding: 10px 14px;
+        margin-bottom: 14px;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .exam-brand-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+    }
+
+    .exam-brand-logo {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        object-fit: contain;
+        background: rgba(255, 255, 255, 0.94);
+        padding: 4px;
+        box-shadow: 0 4px 10px rgba(6, 78, 59, 0.2);
+        flex-shrink: 0;
+    }
+
+    .exam-brand-title {
+        color: #ffffff;
+        font-weight: 700;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        margin: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .exam-brand-sub {
+        color: rgba(236, 253, 245, 0.92);
+        font-size: 0.78rem;
+        display: block;
+    }
+
+    .exam-student-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        text-align: right;
+        color: #ffffff;
+        line-height: 1.25;
+        font-size: 0.85rem;
+    }
+
+    .exam-card-header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .exam-card-header .card-title {
+        float: none !important;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        font-weight: 600;
+        color: var(--ej-primary-dark);
+    }
+
+    .exam-card-header .card-tools {
+        float: none !important;
+        margin: 0 !important;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    #nomor-soal {
+        background: var(--ej-jelly-grad) !important;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: var(--ej-shadow-jelly);
+        border-radius: 12px;
+        min-width: 42px;
+        font-weight: 700;
+    }
+
+    .exam-timer-pill {
+        background: rgba(254, 242, 242, 0.92) !important;
+        border: 1.5px solid rgba(239, 68, 68, 0.45) !important;
+        color: #b91c1c !important;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Crisp high-contrast question reading surface */
+    .exam-question-shell {
+        background: rgba(255, 255, 255, 0.96);
+        border: 1px solid rgba(16, 185, 129, 0.20) !important;
+        border-radius: var(--ej-radius-md);
+        box-shadow: inset 0 1px 0 #ffffff, 0 2px 10px rgba(6, 78, 59, 0.05);
+        padding: 4px;
+    }
+
+    #konten-soal {
+        font-size: 1.02rem;
+        line-height: 1.65;
+        color: #0f172a;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #konten-soal img,
+    #konten-jawaban img {
+        max-width: 100% !important;
+        height: auto !important;
+        border-radius: 8px;
+    }
+
+    #konten-soal table,
+    #konten-jawaban table {
+        max-width: 100%;
+    }
+
+    /* Emerald Jelly Selectable Option Cards (PG) */
+    .container-jawaban {
+        display: block;
+        position: relative;
+        padding: 13px 16px 13px 60px !important;
+        margin-bottom: 12px !important;
+        min-height: 54px;
+        background: rgba(255, 255, 255, 0.88);
+        border: 1.5px solid rgba(16, 185, 129, 0.22);
+        border-radius: 14px;
+        font-size: 1rem !important;
+        line-height: 1.5;
+        text-align: left !important;
+        color: #0f172a;
+        box-shadow: 0 2px 8px rgba(6, 78, 59, 0.05);
+        transition: all 0.16s ease;
+    }
+
+    .container-jawaban:hover {
+        background: rgba(236, 253, 245, 0.92);
+        border-color: rgba(16, 185, 129, 0.55);
+    }
+
+    .container-jawaban:has(input:checked) {
+        background: linear-gradient(135deg, rgba(209, 250, 229, 0.85) 0%, rgba(236, 253, 245, 0.95) 100%);
+        border-color: var(--ej-primary);
+        box-shadow: 0 6px 18px -4px rgba(5, 150, 105, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+        color: var(--ej-primary-dark);
+    }
+
+    .container-jawaban .checkmark {
+        top: 50% !important;
+        left: 12px !important;
+        transform: translateY(-50%);
+        height: 36px !important;
+        width: 36px !important;
+        font-size: 1rem !important;
+        font-weight: 700;
+        line-height: 34px !important;
+        background: rgba(236, 253, 245, 0.95) !important;
+        border: 1.5px solid rgba(16, 185, 129, 0.35) !important;
+        color: var(--ej-primary-deep);
+        box-shadow: none !important;
+        transition: all 0.16s ease;
+    }
+
+    .container-jawaban input:checked ~ .checkmark {
+        background: var(--ej-jelly-grad) !important;
+        border-color: rgba(255, 255, 255, 0.55) !important;
+        color: #ffffff !important;
+        box-shadow: 0 4px 12px rgba(5, 150, 105, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.5) !important;
+    }
+
+    /* PG Kompleks checkboxes as tappable rows */
+    #konten-jawaban .custom-checkbox.checkbox-xl {
+        background: rgba(255, 255, 255, 0.88);
+        border: 1.5px solid rgba(16, 185, 129, 0.22);
+        border-radius: 14px;
+        padding: 12px 16px 12px 48px;
+        margin-bottom: 10px;
+        min-height: 52px;
+        transition: all 0.16s ease;
+    }
+
+    #konten-jawaban .custom-checkbox.checkbox-xl:has(input:checked) {
+        background: linear-gradient(135deg, rgba(209, 250, 229, 0.85) 0%, rgba(236, 253, 245, 0.95) 100%);
+        border-color: var(--ej-primary);
+    }
+
+    #konten-jawaban .checkbox-xl .custom-control-label {
+        padding-top: 2px !important;
+        padding-left: 8px !important;
+        width: 100%;
+    }
+
+    #konten-jawaban .checkbox-xl .custom-control-label::before,
+    #konten-jawaban .checkbox-xl .custom-control-label::after {
+        top: 0.15rem !important;
+        left: -2rem !important;
+        width: 1.5rem !important;
+        height: 1.5rem !important;
+        border-radius: 6px;
+    }
+
+    #konten-jawaban .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: var(--ej-primary);
+        border-color: var(--ej-primary);
+    }
+
+    /* Exam footer nav buttons */
+    .exam-nav-footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .exam-nav-footer .btn {
+        min-height: 44px;
+        padding: 0.5rem 1.15rem;
+        font-size: 0.95rem;
+    }
+
+    /* Konfirmasi Token input */
+    .ej-token-input {
+        font-size: 1.1rem !important;
+        font-weight: 700;
+        letter-spacing: 3px;
+        text-transform: uppercase;
+        text-align: center;
+        min-height: 44px;
+        border: 2px solid rgba(16, 185, 129, 0.45) !important;
+    }
+
+    /* ======================================================================
+       LOGIN PAGE — 0 KB Emerald Jelly Glassmorphism (No 3MB Wallpapers!)
+       ====================================================================== */
+    body.emerald-login-page {
+        min-height: 100vh;
+        margin: 0;
+        background:
+            radial-gradient(circle at 18% 18%, rgba(110, 231, 183, 0.55) 0%, transparent 40%),
+            radial-gradient(circle at 85% 22%, rgba(16, 185, 129, 0.52) 0%, transparent 45%),
+            radial-gradient(circle at 75% 85%, rgba(52, 211, 153, 0.45) 0%, transparent 42%),
+            radial-gradient(circle at 15% 82%, rgba(4, 120, 87, 0.55) 0%, transparent 45%),
+            linear-gradient(135deg, #064e3b 0%, #047857 42%, #059669 72%, #10b981 100%) !important;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow-x: hidden;
+    }
+
+    .ej-login-wrapper {
+        width: 100%;
+        max-width: 440px;
+        margin: 0 auto;
+        padding: 20px 16px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .ej-login-school {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .ej-login-logo-ring {
+        width: 82px;
+        height: 82px;
+        border-radius: 24px;
+        background: rgba(255, 255, 255, 0.22);
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        border: 1.5px solid rgba(255, 255, 255, 0.48);
+        box-shadow: 0 12px 28px rgba(6, 78, 59, 0.30), inset 0 1px 1px rgba(255, 255, 255, 0.55);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 10px;
+        margin-bottom: 12px;
+    }
+
+    .ej-login-logo-ring img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        border-radius: 14px;
+    }
+
+    .ej-login-school h1 {
+        color: #ffffff;
+        font-size: 1.4rem;
+        font-weight: 700;
+        margin: 0 0 4px 0;
+        text-shadow: 0 2px 10px rgba(6, 78, 59, 0.35);
+    }
+
+    .ej-login-school p {
+        color: rgba(236, 253, 245, 0.90);
+        font-size: 0.85rem;
+        margin: 0;
+        line-height: 1.4;
+    }
+
+    .ej-login-card {
+        background: rgba(255, 255, 255, 0.86) !important;
+        -webkit-backdrop-filter: blur(18px) saturate(170%);
+        backdrop-filter: blur(18px) saturate(170%);
+        border: 1.5px solid rgba(255, 255, 255, 0.78) !important;
+        border-radius: 24px !important;
+        box-shadow: 0 24px 50px -12px rgba(6, 78, 59, 0.40), inset 0 1px 1px rgba(255, 255, 255, 0.9) !important;
+        padding: 8px;
+    }
+
+    .ej-login-card .card-body {
+        padding: 24px 22px;
+    }
+
+    .ej-login-title {
+        font-size: 1.15rem;
+        font-weight: 700;
+        color: var(--ej-primary-dark);
+        text-align: center;
+        margin-bottom: 4px;
+    }
+
+    .ej-login-subtitle {
+        font-size: 0.82rem;
+        color: var(--ej-text-muted);
+        text-align: center;
+        margin-bottom: 20px;
+    }
+
+    .ej-login-card .input-group {
+        margin-bottom: 14px !important;
+    }
+
+    .ej-login-card .input-group-prepend {
+        flex: 0 0 auto !important;
+    }
+
+    .ej-login-card .input-group-text {
+        background: rgba(236, 253, 245, 0.95);
+        border: 1.5px solid rgba(16, 185, 129, 0.28);
+        color: var(--ej-primary);
+        min-width: 44px;
+        justify-content: center;
+        border-radius: 12px 0 0 12px !important;
+    }
+
+    .ej-login-card .input-group-append .input-group-text {
+        border-radius: 0 12px 12px 0 !important;
+        border-left: none;
+    }
+
+    .ej-login-card .form-control {
+        height: 48px;
+        font-size: 0.98rem;
+        border: 1.5px solid rgba(16, 185, 129, 0.28);
+        border-left: none;
+        border-radius: 0 12px 12px 0 !important;
+    }
+
+    .ej-login-card .input-group.has-append .form-control {
+        border-radius: 0 !important;
+        border-right: none;
+    }
+
+    .ej-login-btn {
+        height: 48px;
+        font-size: 1rem !important;
+        font-weight: 600 !important;
+        border-radius: 14px !important;
+        letter-spacing: 0.4px;
+    }
+
+    .ej-login-footer {
+        text-align: center;
+        margin-top: 16px;
+        color: rgba(236, 253, 245, 0.88);
+        font-size: 0.8rem;
+    }
+
+    /* ======================================================================
+       ANDROID / MOBILE RESPONSIVE TUNING (<= 767px)
+       ====================================================================== */
+    @media (max-width: 767.98px) {
+        .sticky {
+            height: 175px !important;
+            border-bottom-left-radius: 22px;
+            border-bottom-right-radius: 22px;
+        }
+
+        .overlap {
+            margin-top: -162px !important;
+        }
+
+        .siswa-profile-bar {
+            padding: 10px 12px;
+        }
+
+        .siswa-profile-bar .avatar {
+            width: 54px !important;
+            height: 54px !important;
+        }
+
+        .siswa-profile-bar h5 {
+            font-size: 0.98rem;
+            margin-bottom: 2px;
+        }
+
+        .exam-brand-bar {
+            padding: 8px 12px;
+            margin-bottom: 10px;
+        }
+
+        .exam-brand-logo {
+            width: 36px;
+            height: 36px;
+        }
+
+        .exam-brand-title {
+            font-size: 0.92rem;
+        }
+
+        .exam-card-header {
+            padding: 12px !important;
+        }
+
+        .exam-card-header .card-title {
+            font-size: 0.9rem;
+        }
+
+        #nomor-soal {
+            min-width: 36px;
+            padding: 4px 10px;
+            font-size: 0.95rem !important;
+        }
+
+        .btn-oval-sm {
+            min-height: 38px;
+            padding: 0.3rem 0.75rem;
+            font-size: 0.88rem !important;
+        }
+
+        .container-jawaban {
+            padding: 12px 12px 12px 54px !important;
+            font-size: 0.96rem !important;
+            margin-bottom: 10px !important;
+        }
+
+        .container-jawaban .checkmark {
+            left: 10px !important;
+            height: 34px !important;
+            width: 34px !important;
+            line-height: 32px !important;
+        }
+
+        .exam-nav-footer .btn {
+            flex: 1 1 auto;
+            min-height: 46px;
+            font-size: 0.9rem !important;
+            padding: 0.5rem 0.8rem;
+        }
+
+        .ej-login-card .card-body {
+            padding: 20px 16px;
+        }
+    }
+}
+
+/* ==========================================================================
+   PRINT SAFETY — Keep Rapor / Kartu Ujian / Daftar Hadir Clean White
+   ========================================================================== */
+@media print {
+    body,
+    .content-wrapper,
+    .card,
+    .card-header,
+    .card-footer {
+        background: #ffffff !important;
+        background-image: none !important;
+        box-shadow: none !important;
+        -webkit-backdrop-filter: none !important;
+        backdrop-filter: none !important;
+    }
+}
