@@ -20,111 +20,90 @@
             <div class="container-fluid h-100">
                 <div class="row h-100 justify-content-center">
                     <div class="col-md-8 col-lg-6">
-                        <div class="card my-shadow">
-                            <div class="card-body">
-                                <?php
-                                //var_dump($pengawas);
-                                if ($support && $valid) : ?>
-                                    <h3 class="text-center">KONFIRMASI</h3>
-                                    <h5 class="text-center">
-                                        <b><?= $bank->kode_jenis . ' | ' . $bank->tahun . ' | ' . $bank->smt ?></b>
-                                    </h5>
-                                    <br>
+                        <div class="card">
+                            <div class="card-body p-4">
+                                <?php if ($support && $valid) : ?>
+                                    <div class="text-center mb-4">
+                                        <span class="nos-kpi-icon tone-emerald mb-2" style="width: 48px; height: 48px; margin: 0 auto;">
+                                            <?= nos_icon('graduation', 24) ?>
+                                        </span>
+                                        <h4 class="font-weight-bold mb-1">Konfirmasi Ujian</h4>
+                                        <span class="badge badge-primary"><?= html_escape($bank->kode_jenis . ' • ' . $bank->tahun . ' • Smt ' . $bank->smt) ?></span>
+                                    </div>
                                     <?php
                                     $jk = json_decode(json_encode($bank->bank_kelas));
                                     $jumlahKelas = json_decode(json_encode(unserialize($jk ?? '')));
-
                                     $kelasbank = '';
                                     $no = 1;
                                     foreach ($jumlahKelas as $j) {
                                         foreach ($kelas as $k) {
                                             if ($j->kelas_id === $k->id_kelas) {
-                                                if ($no > 1) {
-                                                    $kelasbank .= ', ';
-                                                }
+                                                if ($no > 1) $kelasbank .= ', ';
                                                 $kelasbank .= $k->nama_kelas;
                                                 $no++;
                                             }
                                         }
                                     }
-
                                     ?>
                                     <?= form_open('', array('id' => 'konfir')) ?>
                                     <input type="hidden" name="siswa" value="<?= $siswa->id_siswa ?>">
                                     <input type="hidden" name="jadwal" value="<?= $bank->id_jadwal ?>">
                                     <input type="hidden" name="bank" value="<?= $bank->id_bank ?>">
-                                    <ul class="list-group list-group-unbordered">
-                                        <li class="list-group-item p-1"> Mata Pelajaran
-                                            <span class="float-right"><b><?= $bank->nama_mapel ?></b></span>
+
+                                    <ul class="list-group list-group-unbordered mb-3">
+                                        <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                            <span class="text-muted">Mata Pelajaran</span>
+                                            <strong><?= html_escape($bank->nama_mapel) ?></strong>
                                         </li>
-                                        <!--
-                                        <li class="list-group-item p-1"> Guru
-                                            <span class="float-right"><b><?= $bank->nama_guru ?></b></span>
+                                        <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                            <span class="text-muted">Kelas</span>
+                                            <strong><?= html_escape($kelasbank) ?></strong>
                                         </li>
-                                        -->
-                                        <li class="list-group-item p-1"> Kelas
-                                            <span class="float-right"><b><?= $kelasbank ?></b></span>
+                                        <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                            <span class="text-muted">Durasi Waktu</span>
+                                            <strong class="nos-tabular"><?= $bank->durasi_ujian ?> Menit</strong>
                                         </li>
-                                        <li class="list-group-item p-1"> Durasi Waktu
-                                            <span class="float-right"><b><?= $bank->durasi_ujian ?> Menit</b></span>
-                                        </li>
-                                        <!--
-									<li class="list-group-item p-1"> Status
-										<span class="float-right">
-											<b><?= ($bank->status === '0') ? 'Non Aktif' : 'Aktif' ?></b>
-										</span>
-									</li>
-									-->
-                                        <li class="list-group-item p-1"> Jumlah Soal
-                                            <span class="float-right">
-											<b><?= $bank->tampil_pg + $bank->tampil_kompleks + $bank->tampil_jodohkan + $bank->tampil_isian + $bank->tampil_esai ?></b>
-										</span>
+                                        <li class="list-group-item px-0 py-2 d-flex justify-content-between align-items-center">
+                                            <span class="text-muted">Jumlah Soal</span>
+                                            <strong class="nos-tabular"><?= $bank->tampil_pg + $bank->tampil_kompleks + $bank->tampil_jodohkan + $bank->tampil_isian + $bank->tampil_esai ?> Butir</strong>
                                         </li>
                                         <?php if ($bank->token === '1') : ?>
-                                            <li class="list-group-item py-2 px-1 d-flex align-items-center justify-content-between">
-                                                <span class="text-danger"><b><i class="fas fa-key mr-1"></i>Token Ujian</b></span>
-                                                <div style="width: 170px">
-                                                    <input type='text' id="input-token" class="form-control ej-token-input" name='token'
-                                                           placeholder="TOKEN" autocomplete="off"/>
+                                            <li class="list-group-item px-0 py-3 d-flex align-items-center justify-content-between" style="gap: 12px;">
+                                                <span class="font-weight-bold d-inline-flex align-items-center" style="gap: 6px; color: var(--nos-accent-hover);">
+                                                    <?= nos_icon('key', 16) ?> Token Ujian
+                                                </span>
+                                                <div style="width: 180px;">
+                                                    <input type="text" id="input-token" class="form-control text-center font-weight-bold"
+                                                           style="letter-spacing: 0.2em; text-transform: uppercase; height: 42px; font-family: var(--nos-font-mono); font-size: 1.05rem;"
+                                                           name="token" placeholder="TOKEN" autocomplete="off"/>
                                                 </div>
                                             </li>
                                         <?php endif; ?>
                                     </ul>
 
-                                    <div class="alert alert-default-info mt-3">
-                                        <h5>Pengawas Ujian:</h5>
-                                        <ul class="mb-0">
-                                            <?php
-                                            foreach ($pengawas as $pws) :?>
-                                                <li><?= $pws->nama_guru ?></li>
+                                    <div class="alert alert-default-info mb-4">
+                                        <div class="font-weight-bold mb-1 small">Pengawas Ujian:</div>
+                                        <ul class="pl-3 mb-0 small">
+                                            <?php foreach ($pengawas as $pws) : ?>
+                                                <li><?= html_escape($pws->nama_guru) ?></li>
                                             <?php endforeach; ?>
                                         </ul>
                                     </div>
-                                    <div class="mt-3" data-toggle="tooltip" title="MULAI">
-                                        <button id="load-soal" type="submit" class="btn btn-success btn-block btn-lg font-weight-bold">
-                                            <i class="fas fa-play-circle mr-2"></i>MULAI UJIAN
-                                        </button>
-                                    </div>
+
+                                    <button id="load-soal" type="submit" class="btn btn-primary btn-block btn-lg">
+                                        <i class="fas fa-play-circle mr-1"></i> MULAI UJIAN
+                                    </button>
                                     <?= form_close(); ?>
 
                                 <?php elseif (!$valid) : ?>
-                                    <div class="alert alert-default-danger text-center p-2">
-                                        <h3><i class="icon fas fa-ban"></i> WARNING..!!</h3>
-                                        <div class="text-lg">
-                                            Ujian tidak bisa dilanjutkan
-                                            <br>
-                                            hubungi proktor
-                                        </div>
+                                    <div class="alert alert-default-danger text-center p-4 mb-2">
+                                        <h5 class="font-weight-bold"><i class="fas fa-ban mr-1"></i> Ujian Tidak Dapat Dilanjutkan</h5>
+                                        <p class="mb-0">Silakan hubungi proktor ruangan untuk izin lanjut ujian, lalu muat ulang halaman ini.</p>
                                     </div>
-                                <small>Refresh halaman ini jika sudah diizinkan</small>
                                 <?php elseif (!$support): ?>
-                                    <div class="alert alert-default-danger text-center p-2">
-                                        <h3><i class="icon fas fa-ban"></i> WARNING..!!</h3>
-                                        <div class="text-lg">
-                                            Browser yang digunakan tidak mendukung
-                                            <br>
-                                            silahkan gunakan browser lain dengan versi terbaru
-                                        </div>
+                                    <div class="alert alert-default-danger text-center p-4 mb-0">
+                                        <h5 class="font-weight-bold"><i class="fas fa-ban mr-1"></i> Browser Tidak Didukung</h5>
+                                        <p class="mb-0">Silakan gunakan browser Google Chrome atau Mozilla Firefox versi terbaru.</p>
                                     </div>
                                 <?php endif; ?>
                             </div>

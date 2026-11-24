@@ -1,32 +1,42 @@
+<?php
+$siswa_icon_map = [
+    'siswa/jadwalpelajaran' => ['icon' => 'calendar',   'tone' => 'blue'],
+    'siswa/materi'          => ['icon' => 'book-open',  'tone' => 'emerald'],
+    'siswa/tugas'           => ['icon' => 'clipboard',  'tone' => 'gold'],
+    'siswa/cbt'             => ['icon' => 'graduation', 'tone' => 'rose'],
+    'siswa/hasil'           => ['icon' => 'award',      'tone' => 'green'],
+    'siswa/kehadiran'       => ['icon' => 'user-check', 'tone' => 'purple'],
+    'siswa/catatan'         => ['icon' => 'message',    'tone' => 'blue'],
+];
+?>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper" style="margin-top: -1px;">
     <!-- Main content -->
-    <div class="sticky">
-    </div>
+    <div class="sticky"></div>
     <section class="content overlap p-2 p-md-4">
         <div class="container">
             <?php $this->load->view('members/siswa/templates/top'); ?>
             <div class="row">
                 <div class="col-12">
-                    <div class="card card-blue">
+                    <div class="card">
                         <div class="card-header">
-                            <div class="card-title text-white">
-                                MENU UTAMA
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('dashboard', 17) ?>
+                                <span>Menu Utama</span>
                             </div>
                         </div>
                         <div class="card-body">
-                            <div class="row">
-                                <?php foreach ($menu as $m): ?>
-                                    <div class="col-lg-2 col-sm-3 col-4 mb-3">
-                                        <a href="<?= base_url($m->link) ?>">
-                                            <figure class="text-center">
-                                                <img class="img-fluid"
-                                                     src="<?= base_url() ?>/assets/app/img/<?= $m->icon ?>" width="80"
-                                                     height="80"/>
-                                                <figcaption><?= $m->title ?></figcaption>
-                                            </figure>
-                                        </a>
-                                    </div>
+                            <div class="nos-siswa-menu-grid">
+                                <?php foreach ($menu as $m):
+                                    $lnk = strtolower(trim((string)$m->link, '/'));
+                                    $imeta = $siswa_icon_map[$lnk] ?? ['icon' => 'layers', 'tone' => 'emerald'];
+                                    ?>
+                                    <a href="<?= base_url($m->link) ?>" class="nos-siswa-tile">
+                                        <span class="nos-siswa-tile-icon nos-kpi-icon tone-<?= $imeta['tone'] ?>">
+                                            <?= nos_icon($imeta['icon'], 24) ?>
+                                        </span>
+                                        <span class="nos-siswa-tile-label"><?= html_escape($m->title) ?></span>
+                                    </a>
                                 <?php endforeach; ?>
                             </div>
                         </div>
@@ -35,58 +45,54 @@
             </div>
             <div class="row">
                 <div class="col-12 col-md-7">
-                    <div class="card card-success">
+                    <div class="card">
                         <div class="card-header">
-                            <div class="card-title text-white">
-                                INFO/PENGUMUMAN
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('megaphone', 17) ?>
+                                <span>Info &amp; Pengumuman</span>
                             </div>
                         </div>
                         <div class="card-body">
                             <div class="konten-pengumuman">
-                                <div id="pengumuman">
-                                </div>
+                                <div id="pengumuman"></div>
                                 <p id="loading-post" class="text-center d-none">
-                                    <br/><i class="fa fa-spin fa-circle-o-notch"></i> Loading....
+                                    <br/><i class="fa fa-spin fa-circle-o-notch"></i> Memuat...
                                 </p>
-                                <div id="loadmore-post"
-                                     onclick="getPosts()"
-                                     class="text-center mt-4 loadmore d-none">
-                                    <div class="btn btn-default">Muat Timeline lainnya ...</div>
+                                <div id="loadmore-post" onclick="getPosts()" class="text-center mt-4 loadmore d-none">
+                                    <div class="btn btn-default">Muat Pengumuman lainnya ...</div>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="col-12 col-md-5">
-                    <div class="card card-red">
+                    <div class="card">
                         <div class="card-header">
-                            <div class="card-title text-white">
-                                JADWAL HARI INI
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('calendar', 17) ?>
+                                <span>Jadwal Hari Ini</span>
                             </div>
                             <div class="card-tools">
-                                <button type="button" onclick="loadJadwal()" class="btn btn-sm">
-                                    <i class="fa fa-sync text-white"></i> <span
-                                            class="d-none d-sm-inline-block ml-1 text-white">Reload</span>
+                                <button type="button" onclick="loadJadwal()" class="btn btn-sm btn-default">
+                                    <i class="fa fa-sync"></i> <span class="d-none d-sm-inline-block">Muat Ulang</span>
                                 </button>
                             </div>
                         </div>
-                        <div class="card-body">
+                        <div class="card-body" id="list-jadwal">
                             <?php
                             if ($kbms != null) :
                                 if (count($jadwals) > 0):
-                                    $no = 1;
                                     $arrIst = [];
+                                    $arrDur = [];
                                     if (isset($kbms->istirahat)) {
                                         foreach ($kbms->istirahat as $istirahat) {
-                                            array_push($arrIst, $istirahat['ist']);
+                                            $arrIst[] = $istirahat['ist'];
                                             $arrDur[$istirahat['ist']] = $istirahat['dur'];
                                         }
                                     }
-                                    $active = $no == 1 ? 'active' : '';
                                     ?>
-
                                     <div class="table-responsive">
-                                        <table class="w-100 table">
+                                        <table class="w-100 table table-sm mb-0">
                                             <tbody>
                                             <?php
                                             $jamMulai = new DateTime($kbms->kbm_jam_mulai);
@@ -97,40 +103,35 @@
                                                     $jamSampai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
                                                     ?>
                                                     <tr class="jam" data-jamke="<?= $jamke ?>">
-                                                        <td class="align-middle" width="150">
-                                                            <?= $jamMulai->format('H:i') ?>
-                                                            - <?= $jamSampai->format('H:i') ?>
+                                                        <td class="align-middle text-muted nos-tabular" style="width: 128px;">
+                                                            <?= $jamMulai->format('H:i') ?> - <?= $jamSampai->format('H:i') ?>
                                                         </td>
-                                                        <td class="align-middle">ISTIRAHAT</td>
+                                                        <td class="align-middle"><span class="badge badge-warning">ISTIRAHAT</span></td>
                                                     </tr>
-                                                    <?php
-                                                    $jamMulai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
+                                                    <?php $jamMulai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
                                                 else :
                                                     $jamSampai->add(new DateInterval('PT' . $kbms->kbm_jam_pel . 'M'));
                                                     ?>
                                                     <tr class="jam" data-jamke="<?= $jamke ?>">
-                                                        <td class="align-middle">
-                                                            <?= $jamMulai->format('H:i') ?>
-                                                            - <?= $jamSampai->format('H:i') ?>
+                                                        <td class="align-middle text-muted nos-tabular" style="width: 128px;">
+                                                            <?= $jamMulai->format('H:i') ?> - <?= $jamSampai->format('H:i') ?>
                                                         </td>
-                                                        <td class="align-middle">
-                                                            <?= $jadwals[$jamke]->kode != null ? $jadwals[$jamke]->kode : '--' ?>
+                                                        <td class="align-middle font-weight-bold">
+                                                            <?= isset($jadwals[$jamke]) && $jadwals[$jamke]->kode != null ? html_escape($jadwals[$jamke]->kode) : '<span class="text-muted">--</span>' ?>
                                                         </td>
                                                     </tr>
-                                                    <?php
-                                                    $jamMulai->add(new DateInterval('PT' . $kbms->kbm_jam_pel . 'M'));
-                                                endif; endfor; ?>
+                                                    <?php $jamMulai->add(new DateInterval('PT' . $kbms->kbm_jam_pel . 'M'));
+                                                endif;
+                                            endfor; ?>
                                             </tbody>
                                         </table>
                                     </div>
                                 <?php else: ?>
-                                    <p>
-                                        Tidak ada jadwal hari ini
-                                    </p>
+                                    <p class="text-muted text-center mb-0 small py-2">Tidak ada jadwal hari ini.</p>
                                 <?php endif; ?>
                             <?php else: ?>
-                                <p>
-                                    Jadwal untuk kelas <?= $siswa->nama_kelas ?> belum dibuat
+                                <p class="text-muted text-center mb-0 small py-2">
+                                    Jadwal untuk kelas <?= html_escape($siswa->nama_kelas) ?> belum dibuat.
                                 </p>
                             <?php endif; ?>
                         </div>

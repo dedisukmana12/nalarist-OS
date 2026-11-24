@@ -1,268 +1,265 @@
+<?php
+$guru_kpi_map = [
+    'Siswa'           => ['icon' => 'users',      'tone' => 'emerald'],
+    'Rombel'          => ['icon' => 'school',     'tone' => 'blue'],
+    'Guru'            => ['icon' => 'user-check', 'tone' => 'green'],
+    'Wali Kelas'      => ['icon' => 'briefcase',  'tone' => 'purple'],
+    'Mapel'           => ['icon' => 'book',       'tone' => 'gold'],
+    'Ekstrakurikuler' => ['icon' => 'award',      'tone' => 'rose'],
+];
+?>
 <!-- Content Wrapper. Contains page content -->
 <div class="content-wrapper">
-    <section class="content-header pt-3 pb-0">
+    <section class="content pt-3">
         <div class="container-fluid">
-            <div class="row">
-                <?php foreach ($info_box as $info) : ?>
-                    <div class="col-lg-2 col-md-4 col-6">
-                        <div class="shadow small-box bg-<?= $info->box ?>">
-                            <div class="inner">
-                                <h5 class="mb-0"><b><?= $info->total; ?></b></h5>
-                                <span><?= $info->title; ?></span>
-                            </div>
-                            <div class="icon">
-                                <i class="fa fa-<?= $info->icon ?>" style="font-size:40px; top: 10px"></i>
-                            </div>
+            <!-- Executive Greeting Banner -->
+            <div class="nos-welcome-banner">
+                <div>
+                    <h1 class="nos-welcome-title">Halo, <?= html_escape($guru->nama_guru ?? 'Guru') ?></h1>
+                    <p class="nos-welcome-sub">
+                        <?= html_escape($setting->sekolah ?? 'Portal Guru') ?> &bull;
+                        Tahun Pelajaran <?= html_escape($tp_active->tahun ?? '-') ?> (<?= html_escape($smt_active->nama_smt ?? '-') ?>)
+                    </p>
+                </div>
+                <div class="nos-welcome-actions">
+                    <a href="<?= base_url('cbtbanksoal') ?>" class="nos-welcome-btn"><?= nos_icon('folder', 15) ?> Bank Soal</a>
+                    <a href="<?= base_url('cbtjadwal') ?>" class="nos-welcome-btn"><?= nos_icon('calendar', 15) ?> Jadwal Ujian</a>
+                    <a href="<?= base_url('cbtnilai') ?>" class="nos-welcome-btn"><?= nos_icon('file-text', 15) ?> Hasil Ujian</a>
+                    <a href="<?= base_url('aichat') ?>" class="nos-welcome-btn"><?= nos_icon('sparkles', 15) ?> AI Asisten</a>
+                </div>
+            </div>
+
+            <!-- Bento KPI Grid -->
+            <div class="nos-kpi-grid">
+                <?php foreach ($info_box as $info) :
+                    $meta = $guru_kpi_map[$info->title] ?? ['icon' => 'layers', 'tone' => 'emerald'];
+                    ?>
+                    <div class="nos-kpi-card">
+                        <div class="nos-kpi-top">
+                            <span class="nos-kpi-icon tone-<?= $meta['tone'] ?>">
+                                <?= nos_icon($meta['icon'], 19) ?>
+                            </span>
+                        </div>
+                        <div>
+                            <div class="nos-kpi-value"><?= $info->total ?></div>
+                            <div class="nos-kpi-label"><?= html_escape($info->title) ?></div>
                         </div>
                     </div>
                 <?php endforeach; ?>
             </div>
-        </div>
-    </section>
 
-    <section class="content mt-2">
-        <div class="container-fluid">
             <div class="row">
-                <div class="col-md-4">
-                    <div class="card card-primary my-shadow">
+                <div class="col-lg-4">
+                    <div class="card">
                         <div class="card-header">
-                            <div class="card-title">
-                                JADWAL HARI INI
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('calendar', 17) ?>
+                                <span>Jadwal Hari Ini</span>
                             </div>
                             <div class="card-tools">
-                                <a href="<?= base_url('kelasjadwal') ?>" type="button" onclick="" class="btn btn-sm">
-                                    <i class="fa fa-arrow-circle-right"></i>
-                                </a>
+                                <a href="<?= base_url('kelasjadwal') ?>" class="btn btn-sm btn-default">Lihat</a>
                             </div>
                         </div>
                         <div class="card-body p-0">
-                            <div class="card border-0 shadow-none m-0">
-                                <div class="card-header d-flex p-0">
-                                    <ul class="nav nav-pills p-2">
-                                        <?php
-                                        $no = 1;
-                                        foreach ($kelases as $ky => $kelas) :
-                                            $active = $no == 1 ? 'active' : '';
-                                            ?>
-                                            <li class="nav-item"><a class="nav-link <?= $active ?>"
-                                                                    href="#tab_<?= $ky ?>"
-                                                                    data-toggle="tab"><?= $kelas ?></a></li>
-                                            <?php $no++; endforeach; ?>
-                                    </ul>
-                                </div>
-                                <?php
-                                if (count($jadwals) > 0 && count($kbms) > 0):?>
-                                    <div class="card-body p-0">
-                                        <div class="tab-content">
-                                            <?php
-                                            $no = 1;
-                                            foreach ($kelases as $ky => $kelas) :
-                                                $arrIst = [];
-                                                if (isset($kbms[$ky]->istirahat)) {
-                                                    foreach ($kbms[$ky]->istirahat as $istirahat) {
-                                                        array_push($arrIst, $istirahat['ist']);
-                                                        $arrDur[$istirahat['ist']] = $istirahat['dur'];
-                                                    }
-                                                }
-                                                $active = $no == 1 ? 'active' : '';
-                                                ?>
-                                                <div class="tab-pane <?= $active ?>" id="tab_<?= $ky ?>">
-                                                    <?php if (isset($kbms[$ky])) : ?>
-                                                        <div class="table-responsive">
-                                                            <table class="w-100 table">
-                                                                <tbody>
-                                                                <?php
-                                                                $jamMulai = new DateTime($kbms[$ky]->kbm_jam_mulai);
-                                                                $jamSampai = new DateTime($kbms[$ky]->kbm_jam_mulai);
-                                                                for ($i = 0; $i < $kbms[$ky]->kbm_jml_mapel_hari; $i++) :
-                                                                    $jamke = $i + 1;
-                                                                    if (in_array($jamke, $arrIst)) :
-                                                                        $jamSampai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
-                                                                        ?>
-                                                                        <tr class="jam" data-jamke="<?= $jamke ?>">
-                                                                            <td class="align-middle" width="150">
-                                                                                <?= $jamMulai->format('H:i') ?>
-                                                                                - <?= $jamSampai->format('H:i') ?>
-                                                                            </td>
-                                                                            <td class="align-middle">ISTIRAHAT</td>
-                                                                        </tr>
-                                                                        <?php
-                                                                        $jamMulai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
-                                                                    else :
-                                                                        $jamSampai->add(new DateInterval('PT' . $kbms[$ky]->kbm_jam_pel . 'M'));
-                                                                        ?>
-                                                                        <tr class="jam" data-jamke="<?= $jamke ?>">
-                                                                            <td class="align-middle">
-                                                                                <?= $jamMulai->format('H:i') ?>
-                                                                                - <?= $jamSampai->format('H:i') ?>
-                                                                            </td>
-                                                                            <td class="align-middle">
-                                                                                <?= $jadwals[$ky][$jamke]->kode != null ? $jadwals[$ky][$jamke]->kode : '--' ?>
-                                                                            </td>
-                                                                        </tr>
-
-                                                                        <?php
-                                                                        $jamMulai->add(new DateInterval('PT' . $kbms[$ky]->kbm_jam_pel . 'M'));
-                                                                    endif;
-                                                                endfor; ?>
-                                                                </tbody>
-                                                            </table>
-                                                        </div>
-                                                    <?php else: ?>
-                                                        <div class="m-4">
-                                                            Jadwal untuk kelas <?= $kelas ?> belum dibuat
-                                                        </div>
-                                                    <?php endif; ?>
+                            <?php if (!empty($kelases)): ?>
+                                <ul class="nav nav-pills nos-pill-scroll">
+                                    <?php $no = 1; foreach ($kelases as $ky => $kelas) : ?>
+                                        <li class="nav-item">
+                                            <a class="nav-link <?= $no == 1 ? 'active' : '' ?>" href="#tab_<?= $ky ?>" data-toggle="tab"><?= html_escape($kelas) ?></a>
+                                        </li>
+                                    <?php $no++; endforeach; ?>
+                                </ul>
+                            <?php endif; ?>
+                            <?php if (count($jadwals) > 0 && count($kbms) > 0): ?>
+                                <div class="tab-content">
+                                    <?php $no = 1; foreach ($kelases as $ky => $kelas) :
+                                        $arrIst = [];
+                                        $arrDur = [];
+                                        if (isset($kbms[$ky]->istirahat)) {
+                                            foreach ($kbms[$ky]->istirahat as $istirahat) {
+                                                $arrIst[] = $istirahat['ist'];
+                                                $arrDur[$istirahat['ist']] = $istirahat['dur'];
+                                            }
+                                        }
+                                        ?>
+                                        <div class="tab-pane <?= $no == 1 ? 'active' : '' ?>" id="tab_<?= $ky ?>">
+                                            <?php if (isset($kbms[$ky])) : ?>
+                                                <div class="table-responsive">
+                                                    <table class="w-100 table table-sm mb-0">
+                                                        <tbody>
+                                                        <?php
+                                                        $jamMulai = new DateTime($kbms[$ky]->kbm_jam_mulai);
+                                                        $jamSampai = new DateTime($kbms[$ky]->kbm_jam_mulai);
+                                                        for ($i = 0; $i < $kbms[$ky]->kbm_jml_mapel_hari; $i++) :
+                                                            $jamke = $i + 1;
+                                                            if (in_array($jamke, $arrIst)) :
+                                                                $jamSampai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
+                                                                ?>
+                                                                <tr class="jam" data-jamke="<?= $jamke ?>">
+                                                                    <td class="align-middle text-muted nos-tabular" style="width: 130px;">
+                                                                        <?= $jamMulai->format('H:i') ?> - <?= $jamSampai->format('H:i') ?>
+                                                                    </td>
+                                                                    <td class="align-middle"><span class="badge badge-warning">ISTIRAHAT</span></td>
+                                                                </tr>
+                                                                <?php $jamMulai->add(new DateInterval('PT' . $arrDur[$jamke] . 'M'));
+                                                            else :
+                                                                $jamSampai->add(new DateInterval('PT' . $kbms[$ky]->kbm_jam_pel . 'M'));
+                                                                ?>
+                                                                <tr class="jam" data-jamke="<?= $jamke ?>">
+                                                                    <td class="align-middle text-muted nos-tabular" style="width: 130px;">
+                                                                        <?= $jamMulai->format('H:i') ?> - <?= $jamSampai->format('H:i') ?>
+                                                                    </td>
+                                                                    <td class="align-middle font-weight-bold">
+                                                                        <?= isset($jadwals[$ky][$jamke]) && $jadwals[$ky][$jamke]->kode != null ? html_escape($jadwals[$ky][$jamke]->kode) : '<span class="text-muted">--</span>' ?>
+                                                                    </td>
+                                                                </tr>
+                                                                <?php $jamMulai->add(new DateInterval('PT' . $kbms[$ky]->kbm_jam_pel . 'M'));
+                                                            endif;
+                                                        endfor; ?>
+                                                        </tbody>
+                                                    </table>
                                                 </div>
-                                                <?php $no++; endforeach; ?>
+                                            <?php else: ?>
+                                                <div class="p-4 text-center text-muted small">
+                                                    Jadwal untuk kelas <?= html_escape($kelas) ?> belum dibuat.
+                                                </div>
+                                            <?php endif; ?>
                                         </div>
-                                    </div>
-                                <?php
-                                else:
-                                    ?>
-                                    <div class="card-body">
-                                        Tidak ada jadwal hari ini
-                                    </div>
-                                <?php
-                                endif;
-                                ?>
-                            </div>
+                                    <?php $no++; endforeach; ?>
+                                </div>
+                            <?php else: ?>
+                                <div class="p-4 text-center text-muted small">Tidak ada jadwal hari ini.</div>
+                            <?php endif; ?>
                         </div>
                     </div>
+
                     <div class="card">
                         <div class="card-header">
-                            <div class="card-title">Aktifitas</div>
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('activity', 17) ?>
+                                <span>Aktivitas Siswa</span>
+                            </div>
                         </div>
                         <div class="card-body">
-                            <div id="log-list">
-                            </div>
+                            <div id="log-list"></div>
                         </div>
                     </div>
                 </div>
-                <div class="col-md-8">
-                    <div class="card card-danger my-shadow">
+
+                <div class="col-lg-8">
+                    <div class="card">
                         <div class="card-header">
-                            <h4 class="card-title">Penilaian</h4>
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('graduation', 17) ?>
+                                <span>Ringkasan Penilaian &amp; CBT</span>
+                            </div>
+                            <div class="card-tools">
+                                <span class="badge badge-primary"><?= buat_tanggal(date('D, d M Y')) ?></span>
+                            </div>
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <?php foreach ($ujian_box as $info) : ?>
-                                    <div class="col-md-4 col-6" style="min-height: 60px">
-                                        <div class="info-box border p-1" style="min-height: 60px">
-                                            <div class="info-box-content p-1 text-danger">
-                                                <span class="info-box-text text-sm"><?= $info->title; ?></span>
-                                                <h5 class="info-box-number"><?= $info->total; ?></h5>
+                                    <div class="col-md-4 col-6 mb-3">
+                                        <div class="info-box p-2 mb-0">
+                                            <div class="info-box-content p-1">
+                                                <span class="info-box-text"><?= html_escape($info->title) ?></span>
+                                                <span class="info-box-number"><?= $info->total ?></span>
                                             </div>
                                         </div>
                                     </div>
                                 <?php endforeach; ?>
-                                <div class="col-md-4 col-6" style="min-height: 60px">
-                                    <div class="info-box border p-1" style="min-height: 60px">
-                                        <div class="info-box-content p-1 text-danger">
-                                            <span class="info-box-text text-sm">Token</span>
-                                            <div>
-                                                <h5 class="info-box-number"><span id="token-view"><?= $token->token != null ? $token->token : '- - - - - -' ?></span>
-                                                <button class="float-right btn btn-sm btn-default d-none" id="refresh-token"><i class="fa fa-refresh"></i> </button>
-                                                </h5>
-                                            </div>
+                                <div class="col-md-4 col-12 mb-3">
+                                    <div class="nos-token-tile">
+                                        <div class="d-flex align-items-center justify-content-between mb-1">
+                                            <span style="font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--nos-accent-hover);">Token Ujian</span>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between">
+                                            <span class="nos-token-code" id="token-view"><?= $token->token != null ? html_escape($token->token) : '------' ?></span>
+                                            <button class="btn btn-xs btn-default d-none" id="refresh-token" title="Perbarui Token"><i class="fa fa-refresh"></i></button>
                                         </div>
                                     </div>
                                 </div>
                             </div>
-                            <hr>
-                            <div class="row">
-                                <div class="col-12">
-                                    <h6 class="text-center"><b>PENILAIAN HARI INI</b></h6>
-                                </div>
-                                <div class="col-12 table-responsive">
-                                    <?php
-                                    $no = 1;
-                                    $jadwal_ujian = $jadwals_ujian[date('Y-m-d')] ?? [];
-                                    if (count($jadwal_ujian) > 0) : ?>
-                                        <table id="tbl-penilaian" class="table table-bordered">
-                                            <tr>
-                                                <th class="text-center align-middle">NO</th>
-                                                <th class="text-center align-middle">RUANG</th>
-                                                <th class="text-center align-middle">SESI</th>
-                                                <!--
-                                                <th class="text-center align-middle">JAM KE</th>
-                                                -->
-                                                <th class="text-center align-middle">MATA PELAJARAN</th>
-                                                <th class="text-center align-middle">PENGAWAS</th>
-                                            </tr>
-                                            <?php
-                                            foreach ($ruangs as $ruang => $sesis) :
-                                                foreach ($sesis as $sesi) :
-                                                    foreach ($jadwal_ujian as $jadwal) :
-                                                        $id_guru = isset($pengawas[$jadwal[0]->id_jadwal])
-                                                        && isset($pengawas[$jadwal[0]->id_jadwal][$ruang]) &&
-                                                        isset($pengawas[$jadwal[0]->id_jadwal][$ruang][$sesi->sesi_id])
-                                                            ? explode(',', $pengawas[$jadwal[0]->id_jadwal][$ruang][$sesi->sesi_id]->id_guru ?? '')
-                                                            : [];
 
-                                                        $badge_kelas = '';
-                                                        $total_peserta = 0;
-                                                        foreach ($jadwal as $jdw) {
-                                                            $bank_kelass = $jdw->bank_kelas;
-                                                            foreach ($bank_kelass as $bank_kelas) {
-                                                                foreach ($jdw->peserta as $peserta) {
-                                                                    $cnt = isset($peserta[$ruang]) && isset($peserta[$ruang][$sesi->sesi_id]) ?
-                                                                        count($peserta[$ruang][$sesi->sesi_id]) : 0;
-                                                                    if ($bank_kelas['kelas_id'] != null && $cnt > 0) {
-                                                                        $total_peserta += $cnt;
-                                                                        $badge_kelas .= ' <span class="badge badge-info">' . $kelases[$bank_kelas['kelas_id']] . ' ' . $cnt . ' siswa</span>';
-                                                                    }
+                            <hr class="mt-1 mb-3">
+                            <h6 class="font-weight-bold mb-2">Penilaian Hari Ini</h6>
+                            <div class="table-responsive">
+                                <?php
+                                $no = 1;
+                                $jadwal_ujian = $jadwals_ujian[date('Y-m-d')] ?? [];
+                                if (count($jadwal_ujian) > 0) : ?>
+                                    <table id="tbl-penilaian" class="table table-bordered table-sm mb-0">
+                                        <thead>
+                                        <tr>
+                                            <th class="text-center align-middle">No</th>
+                                            <th class="text-center align-middle">Ruang</th>
+                                            <th class="text-center align-middle">Sesi</th>
+                                            <th class="text-center align-middle">Mata Pelajaran</th>
+                                            <th class="align-middle">Pengawas</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <?php
+                                        foreach ($ruangs as $ruang => $sesis) :
+                                            foreach ($sesis as $sesi) :
+                                                foreach ($jadwal_ujian as $jadwal) :
+                                                    $id_guru = isset($pengawas[$jadwal[0]->id_jadwal][$ruang][$sesi->sesi_id])
+                                                        ? explode(',', $pengawas[$jadwal[0]->id_jadwal][$ruang][$sesi->sesi_id]->id_guru ?? '')
+                                                        : [];
+                                                    $total_peserta = 0;
+                                                    foreach ($jadwal as $jdw) {
+                                                        foreach ($jdw->bank_kelas as $bank_kelas) {
+                                                            foreach ($jdw->peserta as $peserta) {
+                                                                $cnt = isset($peserta[$ruang][$sesi->sesi_id]) ? count($peserta[$ruang][$sesi->sesi_id]) : 0;
+                                                                if ($bank_kelas['kelas_id'] != null && $cnt > 0) {
+                                                                    $total_peserta += $cnt;
                                                                 }
                                                             }
                                                         }
-
-                                                        if ($total_peserta > 0) :
-                                                            ?>
-                                                            <tr>
-                                                                <td class="text-center align-middle"><?= $no ?></td>
-                                                                <td class="text-center align-middle"><?= $sesi->nama_ruang ?></td>
-                                                                <td class="text-center align-middle"><?= $sesi->nama_sesi ?></td>
-                                                                <!--
-                                                                <td class="text-center align-middle"><?= $jadwal[0]->jam_ke ?></td>
-                                                                -->
-                                                                <td class="text-center align-middle"><?= $jadwal[0]->kode ?>
-                                                                    <!--
-                                                                    <br>
-                                                                    <?= $badge_kelas ?>
-                                                                    -->
-                                                                </td>
-                                                                <td class="align-middle crop-text-table">
-                                                                    <?php foreach ($id_guru as $ig) {
-                                                                        echo isset($gurus[$ig]) ? '<p class="p-0 m-0">' . $gurus[$ig] . '</p>' : '';
-                                                                    } ?>
-                                                                </td>
-                                                            </tr>
-                                                        <?php endif; endforeach; endforeach;
-                                                $no++; endforeach;?>
-                                        </table>
-                                    <?php else: ?>
-                                        <table class="w-100 table-bordered">
-                                            <tr>
-                                                <td class="text-center">Tidak ada jadwal penilaian</td>
-                                            </tr>
-                                        </table>
-                                    <?php endif; ?>
-                                </div>
+                                                    }
+                                                    if ($total_peserta > 0) : ?>
+                                                        <tr>
+                                                            <td class="text-center align-middle"><?= $no ?></td>
+                                                            <td class="text-center align-middle font-weight-bold"><?= html_escape($sesi->nama_ruang) ?></td>
+                                                            <td class="text-center align-middle"><?= html_escape($sesi->nama_sesi) ?></td>
+                                                            <td class="text-center align-middle"><span class="badge badge-info"><?= html_escape($jadwal[0]->kode) ?></span></td>
+                                                            <td class="align-middle crop-text-table">
+                                                                <?php foreach ($id_guru as $ig) {
+                                                                    echo isset($gurus[$ig]) ? '<p class="p-0 m-0">' . html_escape($gurus[$ig]) . '</p>' : '';
+                                                                } ?>
+                                                            </td>
+                                                        </tr>
+                                                    <?php endif;
+                                                endforeach;
+                                            endforeach;
+                                            $no++;
+                                        endforeach; ?>
+                                        </tbody>
+                                    </table>
+                                <?php else: ?>
+                                    <div class="alert alert-default-info text-center mb-0 py-3">
+                                        Tidak ada jadwal penilaian yang berlangsung hari ini.
+                                    </div>
+                                <?php endif; ?>
                             </div>
                         </div>
                     </div>
-                    <div class="card card-light my-shadow mb-3">
-                        <div class="card-header"><b>INFO/PENGUMUMAN</b></div>
+
+                    <div class="card mb-3">
+                        <div class="card-header">
+                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                <?= nos_icon('megaphone', 17) ?>
+                                <span>Info &amp; Pengumuman</span>
+                            </div>
+                        </div>
                         <div class="card-body">
                             <div class="konten-pengumuman">
-                                <div id="pengumuman">
-                                </div>
+                                <div id="pengumuman"></div>
                                 <p id="loading-post" class="text-center d-none">
-                                    <br/><i class="fa fa-spin fa-circle-o-notch"></i> Loading....
+                                    <br/><i class="fa fa-spin fa-circle-o-notch"></i> Memuat...
                                 </p>
-                                <div id="loadmore-post"
-                                     onclick="getPosts()"
-                                     class="text-center mt-4 loadmore d-none">
+                                <div id="loadmore-post" onclick="getPosts()" class="text-center mt-4 loadmore d-none">
                                     <div class="btn btn-default">Muat Pengumuman lainnya ...</div>
                                 </div>
                             </div>
@@ -270,6 +267,7 @@
                     </div>
                 </div>
             </div>
+        </div>
     </section>
 </div>
 

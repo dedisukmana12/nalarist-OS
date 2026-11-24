@@ -13,7 +13,7 @@ $csrfHash = $this->security->get_csrf_hash();
     .kba-editor-mono { font-family: Consolas, Monaco, 'Courier New', monospace; font-size: 0.84rem; line-height: 1.48; }
 </style>
 
-<div class="content-wrapper bg-white pt-4">
+<div class="content-wrapper pt-3">
     <section class="content-header">
         <div class="container-fluid">
             <div class="row mb-2 align-items-center">

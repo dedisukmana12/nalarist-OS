@@ -55,6 +55,7 @@ $app_name = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css?v=20261124') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-core.css?v=20261124') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-components.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/pages.css?v=20261124') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/print-safe.css?v=20261124') ?>">
 
     <!-- Core Head Scripts -->

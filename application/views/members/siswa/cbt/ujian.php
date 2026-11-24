@@ -7,89 +7,115 @@
  */
 ?>
 <div class="content-wrapper" style="margin-top: -1px;">
-    <div class="sticky">
-    </div>
+    <div class="sticky"></div>
     <section class="content overlap pt-2 pt-md-4 px-1 px-md-3">
-        <div class="container">
+        <div class="nos-exam-workspace">
             <?php
-            $exam_logo = !empty($setting->logo_kiri) ? base_url() . $setting->logo_kiri : base_url() . 'assets/img/favicon.png';
-            $exam_school = !empty($setting->sekolah) ? $setting->sekolah : (!empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'Ujian CBT');
+            $exam_logo   = !empty($setting->logo_kiri) ? base_url($setting->logo_kiri) : base_url('assets/img/brand-mark.svg');
+            $exam_school = !empty($setting->sekolah) ? $setting->sekolah : (!empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS');
             ?>
+            <!-- Top Exam Identity & Progress Bar -->
             <div class="exam-brand-bar">
-                <div class="exam-brand-left">
-                    <img src="<?= $exam_logo ?>" class="exam-brand-logo" alt="Logo Sekolah">
-                    <div style="min-width: 0;">
+                <div class="exam-brand-left flex-grow-1">
+                    <img src="<?= $exam_logo ?>" class="exam-brand-logo" alt="Logo" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
+                    <div style="min-width: 0; flex: 1;">
                         <div class="exam-brand-title"><?= html_escape($exam_school) ?></div>
-                        <span class="exam-brand-sub"><?= html_escape($siswa->nama) ?> &bull; <?= html_escape($siswa->nama_kelas) ?></span>
+                        <span class="exam-brand-sub"><?= html_escape($siswa->nama) ?> &bull; <?= html_escape($siswa->nama_kelas) ?> (<?= html_escape($siswa->nis) ?>)</span>
+                        <div class="nos-exam-progress-bar">
+                            <div class="nos-exam-progress-fill" id="nosExamProgressBar"></div>
+                        </div>
                     </div>
                 </div>
-                <div class="exam-student-pill d-none d-md-flex">
-                    <div>
-                        <div><b><?= html_escape($siswa->nama) ?></b></div>
-                        <div style="font-size: 0.78rem; opacity: 0.9;"><?= html_escape($siswa->nis) ?> | <?= html_escape($siswa->nama_kelas) ?></div>
-                    </div>
-                    <img src="<?= base_url() ?>/assets/app/img/ic_graduate.png" width="44" height="44" alt="Siswa">
+                <div class="exam-student-pill d-none d-sm-flex flex-column align-items-end">
+                    <span class="badge" style="background: rgba(255,255,255,0.2); color: #fff; font-size: 0.76rem;" id="nosExamProgressText">Terjawab 0 / 0</span>
                 </div>
             </div>
-        </div>
-        <div class="container"
-             style="-moz-user-select: none; -webkit-user-select: none; -ms-user-select:none; user-select:none;-o-user-select:none;"
-             unselectable="on">
-            <div class="row">
-                <div class="col-12">
-                    <div class="card my-shadow">
-                        <div class="card-header p-3 p-md-4 exam-card-header">
-                            <div class="card-title">
-                                <span>SOAL NO.</span>
-                                <div id="nomor-soal" class="btn bg-primary no-hover ml-2 text-lg"></div>
-                            </div>
-                            <div class="card-tools">
-                                <button type="button" class="btn btn-outline-danger btn-oval-sm no-hover exam-timer-pill">
-                                    <i class="far fa-clock mr-1"></i>
-                                    <span class='mr-2 d-none d-md-inline-block'><b>Sisa Waktu</b></span>
-                                    <span id="timer" class="text-bold">00:00:00</span>
-                                </button>
-                                <button type="button" data-toggle="modal" data-target="#daftarModal"
-                                        class="btn btn-primary btn-oval-sm">
-                                    <span class="d-none d-sm-inline-block mr-2"><b>Daftar Soal</b></span>
-                                    <i class="fa fa-th"></i>
-                                </button>
-                            </div>
-                        </div>
-                        <div class="card-body p-2 p-md-3">
-                            <div class="zoom-tool-bar mb-2"></div>
-                            <div class="exam-question-shell">
-                                <div class="konten-soal-jawab">
-                                    <div class="row p-2 p-md-3 mb-2 mb-md-3">
-                                        <div id="konten-soal" class="col-12 table-responsive"></div>
+
+            <!-- 2-Column Distraction-Free Exam Workspace -->
+            <div style="-moz-user-select: none; -webkit-user-select: none; -ms-user-select:none; user-select:none;-o-user-select:none;" unselectable="on">
+                <div class="row">
+                    <!-- Main Question Column -->
+                    <div class="col-12 col-lg-8">
+                        <div class="card">
+                            <div class="card-header exam-card-header">
+                                <div class="card-title d-flex align-items-center" style="gap: 0.5rem;">
+                                    <span class="text-muted small font-weight-bold">SOAL NO.</span>
+                                    <div id="nomor-soal" class="btn btn-primary btn-sm no-hover nos-tabular" style="min-width: 40px; font-size: 0.96rem;">1</div>
+                                </div>
+                                <div class="card-tools">
+                                    <!-- Crisp Font Size Stepper -->
+                                    <div class="nos-font-stepper d-none d-sm-inline-flex" title="Ukuran Teks Soal">
+                                        <button type="button" onclick="adjustExamFont(-1)" aria-label="Perkecil teks">A-</button>
+                                        <button type="button" onclick="adjustExamFont(0)" aria-label="Ukuran normal">A</button>
+                                        <button type="button" onclick="adjustExamFont(1)" aria-label="Perbesar teks">A+</button>
                                     </div>
-                                    <?= form_open('jawab', array('id' => 'jawab')) ?>
-                                    <input type="hidden" name="siswa" value="<?= $siswa->id_siswa ?>">
-                                    <input type="hidden" name="jadwal" value="<?= $jadwal->id_jadwal ?>">
-                                    <input type="hidden" name="bank" value="<?= $jadwal->id_bank ?>">
-                                    <div class="row px-2 px-md-3 pb-3">
-                                        <div id="konten-jawaban" class="col-12">
-                                        </div>
-                                    </div>
-                                    <?= form_close() ?>
+                                    <button type="button" id="exam-timer-btn" class="btn btn-outline-danger btn-oval-sm no-hover exam-timer-pill">
+                                        <?= nos_icon('clock', 15) ?>
+                                        <span class="d-none d-md-inline-block">Sisa Waktu</span>
+                                        <span id="timer" class="font-weight-bold">00:00:00</span>
+                                    </button>
+                                    <button type="button" data-toggle="modal" data-target="#daftarModal"
+                                            class="btn btn-primary btn-oval-sm d-lg-none">
+                                        <span class="d-none d-sm-inline-block">Daftar Soal</span>
+                                        <i class="fa fa-th"></i>
+                                    </button>
                                 </div>
                             </div>
-                        </div>
-                        <div class="card-footer p-2 p-md-3">
-                            <div class="exam-nav-footer">
-                                <button class="btn btn-primary btn-oval-sm" id="prev" onclick="prevSoal()">
-                                    <i class="fa fa-arrow-circle-left"></i>
-                                    <span class="ml-1 ml-md-2"><b>Sebelumnya</b></span>
-                                </button>
-                                <button class="btn btn-oval-sm btn-danger btn-disabled d-none" id="timer-selesai" disabled></button>
-                                <button class="btn btn-oval-sm" id="next" onclick="nextSoal()">
-                                    <span id="text-next" class="mr-1 mr-md-2"></span>
-                                </button>
+                            <div class="card-body p-2 p-md-3">
+                                <div class="zoom-tool-bar mb-2 d-none"></div>
+                                <div class="exam-question-shell">
+                                    <div class="konten-soal-jawab">
+                                        <div class="row p-2 p-md-3 mb-2 mb-md-3">
+                                            <div id="konten-soal" class="col-12 table-responsive"></div>
+                                        </div>
+                                        <?= form_open('jawab', array('id' => 'jawab')) ?>
+                                        <input type="hidden" name="siswa" value="<?= $siswa->id_siswa ?>">
+                                        <input type="hidden" name="jadwal" value="<?= $jadwal->id_jadwal ?>">
+                                        <input type="hidden" name="bank" value="<?= $jadwal->id_bank ?>">
+                                        <div class="row px-2 px-md-3 pb-3">
+                                            <div id="konten-jawaban" class="col-12"></div>
+                                        </div>
+                                        <?= form_close() ?>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-footer p-2 p-md-3">
+                                <div class="exam-nav-footer">
+                                    <button class="btn btn-default btn-oval-sm" id="prev" onclick="prevSoal()">
+                                        <i class="fa fa-arrow-left"></i>
+                                        <span>Sebelumnya</span>
+                                    </button>
+                                    <button class="btn btn-oval-sm btn-danger btn-disabled d-none" id="timer-selesai" disabled></button>
+                                    <button class="btn btn-primary btn-oval-sm" id="next" onclick="nextSoal()">
+                                        <span id="text-next"></span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="overlay" id="loading">
+                                <div class="spinner-grow"></div>
+                                <div class="pl-3 font-weight-bold">Memuat Soal...</div>
                             </div>
                         </div>
-                        <div class="overlay" id="loading">
-                            <div class="spinner-grow"></div>
-                            <div class="pl-3">MEMUAT SOAL</div>
+                    </div>
+
+                    <!-- Persistent Sticky Question Palette (Desktop >= 992px) -->
+                    <div class="col-lg-4 d-none d-lg-block">
+                        <div class="card nos-palette-card">
+                            <div class="card-header">
+                                <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                                    <?= nos_icon('dashboard', 16) ?>
+                                    <span>Navigasi Soal</span>
+                                </div>
+                                <span class="badge badge-primary nos-tabular" id="nosDesktopProgressBadge">0 / 0</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="nos-palette-legend">
+                                    <span><span class="nos-legend-dot" style="background: var(--nos-primary);"></span>Terjawab</span>
+                                    <span><span class="nos-legend-dot" style="background: var(--nos-surface-subtle); border: 1.5px solid var(--nos-border-strong);"></span>Belum</span>
+                                    <span><span class="nos-legend-dot" style="background: var(--nos-accent);"></span>Aktif</span>
+                                </div>
+                                <div class="nos-palette-grid" id="nosDesktopPaletteGrid"></div>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -98,8 +124,7 @@
     </section>
 </div>
 
-<div class="modal fade" id="daftarModal" tabindex="-1" role="dialog" aria-labelledby="daftarLabel"
-     aria-hidden="true">
+<div class="modal fade" id="daftarModal" tabindex="-1" role="dialog" aria-labelledby="daftarLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document">
         <div class="modal-content">
             <div class="modal-header">
@@ -109,11 +134,16 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div class="container-fluid" id="konten-modal">
+                <div class="nos-palette-legend">
+                    <span><span class="nos-legend-dot" style="background: var(--nos-primary);"></span>Terjawab</span>
+                    <span><span class="nos-legend-dot" style="background: var(--nos-surface-subtle); border: 1.5px solid var(--nos-border-strong);"></span>Belum</span>
+                    <span><span class="nos-legend-dot" style="background: var(--nos-accent);"></span>Aktif</span>
                 </div>
+                <div class="nos-palette-grid" id="nosMobilePaletteGrid"></div>
+                <div class="d-none" id="konten-modal"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-dismiss="modal">TUTUP</button>
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
             </div>
         </div>
     </div>
@@ -173,12 +203,9 @@
 
         document.onmousedown = rtclickcheck;
         swal.fire({
-            title: 'Peraturan Ujian',
-            html: 'Kerjakan soal dengan serius,<br>jangan nyontek!',
-            // showCancelButton: true,
-            confirmButtonColor: '#3085d6',
-            cancelButtonColor: '#d33',
-            confirmButtonText: 'Iya',
+            title: 'Tata Tertib Ujian',
+            html: 'Kerjakan setiap soal dengan jujur, tenang, dan teliti.<br>Klik <b>Mulai Mengerjakan</b> untuk masuk layar penuh.',
+            confirmButtonText: 'Mulai Mengerjakan',
             allowOutsideClick: false
         }).then((result) => {
             if (result.value) {
@@ -448,6 +475,7 @@
         }
 
         $('#konten-modal').html(data.soal_modal);
+        syncExamPalette();
 
         var $imgs = $('.konten-soal-jawab').find('img');
         $.each($imgs, function () {
@@ -531,6 +559,14 @@
         createTimerCountdown(durasiUjian, elapsed.split(':'), function (isOver, remaining, onGoing) {
             $('#timer').html(remaining);
             elapsed = onGoing;
+            var tBtn = $('#exam-timer-btn');
+            if (!isOver && typeof remaining === 'string' && remaining.indexOf(':') !== -1) {
+                var tp = remaining.split(':');
+                var totalSec = (parseInt(tp[0], 10) || 0) * 3600 + (parseInt(tp[1], 10) || 0) * 60 + (parseInt(tp[2], 10) || 0);
+                tBtn.removeClass('nos-timer-warning nos-timer-critical');
+                if (totalSec <= 180) tBtn.addClass('nos-timer-critical');
+                else if (totalSec <= 600) tBtn.addClass('nos-timer-warning');
+            }
             if (isOver) {
                 $('#prev').attr('disabled', 'disabled');
                 $('#next').attr('disabled', 'disabled');
@@ -669,6 +705,41 @@
                 $(`#box${nomorSoal}`).append(badge);
             }
         }
+        syncExamPalette();
+    }
+
+    var examFontScale = 100;
+    function adjustExamFont(delta) {
+        examFontScale = delta === 0 ? 100 : Math.max(85, Math.min(135, examFontScale + delta * 10));
+        $('#konten-soal, #konten-jawaban').css('font-size', examFontScale + '%');
+    }
+
+    function syncExamPalette() {
+        var rawBtns = $('#konten-modal').find('[data-nomorsoal]');
+        var answeredCount = 0;
+        var html = '';
+        rawBtns.each(function () {
+            var $b = $(this);
+            var num = parseInt($b.data('nomorsoal'), 10);
+            var $badge = $('#konten-modal').find('#badge' + num);
+            var ansTxt = $badge.length ? $badge.text().trim() : '';
+            var isAnswered = $b.hasClass('btn-primary') || ansTxt !== '';
+            if (isAnswered) answeredCount++;
+            var cls = 'nos-palette-btn' + (isAnswered ? ' is-answered' : '') + (num === nomorSoal ? ' is-current' : '');
+            html += '<button type="button" class="' + cls + '" data-nomorsoal="' + num + '" onclick="loadSoal(this)">' +
+                num +
+                (ansTxt ? '<span class="nos-palette-ans">' + ansTxt + '</span>' : '') +
+                '</button>';
+        });
+        if (html) {
+            $('#nosDesktopPaletteGrid').html(html);
+            $('#nosMobilePaletteGrid').html(html);
+        }
+        var tot = rawBtns.length || soalTotal || 0;
+        var pct = tot > 0 ? Math.min(100, Math.round((answeredCount / tot) * 100)) : 0;
+        $('#nosExamProgressText').text('Terjawab ' + answeredCount + ' / ' + tot);
+        $('#nosDesktopProgressBadge').text(answeredCount + ' / ' + tot);
+        $('#nosExamProgressBar').css('width', pct + '%');
     }
 
     function submitJawaban(opsi) {
