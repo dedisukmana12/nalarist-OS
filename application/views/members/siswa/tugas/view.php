@@ -362,7 +362,7 @@ $dataFileAttach = $log_selesai != null && $log_selesai->file != null ? unseriali
                         "</div>";
                     $("#media-list").prepend(div);
                 } else {
-                    div.innerHTML = "<img src='" + base_url + "/assets/app/img/document_file.png'>" +
+                    div.innerHTML = "<div class='nos-file-thumb'><i class='fas fa-file-alt'></i></div>" +
                         "<div class='post-thumb'>" +
                         "<div  class='inner-post-thumb'>" +
                         "<a href='javascript:void(0);' data-id='" + file.name + "' class='remove-pic'>" +

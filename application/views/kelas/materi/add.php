@@ -613,19 +613,19 @@ $max_size = 2048; // KB
                         "<div class='title-thumb'>" + file.name + "." + ext + "</div>";
                     $("#media-upload").prepend(div);
                 } else {
-                    var icon = base_url;
-                    var style = '';
+                    var cls = '';
+                    var fa = 'fa-file-alt';
                     if (ext === 'doc' || ext === 'docx') {
-                        icon += '/assets/app/img/word-icon.png';
+                        cls = 'is-word';
+                        fa = 'fa-file-word';
                     } else if (ext === 'xls' || ext === 'xlsx') {
-                        icon += '/assets/app/img/excel-icon.png';
+                        cls = 'is-excel';
+                        fa = 'fa-file-excel';
                     } else if (ext === 'pdf') {
-                        icon += '/assets/app/img/pdf-icon.png';
-                    } else {
-                        icon += '/assets/app/img/document-icon.svg';
-                        style = "style='padding: 10px'";
+                        cls = 'is-pdf';
+                        fa = 'fa-file-pdf';
                     }
-                    div.innerHTML = "<img src='" + icon + "' " + style + ">" +
+                    div.innerHTML = "<div class='nos-file-thumb " + cls + "'><i class='fas " + fa + "'></i></div>" +
                         "<div class='post-thumb'>" +
                         "<div  class='inner-post-thumb'>" +
                         "<a href='javascript:void(0);' data-id='" + file.name + "' class='remove-pic'>" +

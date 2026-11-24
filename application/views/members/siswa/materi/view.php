@@ -95,40 +95,37 @@ $ada_nilai = $logs != null && $logs->nilai != null && $logs->nilai != '0';
                                         </li>
                                     <?php elseif ($extension == 'mpeg' || $extension == 'mpg' || $extension == 'mp4' || $extension == 'avi'): ?>
                                         <li>
-                                            <img src="<?= base_url() . '/assets/app/img/icon_play_black.png' ?>"
-                                                 onClick="parent.open('<?= base_url() . $file["src"] ?>')">
+                                            <div class="nos-file-thumb is-video" onClick="parent.open('<?= base_url() . $file["src"] ?>')">
+                                                <i class="fas fa-play-circle"></i>
+                                            </div>
                                             <div class="title-thumb"><?= $file["name"] ?></div>
                                         </li>
                                     <?php else: ?>
                                         <?php if ($extension == 'xls' || $extension == 'xlsx') : ?>
                                             <li>
-                                                <a href="<?= base_url() . $file["src"] ?>">
-                                                    <img src="<?= base_url() . '/assets/app/img/excel-icon.png' ?> "
-                                                         onclick="dialogDownload()">
+                                                <a href="<?= base_url() . $file["src"] ?>" onclick="dialogDownload()">
+                                                    <div class="nos-file-thumb is-excel"><i class="fas fa-file-excel"></i></div>
                                                     <div class="title-thumb"><?= $file["name"] ?></div>
                                                 </a>
                                             </li>
                                         <?php elseif ($extension == 'doc' || $extension == 'docx') : ?>
                                             <li>
-                                                <a href="<?= base_url() . $file["src"] ?>">
-                                                    <img src="<?= base_url() . '/assets/app/img/word-icon.png' ?> "
-                                                         onclick="dialogDownload()">
+                                                <a href="<?= base_url() . $file["src"] ?>" onclick="dialogDownload()">
+                                                    <div class="nos-file-thumb is-word"><i class="fas fa-file-word"></i></div>
                                                     <div class="title-thumb"><?= $file["name"] ?></div>
                                                 </a>
                                             </li>
                                         <?php elseif ($extension == 'pdf') : ?>
                                             <li>
-                                                <a href="<?= base_url() . $file["src"] ?>">
-                                                    <img src="<?= base_url() . '/assets/app/img/pdf-icon.png' ?> "
-                                                         onclick="dialogDownload()">
+                                                <a href="<?= base_url() . $file["src"] ?>" onclick="dialogDownload()">
+                                                    <div class="nos-file-thumb is-pdf"><i class="fas fa-file-pdf"></i></div>
                                                     <div class="title-thumb"><?= $file["name"] ?></div>
                                                 </a>
                                             </li>
                                         <?php else : ?>
                                             <li>
-                                                <a href="<?= base_url() . $file["src"] ?>">
-                                                    <img src="<?= base_url() . '/assets/app/img/document-icon.svg' ?> "
-                                                         style="padding: 8px" onclick="dialogDownload()">
+                                                <a href="<?= base_url() . $file["src"] ?>" onclick="dialogDownload()">
+                                                    <div class="nos-file-thumb"><i class="fas fa-file-alt"></i></div>
                                                     <div class="title-thumb"><?= $file["name"] ?></div>
                                                 </a>
                                             </li>
@@ -359,7 +356,7 @@ $ada_nilai = $logs != null && $logs->nilai != null && $logs->nilai != '0';
             } else if (type.match('video')) {
                 html = '<div class="embed-responsive embed-responsive-16by9"><iframe class="embed-responsive-item" src="' + src + '"></iframe></div>';
             } else {
-                html = '<img src="' + base_url + '"/assets/app/img/document_file.png"></div>';
+                html = '<div class="nos-file-thumb py-4"><i class="fas fa-file-alt"></i></div>';
             }
             $('#konten-dialog').html(html);
         });
@@ -498,19 +495,19 @@ $ada_nilai = $logs != null && $logs->nilai != null && $logs->nilai != '0';
                         "<div class='title-thumb'>" + file.name + "." + ext + "</div>";
                     $("#media-upload").prepend(div);
                 } else {
-                    var icon = base_url;
-                    var style = '';
+                    var cls = '';
+                    var fa = 'fa-file-alt';
                     if (ext === 'doc' || ext === 'docx') {
-                        icon += '/assets/app/img/word-icon.png';
+                        cls = 'is-word';
+                        fa = 'fa-file-word';
                     } else if (ext === 'xls' || ext === 'xlsx') {
-                        icon += '/assets/app/img/excel-icon.png';
+                        cls = 'is-excel';
+                        fa = 'fa-file-excel';
                     } else if (ext === 'pdf') {
-                        icon += '/assets/app/img/pdf-icon.png';
-                    } else {
-                        icon += '/assets/app/img/document-icon.svg';
-                        style = "style='padding: 10px'";
+                        cls = 'is-pdf';
+                        fa = 'fa-file-pdf';
                     }
-                    div.innerHTML = "<img src='" + icon + "' " + style + ">" +
+                    div.innerHTML = "<div class='nos-file-thumb " + cls + "'><i class='fas " + fa + "'></i></div>" +
                         "<div class='post-thumb'>" +
                         "<div  class='inner-post-thumb'>" +
                         "<a href='javascript:void(0);' data-id='" + file.name + "' class='remove-pic'>" +

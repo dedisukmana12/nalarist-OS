@@ -314,26 +314,26 @@
                             '<img data-enlargeable src="' + base_url + '/' + file.src + '" alt="" class="img-thumbnail"></div>';
                     } else if (file.type.match('video')) {
                         html = '<div class="col-3 mb-3">' +
-                            '<img src="' + base_url + '/assets/app/img/icon_play_black.png' + '" class="img-thumbnail"' +
-                            ' onClick="parent.open(\'' + base_url + '/' + file.src + '\')">' +
-                            '</div>';
+                            '<div class="nos-file-thumb is-video img-thumbnail" onClick="parent.open(\'' + base_url + '/' + file.src + '\')">' +
+                            '<i class="fas fa-play-circle"></i>' +
+                            '</div></div>';
                     } else {
-                        var icon = base_url;
-                        var style = '';
+                        var cls = '';
+                        var fa = 'fa-file-alt';
                         if (ext === 'doc' || ext === 'docx') {
-                            icon += '/assets/app/img/word-icon.png';
+                            cls = 'is-word';
+                            fa = 'fa-file-word';
                         } else if (ext === 'xls' || ext === 'xlsx') {
-                            icon += '/assets/app/img/excel-icon.png';
+                            cls = 'is-excel';
+                            fa = 'fa-file-excel';
                         } else if (ext === 'pdf') {
-                            icon += '/assets/app/img/pdf-icon.png';
-                        } else {
-                            icon += '/assets/app/img/document-icon.svg';
-                            style = "style='padding: 10px'";
+                            cls = 'is-pdf';
+                            fa = 'fa-file-pdf';
                         }
                         html = '<div class="col-3 mb-3">' +
-                            '<a href="' + base_url + '/' + file.src + '"><img src="' + icon + '" alt="" class="img-thumbnail" onclick="dialogDownload()">' +
+                            '<a href="' + base_url + '/' + file.src + '" onclick="dialogDownload()">' +
+                            '<div class="nos-file-thumb ' + cls + ' img-thumbnail"><i class="fas ' + fa + '"></i></div>' +
                             '</a></div>';
-                        //html = '<div class="col-3 mb-3"><img src="'+base_url+'/assets/app/img/document-icon.svg" class="img-thumbnail"></div>';
                     }
                     konten.append(html);
                 }
