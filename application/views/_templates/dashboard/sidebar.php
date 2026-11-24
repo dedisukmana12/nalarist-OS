@@ -50,6 +50,7 @@ $admin_menus = [
                 ],
             ],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1'],
+            ['name' => 'PPDB Online', 'link' => 'ppdb/kelola', 'icon' => 'user-plus', 'cbt' => '1'],
             ['name' => 'Kedisiplinan & BK', 'link' => 'kedisiplinan', 'icon' => 'shield', 'cbt' => '1'],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1'],
             [
