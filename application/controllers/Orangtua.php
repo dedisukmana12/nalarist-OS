@@ -35,12 +35,10 @@ class Orangtua extends CI_Controller
     }
 
     /**
-     * Parent Portal Dashboard (Tahap 1)
+     * Shared context loader for all authenticated Parent Portal pages
      */
-    public function index()
+    private function getParentContext()
     {
-        $this->requireParent();
-
         $user    = $this->ion_auth->user()->row();
         $setting = $this->orangtua->getSetting();
         $tp      = $this->orangtua->getActiveTp();
@@ -50,7 +48,6 @@ class Orangtua extends CI_Controller
 
         $children = $this->orangtua->getChildrenByUserId($user->id, $idTp, $idSmt);
 
-        // Determine active child via query param or session
         $reqChild = (int)$this->input->get('child');
         if ($reqChild > 0) {
             foreach ($children as $ch) {
@@ -74,12 +71,33 @@ class Orangtua extends CI_Controller
             $this->session->set_userdata('nos_parent_child_id', (int)$activeChild->id_siswa);
         }
 
+        return [
+            'user'         => $user,
+            'setting'      => $setting,
+            'tp_active'    => $tp,
+            'smt_active'   => $smt,
+            'id_tp'        => $idTp ?? 0,
+            'id_smt'       => $idSmt ?? 0,
+            'children'     => $children,
+            'active_child' => $activeChild,
+        ];
+    }
+
+    /**
+     * Parent Portal Dashboard (Tahap 1)
+     */
+    public function index()
+    {
+        $this->requireParent();
+        $ctx = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+
         $stats = $activeChild
-            ? $this->orangtua->getChildSummaryStats($activeChild->id_siswa, $activeChild->id_kelas ?? 0, $idTp ?? 0, $idSmt ?? 0)
+            ? $this->orangtua->getChildSummaryStats($activeChild->id_siswa, $activeChild->id_kelas ?? 0, $ctx['id_tp'], $ctx['id_smt'])
             : ['kehadiran_log' => 0, 'tugas_selesai' => 0, 'ujian_selesai' => 0, 'rata_nilai_cbt' => null, 'catatan_count' => 0];
 
         $todaySchedule = ($activeChild && !empty($activeChild->id_kelas))
-            ? $this->orangtua->getTodaySchedule($activeChild->id_kelas, $idTp ?? 0, $idSmt ?? 0)
+            ? $this->orangtua->getTodaySchedule($activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt'])
             : [];
 
         $recentCbt = $activeChild
@@ -88,22 +106,104 @@ class Orangtua extends CI_Controller
 
         $announcements = $this->orangtua->getRecentAnnouncements(5);
 
-        $data = [
-            'user'           => $user,
-            'setting'        => $setting,
-            'tp_active'      => $tp,
-            'smt_active'     => $smt,
+        $data = array_merge($ctx, [
             'judul'          => 'Beranda Orang Tua',
-            'children'       => $children,
-            'active_child'   => $activeChild,
+            'active_nav'     => 'beranda',
             'stats'          => $stats,
             'today_schedule' => $todaySchedule,
             'recent_cbt'     => $recentCbt,
             'announcements'  => $announcements,
-        ];
+        ]);
 
         $this->load->view('members/orangtua/templates/header', $data);
         $this->load->view('members/orangtua/dashboard', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
+     * Tahap 2: Monitoring Materi, Tugas & Riwayat Kehadiran Anak
+     */
+    public function akademik()
+    {
+        $this->requireParent();
+        $ctx = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+
+        $materiList = ($activeChild && !empty($activeChild->id_kelas))
+            ? $this->orangtua->getChildMateriTugas($activeChild->id_siswa, $activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt'], '1')
+            : [];
+
+        $tugasList = ($activeChild && !empty($activeChild->id_kelas))
+            ? $this->orangtua->getChildMateriTugas($activeChild->id_siswa, $activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt'], '2')
+            : [];
+
+        $attendanceLogs = $activeChild
+            ? $this->orangtua->getChildAttendanceLogs($activeChild->id_siswa, 60)
+            : [];
+
+        $data = array_merge($ctx, [
+            'judul'           => 'Akademik & Kehadiran',
+            'active_nav'      => 'akademik',
+            'materi_list'     => $materiList,
+            'tugas_list'      => $tugasList,
+            'attendance_logs' => $attendanceLogs,
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/akademik', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
+     * Tahap 2: Jadwal Ujian CBT, Hasil CBT, & Rekap Nilai Rapor
+     */
+    public function ujian()
+    {
+        $this->requireParent();
+        $ctx = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+
+        $cbtResults = $activeChild
+            ? $this->orangtua->getRecentCbtResults($activeChild->id_siswa, 50)
+            : [];
+
+        $upcomingExams = ($activeChild && !empty($activeChild->id_kelas))
+            ? $this->orangtua->getChildUpcomingExams($activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt'])
+            : [];
+
+        $raporScores = $activeChild
+            ? $this->orangtua->getChildRaporScores($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt'])
+            : ['pts' => [], 'akhir' => []];
+
+        $data = array_merge($ctx, [
+            'judul'          => 'Ujian & Nilai',
+            'active_nav'     => 'ujian',
+            'cbt_results'    => $cbtResults,
+            'upcoming_exams' => $upcomingExams,
+            'rapor_scores'   => $raporScores,
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/ujian', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
+     * Tahap 2: Feed Pengumuman Sekolah Lengkap
+     */
+    public function pengumuman()
+    {
+        $this->requireParent();
+        $ctx = $this->getParentContext();
+
+        $data = array_merge($ctx, [
+            'judul'         => 'Pengumuman Sekolah',
+            'active_nav'    => 'pengumuman',
+            'announcements' => $this->orangtua->getRecentAnnouncements(30),
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/pengumuman', $data);
         $this->load->view('members/orangtua/templates/footer', $data);
     }
 

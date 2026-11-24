@@ -123,18 +123,53 @@ $parent_name = !empty($user->first_name) ? trim($user->first_name . ' ' . ($user
             .nos-parent-bottom-nav { display: none; }
             .nos-parent-body { padding-bottom: 2rem; }
         }
+        .nos-parent-desktop-nav {
+            display: none;
+            align-items: center;
+            gap: 0.25rem;
+        }
+        @media (min-width: 992px) {
+            .nos-parent-desktop-nav { display: inline-flex; }
+        }
+        .nos-parent-desktop-nav a {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 0.78rem;
+            border-radius: 9px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--nos-text-secondary);
+            text-decoration: none !important;
+            transition: background var(--nos-transition), color var(--nos-transition);
+        }
+        .nos-parent-desktop-nav a:hover,
+        .nos-parent-desktop-nav a.active {
+            background: var(--nos-primary-soft);
+            color: var(--nos-primary);
+        }
     </style>
 </head>
 <body class="hold-transition layout-top-nav">
+<?php $curNav = $active_nav ?? 'beranda'; ?>
 <header class="nos-parent-nav">
     <div class="container d-flex align-items-center justify-content-between" style="gap: 0.65rem;">
-        <a href="<?= base_url('orangtua') ?>" class="nos-parent-brand">
-            <img src="<?= $logo_app ?>" alt="<?= html_escape($app_name) ?>" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
-            <div style="min-width: 0;">
-                <div class="font-weight-bold text-truncate" style="font-size: 0.92rem; line-height: 1.2;"><?= html_escape($app_name) ?> Parent</div>
-                <div class="text-muted text-truncate d-none d-sm-block" style="font-size: 0.72rem;"><?= html_escape($school_name) ?></div>
-            </div>
-        </a>
+        <div class="d-flex align-items-center" style="gap: 1rem; min-width: 0;">
+            <a href="<?= base_url('orangtua') ?>" class="nos-parent-brand">
+                <img src="<?= $logo_app ?>" alt="<?= html_escape($app_name) ?>" onerror="this.src='<?= base_url('assets/img/brand-mark.svg') ?>'">
+                <div style="min-width: 0;">
+                    <div class="font-weight-bold text-truncate" style="font-size: 0.92rem; line-height: 1.2;"><?= html_escape($app_name) ?> Parent</div>
+                    <div class="text-muted text-truncate d-none d-sm-block" style="font-size: 0.72rem;"><?= html_escape($school_name) ?></div>
+                </div>
+            </a>
+
+            <nav class="nos-parent-desktop-nav" aria-label="Menu Utama Orang Tua">
+                <a href="<?= base_url('orangtua') ?>" class="<?= $curNav === 'beranda' ? 'active' : '' ?>"><?= nos_icon('home', 15) ?> Beranda</a>
+                <a href="<?= base_url('orangtua/akademik') ?>" class="<?= $curNav === 'akademik' ? 'active' : '' ?>"><?= nos_icon('book-open', 15) ?> Akademik</a>
+                <a href="<?= base_url('orangtua/ujian') ?>" class="<?= $curNav === 'ujian' ? 'active' : '' ?>"><?= nos_icon('graduation', 15) ?> Ujian &amp; Nilai</a>
+                <a href="<?= base_url('orangtua/pengumuman') ?>" class="<?= $curNav === 'pengumuman' ? 'active' : '' ?>"><?= nos_icon('megaphone', 15) ?> Pengumuman</a>
+            </nav>
+        </div>
 
         <div class="d-flex align-items-center" style="gap: 0.45rem;">
             <?php if (!empty($children)): ?>

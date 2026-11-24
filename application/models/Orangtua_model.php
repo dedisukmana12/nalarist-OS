@@ -145,7 +145,10 @@ class Orangtua_model extends CI_Model
 
         // CBT exam results
         if ($this->db->table_exists('cbt_nilai')) {
-            $cbtRow = $this->db->select('COUNT(*) AS cnt, AVG(COALESCE(nilai_pg, 0) + COALESCE(nilai_es, 0)) AS avg_score', false)
+            $cbtRow = $this->db->select(
+                'COUNT(*) AS cnt, AVG(COALESCE(pg_nilai, 0) + COALESCE(kompleks_nilai, 0) + COALESCE(jodohkan_nilai, 0) + COALESCE(isian_nilai, 0) + COALESCE(essai_nilai, 0)) AS avg_score',
+                false
+            )
                 ->from('cbt_nilai')
                 ->where('id_siswa', $idSiswa)
                 ->get()
@@ -213,7 +216,7 @@ class Orangtua_model extends CI_Model
             return [];
         }
 
-        $this->db->select('cn.id_nilai, cn.nilai_pg, cn.nilai_es, cn.id_jadwal, cj.tgl_mulai, mm.nama_mapel, cj_jenis.nama_jenis');
+        $this->db->select('cn.id_nilai, cn.pg_nilai, cn.kompleks_nilai, cn.jodohkan_nilai, cn.isian_nilai, cn.essai_nilai, cn.dikoreksi, cn.id_jadwal, cj.tgl_mulai, cj.hasil_tampil, mm.nama_mapel, cj_jenis.nama_jenis');
         $this->db->from('cbt_nilai cn');
         $this->db->join('cbt_jadwal cj', 'cj.id_jadwal = cn.id_jadwal', 'left');
         $this->db->join('cbt_bank_soal cbs', 'cbs.id_bank = cj.id_bank', 'left');
@@ -224,6 +227,143 @@ class Orangtua_model extends CI_Model
         $this->db->limit((int)$limit);
 
         return $this->db->get()->result();
+    }
+
+    /**
+     * Full Materi & Tugas list for the selected child's class, joined with student's log_materi progress.
+     */
+    public function getChildMateriTugas($idSiswa, $idKelas, $idTp, $idSmt, $jenis = null)
+    {
+        $idSiswa = (int)$idSiswa;
+        $idKelas = (int)$idKelas;
+        if ($idSiswa <= 0 || $idKelas <= 0 || !$this->db->table_exists('kelas_jadwal_materi')) {
+            return [];
+        }
+
+        $this->db->select('kjm.id_kjm, kjm.jadwal_materi, kjm.jenis, km.judul_materi, km.kode_materi, mm.nama_mapel, mg.nama_guru, lm.log_time, lm.finish_time, lm.nilai, lm.catatan');
+        $this->db->from('kelas_jadwal_materi kjm');
+        $this->db->join('kelas_materi km', 'km.id_materi = kjm.id_materi', 'left');
+        $this->db->join('master_mapel mm', 'mm.id_mapel = kjm.id_mapel', 'left');
+        $this->db->join('master_guru mg', 'mg.id_guru = km.id_guru', 'left');
+        $this->db->join('log_materi lm', 'lm.id_materi = kjm.id_kjm AND lm.id_siswa = ' . $idSiswa, 'left');
+        $this->db->where('kjm.id_tp', (int)$idTp);
+        $this->db->where('kjm.id_smt', (int)$idSmt);
+        $this->db->where('kjm.id_kelas', $idKelas);
+        if ($jenis !== null) {
+            $this->db->where('kjm.jenis', (string)$jenis);
+        }
+        $this->db->order_by('kjm.jadwal_materi', 'DESC');
+        $this->db->order_by('kjm.id_kjm', 'DESC');
+        $this->db->limit(100);
+
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Attendance & learning activity timeline from log_materi.
+     */
+    public function getChildAttendanceLogs($idSiswa, $limit = 60)
+    {
+        $idSiswa = (int)$idSiswa;
+        if ($idSiswa <= 0 || !$this->db->table_exists('log_materi')) {
+            return [];
+        }
+
+        $this->db->select('lm.id_log, lm.log_time, lm.finish_time, lm.jam_ke, lm.log_type, lm.log_desc, lm.nilai, mm.nama_mapel');
+        $this->db->from('log_materi lm');
+        $this->db->join('master_mapel mm', 'mm.id_mapel = lm.id_mapel', 'left');
+        $this->db->where('lm.id_siswa', $idSiswa);
+        $this->db->order_by('lm.log_time', 'DESC');
+        $this->db->limit((int)$limit);
+
+        return $this->db->get()->result();
+    }
+
+    /**
+     * Upcoming / active CBT exam schedules for the active TP/SMT filtered for child's class.
+     */
+    public function getChildUpcomingExams($idKelas, $idTp, $idSmt)
+    {
+        $idKelas = (int)$idKelas;
+        if ($idKelas <= 0 || !$this->db->table_exists('cbt_jadwal')) {
+            return [];
+        }
+
+        $this->db->select('cj.id_jadwal, cj.tgl_mulai, cj.tgl_selesai, cj.durasi_ujian, cj.status, cbs.bank_kode, cbs.bank_kelas, mm.nama_mapel, cj_jenis.nama_jenis');
+        $this->db->from('cbt_jadwal cj');
+        $this->db->join('cbt_bank_soal cbs', 'cbs.id_bank = cj.id_bank', 'left');
+        $this->db->join('master_mapel mm', 'mm.id_mapel = cbs.bank_mapel_id', 'left');
+        $this->db->join('cbt_jenis cj_jenis', 'cj_jenis.id_jenis = cj.id_jenis', 'left');
+        $this->db->where('cj.id_tp', (int)$idTp);
+        $this->db->where('cj.id_smt', (int)$idSmt);
+        $this->db->where('cj.status', '1');
+        $this->db->order_by('cj.tgl_mulai', 'DESC');
+        $this->db->limit(50);
+
+        $rows = $this->db->get()->result();
+        $filtered = [];
+        foreach ($rows as $r) {
+            $raw = (string)($r->bank_kelas ?? '');
+            if ($raw === '') {
+                $filtered[] = $r;
+                continue;
+            }
+            $arr = @unserialize($raw);
+            if (!is_array($arr)) {
+                $arr = json_decode($raw, true);
+            }
+            if (is_array($arr)) {
+                foreach ($arr as $item) {
+                    $kid = is_array($item) ? (int)($item['kelas_id'] ?? 0) : (int)$item;
+                    if ($kid === $idKelas) {
+                        $filtered[] = $r;
+                        break;
+                    }
+                }
+            } else {
+                $filtered[] = $r;
+            }
+        }
+
+        return $filtered;
+    }
+
+    /**
+     * Rapor scores (PTS and Nilai Akhir) for the selected child in active TP/SMT.
+     */
+    public function getChildRaporScores($idSiswa, $idTp, $idSmt)
+    {
+        $idSiswa = (int)$idSiswa;
+        $out = ['pts' => [], 'akhir' => []];
+        if ($idSiswa <= 0) {
+            return $out;
+        }
+
+        if ($this->db->table_exists('rapor_nilai_pts')) {
+            $out['pts'] = $this->db->select('rp.nilai, rp.predikat, mm.nama_mapel')
+                ->from('rapor_nilai_pts rp')
+                ->join('master_mapel mm', 'mm.id_mapel = rp.id_mapel', 'left')
+                ->where('rp.id_siswa', $idSiswa)
+                ->where('rp.id_tp', (int)$idTp)
+                ->where('rp.id_smt', (int)$idSmt)
+                ->order_by('mm.nama_mapel', 'ASC')
+                ->get()
+                ->result();
+        }
+
+        if ($this->db->table_exists('rapor_nilai_akhir')) {
+            $out['akhir'] = $this->db->select('ra.nilai, ra.akhir, ra.predikat, mm.nama_mapel')
+                ->from('rapor_nilai_akhir ra')
+                ->join('master_mapel mm', 'mm.id_mapel = ra.id_mapel', 'left')
+                ->where('ra.id_siswa', $idSiswa)
+                ->where('ra.id_tp', (int)$idTp)
+                ->where('ra.id_smt', (int)$idSmt)
+                ->order_by('mm.nama_mapel', 'ASC')
+                ->get()
+                ->result();
+        }
+
+        return $out;
     }
 
     /**

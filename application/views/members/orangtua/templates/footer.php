@@ -1,22 +1,24 @@
-<?php defined('BASEPATH') OR exit('No direct script access allowed'); ?>
+<?php defined('BASEPATH') OR exit('No direct script access allowed');
+$curNav = $active_nav ?? 'beranda';
+?>
 
 <!-- Mobile Bottom Navigation (NOS Parent) -->
 <nav class="nos-parent-bottom-nav" aria-label="Navigasi Orang Tua">
-    <a href="<?= base_url('orangtua') ?>" class="active">
+    <a href="<?= base_url('orangtua') ?>" class="<?= $curNav === 'beranda' ? 'active' : '' ?>">
         <?= nos_icon('home', 19) ?>
         <span>Beranda</span>
     </a>
-    <a href="javascript:void(0)" class="is-soon" title="Hadir di Tahap 2">
+    <a href="<?= base_url('orangtua/akademik') ?>" class="<?= $curNav === 'akademik' ? 'active' : '' ?>">
         <?= nos_icon('book-open', 19) ?>
         <span>Akademik</span>
     </a>
-    <a href="javascript:void(0)" class="is-soon" title="Hadir di Tahap 3">
-        <?= nos_icon('shield', 19) ?>
-        <span>Disiplin</span>
+    <a href="<?= base_url('orangtua/ujian') ?>" class="<?= $curNav === 'ujian' ? 'active' : '' ?>">
+        <?= nos_icon('graduation', 19) ?>
+        <span>Ujian</span>
     </a>
-    <a href="javascript:void(0)" class="is-soon" title="Hadir di Tahap 4">
-        <?= nos_icon('sparkles', 19) ?>
-        <span>NOS Care</span>
+    <a href="<?= base_url('orangtua/pengumuman') ?>" class="<?= $curNav === 'pengumuman' ? 'active' : '' ?>">
+        <?= nos_icon('megaphone', 19) ?>
+        <span>Info</span>
     </a>
 </nav>
 

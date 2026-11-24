@@ -86,11 +86,12 @@ $childFoto  = (!empty($active_child) && !empty($active_child->foto)) ? base_url(
                 <!-- Left Column: Recent CBT Results + Announcements -->
                 <div class="col-12 col-lg-7">
                     <div class="card mb-3">
-                        <div class="card-header">
-                            <div class="card-title d-flex align-items-center" style="gap: 0.45rem;">
+                        <div class="card-header d-flex align-items-center justify-content-between">
+                            <div class="card-title d-flex align-items-center mb-0" style="gap: 0.45rem;">
                                 <?= nos_icon('award', 17) ?>
                                 <span>Hasil Ujian CBT Terbaru</span>
                             </div>
+                            <a href="<?= base_url('orangtua/ujian') ?>" class="btn btn-xs btn-default">Lihat Semua</a>
                         </div>
                         <div class="card-body p-0">
                             <?php if (empty($recent_cbt)): ?>
@@ -107,7 +108,14 @@ $childFoto  = (!empty($active_child) && !empty($active_child->foto)) ? base_url(
                                         </thead>
                                         <tbody>
                                         <?php foreach ($recent_cbt as $row):
-                                            $total = round((float)($row->nilai_pg ?? 0) + (float)($row->nilai_es ?? 0), 1);
+                                            $total = round(
+                                                (float)($row->pg_nilai ?? 0) +
+                                                (float)($row->kompleks_nilai ?? 0) +
+                                                (float)($row->jodohkan_nilai ?? 0) +
+                                                (float)($row->isian_nilai ?? 0) +
+                                                (float)($row->essai_nilai ?? 0),
+                                                1
+                                            );
                                             ?>
                                             <tr>
                                                 <td class="font-weight-bold"><?= html_escape($row->nama_mapel ?: 'Ujian') ?></td>
