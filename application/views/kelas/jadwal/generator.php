@@ -34,8 +34,11 @@ $namaHari = [
                     <button type="button" class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#modalSlotGuru">
                         <i class="fas fa-user-clock mr-1"></i> Request Slot Guru (<?= count($availabilities) ?>)
                     </button>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnResetJadwal">
+                        <i class="fas fa-trash-alt mr-1"></i> Kosongkan Jadwal
+                    </button>
                     <button type="button" class="btn btn-sm btn-success shadow-sm font-weight-bold" id="btnTriggerGenerate">
-                        <i class="fas fa-magic mr-1"></i> Generate Jadwal Otomatis
+                        <i class="fas fa-magic mr-1"></i> Generate / Kocok Ulang
                     </button>
                 </div>
             </div>
@@ -537,11 +540,39 @@ $(function () {
         });
     });
 
-    // Trigger Generator Otomatis
+    // Kosongkan Seluruh Jadwal
+    $('#btnResetJadwal').on('click', function () {
+        Swal.fire({
+            title: 'Kosongkan Semua Jadwal?',
+            text: 'Seluruh jadwal pelajaran pada tahun ajaran ini akan dihapus bersih (grid akan kosong). Anda bisa menyusun jadwal baru kapan saja.',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Ya, Kosongkan Jadwal',
+            cancelButtonText: 'Batal'
+        }).then(function (r) {
+            if (r.value) {
+                var p = csrfObj();
+                $.post(base_url + 'jadwalgenerator/clear_jadwal', p, function (res) {
+                    if (res && res.status) {
+                        Swal.fire('Dikosongkan!', res.message, 'success').then(function () {
+                            location.reload();
+                        });
+                    } else {
+                        showDangerToast((res && res.message) || 'Gagal mengosongkan.');
+                    }
+                }, 'json').fail(function () {
+                    showDangerToast('Gagal terhubung ke server.');
+                });
+            }
+        });
+    });
+
+    // Trigger Generator Otomatis / Kocok Ulang
     $('#btnTriggerGenerate').on('click', function () {
         Swal.fire({
-            title: 'Generate Jadwal Otomatis?',
-            text: 'Mesin cerdas akan menyusun jadwal seluruh rombel dan guru secara otomatis tanpa jam bolong, mematuhi beban JP kurikulum (4 JP di 2 hari berbeda), hari efektif, dan request ketersediaan guru.',
+            title: 'Generate / Kocok Ulang Jadwal?',
+            text: 'Mesin cerdas akan menyusun ulang variasi jadwal baru untuk seluruh rombel dan guru secara optimal, bebas bentrok, dan padat tanpa jam bolong.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Ya, Jalankan Generator',
@@ -555,7 +586,7 @@ $(function () {
 
                 Swal.fire({
                     title: 'Memproses Penjadwalan...',
-                    html: '<i class="fas fa-spinner fa-spin fa-2x text-primary my-3"></i><br>Menghitung kecocokan slot guru & rombel secara padat anti-bentrok...',
+                    html: '<i class="fas fa-spinner fa-spin fa-2x text-primary my-3"></i><br>Menghitung variasi slot guru & rombel secara padat anti-bentrok...',
                     showConfirmButton: false,
                     allowOutsideClick: false
                 });

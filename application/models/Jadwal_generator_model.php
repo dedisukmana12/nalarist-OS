@@ -221,6 +221,16 @@ class Jadwal_generator_model extends CI_Model
     }
 
     /**
+     * Kosongkan Seluruh Jadwal Pelajaran (Reset Data KBM)
+     */
+    public function clearJadwal($idTp, $idSmt)
+    {
+        return $this->db->where('id_tp', (int)$idTp)
+            ->where('id_smt', (int)$idSmt)
+            ->delete('kelas_jadwal_mapel');
+    }
+
+    /**
      * Request Ketersediaan / Slot Berhalangan Guru (Mengajar di Sekolah Lain, dll.)
      */
     public function getGuruAvailability($idTp, $idSmt, $idGuru = null)
@@ -441,6 +451,7 @@ class Jadwal_generator_model extends CI_Model
         }
         $maxJamHari  = !empty($config['max_jam_hari']) ? (int)$config['max_jam_hari'] : (int)$dbConfig->jml_jam_hari;
         $maxJamJumat = !empty($config['jml_jam_jumat']) ? (int)$config['jml_jam_jumat'] : (int)($dbConfig->jml_jam_jumat ?? 5);
+        $randomize   = !isset($config['randomize']) || (bool)$config['randomize'];
 
         // 2. Ambil seluruh kelas aktif
         $classes = $this->db->select('id_kelas, nama_kelas')
@@ -549,11 +560,14 @@ class Jadwal_generator_model extends CI_Model
         }
 
         // Prioritaskan guru dengan jam terpadat (Most Constrained First) & mapel multi-sesi
-        usort($tasks, function ($a, $b) use ($teacherLoad) {
+        usort($tasks, function ($a, $b) use ($teacherLoad, $randomize) {
             $loadA = $teacherLoad[$a['id_guru']] ?? 0;
             $loadB = $teacherLoad[$b['id_guru']] ?? 0;
             if ($loadA !== $loadB) return $loadB <=> $loadA;
             if ($a['total_sess'] !== $b['total_sess']) return $b['total_sess'] <=> $a['total_sess'];
+            if ($randomize) {
+                return mt_rand(-1, 1);
+            }
             return $a['id_kelas'] <=> $b['id_kelas'];
         });
 
@@ -612,7 +626,12 @@ class Jadwal_generator_model extends CI_Model
             $bestCandidate = null;
             $bestCost = PHP_INT_MAX;
 
-            foreach ($hariAktif as $h) {
+            $evalDays = $hariAktif;
+            if ($randomize) {
+                shuffle($evalDays);
+            }
+
+            foreach ($evalDays as $h) {
                 // Sibling session mapel yang sama wajib di hari berbeda!
                 if (in_array($h, $usedDays, true)) continue;
 
@@ -634,7 +653,7 @@ class Jadwal_generator_model extends CI_Model
                         $balanceCost = $currentHours * 50;
                         $totalCost = $gapCost + $balanceCost;
 
-                        if ($totalCost < $bestCost) {
+                        if ($totalCost < $bestCost || ($randomize && $totalCost === $bestCost && mt_rand(0, 1) === 1)) {
                             $bestCost = $totalCost;
                             $bestCandidate = ['hari' => $h, 'jam' => $j];
                         }

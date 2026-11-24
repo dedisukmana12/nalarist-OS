@@ -277,6 +277,28 @@ class Jadwalgenerator extends CI_Controller
     }
 
     /**
+     * Kosongkan Seluruh Jadwal Pelajaran (Reset Data KBM)
+     */
+    public function clear_jadwal()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $tp   = $this->dashboard->getTahunActive();
+        $smt  = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt= $smt ? (int)$smt->id_smt : 0;
+
+        $ok = $this->generator->clearJadwal($idTp, $idSmt);
+        $this->outputJson([
+            'status'  => (bool)$ok,
+            'message' => $ok ? 'Seluruh jadwal pelajaran berhasil dikosongkan.' : 'Gagal mengosongkan jadwal.',
+        ]);
+    }
+
+    /**
      * Tambah Rule / Preferensi Hari Libur Guru
      */
     public function add_rule()
