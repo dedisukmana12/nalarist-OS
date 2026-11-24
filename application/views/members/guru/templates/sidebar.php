@@ -16,7 +16,14 @@ $guru_menus = [
             ['name' => 'Beranda', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1', 'wali' => false],
             ['name' => 'Profil', 'link' => 'guruview', 'icon' => 'user', 'cbt' => '1', 'wali' => false],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false],
-            ['name' => 'AI Chat', 'link' => 'aichat', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false],
+            [
+                'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
+                'submenu' => [
+                    ['name' => 'Obrolan Baru', 'link' => 'aichat', 'icon' => 'edit', 'ai_action' => 'new'],
+                    ['name' => 'Jelajahi Skills', 'link' => 'aichat?open=skills', 'icon' => 'layers', 'ai_action' => 'skills'],
+                    ['name' => 'Arsip Obrolan', 'link' => 'aichat?open=archive', 'icon' => 'archive', 'ai_action' => 'archive'],
+                ],
+            ],
             [
                 'name' => 'Wali Kelas', 'icon' => 'school', 'cbt' => '1', 'wali' => true,
                 'submenu' => [
@@ -123,13 +130,15 @@ $guru_menus = [
                     <?php foreach ($group['menu'] as $item):
                         if (!empty($item['wali']) && !$is_wali) continue;
                         if (!empty($item['submenu'])):
-                            $is_open = false;
-                            foreach ($item['submenu'] as $sub) {
-                                $sub_link = strtolower($sub['link']);
-                                $sub_parts = explode('/', $sub_link);
-                                if (($page . '/' . $pageact) === $sub_link || $page === $sub_link || (count($sub_parts) > 1 && $pageact === $sub_parts[1] && $page === $sub_parts[0])) {
-                                    $is_open = true;
-                                    break;
+                            $is_open = !empty($item['is_ai']) && ($page === 'aichat');
+                            if (!$is_open) {
+                                foreach ($item['submenu'] as $sub) {
+                                    $sub_link = strtolower(strtok($sub['link'], '?'));
+                                    $sub_parts = explode('/', $sub_link);
+                                    if (($page . '/' . $pageact) === $sub_link || $page === $sub_link || (count($sub_parts) > 1 && $pageact === $sub_parts[1] && $page === $sub_parts[0])) {
+                                        $is_open = true;
+                                        break;
+                                    }
                                 }
                             }
                             ?>
@@ -140,18 +149,35 @@ $guru_menus = [
                                 </a>
                                 <ul class="nav nav-treeview">
                                     <?php foreach ($item['submenu'] as $sub):
-                                        $sub_link = strtolower($sub['link']);
-                                        $sub_active = (($page . '/' . $pageact) === $sub_link || $page === $sub_link);
+                                        $sub_link = strtolower(strtok($sub['link'], '?'));
+                                        $has_query = strpos($sub['link'], '?') !== false;
+                                        $sub_active = !$has_query && (($page . '/' . $pageact) === $sub_link || $page === $sub_link);
+                                        $ai_action_attr = !empty($sub['ai_action']) ? ' data-ai-action="' . html_escape($sub['ai_action']) . '"' : '';
                                         ?>
                                         <li class="nav-item">
                                             <a href="<?= base_url($sub['link']) ?>"
                                                class="nav-link <?= $sub_active ? 'active' : '' ?>"
-                                               data-group="<?= html_escape($item['name']) ?>">
+                                               data-group="<?= html_escape($item['name']) ?>"<?= $ai_action_attr ?>>
                                                 <?= nos_icon($sub['icon'], 15) ?>
                                                 <p><?= html_escape($sub['name']) ?></p>
                                             </a>
                                         </li>
                                     <?php endforeach; ?>
+                                    <?php if (!empty($item['is_ai']) && $page === 'aichat'): ?>
+                                        <li class="nav-item nos-ai-nav-history-block" id="nosSidebarAiBlock">
+                                            <div class="nos-ai-sb-search-row">
+                                                <input type="text" class="form-control form-control-sm" id="aiSessionSearch" placeholder="Cari obrolan...">
+                                                <button type="button" class="nos-ai-sb-clear-btn" id="btnClearAllChats" title="Bersihkan seluruh riwayat">
+                                                    <i class="far fa-trash-alt"></i>
+                                                </button>
+                                            </div>
+                                            <div class="nos-ai-sessions" id="aiSessionList">
+                                                <div class="text-center text-muted py-2 small">
+                                                    <i class="fas fa-spinner fa-spin mr-1"></i> Memuat...
+                                                </div>
+                                            </div>
+                                        </li>
+                                    <?php endif; ?>
                                 </ul>
                             </li>
                         <?php else:

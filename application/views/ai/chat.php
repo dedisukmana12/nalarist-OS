@@ -132,10 +132,53 @@ $greetingName = !empty($display_name) ? $display_name : 'Rekan Pendidik';
         color: var(--nos-primary);
     }
 
+    /* Main Sidebar Embedded AI History Block */
+    .nos-ai-nav-history-block {
+        padding: 0.35rem 0.4rem 0.25rem 0.5rem;
+        margin-top: 0.25rem;
+        border-top: 1px dashed var(--nos-border);
+    }
+
+    .nos-ai-sb-search-row {
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        margin-bottom: 0.35rem;
+    }
+
+    .nos-ai-sb-search-row .form-control {
+        height: 28px;
+        font-size: 0.76rem;
+        padding: 0.2rem 0.5rem;
+        border-radius: 7px;
+    }
+
+    .nos-ai-sb-clear-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 7px;
+        border: 1px solid var(--nos-border);
+        background: var(--nos-surface);
+        color: var(--nos-text-muted);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        font-size: 0.75rem;
+        transition: all var(--nos-transition);
+    }
+
+    .nos-ai-sb-clear-btn:hover {
+        color: var(--nos-danger, #dc2626);
+        border-color: rgba(220, 38, 38, 0.35);
+        background: rgba(220, 38, 38, 0.06);
+    }
+
     .nos-ai-sessions {
-        flex: 1;
+        max-height: 260px;
         overflow-y: auto;
-        padding: 0.35rem 0.5rem 0.75rem;
+        padding-right: 2px;
     }
 
     .nos-ai-group-label {
@@ -683,77 +726,11 @@ $greetingName = !empty($display_name) ? $display_name : 'Rekan Pendidik';
             <?php endif; ?>
 
             <div class="nos-ai-shell" id="nosAiShell">
-                <!-- Left ChatGPT-Style Sidebar -->
-                <aside class="nos-ai-sidebar" id="aiChatSidebar">
-                    <div class="nos-ai-sb-top">
-                        <div class="nos-ai-sb-brand">
-                            <img src="<?= base_url('assets/img/brand-mark.svg') ?>" width="22" height="22" alt="NOS">
-                            <span>NOS AI</span>
-                        </div>
-                        <div class="d-flex align-items-center" style="gap: 2px;">
-                            <button type="button" class="nos-ai-icon-btn" id="btnToggleAiSearch" title="Cari obrolan">
-                                <?= nos_icon('search', 16) ?>
-                            </button>
-                            <button type="button" class="nos-ai-icon-btn" id="btnCollapseAiSidebar" title="Tutup sidebar">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="nos-ai-sb-search" id="aiSearchWrap">
-                        <input type="text" class="form-control form-control-sm" id="aiSessionSearch" placeholder="Cari riwayat obrolan...">
-                    </div>
-
-                    <div class="nos-ai-sb-nav">
-                        <button type="button" class="nos-ai-nav-item" id="btnNewChat">
-                            <i class="far fa-edit"></i>
-                            <span>Obrolan baru</span>
-                        </button>
-                        <button type="button" class="nos-ai-nav-item" id="btnOpenSkillsModal">
-                            <i class="fas fa-th-large"></i>
-                            <span>Jelajahi Skills</span>
-                        </button>
-                        <button type="button" class="nos-ai-nav-item" id="btnToggleArchive">
-                            <i class="fas fa-archive"></i>
-                            <span id="lblToggleArchive">Arsip obrolan</span>
-                        </button>
-                        <?php if ($is_admin): ?>
-                            <a href="<?= base_url('aiknowledge') ?>" class="nos-ai-nav-item">
-                                <i class="fas fa-book-open"></i>
-                                <span>Pustaka KBA</span>
-                            </a>
-                            <a href="<?= base_url('aigenerator') ?>" class="nos-ai-nav-item">
-                                <i class="fas fa-sliders-h"></i>
-                                <span>Pengaturan AI</span>
-                            </a>
-                        <?php endif; ?>
-                    </div>
-
-                    <div class="nos-ai-sessions" id="aiSessionList">
-                        <div class="text-center text-muted py-4 small">
-                            <i class="fas fa-spinner fa-spin mr-1"></i> Memuat riwayat...
-                        </div>
-                    </div>
-
-                    <div class="nos-ai-sb-foot">
-                        <span class="text-truncate" style="max-width: 145px;" title="Model Aktif: <?= html_escape($ai_model) ?>">
-                            <?= html_escape($ai_model) ?>
-                        </span>
-                        <button type="button" class="nos-ai-act-btn text-danger" id="btnClearAllChats" title="Hapus seluruh riwayat">
-                            <i class="far fa-trash-alt"></i> Bersihkan
-                        </button>
-                    </div>
-                </aside>
-
-                <!-- Main Chat Canvas -->
+                <!-- Main Chat Canvas (Full Width, Unified with Main Sidebar NOS AI) -->
                 <main class="nos-ai-main">
                     <!-- Minimal 50px Header -->
                     <header class="nos-ai-topbar">
                         <div class="d-flex align-items-center" style="gap: 0.4rem; min-width: 0;">
-                            <button type="button" class="nos-ai-icon-btn nos-ai-reopen-btn" id="btnReopenAiSidebar" title="Buka sidebar">
-                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="9" y1="3" x2="9" y2="21"/></svg>
-                            </button>
-
                             <!-- ChatGPT-Style Skill Selector Dropdown -->
                             <div class="dropdown">
                                 <button type="button" class="nos-ai-selector-btn dropdown-toggle" data-toggle="dropdown" aria-expanded="false" id="aiSkillDropdownBtn">
@@ -1342,33 +1319,30 @@ $(function () {
     }
 
     /* ---------- Event Bindings ---------- */
-    $('#btnCollapseAiSidebar').on('click', function () {
-        if (window.innerWidth < 768) $shell.removeClass('mobile-open');
-        else $shell.addClass('sidebar-collapsed');
-    });
-
-    $('#btnReopenAiSidebar').on('click', function () {
-        if (window.innerWidth < 768) $shell.toggleClass('mobile-open');
-        else $shell.removeClass('sidebar-collapsed');
-    });
-
-    $('#btnToggleAiSearch').on('click', function () {
-        $('#aiSearchWrap').toggleClass('open');
-        if ($('#aiSearchWrap').hasClass('open')) $('#aiSessionSearch').focus();
-        else { $('#aiSessionSearch').val(''); renderSessionList(''); }
-    });
-
     $('#aiSessionSearch').on('input', function () {
         renderSessionList($(this).val());
     });
 
-    $('#btnNewChat').on('click', startNewChat);
-    $('#btnOpenSkillsModal').on('click', function () { $('#aiSkillsModal').modal('show'); });
+    $(document).on('click', '[data-ai-action="new"]', function (e) {
+        e.preventDefault();
+        if (showingArchived) {
+            showingArchived = false;
+            $('[data-ai-action="archive"]').removeClass('active').find('p').text('Arsip Obrolan');
+            loadSessions(0);
+        }
+        startNewChat();
+    });
 
-    $('#btnToggleArchive').on('click', function () {
+    $(document).on('click', '[data-ai-action="skills"]', function (e) {
+        e.preventDefault();
+        $('#aiSkillsModal').modal('show');
+    });
+
+    $(document).on('click', '[data-ai-action="archive"]', function (e) {
+        e.preventDefault();
         showingArchived = !showingArchived;
         $(this).toggleClass('active', showingArchived);
-        $('#lblToggleArchive').text(showingArchived ? 'Kembali ke Riwayat' : 'Arsip obrolan');
+        $(this).find('p').text(showingArchived ? 'Kembali ke Riwayat' : 'Arsip Obrolan');
         loadSessions(0);
     });
 
@@ -1479,6 +1453,14 @@ $(function () {
     /* ---------- Initial Boot ---------- */
     setComposerPlacement(false);
     applyScopeUi(DEFAULT_SCOPE, 'asisten_umum');
+    var urlParams = new URLSearchParams(window.location.search);
+    var openParam = urlParams.get('open');
+    if (openParam === 'archive') {
+        showingArchived = true;
+        $('[data-ai-action="archive"]').addClass('active').find('p').text('Kembali ke Riwayat');
+    } else if (openParam === 'skills') {
+        $('#aiSkillsModal').modal('show');
+    }
     loadSessions(INITIAL_SESSION);
 });
 </script>
