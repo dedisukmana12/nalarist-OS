@@ -23,6 +23,111 @@ class Jadwal_generator_model extends CI_Model
             INDEX idx_tpsmt (`id_tp`, `id_smt`),
             INDEX idx_guru (`id_guru`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+        $this->db->query("CREATE TABLE IF NOT EXISTS `jadwal_config` (
+            `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `id_tp` INT(11) NOT NULL,
+            `id_smt` INT(11) NOT NULL,
+            `hari_aktif` VARCHAR(50) NOT NULL DEFAULT '1,2,3,4,5,6',
+            `jam_masuk` VARCHAR(10) NOT NULL DEFAULT '07:15',
+            `durasi_mapel_menit` INT(11) NOT NULL DEFAULT 45,
+            `jml_jam_hari` INT(11) NOT NULL DEFAULT 8,
+            `istirahat_slots` TEXT NULL,
+            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            UNIQUE KEY `uq_tpsmt` (`id_tp`, `id_smt`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+
+        $this->db->query("CREATE TABLE IF NOT EXISTS `jadwal_guru_availability` (
+            `id` INT(11) UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+            `id_tp` INT(11) NOT NULL,
+            `id_smt` INT(11) NOT NULL,
+            `id_guru` INT(11) NOT NULL,
+            `id_hari` TINYINT(2) NOT NULL,
+            `jam_ke` TINYINT(2) NULL,
+            `status` ENUM('bersedia','tidak_bisa') NOT NULL DEFAULT 'tidak_bisa',
+            `alasan` VARCHAR(255) NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_guru (`id_guru`),
+            INDEX idx_tpsmt (`id_tp`, `id_smt`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;");
+    }
+
+    /**
+     * Dapatkan Konfigurasi Jam Sekolah & Hari Efektif
+     */
+    public function getJadwalConfig($idTp, $idSmt)
+    {
+        $cfg = $this->db->get_where('jadwal_config', ['id_tp' => (int)$idTp, 'id_smt' => (int)$idSmt])->row();
+        if (!$cfg) {
+            return (object)[
+                'hari_aktif'         => '1,2,3,4,5,6',
+                'jam_masuk'          => '07:15',
+                'durasi_mapel_menit' => 45,
+                'jml_jam_hari'       => 8,
+                'istirahat_slots'    => '4:20,7:30', // jam 4 durasi 20m, jam 7 durasi 30m
+            ];
+        }
+        return $cfg;
+    }
+
+    public function saveJadwalConfig($idTp, $idSmt, $payload)
+    {
+        $exist = $this->db->get_where('jadwal_config', ['id_tp' => (int)$idTp, 'id_smt' => (int)$idSmt])->row();
+        $data = [
+            'hari_aktif'         => trim($payload['hari_aktif'] ?? '1,2,3,4,5,6'),
+            'jam_masuk'          => trim($payload['jam_masuk'] ?? '07:15'),
+            'durasi_mapel_menit' => max(20, min(90, (int)($payload['durasi_mapel_menit'] ?? 45))),
+            'jml_jam_hari'       => max(4, min(12, (int)($payload['jml_jam_hari'] ?? 8))),
+            'istirahat_slots'    => trim($payload['istirahat_slots'] ?? ''),
+        ];
+
+        if ($exist) {
+            return $this->db->where('id', $exist->id)->update('jadwal_config', $data);
+        } else {
+            $data['id_tp']  = (int)$idTp;
+            $data['id_smt'] = (int)$idSmt;
+            return $this->db->insert('jadwal_config', $data);
+        }
+    }
+
+    /**
+     * Request Ketersediaan / Slot Berhalangan Guru (Mengajar di Sekolah Lain, dll.)
+     */
+    public function getGuruAvailability($idTp, $idSmt, $idGuru = null)
+    {
+        $this->db->select('ga.*, mg.nama_guru, mg.nip')
+            ->from('jadwal_guru_availability ga')
+            ->join('master_guru mg', 'mg.id_guru = ga.id_guru', 'inner')
+            ->where('ga.id_tp', (int)$idTp)
+            ->where('ga.id_smt', (int)$idSmt);
+
+        if ($idGuru) {
+            $this->db->where('ga.id_guru', (int)$idGuru);
+        }
+
+        return $this->db->order_by('mg.nama_guru', 'ASC')
+            ->order_by('ga.id_hari', 'ASC')
+            ->order_by('ga.jam_ke', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    public function addGuruAvailability($idTp, $idSmt, $idGuru, $idHari, $jamKe = null, $status = 'tidak_bisa', $alasan = '')
+    {
+        return $this->db->insert('jadwal_guru_availability', [
+            'id_tp'      => (int)$idTp,
+            'id_smt'     => (int)$idSmt,
+            'id_guru'    => (int)$idGuru,
+            'id_hari'    => (int)$idHari,
+            'jam_ke'     => !empty($jamKe) ? (int)$jamKe : null,
+            'status'     => $status,
+            'alasan'     => substr(trim($alasan), 0, 255),
+        ]);
+    }
+
+    public function deleteGuruAvailability($id)
+    {
+        return $this->db->where('id', (int)$id)->delete('jadwal_guru_availability');
     }
 
     /**
@@ -197,9 +302,15 @@ class Jadwal_generator_model extends CI_Model
      */
     public function generateAutomatedTimetable($idTp, $idSmt, $config = [])
     {
-        $hariAktif    = $config['hari_aktif'] ?? [1, 2, 3, 4, 5, 6]; // 1:Senin .. 6:Sabtu
-        $maxJamHari   = (int)($config['max_jam_hari'] ?? 8);        // max 8 jam per hari
-        $defaultJp    = (int)($config['default_jp_mapel'] ?? 2);    // default 2 JP per pertemuan
+        // Ambil konfigurasi sekolah jika config kosong
+        $dbConfig = $this->getJadwalConfig($idTp, $idSmt);
+        if (empty($config['hari_aktif'])) {
+            $hariAktif = array_map('intval', explode(',', $dbConfig->hari_aktif));
+        } else {
+            $hariAktif = $config['hari_aktif'];
+        }
+        $maxJamHari = !empty($config['max_jam_hari']) ? (int)$config['max_jam_hari'] : (int)$dbConfig->jml_jam_hari;
+        $defaultJp  = (int)($config['default_jp_mapel'] ?? 2);    // default 2 JP per pertemuan
 
         // 1. Ambil seluruh kelas aktif
         $classes = $this->db->select('id_kelas, nama_kelas')
@@ -230,19 +341,36 @@ class Jadwal_generator_model extends CI_Model
             return ['status' => false, 'message' => 'Belum ada data penugasan Guru Pengampu Mata Pelajaran di menu Jabatan Guru.'];
         }
 
-        // 3. Ambil aturan guru libur / preferensi
+        // 3. Ambil aturan guru libur & request ketersediaan slot guru
         $rules = $this->getRules($idTp, $idSmt);
         $guruOffDays = []; // [id_guru][] = id_hari
+        $guruSlotOff = []; // [id_guru][id_hari][jam_ke] = true (misal mengajar di sekolah lain)
         $lockedSlots = []; // [id_hari][jam_ke] = true (misal: Senin jam 1 Upacara)
 
+        // Muat dari aturan generator
         foreach ($rules as $rl) {
             if ($rl->rule_type === 'guru_hari_off' && $rl->id_guru) {
                 $guruOffDays[$rl->id_guru][] = (int)$rl->target_value;
             } elseif ($rl->rule_type === 'locked_slot') {
-                // target_value format: "hari:jam" misal "1:1"
                 $parts = explode(':', $rl->target_value);
                 if (count($parts) === 2) {
                     $lockedSlots[(int)$parts[0]][(int)$parts[1]] = true;
+                }
+            }
+        }
+
+        // Muat dari request ketersediaan guru (jadwal_guru_availability)
+        $availabilities = $this->getGuruAvailability($idTp, $idSmt);
+        foreach ($availabilities as $av) {
+            if ($av->status === 'tidak_bisa') {
+                $gId = (int)$av->id_guru;
+                $hId = (int)$av->id_hari;
+                if ($av->jam_ke === null || (int)$av->jam_ke === 0) {
+                    // Seharian tidak bisa mengajar
+                    $guruOffDays[$gId][] = $hId;
+                } else {
+                    // Jam spesifik berhalangan
+                    $guruSlotOff[$gId][$hId][(int)$av->jam_ke] = true;
                 }
             }
         }
@@ -318,6 +446,11 @@ class Jadwal_generator_model extends CI_Model
                             }
                             // 3. Cek okupansi guru
                             if (isset($teacherOccupied[$gId][$h][$checkJam])) {
+                                $blockFree = false;
+                                break;
+                            }
+                            // 4. Cek request slot berhalangan spesifik guru
+                            if (isset($guruSlotOff[$gId][$h][$checkJam])) {
                                 $blockFree = false;
                                 break;
                             }

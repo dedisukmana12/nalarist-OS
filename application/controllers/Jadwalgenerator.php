@@ -77,22 +77,98 @@ class Jadwalgenerator extends CI_Controller
         $conflicts  = $this->generator->detectConflicts($idTp, $idSmt);
         $rules      = $this->generator->getRules($idTp, $idSmt);
         $gurus      = $this->db->select('id_guru, nama_guru')->from('master_guru')->order_by('nama_guru', 'ASC')->get()->result();
+        $config     = $this->generator->getJadwalConfig($idTp, $idSmt);
+        $availList  = $this->generator->getGuruAvailability($idTp, $idSmt);
 
         $data = [
-            'judul'       => 'Generator Jadwal Pelajaran',
-            'subjudul'    => 'Mesin Penjadwalan Otomatis Anti-Bentrok & Validasi Jam Mengajar Guru',
-            'classes'     => $classes,
-            'id_kelas'    => $idKelas,
-            'matrix'      => $matrix,
-            'teacher_map' => $teacherMap,
-            'conflicts'   => $conflicts,
-            'rules'       => $rules,
-            'gurus'       => $gurus,
-            'tp_active'   => $tp,
-            'smt_active'  => $smt,
+            'judul'          => 'Generator Jadwal Pelajaran',
+            'subjudul'       => 'Mesin Penjadwalan Otomatis Anti-Bentrok & Validasi Jam Mengajar Guru',
+            'classes'        => $classes,
+            'id_kelas'       => $idKelas,
+            'matrix'         => $matrix,
+            'teacher_map'    => $teacherMap,
+            'conflicts'      => $conflicts,
+            'rules'          => $rules,
+            'gurus'          => $gurus,
+            'config'         => $config,
+            'availabilities' => $availList,
+            'tp_active'      => $tp,
+            'smt_active'     => $smt,
         ];
 
         $this->renderAdminView('kelas/jadwal/generator.php', $data);
+    }
+
+    /**
+     * Simpan Konfigurasi Jam Sekolah & Hari Efektif
+     */
+    public function save_config()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $tp   = $this->dashboard->getTahunActive();
+        $smt  = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt= $smt ? (int)$smt->id_smt : 0;
+
+        $hariArr = $this->input->post('hari_aktif');
+        $hariStr = is_array($hariArr) ? implode(',', array_map('intval', $hariArr)) : '1,2,3,4,5,6';
+
+        $payload = [
+            'hari_aktif'         => $hariStr,
+            'jam_masuk'          => trim((string)$this->input->post('jam_masuk', true)),
+            'durasi_mapel_menit' => (int)$this->input->post('durasi_mapel_menit'),
+            'jml_jam_hari'       => (int)$this->input->post('jml_jam_hari'),
+            'istirahat_slots'    => trim((string)$this->input->post('istirahat_slots', true)),
+        ];
+
+        $ok = $this->generator->saveJadwalConfig($idTp, $idSmt, $payload);
+        $this->outputJson(['status' => (bool)$ok, 'message' => $ok ? 'Konfigurasi jam sekolah disimpan.' : 'Gagal menyimpan.']);
+    }
+
+    /**
+     * Tambah Request Slot Ketersediaan / Berhalangan Guru
+     */
+    public function add_availability()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+
+        $tp     = $this->dashboard->getTahunActive();
+        $smt    = $this->dashboard->getSemesterActive();
+        $idTp   = $tp ? (int)$tp->id_tp : 0;
+        $idSmt  = $smt ? (int)$smt->id_smt : 0;
+        $idGuru = (int)$this->input->post('id_guru');
+        $idHari = (int)$this->input->post('id_hari');
+        $jamKe  = $this->input->post('jam_ke') !== '' ? (int)$this->input->post('jam_ke') : null;
+        $alasan = trim((string)$this->input->post('alasan', true));
+
+        if ($idGuru <= 0 || $idHari <= 0) {
+            $this->outputJson(['status' => false, 'message' => 'Guru dan hari wajib dipilih.']);
+            return;
+        }
+
+        $ok = $this->generator->addGuruAvailability($idTp, $idSmt, $idGuru, $idHari, $jamKe, 'tidak_bisa', $alasan);
+        $this->outputJson(['status' => (bool)$ok, 'message' => $ok ? 'Slot berhalangan guru dicatat.' : 'Gagal mencatat.']);
+    }
+
+    /**
+     * Hapus Request Slot Guru
+     */
+    public function delete_availability()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $id = (int)$this->input->post('id');
+        $ok = $this->generator->deleteGuruAvailability($id);
+        $this->outputJson(['status' => (bool)$ok, 'message' => $ok ? 'Slot berhasil dihapus.' : 'Gagal menghapus.']);
     }
 
     /**

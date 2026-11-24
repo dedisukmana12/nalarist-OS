@@ -25,8 +25,11 @@ $namaHari = [
                     <a href="<?= base_url('jadwalgenerator/cetak_induk') ?>" target="_blank" class="btn btn-sm btn-outline-secondary">
                         <i class="fas fa-print mr-1"></i> Cetak Jadwal Induk
                     </a>
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-toggle="modal" data-target="#modalRuleJadwal">
-                        <i class="fas fa-sliders-h mr-1"></i> Aturan &amp; Preferensi Guru (<?= count($rules) ?>)
+                    <button type="button" class="btn btn-sm btn-outline-info" data-toggle="modal" data-target="#modalConfigSekolah">
+                        <i class="fas fa-school mr-1"></i> Jam Sekolah &amp; Hari (<?= $config->jml_jam_hari ?> Jam / <?= $config->durasi_mapel_menit ?>m)
+                    </button>
+                    <button type="button" class="btn btn-sm btn-outline-warning" data-toggle="modal" data-target="#modalSlotGuru">
+                        <i class="fas fa-user-clock mr-1"></i> Request Slot Guru (<?= count($availabilities) ?>)
                     </button>
                     <button type="button" class="btn btn-sm btn-success shadow-sm font-weight-bold" id="btnTriggerGenerate">
                         <i class="fas fa-magic mr-1"></i> Generate Jadwal Otomatis
@@ -221,6 +224,167 @@ $namaHari = [
     </div>
 </div>
 
+<!-- Modal Konfigurasi Jam Sekolah & Hari Efektif -->
+<div class="modal fade" id="modalConfigSekolah" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="formConfigSekolah">
+                <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
+                <div class="modal-header">
+                    <h5 class="modal-title font-weight-bold">Konfigurasi Jam &amp; Hari Efektif KBM</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <div class="form-group">
+                        <label class="font-weight-bold small">Hari Efektif Belajar (Pilih Hari KBM Sekolah)</label>
+                        <?php 
+                        $activeDays = array_map('intval', explode(',', $config->hari_aktif));
+                        ?>
+                        <div class="d-flex flex-wrap" style="gap: 0.75rem;">
+                            <?php for ($d = 1; $d <= 6; $d++): ?>
+                                <div class="custom-control custom-checkbox">
+                                    <input type="checkbox" name="hari_aktif[]" class="custom-control-input" id="chkHari<?= $d ?>" value="<?= $d ?>" <?= in_array($d, $activeDays, true) ? 'checked' : '' ?>>
+                                    <label class="custom-control-label small" for="chkHari<?= $d ?>"><?= $namaHari[$d] ?></label>
+                                </div>
+                            <?php endfor; ?>
+                        </div>
+                        <small class="text-muted d-block mt-1">Centang hari sekolah (Senin-Jumat untuk 5 hari kerja, atau Senin-Sabtu untuk 6 hari kerja).</small>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-6 form-group">
+                            <label class="font-weight-bold small">Jam Mulai KBM (Masuk)</label>
+                            <input type="time" name="jam_masuk" class="form-control" value="<?= html_escape($config->jam_masuk) ?>" required>
+                        </div>
+                        <div class="col-6 form-group">
+                            <label class="font-weight-bold small">Durasi 1 JP (Menit)</label>
+                            <input type="number" name="durasi_mapel_menit" class="form-control" min="20" max="90" value="<?= (int)$config->durasi_mapel_menit ?>" required>
+                            <small class="text-muted">SD: 35m, SMP: 40m, SMA/SMK: 45m</small>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="col-6 form-group">
+                            <label class="font-weight-bold small">Jumlah JP per Hari</label>
+                            <input type="number" name="jml_jam_hari" class="form-control" min="4" max="12" value="<?= (int)$config->jml_jam_hari ?>" required>
+                        </div>
+                        <div class="col-6 form-group">
+                            <label class="font-weight-bold small">Slot Istirahat</label>
+                            <input type="text" name="istirahat_slots" class="form-control" placeholder="4:20,7:30" value="<?= html_escape($config->istirahat_slots) ?>">
+                            <small class="text-muted">Format jam:durasi (4:20 = istirahat jam 4 selama 20m)</small>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary" id="btnSaveConfigSekolah">Simpan Konfigurasi</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Request Slot / Ketersediaan Guru (Mengajar di Sekolah Lain) -->
+<div class="modal fade" id="modalSlotGuru" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title font-weight-bold">Request Slot &amp; Ketersediaan Guru</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <div class="alert alert-info py-2 small mb-3">
+                    <i class="fas fa-info-circle mr-1"></i>
+                    Catat hari atau jam di mana guru <strong>berhalangan hadir</strong> (misalnya karena mengajar di sekolah/kampus lain, tugas dinas, atau cuti berkala). Mesin generator otomatis tidak akan menempatkan jadwal pada slot tersebut.
+                </div>
+
+                <!-- Form Tambah Slot Request -->
+                <form id="formAddAvailability" class="p-3 bg-light rounded border mb-3">
+                    <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
+                    <h6 class="font-weight-bold mb-2">Tambah Slot Berhalangan Guru:</h6>
+                    <div class="form-row">
+                        <div class="col-12 col-md-4 form-group mb-2">
+                            <label class="small font-weight-bold">Pilih Guru</label>
+                            <select name="id_guru" class="form-control form-control-sm" required>
+                                <option value="">-- Pilih Guru --</option>
+                                <?php foreach ($gurus as $g): ?>
+                                    <option value="<?= (int)$g->id_guru ?>"><?= html_escape($g->nama_guru) ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3 form-group mb-2">
+                            <label class="small font-weight-bold">Hari Berhalangan</label>
+                            <select name="id_hari" class="form-control form-control-sm" required>
+                                <?php for ($h = 1; $h <= 6; $h++): ?>
+                                    <option value="<?= $h ?>"><?= $namaHari[$h] ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-2 form-group mb-2">
+                            <label class="small font-weight-bold">Jam Ke</label>
+                            <select name="jam_ke" class="form-control form-control-sm">
+                                <option value="">Seharian Penuh</option>
+                                <?php for ($j = 1; $j <= (int)$config->jml_jam_hari; $j++): ?>
+                                    <option value="<?= $j ?>">Jam <?= $j ?></option>
+                                <?php endfor; ?>
+                            </select>
+                        </div>
+                        <div class="col-12 col-md-3 form-group mb-2">
+                            <label class="small font-weight-bold">Alasan / Catatan</label>
+                            <input type="text" name="alasan" class="form-control form-control-sm" placeholder="Mis. Mengajar di SMA Negeri 1...">
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <button type="submit" class="btn btn-xs btn-warning font-weight-bold" id="btnSaveAvail">
+                            <i class="fas fa-plus mr-1"></i> Simpan Slot Berhalangan
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Daftar Slot Request Tersimpan -->
+                <h6 class="font-weight-bold mb-2">Daftar Slot Berhalangan Aktif:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead>
+                        <tr>
+                            <th>Guru Pengampu</th>
+                            <th>Hari</th>
+                            <th>Waktu / Jam</th>
+                            <th>Alasan</th>
+                            <th class="text-right">Aksi</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <?php if (empty($availabilities)): ?>
+                            <tr><td colspan="5" class="text-center text-muted py-3 small">Belum ada guru yang mengajukan slot berhalangan. Semua guru dianggap siap mengajar penuh.</td></tr>
+                        <?php else: ?>
+                            <?php foreach ($availabilities as $av): ?>
+                                <tr>
+                                    <td class="font-weight-bold small"><?= html_escape($av->nama_guru) ?></td>
+                                    <td class="small"><?= $namaHari[$av->id_hari] ?? $av->id_hari ?></td>
+                                    <td class="small">
+                                        <?= !empty($av->jam_ke) ? 'Jam ke-' . (int)$av->jam_ke : '<span class="badge badge-secondary">Seharian Penuh</span>' ?>
+                                    </td>
+                                    <td class="small text-muted font-italic"><?= html_escape($av->alasan ?: '-') ?></td>
+                                    <td class="text-right">
+                                        <button type="button" class="btn btn-xs btn-outline-danger btn-del-avail" data-id="<?= (int)$av->id ?>">
+                                            Hapus
+                                        </button>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-dismiss="modal">Tutup</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
 $(function () {
     var base_url = '<?= base_url() ?>';
@@ -240,7 +404,7 @@ $(function () {
     $('#btnTriggerGenerate').on('click', function () {
         Swal.fire({
             title: 'Generate Jadwal Otomatis?',
-            text: 'Mesin cerdas akan menyusun jadwal seluruh rombel dan guru secara otomatis tanpa bentrok.',
+            text: 'Mesin cerdas akan menyusun jadwal seluruh rombel dan guru secara otomatis dengan mematuhi hari efektif, durasi JP, dan request slot berhalangan guru.',
             icon: 'question',
             showCancelButton: true,
             confirmButtonText: 'Ya, Jalankan Generator',
@@ -248,8 +412,8 @@ $(function () {
         }).then(function (r) {
             if (r.value) {
                 var p = csrfObj();
-                p.max_jam_hari = 8;
-                p.hari_aktif = [1, 2, 3, 4, 5, 6];
+                p.max_jam_hari = <?= (int)$config->jml_jam_hari ?>;
+                p.hari_aktif = [<?= $config->hari_aktif ?>];
 
                 Swal.fire({
                     title: 'Memproses Penjadwalan...',
@@ -271,6 +435,42 @@ $(function () {
                 });
             }
         });
+    });
+
+    // Simpan Konfigurasi Jam Sekolah
+    $('#formConfigSekolah').on('submit', function (e) {
+        e.preventDefault();
+        var fd = $(this).serializeArray();
+        fd.push({ name: CSRF_NAME, value: getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || CSRF_HASH });
+        var $b = $('#btnSaveConfigSekolah').prop('disabled', true).text('Menyimpan...');
+        $.post(base_url + 'jadwalgenerator/save_config', fd, function (res) {
+            $b.prop('disabled', false).text('Simpan Konfigurasi');
+            if (res && res.status) location.reload();
+            else showDangerToast((res && res.message) || 'Gagal menyimpan.');
+        }, 'json');
+    });
+
+    // Tambah Slot Guru
+    $('#formAddAvailability').on('submit', function (e) {
+        e.preventDefault();
+        var fd = $(this).serializeArray();
+        fd.push({ name: CSRF_NAME, value: getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || CSRF_HASH });
+        var $b = $('#btnSaveAvail').prop('disabled', true).text('Menyimpan...');
+        $.post(base_url + 'jadwalgenerator/add_availability', fd, function (res) {
+            $b.prop('disabled', false).html('<i class="fas fa-plus mr-1"></i> Simpan Slot Berhalangan');
+            if (res && res.status) location.reload();
+            else showDangerToast((res && res.message) || 'Gagal menyimpan.');
+        }, 'json');
+    });
+
+    // Hapus Slot Guru
+    $(document).on('click', '.btn-del-avail', function () {
+        var id = $(this).data('id');
+        var p = csrfObj(); p.id = id;
+        $.post(base_url + 'jadwalgenerator/delete_availability', p, function (res) {
+            if (res && res.status) location.reload();
+            else showDangerToast((res && res.message) || 'Gagal menghapus.');
+        }, 'json');
     });
 
     // Tambah Rule
