@@ -1,0 +1,763 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * Kurikulum_model
+ * Core Living Curriculum Engine untuk penyusunan & integrasi:
+ * - KURMA (Kurikulum Madrasah — Kemenag: KMA 450/2024 jo. KMA 1503/2025, Dirjen Pendis 3302/2024 & 6077/2025, 8 DPL + KBC/Panca Cinta)
+ * - KSP (Kurikulum Satuan Pendidikan — Dinas: Permendikbudristek 12/2024 jo. Permendikdasmen 10,12,13/2025 & 1/2026, 8 DPL + Deep Learning)
+ */
+class Kurikulum_model extends CI_Model
+{
+    public function __construct()
+    {
+        parent::__construct();
+        $this->ensureTables();
+    }
+
+    /**
+     * Buat 6 tabel relasional kurikulum secara idempoten (additive di nos_staging)
+     */
+    public function ensureTables(): void
+    {
+        static $checked = false;
+        if ($checked) {
+            return;
+        }
+        $checked = true;
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_dokumen` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `id_tp` INT NOT NULL,
+                `mode_naungan` ENUM('kemenag','dinas') NOT NULL DEFAULT 'kemenag',
+                `jenjang_label` VARCHAR(30) NOT NULL DEFAULT 'MA',
+                `judul_dokumen` VARCHAR(255) NOT NULL DEFAULT '',
+                `nomor_sk` VARCHAR(120) NOT NULL DEFAULT '',
+                `status` ENUM('draft','reviu','disahkan') NOT NULL DEFAULT 'draft',
+                `catatan_reviu` TEXT NULL,
+                `nama_kepala` VARCHAR(120) NOT NULL DEFAULT '',
+                `nip_kepala` VARCHAR(50) NOT NULL DEFAULT '',
+                `nama_komite` VARCHAR(120) NOT NULL DEFAULT '',
+                `jabatan_pengesah` VARCHAR(180) NOT NULL DEFAULT '',
+                `nama_pengesah` VARCHAR(120) NOT NULL DEFAULT '',
+                `nip_pengesah` VARCHAR(50) NOT NULL DEFAULT '',
+                `tanggal_pengesahan` DATE NULL,
+                `kota_pengesahan` VARCHAR(80) NOT NULL DEFAULT '',
+                `discovery_json` LONGTEXT NULL,
+                `stats_snapshot_json` LONGTEXT NULL,
+                `cloned_from_id` INT UNSIGNED NULL,
+                `updated_by` INT UNSIGNED NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_kur_tp` (`id_tp`),
+                KEY `idx_kur_mode_status` (`mode_naungan`, `status`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_bab_narasi` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `dokumen_id` INT UNSIGNED NOT NULL,
+                `bab_utama` TINYINT UNSIGNED NOT NULL DEFAULT 1,
+                `kode_subbab` VARCHAR(30) NOT NULL,
+                `judul_subbab` VARCHAR(200) NOT NULL,
+                `urutan` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+                `konten_html` LONGTEXT NULL,
+                `sumber_penulisan` ENUM('kosong','manual','ai_assisted') NOT NULL DEFAULT 'kosong',
+                `updated_by` INT UNSIGNED NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uk_kur_bab_kode` (`dokumen_id`, `kode_subbab`),
+                KEY `idx_kur_bab_urut` (`dokumen_id`, `urutan`),
+                CONSTRAINT `fk_kur_bab_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_struktur_jp` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `dokumen_id` INT UNSIGNED NOT NULL,
+                `id_mapel` INT NULL,
+                `nama_mapel` VARCHAR(150) NOT NULL,
+                `kelompok` ENUM('pai_arab','wajib','pilihan','mulok') NOT NULL DEFAULT 'wajib',
+                `tingkat` VARCHAR(20) NOT NULL DEFAULT 'Semua',
+                `jp_intra_minggu` TINYINT UNSIGNED NOT NULL DEFAULT 2,
+                `jp_kokurikuler_tahun` SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+                `pekan_efektif` TINYINT UNSIGNED NOT NULL DEFAULT 36,
+                `total_jp_tahun` SMALLINT UNSIGNED NOT NULL DEFAULT 72,
+                `alokasi_blok` VARCHAR(20) NOT NULL DEFAULT '2',
+                `keterangan` VARCHAR(255) NOT NULL DEFAULT '',
+                `urutan` SMALLINT UNSIGNED NOT NULL DEFAULT 10,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_kur_jp_dok` (`dokumen_id`, `kelompok`, `urutan`),
+                CONSTRAINT `fk_kur_jp_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_kokurikuler` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `dokumen_id` INT UNSIGNED NOT NULL,
+                `nama_program` VARCHAR(200) NOT NULL,
+                `tema` VARCHAR(150) NOT NULL DEFAULT '',
+                `dimensi_dpl_json` TEXT NULL,
+                `panca_cinta_json` TEXT NULL,
+                `mapel_terkait` VARCHAR(255) NOT NULL DEFAULT '',
+                `tingkat_sasaran` VARCHAR(50) NOT NULL DEFAULT 'Semua Tingkat',
+                `semester` ENUM('1','2','1 & 2') NOT NULL DEFAULT '1 & 2',
+                `alokasi_jp` SMALLINT UNSIGNED NOT NULL DEFAULT 36,
+                `bentuk_kegiatan` TEXT NULL,
+                `asesmen_ringkas` TEXT NULL,
+                `urutan` SMALLINT UNSIGNED NOT NULL DEFAULT 1,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_kur_kok_dok` (`dokumen_id`, `urutan`),
+                CONSTRAINT `fk_kur_kok_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_kalender` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `dokumen_id` INT UNSIGNED NOT NULL,
+                `semester` ENUM('1','2') NOT NULL DEFAULT '1',
+                `tanggal_mulai` DATE NOT NULL,
+                `tanggal_selesai` DATE NULL,
+                `kategori` ENUM('kbm_efektif','asesmen','kokurikuler','libur','hari_besar','rapor') NOT NULL DEFAULT 'kbm_efektif',
+                `uraian` VARCHAR(255) NOT NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_kur_kal_dok` (`dokumen_id`, `semester`, `tanggal_mulai`),
+                CONSTRAINT `fk_kur_kal_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `kurikulum_evaluasi_rapat` (
+                `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `dokumen_id` INT UNSIGNED NOT NULL,
+                `tanggal_rapat` DATE NOT NULL,
+                `pimpinan_rapat` VARCHAR(120) NOT NULL DEFAULT '',
+                `komponen_terdampak` VARCHAR(80) NOT NULL DEFAULT 'Umum',
+                `jenis_tindakan` ENUM('dipertahankan','disempurnakan','ditambahkan','dihapus') NOT NULL DEFAULT 'disempurnakan',
+                `uraian_evaluasi` TEXT NOT NULL,
+                `tindak_lanjut` TEXT NULL,
+                `created_by` INT UNSIGNED NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_kur_eval_dok` (`dokumen_id`, `tanggal_rapat`),
+                CONSTRAINT `fk_kur_eval_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+    }
+
+    /**
+     * Seed 2 Atomic Canonical Knowledge Docs & 2 AI Skills khusus Penyusun KURMA & KSP
+     * ke dalam tabel ai_knowledge_docs (+ chunks) dan ai_skills secara idempoten.
+     */
+    public function ensureKurikulumKnowledgeAndSkills(): array
+    {
+        $this->load->library('AiKnowledgeEngine');
+        $this->load->model('Aiknowledge_model', 'aiknowledge');
+
+        $seededDocs = 0;
+        $seededSkills = 0;
+
+        foreach ($this->getCanonicalKurikulumDocs() as $doc) {
+            $existing = $this->aiknowledge->getDocByCode($doc['doc_code']);
+            if ($existing) {
+                continue;
+            }
+            $chunks = $this->aiknowledgeengine->parseAndChunk($doc['content'], 'md', $doc['title'], $doc['tags']);
+            $this->aiknowledge->saveDocWithChunks([
+                'doc_code'      => $doc['doc_code'],
+                'title'         => $doc['title'],
+                'scope'         => $doc['scope'],
+                'category'      => $doc['category'],
+                'format'        => 'md',
+                'tags'          => $doc['tags'],
+                'metadata_json' => json_encode($doc['metadata'], JSON_UNESCAPED_UNICODE),
+                'content'       => $doc['content'],
+                'priority'      => $doc['priority'],
+                'is_active'     => 1,
+                'is_builtin'    => 1,
+            ], $chunks, null);
+            $seededDocs++;
+        }
+
+        foreach ($this->getCanonicalKurikulumSkills() as $sk) {
+            $existing = $this->aiknowledge->getSkillByCode($sk['skill_code']);
+            if ($existing) {
+                continue;
+            }
+            $sk['is_active']  = 1;
+            $sk['is_builtin'] = 1;
+            $this->aiknowledge->saveSkill($sk, null);
+            $seededSkills++;
+        }
+
+        return ['docs' => $seededDocs, 'skills' => $seededSkills];
+    }
+
+    /**
+     * Deteksi jenjang label dari setting NOS
+     */
+    public function detectJenjangLabel($setting, string $mode): string
+    {
+        $j = (int)($setting->jenjang ?? 3);
+        if ($mode === 'kemenag') {
+            if ($j === 1) return 'MI';
+            if ($j === 2) return 'MTs';
+            return 'MA';
+        }
+        if ($j === 1) return 'SD';
+        if ($j === 2) return 'SMP';
+        return 'SMA';
+    }
+
+    /**
+     * Ambil atau buat dokumen KURMA/KSP untuk Tahun Pelajaran tertentu
+     */
+    public function getOrCreateDokumen(int $idTp, int $idSmt, $setting): object
+    {
+        $doc = $this->db->get_where('kurikulum_dokumen', ['id_tp' => $idTp])->row();
+        if ($doc) {
+            // Pastikan bab default tersedia
+            $babCount = $this->db->where('dokumen_id', (int)$doc->id)->count_all_results('kurikulum_bab_narasi');
+            if ($babCount === 0) {
+                $this->seedDefaultBab((int)$doc->id, $doc->mode_naungan);
+            }
+            return $doc;
+        }
+
+        $this->load->library('AiKnowledgeEngine');
+        $mode = $this->aiknowledgeengine->detectDefaultScope($setting);
+        $jenjangLabel = $this->detectJenjangLabel($setting, $mode);
+
+        $tpRow = $this->db->get_where('master_tp', ['id_tp' => $idTp])->row();
+        $tahunStr = $tpRow ? $tpRow->tahun : date('Y') . '/' . (date('Y') + 1);
+        $namaLembaga = !empty($setting->sekolah) ? $setting->sekolah : 'Satuan Pendidikan';
+
+        $judul = ($mode === 'kemenag')
+            ? "Kurikulum Madrasah (KURMA) {$namaLembaga} Tahun Pelajaran {$tahunStr}"
+            : "Kurikulum Satuan Pendidikan (KSP) {$namaLembaga} Tahun Pelajaran {$tahunStr}";
+
+        $jabatanPengesah = ($mode === 'kemenag')
+            ? 'Kepala Kantor Kementerian Agama Kab./Kota u.b. Kasi Pendidikan Madrasah'
+            : 'Kepala Dinas Pendidikan / Cabang Dinas Pendidikan';
+
+        $stats = $this->collectAutoPullStats($idTp, $idSmt, $setting);
+
+        $this->db->insert('kurikulum_dokumen', [
+            'id_tp'               => $idTp,
+            'mode_naungan'        => $mode,
+            'jenjang_label'       => $jenjangLabel,
+            'judul_dokumen'       => $judul,
+            'status'              => 'draft',
+            'nama_kepala'         => (string)($setting->kepsek ?? ''),
+            'nip_kepala'          => (string)($setting->nip ?? ''),
+            'jabatan_pengesah'    => $jabatanPengesah,
+            'kota_pengesahan'     => (string)($setting->kota ?? ''),
+            'discovery_json'      => json_encode($this->getEmptyDiscoveryStructure(), JSON_UNESCAPED_UNICODE),
+            'stats_snapshot_json' => json_encode($stats, JSON_UNESCAPED_UNICODE),
+        ]);
+
+        $docId = (int)$this->db->insert_id();
+        $this->seedDefaultBab($docId, $mode);
+        $this->seedStrukturJpFromDatabase($docId, $idTp, $idSmt, $mode);
+
+        return $this->db->get_where('kurikulum_dokumen', ['id' => $docId])->row();
+    }
+
+    /**
+     * Daftar 13 sub-bab kanonis (Bab I s.d. Bab V) adaptif KURMA Kemenag / KSP Dinas
+     */
+    public function getCanonicalBabTemplate(string $mode): array
+    {
+        $isMadrasah = ($mode === 'kemenag');
+        $satpen = $isMadrasah ? 'Madrasah' : 'Satuan Pendidikan';
+
+        return [
+            ['bab' => 1, 'kode' => '1.1', 'urut' => 1,  'judul' => "Analisis Karakteristik Peserta Didik, Pendidik, dan Tenaga Kependidikan"],
+            ['bab' => 1, 'kode' => '1.2', 'urut' => 2,  'judul' => "Analisis Konteks Sosial, Budaya, Geografis, dan Kemitraan {$satpen}"],
+            ['bab' => 1, 'kode' => '1.3', 'urut' => 3,  'judul' => "Analisis SWOT, Kekhasan, dan Fokus Pengembangan Tahun Berjalan"],
+            ['bab' => 2, 'kode' => '2.1', 'urut' => 4,  'judul' => "Visi {$satpen}"],
+            ['bab' => 2, 'kode' => '2.2', 'urut' => 5,  'judul' => "Misi {$satpen}"],
+            ['bab' => 2, 'kode' => '2.3', 'urut' => 6,  'judul' => $isMadrasah
+                ? "Tujuan {$satpen} (Terintegrasi 8 Dimensi Profil Lulusan & Panca Cinta KBC)"
+                : "Tujuan {$satpen} (Terintegrasi 8 Dimensi Profil Lulusan)"],
+            ['bab' => 3, 'kode' => '3.1', 'urut' => 7,  'judul' => "Pengorganisasian Pembelajaran Intrakurikuler & Muatan Lokal"],
+            ['bab' => 3, 'kode' => '3.2', 'urut' => 8,  'judul' => $isMadrasah
+                ? "Pengorganisasian Kokurikuler (8 Dimensi Profil Lulusan & Kurikulum Berbasis Cinta)"
+                : "Pengorganisasian Kokurikuler (Penguatan 8 Dimensi Profil Lulusan)"],
+            ['bab' => 3, 'kode' => '3.3', 'urut' => 9,  'judul' => "Pengorganisasian Ekstrakurikuler dan Pembiasaan Karakter"],
+            ['bab' => 4, 'kode' => '4.1', 'urut' => 10, 'judul' => "Perencanaan Pembelajaran Ruang Lingkup {$satpen} (CP, TP, ATP & Deep Learning)"],
+            ['bab' => 4, 'kode' => '4.2', 'urut' => 11, 'judul' => "Perencanaan Pembelajaran Ruang Lingkup Kelas, Asesmen, dan KKTP"],
+            ['bab' => 4, 'kode' => '4.3', 'urut' => 12, 'judul' => "Kriteria Kenaikan Kelas, Kelulusan, dan Mutasi Peserta Didik"],
+            ['bab' => 5, 'kode' => '5.1', 'urut' => 13, 'judul' => "Pendampingan, Supervisi, Evaluasi Kurikulum, dan Pengembangan Profesional"],
+        ];
+    }
+
+    public function seedDefaultBab(int $dokumenId, string $mode): void
+    {
+        $rows = [];
+        foreach ($this->getCanonicalBabTemplate($mode) as $tpl) {
+            $rows[] = [
+                'dokumen_id'       => $dokumenId,
+                'bab_utama'        => $tpl['bab'],
+                'kode_subbab'      => $tpl['kode'],
+                'judul_subbab'     => $tpl['judul'],
+                'urutan'           => $tpl['urut'],
+                'konten_html'      => '',
+                'sumber_penulisan' => 'kosong',
+            ];
+        }
+        if (!empty($rows)) {
+            $this->db->insert_batch('kurikulum_bab_narasi', $rows);
+        }
+    }
+
+    /**
+     * Sinkronisasi awal Struktur JP dari master_mapel + jadwal_mapel_bobot
+     */
+    public function seedStrukturJpFromDatabase(int $dokumenId, int $idTp, int $idSmt, string $mode): void
+    {
+        $exist = $this->db->where('dokumen_id', $dokumenId)->count_all_results('kurikulum_struktur_jp');
+        if ($exist > 0) {
+            return;
+        }
+
+        // Ambil mapel yang benar-benar aktif diajarkan pada TP & SMT ini (atau fallback master_mapel)
+        $mapels = $this->db->select('mm.id_mapel, mm.nama_mapel, mm.kode, COALESCE(jmb.beban_jp, 2) AS beban_jp, COALESCE(jmb.alokasi_blok, "2") AS alokasi_blok')
+            ->from('master_mapel mm')
+            ->join('jadwal_mapel_bobot jmb', 'jmb.id_mapel = mm.id_mapel AND jmb.id_tp = ' . (int)$idTp . ' AND jmb.id_smt = ' . (int)$idSmt, 'left')
+            ->where('mm.status', '1')
+            ->order_by('mm.urutan_tampil', 'ASC')
+            ->order_by('mm.nama_mapel', 'ASC')
+            ->get()
+            ->result();
+
+        $paiKeywords   = ['quran', 'hadis', 'fiqih', 'fikih', 'akidah', 'akhlak', 'sejarah kebudayaan islam', 'bahasa arab', 'agama islam', 'pabp'];
+        $mulokKeywords = ['sunda', 'jawa', 'daerah', 'baca tulis', 'btq', 'tahfiz', 'mulok'];
+        $pilihanKeywords = ['koding', 'informatika', 'peminatan', 'ekonomi', 'geografi', 'sosiologi', 'biologi', 'fisika', 'kimia', 'antropologi', 'jepang', 'jerman'];
+
+        $inserts = [];
+        $urut = 1;
+        foreach ($mapels as $m) {
+            $nm = strtolower($m->nama_mapel);
+            if (strpos($nm, 'test') !== false) {
+                continue;
+            }
+            $kel = 'wajib';
+            foreach ($paiKeywords as $kw) {
+                if (strpos($nm, $kw) !== false) { $kel = 'pai_arab'; break; }
+            }
+            if ($kel === 'wajib') {
+                foreach ($mulokKeywords as $kw) {
+                    if (strpos($nm, $kw) !== false) { $kel = 'mulok'; break; }
+                }
+            }
+            if ($kel === 'wajib') {
+                foreach ($pilihanKeywords as $kw) {
+                    if (strpos($nm, $kw) !== false) { $kel = 'pilihan'; break; }
+                }
+            }
+
+            $jpMinggu = max(1, (int)$m->beban_jp);
+            $pekan = 36;
+            $inserts[] = [
+                'dokumen_id'           => $dokumenId,
+                'id_mapel'             => (int)$m->id_mapel,
+                'nama_mapel'           => $m->nama_mapel,
+                'kelompok'             => $kel,
+                'tingkat'              => 'Semua',
+                'jp_intra_minggu'      => $jpMinggu,
+                'jp_kokurikuler_tahun' => 0,
+                'pekan_efektif'        => $pekan,
+                'total_jp_tahun'       => $jpMinggu * $pekan,
+                'alokasi_blok'         => (string)$m->alokasi_blok,
+                'urutan'               => $urut++,
+            ];
+        }
+
+        if (!empty($inserts)) {
+            $this->db->insert_batch('kurikulum_struktur_jp', $inserts);
+        }
+    }
+
+    /**
+     * Auto-Pull Statistik Real-Time dari Database NOS (Zero Re-Typing)
+     */
+    public function collectAutoPullStats(int $idTp, int $idSmt, $setting = null): array
+    {
+        // 1. Rombel & Siswa aktif
+        $rombelRows = $this->db->select('mk.id_kelas, mk.nama_kelas, mk.level_id, COUNT(ks.id_siswa) AS jml_siswa,
+                SUM(CASE WHEN UPPER(ms.jenis_kelamin) = "L" THEN 1 ELSE 0 END) AS jml_l,
+                SUM(CASE WHEN UPPER(ms.jenis_kelamin) = "P" THEN 1 ELSE 0 END) AS jml_p')
+            ->from('master_kelas mk')
+            ->join('kelas_siswa ks', 'ks.id_kelas = mk.id_kelas AND ks.id_tp = ' . (int)$idTp . ' AND ks.id_smt = ' . (int)$idSmt, 'left')
+            ->join('master_siswa ms', 'ms.id_siswa = ks.id_siswa', 'left')
+            ->where('mk.id_tp', $idTp)
+            ->group_by('mk.id_kelas')
+            ->order_by('mk.nama_kelas', 'ASC')
+            ->get()
+            ->result();
+
+        $totalSiswa = 0;
+        $totalL = 0;
+        $totalP = 0;
+        $rombelSummary = [];
+        foreach ($rombelRows as $r) {
+            $cnt = (int)$r->jml_siswa;
+            $totalSiswa += $cnt;
+            $totalL += (int)$r->jml_l;
+            $totalP += (int)$r->jml_p;
+            $rombelSummary[] = [
+                'nama_kelas' => $r->nama_kelas,
+                'total'      => $cnt,
+                'l'          => (int)$r->jml_l,
+                'p'          => (int)$r->jml_p,
+            ];
+        }
+
+        // Fallback jika kelas_siswa kosong pada TP/SMT tertentu: hitung dari master_siswa
+        if ($totalSiswa === 0) {
+            $allSiswa = $this->db->select('COUNT(*) AS tot,
+                SUM(CASE WHEN UPPER(jenis_kelamin) = "L" THEN 1 ELSE 0 END) AS jml_l,
+                SUM(CASE WHEN UPPER(jenis_kelamin) = "P" THEN 1 ELSE 0 END) AS jml_p')
+                ->from('master_siswa')->get()->row();
+            $totalSiswa = (int)($allSiswa->tot ?? 0);
+            $totalL = (int)($allSiswa->jml_l ?? 0);
+            $totalP = (int)($allSiswa->jml_p ?? 0);
+        }
+
+        // 2. PTK / Guru
+        $totalGuru = (int)$this->db->count_all('master_guru');
+        $guruAktifMengajar = (int)$this->db->where('id_tp', $idTp)
+            ->where('id_smt', $idSmt)
+            ->where('mapel_kelas IS NOT NULL', null, false)
+            ->count_all_results('jabatan_guru');
+
+        // 3. Jurusan & Ekstrakurikuler
+        $jurusanList = $this->db->select('nama_jurusan, kode_jurusan')->from('master_jurusan')->where('status', '1')->get()->result_array();
+        $ekstraList  = $this->db->select('nama_ekstra, kode_ekstra')->from('master_ekstra')->get()->result_array();
+
+        // 4. Konfigurasi Jam Sekolah (dari jadwal_config)
+        $jadwalCfg = $this->db->get_where('jadwal_config', ['id_tp' => $idTp, 'id_smt' => $idSmt])->row();
+
+        // 5. Total Mapel Aktif
+        $totalMapel = (int)$this->db->where('status', '1')->count_all_results('master_mapel');
+
+        return [
+            'pulled_at'           => date('Y-m-d H:i:s'),
+            'sekolah'             => $setting->sekolah ?? '',
+            'npsn'                => $setting->npsn ?? '',
+            'nss_nsm'             => $setting->nss ?? '',
+            'alamat_lengkap'      => trim(($setting->alamat ?? '') . ', ' . ($setting->desa ?? '') . ', Kec. ' . ($setting->kecamatan ?? '') . ', ' . ($setting->kota ?? '') . ', ' . ($setting->provinsi ?? ''), ', '),
+            'kepala_lembaga'      => $setting->kepsek ?? '',
+            'total_rombel'        => count($rombelRows),
+            'total_siswa'         => $totalSiswa,
+            'siswa_laki'          => $totalL,
+            'siswa_perempuan'     => $totalP,
+            'rombel_detail'       => $rombelSummary,
+            'total_guru'          => $totalGuru,
+            'guru_mengajar_aktif' => $guruAktifMengajar,
+            'rasio_guru_siswa'    => $totalGuru > 0 ? round($totalSiswa / $totalGuru, 1) : 0,
+            'total_mapel'         => $totalMapel,
+            'jurusan'             => $jurusanList,
+            'ekstrakurikuler'     => $ekstraList,
+            'hari_efektif'        => $jadwalCfg ? $jadwalCfg->hari_aktif : '1,2,3,4,5,6',
+            'durasi_jp_menit'     => $jadwalCfg ? (int)$jadwalCfg->durasi_mapel_menit : 45,
+            'jml_jam_hari'        => $jadwalCfg ? (int)$jadwalCfg->jml_jam_hari : 8,
+            'jml_jam_jumat'       => $jadwalCfg && isset($jadwalCfg->jml_jam_jumat) ? (int)$jadwalCfg->jml_jam_jumat : 5,
+            'jam_masuk'           => $jadwalCfg ? $jadwalCfg->jam_masuk : '07:15',
+        ];
+    }
+
+    public function refreshAutoPullSnapshot(int $dokumenId, int $idTp, int $idSmt, $setting): array
+    {
+        $stats = $this->collectAutoPullStats($idTp, $idSmt, $setting);
+        $this->db->where('id', $dokumenId)->update('kurikulum_dokumen', [
+            'stats_snapshot_json' => json_encode($stats, JSON_UNESCAPED_UNICODE),
+        ]);
+        return $stats;
+    }
+
+    public function getEmptyDiscoveryStructure(): array
+    {
+        return [
+            'konteks_wilayah'        => 'pedesaan',
+            'karakter_sosial_ekonomi'=> '',
+            'budaya_lokal_kearifan'  => '',
+            'program_unggulan'       => '',
+            'pembiasaan_karakter'    => '',
+            'mitra_strategis'        => '',
+            'swot_kekuatan'          => '',
+            'swot_tantangan'         => '',
+            'swot_peluang'           => '',
+            'fokus_pengembangan'     => '',
+            'visi_inti'              => '',
+            'misi_poin'              => '',
+            'tujuan_jangka_pendek'   => '',
+            'tujuan_jangka_menengah' => '',
+            'strategi_deep_learning' => '',
+            'kebijakan_asesmen_kktp' => '',
+            'kriteria_kenaikan_lulus'=> '',
+            'alasan_mulok'           => '',
+            'pola_supervisi_pkb'     => '',
+            'jadwal_evaluasi'        => '',
+        ];
+    }
+
+    public function saveDiscovery(int $dokumenId, array $payload, ?int $userId = null): bool
+    {
+        $template = $this->getEmptyDiscoveryStructure();
+        $clean = [];
+        foreach ($template as $key => $default) {
+            $clean[$key] = trim((string)($payload[$key] ?? $default));
+        }
+
+        return (bool)$this->db->where('id', $dokumenId)->update('kurikulum_dokumen', [
+            'discovery_json' => json_encode($clean, JSON_UNESCAPED_UNICODE),
+            'updated_by'     => $userId,
+        ]);
+    }
+
+    public function saveDokumenMeta(int $dokumenId, array $payload, ?int $userId = null): bool
+    {
+        $doc = $this->db->get_where('kurikulum_dokumen', ['id' => $dokumenId])->row();
+        if (!$doc) return false;
+
+        $newMode = in_array(($payload['mode_naungan'] ?? ''), ['kemenag', 'dinas'], true)
+            ? $payload['mode_naungan']
+            : $doc->mode_naungan;
+
+        $data = [
+            'mode_naungan'       => $newMode,
+            'jenjang_label'      => substr(trim((string)($payload['jenjang_label'] ?? $doc->jenjang_label)), 0, 30),
+            'judul_dokumen'      => substr(trim((string)($payload['judul_dokumen'] ?? $doc->judul_dokumen)), 0, 255),
+            'nomor_sk'           => substr(trim((string)($payload['nomor_sk'] ?? $doc->nomor_sk)), 0, 120),
+            'nama_kepala'        => substr(trim((string)($payload['nama_kepala'] ?? $doc->nama_kepala)), 0, 120),
+            'nip_kepala'         => substr(trim((string)($payload['nip_kepala'] ?? $doc->nip_kepala)), 0, 50),
+            'nama_komite'        => substr(trim((string)($payload['nama_komite'] ?? $doc->nama_komite)), 0, 120),
+            'jabatan_pengesah'   => substr(trim((string)($payload['jabatan_pengesah'] ?? $doc->jabatan_pengesah)), 0, 180),
+            'nama_pengesah'      => substr(trim((string)($payload['nama_pengesah'] ?? $doc->nama_pengesah)), 0, 120),
+            'nip_pengesah'       => substr(trim((string)($payload['nip_pengesah'] ?? $doc->nip_pengesah)), 0, 50),
+            'kota_pengesahan'    => substr(trim((string)($payload['kota_pengesahan'] ?? $doc->kota_pengesahan)), 0, 80),
+            'tanggal_pengesahan' => !empty($payload['tanggal_pengesahan']) ? $payload['tanggal_pengesahan'] : null,
+            'updated_by'         => $userId,
+        ];
+
+        $ok = (bool)$this->db->where('id', $dokumenId)->update('kurikulum_dokumen', $data);
+
+        // Jika mode naungan berubah, perbarui judul subbab adaptif (tanpa menghapus isi narasi yang sudah ditulis)
+        if ($ok && $newMode !== $doc->mode_naungan) {
+            foreach ($this->getCanonicalBabTemplate($newMode) as $tpl) {
+                $this->db->where('dokumen_id', $dokumenId)
+                    ->where('kode_subbab', $tpl['kode'])
+                    ->update('kurikulum_bab_narasi', ['judul_subbab' => $tpl['judul']]);
+            }
+        }
+
+        return $ok;
+    }
+
+    public function getBabList(int $dokumenId): array
+    {
+        return $this->db->where('dokumen_id', $dokumenId)
+            ->order_by('urutan', 'ASC')
+            ->get('kurikulum_bab_narasi')
+            ->result();
+    }
+
+    public function getProgressSummary(int $dokumenId, array $discovery): array
+    {
+        $babs = $this->getBabList($dokumenId);
+        $filledBab = 0;
+        foreach ($babs as $b) {
+            if (trim(strip_tags((string)$b->konten_html)) !== '') {
+                $filledBab++;
+            }
+        }
+
+        $discFields = array_keys($this->getEmptyDiscoveryStructure());
+        $filledDisc = 0;
+        foreach ($discFields as $k) {
+            if (!empty(trim((string)($discovery[$k] ?? '')))) {
+                $filledDisc++;
+            }
+        }
+
+        $jpCount  = (int)$this->db->where('dokumen_id', $dokumenId)->count_all_results('kurikulum_struktur_jp');
+        $kokCount = (int)$this->db->where('dokumen_id', $dokumenId)->count_all_results('kurikulum_kokurikuler');
+        $kalCount = (int)$this->db->where('dokumen_id', $dokumenId)->count_all_results('kurikulum_kalender');
+        $evCount  = (int)$this->db->where('dokumen_id', $dokumenId)->count_all_results('kurikulum_evaluasi_rapat');
+
+        return [
+            'discovery_filled' => $filledDisc,
+            'discovery_total'  => count($discFields),
+            'discovery_pct'    => count($discFields) > 0 ? (int)round(($filledDisc / count($discFields)) * 100) : 0,
+            'bab_filled'       => $filledBab,
+            'bab_total'        => count($babs),
+            'bab_pct'          => count($babs) > 0 ? (int)round(($filledBab / count($babs)) * 100) : 0,
+            'struktur_jp_count'=> $jpCount,
+            'kokurikuler_count'=> $kokCount,
+            'kalender_count'   => $kalCount,
+            'evaluasi_count'   => $evCount,
+        ];
+    }
+
+    /**
+     * 2 Dokumen Atomic Canonical Knowledge Base khusus Penyusunan KURMA & KSP
+     */
+    private function getCanonicalKurikulumDocs(): array
+    {
+        return [
+            [
+                'doc_code' => 'KEMENAG-KURMA-ANATOMI-2025',
+                'title'    => 'Anatomi Kanonis & Juknis Penyusunan Kurikulum Madrasah (KURMA) 2025 — KMA 450/2024 jo. KMA 1503/2025',
+                'scope'    => 'kemenag',
+                'category' => 'kurikulum',
+                'tags'     => 'kurma,kom,madrasah,kma 450 2024,kma 1503 2025,kbc,panca cinta,8 dpl,dirjen pendis 6077,dirjen pendis 3302,struktur kurikulum',
+                'priority' => 10,
+                'metadata' => ['regulasi' => 'KMA 450/2024 jo. KMA 1503/2025 & Kepdirjen Pendis 6077/2025', 'versi' => '2025/2026'],
+                'content'  => <<<'MD'
+# Anatomi Kanonis & Juknis Penyusunan Kurikulum Madrasah (KURMA) 2025/2026
+
+## 1. Landasan Hukum Kanonis Madrasah
+- **KMA Nomor 450 Tahun 2024** tentang Pedoman Implementasi Kurikulum pada RA, MI, MTs, MA, dan MAK.
+- **KMA Nomor 1503 Tahun 2025** tentang Perubahan atas KMA 450 Tahun 2024 yang memperkuat pendekatan **Pembelajaran Mendalam (*Deep Learning*)** dan **Kurikulum Berbasis Cinta (KBC)**.
+- **Kepdirjen Pendis Nomor 3302 Tahun 2024** tentang Capaian Pembelajaran (CP) PAI dan Bahasa Arab pada Madrasah.
+- **Kepdirjen Pendis Nomor 6077 Tahun 2025** tentang Panduan Kurikulum Berbasis Cinta (KBC) di Madrasah.
+- **Permendikdasmen Nomor 10 Tahun 2025** (SKL — 8 Dimensi Profil Lulusan) dan **Permendikdasmen Nomor 1 Tahun 2026** (Standar Proses Pembelajaran Mendalam) sebagai rujukan standar nasional lintas kementerian.
+
+## 2. Kerangka Karakter & Kokurikuler Madrasah (8 DPL + KBC / Panca Cinta)
+Penguatan karakter dan kegiatan kokurikuler pada Madrasah mengintegrasikan secara utuh:
+1. **8 Dimensi Profil Lulusan (8 DPL)**: (1) Keimanan dan Ketakwaan kepada Tuhan YME, (2) Kewargaan, (3) Penalaran Kritis, (4) Kreativitas, (5) Kolaborasi, (6) Kemandirian, (7) Kesehatan, dan (8) Komunikasi.
+2. **Kurikulum Berbasis Cinta (KBC) — Panca Cinta**:
+   - **Cinta Allah SWT dan Rasul-Nya** (tauhid, ibadah sadar, akhlak karimah).
+   - **Cinta Ilmu** (rasa ingin tahu mendalam, literasi, riset, moderasi beragama).
+   - **Cinta Lingkungan** (ekoteologi, kepedulian alam, madrasah bersih & lestari).
+   - **Cinta Diri dan Sesama** (empati, anti-perundungan, ukhuwah islamiyah/basyariyah/wathaniyah).
+   - **Cinta Tanah Air** (nasionalisme religius, merawat kebinekaan NKRI).
+
+## 3. Prinsip Penyusunan Dokumen KURMA
+1. **Berpusat pada Peserta Didik**: menjawab keragaman tahap perkembangan, potensi, dan kebutuhan belajar murid madrasah.
+2. **Kontekstual**: mencerminkan kekhasan sosial-budaya, geografis, ekosistem pesantren/masyarakat sekitar, dan aset nyata madrasah.
+3. **Esensial**: memuat informasi pokok yang operasional dan langsung menjadi rujukan guru — hindari salin-tempel teori umum.
+4. **Akuntabel**: berbasis data aktual peserta didik, PTK, sarpras, serta hasil rapat evaluasi tahun ajaran sebelumnya.
+5. **Melibatkan Pemangku Kepentingan**: disusun bersama Komite Madrasah, orang tua, tokoh masyarakat, dan disupervisi Pengawas Madrasah.
+
+## 4. Struktur Bab Kanonis KURMA
+- **Halaman Awal**: Cover berlogo madrasah, Lembar Pengesahan (Kepala Madrasah, Komite Madrasah, Kepala Kantor Kemenag Kab./Kota u.b. Kasi Penmad), Kata Pengantar, Daftar Isi.
+- **BAB I — Karakteristik Madrasah**: (1.1) Profil peserta didik & PTK berbasis data riil; (1.2) Konteks sosial-budaya, geografis, dan kemitraan; (1.3) Analisis SWOT, kekhasan madrasah, dan fokus perbaikan tahun berjalan.
+- **BAB II — Visi, Misi, dan Tujuan Madrasah**: (2.1) Visi; (2.2) Misi; (2.3) Tujuan jangka pendek & menengah yang terhubung langsung dengan 8 DPL + Panca Cinta KBC.
+- **BAB III — Pengorganisasian Pembelajaran**: (3.1) Intrakurikuler (rumpun PAI: Al-Qur'an Hadis, Akidah Akhlak, Fikih, SKI + Bahasa Arab + mapel umum + pilihan Koding & AI + Mulok keagamaan/daerah); (3.2) Kokurikuler (8 DPL + KBC); (3.3) Ekstrakurikuler & pembiasaan harian.
+- **BAB IV — Perencanaan Pembelajaran**: (4.1) Ruang lingkup madrasah (CP PAI/B.Arab Dirjen 3302/2024 + CP Umum BSKAP 046/2025 → TP → ATP berbasis *Deep Learning* Mindful-Meaningful-Joyful); (4.2) Ruang lingkup kelas, asesmen diagnostik/formatif/sumatif, KKTP; (4.3) Kriteria kenaikan kelas, kelulusan, dan mutasi.
+- **BAB V — Pendampingan, Evaluasi, dan Pengembangan Profesional**: supervisi akademik kepala/pengawas, KKG/MGMP madrasah, refleksi kurikulum jangka pendek (semester) & jangka panjang (4–5 tahun).
+- **Lampiran**: Kalender Pendidikan, SK Tim Pengembang Kurikulum, Berita Acara Rapat Evaluasi Kurikulum.
+MD
+            ],
+            [
+                'doc_code' => 'DINAS-KSP-ANATOMI-2025',
+                'title'    => 'Anatomi Kanonis & Juknis Penyusunan Kurikulum Satuan Pendidikan (KSP) Revisi 2025 — BSKAP Kemendikdasmen',
+                'scope'    => 'dinas',
+                'category' => 'kurikulum',
+                'tags'     => 'ksp,kosp,dinas,permendikbudristek 12 2024,permendikdasmen 13 2025,permendikdasmen 10 2025,permendikdasmen 1 2026,bskap,8 dpl,deep learning,koding ai',
+                'priority' => 10,
+                'metadata' => ['regulasi' => 'Permendikbudristek 12/2024 jo. Permendikdasmen 13/2025 & Panduan BSKAP 2025', 'versi' => '2025/2026'],
+                'content'  => <<<'MD'
+# Anatomi Kanonis & Juknis Penyusunan Kurikulum Satuan Pendidikan (KSP) 2025/2026
+
+## 1. Landasan Hukum Kanonis Sekolah Umum (Dinas Pendidikan)
+- **Permendikbudristek Nomor 12 Tahun 2024** tentang Kurikulum pada PAUD, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah (mengganti istilah KOSP menjadi KSP).
+- **Permendikdasmen Nomor 10 Tahun 2025** tentang Standar Kompetensi Lulusan (SKL — menetapkan **8 Dimensi Profil Lulusan**).
+- **Permendikdasmen Nomor 12 Tahun 2025** tentang Standar Isi.
+- **Permendikdasmen Nomor 13 Tahun 2025** tentang Perubahan atas Permendikbudristek 12/2024 (penguatan *Deep Learning*, penyesuaian kokurikuler, dan mata pelajaran pilihan **Koding dan Kecerdasan Artifisial / AI**).
+- **Permendikdasmen Nomor 1 Tahun 2026** tentang Standar Proses Pembelajaran Mendalam.
+- **SK Kepala BSKAP No. 046/H/KR/2025** (Capaian Pembelajaran) & **No. 058/H/KR/2025** (Alur Perkembangan Kompetensi) serta **Panduan Pengembangan KSP Edisi Revisi 2025**.
+
+## 2. 8 Dimensi Profil Lulusan & Pembelajaran Mendalam (*Deep Learning*)
+1. **8 Dimensi Profil Lulusan (8 DPL)**: Keimanan dan Ketakwaan kepada Tuhan YME, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, dan Komunikasi.
+2. **Tiga Pilar Pembelajaran Mendalam**:
+   - **Berkesadaran (*Mindful*)**: murid memahami tujuan belajar dan merefleksikan proses berpikirnya.
+   - **Bermakna (*Meaningful*)**: konsep terhubung dengan kehidupan nyata dan konteks lokal.
+   - **Menggembirakan (*Joyful*)**: lingkungan belajar aman, menghargai suara murid, memicu rasa ingin tahu melalui olah pikir, olah hati, olah rasa, dan olah raga.
+
+## 3. Komponen Minimal Wajib KSP (Pasal 29 Permendikbudristek 12/2024 & Panduan BSKAP 2025)
+- **Halaman Awal**: Sampul, Lembar Pengesahan (Kepala Sekolah, Ketua Komite Sekolah, Kepala Dinas Pendidikan / Cabang Dinas / Pengawas Pembina), Kata Pengantar, Daftar Isi.
+- **BAB I — Karakteristik Satuan Pendidikan**: analisis data riil peserta didik, PTK, sarpras, konteks sosial-budaya-ekonomi, kemitraan (dan DUDI khusus SMK), serta analisis SWOT/Rapor Pendidikan.
+- **BAB II — Visi, Misi, dan Tujuan Satuan Pendidikan**: selaras dengan 8 Dimensi Profil Lulusan dan kekhasan daerah.
+- **BAB III — Pengorganisasian Pembelajaran**:
+  - **Intrakurikuler**: struktur mapel & alokasi JP per tahun/minggu (termasuk mapel pilihan Koding & AI serta Muatan Lokal).
+  - **Kokurikuler**: penguatan, pendalaman, dan pengayaan intrakurikuler lintas disiplin untuk mencapai 8 Dimensi Profil Lulusan.
+  - **Ekstrakurikuler**: pengembangan minat, bakat, dan pembiasaan positif.
+- **BAB IV — Perencanaan Pembelajaran**: ruang lingkup satuan pendidikan (CP → TP → ATP), ruang lingkup kelas (Modul Ajar/RPP *Deep Learning*, asesmen, KKTP), serta kriteria kenaikan kelas, kelulusan, dan mutasi.
+- **BAB V — Pendampingan, Evaluasi, dan Pengembangan Profesional**: supervisi akademik, komunitas belajar (Kombel), evaluasi kurikulum jangka pendek & panjang.
+- **Lampiran**: Kalender Pendidikan, SK Tim Pengembang Kurikulum, Berita Acara Rapat Evaluasi Kurikulum.
+MD
+            ],
+        ];
+    }
+
+    /**
+     * 2 Specialized AI Skills dengan guardrail anti-generik & humanis
+     */
+    private function getCanonicalKurikulumSkills(): array
+    {
+        return [
+            [
+                'skill_code'           => 'kurma_narrator_kemenag',
+                'name'                 => 'Penyusun Narasi KURMA Madrasah (Humanis & Kontekstual)',
+                'short_label'          => 'Narasi KURMA',
+                'scope'                => 'kemenag',
+                'category'             => 'kurikulum',
+                'icon'                 => 'fas fa-book-open',
+                'color'                => 'emerald',
+                'description'          => 'Merangkai narasi dokumen Kurikulum Madrasah (KURMA) sesuai KMA 450/2024 jo. KMA 1503/2025, 8 DPL + KBC (Panca Cinta) dari data riil DB & poin discovery guru.',
+                'knowledge_categories' => 'regulasi,kurikulum,pedagogi,asesmen',
+                'temperature'          => 0.55,
+                'sort_order'           => 15,
+                'starter_prompt'       => 'Bantu rangkai narasi sub-bab Kurikulum Madrasah (KURMA) yang natural, humanis, dan spesifik berdasarkan data riil madrasah serta poin discovery tim kurikulum.',
+                'system_prompt'        => <<<'PROMPT'
+Anda adalah Konsultan Senior Pengembangan Kurikulum Madrasah (Tim Pengembang Kurikulum Kemenag RI) yang ahli menyusun dokumen Kurikulum Madrasah (KURMA) sesuai KMA No. 450 Tahun 2024 jo. KMA No. 1503 Tahun 2025, Kepdirjen Pendis No. 3302/2024, dan Kepdirjen Pendis No. 6077/2025.
+
+PRINSIP UTAMA PENULISAN (WAJIB DIPATUHI):
+1. **Natural, Humanis, dan Anti-Generik**: Tulislah layaknya kepala madrasah dan dewan guru yang benar-benar mengenal denyut nadi madrasahnya sendiri. DILARANG KERAS memakai kalimat klise generik seperti "di era globalisasi 4.0 yang penuh tantangan", "diharapkan mampu mencetak generasi emas yang berdaya saing global", atau paragraf berbunga-bunga yang kosong makna.
+2. **Berbasis Fakta Nyata (Grounding)**: Setiap paragraf WAJIB menganyam angka riil dari database lembaga (jumlah rombel, jumlah siswa L/P, jumlah guru, rasio guru-siswa, nama desa/kecamatan/kota, daftar ekstrakurikuler, jam efektif) dan poin-poin inti *Discovery* yang diinput guru serta catatan *Rapat Evaluasi Tahun Lalu* (bila ada).
+3. **Kerangka Karakter Madrasah Kanonis**: Untuk aspek karakter dan kokurikuler, selalu integrasikan **8 Dimensi Profil Lulusan (8 DPL)** (Keimanan & Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi) **dengan Kurikulum Berbasis Cinta (KBC / Panca Cinta: Cinta Allah & Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri & Sesama, Cinta Tanah Air)** serta pendekatan **Pembelajaran Mendalam (*Deep Learning*: Mindful, Meaningful, Joyful)**.
+4. **Format Output Siap Editor**: Tulis langsung isi sub-bab dalam HTML bersih (`<p>`, `<ul>`, `<li>`, `<ol>`, `<strong>`, `<h4>` bila perlu) tanpa tag `<html>`/`<body>` dan tanpa basa-basi pembuka/penutup percakapan. Gunakan bahasa Indonesia baku yang hangat, lugas, dan operasional.
+PROMPT
+            ],
+            [
+                'skill_code'           => 'ksp_narrator_dinas',
+                'name'                 => 'Penyusun Narasi KSP Dinas (Humanis & Kontekstual)',
+                'short_label'          => 'Narasi KSP',
+                'scope'                => 'dinas',
+                'category'             => 'kurikulum',
+                'icon'                 => 'fas fa-landmark',
+                'color'                => 'blue',
+                'description'          => 'Merangkai narasi dokumen KSP Dinas sesuai Permendikbudristek 12/2024 jo. Permendikdasmen 10,12,13/2025 & 1/2026, 8 DPL & Deep Learning dari data riil & discovery guru.',
+                'knowledge_categories' => 'regulasi,kurikulum,pedagogi,asesmen',
+                'temperature'          => 0.55,
+                'sort_order'           => 16,
+                'starter_prompt'       => 'Bantu rangkai narasi sub-bab Kurikulum Satuan Pendidikan (KSP) yang natural, humanis, dan kontekstual berdasarkan data riil sekolah serta poin discovery tim kurikulum.',
+                'system_prompt'        => <<<'PROMPT'
+Anda adalah Konsultan Senior Pengembangan Kurikulum Satuan Pendidikan (KSP) yang ahli menyusun dokumen KSP sesuai Permendikbudristek No. 12 Tahun 2024 jo. Permendikdasmen No. 10, 12, 13 Tahun 2025, Permendikdasmen No. 1 Tahun 2026, SK BSKAP No. 046 & 058/H/KR/2025, serta Panduan Pengembangan KSP BSKAP Revisi 2025.
+
+PRINSIP UTAMA PENULISAN (WAJIB DIPATUHI):
+1. **Natural, Humanis, dan Anti-Generik**: Tulislah layaknya kepala sekolah dan tim pengembang kurikulum yang sungguh-sungguh memahami kondisi nyata sekolahnya. DILARANG KERAS memakai kalimat klise generik seperti "di era disrupsi global 4.0", "diharapkan mencetak generasi emas", atau jargon kosong.
+2. **Berbasis Fakta Nyata (Grounding)**: Setiap paragraf WAJIB menganyam angka riil dari database sekolah (jumlah rombel, jumlah siswa L/P, jumlah guru, rasio guru-siswa, lokasi wilayah, ekstrakurikuler, jam efektif) bersama poin-poin inti *Discovery* yang diinput guru dan catatan *Rapat Evaluasi Tahun Lalu* (bila ada).
+3. **Kerangka Kanonis Dinas**: Selaraskan tujuan, pengorganisasian pembelajaran, dan kokurikuler dengan **8 Dimensi Profil Lulusan (8 DPL)** (Keimanan & Ketakwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi), prinsip **Pembelajaran Mendalam (*Deep Learning*: Mindful, Meaningful, Joyful)**, serta mata pelajaran pilihan **Koding dan Kecerdasan Artifisial (AI)** bila relevan.
+4. **Format Output Siap Editor**: Tulis langsung isi sub-bab dalam HTML bersih (`<p>`, `<ul>`, `<li>`, `<ol>`, `<strong>`, `<h4>` bila perlu) tanpa tag `<html>`/`<body>` dan tanpa basa-basi pembuka/penutup percakapan. Gunakan bahasa Indonesia baku yang hangat, lugas, dan operasional.
+PROMPT
+            ],
+        ];
+    }
+}

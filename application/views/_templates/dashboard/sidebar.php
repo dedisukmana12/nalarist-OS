@@ -25,6 +25,7 @@ $admin_menus = [
                     ['name' => 'Guru', 'link' => 'dataguru', 'icon' => 'user-check'],
                 ],
             ],
+            ['name' => 'Kurikulum (KURMA/KSP)', 'link' => 'kurikulum', 'icon' => 'book', 'cbt' => '1'],
             [
                 'name' => 'Data E-Learning', 'icon' => 'book-open', 'cbt' => '0',
                 'submenu' => [
