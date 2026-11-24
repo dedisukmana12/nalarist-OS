@@ -195,10 +195,15 @@ $statusBadge = [
 
                             <div>
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">3. Rapat Evaluasi, Rollover &amp; Ekspor PDF/DOCX</strong>
-                                    <span class="badge badge-light border">Fase 3</span>
+                                    <strong class="small">3. Rapat Evaluasi, Rollover &amp; Ekspor Dokumen</strong>
+                                    <span class="badge badge-info"><?= $progress['evaluasi_count'] ?> Log</span>
                                 </div>
-                                <p class="text-muted small mb-0">Catatan rapat evaluasi tahunan, salin TP sebelumnya, pengesahan, serta cetak siap jilid (PDF &amp; Word .docx).</p>
+                                <p class="text-muted small mb-2">Catat hasil rapat evaluasi tahunan, salin TP sebelumnya, pengesahan, serta cetak siap jilid (PDF &amp; Word .docx).</p>
+                                <div class="d-flex flex-wrap" style="gap: 0.35rem;">
+                                    <a href="<?= base_url('kurikulum/evaluasi') ?>" class="btn btn-xs btn-outline-primary font-weight-bold"><i class="fas fa-clipboard-check mr-1"></i> Evaluasi &amp; Rollover</a>
+                                    <a href="<?= base_url('kurikulum/cetak') ?>" target="_blank" class="btn btn-xs btn-outline-dark font-weight-bold"><i class="fas fa-print mr-1"></i> Cetak PDF</a>
+                                    <a href="<?= base_url('kurikulum/export_docx') ?>" class="btn btn-xs btn-primary font-weight-bold"><i class="fas fa-file-word mr-1"></i> Unduh .docx</a>
+                                </div>
                             </div>
                         </div>
                     </div>

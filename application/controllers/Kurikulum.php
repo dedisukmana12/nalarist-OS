@@ -455,4 +455,162 @@ class Kurikulum extends CI_Controller
         $ok  = $this->kurikulum->deleteKalender((int)$ctx['dokumen']->id, $id);
         $this->outputJson(['status' => $ok, 'message' => $ok ? 'Agenda dihapus.' : 'Gagal menghapus.']);
     }
+
+    /**
+     * =========================================================================
+     * FASE 3: RAPAT EVALUASI TAHUNAN TPK, ROLLOVER TP & WORKFLOW PENGESAHAN
+     * =========================================================================
+     */
+    public function evaluasi()
+    {
+        $ctx       = $this->getActiveContext();
+        $dokumen   = $ctx['dokumen'];
+        $items     = $this->kurikulum->getEvaluasiList((int)$dokumen->id);
+        $otherDocs = $this->kurikulum->getOtherDokumenList((int)$dokumen->id);
+        $isKemenag = ($dokumen->mode_naungan === 'kemenag');
+
+        $data = [
+            'judul'      => 'Rapat Evaluasi Tahunan, Rollover & Pengesahan',
+            'subjudul'   => 'Dokumentasi Peninjauan Kurikulum TPK, Salin TP Sebelumnya & Status Pengesahan',
+            'dokumen'    => $dokumen,
+            'items'      => $items,
+            'other_docs' => $otherDocs,
+            'is_kemenag' => $isKemenag,
+        ];
+
+        $this->renderAdminView('kurikulum/evaluasi.php', $data);
+    }
+
+    public function save_evaluasi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx     = $this->getActiveContext();
+        $user    = $this->ion_auth->user()->row();
+        $payload = $this->input->post(null, true);
+        $ok      = $this->kurikulum->saveEvaluasi((int)$ctx['dokumen']->id, is_array($payload) ? $payload : [], $user ? (int)$user->id : null);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Catatan rapat evaluasi kurikulum berhasil disimpan.' : 'Gagal menyimpan catatan evaluasi.',
+        ]);
+    }
+
+    public function delete_evaluasi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx = $this->getActiveContext();
+        $id  = (int)$this->input->post('id');
+        $ok  = $this->kurikulum->deleteEvaluasi((int)$ctx['dokumen']->id, $id);
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Catatan evaluasi dihapus.' : 'Gagal menghapus.']);
+    }
+
+    public function update_status()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx     = $this->getActiveContext();
+        $user    = $this->ion_auth->user()->row();
+        $status  = trim((string)$this->input->post('status', true));
+        $catatan = trim((string)$this->input->post('catatan_reviu', true));
+
+        $ok = $this->kurikulum->updateStatusWorkflow((int)$ctx['dokumen']->id, $status, $catatan, $user ? (int)$user->id : null);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Status dokumen kurikulum diperbarui menjadi ' . strtoupper($status) . '.' : 'Gagal memperbarui status.',
+        ]);
+    }
+
+    public function rollover()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx   = $this->getActiveContext();
+        $user  = $this->ion_auth->user()->row();
+        $srcId = (int)$this->input->post('source_dokumen_id');
+        if ($srcId <= 0) {
+            $this->outputJson(['status' => false, 'message' => 'Pilih dokumen sumber tahun ajaran sebelumnya.'], 400);
+            return;
+        }
+
+        $res = $this->kurikulum->rolloverFromDokumen(
+            (int)$ctx['dokumen']->id,
+            $srcId,
+            $ctx['id_tp'],
+            $ctx['id_smt'],
+            $ctx['setting'],
+            $user ? (int)$user->id : null
+        );
+        $this->outputJson($res);
+    }
+
+    /**
+     * =========================================================================
+     * FASE 3: CETAK PDF SIAP JILID & EKSPOR WORD (.DOCX)
+     * =========================================================================
+     */
+    private function buildFullBundle(array $ctx): array
+    {
+        $docId = (int)$ctx['dokumen']->id;
+        return [
+            'dokumen'     => $ctx['dokumen'],
+            'discovery'   => $ctx['discovery'],
+            'stats'       => $ctx['stats'],
+            'setting'     => $ctx['setting'],
+            'tp'          => $ctx['tp'],
+            'smt'         => $ctx['smt'],
+            'babs'        => $this->kurikulum->getBabList($docId),
+            'struktur_jp' => $this->kurikulum->getStrukturJp($docId),
+            'kokurikuler' => $this->kurikulum->getKokurikulerList($docId),
+            'kalender'    => $this->kurikulum->getKalenderList($docId),
+            'evaluasi'    => $this->kurikulum->getEvaluasiList($docId),
+            'is_kemenag'  => ($ctx['dokumen']->mode_naungan === 'kemenag'),
+        ];
+    }
+
+    public function cetak()
+    {
+        $ctx    = $this->getActiveContext();
+        $bundle = $this->buildFullBundle($ctx);
+        $this->load->view('kurikulum/cetak.php', $bundle);
+    }
+
+    public function export_docx()
+    {
+        $ctx    = $this->getActiveContext();
+        $bundle = $this->buildFullBundle($ctx);
+
+        $this->load->library('KurikulumDocxExporter');
+        $tmpPath = $this->kurikulumdocxexporter->buildDocxFile($bundle);
+
+        $prefix = ($ctx['dokumen']->mode_naungan === 'kemenag') ? 'KURMA' : 'KSP';
+        $namaSek = preg_replace('/[^A-Za-z0-9]+/', '_', (string)($ctx['stats']['sekolah'] ?: 'Lembaga'));
+        $thnStr  = preg_replace('/[^0-9]+/', '_', (string)($ctx['tp']->tahun ?? date('Y')));
+        $filename = trim("{$prefix}_{$namaSek}_{$thnStr}", '_') . '.docx';
+
+        if (!is_file($tmpPath)) {
+            show_error('Gagal menghasilkan file Word (.docx).', 500);
+            return;
+        }
+
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.wordprocessingml.document');
+        header('Content-Disposition: attachment; filename="' . $filename . '"');
+        header('Content-Transfer-Encoding: binary');
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
+        header('Pragma: public');
+        header('Content-Length: ' . filesize($tmpPath));
+        readfile($tmpPath);
+        @unlink($tmpPath);
+        exit;
+    }
 }

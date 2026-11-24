@@ -949,6 +949,175 @@ class Kurikulum_model extends CI_Model
         return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->delete('kurikulum_kalender');
     }
 
+    /**
+     * =========================================================================
+     * FASE 3: LOG RAPAT EVALUASI TAHUNAN, ROLLOVER TP, & WORKFLOW PENGESAHAN
+     * =========================================================================
+     */
+    public function getEvaluasiList(int $dokumenId): array
+    {
+        return $this->db->where('dokumen_id', $dokumenId)
+            ->order_by('tanggal_rapat', 'DESC')
+            ->order_by('id', 'DESC')
+            ->get('kurikulum_evaluasi_rapat')
+            ->result();
+    }
+
+    public function saveEvaluasi(int $dokumenId, array $row, ?int $userId = null): bool
+    {
+        $uraian = trim((string)($row['uraian_evaluasi'] ?? ''));
+        $tgl    = trim((string)($row['tanggal_rapat'] ?? date('Y-m-d')));
+        if ($uraian === '') return false;
+
+        $jenisAllowed = ['dipertahankan', 'disempurnakan', 'ditambahkan', 'dihapus'];
+        return (bool)$this->db->insert('kurikulum_evaluasi_rapat', [
+            'dokumen_id'         => $dokumenId,
+            'tanggal_rapat'      => $tgl,
+            'pimpinan_rapat'     => substr(trim((string)($row['pimpinan_rapat'] ?? '')), 0, 120),
+            'komponen_terdampak' => substr(trim((string)($row['komponen_terdampak'] ?? 'Umum')), 0, 80),
+            'jenis_tindakan'     => in_array(($row['jenis_tindakan'] ?? ''), $jenisAllowed, true) ? $row['jenis_tindakan'] : 'disempurnakan',
+            'uraian_evaluasi'    => $uraian,
+            'tindak_lanjut'      => trim((string)($row['tindak_lanjut'] ?? '')),
+            'created_by'         => $userId,
+        ]);
+    }
+
+    public function deleteEvaluasi(int $dokumenId, int $id): bool
+    {
+        return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->delete('kurikulum_evaluasi_rapat');
+    }
+
+    public function updateStatusWorkflow(int $dokumenId, string $status, string $catatanReviu = '', ?int $userId = null): bool
+    {
+        if (!in_array($status, ['draft', 'reviu', 'disahkan'], true)) {
+            return false;
+        }
+        $data = [
+            'status'        => $status,
+            'catatan_reviu' => trim($catatanReviu),
+            'updated_by'    => $userId,
+        ];
+        if ($status === 'disahkan') {
+            $doc = $this->db->get_where('kurikulum_dokumen', ['id' => $dokumenId])->row();
+            if ($doc && empty($doc->tanggal_pengesahan)) {
+                $data['tanggal_pengesahan'] = date('Y-m-d');
+            }
+        }
+        return (bool)$this->db->where('id', $dokumenId)->update('kurikulum_dokumen', $data);
+    }
+
+    /**
+     * Daftar dokumen KURMA/KSP dari Tahun Pelajaran lain untuk fitur Rollover / Salin
+     */
+    public function getOtherDokumenList(int $excludeDokumenId): array
+    {
+        return $this->db->select('kd.id, kd.id_tp, kd.judul_dokumen, kd.mode_naungan, kd.status, mt.tahun')
+            ->from('kurikulum_dokumen kd')
+            ->join('master_tp mt', 'mt.id_tp = kd.id_tp', 'left')
+            ->where('kd.id !=', $excludeDokumenId)
+            ->order_by('kd.id_tp', 'DESC')
+            ->get()
+            ->result();
+    }
+
+    /**
+     * Rollover / Salin dari Dokumen Tahun Ajaran Sebelumnya
+     * Menyalin Discovery, Bab I-V, Struktur JP, & Kokurikuler, namun tetap menyegarkan Statistik DB tahun baru
+     */
+    public function rolloverFromDokumen(int $targetDokumenId, int $sourceDokumenId, int $targetTp, int $targetSmt, $setting, ?int $userId = null): array
+    {
+        $src = $this->db->get_where('kurikulum_dokumen', ['id' => $sourceDokumenId])->row();
+        if (!$src) {
+            return ['status' => false, 'message' => 'Dokumen sumber tahun ajaran tidak ditemukan.'];
+        }
+
+        $this->db->trans_start();
+
+        // 1. Salin discovery_json & pejabat pengesah, set status ke draft, refresh statistik DB
+        $freshStats = $this->collectAutoPullStats($targetTp, $targetSmt, $setting);
+        $this->db->where('id', $targetDokumenId)->update('kurikulum_dokumen', [
+            'discovery_json'      => $src->discovery_json,
+            'stats_snapshot_json' => json_encode($freshStats, JSON_UNESCAPED_UNICODE),
+            'nama_komite'         => $src->nama_komite,
+            'jabatan_pengesah'    => $src->jabatan_pengesah,
+            'nama_pengesah'       => $src->nama_pengesah,
+            'nip_pengesah'        => $src->nip_pengesah,
+            'status'              => 'draft',
+            'cloned_from_id'      => $sourceDokumenId,
+            'updated_by'          => $userId,
+        ]);
+
+        // 2. Salin narasi Bab I-V berdasarkan kode_subbab
+        $srcBabs = $this->getBabList($sourceDokumenId);
+        foreach ($srcBabs as $sb) {
+            $this->db->where('dokumen_id', $targetDokumenId)
+                ->where('kode_subbab', $sb->kode_subbab)
+                ->update('kurikulum_bab_narasi', [
+                    'konten_html'      => $sb->konten_html,
+                    'sumber_penulisan' => $sb->sumber_penulisan,
+                    'updated_by'       => $userId,
+                ]);
+        }
+
+        // 3. Salin Struktur JP
+        $srcJp = $this->getStrukturJp($sourceDokumenId);
+        if (!empty($srcJp)) {
+            $this->db->where('dokumen_id', $targetDokumenId)->delete('kurikulum_struktur_jp');
+            $jpBatch = [];
+            foreach ($srcJp as $sj) {
+                $jpBatch[] = [
+                    'dokumen_id'           => $targetDokumenId,
+                    'id_mapel'             => $sj->id_mapel,
+                    'nama_mapel'           => $sj->nama_mapel,
+                    'kelompok'             => $sj->kelompok,
+                    'tingkat'              => $sj->tingkat,
+                    'jp_intra_minggu'      => $sj->jp_intra_minggu,
+                    'jp_kokurikuler_tahun' => $sj->jp_kokurikuler_tahun,
+                    'pekan_efektif'        => $sj->pekan_efektif,
+                    'total_jp_tahun'       => $sj->total_jp_tahun,
+                    'alokasi_blok'         => $sj->alokasi_blok,
+                    'keterangan'           => $sj->keterangan,
+                    'urutan'               => $sj->urutan,
+                ];
+            }
+            $this->db->insert_batch('kurikulum_struktur_jp', $jpBatch);
+        }
+
+        // 4. Salin Program Kokurikuler
+        $srcKok = $this->getKokurikulerList($sourceDokumenId);
+        if (!empty($srcKok)) {
+            $this->db->where('dokumen_id', $targetDokumenId)->delete('kurikulum_kokurikuler');
+            $kokBatch = [];
+            foreach ($srcKok as $sk) {
+                $kokBatch[] = [
+                    'dokumen_id'       => $targetDokumenId,
+                    'nama_program'     => $sk->nama_program,
+                    'tema'             => $sk->tema,
+                    'dimensi_dpl_json' => $sk->dimensi_dpl_json,
+                    'panca_cinta_json' => $sk->panca_cinta_json,
+                    'mapel_terkait'    => $sk->mapel_terkait,
+                    'tingkat_sasaran'  => $sk->tingkat_sasaran,
+                    'semester'         => $sk->semester,
+                    'alokasi_jp'       => $sk->alokasi_jp,
+                    'bentuk_kegiatan'  => $sk->bentuk_kegiatan,
+                    'asesmen_ringkas'  => $sk->asesmen_ringkas,
+                    'urutan'           => $sk->urutan,
+                ];
+            }
+            $this->db->insert_batch('kurikulum_kokurikuler', $kokBatch);
+        }
+
+        $this->db->trans_complete();
+        if (!$this->db->trans_status()) {
+            return ['status' => false, 'message' => 'Gagal menyalin dokumen dari tahun ajaran sebelumnya.'];
+        }
+
+        return [
+            'status'  => true,
+            'message' => 'Dokumen berhasil disalin dari tahun sebelumnya dan statistik DB otomatis diperbarui ke tahun ajaran aktif!',
+        ];
+    }
+
     public function getProgressSummary(int $dokumenId, array $discovery): array
     {
         $babs = $this->getBabList($dokumenId);
