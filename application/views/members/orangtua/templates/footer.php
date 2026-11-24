@@ -12,9 +12,9 @@ $curNav = $active_nav ?? 'beranda';
         <?= nos_icon('book-open', 19) ?>
         <span>Akademik</span>
     </a>
-    <a href="<?= base_url('orangtua/ujian') ?>" class="<?= $curNav === 'ujian' ? 'active' : '' ?>">
-        <?= nos_icon('graduation', 19) ?>
-        <span>Ujian</span>
+    <a href="<?= base_url('orangtua/keuangan') ?>" class="<?= $curNav === 'keuangan' ? 'active' : '' ?>">
+        <?= nos_icon('briefcase', 19) ?>
+        <span>Keuangan</span>
     </a>
     <a href="<?= base_url('orangtua/kedisiplinan') ?>" class="<?= $curNav === 'kedisiplinan' ? 'active' : '' ?>">
         <?= nos_icon('shield', 19) ?>

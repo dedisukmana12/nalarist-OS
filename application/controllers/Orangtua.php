@@ -214,6 +214,140 @@ class Orangtua extends CI_Controller
     }
 
     /**
+     * Fase C: Portal Keuangan Orang Tua (Tagihan, Saldo Deposit, QRIS/DANA, Upload Bukti & Transparansi Kas Kelas)
+     */
+    public function keuangan()
+    {
+        $this->requireParent();
+        $this->load->model('Keuangan_model', 'keu');
+        $ctx         = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+        $cfg         = $this->keu->getConfig();
+
+        $fin = $activeChild
+            ? $this->keu->getParentFinanceSummary($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt'])
+            : ['total_tunggakan' => 0, 'saldo_deposit' => 0, 'open_count' => 0, 'lunas_count' => 0, 'open_labels' => [], 'tagihan' => []];
+
+        $transactions = $activeChild ? $this->keu->getStudentTransactions($activeChild->id_siswa, 50) : [];
+
+        $allMetodes = $this->keu->getMetode(true);
+        $metodesOrtu = array_values(array_filter($allMetodes, function ($m) {
+            return (int)$m->tampil_di_ortu === 1;
+        }));
+
+        $sukarelaItems = array_values(array_filter($this->keu->getItems(true), function ($it) {
+            return $it->sifat_tagihan === 'sukarela';
+        }));
+
+        $showKasKelas = (($cfg['kas_kelas_aktif'] ?? '1') === '1') && (($cfg['ortu_lihat_kas_kelas'] ?? '1') === '1') && $activeChild && !empty($activeChild->id_kelas);
+        $kasSummary   = $showKasKelas ? $this->keu->getKasKelasSummary($activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt']) : null;
+        $kasMutasi    = $showKasKelas ? $this->keu->getKasKelasMutasi($activeChild->id_kelas, $ctx['id_tp'], $ctx['id_smt'], 50) : [];
+
+        $data = array_merge($ctx, [
+            'judul'          => 'Keuangan & Pembayaran',
+            'active_nav'     => 'keuangan',
+            'fin'            => $fin,
+            'transactions'   => $transactions,
+            'metodes'        => $metodesOrtu,
+            'sukarela_items' => $sukarelaItems,
+            'show_kas_kelas' => $showKasKelas,
+            'kas_summary'    => $kasSummary,
+            'kas_mutasi'     => $kasMutasi,
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/keuangan', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    public function keuangan_upload_bukti()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $this->load->model('Keuangan_model', 'keu');
+        $ctx         = $this->getParentContext();
+        $user        = $ctx['user'];
+        $activeChild = $ctx['active_child'];
+
+        if (!$activeChild) {
+            $this->outputJson(['status' => false, 'message' => 'Data anak tidak ditemukan.']);
+            return;
+        }
+
+        if (empty($_FILES['bukti_file']['name'])) {
+            $this->outputJson(['status' => false, 'message' => 'Silakan unggah gambar/PDF bukti pembayaran terlebih dahulu.']);
+            return;
+        }
+
+        $dir = FCPATH . 'uploads/keuangan/bukti/';
+        if (!is_dir($dir)) @mkdir($dir, 0775, true);
+        $ext = strtolower(pathinfo($_FILES['bukti_file']['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'pdf'], true)) {
+            $this->outputJson(['status' => false, 'message' => 'Format bukti harus PNG/JPG/WEBP/PDF.']);
+            return;
+        }
+        if ((int)$_FILES['bukti_file']['size'] > 3 * 1024 * 1024) {
+            $this->outputJson(['status' => false, 'message' => 'Ukuran bukti bayar maksimal 3 MB.']);
+            return;
+        }
+
+        $fname = 'ortu_' . $activeChild->id_siswa . '_' . date('YmdHis') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+        if (!move_uploaded_file($_FILES['bukti_file']['tmp_name'], $dir . $fname)) {
+            $this->outputJson(['status' => false, 'message' => 'Gagal menyimpan file bukti bayar.']);
+            return;
+        }
+
+        $res = $this->keu->submitParentPayment([
+            'id_siswa'      => (int)$activeChild->id_siswa,
+            'tagihan_id'    => (int)$this->input->post('tagihan_id'),
+            'item_id'       => (int)$this->input->post('item_id'),
+            'metode_id'     => (int)$this->input->post('metode_id'),
+            'nominal_bayar' => (float)preg_replace('/[^0-9.]/', '', (string)$this->input->post('nominal_bayar')),
+            'bukti_file'    => 'uploads/keuangan/bukti/' . $fname,
+            'catatan'       => trim((string)$this->input->post('catatan', true)),
+            'user_id'       => (int)$user->id,
+            'id_tp'         => $ctx['id_tp'],
+            'id_smt'        => $ctx['id_smt'],
+        ]);
+
+        $this->outputJson($res);
+    }
+
+    public function keuangan_kwitansi($txId = 0)
+    {
+        $this->requireParent();
+        $this->load->model('Keuangan_model', 'keu');
+        $ctx = $this->getParentContext();
+
+        $tx = $this->keu->getReceiptById((int)$txId);
+        if (!$tx || $tx->status !== 'sah') {
+            show_404();
+            return;
+        }
+
+        // Strict ownership check: tx must belong to one of this parent's children!
+        $owns = false;
+        foreach ($ctx['children'] as $ch) {
+            if ((int)$ch->id_siswa === (int)$tx->id_siswa) {
+                $owns = true;
+                break;
+            }
+        }
+        if (!$owns) {
+            show_error('Akses ditolak.', 403);
+            return;
+        }
+
+        $this->load->view('keuangan/kwitansi.php', [
+            'tx'      => $tx,
+            'setting' => $ctx['setting'],
+        ]);
+    }
+
+    /**
      * Tahap 4: NOS Care AI CS + Chat 2-Arah Sekolah + Pesan Blast Sekolah
      */
     public function layanan()
@@ -266,6 +400,7 @@ class Orangtua extends CI_Controller
 
         $this->load->model('Komunikasi_model', 'komunikasi');
         $this->load->model('Kedisiplinan_model', 'disiplin');
+        $this->load->model('Keuangan_model', 'keu');
         $this->load->library('MantaAiClient');
 
         $ctx         = $this->getParentContext();
@@ -286,30 +421,46 @@ class Orangtua extends CI_Controller
         $aiThread = $this->komunikasi->getOrCreateAiThread($user->id, $activeChild ? $activeChild->id_siswa : null);
         $this->komunikasi->addMessage($aiThread->id, 'parent', $user->id, $message);
 
-        // Build strictly isolated Parent CS context (School FAQ + ONLY this parent's active child)
+        // Build strictly isolated Parent CS context (School FAQ + ONLY this parent's active child + payment methods)
         $faqs = $this->komunikasi->getFaqs(true);
         $faqText = '';
         foreach ($faqs as $f) {
             $faqText .= "- [{$f->kategori}] T: {$f->pertanyaan} | J: {$f->jawaban}\n";
         }
 
+        $metodes = $this->keu->getMetode(true);
+        $metodeLines = [];
+        foreach ($metodes as $m) {
+            if ((int)$m->tampil_di_ortu === 1) {
+                $metodeLines[] = "- {$m->nama} ({$m->tipe}): " . ($m->nomor_tujuan ?: '-') . ($m->atas_nama ? " a.n. {$m->atas_nama}" : '');
+            }
+        }
+        $metodeText = !empty($metodeLines) ? implode("\n", $metodeLines) : 'Hubungi Bendahara Sekolah.';
+
         $childBlock = 'Belum ada anak tertaut.';
         if ($activeChild) {
             $stats = $this->orangtua->getChildSummaryStats($activeChild->id_siswa, $activeChild->id_kelas ?? 0, $ctx['id_tp'], $ctx['id_smt']);
             $disc  = $this->disiplin->getChildDisciplineSummary($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt']);
+            $fin   = $this->keu->getParentFinanceSummary($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt']);
+            $openBills = !empty($fin['open_labels']) ? implode('; ', array_slice($fin['open_labels'], 0, 6)) : 'Tidak ada tunggakan.';
             $childBlock = "Nama Anak: {$activeChild->nama}, Kelas: " . ($activeChild->nama_kelas ?: '-') .
                 ", Log Kehadiran/Materi: {$stats['kehadiran_log']}, Tugas Selesai: {$stats['tugas_selesai']}" .
                 ", Rata-rata CBT: " . ($stats['rata_nilai_cbt'] !== null ? $stats['rata_nilai_cbt'] : 'belum ada') .
-                ", Poin Pelanggaran: {$disc['poin_pelanggaran']}, Poin Prestasi: {$disc['poin_prestasi']}.";
+                ", Poin Pelanggaran: {$disc['poin_pelanggaran']}, Poin Prestasi: {$disc['poin_prestasi']}" .
+                ", Total Sisa Tagihan: Rp " . number_format($fin['total_tunggakan'], 0, ',', '.') .
+                ", Saldo Deposit/Kelebihan Bayar: Rp " . number_format($fin['saldo_deposit'], 0, ',', '.') .
+                ", Rincian Tagihan Terbuka: {$openBills}";
         }
 
         $schoolName = !empty($setting->sekolah) ? $setting->sekolah : 'Sekolah';
         $systemPrompt = "Anda adalah NOS Care, asisten layanan pelanggan (Customer Service AI) resmi untuk orang tua di {$schoolName}.\n" .
             "ATURAN KETAT:\n" .
             "1. Jawab sopan, ringkas, jelas dalam Bahasa Indonesia.\n" .
-            "2. Gunakan informasi FAQ Sekolah dan ringkasan data anak milik orang tua ini saja. JANGAN pernah mengarang kebijakan atau menyebut data siswa lain.\n" .
-            "3. Jika orang tua mengajukan izin resmi tidak masuk, keluhan/komplain, masalah kedisiplinan/konseling BK, atau butuh konfirmasi langsung petugas, sarankan dengan ramah agar menekan tombol 'Sambungkan ke Petugas Sekolah'.\n\n" .
+            "2. Gunakan informasi FAQ Sekolah, metode pembayaran resmi, dan ringkasan data anak milik orang tua ini saja. JANGAN pernah mengarang kebijakan atau menyebut data siswa lain.\n" .
+            "3. Untuk pembayaran transfer/QRIS/DANA, arahkan orang tua ke menu Keuangan di Portal Orang Tua untuk melihat kode QRIS/rekening dan mengunggah bukti pembayaran.\n" .
+            "4. Jika orang tua mengajukan izin resmi tidak masuk, keluhan/komplain, masalah kedisiplinan/konseling BK, atau keringanan biaya, sarankan dengan ramah agar menekan tombol 'Sambungkan ke Petugas Sekolah'.\n\n" .
             "DATA ANAK ORANG TUA INI:\n{$childBlock}\n\n" .
+            "METODE PEMBAYARAN RESMI SEKOLAH:\n{$metodeText}\n\n" .
             "FAQ & SOP SEKOLAH:\n{$faqText}";
 
         $history = $this->komunikasi->getMessages($aiThread->id, 12);

@@ -875,4 +875,193 @@ class Keuangan_model extends CI_Model
             ->get()
             ->result();
     }
+
+    /* ======================================================================
+       FASE C: Parent Payment Proof Submission, Bendahara Verification & AI Context
+       ====================================================================== */
+
+    /**
+     * Parent submits payment proof (QRIS / DANA / Bank Transfer) -> enters 'menunggu_verifikasi' queue.
+     */
+    public function submitParentPayment($params)
+    {
+        $idSiswa   = (int)($params['id_siswa'] ?? 0);
+        $tagihanId = (int)($params['tagihan_id'] ?? 0);
+        $itemId    = (int)($params['item_id'] ?? 0);
+        $metodeId  = (int)($params['metode_id'] ?? 0);
+        $nominalIn = max(0.0, (float)($params['nominal_bayar'] ?? 0));
+        $buktiFile = $params['bukti_file'] ?? null;
+        $catatan   = trim((string)($params['catatan'] ?? ''));
+        $userId    = (int)($params['user_id'] ?? 0);
+        $idTp      = (int)($params['id_tp'] ?? 0);
+        $idSmt     = (int)($params['id_smt'] ?? 0);
+
+        if ($idSiswa <= 0 || $metodeId <= 0 || $nominalIn <= 0) {
+            return ['status' => false, 'message' => 'Pilih metode pembayaran dan masukkan nominal (>0).'];
+        }
+        if (empty($buktiFile)) {
+            return ['status' => false, 'message' => 'Unggah foto/tangkapan layar bukti pembayaran terlebih dahulu.'];
+        }
+
+        if ($tagihanId > 0) {
+            $tagihan = $this->db->get_where('keu_tagihan', ['id' => $tagihanId, 'id_siswa' => $idSiswa])->row();
+            if (!$tagihan) {
+                return ['status' => false, 'message' => 'Tagihan siswa tidak ditemukan.'];
+            }
+            if ($tagihan->status === 'lunas' || $tagihan->status === 'bebas') {
+                return ['status' => false, 'message' => 'Tagihan ini sudah lunas.'];
+            }
+            $itemId = (int)$tagihan->item_id;
+        } else {
+            $item = $this->db->get_where('keu_pos_item', ['id' => $itemId, 'aktif' => 1])->row();
+            if (!$item) {
+                return ['status' => false, 'message' => 'Pilih item pembayaran yang valid.'];
+            }
+        }
+
+        $noKwt = $this->generateNoKwitansi();
+        $ok = (bool)$this->db->insert('keu_transaksi', [
+            'no_kwitansi'        => $noKwt,
+            'tagihan_id'         => $tagihanId > 0 ? $tagihanId : null,
+            'item_id'            => $itemId,
+            'id_siswa'           => $idSiswa,
+            'id_tp'              => $idTp ?: null,
+            'id_smt'             => $idSmt ?: null,
+            'metode_id'          => $metodeId,
+            'tanggal_bayar'      => date('Y-m-d H:i:s'),
+            'nominal_bayar'      => $nominalIn,
+            'nominal_diterapkan' => 0.00,
+            'nominal_kelebihan'  => 0.00,
+            'pakai_deposit'      => 0.00,
+            'sumber'             => 'orangtua',
+            'bukti_file'         => $buktiFile,
+            'status'             => 'menunggu_verifikasi',
+            'catatan'            => $catatan,
+            'created_by'         => $userId,
+        ]);
+
+        return [
+            'status'      => $ok,
+            'no_kwitansi' => $noKwt,
+            'message'     => $ok ? 'Bukti pembayaran berhasil dikirim (' . $noKwt . '). Menunggu verifikasi Bendahara Sekolah.' : 'Gagal mengirim bukti pembayaran.',
+        ];
+    }
+
+    public function getPendingVerifications($limit = 80)
+    {
+        return $this->db->select('tx.*, kpi.nama AS nama_item, kt.periode_label, kt.nominal_netto, kt.total_terbayar, km.nama AS nama_metode, ms.nama AS nama_siswa, ms.nis, mk.nama_kelas, u.first_name AS pengirim_nama, u.phone AS pengirim_hp')
+            ->from('keu_transaksi tx')
+            ->join('keu_pos_item kpi', 'kpi.id = tx.item_id', 'left')
+            ->join('keu_tagihan kt', 'kt.id = tx.tagihan_id', 'left')
+            ->join('keu_metode_bayar km', 'km.id = tx.metode_id', 'left')
+            ->join('master_siswa ms', 'ms.id_siswa = tx.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left')
+            ->join('users u', 'u.id = tx.created_by', 'left')
+            ->where('tx.status', 'menunggu_verifikasi')
+            ->order_by('tx.id', 'ASC')
+            ->limit((int)$limit)
+            ->get()
+            ->result();
+    }
+
+    /**
+     * Bendahara approves or rejects parent-submitted payment proof atomically.
+     */
+    public function verifyParentPayment($txId, $approve, $adminUserId, $rejectNote = '')
+    {
+        $tx = $this->db->get_where('keu_transaksi', ['id' => (int)$txId])->row();
+        if (!$tx || $tx->status !== 'menunggu_verifikasi') {
+            return ['status' => false, 'message' => 'Transaksi tidak ditemukan atau sudah diverifikasi.'];
+        }
+
+        if (!$approve) {
+            $this->db->where('id', (int)$tx->id)->update('keu_transaksi', [
+                'status'      => 'ditolak',
+                'void_reason' => substr(trim($rejectNote) ?: 'Bukti pembayaran tidak sesuai / belum masuk rekening.', 0, 255),
+                'verified_by' => (int)$adminUserId,
+                'verified_at' => date('Y-m-d H:i:s'),
+            ]);
+            return ['status' => true, 'message' => 'Bukti pembayaran ditolak dan pemberitahuan tercatat.'];
+        }
+
+        $this->db->trans_start();
+
+        $nominalIn  = (float)$tx->nominal_bayar;
+        $diterapkan = $nominalIn;
+        $kelebihan  = 0.0;
+
+        if (!empty($tx->tagihan_id)) {
+            $tagihan = $this->db->get_where('keu_tagihan', ['id' => (int)$tx->tagihan_id])->row();
+            if ($tagihan) {
+                $sisa = max(0.0, round((float)$tagihan->nominal_netto - (float)$tagihan->total_terbayar, 2));
+                if ($nominalIn > $sisa) {
+                    $diterapkan = $sisa;
+                    $kelebihan  = round($nominalIn - $sisa, 2);
+                } else {
+                    $diterapkan = $nominalIn;
+                    $kelebihan  = 0.0;
+                }
+                $newPaid   = round((float)$tagihan->total_terbayar + $diterapkan, 2);
+                $newStatus = ($newPaid >= (float)$tagihan->nominal_netto) ? 'lunas' : 'cicil';
+                $this->db->where('id', (int)$tagihan->id)->update('keu_tagihan', [
+                    'total_terbayar' => $newPaid,
+                    'status'         => $newStatus,
+                ]);
+            }
+        }
+
+        $this->db->where('id', (int)$tx->id)->update('keu_transaksi', [
+            'nominal_diterapkan' => $diterapkan,
+            'nominal_kelebihan'  => $kelebihan,
+            'status'             => 'sah',
+            'verified_by'        => (int)$adminUserId,
+            'verified_at'        => date('Y-m-d H:i:s'),
+        ]);
+
+        if ($kelebihan > 0) {
+            $this->adjustStudentDeposit($tx->id_siswa, $kelebihan, 'kredit_kelebihan', $tx->id, 'Kelebihan bayar dari verifikasi ' . $tx->no_kwitansi, $adminUserId);
+        }
+
+        $this->db->trans_complete();
+        if (!$this->db->trans_status()) {
+            return ['status' => false, 'message' => 'Gagal memverifikasi pembayaran.'];
+        }
+
+        $msg = 'Pembayaran ' . $tx->no_kwitansi . ' disetujui (SAH) dan kwitansi digital aktif di Portal Orang Tua.';
+        if ($kelebihan > 0) {
+            $msg .= ' Kelebihan Rp ' . number_format($kelebihan, 0, ',', '.') . ' masuk Saldo Deposit siswa.';
+        }
+        return ['status' => true, 'message' => $msg];
+    }
+
+    /**
+     * Compact student finance summary for NOS Parent portal & NOS Care AI CS prompt context.
+     */
+    public function getParentFinanceSummary($idSiswa, $idTp, $idSmt)
+    {
+        $idSiswa = (int)$idSiswa;
+        $tagihan = $this->getTagihanList($idTp, $idSmt, ['id_siswa' => $idSiswa], 100);
+        $totalTunggakan = 0.0;
+        $openList = [];
+        $lunasCount = 0;
+
+        foreach ($tagihan as $t) {
+            if ($t->status === 'lunas' || $t->status === 'bebas') {
+                $lunasCount++;
+            } else {
+                $sisa = max(0.0, (float)$t->nominal_netto - (float)$t->total_terbayar);
+                $totalTunggakan += $sisa;
+                $openList[] = $t->nama_item . ' (' . $t->periode_label . '): sisa Rp ' . number_format($sisa, 0, ',', '.');
+            }
+        }
+
+        return [
+            'total_tunggakan' => round($totalTunggakan, 2),
+            'saldo_deposit'   => $this->getStudentDeposit($idSiswa),
+            'open_count'      => count($openList),
+            'lunas_count'     => $lunasCount,
+            'open_labels'     => $openList,
+            'tagihan'         => $tagihan,
+        ];
+    }
 }

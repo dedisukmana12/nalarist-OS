@@ -167,6 +167,7 @@ $parent_name = !empty($user->first_name) ? trim($user->first_name . ' ' . ($user
                 <a href="<?= base_url('orangtua') ?>" class="<?= $curNav === 'beranda' ? 'active' : '' ?>"><?= nos_icon('home', 15) ?> Beranda</a>
                 <a href="<?= base_url('orangtua/akademik') ?>" class="<?= $curNav === 'akademik' ? 'active' : '' ?>"><?= nos_icon('book-open', 15) ?> Akademik</a>
                 <a href="<?= base_url('orangtua/ujian') ?>" class="<?= $curNav === 'ujian' ? 'active' : '' ?>"><?= nos_icon('graduation', 15) ?> Ujian &amp; Nilai</a>
+                <a href="<?= base_url('orangtua/keuangan') ?>" class="<?= $curNav === 'keuangan' ? 'active' : '' ?>"><?= nos_icon('briefcase', 15) ?> Keuangan</a>
                 <a href="<?= base_url('orangtua/kedisiplinan') ?>" class="<?= $curNav === 'kedisiplinan' ? 'active' : '' ?>"><?= nos_icon('shield', 15) ?> Kedisiplinan</a>
                 <a href="<?= base_url('orangtua/layanan') ?>" class="<?= $curNav === 'layanan' ? 'active' : '' ?>"><?= nos_icon('sparkles', 15) ?> NOS Care</a>
                 <a href="<?= base_url('orangtua/pengumuman') ?>" class="<?= $curNav === 'pengumuman' ? 'active' : '' ?>"><?= nos_icon('megaphone', 15) ?> Pengumuman</a>

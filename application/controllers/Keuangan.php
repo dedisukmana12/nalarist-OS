@@ -227,6 +227,32 @@ class Keuangan extends CI_Controller
         $this->load->view('keuangan/kwitansi.php', $data);
     }
 
+    /* ---------------- FASE C: Antrean Verifikasi Bukti Bayar Orang Tua ---------------- */
+    public function verifikasi()
+    {
+        $data = [
+            'judul'    => 'Verifikasi Bukti Pembayaran',
+            'subjudul' => 'Antrean Bukti Transfer, QRIS & E-Wallet dari Portal Orang Tua',
+            'pending'  => $this->keu->getPendingVerifications(100),
+        ];
+        $this->renderAdminView('keuangan/verifikasi.php', $data);
+    }
+
+    public function proses_verifikasi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $user    = $this->ion_auth->user()->row();
+        $txId    = (int)$this->input->post('id');
+        $approve = ((string)$this->input->post('aksi', true) === 'setuju');
+        $note    = trim((string)$this->input->post('catatan', true));
+
+        $res = $this->keu->verifyParentPayment($txId, $approve, $user->id, $note);
+        $this->outputJson($res);
+    }
+
     public function pengaturan()
     {
         $tp    = $this->dashboard->getTahunActive();
