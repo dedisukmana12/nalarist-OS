@@ -50,10 +50,31 @@ class Jadwalgenerator extends CI_Controller
         $idSmt = $smt ? (int)$smt->id_smt : 0;
 
         $idKelas = (int)$this->input->get('id_kelas');
-        $classes = $this->dropdown->getAllKelas($idTp, $idSmt);
+        $classesRaw = $this->dropdown->getAllKelas($idTp, $idSmt);
 
-        if ($idKelas <= 0 && !empty($classes)) {
-            $idKelas = (int)$classes[0]->id_kelas;
+        // Format $classes menjadi array of objects: [ (object)['id_kelas' => 3, 'nama_kelas' => 'X-A'], ... ]
+        $classes = [];
+        foreach ($classesRaw as $kId => $kNama) {
+            $classes[] = (object)[
+                'id_kelas'   => (int)$kId,
+                'nama_kelas' => $kNama,
+            ];
+        }
+
+        // Jika idKelas tidak ada dalam parameter atau idKelas tidak ada dalam classes yang valid,
+        // prioritaskan kelas yang memiliki jadwal tersimpan atau kelas pertama yang aktif
+        $validIds = array_map(function($c) { return $c->id_kelas; }, $classes);
+        if ($idKelas <= 0 || !in_array($idKelas, $validIds, true)) {
+            // Cek apakah ada jadwal yang tersimpan di kelas mana
+            $firstWithJadwal = $this->db->select('id_kelas')
+                ->where('id_tp', $idTp)->where('id_smt', $idSmt)
+                ->limit(1)->get('kelas_jadwal_mapel')->row();
+
+            if ($firstWithJadwal && in_array((int)$firstWithJadwal->id_kelas, $validIds, true)) {
+                $idKelas = (int)$firstWithJadwal->id_kelas;
+            } elseif (!empty($classes)) {
+                $idKelas = (int)$classes[0]->id_kelas;
+            }
         }
 
         // Ambil jadwal yang tersimpan
@@ -249,7 +270,15 @@ class Jadwalgenerator extends CI_Controller
         $idTp  = $tp ? (int)$tp->id_tp : 0;
         $idSmt = $smt ? (int)$smt->id_smt : 0;
 
-        $classes = $this->dropdown->getAllKelas($idTp, $idSmt);
+        $classesRaw = $this->dropdown->getAllKelas($idTp, $idSmt);
+        $classes = [];
+        foreach ($classesRaw as $kId => $kNama) {
+            $classes[] = (object)[
+                'id_kelas'   => (int)$kId,
+                'nama_kelas' => $kNama,
+            ];
+        }
+
         $jadwalRows = $this->db->select('kjm.*, mm.nama_mapel, mm.kode')
             ->from('kelas_jadwal_mapel kjm')
             ->join('master_mapel mm', 'mm.id_mapel = kjm.id_mapel', 'inner')
