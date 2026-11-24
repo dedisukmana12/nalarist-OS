@@ -191,4 +191,268 @@ class Kurikulum extends CI_Controller
             'message' => 'Statistik riil dari database NOS berhasil disegarkan (' . $stats['total_siswa'] . ' siswa, ' . $stats['total_rombel'] . ' rombel, ' . $stats['total_guru'] . ' PTK).',
         ]);
     }
+
+    /**
+     * =========================================================================
+     * FASE 2: EDITOR BAB I–V + AI HUMANIS
+     * =========================================================================
+     */
+    public function editor()
+    {
+        $ctx       = $this->getActiveContext();
+        $dokumen   = $ctx['dokumen'];
+        $babs      = $this->kurikulum->getBabList((int)$dokumen->id);
+        $activeId  = (int)$this->input->get('bab');
+        $activeBab = null;
+        foreach ($babs as $b) {
+            if ((int)$b->id === $activeId) {
+                $activeBab = $b;
+                break;
+            }
+        }
+        if (!$activeBab && !empty($babs)) {
+            $activeBab = $babs[0];
+        }
+
+        $isKemenag = ($dokumen->mode_naungan === 'kemenag');
+        $data = [
+            'judul'      => 'Editor Bab ' . ($isKemenag ? 'KURMA' : 'KSP') . ' + AI Humanis',
+            'subjudul'   => 'Penyusunan Narasi Terstruktur Berbasis Data Riil & Knowledge Base Kanonis',
+            'dokumen'    => $dokumen,
+            'babs'       => $babs,
+            'active_bab' => $activeBab,
+            'stats'      => $ctx['stats'],
+            'is_kemenag' => $isKemenag,
+        ];
+
+        $this->renderAdminView('kurikulum/editor.php', $data);
+    }
+
+    public function save_bab()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx   = $this->getActiveContext();
+        $user  = $this->ion_auth->user()->row();
+        $babId = (int)$this->input->post('bab_id');
+        // Jangan xss_clean HTML narasi editor karena akan merusak tag formatting; sanitasi ringan di model/view
+        $html  = (string)$this->input->post('konten_html', false);
+        $src   = trim((string)$this->input->post('sumber_penulisan', true)) ?: 'manual';
+
+        $ok = $this->kurikulum->saveBabNarasi((int)$ctx['dokumen']->id, $babId, $html, $src, $user ? (int)$user->id : null);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Narasi sub-bab berhasil disimpan.' : 'Gagal menyimpan narasi.',
+        ]);
+    }
+
+    public function ai_generate_bab()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx   = $this->getActiveContext();
+        $babId = (int)$this->input->post('bab_id');
+        $extra = trim((string)$this->input->post('extra_instruction', true));
+
+        $bab = $this->kurikulum->getBabById((int)$ctx['dokumen']->id, $babId);
+        if (!$bab) {
+            $this->outputJson(['status' => false, 'message' => 'Sub-bab tidak ditemukan.'], 404);
+            return;
+        }
+
+        $res = $this->kurikulum->generateBabWithAi($ctx['dokumen'], $bab, $ctx['discovery'], $ctx['stats'], $extra);
+        $this->outputJson($res);
+    }
+
+    /**
+     * =========================================================================
+     * FASE 2: STRUKTUR KURIKULUM & ALOKASI JP (SYNC 2 ARAH KE GENERATOR JADWAL)
+     * =========================================================================
+     */
+    public function struktur()
+    {
+        $ctx       = $this->getActiveContext();
+        $dokumen   = $ctx['dokumen'];
+        $rows      = $this->kurikulum->getStrukturJp((int)$dokumen->id);
+        $mapels    = $this->db->select('id_mapel, nama_mapel, kode')->from('master_mapel')->where('status', '1')->order_by('nama_mapel', 'ASC')->get()->result();
+        $isKemenag = ($dokumen->mode_naungan === 'kemenag');
+
+        $data = [
+            'judul'      => 'Struktur Kurikulum & Alokasi JP',
+            'subjudul'   => 'Matriks Intrakurikuler, Mulok & Kokurikuler — Tersinkron 2 Arah ke Generator Jadwal',
+            'dokumen'    => $dokumen,
+            'rows'       => $rows,
+            'mapels'     => $mapels,
+            'is_kemenag' => $isKemenag,
+        ];
+
+        $this->renderAdminView('kurikulum/struktur.php', $data);
+    }
+
+    public function save_struktur()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx  = $this->getActiveContext();
+        $rows = $this->input->post('rows');
+        $ok   = is_array($rows) ? $this->kurikulum->saveStrukturJpBatch((int)$ctx['dokumen']->id, $rows) : false;
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Struktur kurikulum & alokasi JP berhasil disimpan.' : 'Gagal menyimpan struktur JP.',
+        ]);
+    }
+
+    public function add_struktur()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx     = $this->getActiveContext();
+        $payload = $this->input->post(null, true);
+        $ok      = $this->kurikulum->addStrukturJpRow((int)$ctx['dokumen']->id, is_array($payload) ? $payload : []);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Mata pelajaran berhasil ditambahkan ke struktur kurikulum.' : 'Gagal menambahkan mata pelajaran.',
+        ]);
+    }
+
+    public function delete_struktur()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx = $this->getActiveContext();
+        $id  = (int)$this->input->post('id');
+        $ok  = $this->kurikulum->deleteStrukturJpRow((int)$ctx['dokumen']->id, $id);
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Baris dihapus.' : 'Gagal menghapus.']);
+    }
+
+    public function sync_jadwal()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx = $this->getActiveContext();
+        $res = $this->kurikulum->syncStrukturJpToJadwal((int)$ctx['dokumen']->id, $ctx['id_tp'], $ctx['id_smt']);
+        $this->outputJson([
+            'status'  => (bool)$res['status'],
+            'synced'  => $res['synced'],
+            'message' => $res['status']
+                ? "Berhasil menyinkronkan {$res['synced']} mata pelajaran ke Beban JP Generator Jadwal!"
+                : 'Gagal menyinkronkan ke Generator Jadwal.',
+        ]);
+    }
+
+    /**
+     * =========================================================================
+     * FASE 2: DESAIN KOKURIKULER (8 DPL + KBC / PANCA CINTA)
+     * =========================================================================
+     */
+    public function kokurikuler()
+    {
+        $ctx       = $this->getActiveContext();
+        $dokumen   = $ctx['dokumen'];
+        $items     = $this->kurikulum->getKokurikulerList((int)$dokumen->id);
+        $isKemenag = ($dokumen->mode_naungan === 'kemenag');
+
+        $data = [
+            'judul'      => 'Desain Program Kokurikuler',
+            'subjudul'   => $isKemenag
+                ? 'Penguatan 8 Dimensi Profil Lulusan (8 DPL) Terintegrasi Kurikulum Berbasis Cinta (Panca Cinta)'
+                : 'Penguatan 8 Dimensi Profil Lulusan (8 DPL) Lintas Disiplin Ilmu',
+            'dokumen'    => $dokumen,
+            'items'      => $items,
+            'is_kemenag' => $isKemenag,
+        ];
+
+        $this->renderAdminView('kurikulum/kokurikuler.php', $data);
+    }
+
+    public function save_kokurikuler()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx     = $this->getActiveContext();
+        $payload = $this->input->post(null, true);
+        $id      = (int)($payload['id'] ?? 0);
+        $ok      = $this->kurikulum->saveKokurikuler((int)$ctx['dokumen']->id, is_array($payload) ? $payload : [], $id ?: null);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Program kokurikuler berhasil disimpan.' : 'Gagal menyimpan program kokurikuler.',
+        ]);
+    }
+
+    public function delete_kokurikuler()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx = $this->getActiveContext();
+        $id  = (int)$this->input->post('id');
+        $ok  = $this->kurikulum->deleteKokurikuler((int)$ctx['dokumen']->id, $id);
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Program dihapus.' : 'Gagal menghapus.']);
+    }
+
+    /**
+     * =========================================================================
+     * FASE 2: KALENDER PENDIDIKAN & PEKAN EFEKTIF
+     * =========================================================================
+     */
+    public function kalender()
+    {
+        $ctx       = $this->getActiveContext();
+        $dokumen   = $ctx['dokumen'];
+        $items     = $this->kurikulum->getKalenderList((int)$dokumen->id);
+        $isKemenag = ($dokumen->mode_naungan === 'kemenag');
+
+        $data = [
+            'judul'      => 'Kalender Pendidikan & Pekan Efektif',
+            'subjudul'   => 'Jadwal KBM Efektif, Asesmen, Kokurikuler, Hari Libur & Pembagian Rapor',
+            'dokumen'    => $dokumen,
+            'items'      => $items,
+            'is_kemenag' => $isKemenag,
+        ];
+
+        $this->renderAdminView('kurikulum/kalender.php', $data);
+    }
+
+    public function save_kalender()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx     = $this->getActiveContext();
+        $payload = $this->input->post(null, true);
+        $id      = (int)($payload['id'] ?? 0);
+        $ok      = $this->kurikulum->saveKalender((int)$ctx['dokumen']->id, is_array($payload) ? $payload : [], $id ?: null);
+        $this->outputJson([
+            'status'  => $ok,
+            'message' => $ok ? 'Agenda kalender pendidikan berhasil disimpan.' : 'Gagal menyimpan agenda.',
+        ]);
+    }
+
+    public function delete_kalender()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        $ctx = $this->getActiveContext();
+        $id  = (int)$this->input->post('id');
+        $ok  = $this->kurikulum->deleteKalender((int)$ctx['dokumen']->id, $id);
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Agenda dihapus.' : 'Gagal menghapus.']);
+    }
 }

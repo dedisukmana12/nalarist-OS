@@ -576,6 +576,379 @@ class Kurikulum_model extends CI_Model
             ->result();
     }
 
+    public function getBabById(int $dokumenId, int $babId)
+    {
+        return $this->db->get_where('kurikulum_bab_narasi', [
+            'dokumen_id' => $dokumenId,
+            'id'         => $babId,
+        ])->row();
+    }
+
+    public function saveBabNarasi(int $dokumenId, int $babId, string $kontenHtml, string $sumber = 'manual', ?int $userId = null): bool
+    {
+        $clean = trim($kontenHtml);
+        $src = ($clean === '') ? 'kosong' : (in_array($sumber, ['manual', 'ai_assisted'], true) ? $sumber : 'manual');
+        return (bool)$this->db->where('dokumen_id', $dokumenId)
+            ->where('id', $babId)
+            ->update('kurikulum_bab_narasi', [
+                'konten_html'      => $clean,
+                'sumber_penulisan' => $src,
+                'updated_by'       => $userId,
+            ]);
+    }
+
+    /**
+     * AI Narrative Assistant: Merangkai/Menyempurnakan Sub-Bab KURMA/KSP
+     * Menggunakan Atomic Canonical Knowledge Base + Skill Humanis + Data Riil DB + Discovery + Log Evaluasi
+     */
+    public function generateBabWithAi(object $dokumen, object $bab, array $discovery, array $stats, string $extraInstruction = ''): array
+    {
+        $this->load->library('AiKnowledgeEngine');
+        $this->load->library('MantaAiClient');
+        $this->load->model('Aiknowledge_model', 'aiknowledge');
+
+        $mode = ($dokumen->mode_naungan === 'dinas') ? 'dinas' : 'kemenag';
+        $skillCode = ($mode === 'kemenag') ? 'kurma_narrator_kemenag' : 'ksp_narrator_dinas';
+        $skill = $this->aiknowledge->getSkillByCode($skillCode);
+
+        $query = $bab->judul_subbab . ' ' . ($mode === 'kemenag' ? 'KURMA KMA 1503 2025 KBC Panca Cinta 8 DPL' : 'KSP BSKAP 2025 Permendikdasmen 13 2025 8 DPL Deep Learning');
+        $rag = $this->aiknowledgeengine->retrieve($query, $mode, $skill, 4);
+
+        // Ambil ringkasan struktur JP & kokurikuler jika menyusun Bab 3 atau Bab 4
+        $strukturRingkas = '';
+        if ((int)$bab->bab_utama === 3) {
+            $jpRows = $this->getStrukturJp((int)$dokumen->id);
+            $byKel = [];
+            foreach ($jpRows as $r) {
+                $byKel[$r->kelompok][] = "{$r->nama_mapel} ({$r->jp_intra_minggu} JP/mgg)";
+            }
+            foreach ($byKel as $k => $items) {
+                $strukturRingkas .= "- Kelompok " . strtoupper($k) . ": " . implode(', ', array_slice($items, 0, 15)) . "\n";
+            }
+            $kokRows = $this->getKokurikulerList((int)$dokumen->id);
+            if (!empty($kokRows)) {
+                $strukturRingkas .= "- Program Kokurikuler Terdaftar:\n";
+                foreach ($kokRows as $kr) {
+                    $strukturRingkas .= "  * {$kr->nama_program} (Tema: {$kr->tema}, {$kr->alokasi_jp} JP, Mapel: {$kr->mapel_terkait})\n";
+                }
+            }
+        }
+
+        // Ambil catatan rapat evaluasi tahunan yang relevan (jika sudah ada)
+        $evalRows = $this->db->where('dokumen_id', (int)$dokumen->id)
+            ->order_by('tanggal_rapat', 'DESC')
+            ->limit(6)
+            ->get('kurikulum_evaluasi_rapat')
+            ->result();
+        $evalText = '';
+        foreach ($evalRows as $ev) {
+            $evalText .= "- [{$ev->jenis_tindakan} · {$ev->komponen_terdampak}] {$ev->uraian_evaluasi}" . ($ev->tindak_lanjut ? " → Tindak lanjut: {$ev->tindak_lanjut}" : '') . "\n";
+        }
+
+        $ekstraNames = array_map(function ($e) { return $e['nama_ekstra'] ?? ''; }, $stats['ekstrakurikuler'] ?? []);
+        $systemPrompt = $skill ? (string)$skill->system_prompt : 'Anda adalah konsultan penyusunan dokumen kurikulum nasional yang menulis secara natural, humanis, dan berbasis fakta.';
+        if (!empty($rag['context_block'])) {
+            $systemPrompt .= "\n\n=== REFERENSI REGULASI KANONIS (WAJIB DIRUJUK) ===\n" . $rag['context_block'];
+        }
+
+        $userPrompt = "Susunlah narasi resmi, natural, humanis, dan operasional untuk sub-bab berikut:\n"
+            . "DOKUMEN: {$dokumen->judul_dokumen}\n"
+            . "MODE: " . ($mode === 'kemenag' ? "KURMA Madrasah ({$dokumen->jenjang_label}) — 8 DPL terintegrasi KBC/Panca Cinta" : "KSP Dinas ({$dokumen->jenjang_label}) — 8 DPL & Deep Learning") . "\n"
+            . "SUB-BAB: {$bab->kode_subbab} — {$bab->judul_subbab}\n\n"
+            . "=== DATA FAKTUAL RIIL DARI DATABASE LEMBAGA (AUTO-PULL) ===\n"
+            . "- Nama Lembaga: " . ($stats['sekolah'] ?? '-') . " (NPSN: " . ($stats['npsn'] ?? '-') . ", NSM/NSS: " . ($stats['nss_nsm'] ?? '-') . ")\n"
+            . "- Alamat: " . ($stats['alamat_lengkap'] ?? '-') . "\n"
+            . "- Kepala Lembaga: " . ($dokumen->nama_kepala ?: ($stats['kepala_lembaga'] ?? '-')) . "\n"
+            . "- Peserta Didik: " . (int)($stats['total_siswa'] ?? 0) . " siswa (Laki-laki: " . (int)($stats['siswa_laki'] ?? 0) . ", Perempuan: " . (int)($stats['siswa_perempuan'] ?? 0) . ") tersebar pada " . (int)($stats['total_rombel'] ?? 0) . " rombongan belajar\n"
+            . "- Pendidik & Tenaga Kependidikan: " . (int)($stats['total_guru'] ?? 0) . " PTK (aktif mengajar: " . (int)($stats['guru_mengajar_aktif'] ?? 0) . ", rasio guru:siswa = 1:" . ($stats['rasio_guru_siswa'] ?? 0) . ")\n"
+            . "- Pengaturan KBM: " . ($stats['hari_efektif'] ?? '1-6') . ", jam masuk " . ($stats['jam_masuk'] ?? '07:15') . ", durasi " . (int)($stats['durasi_jp_menit'] ?? 45) . " menit/JP, maks " . (int)($stats['jml_jam_hari'] ?? 8) . " JP/hari (Jumat: " . (int)($stats['jml_jam_jumat'] ?? 5) . " JP)\n"
+            . "- Ekstrakurikuler Aktif: " . (!empty($ekstraNames) ? implode(', ', $ekstraNames) : 'Belum didaftarkan') . "\n\n"
+            . "=== POIN-POIN INTI GUIDED DISCOVERY DARI TIM KURIKULUM ===\n"
+            . json_encode($discovery, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE) . "\n";
+
+        if ($strukturRingkas !== '') {
+            $userPrompt .= "\n=== RINGKASAN STRUKTUR JP & KOKURIKULER ===\n{$strukturRingkas}";
+        }
+        if ($evalText !== '') {
+            $userPrompt .= "\n=== HASIL RAPAT EVALUASI TAHUNAN TPK ===\n{$evalText}";
+        }
+        if (trim($extraInstruction) !== '') {
+            $userPrompt .= "\n=== INSTRUKSI KHUSUS TAMBAHAN DARI GURU/WAKAKUR ===\n" . trim($extraInstruction) . "\n";
+        }
+        if (trim(strip_tags((string)$bab->konten_html)) !== '') {
+            $userPrompt .= "\n=== DRAF SEBELUMNYA (SEMPURNAKAN / PERKAYA TANPA MENGHILANGKAN FAKTA PENTING) ===\n" . mb_substr(strip_tags((string)$bab->konten_html), 0, 1800) . "\n";
+        }
+
+        $userPrompt .= "\nINSTRUKSI OUTPUT:\n"
+            . "- Tulis 3–5 paragraf (boleh dilengkapi poin <ul>/<ol> terstruktur bila tepat) dalam HTML bersih (<p>, <ul>, <li>, <strong>, <h4>).\n"
+            . "- JANGAN ulangi judul sub-bab sebagai <h1>/<h2>. Langsung isi narasinya.\n"
+            . "- Hindari bahasa klise/generik. Tulis mengalir, hangat, akademis, dan mencerminkan karakter khas lembaga ini.";
+
+        try {
+            $res = $this->mantaAiClient_call($systemPrompt, $userPrompt, $skill ? (float)$skill->temperature : 0.55);
+            $html = $this->cleanAiHtmlOutput($res['reply']);
+            return [
+                'status'     => true,
+                'html'       => $html,
+                'model'      => $res['model'] ?? '',
+                'latency_ms' => $res['latency_ms'] ?? 0,
+                'sources'    => $rag['sources'] ?? [],
+            ];
+        } catch (Exception $e) {
+            return [
+                'status'  => false,
+                'message' => $e->getMessage(),
+            ];
+        }
+    }
+
+    private function mantaAiClient_call(string $systemPrompt, string $userPrompt, float $temperature): array
+    {
+        return $this->mantaaiclient->chat([
+            ['role' => 'system', 'content' => $systemPrompt],
+            ['role' => 'user',   'content' => $userPrompt],
+        ], [
+            'temperature' => $temperature,
+            'max_tokens'  => 2400,
+            'timeout'     => 120,
+        ]);
+    }
+
+    private function cleanAiHtmlOutput(string $raw): string
+    {
+        $text = trim($raw);
+        // Hapus markdown code fences ```html ... ``` bila AI membungkusnya
+        $text = preg_replace('/^```(?:html)?\s*/i', '', $text);
+        $text = preg_replace('/\s*```$/', '', $text);
+        $text = trim($text);
+        // Jika AI mengembalikan plain text tanpa tag HTML, bungkus paragraf
+        if ($text !== '' && strpos($text, '<p') === false && strpos($text, '<ul') === false && strpos($text, '<ol') === false) {
+            $paras = preg_split("/\r?\n\r?\n+/", $text);
+            $wrapped = [];
+            foreach ($paras as $p) {
+                $p = trim($p);
+                if ($p !== '') {
+                    $wrapped[] = '<p>' . nl2br(htmlspecialchars($p, ENT_QUOTES, 'UTF-8')) . '</p>';
+                }
+            }
+            return implode("\n", $wrapped);
+        }
+        return $text;
+    }
+
+    /**
+     * =========================================================================
+     * STRUKTUR KURIKULUM & ALOKASI JP (SINKRON 2 ARAH KE GENERATOR JADWAL)
+     * =========================================================================
+     */
+    public function getStrukturJp(int $dokumenId): array
+    {
+        return $this->db->where('dokumen_id', $dokumenId)
+            ->order_by("FIELD(kelompok, 'pai_arab', 'wajib', 'pilihan', 'mulok')", '', false)
+            ->order_by('urutan', 'ASC')
+            ->order_by('nama_mapel', 'ASC')
+            ->get('kurikulum_struktur_jp')
+            ->result();
+    }
+
+    public function saveStrukturJpBatch(int $dokumenId, array $rows): bool
+    {
+        if (empty($rows)) return false;
+        $this->db->trans_start();
+        foreach ($rows as $r) {
+            $id = (int)($r['id'] ?? 0);
+            if ($id <= 0) continue;
+            $jpIntra = max(0, min(12, (int)($r['jp_intra_minggu'] ?? 2)));
+            $jpKok   = max(0, min(500, (int)($r['jp_kokurikuler_tahun'] ?? 0)));
+            $pekan   = max(1, min(52, (int)($r['pekan_efektif'] ?? 36)));
+            $total   = ($jpIntra * $pekan) + $jpKok;
+            $kel     = in_array(($r['kelompok'] ?? ''), ['pai_arab', 'wajib', 'pilihan', 'mulok'], true) ? $r['kelompok'] : 'wajib';
+            $blok    = substr(trim((string)($r['alokasi_blok'] ?? (string)$jpIntra)), 0, 20);
+
+            $this->db->where('id', $id)->where('dokumen_id', $dokumenId)->update('kurikulum_struktur_jp', [
+                'kelompok'             => $kel,
+                'tingkat'              => substr(trim((string)($r['tingkat'] ?? 'Semua')), 0, 20),
+                'jp_intra_minggu'      => $jpIntra,
+                'jp_kokurikuler_tahun' => $jpKok,
+                'pekan_efektif'        => $pekan,
+                'total_jp_tahun'       => $total,
+                'alokasi_blok'         => $blok,
+                'keterangan'           => substr(trim((string)($r['keterangan'] ?? '')), 0, 255),
+            ]);
+        }
+        $this->db->trans_complete();
+        return $this->db->trans_status();
+    }
+
+    public function addStrukturJpRow(int $dokumenId, array $row): bool
+    {
+        $nama = trim((string)($row['nama_mapel'] ?? ''));
+        if ($nama === '') return false;
+
+        $jpIntra = max(1, min(12, (int)($row['jp_intra_minggu'] ?? 2)));
+        $jpKok   = max(0, min(500, (int)($row['jp_kokurikuler_tahun'] ?? 0)));
+        $pekan   = max(1, min(52, (int)($row['pekan_efektif'] ?? 36)));
+        $kel     = in_array(($row['kelompok'] ?? ''), ['pai_arab', 'wajib', 'pilihan', 'mulok'], true) ? $row['kelompok'] : 'wajib';
+
+        return (bool)$this->db->insert('kurikulum_struktur_jp', [
+            'dokumen_id'           => $dokumenId,
+            'id_mapel'             => !empty($row['id_mapel']) ? (int)$row['id_mapel'] : null,
+            'nama_mapel'           => substr($nama, 0, 150),
+            'kelompok'             => $kel,
+            'tingkat'              => substr(trim((string)($row['tingkat'] ?? 'Semua')), 0, 20),
+            'jp_intra_minggu'      => $jpIntra,
+            'jp_kokurikuler_tahun' => $jpKok,
+            'pekan_efektif'        => $pekan,
+            'total_jp_tahun'       => ($jpIntra * $pekan) + $jpKok,
+            'alokasi_blok'         => substr(trim((string)($row['alokasi_blok'] ?? ($jpIntra == 4 ? '2+2' : (string)$jpIntra))), 0, 20),
+            'keterangan'           => substr(trim((string)($row['keterangan'] ?? '')), 0, 255),
+            'urutan'               => 99,
+        ]);
+    }
+
+    public function deleteStrukturJpRow(int $dokumenId, int $rowId): bool
+    {
+        return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $rowId)->delete('kurikulum_struktur_jp');
+    }
+
+    /**
+     * Sinkronisasi 2 Arah: Struktur JP KURMA/KSP -> jadwal_mapel_bobot (Generator Jadwal)
+     */
+    public function syncStrukturJpToJadwal(int $dokumenId, int $idTp, int $idSmt): array
+    {
+        $rows = $this->db->where('dokumen_id', $dokumenId)
+            ->where('id_mapel IS NOT NULL', null, false)
+            ->get('kurikulum_struktur_jp')
+            ->result();
+
+        $synced = 0;
+        $this->db->trans_start();
+        foreach ($rows as $r) {
+            $mId = (int)$r->id_mapel;
+            if ($mId <= 0) continue;
+
+            $jp   = max(1, min(8, (int)$r->jp_intra_minggu));
+            $blok = trim((string)$r->alokasi_blok);
+            if ($blok === '') {
+                $blok = ($jp === 4) ? '2+2' : (string)$jp;
+            }
+
+            $exist = $this->db->get_where('jadwal_mapel_bobot', [
+                'id_tp' => $idTp, 'id_smt' => $idSmt, 'id_mapel' => $mId
+            ])->row();
+
+            if ($exist) {
+                $this->db->where('id', $exist->id)->update('jadwal_mapel_bobot', [
+                    'beban_jp'     => $jp,
+                    'alokasi_blok' => $blok,
+                ]);
+            } else {
+                $this->db->insert('jadwal_mapel_bobot', [
+                    'id_tp'        => $idTp,
+                    'id_smt'       => $idSmt,
+                    'id_mapel'     => $mId,
+                    'beban_jp'     => $jp,
+                    'alokasi_blok' => $blok,
+                ]);
+            }
+            $synced++;
+        }
+        $this->db->trans_complete();
+
+        return [
+            'status' => $this->db->trans_status(),
+            'synced' => $synced,
+        ];
+    }
+
+    /**
+     * =========================================================================
+     * DESAIN KOKURIKULER (8 DPL + KBC / PANCA CINTA)
+     * =========================================================================
+     */
+    public function getKokurikulerList(int $dokumenId): array
+    {
+        return $this->db->where('dokumen_id', $dokumenId)
+            ->order_by('urutan', 'ASC')
+            ->order_by('id', 'ASC')
+            ->get('kurikulum_kokurikuler')
+            ->result();
+    }
+
+    public function saveKokurikuler(int $dokumenId, array $row, ?int $id = null): bool
+    {
+        $nama = trim((string)($row['nama_program'] ?? ''));
+        if ($nama === '') return false;
+
+        $dplArr = isset($row['dimensi_dpl']) && is_array($row['dimensi_dpl']) ? array_values($row['dimensi_dpl']) : [];
+        $kbcArr = isset($row['panca_cinta']) && is_array($row['panca_cinta']) ? array_values($row['panca_cinta']) : [];
+
+        $data = [
+            'nama_program'    => substr($nama, 0, 200),
+            'tema'            => substr(trim((string)($row['tema'] ?? '')), 0, 150),
+            'dimensi_dpl_json'=> json_encode($dplArr, JSON_UNESCAPED_UNICODE),
+            'panca_cinta_json'=> json_encode($kbcArr, JSON_UNESCAPED_UNICODE),
+            'mapel_terkait'   => substr(trim((string)($row['mapel_terkait'] ?? '')), 0, 255),
+            'tingkat_sasaran' => substr(trim((string)($row['tingkat_sasaran'] ?? 'Semua Tingkat')), 0, 50),
+            'semester'        => in_array(($row['semester'] ?? ''), ['1', '2', '1 & 2'], true) ? $row['semester'] : '1 & 2',
+            'alokasi_jp'      => max(1, min(500, (int)($row['alokasi_jp'] ?? 36))),
+            'bentuk_kegiatan' => trim((string)($row['bentuk_kegiatan'] ?? '')),
+            'asesmen_ringkas' => trim((string)($row['asesmen_ringkas'] ?? '')),
+        ];
+
+        if ($id && $id > 0) {
+            return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->update('kurikulum_kokurikuler', $data);
+        }
+        $data['dokumen_id'] = $dokumenId;
+        return (bool)$this->db->insert('kurikulum_kokurikuler', $data);
+    }
+
+    public function deleteKokurikuler(int $dokumenId, int $id): bool
+    {
+        return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->delete('kurikulum_kokurikuler');
+    }
+
+    /**
+     * =========================================================================
+     * KALENDER PENDIDIKAN & PEKAN EFEKTIF
+     * =========================================================================
+     */
+    public function getKalenderList(int $dokumenId): array
+    {
+        return $this->db->where('dokumen_id', $dokumenId)
+            ->order_by('semester', 'ASC')
+            ->order_by('tanggal_mulai', 'ASC')
+            ->get('kurikulum_kalender')
+            ->result();
+    }
+
+    public function saveKalender(int $dokumenId, array $row, ?int $id = null): bool
+    {
+        $uraian = trim((string)($row['uraian'] ?? ''));
+        $tglMulai = trim((string)($row['tanggal_mulai'] ?? ''));
+        if ($uraian === '' || $tglMulai === '') return false;
+
+        $katAllowed = ['kbm_efektif', 'asesmen', 'kokurikuler', 'libur', 'hari_besar', 'rapor'];
+        $data = [
+            'semester'        => (($row['semester'] ?? '1') === '2') ? '2' : '1',
+            'tanggal_mulai'   => $tglMulai,
+            'tanggal_selesai' => !empty($row['tanggal_selesai']) ? trim((string)$row['tanggal_selesai']) : null,
+            'kategori'        => in_array(($row['kategori'] ?? ''), $katAllowed, true) ? $row['kategori'] : 'kbm_efektif',
+            'uraian'          => substr($uraian, 0, 255),
+        ];
+
+        if ($id && $id > 0) {
+            return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->update('kurikulum_kalender', $data);
+        }
+        $data['dokumen_id'] = $dokumenId;
+        return (bool)$this->db->insert('kurikulum_kalender', $data);
+    }
+
+    public function deleteKalender(int $dokumenId, int $id): bool
+    {
+        return (bool)$this->db->where('dokumen_id', $dokumenId)->where('id', $id)->delete('kurikulum_kalender');
+    }
+
     public function getProgressSummary(int $dokumenId, array $discovery): array
     {
         $babs = $this->getBabList($dokumenId);

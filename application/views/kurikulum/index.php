@@ -142,15 +142,15 @@ $statusBadge = [
                                     ?>
                                         <tr>
                                             <td class="text-center font-weight-bold small nos-tabular align-middle"><?= html_escape($b->kode_subbab) ?></td>
-                                            <td class="small align-middle"><?= html_escape($b->judul_subbab) ?></td>
+                                            <td class="small align-middle">
+                                                <a href="<?= base_url('kurikulum/editor?bab=' . (int)$b->id) ?>" class="text-dark font-weight-medium">
+                                                    <?= html_escape($b->judul_subbab) ?>
+                                                </a>
+                                            </td>
                                             <td class="text-center align-middle">
-                                                <?php if ($hasContent): ?>
-                                                    <span class="badge badge-success">
-                                                        <?= $b->sumber_penulisan === 'ai_assisted' ? 'AI + Editor' : 'Terisi' ?>
-                                                    </span>
-                                                <?php else: ?>
-                                                    <span class="badge badge-light border text-muted">Belum Diisi</span>
-                                                <?php endif; ?>
+                                                <a href="<?= base_url('kurikulum/editor?bab=' . (int)$b->id) ?>" class="badge <?= $hasContent ? 'badge-success' : 'badge-light border text-muted' ?>">
+                                                    <?= $hasContent ? ($b->sumber_penulisan === 'ai_assisted' ? 'AI + Editor' : 'Terisi') : 'Edit / AI' ?>
+                                                </a>
                                             </td>
                                         </tr>
                                     <?php endforeach; ?>
@@ -181,10 +181,16 @@ $statusBadge = [
 
                             <div class="mb-3 pb-2 border-bottom">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <strong class="small">2. Editor Bab + AI Humanis &amp; Struktur JP</strong>
-                                    <span class="badge badge-light border">Fase 2</span>
+                                    <strong class="small">2. Editor Bab + AI, Struktur JP &amp; Kokurikuler</strong>
+                                    <span class="badge badge-success"><?= $progress['bab_pct'] ?>%</span>
                                 </div>
-                                <p class="text-muted small mb-0">Rangkai narasi Bab I–V berbasis data riil + sinkronisasi 2 arah alokasi JP ke Generator Jadwal &amp; desain Kokurikuler.</p>
+                                <p class="text-muted small mb-2">Rangkai narasi Bab I–V berbasis data riil + sinkronkan alokasi JP ke Generator Jadwal &amp; desain Kokurikuler.</p>
+                                <div class="d-flex flex-wrap" style="gap: 0.35rem;">
+                                    <a href="<?= base_url('kurikulum/editor') ?>" class="btn btn-xs btn-success font-weight-bold"><i class="fas fa-feather-alt mr-1"></i> Editor Bab + AI</a>
+                                    <a href="<?= base_url('kurikulum/struktur') ?>" class="btn btn-xs btn-outline-info font-weight-bold"><i class="fas fa-table mr-1"></i> Struktur JP (<?= $progress['struktur_jp_count'] ?>)</a>
+                                    <a href="<?= base_url('kurikulum/kokurikuler') ?>" class="btn btn-xs btn-outline-success font-weight-bold"><i class="fas fa-hands-helping mr-1"></i> Kokurikuler (<?= $progress['kokurikuler_count'] ?>)</a>
+                                    <a href="<?= base_url('kurikulum/kalender') ?>" class="btn btn-xs btn-outline-warning font-weight-bold"><i class="fas fa-calendar-alt mr-1"></i> Kalender (<?= $progress['kalender_count'] ?>)</a>
+                                </div>
                             </div>
 
                             <div>
