@@ -16,6 +16,7 @@ $guru_menus = [
             ['name' => 'Beranda', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1', 'wali' => false],
             ['name' => 'Profil', 'link' => 'guruview', 'icon' => 'user', 'cbt' => '1', 'wali' => false],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Kedisiplinan & BK', 'link' => 'kedisiplinan', 'icon' => 'shield', 'cbt' => '1', 'wali' => false],
             [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
                 'submenu' => [

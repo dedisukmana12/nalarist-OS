@@ -189,6 +189,31 @@ class Orangtua extends CI_Controller
     }
 
     /**
+     * Tahap 3: Pantauan Kedisiplinan, Prestasi & Tindak Lanjut BK/Kesiswaan Anak
+     */
+    public function kedisiplinan()
+    {
+        $this->requireParent();
+        $this->load->model('Kedisiplinan_model', 'disiplin');
+        $ctx = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+
+        $summary = $activeChild
+            ? $this->disiplin->getChildDisciplineSummary($activeChild->id_siswa, $ctx['id_tp'], $ctx['id_smt'])
+            : ['poin_pelanggaran' => 0, 'poin_prestasi' => 0, 'catatan' => [], 'tindak_lanjut' => [], 'catatan_wali' => []];
+
+        $data = array_merge($ctx, [
+            'judul'      => 'Kedisiplinan & Prestasi',
+            'active_nav' => 'kedisiplinan',
+            'disiplin'   => $summary,
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/kedisiplinan', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
      * Tahap 2: Feed Pengumuman Sekolah Lengkap
      */
     public function pengumuman()

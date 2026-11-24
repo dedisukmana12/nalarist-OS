@@ -16,6 +16,10 @@ $curNav = $active_nav ?? 'beranda';
         <?= nos_icon('graduation', 19) ?>
         <span>Ujian</span>
     </a>
+    <a href="<?= base_url('orangtua/kedisiplinan') ?>" class="<?= $curNav === 'kedisiplinan' ? 'active' : '' ?>">
+        <?= nos_icon('shield', 19) ?>
+        <span>Disiplin</span>
+    </a>
     <a href="<?= base_url('orangtua/pengumuman') ?>" class="<?= $curNav === 'pengumuman' ? 'active' : '' ?>">
         <?= nos_icon('megaphone', 19) ?>
         <span>Info</span>
