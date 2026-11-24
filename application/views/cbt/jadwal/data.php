@@ -70,61 +70,55 @@ if (isset($jadwal_ujian)) {
                 </div>
             </div>
 
-            <div class="row p-2" id="row-filter">
-                <div class="col-12 col-md-6">
-                    <table class="w-100">
-                        <tr>
-                            <td class="pr-2 text-bold">Filter:</td>
-                            <td>
-                                <?php echo form_dropdown(
-                                    'f',
-                                    $filters,
-                                    $id_filter,
-                                    'id="filter" class="form-control select2"'
-                                ); ?>
-                            </td>
-                            <td id="select-guru" class="d-none">
-                                <?php echo form_dropdown(
-                                    'guru',
-                                    $gurus,
-                                    $id_guru,
-                                    'id="guru" class="sel form-control select2"'
-                                ); ?>
-                            </td>
-                            <td id="select-mapel" class="d-none">
-                                <?php echo form_dropdown(
-                                    'mapel',
-                                    $mapels,
-                                    $id_mapel,
-                                    'id="mapel" class="sel form-control select2"'
-                                ); ?>
-                            </td>
-                            <td id="select-level" class="d-none">
-                                <?php echo form_dropdown(
-                                    'level',
-                                    $levels,
-                                    $id_level,
-                                    'id="level" class="sel form-control select2"'
-                                ); ?>
-                            </td>
-                        </tr>
-                    </table>
+            <div class="row align-items-center p-2 mb-2" id="row-filter">
+                <div class="col-12 col-md-7 mb-2 mb-md-0">
+                    <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                        <span class="font-weight-bold small">Filter:</span>
+                        <div style="min-width: 150px;">
+                            <?php echo form_dropdown(
+                                'f',
+                                $filters,
+                                $id_filter,
+                                'id="filter" class="form-control select2"'
+                            ); ?>
+                        </div>
+                        <div id="select-guru" class="d-none" style="min-width: 170px;">
+                            <?php echo form_dropdown(
+                                'guru',
+                                $gurus,
+                                $id_guru,
+                                'id="guru" class="sel form-control select2"'
+                            ); ?>
+                        </div>
+                        <div id="select-mapel" class="d-none" style="min-width: 170px;">
+                            <?php echo form_dropdown(
+                                'mapel',
+                                $mapels,
+                                $id_mapel,
+                                'id="mapel" class="sel form-control select2"'
+                            ); ?>
+                        </div>
+                        <div id="select-level" class="d-none" style="min-width: 130px;">
+                            <?php echo form_dropdown(
+                                'level',
+                                $levels,
+                                $id_level,
+                                'id="level" class="sel form-control select2"'
+                            ); ?>
+                        </div>
+                    </div>
                 </div>
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-md-5">
                     <?= form_open('', array('id' => 'hapus_semua')) ?>
-                    <table class="table table-borderless table-sm">
-                        <tr>
-                            <td class="align-middle text-right">
-                                <button id="submit-hapus" type="submit" class="btn btn-danger" disabled>
-                                    <i class="far fa-trash-alt"></i> Hapus Terpilih
-                                </button>
-                            </td>
-                            <td class="align-middle text-center" style="width: 30px">
-                                <input style="width: 20px; height: 20px" class="check-all" id="check-all"
-                                       type="checkbox">
-                            </td>
-                        </tr>
-                    </table>
+                    <div class="d-flex align-items-center justify-content-md-end" style="gap: 0.6rem;">
+                        <button id="submit-hapus" type="submit" class="btn btn-sm btn-danger" disabled>
+                            <i class="far fa-trash-alt"></i> Hapus Terpilih
+                        </button>
+                        <label class="mb-0 d-inline-flex align-items-center small text-muted" style="gap: 0.35rem; cursor: pointer;">
+                            <input style="width: 18px; height: 18px" class="check-all" id="check-all" type="checkbox">
+                            <span>Pilih Semua</span>
+                        </label>
+                    </div>
                     <?= form_close() ?>
                 </div>
             </div>

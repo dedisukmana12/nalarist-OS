@@ -89,23 +89,25 @@ $cols_name = ["PG", "PK", "JOD", "IS", "ES"];
                         </div>
                     </div>
                     <hr>
-                    <div class="float-right row <?= $dnone ?>" id="group-export">
+                    <div class="d-flex flex-wrap align-items-center justify-content-end mb-3 <?= $dnone ?>" style="gap: 0.5rem;" id="group-export">
                         <?php if (isset($convert)) : ?>
-                            <button type="button" id="rollback" class="btn btn-warning align-text-bottom">
-                                <i class="fa fa-undo ml-1 mr-1"></i> Nilai Asli
+                            <button type="button" id="rollback" class="btn btn-sm btn-warning">
+                                <i class="fa fa-undo mr-1"></i> Nilai Asli
                             </button>
                         <?php else: ?>
-                            <button type="button" class="btn btn-danger align-text-bottom"
+                            <button type="button" class="btn btn-sm btn-danger"
                                     data-toggle="modal" data-target="#perbaikanModal">
-                                <i class="fa fa-balance-scale-right ml-1 mr-1"></i> Katrol
+                                <i class="fa fa-balance-scale-right mr-1"></i> Katrol
                             </button>
                         <?php endif; ?>
-                        <input style="width: 24px; height: 24px" class="m-1" id="nilai-detail" type="checkbox" checked>
-                        <label for="nilai-detail" class="mt-1 mr-1">Detail</label>
-                        <button type="button" id="download-excel" class="btn btn-success align-text-bottom mr-2"
+                        <label for="nilai-detail" class="mb-0 d-inline-flex align-items-center small" style="gap: 0.35rem; cursor: pointer;">
+                            <input style="width: 18px; height: 18px" id="nilai-detail" type="checkbox" checked>
+                            <span>Detail</span>
+                        </label>
+                        <button type="button" id="download-excel" class="btn btn-sm btn-success"
                                 data-toggle="tooltip"
                                 title="Download Excel">
-                            <i class="fa fa-file-excel ml-1 mr-1"></i> Ekspor Excel
+                            <i class="fa fa-file-excel mr-1"></i> Ekspor Excel
                         </button>
                     </div>
                     <?php

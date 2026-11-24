@@ -1100,4 +1100,76 @@
         background: rgba(255, 255, 255, 0.78);
         color: var(--nos-primary);
     }
+
+    /* ---------- Phase 4: CRUD, Filter Bar, BS3 Shims & Print-Preview Paper ---------- */
+    .pull-right { float: right !important; }
+    .pull-left  { float: left !important; }
+    @media (max-width: 767.98px) {
+        .hidden-xs { display: none !important; }
+    }
+
+    /* Normalize legacy <tr class="alert alert-info"> inside <thead> */
+    .table thead tr.alert,
+    .table thead tr.alert-info,
+    .table thead tr.alert-primary {
+        background-color: var(--nos-table-head-bg) !important;
+        color: var(--nos-table-head-text) !important;
+        border-color: var(--nos-border) !important;
+    }
+
+    /* DataTables toolbar alignment on mobile & desktop */
+    .dataTables_wrapper .dataTables_length label,
+    .dataTables_wrapper .dataTables_filter label {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.45rem;
+        margin-bottom: 0.5rem;
+        font-weight: 500;
+    }
+
+    @media (max-width: 767.98px) {
+        .dataTables_wrapper .dataTables_length,
+        .dataTables_wrapper .dataTables_filter {
+            text-align: left !important;
+        }
+
+        /* Stack legacy table-based filter rows cleanly on mobile */
+        #row-filter table,
+        #row-filter tbody,
+        #row-filter tr,
+        #row-filter td {
+            display: block;
+            width: 100% !important;
+            padding-left: 0 !important;
+            padding-right: 0 !important;
+            padding-bottom: 0.35rem;
+        }
+
+        .input-group > .input-group-prepend.w-30,
+        .input-group > .input-group-append.w-30 {
+            min-width: 92px;
+        }
+    }
+
+    /* Keep print-preview A4/F4 sheets crisp white paper even in Dark Mode */
+    page,
+    page[size="A4"],
+    #print-preview,
+    #print-area,
+    #print-area .bg-white,
+    #konten-cetak .bg-white {
+        background: #ffffff !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+    }
+
+    page table,
+    page th,
+    page td,
+    #print-preview table,
+    #print-preview th,
+    #print-preview td {
+        color: #0f172a !important;
+        background: transparent !important;
+    }
 }

@@ -42,79 +42,62 @@ $allBanksIds = [];
                     </div>
                 </div>
                 <div class="card-body">
-                    <div class="row ml-1">
-                        Kode Warna:
-                        <table class="w-100">
-                            <tr>
-                                <td class="p-1" style="width: 20px"><i class="fas fa-square text-muted"></i></td>
-                                <td class="p-1">Tidak digunakan (bisa dihapus)</td>
-                            </tr>
-                            <tr>
-                                <td class="p-1"><i class="fas fa-square text-yellow"></i></td>
-                                <td class="p-1">Digunakan jadwal</td>
-                            </tr>
-                            <tr>
-                                <td class="p-1"><i class="fas fa-square text-maroon"></i></td>
-                                <td class="p-1">Digunakan siswa</td>
-                            </tr>
-                        </table>
+                    <div class="d-flex flex-wrap align-items-center mb-3" style="gap: 0.75rem 1.25rem;">
+                        <span class="small font-weight-bold text-muted">Status Bank Soal:</span>
+                        <span class="small d-inline-flex align-items-center" style="gap: 0.35rem;"><i class="fas fa-square text-muted"></i> Tidak digunakan (bisa dihapus)</span>
+                        <span class="small d-inline-flex align-items-center" style="gap: 0.35rem;"><i class="fas fa-square text-yellow"></i> Digunakan jadwal</span>
+                        <span class="small d-inline-flex align-items-center" style="gap: 0.35rem;"><i class="fas fa-square text-maroon"></i> Digunakan siswa</span>
                     </div>
-                    <hr>
-                    <div class="row" id="row-filter">
-                        <div class="col-12 col-md-6">
-                            <table class="w-100">
-                                <tr>
-                                    <td class="pr-2 text-bold">Filter:</td>
-                                    <td>
-                                        <?php echo form_dropdown(
-                                            'f',
-                                            $filters,
-                                            $id_filter,
-                                            'id="filter" class="form-control select2"'
-                                        ); ?>
-                                    </td>
-                                    <td id="select-guru" class="d-none">
-                                        <?php echo form_dropdown(
-                                            'guru',
-                                            $gurus,
-                                            $id_guru,
-                                            'id="guru" class="sel form-control select2"'
-                                        ); ?>
-                                    </td>
-                                    <td id="select-mapel" class="d-none">
-                                        <?php echo form_dropdown(
-                                            'mapel',
-                                            $mapels,
-                                            $id_mapel,
-                                            'id="mapel" class="sel form-control select2"'
-                                        ); ?>
-                                    </td>
-                                    <td id="select-level" class="d-none">
-                                        <?php echo form_dropdown(
-                                            'level',
-                                            $levels,
-                                            $id_level,
-                                            'id="level" class="sel form-control select2"'
-                                        ); ?>
-                                    </td>
-                                </tr>
-                            </table>
+                    <hr class="mt-0">
+                    <div class="row align-items-center mb-3" id="row-filter">
+                        <div class="col-12 col-md-7 mb-2 mb-md-0">
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                <span class="font-weight-bold small">Filter:</span>
+                                <div style="min-width: 150px;">
+                                    <?php echo form_dropdown(
+                                        'f',
+                                        $filters,
+                                        $id_filter,
+                                        'id="filter" class="form-control select2"'
+                                    ); ?>
+                                </div>
+                                <div id="select-guru" class="d-none" style="min-width: 170px;">
+                                    <?php echo form_dropdown(
+                                        'guru',
+                                        $gurus,
+                                        $id_guru,
+                                        'id="guru" class="sel form-control select2"'
+                                    ); ?>
+                                </div>
+                                <div id="select-mapel" class="d-none" style="min-width: 170px;">
+                                    <?php echo form_dropdown(
+                                        'mapel',
+                                        $mapels,
+                                        $id_mapel,
+                                        'id="mapel" class="sel form-control select2"'
+                                    ); ?>
+                                </div>
+                                <div id="select-level" class="d-none" style="min-width: 130px;">
+                                    <?php echo form_dropdown(
+                                        'level',
+                                        $levels,
+                                        $id_level,
+                                        'id="level" class="sel form-control select2"'
+                                    ); ?>
+                                </div>
+                            </div>
                         </div>
-                        <div class="col-12 col-md-6">
+                        <div class="col-12 col-md-5">
                             <?= form_open('', array('id' => 'hapus_semua')) ?>
-                            <table class="table table-borderless table-sm">
-                                <tr>
-                                    <td class="align-middle text-right">
-                                        <button id="submit-hapus" type="submit" class="btn btn-danger" disabled>
-                                            <i class="far fa-trash-alt"></i> Hapus terpilih
-                                        </button>
-                                    </td>
-                                    <td class="align-middle text-center" style="width: 30px">
-                                        <input style="width: 20px; height: 20px" class="check-all" id="check-all"
-                                               type="checkbox">
-                                    </td>
-                                </tr>
-                            </table>
+                            <div class="d-flex align-items-center justify-content-md-end" style="gap: 0.6rem;">
+                                <button id="submit-hapus" type="submit" class="btn btn-sm btn-danger" disabled>
+                                    <i class="far fa-trash-alt"></i> Hapus terpilih
+                                </button>
+                                <label class="mb-0 d-inline-flex align-items-center small text-muted" style="gap: 0.35rem; cursor: pointer;">
+                                    <input style="width: 18px; height: 18px" class="check-all" id="check-all" type="checkbox">
+                                    <span>Pilih Semua</span>
+                                </label>
+                            </div>
                             <?= form_close() ?>
                         </div>
                     </div>

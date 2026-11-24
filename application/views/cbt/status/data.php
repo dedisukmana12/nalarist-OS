@@ -126,25 +126,24 @@
                                 </div>
                             </div>
                         </div>
-                        <div class="col-12">
-                            <button type="button" class="btn btn-success align-bottom mb-2"
+                        <div class="col-12 d-flex flex-wrap align-items-center justify-content-between mb-2" style="gap: 0.5rem;">
+                            <button type="button" class="btn btn-sm btn-success"
                                     onclick="refreshStatus()"
                                     data-toggle="tooltip"
                                     title="Refresh">
-                                <i class="fa fa-sync ml-1 mr-1"></i> Refresh
+                                <i class="fa fa-sync mr-1"></i> Refresh
                             </button>
                             <?php
                             $dnone = $this->ion_auth->is_admin() ? '' : 'd-none';
                             ?>
-                            <div class="float-right align-bottom mb-2">
-                                <label><input type="search" id="cari-status-siswa"
-                                              class="form-control form-control-sm" placeholder="Cari">
-                                </label>
-                                <button type="button" class="btn btn-success ml-2 <?= $dnone ?>"
+                            <div class="d-flex flex-wrap align-items-center" style="gap: 0.5rem;">
+                                <input type="search" id="cari-status-siswa"
+                                       class="form-control form-control-sm" style="width: 190px;" placeholder="Cari siswa...">
+                                <button type="button" class="btn btn-sm btn-primary <?= $dnone ?>"
                                         onclick="terapkanAksi()"
                                         data-toggle="tooltip"
                                         title="Terapkan Aksi pada siswa terpilih">
-                                    <i class="fa fa-check ml-1 mr-1"></i> Terapkan Aksi
+                                    <i class="fa fa-check mr-1"></i> Terapkan Aksi
                                 </button>
                             </div>
                         </div>

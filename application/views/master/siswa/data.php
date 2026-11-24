@@ -132,11 +132,11 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="nama_siswa">Nama Siswa :</label>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <label for="nama_siswa" class="mb-md-0">Nama Siswa :</label>
                     </div>
-                    <div class="col-md-8 col-sm-offset-8">
+                    <div class="col-md-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-user"></i></span>
@@ -146,11 +146,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="nis">NIS :</label>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <label for="nis" class="mb-md-0">NIS :</label>
                     </div>
-                    <div class="col-md-8 col-sm-offset-8">
+                    <div class="col-md-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-id-card"></i></span>
@@ -159,11 +159,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="nisn">NISN :</label>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <label for="nisn" class="mb-md-0">NISN :</label>
                     </div>
-                    <div class="col-md-8 col-sm-offset-8">
+                    <div class="col-md-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-id-card"></i></span>
@@ -172,11 +172,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="jenis_kelamin" class="control-label">Jenis Kelamin :</label>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <label for="jenis_kelamin" class="control-label mb-md-0">Jenis Kelamin :</label>
                     </div>
-                    <div class="col-md-8 col-sm-offset-8">
+                    <div class="col-md-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-venus-mars"></i></span>
@@ -190,11 +190,11 @@
                         </div>
                     </div>
                 </div>
-                <div class="row mb-3">
-                    <div class="col-md-4 col-sm-offset-4">
-                        <label for="kelas_awal">Kelas Awal :</label>
+                <div class="row mb-3 align-items-center">
+                    <div class="col-md-4">
+                        <label for="kelas_awal" class="mb-md-0">Kelas Awal :</label>
                     </div>
-                    <div class="col-md-8 col-sm-offset-8">
+                    <div class="col-md-8">
                         <div class="input-group">
                             <div class="input-group-prepend">
                                 <span class="input-group-text"><i class="fas fa-graduation-cap"></i></span>
