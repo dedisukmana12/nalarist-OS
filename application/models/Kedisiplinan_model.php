@@ -85,6 +85,21 @@ class Kedisiplinan_model extends CI_Model
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
 
+        // 4. Konfigurasi Ambang Batas Poin SP1 / SP2 / SP3 (Dinamis)
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `disiplin_config` (
+                `cfg_key` VARCHAR(50) NOT NULL,
+                `cfg_val` VARCHAR(255) NOT NULL,
+                PRIMARY KEY (`cfg_key`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
+
+        foreach (['sp1_poin' => '25', 'sp2_poin' => '50', 'sp3_poin' => '75'] as $k => $v) {
+            if (!$this->db->get_where('disiplin_config', ['cfg_key' => $k])->row()) {
+                $this->db->insert('disiplin_config', ['cfg_key' => $k, 'cfg_val' => $v]);
+            }
+        }
+
         // Seed default categories if table is empty
         if ((int)$this->db->count_all('disiplin_kategori') === 0) {
             $defaults = [
@@ -118,9 +133,44 @@ class Kedisiplinan_model extends CI_Model
         return (bool)$this->db->insert('disiplin_kategori', $data);
     }
 
+    public function updateKategori($id, $data)
+    {
+        return (bool)$this->db->where('id', (int)$id)->update('disiplin_kategori', $data);
+    }
+
     public function deleteKategori($id)
     {
         return (bool)$this->db->where('id', (int)$id)->update('disiplin_kategori', ['aktif' => 0]);
+    }
+
+    public function getThresholds()
+    {
+        $out = ['sp1' => 25, 'sp2' => 50, 'sp3' => 75];
+        $rows = $this->db->get('disiplin_config')->result();
+        foreach ($rows as $r) {
+            if ($r->cfg_key === 'sp1_poin') $out['sp1'] = max(1, (int)$r->cfg_val);
+            if ($r->cfg_key === 'sp2_poin') $out['sp2'] = max(1, (int)$r->cfg_val);
+            if ($r->cfg_key === 'sp3_poin') $out['sp3'] = max(1, (int)$r->cfg_val);
+        }
+        return $out;
+    }
+
+    public function saveThresholds($sp1, $sp2, $sp3)
+    {
+        $map = [
+            'sp1_poin' => (string)max(1, (int)$sp1),
+            'sp2_poin' => (string)max(1, (int)$sp2),
+            'sp3_poin' => (string)max(1, (int)$sp3),
+        ];
+        foreach ($map as $k => $v) {
+            $exists = $this->db->get_where('disiplin_config', ['cfg_key' => $k])->row();
+            if ($exists) {
+                $this->db->where('cfg_key', $k)->update('disiplin_config', ['cfg_val' => $v]);
+            } else {
+                $this->db->insert('disiplin_config', ['cfg_key' => $k, 'cfg_val' => $v]);
+            }
+        }
+        return true;
     }
 
     public function createCatatan($data)

@@ -171,12 +171,16 @@ $tindakanLabel = [
                                     <?php if (empty($radar_siswa)): ?>
                                         <tr><td colspan="5" class="text-center text-muted py-4">Belum ada data akumulasi poin.</td></tr>
                                     <?php else: ?>
-                                        <?php foreach ($radar_siswa as $r):
+                                        <?php
+                                        $sp1 = (int)($thresholds['sp1'] ?? 25);
+                                        $sp2 = (int)($thresholds['sp2'] ?? 50);
+                                        $sp3 = (int)($thresholds['sp3'] ?? 75);
+                                        foreach ($radar_siswa as $r):
                                             $pPel = (int)$r->poin_pelanggaran;
                                             $pPrs = (int)$r->poin_prestasi;
-                                            if ($pPel >= 75) { $rec = '<span class="badge badge-danger">SP3 / Panggilan Ortu</span>'; }
-                                            elseif ($pPel >= 50) { $rec = '<span class="badge badge-danger">SP2 / Konseling BK</span>'; }
-                                            elseif ($pPel >= 25) { $rec = '<span class="badge badge-warning">SP1 / Pembinaan Wali</span>'; }
+                                            if ($pPel >= $sp3) { $rec = '<span class="badge badge-danger">SP3 / Panggilan Ortu (&ge;' . $sp3 . ')</span>'; }
+                                            elseif ($pPel >= $sp2) { $rec = '<span class="badge badge-danger">SP2 / Konseling BK (&ge;' . $sp2 . ')</span>'; }
+                                            elseif ($pPel >= $sp1) { $rec = '<span class="badge badge-warning">SP1 / Pembinaan Wali (&ge;' . $sp1 . ')</span>'; }
                                             elseif ($pPel > 0) { $rec = '<span class="badge badge-info">Pantauan Ringan</span>'; }
                                             else { $rec = '<span class="badge badge-success">Sangat Baik / Berprestasi</span>'; }
                                             ?>
@@ -251,19 +255,45 @@ $tindakanLabel = [
                     </div>
                 </div>
 
-                <!-- TAB 4: Master Kategori (Admin / Kesiswaan) -->
+                <!-- TAB 4: Master Kategori & Ambang SP (Admin / Kesiswaan) -->
                 <?php if ($can_manage_master): ?>
                     <div class="tab-pane fade" id="tabMasterKategori" role="tabpanel">
+                        <div class="card mb-3">
+                            <div class="card-header">
+                                <div class="card-title mb-0">Pengaturan Dinamis Ambang Batas Poin SP1 / SP2 / SP3</div>
+                            </div>
+                            <div class="card-body">
+                                <form id="formThresholds" class="form-row align-items-end">
+                                    <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
+                                    <div class="col-4 col-md-3 form-group mb-0">
+                                        <label>Ambang SP1</label>
+                                        <input type="number" name="sp1" class="form-control form-control-sm" min="1" value="<?= (int)($thresholds['sp1'] ?? 25) ?>" required>
+                                    </div>
+                                    <div class="col-4 col-md-3 form-group mb-0">
+                                        <label>Ambang SP2</label>
+                                        <input type="number" name="sp2" class="form-control form-control-sm" min="2" value="<?= (int)($thresholds['sp2'] ?? 50) ?>" required>
+                                    </div>
+                                    <div class="col-4 col-md-3 form-group mb-0">
+                                        <label>Ambang SP3</label>
+                                        <input type="number" name="sp3" class="form-control form-control-sm" min="3" value="<?= (int)($thresholds['sp3'] ?? 75) ?>" required>
+                                    </div>
+                                    <div class="col-12 col-md-3 mt-2 mt-md-0">
+                                        <button type="submit" class="btn btn-sm btn-primary btn-block">Simpan Ambang SP</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+
                         <div class="card">
                             <div class="card-header d-flex align-items-center justify-content-between">
-                                <div class="card-title mb-0">Master Aturan &amp; Bobot Poin</div>
+                                <div class="card-title mb-0">Master Aturan &amp; Bobot Poin (Dinamis)</div>
                                 <button type="button" class="btn btn-xs btn-primary" data-toggle="modal" data-target="#modalAddKategori">
                                     <i class="fas fa-plus mr-1"></i> Tambah Kategori
                                 </button>
                             </div>
                             <div class="card-body p-0">
                                 <div class="table-responsive">
-                                    <table class="table table-sm mb-0">
+                                    <table class="table table-sm table-hover mb-0">
                                         <thead>
                                         <tr>
                                             <th>Kode</th>
@@ -271,6 +301,7 @@ $tindakanLabel = [
                                             <th>Jenis</th>
                                             <th>Tingkat</th>
                                             <th class="text-right">Poin</th>
+                                            <th class="text-right" style="width: 110px;">Aksi</th>
                                         </tr>
                                         </thead>
                                         <tbody>
@@ -285,6 +316,24 @@ $tindakanLabel = [
                                                 </td>
                                                 <td class="text-capitalize small"><?= html_escape($k->tingkat) ?></td>
                                                 <td class="text-right font-weight-bold nos-tabular"><?= (int)$k->poin ?></td>
+                                                <td class="text-right text-nowrap">
+                                                    <button type="button" class="btn btn-xs btn-default btn-edit-kat"
+                                                            data-id="<?= (int)$k->id ?>"
+                                                            data-kode="<?= html_escape($k->kode) ?>"
+                                                            data-nama="<?= html_escape($k->nama) ?>"
+                                                            data-jenis="<?= html_escape($k->jenis) ?>"
+                                                            data-tingkat="<?= html_escape($k->tingkat) ?>"
+                                                            data-poin="<?= (int)$k->poin ?>"
+                                                            title="Ubah Kategori &amp; Bobot Poin">
+                                                        <i class="fas fa-pen"></i>
+                                                    </button>
+                                                    <button type="button" class="btn btn-xs btn-default text-danger btn-del-kat"
+                                                            data-id="<?= (int)$k->id ?>"
+                                                            data-nama="<?= html_escape($k->nama) ?>"
+                                                            title="Hapus Kategori">
+                                                        <i class="far fa-trash-alt"></i>
+                                                    </button>
+                                                </td>
                                             </tr>
                                         <?php endforeach; ?>
                                         </tbody>
@@ -461,6 +510,58 @@ $tindakanLabel = [
         </div>
     </div>
 </div>
+
+<!-- Modal Edit Kategori Poin -->
+<div class="modal fade" id="modalEditKategori" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <div class="modal-content">
+            <form id="formEditKategori">
+                <div class="modal-header">
+                    <h5 class="modal-title">Ubah Kategori &amp; Bobot Poin</h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
+                    <input type="hidden" name="id" id="editKatId">
+                    <div class="form-group">
+                        <label>Kode</label>
+                        <input type="text" name="kode" id="editKatKode" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Nama Pelanggaran / Prestasi</label>
+                        <input type="text" name="nama" id="editKatNama" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-6 form-group">
+                            <label>Jenis</label>
+                            <select name="jenis" id="editKatJenis" class="form-control">
+                                <option value="pelanggaran">Pelanggaran</option>
+                                <option value="prestasi">Prestasi</option>
+                            </select>
+                        </div>
+                        <div class="col-6 form-group">
+                            <label>Tingkat</label>
+                            <select name="tingkat" id="editKatTingkat" class="form-control">
+                                <option value="ringan">Ringan</option>
+                                <option value="sedang">Sedang</option>
+                                <option value="berat">Berat</option>
+                                <option value="penghargaan">Penghargaan</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group mb-0">
+                        <label>Bobot Poin</label>
+                        <input type="number" name="poin" id="editKatPoin" class="form-control" min="1" max="500" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">Batal</button>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 <?php endif; ?>
 
 <script>
@@ -505,6 +606,40 @@ $(function () {
     bindAjaxForm('#formCatatDisiplin', 'kedisiplinan/store_catatan');
     bindAjaxForm('#formTindakLanjut', 'kedisiplinan/store_tindak_lanjut');
     bindAjaxForm('#formAddKategori', 'kedisiplinan/store_kategori');
+    bindAjaxForm('#formEditKategori', 'kedisiplinan/update_kategori');
+    bindAjaxForm('#formThresholds', 'kedisiplinan/save_thresholds');
+
+    $(document).on('click', '.btn-edit-kat', function () {
+        $('#editKatId').val($(this).data('id'));
+        $('#editKatKode').val($(this).data('kode'));
+        $('#editKatNama').val($(this).data('nama'));
+        $('#editKatJenis').val($(this).data('jenis'));
+        $('#editKatTingkat').val($(this).data('tingkat'));
+        $('#editKatPoin').val($(this).data('poin'));
+        $('#modalEditKategori').modal('show');
+    });
+
+    $(document).on('click', '.btn-del-kat', function () {
+        var id = $(this).data('id');
+        var nama = $(this).data('nama');
+        Swal.fire({
+            title: 'Hapus Kategori?',
+            text: nama + ' akan dinonaktifkan dari daftar pilihan (riwayat lama tetap aman).',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Hapus',
+            cancelButtonText: 'Batal'
+        }).then(function (r) {
+            if (r.value) {
+                var p = csrfObj();
+                p.id = id;
+                $.post(base_url + 'kedisiplinan/delete_kategori', p, function (res) {
+                    if (res && res.status) location.reload();
+                    else showDangerToast((res && res.message) || 'Gagal menghapus kategori.');
+                }, 'json');
+            }
+        });
+    });
 
     $(document).on('change', '.sel-disiplin-status', function () {
         var p = csrfObj();

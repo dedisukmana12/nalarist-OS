@@ -72,6 +72,7 @@ class Kedisiplinan extends CI_Controller
             'can_follow_up'     => $this->canFollowUp,
             'is_admin'          => $this->isAdmin,
             'kategori'          => $this->disiplin->getKategori(true),
+            'thresholds'        => $this->disiplin->getThresholds(),
             'catatan_list'      => $this->disiplin->getCatatanList($idTp, $idSmt, $jenis, 120),
             'radar_siswa'       => $this->disiplin->getRadarSiswa($idTp, $idSmt, 25),
             'tindak_lanjut'     => $this->disiplin->getTindakLanjutList(50),
@@ -253,5 +254,79 @@ class Kedisiplinan extends CI_Controller
         ]);
 
         $this->outputJson(['status' => $ok, 'message' => $ok ? 'Kategori baru ditambahkan.' : 'Gagal menyimpan kategori.']);
+    }
+
+    public function update_kategori()
+    {
+        if ($this->input->method() !== 'post' || !$this->canManageMaster) {
+            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Waka Kesiswaan yang dapat mengubah kategori.'], 403);
+            return;
+        }
+
+        $id      = (int)$this->input->post('id');
+        $kode    = strtoupper(trim((string)$this->input->post('kode', true)));
+        $nama    = trim((string)$this->input->post('nama', true));
+        $jenis   = trim((string)$this->input->post('jenis', true));
+        $tingkat = trim((string)$this->input->post('tingkat', true));
+        $poin    = abs((int)$this->input->post('poin'));
+
+        if ($id <= 0 || $kode === '' || $nama === '' || $poin <= 0) {
+            $this->outputJson(['status' => false, 'message' => 'Data kategori dan bobot poin (>0) wajib diisi.']);
+            return;
+        }
+        if (!in_array($jenis, ['pelanggaran', 'prestasi'], true)) {
+            $jenis = 'pelanggaran';
+        }
+        if (!in_array($tingkat, ['ringan', 'sedang', 'berat', 'penghargaan'], true)) {
+            $tingkat = ($jenis === 'prestasi') ? 'penghargaan' : 'ringan';
+        }
+
+        $dup = $this->db->where('kode', $kode)->where('id !=', $id)->get('disiplin_kategori')->row();
+        if ($dup) {
+            $this->outputJson(['status' => false, 'message' => 'Kode kategori ' . $kode . ' sudah dipakai kategori lain.']);
+            return;
+        }
+
+        $ok = $this->disiplin->updateKategori($id, [
+            'kode'    => $kode,
+            'nama'    => $nama,
+            'jenis'   => $jenis,
+            'tingkat' => $tingkat,
+            'poin'    => $poin,
+        ]);
+
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Kategori & bobot poin diperbarui.' : 'Gagal memperbarui kategori.']);
+    }
+
+    public function delete_kategori()
+    {
+        if ($this->input->method() !== 'post' || !$this->canManageMaster) {
+            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Waka Kesiswaan yang dapat menghapus kategori.'], 403);
+            return;
+        }
+
+        $id = (int)$this->input->post('id');
+        $ok = ($id > 0) && $this->disiplin->deleteKategori($id);
+        $this->outputJson(['status' => $ok, 'message' => $ok ? 'Kategori dinonaktifkan.' : 'Gagal menghapus kategori.']);
+    }
+
+    public function save_thresholds()
+    {
+        if ($this->input->method() !== 'post' || !$this->canManageMaster) {
+            $this->outputJson(['status' => false, 'message' => 'Akses ditolak.'], 403);
+            return;
+        }
+
+        $sp1 = abs((int)$this->input->post('sp1'));
+        $sp2 = abs((int)$this->input->post('sp2'));
+        $sp3 = abs((int)$this->input->post('sp3'));
+
+        if ($sp1 <= 0 || $sp2 <= $sp1 || $sp3 <= $sp2) {
+            $this->outputJson(['status' => false, 'message' => 'Ambang poin harus berurutan naik (SP1 < SP2 < SP3).']);
+            return;
+        }
+
+        $this->disiplin->saveThresholds($sp1, $sp2, $sp3);
+        $this->outputJson(['status' => true, 'message' => 'Ambang batas poin SP1/SP2/SP3 berhasil diperbarui.']);
     }
 }
