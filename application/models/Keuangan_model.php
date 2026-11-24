@@ -1326,7 +1326,7 @@ class Keuangan_model extends CI_Model
     public function getLaporanTunggakan($idTp, $idSmt, $filters = [])
     {
         $this->db->select('kt.id AS tagihan_id, kt.id_siswa, kt.id_kelas, kt.item_id, kt.nominal_netto, kt.total_terbayar, kt.status, kt.periode_label, kt.jatuh_tempo,
-                           ms.nama AS nama_siswa, ms.nis, ms.nisn, mk.nama_kelas, kpi.nama AS nama_item, kpi.tipe AS tipe_item')
+                           ms.nama AS nama_siswa, ms.nis, ms.nisn, mk.nama_kelas, kpi.nama AS nama_item, kpi.jenis_periode AS tipe_item')
             ->from('keu_tagihan kt')
             ->join('master_siswa ms', 'ms.id_siswa = kt.id_siswa', 'inner')
             ->join('master_kelas mk', 'mk.id_kelas = kt.id_kelas', 'left')
@@ -1580,7 +1580,7 @@ class Keuangan_model extends CI_Model
     public function getLaporanDeposit($limit = 100)
     {
         return $this->db->select('kd.*, ms.nama AS nama_siswa, ms.nis, ms.nisn, mk.nama_kelas')
-            ->from('keu_deposit kd')
+            ->from('keu_saldo_deposit kd')
             ->join('master_siswa ms', 'ms.id_siswa = kd.id_siswa', 'inner')
             ->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa', 'left')
             ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')

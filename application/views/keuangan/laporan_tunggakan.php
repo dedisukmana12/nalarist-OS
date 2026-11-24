@@ -73,7 +73,7 @@ $csrfHash = $this->security->get_csrf_hash();
                                 <option value="">-- Semua Item --</option>
                                 <?php foreach ($items as $it): ?>
                                     <option value="<?= (int)$it->id ?>" <?= (int)$filters['item_id'] === (int)$it->id ? 'selected' : '' ?>>
-                                        <?= html_escape($it->nama . ' (' . ucfirst($it->tipe) . ')') ?>
+                                        <?= html_escape($it->nama . ' (' . ucfirst($it->jenis_periode) . ')') ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
