@@ -182,7 +182,7 @@ if (isset($_SERVER["REQUEST_URI"])) {
 */
 $config['csrf_protection'] = TRUE;
 $config['csrf_token_name'] = 'csrf_token';
-$config['csrf_cookie_name'] = 'csrf_cookie';
+$config['csrf_cookie_name'] = 'nos_csrf_cookie';
 $config['csrf_expire'] = 9000;
 $config['csrf_regenerate'] = FALSE;
 $config['csrf_exclude_uris'] = array();

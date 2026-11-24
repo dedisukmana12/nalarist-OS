@@ -9,7 +9,7 @@
     <meta name="description" content="">
     <meta name="author" content="">
 
-    <title>Garuda CBT Installer</title>
+    <title>NOS — Instalasi & Setup</title>
 
     <link rel="shortcut icon" href="<?= base_url('assets/img/favicon.png') ?>" type="image/x-icon">
 
@@ -37,7 +37,7 @@
 
     <style>
         .gradient {
-            background: linear-gradient(90deg, #6A21EA 0%, #F524EF 100%);
+            background: linear-gradient(135deg, #064E3B 0%, #047857 60%, #059669 100%);
         }
     </style>
 </head>

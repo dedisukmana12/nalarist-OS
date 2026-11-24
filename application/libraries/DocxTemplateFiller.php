@@ -3,11 +3,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * DocxTemplateFiller
- * Pengisi Dokumen Template .docx Master GarudaCBT menggunakan PHP Native (ZipArchive + DOMDocument + DOMXPath)
- * Mempertahankan 100% styling, border, lebar kolom, dan vMerge bawaan Template Soal GarudaCBT,
+ * Pengisi Dokumen Template .docx Master NOS CBT menggunakan PHP Native (ZipArchive + DOMDocument + DOMXPath)
+ * Mempertahankan 100% styling, border, lebar kolom, dan vMerge bawaan Template Soal NOS CBT,
  * serta mendukung:
  * - Gambar / Grafik / Diagram ilmiah tertanam (SVG -> PNG HD via rsvg-convert -> word/media/ + <w:drawing>)
- * - Tabel stimulus native OOXML (<w:tbl> di dalam sel soal -> table-inner di Import Soal GarudaCBT)
+ * - Tabel stimulus native OOXML (<w:tbl> di dalam sel soal -> table-inner di Import Soal NOS CBT)
  * - Paragraf teks Arab berharakat RTL (<w:bidi/> + <w:rtl/>) terpisah dari teks Bahasa Indonesia (LTR)
  */
 class DocxTemplateFiller
@@ -501,7 +501,7 @@ class DocxTemplateFiller
     /**
      * Menambahkan paragraf teks terformat ke dalam <w:tc>.
      * Baris yang mengandung teks Arab (\u0600-\u06FF) dipisah ke paragraf RTL tersendiri
-     * jika ada baris lain di sekitarnya, sehingga GarudaCBT import.php hanya menerapkan RTL
+     * jika ada baris lain di sekitarnya, sehingga NOS CBT import.php hanya menerapkan RTL
      * pada paragraf ayat/hadits dan bukan pada pertanyaan Bahasa Indonesia.
      */
     protected function appendFormattedTextParagraphs(
@@ -598,7 +598,7 @@ class DocxTemplateFiller
 
     /**
      * Membuat 1 paragraf Arab RTL (<w:bidi/>, rata kanan, font 16pt) agar tampil sangat jelas
-     * di Microsoft Word maupun di parser import.php GarudaCBT.
+     * di Microsoft Word maupun di parser import.php NOS CBT.
      */
     protected function appendArabicRtlParagraph(DOMDocument $doc, DOMElement $tc, string $line, ?DOMNode $rPrClone): void
     {

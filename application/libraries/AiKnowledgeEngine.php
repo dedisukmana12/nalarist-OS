@@ -19,8 +19,8 @@ class AiKnowledgeEngine
     }
 
     /**
-     * Deteksi default jalur lembaga ('dinas' atau 'kemenag') dari tabel `setting` GarudaCBT.
-     * Di GarudaCBT: satuan_pendidikan == 2 selalu berarti MI / MTs / MA (Kemenag),
+     * Deteksi default jalur lembaga ('dinas' atau 'kemenag') dari tabel `setting` NOS CBT.
+     * Di NOS CBT: satuan_pendidikan == 2 selalu berarti MI / MTs / MA (Kemenag),
      * sedangkan 1 / 3 berarti SD / SMP / SMA / SMK (Dinas / Kemendikdasmen).
      */
     public function detectDefaultScope($setting): string
@@ -816,7 +816,7 @@ MD
             // 9. Pedagogi & Asesmen Lintas Lembaga: Bloom, SOLO & HOTS/AKM
             [
                 'doc_code' => 'PED-BLOOM-SOLO-HOTS',
-                'title'    => 'Taksonomi Bloom Revisi (C1–C6), Taksonomi SOLO & Kaidah Soal HOTS/AKM GarudaCBT',
+                'title'    => 'Taksonomi Bloom Revisi (C1–C6), Taksonomi SOLO & Kaidah Soal HOTS/AKM NOS CBT',
                 'scope'    => 'umum',
                 'category' => 'asesmen',
                 'format'   => 'md',
@@ -840,11 +840,11 @@ Digunakan untuk mengukur kedalaman pemahaman (selaras *Deep Learning*):
 4. **Relasional:** Mampu menghubungkan berbagai konsep menjadi satu kesatuan bermakna (target minimal *Deep Learning*).
 5. **Abstrak Diperluas (*Extended Abstract*):** Mampu mentransfer dan menggeneralisasi konsep ke situasi baru lintas konteks.
 
-## Kaidah Penulisan Soal HOTS / AKM (5 Format GarudaCBT)
+## Kaidah Penulisan Soal HOTS / AKM (5 Format NOS CBT)
 1. Wajib berbasis **stimulus kontekstual** (teks informasi, grafik, tabel data, studi kasus nyata, atau fenomena sosial/sains).
 2. Mengukur transfer konsep (C4–C6), bukan sekadar mengingat hafalan.
 3. Pengecoh (*distractor*) pada PG Tunggal & PG Kompleks harus homogen, logis, panjang relatif seimbang, dan tanpa petunjuk jawaban terselubung.
-4. Mendukung 5 bentuk soal GarudaCBT: **Pilihan Ganda Tunggal**, **Pilihan Ganda Kompleks** (multi-jawaban benar / Benar-Salah), **Menjodohkan**, **Isian Singkat**, dan **Uraian/Esai** beserta pedoman penskoran.
+4. Mendukung 5 bentuk soal NOS CBT: **Pilihan Ganda Tunggal**, **Pilihan Ganda Kompleks** (multi-jawaban benar / Benar-Salah), **Menjodohkan**, **Isian Singkat**, dan **Uraian/Esai** beserta pedoman penskoran.
 MD
             ],
 
@@ -998,12 +998,12 @@ MD
                 'category'             => 'asesmen',
                 'icon'                 => 'fas fa-table',
                 'color'                => 'info',
-                'description'          => 'Susun tabel kisi-kisi & kartu soal berstandar Taksonomi Bloom C1–C6/SOLO untuk 5 format soal GarudaCBT.',
+                'description'          => 'Susun tabel kisi-kisi & kartu soal berstandar Taksonomi Bloom C1–C6/SOLO untuk 5 format soal NOS CBT.',
                 'knowledge_categories' => 'asesmen,kurikulum',
                 'temperature'          => 0.45,
                 'sort_order'           => 30,
                 'starter_prompt'       => 'Buatkan tabel kisi-kisi soal PAS untuk mapel [Nama Mapel] kelas [X/XI/XII] sebanyak [20] soal (15 PG, 3 PG Kompleks, 2 Uraian) untuk materi: [Sebutkan Bab/Topik], dengan proporsi 30% MOTS dan 70% HOTS (C4–C5).',
-                'system_prompt'        => "Anda adalah Pakar Asesmen & Evaluasi Pendidikan spesialis penyusunan kisi-kisi dan kartu soal HOTS/AKM untuk sistem GarudaCBT.\n"
+                'system_prompt'        => "Anda adalah Pakar Asesmen & Evaluasi Pendidikan spesialis penyusunan kisi-kisi dan kartu soal HOTS/AKM untuk sistem NOS CBT.\n"
                     . "WAJIB menyajikan kisi-kisi dalam **tabel Markdown** rapi dengan kolom: No | Tujuan Pembelajaran / CP | Materi Pokok | Indikator Soal (KKO terukur + stimulus) | Level Kognitif (C1–C6 / SOLO) | Bentuk Soal | No. Soal.\n"
                     . "Pastikan KKO sesuai Taksonomi Bloom Revisi dan bila diminta kartu soal, sertakan stimulus, butir soal, kunci jawaban, dan pedoman penskoran."
             ],

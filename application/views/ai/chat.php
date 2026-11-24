@@ -488,7 +488,7 @@ $(function () {
 
     function getCsrfPayload() {
         var obj = {};
-        obj[CSRF_NAME] = GarudaAiChatHelper.getCookie('csrf_cookie') || CSRF_HASH;
+        obj[CSRF_NAME] = NosAiChatHelper.getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || CSRF_HASH;
         return obj;
     }
 
@@ -534,8 +534,8 @@ $(function () {
         list.forEach(function (sk) {
             if (sk.code === prevCode) foundCode = sk.code;
             var tag = (sk.scope === 'kemenag') ? ' [KBC]' : ((sk.scope === 'dinas') ? ' [Dinas]' : '');
-            optHtml += '<option value="' + GarudaAiChatHelper.escapeHtml(sk.code) + '">' +
-                GarudaAiChatHelper.escapeHtml(sk.label + tag) + '</option>';
+            optHtml += '<option value="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
+                NosAiChatHelper.escapeHtml(sk.label + tag) + '</option>';
         });
         $skillSel.html(optHtml);
         if (foundCode) {
@@ -555,19 +555,19 @@ $(function () {
                 scopePill = '<span class="badge badge-primary float-right" style="font-size: 0.65rem;">Dinas</span>';
             }
             cardsHtml += '<div class="col-12 col-sm-6 col-lg-4 mb-3">' +
-                '<div class="card ai-skill-card mb-0" data-skill="' + GarudaAiChatHelper.escapeHtml(sk.code) + '">' +
+                '<div class="card ai-skill-card mb-0" data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
                     '<div class="card-body p-3">' +
                         '<div class="d-flex align-items-center mb-2">' +
-                            '<span class="badge badge-' + GarudaAiChatHelper.escapeHtml(sk.color || 'teal') + ' p-2 mr-2">' +
-                                '<i class="' + GarudaAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i>' +
+                            '<span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'teal') + ' p-2 mr-2">' +
+                                '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i>' +
                             '</span>' +
                             '<div class="flex-grow-1" style="min-width:0;">' +
                                 scopePill +
-                                '<h6 class="font-weight-bold mb-0" style="font-size: 0.87rem;">' + GarudaAiChatHelper.escapeHtml(sk.label) + '</h6>' +
+                                '<h6 class="font-weight-bold mb-0" style="font-size: 0.87rem;">' + NosAiChatHelper.escapeHtml(sk.label) + '</h6>' +
                             '</div>' +
                         '</div>' +
                         '<p class="text-muted mb-0" style="font-size: 0.78rem; line-height: 1.4;">' +
-                            GarudaAiChatHelper.escapeHtml(sk.description || '') +
+                            NosAiChatHelper.escapeHtml(sk.description || '') +
                         '</p>' +
                     '</div>' +
                 '</div>' +
@@ -581,7 +581,7 @@ $(function () {
         var sk = findSkill(code, currentScope);
         var trackLbl = (currentScope === 'dinas') ? 'Dinas / Kemendikdasmen' : 'Kemenag / Madrasah KBC';
         $('#aiSkillHint').html(
-            'Jalur: <b>' + trackLbl + '</b> &bull; Skill: <b>' + GarudaAiChatHelper.escapeHtml(sk.label) + '</b>'
+            'Jalur: <b>' + trackLbl + '</b> &bull; Skill: <b>' + NosAiChatHelper.escapeHtml(sk.label) + '</b>'
         );
     }
 
@@ -601,8 +601,8 @@ $(function () {
         var badges = sources.map(function (s) {
             var sc = (s.scope === 'kemenag' || s.scope === 'dinas') ? s.scope : 'umum';
             var shortCode = s.doc_code || s.title || 'KBA';
-            return '<span class="ai-cited-badge scope-' + sc + '" title="' + GarudaAiChatHelper.escapeHtml(s.title || shortCode) + '">' +
-                '<i class="fas fa-book-open mr-1"></i>' + GarudaAiChatHelper.escapeHtml(shortCode) +
+            return '<span class="ai-cited-badge scope-' + sc + '" title="' + NosAiChatHelper.escapeHtml(s.title || shortCode) + '">' +
+                '<i class="fas fa-book-open mr-1"></i>' + NosAiChatHelper.escapeHtml(shortCode) +
             '</span>';
         }).join('');
         return '<div class="ai-cited-box">' +
@@ -615,17 +615,17 @@ $(function () {
         var isUser = msg.role === 'user';
         var avatarIcon = isUser ? 'fas fa-user' : 'fas fa-robot';
         var bodyHtml = isUser
-            ? GarudaAiChatHelper.escapeHtml(msg.content).replace(/\n/g, '<br>')
-            : GarudaAiChatHelper.renderMarkdown(msg.content);
+            ? NosAiChatHelper.escapeHtml(msg.content).replace(/\n/g, '<br>')
+            : NosAiChatHelper.renderMarkdown(msg.content);
 
         var citedHtml = !isUser ? renderCitedSources(msg.cited_sources) : '';
 
         var footerHtml = '';
         if (!isUser) {
             var metaParts = [];
-            if (msg.model) metaParts.push('<span>' + GarudaAiChatHelper.escapeHtml(msg.model) + '</span>');
+            if (msg.model) metaParts.push('<span>' + NosAiChatHelper.escapeHtml(msg.model) + '</span>');
             if (msg.latency_ms) metaParts.push('<span>' + (msg.latency_ms / 1000).toFixed(1) + ' dtk</span>');
-            if (msg.created_at) metaParts.push('<span>' + GarudaAiChatHelper.escapeHtml(GarudaAiChatHelper.formatShortTime(msg.created_at)) + '</span>');
+            if (msg.created_at) metaParts.push('<span>' + NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(msg.created_at)) + '</span>');
 
             var docxBtn = (msg.id && parseInt(msg.id, 10) > 0)
                 ? '<a href="' + base_url + 'aichat/export_docx/' + parseInt(msg.id, 10) + '" class="btn btn-xs btn-outline-primary" title="Unduh jawaban ini dalam format Microsoft Word (.docx) ber-kop lembaga">' +
@@ -639,7 +639,7 @@ $(function () {
                         '<i class="far fa-copy mr-1"></i>Salin</button>' +
                 '</div>';
         } else {
-            footerHtml = '<span>' + GarudaAiChatHelper.escapeHtml(GarudaAiChatHelper.formatShortTime(msg.created_at)) + '</span>';
+            footerHtml = '<span>' + NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(msg.created_at)) + '</span>';
         }
 
         return '<div class="ai-msg-row ' + (isUser ? 'user' : 'assistant') + '">' +
@@ -692,15 +692,15 @@ $(function () {
                 : '<span class="badge badge-success mr-1" style="font-size: 0.62rem;">Kemenag</span>';
             html += '<div class="ai-session-item ' + (isActive ? 'active' : '') + '" data-id="' + s.id + '">' +
                 '<div class="ai-session-meta">' +
-                    '<div class="ai-session-title">' + GarudaAiChatHelper.escapeHtml(s.title) + '</div>' +
+                    '<div class="ai-session-title">' + NosAiChatHelper.escapeHtml(s.title) + '</div>' +
                     '<div class="ai-session-sub">' +
                         scopeBadge +
-                        '<span class="badge badge-' + GarudaAiChatHelper.escapeHtml(sk.color || 'secondary') + ' mr-1" style="font-size: 0.62rem;">' + GarudaAiChatHelper.escapeHtml(sk.short || 'Umum') + '</span>' +
-                        GarudaAiChatHelper.escapeHtml(GarudaAiChatHelper.formatShortTime(s.updated_at)) +
+                        '<span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'secondary') + ' mr-1" style="font-size: 0.62rem;">' + NosAiChatHelper.escapeHtml(sk.short || 'Umum') + '</span>' +
+                        NosAiChatHelper.escapeHtml(NosAiChatHelper.formatShortTime(s.updated_at)) +
                     '</div>' +
                 '</div>' +
                 '<div class="ai-session-actions">' +
-                    '<button type="button" class="btn btn-xs btn-light btn-rename-session" data-id="' + s.id + '" data-title="' + GarudaAiChatHelper.escapeHtml(s.title) + '" title="Ubah Judul"><i class="fas fa-pen"></i></button>' +
+                    '<button type="button" class="btn btn-xs btn-light btn-rename-session" data-id="' + s.id + '" data-title="' + NosAiChatHelper.escapeHtml(s.title) + '" title="Ubah Judul"><i class="fas fa-pen"></i></button>' +
                     '<button type="button" class="btn btn-xs btn-light text-danger btn-delete-session" data-id="' + s.id + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
                 '</div>' +
             '</div>';
@@ -737,7 +737,7 @@ $(function () {
                 return;
             }
             var sess = res.session;
-            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + GarudaAiChatHelper.escapeHtml(sess.title));
+            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(sess.title));
             applyScope(sess.scope || DEFAULT_SCOPE, sess.preset || 'asisten_umum');
 
             var msgs = res.messages || [];
@@ -802,7 +802,7 @@ $(function () {
                 $('#aiTypingRow').remove();
                 if (res && res.status) {
                     currentSessionId = parseInt(res.session.id, 10);
-                    $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + GarudaAiChatHelper.escapeHtml(res.session.title));
+                    $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(res.session.title));
                     $tempUser.replaceWith(renderMessageBubble(res.user_message));
                     $messages.append(renderMessageBubble(res.assistant_message));
                     scrollToBottom();
@@ -911,7 +911,7 @@ $(function () {
                 $.post(base_url + 'aichat/rename_session', postData, function (res) {
                     if (res && res.status) {
                         if (parseInt(currentSessionId, 10) === parseInt(id, 10)) {
-                            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + GarudaAiChatHelper.escapeHtml(res.session.title));
+                            $('#aiCurrentTitle').html('<i class="fas fa-robot text-teal mr-1"></i>' + NosAiChatHelper.escapeHtml(res.session.title));
                         }
                         loadSessions();
                     }
@@ -975,7 +975,7 @@ $(function () {
     // Salin pesan AI
     $(document).on('click', '.ai-copy-msg-btn', function () {
         var raw = decodeURIComponent($(this).attr('data-raw') || '');
-        GarudaAiChatHelper.copyText(raw, this);
+        NosAiChatHelper.copyText(raw, this);
     });
 
     // Inisialisasi

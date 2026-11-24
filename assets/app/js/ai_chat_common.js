@@ -1,10 +1,10 @@
 /**
- * Helper bersama untuk halaman penuh AI Chat & Floating AI Chat Widget GarudaCBT.
+ * Helper bersama untuk halaman penuh AI Chat & Floating AI Chat Widget NOS.
  * - Render Markdown aman (XSS-safe): heading, bold, italic, tabel, daftar, kode, blockquote, Arab RTL.
  * - Salin teks ke clipboard.
  * - Pembacaan CSRF cookie/token CodeIgniter.
  */
-window.GarudaAiChatHelper = (function () {
+window.NosAiChatHelper = (function () {
     'use strict';
 
     function escapeHtml(str) {

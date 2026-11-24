@@ -9,10 +9,9 @@
 </div>
 
 <footer class="main-footer d-none">
-    <strong>Copyright &copy; 2014-2019 <a href="http://adminlte.io">AdminLTE.io</a>.</strong>
-    All rights reserved.
-    <div class="d-none float-right d-none d-sm-inline-block">
-        <b>Version</b> 3.0.5
+    <strong><?= !empty($setting->sekolah) ? html_escape($setting->sekolah) : (!empty($setting->nama_aplikasi) ? html_escape($setting->nama_aplikasi) : 'NOS') ?></strong>
+    <div class="float-right d-none d-sm-inline-block">
+        &copy; <?= date('Y') ?>
     </div>
 </footer>
 

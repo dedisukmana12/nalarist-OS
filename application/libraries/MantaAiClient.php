@@ -3,7 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
  * MantaAiClient
- * Client AI Multi-Provider (OpenAI Chat Completions Compatible) untuk GarudaCBT.
+ * Client AI Multi-Provider (OpenAI Chat Completions Compatible) untuk NOS CBT.
  * Mendukung MantaHost AI, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek,
  * serta endpoint Custom/Self-Hosted (Ollama, LM Studio, vLLM, dll.) tanpa Composer.
  */
@@ -179,7 +179,7 @@ class MantaAiClient
             'model' => $model,
             'messages' => [
                 ['role' => 'system', 'content' => 'Balas hanya dengan JSON valid: {"ok": true}'],
-                ['role' => 'user', 'content' => 'Ping test koneksi GarudaCBT. Balas {"ok": true}.']
+                ['role' => 'user', 'content' => 'Ping test koneksi NOS CBT. Balas {"ok": true}.']
             ],
             'temperature' => 0,
             'max_tokens' => 60,
@@ -593,7 +593,7 @@ class MantaAiClient
         if (stripos($url, 'openrouter.ai') !== false) {
             $referer = function_exists('base_url') ? base_url() : 'http://localhost';
             $headers[] = 'HTTP-Referer: ' . $referer;
-            $headers[] = 'X-Title: GarudaCBT AI Generator';
+            $headers[] = 'X-Title: NOS AI Generator';
         }
 
         curl_setopt_array($ch, [
@@ -931,7 +931,7 @@ class MantaAiClient
      */
     protected function buildSystemPrompt(bool $isReligious, bool $includeMedia = true): string
     {
-        $prompt = "Anda adalah Asisten Pakar Pembuat Soal Ujian Sekolah Profesional untuk sistem GarudaCBT (Computer Based Test).\n"
+        $prompt = "Anda adalah Asisten Pakar Pembuat Soal Ujian Sekolah Profesional untuk sistem NOS CBT (Computer Based Test).\n"
             . "Tugas Anda adalah menghasilkan soal-soal berkualitas tinggi, bebas dari kesalahan faktual, memiliki stimulus/konteks yang jelas, serta opsi jawaban pengecoh yang logis dan mendidik.\n\n"
             . "ATURAN KELUARAN (SANGAT KETAT):\n"
             . "1. Kembalikan HANYA dokumen JSON murni tanpa pembuka/penutup basa-basi, tanpa markdown code fence ```json.\n"

@@ -803,7 +803,7 @@ $kelasSelected = json_encode(unserialize($bank->bank_kelas ?? ''));
 
             swal.fire({
                 title: "AI sedang membuat soal...",
-                html: "Sedang menyusun <b>" + total + " butir soal</b>" + (includeMedia === '1' ? " beserta gambar/grafik &amp; tabel" : "") + " sesuai format GarudaCBT."
+                html: "Sedang menyusun <b>" + total + " butir soal</b>" + (includeMedia === '1' ? " beserta gambar/grafik &amp; tabel" : "") + " sesuai format Bank Soal."
                     + "<br><span class='badge badge-info mt-2 p-2' id='aiElapsedBadge'>Waktu berjalan: 0 detik (estimasi &plusmn;" + estSec + " detik)</span>"
                     + "<br><small class='text-muted d-block mt-1'>Mohon menunggu dan <b>jangan menutup halaman ini</b>.</small>",
                 allowOutsideClick: false,

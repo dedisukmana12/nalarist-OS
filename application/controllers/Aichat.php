@@ -7,7 +7,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * - Pemisahan tegas lintas lembaga (SaaS-ready):
  *     * Mode Dinas / Kemendikdasmen (BSKAP 046 & 058/2025, Permendikdasmen 10, 12, 13/2025 & 1/2026)
  *     * Mode Kemenag / Madrasah KBC (KMA 1503/2025, Kepdirjen Pendis 6077/2025 + standar nasional)
- * - Auto-konteks profil sekolah & guru dari DB GarudaCBT
+ * - Auto-konteks profil sekolah & guru dari DB NOS
  * - Ekspor jawaban AI langsung ke Word (.docx) siap cetak
  * - Akses siswa diblokir total (HTTP 403) demi integritas ujian CBT.
  */
@@ -446,7 +446,7 @@ class Aichat extends CI_Controller
             }
 
             $setting = $this->dashboard->getSetting();
-            $school  = !empty($setting->sekolah) ? (string)$setting->sekolah : (!empty($setting->nama_aplikasi) ? (string)$setting->nama_aplikasi : 'GarudaCBT');
+            $school  = !empty($setting->sekolah) ? (string)$setting->sekolah : (!empty($setting->nama_aplikasi) ? (string)$setting->nama_aplikasi : 'NOS');
             $address = trim((string)($setting->alamat ?? ''));
             $scopeLbl = ($msg->scope === 'dinas') ? 'Dinas / Kemendikdasmen' : 'Kemenag / Madrasah (KBC)';
 
@@ -519,7 +519,7 @@ class Aichat extends CI_Controller
     }
 
     /**
-     * Bangun konteks satuan pendidikan + guru yang sedang login secara langsung dari DB GarudaCBT.
+     * Bangun konteks satuan pendidikan + guru yang sedang login secara langsung dari DB NOS.
      */
     protected function buildLiveInstitutionContext($setting, string $scope): string
     {
@@ -537,7 +537,7 @@ class Aichat extends CI_Controller
         $trackLabel = ($scope === 'dinas') ? 'Sekolah di bawah Dinas Pendidikan / Kemendikdasmen' : 'Madrasah di bawah Kementerian Agama (Kemenag — Kurikulum Berbasis Cinta)';
 
         $lines = [
-            "=== KONTEKS SATUAN PENDIDIKAN & PENGGUNA (OTOMATIS DARI GARUDACBT) ===",
+            "=== KONTEKS SATUAN PENDIDIKAN & PENGGUNA (OTOMATIS DARI SISTEM) ===",
             "- Satuan Pendidikan : {$schoolName} ({$satLabel})",
             "- Jalur Kurikulum   : {$trackLabel}",
             "- Tahun Pelajaran   : {$tpStr} Semester {$smtStr}",

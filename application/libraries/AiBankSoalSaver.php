@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * AiBankSoalSaver
  * Menyimpan soal hasil generate MantaAiClient secara langsung ke tabel `cbt_soal`
- * dan memperbarui `status_soal` di `cbt_bank_soal` GarudaCBT (tanpa lewat download/upload .docx).
+ * dan memperbarui `status_soal` di `cbt_bank_soal` NOS CBT (tanpa lewat download/upload .docx).
  *
  * 100% kompatibel dengan format internal Cbtbanksoal::uploadSoal() untuk ke-5 jenis soal:
  * - Jenis 1: Pilihan Ganda Tunggal (opsi_a..e + jawaban A..E)
@@ -360,7 +360,7 @@ class AiBankSoalSaver
     }
 
     /**
-     * Membangun tabel stimulus HTML yang cocok 100% dengan gaya GarudaCBT.
+     * Membangun tabel stimulus HTML yang cocok 100% dengan gaya NOS CBT.
      */
     protected function buildStimulusTableHtml(array $tabel): string
     {

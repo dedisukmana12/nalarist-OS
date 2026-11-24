@@ -136,7 +136,7 @@ class Aigenerator extends CI_Controller
             $phpContent = "<?php\n"
                 . "defined('BASEPATH') OR exit('No direct script access allowed');\n\n"
                 . "/*\n"
-                . " * Konfigurasi Integrasi AI Multi-Provider (OpenAI-Compatible) untuk GarudaCBT.\n"
+                . " * Konfigurasi Integrasi AI Multi-Provider (OpenAI-Compatible) untuk NOS CBT.\n"
                 . " * File ini dikelola secara aman melalui Dashboard Admin -> Pengaturan AI\n"
                 . " * dan diabaikan oleh Git (.gitignore).\n"
                 . " * Terakhir diperbarui: " . date('Y-m-d H:i:s') . "\n"
@@ -146,7 +146,7 @@ class Aigenerator extends CI_Controller
                 . "\$config['mantahost_api_key']  = " . ($finalApiKey !== '' ? var_export($finalApiKey, true) : "getenv('MANTAHOST_API_KEY') ?: ''") . ";\n"
                 . "\$config['mantahost_model']    = " . var_export($model, true) . ";\n"
                 . "\$config['ai_timeout']         = " . (int)$timeout . ";\n\n"
-                . "// Path template master dokumen .docx format AKM GarudaCBT\n"
+                . "// Path template master dokumen .docx format AKM NOS CBT\n"
                 . "\$config['template_soal_docx'] = FCPATH . " . var_export($templateRel, true) . ";\n";
 
             if (@file_put_contents($configFile, $phpContent, LOCK_EX) === false) {
@@ -293,7 +293,7 @@ class Aigenerator extends CI_Controller
             }
 
             // Jika dari halaman Buat Bank Soal Baru (id_bank kosong) atau Edit Bank Soal dengan save_bank=1,
-            // simpan/update metadata bank soal terlebih dahulu memakai Cbt_model::saveBankSoal() bawaan GarudaCBT.
+            // simpan/update metadata bank soal terlebih dahulu memakai Cbt_model::saveBankSoal() bawaan NOS CBT.
             if ($idBank === '' || $saveBankFlag) {
                 $kode = trim((string)($this->input->post('kode', true) ?? ''));
                 $mapelId = trim((string)($this->input->post('mapel', true) ?? ''));

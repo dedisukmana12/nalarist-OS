@@ -58,7 +58,7 @@ class AiDocxExporter
         $xml = [];
 
         // 1. Kop / Header Satuan Pendidikan
-        $school  = trim((string)($meta['school'] ?? 'GarudaCBT'));
+        $school  = trim((string)($meta['school'] ?? 'NOS'));
         $address = trim((string)($meta['address'] ?? ''));
         $scope   = trim((string)($meta['scope_label'] ?? ''));
         $author  = trim((string)($meta['author'] ?? ''));

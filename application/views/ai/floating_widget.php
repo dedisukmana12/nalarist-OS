@@ -250,7 +250,7 @@ if ($wUser) {
 $(function () {
     var W_CSRF_NAME = '<?= $wCsrfName ?>';
     var W_CSRF_HASH = '<?= $wCsrfHash ?>';
-    var wSessionId = parseInt(sessionStorage.getItem('garuda_ai_float_session') || '0', 10) || 0;
+    var wSessionId = parseInt(sessionStorage.getItem('nos_ai_float_session') || '0', 10) || 0;
     var wInitialized = false;
     var wSending = false;
     var wSkillsCache = {};
@@ -273,14 +273,14 @@ $(function () {
         var found = false;
         (skills || []).forEach(function (sk, idx) {
             if (preferredCode && sk.code === preferredCode) found = true;
-            optHtml += '<option value="' + GarudaAiChatHelper.escapeHtml(sk.code) + '">' +
-                GarudaAiChatHelper.escapeHtml(sk.label) + '</option>';
+            optHtml += '<option value="' + NosAiChatHelper.escapeHtml(sk.code) + '">' +
+                NosAiChatHelper.escapeHtml(sk.label) + '</option>';
             if (idx > 0 && idx <= 6) {
-                chipsHtml += '<span class="badge badge-' + GarudaAiChatHelper.escapeHtml(sk.color || 'info') + ' ai-float-skill-chip" ' +
-                    'data-skill="' + GarudaAiChatHelper.escapeHtml(sk.code) + '" ' +
-                    'data-prompt="' + GarudaAiChatHelper.escapeHtml(sk.starter || '') + '">' +
-                    '<i class="' + GarudaAiChatHelper.escapeHtml(sk.icon || 'fas fa-bolt') + ' mr-1"></i>' +
-                    GarudaAiChatHelper.escapeHtml(sk.short || sk.label) +
+                chipsHtml += '<span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'info') + ' ai-float-skill-chip" ' +
+                    'data-skill="' + NosAiChatHelper.escapeHtml(sk.code) + '" ' +
+                    'data-prompt="' + NosAiChatHelper.escapeHtml(sk.starter || '') + '">' +
+                    '<i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-bolt') + ' mr-1"></i>' +
+                    NosAiChatHelper.escapeHtml(sk.short || sk.label) +
                 '</span>';
             }
         });
@@ -316,15 +316,15 @@ $(function () {
         $welcome.hide();
         var isUser = role === 'user';
         var body = isUser
-            ? GarudaAiChatHelper.escapeHtml(content).replace(/\n/g, '<br>')
-            : GarudaAiChatHelper.renderMarkdown(content);
+            ? NosAiChatHelper.escapeHtml(content).replace(/\n/g, '<br>')
+            : NosAiChatHelper.renderMarkdown(content);
 
         var citedHtml = '';
         if (!isUser && Array.isArray(citedSources) && citedSources.length) {
             citedHtml = '<div class="ai-fcited-row">' + citedSources.map(function (s) {
                 var sc = (s.scope === 'dinas' || s.scope === 'umum') ? s.scope : '';
-                return '<span class="ai-fcited-tag ' + sc + '" title="' + GarudaAiChatHelper.escapeHtml(s.title || s.doc_code) + '">' +
-                    '<i class="fas fa-book-open mr-1"></i>' + GarudaAiChatHelper.escapeHtml(s.doc_code || '') +
+                return '<span class="ai-fcited-tag ' + sc + '" title="' + NosAiChatHelper.escapeHtml(s.title || s.doc_code) + '">' +
+                    '<i class="fas fa-book-open mr-1"></i>' + NosAiChatHelper.escapeHtml(s.doc_code || '') +
                 '</span>';
             }).join('') + '</div>';
         }
@@ -360,13 +360,13 @@ $(function () {
                     });
                 } else {
                     wSessionId = 0;
-                    sessionStorage.removeItem('garuda_ai_float_session');
+                    sessionStorage.removeItem('nos_ai_float_session');
                     updateExpandLink();
                     fetchFloatSkills('', '');
                 }
             }).fail(function () {
                 wSessionId = 0;
-                sessionStorage.removeItem('garuda_ai_float_session');
+                sessionStorage.removeItem('nos_ai_float_session');
                 updateExpandLink();
                 fetchFloatSkills('', '');
             });
@@ -391,7 +391,7 @@ $(function () {
         $msgs.scrollTop($msgs[0].scrollHeight);
 
         var postData = {};
-        postData[W_CSRF_NAME] = GarudaAiChatHelper.getCookie('csrf_cookie') || W_CSRF_HASH;
+        postData[W_CSRF_NAME] = NosAiChatHelper.getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || W_CSRF_HASH;
         postData.session_id = wSessionId;
         postData.scope = $scopeSel.val() || 'kemenag';
         postData.skill = $skillSel.val() || 'asisten_umum';
@@ -406,7 +406,7 @@ $(function () {
                 $typing.remove();
                 if (res && res.status) {
                     wSessionId = parseInt(res.session.id, 10);
-                    sessionStorage.setItem('garuda_ai_float_session', String(wSessionId));
+                    sessionStorage.setItem('nos_ai_float_session', String(wSessionId));
                     updateExpandLink();
                     appendFloatMsg('assistant', res.assistant_message.content, res.assistant_message.id, res.assistant_message.cited_sources);
                 } else {
@@ -448,7 +448,7 @@ $(function () {
 
     $('#aiFloatNewBtn').on('click', function () {
         wSessionId = 0;
-        sessionStorage.removeItem('garuda_ai_float_session');
+        sessionStorage.removeItem('nos_ai_float_session');
         $msgs.find('.ai-fmsg').remove();
         $welcome.show();
         updateExpandLink();
@@ -469,7 +469,7 @@ $(function () {
 
     $(document).on('click', '.ai-float-copy', function () {
         var raw = decodeURIComponent($(this).attr('data-raw') || '');
-        GarudaAiChatHelper.copyText(raw, this);
+        NosAiChatHelper.copyText(raw, this);
     });
 
     $inp.on('input', function () {

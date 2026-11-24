@@ -67,7 +67,7 @@
 }
 
 .setup-right:before {
-    background-image:url("../../img/hero-img.png");
+    background-image:none;
     background-repeat: no-repeat;
     content: '';
     display: block;

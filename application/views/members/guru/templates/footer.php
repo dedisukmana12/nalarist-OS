@@ -3,10 +3,9 @@
 
 <!-- Main Footer -->
 <footer class="main-footer">
-    <strong><?= !empty($setting->sekolah) ? html_escape($setting->sekolah) : 'GarudaCBT' ?></strong>
-    <div class="float-right d-none d-sm-inline-block">
-        <strong>Copyright &copy; 2014-2019 <a href="http://adminlte.io">AdminLTE.io</a>.</strong>
-        <b>V.</b>3.0.5
+    <strong><?= !empty($setting->sekolah) ? html_escape($setting->sekolah) : (!empty($setting->nama_aplikasi) ? html_escape($setting->nama_aplikasi) : 'NOS') ?></strong>
+    <div class="float-right d-none d-sm-inline-block text-muted">
+        &copy; <?= date('Y') ?> <?= !empty($setting->nama_aplikasi) ? html_escape($setting->nama_aplikasi) : 'NOS' ?>
     </div>
 </footer>
 

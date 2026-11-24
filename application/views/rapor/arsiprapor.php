@@ -138,7 +138,7 @@ $satuan = [
                                              style="display: flex;-webkit-justify-content: center;justify-content: center;background: white;width: 210mm; min-height: 297mm; padding: 5mm 10mm 5mm 10mm">
                                             <div style="margin-top: 80px;text-align: center">
                                                 <div class="image">
-                                                    <img src="<?= base_url('assets/img/garuda_bw.png') ?>"
+                                                    <img src="<?= base_url('assets/img/lambang_negara_bw.png') ?>"
                                                          style="width: 80px;">
                                                 </div>
                                                 <br>

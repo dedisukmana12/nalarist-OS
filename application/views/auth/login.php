@@ -82,7 +82,7 @@
             const cbtOnly = arrForm.find(function (obj) {
                 return obj.name === 'cbt-only'
             })
-            localStorage.setItem('garudaCBT.login', cbtOnly !== undefined ? '1' : '0')
+            localStorage.setItem('nos.cbtMode', cbtOnly !== undefined ? '1' : '0')
 
             $.ajax({
             url: $(this).attr('action'),
@@ -94,7 +94,7 @@
                 if(data.status){
                     infobox.addClass('info-box align-items-center justify-content-center bg-gradient-success').text('Login Sukses');
 
-                    const isLogin = localStorage.getItem('garudaCBT.login')
+                    const isLogin = localStorage.getItem('nos.cbtMode')
                     const isCbtMode = isLogin ? isLogin === '1' : false
                     let go = base_url + data.url;
                     if (isCbtMode && data.role === 'siswa') {

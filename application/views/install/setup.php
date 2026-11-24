@@ -4,12 +4,12 @@
             <div class="col-lg-6 d-lg-flex flex-lg-column justify-content-center align-items-stretch pt-5 pt-lg-0 aos-init aos-animate"
                  data-aos="fade-up">
                 <div class="text-center text-md-left">
-                    <div class="mb-3 text-white">
-                        <img style="width:100px; height:auto;" src="<?= base_url() ?>/assets/img/garuda_white.svg"><span
-                                class="h1 align-bottom">aruda</span> <span class="h1 align-bottom"> CBT</span>
+                    <div class="mb-3 text-white d-flex align-items-center justify-content-center justify-content-md-start" style="gap: 14px;">
+                        <img style="width:64px; height:64px;" src="<?= base_url('assets/img/brand-mark.svg') ?>" alt="NOS">
+                        <span class="h1 mb-0 font-weight-bold">NOS</span>
                     </div>
-                    <div class="h2 text-white">
-                        <b>G</b>abungan <b>A</b>plikasi <b>R</b>apor,<br/><b>U</b>jian dan e-learning
+                    <div class="h3 text-white font-weight-normal" style="opacity: 0.92;">
+                        Platform Akademik, Ujian Digital<br/>dan Evaluasi Terpadu
                     </div>
                 </div>
             </div>

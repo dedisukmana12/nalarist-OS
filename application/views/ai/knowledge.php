@@ -423,7 +423,7 @@ $(function () {
     var CSRF_HASH = '<?= $csrfHash ?>';
 
     function csrfVal() {
-        return GarudaAiChatHelper.getCookie('csrf_cookie') || CSRF_HASH;
+        return NosAiChatHelper.getCookie('<?= $this->config->item('csrf_cookie_name') ?>') || CSRF_HASH;
     }
 
     function csrfObj() {
@@ -466,12 +466,12 @@ $(function () {
                 var builtin = parseInt(d.is_builtin, 10) === 1 ? ' <span class="badge badge-light border text-muted" style="font-size:0.65rem;">Bawaan</span>' : '';
                 var checked = parseInt(d.is_active, 10) === 1 ? 'checked' : '';
                 html += '<tr>' +
-                    '<td><div class="kba-code-mono">' + GarudaAiChatHelper.escapeHtml(d.doc_code) + '</div>' +
+                    '<td><div class="kba-code-mono">' + NosAiChatHelper.escapeHtml(d.doc_code) + '</div>' +
                         '<small class="text-muted">Prioritas: ' + parseInt(d.priority || 5, 10) + '/10' + builtin + '</small></td>' +
-                    '<td><div class="font-weight-bold" style="font-size:0.88rem;">' + GarudaAiChatHelper.escapeHtml(d.title) + '</div>' +
-                        '<small class="text-muted">' + GarudaAiChatHelper.escapeHtml(d.category) + (d.tags ? ' &bull; ' + GarudaAiChatHelper.escapeHtml(d.tags) : '') + '</small></td>' +
+                    '<td><div class="font-weight-bold" style="font-size:0.88rem;">' + NosAiChatHelper.escapeHtml(d.title) + '</div>' +
+                        '<small class="text-muted">' + NosAiChatHelper.escapeHtml(d.category) + (d.tags ? ' &bull; ' + NosAiChatHelper.escapeHtml(d.tags) : '') + '</small></td>' +
                     '<td class="text-center">' + scopeBadge(d.scope) + '</td>' +
-                    '<td class="text-center"><span class="badge badge-info text-uppercase">' + GarudaAiChatHelper.escapeHtml(d.format) + '</span></td>' +
+                    '<td class="text-center"><span class="badge badge-info text-uppercase">' + NosAiChatHelper.escapeHtml(d.format) + '</span></td>' +
                     '<td class="text-center"><span class="badge badge-light border">' + parseInt(d.chunk_count || 0, 10) + '</span></td>' +
                     '<td class="text-center">' +
                         '<div class="custom-control custom-switch">' +
@@ -481,7 +481,7 @@ $(function () {
                     '</td>' +
                     '<td class="text-center">' +
                         '<button type="button" class="btn btn-xs btn-warning btn-edit-doc mr-1" data-id="' + d.id + '" title="Edit"><i class="fas fa-edit"></i></button>' +
-                        '<button type="button" class="btn btn-xs btn-danger btn-del-doc" data-id="' + d.id + '" data-code="' + GarudaAiChatHelper.escapeHtml(d.doc_code) + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
+                        '<button type="button" class="btn btn-xs btn-danger btn-del-doc" data-id="' + d.id + '" data-code="' + NosAiChatHelper.escapeHtml(d.doc_code) + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
                     '</td>' +
                 '</tr>';
             });
@@ -506,12 +506,12 @@ $(function () {
             skills.forEach(function (sk) {
                 var checked = parseInt(sk.is_active, 10) === 1 ? 'checked' : '';
                 html += '<tr>' +
-                    '<td><span class="badge badge-' + GarudaAiChatHelper.escapeHtml(sk.color || 'teal') + ' mr-1"><i class="' + GarudaAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i></span>' +
-                        '<code class="small">' + GarudaAiChatHelper.escapeHtml(sk.skill_code) + '</code></td>' +
-                    '<td><div class="font-weight-bold" style="font-size:0.88rem;">' + GarudaAiChatHelper.escapeHtml(sk.name) + '</div>' +
-                        '<small class="text-muted">' + GarudaAiChatHelper.escapeHtml(sk.description || '') + '</small></td>' +
+                    '<td><span class="badge badge-' + NosAiChatHelper.escapeHtml(sk.color || 'teal') + ' mr-1"><i class="' + NosAiChatHelper.escapeHtml(sk.icon || 'fas fa-robot') + '"></i></span>' +
+                        '<code class="small">' + NosAiChatHelper.escapeHtml(sk.skill_code) + '</code></td>' +
+                    '<td><div class="font-weight-bold" style="font-size:0.88rem;">' + NosAiChatHelper.escapeHtml(sk.name) + '</div>' +
+                        '<small class="text-muted">' + NosAiChatHelper.escapeHtml(sk.description || '') + '</small></td>' +
                     '<td class="text-center">' + scopeBadge(sk.scope) + '</td>' +
-                    '<td class="text-center"><small>' + GarudaAiChatHelper.escapeHtml(sk.category) + '</small></td>' +
+                    '<td class="text-center"><small>' + NosAiChatHelper.escapeHtml(sk.category) + '</small></td>' +
                     '<td class="text-center"><code>' + parseFloat(sk.temperature || 0.65).toFixed(2) + '</code></td>' +
                     '<td class="text-center">' +
                         '<div class="custom-control custom-switch">' +
@@ -521,7 +521,7 @@ $(function () {
                     '</td>' +
                     '<td class="text-center">' +
                         '<button type="button" class="btn btn-xs btn-warning btn-edit-skill mr-1" data-id="' + sk.id + '" title="Edit"><i class="fas fa-edit"></i></button>' +
-                        '<button type="button" class="btn btn-xs btn-danger btn-del-skill" data-id="' + sk.id + '" data-name="' + GarudaAiChatHelper.escapeHtml(sk.name) + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
+                        '<button type="button" class="btn btn-xs btn-danger btn-del-skill" data-id="' + sk.id + '" data-name="' + NosAiChatHelper.escapeHtml(sk.name) + '" title="Hapus"><i class="far fa-trash-alt"></i></button>' +
                     '</td>' +
                 '</tr>';
             });
@@ -560,7 +560,7 @@ $(function () {
             $('#docActive').val(String(d.is_active));
             $('#docTags').val(d.tags || '');
             $('#docContent').val(d.content || '');
-            $('#modalDocTitle').html('<i class="fas fa-edit mr-1"></i>Edit KBA: ' + GarudaAiChatHelper.escapeHtml(d.doc_code));
+            $('#modalDocTitle').html('<i class="fas fa-edit mr-1"></i>Edit KBA: ' + NosAiChatHelper.escapeHtml(d.doc_code));
             $('#modalDoc').modal('show');
         });
     });
@@ -660,7 +660,7 @@ $(function () {
             $('#skillDesc').val(s.description || '');
             $('#skillStarter').val(s.starter_prompt || '');
             $('#skillPrompt').val(s.system_prompt || '');
-            $('#modalSkillTitle').html('<i class="fas fa-edit mr-1"></i>Edit Skill: ' + GarudaAiChatHelper.escapeHtml(s.name));
+            $('#modalSkillTitle').html('<i class="fas fa-edit mr-1"></i>Edit Skill: ' + NosAiChatHelper.escapeHtml(s.name));
             $('#modalSkill').modal('show');
         });
     });
@@ -756,14 +756,14 @@ $(function () {
         $('#ragTestResult').html('<div class="text-muted small py-2"><i class="fas fa-spinner fa-spin mr-1"></i>Menjalankan pencarian hybrid RAG...</div>');
         $.post(base_url + 'aiknowledge/test_retrieval', data, function (res) {
             if (!res || !res.status) {
-                $('#ragTestResult').html('<div class="alert alert-danger py-2">' + GarudaAiChatHelper.escapeHtml((res && res.message) || 'Gagal menguji RAG.') + '</div>');
+                $('#ragTestResult').html('<div class="alert alert-danger py-2">' + NosAiChatHelper.escapeHtml((res && res.message) || 'Gagal menguji RAG.') + '</div>');
                 return;
             }
             var chunks = res.chunks || [];
             var srcs = res.sources || [];
             var headerHtml = '<div class="mb-2"><strong class="small">Mode Uji:</strong> ' + scopeBadge(res.scope) +
                 ' &bull; <strong class="small">Sumber KBA Terpilih (' + srcs.length + '):</strong> ' +
-                srcs.map(function (s) { return '<span class="badge badge-light border mr-1">' + GarudaAiChatHelper.escapeHtml(s.doc_code) + '</span>'; }).join('') +
+                srcs.map(function (s) { return '<span class="badge badge-light border mr-1">' + NosAiChatHelper.escapeHtml(s.doc_code) + '</span>'; }).join('') +
             '</div>';
 
             if (!chunks.length) {
@@ -771,18 +771,18 @@ $(function () {
                 return;
             }
             var cards = chunks.map(function (c, i) {
-                return '<div class="card mb-2 kba-chunk-card scope-' + GarudaAiChatHelper.escapeHtml(c.scope) + '">' +
+                return '<div class="card mb-2 kba-chunk-card scope-' + NosAiChatHelper.escapeHtml(c.scope) + '">' +
                     '<div class="card-body py-2 px-3">' +
                         '<div class="d-flex justify-content-between align-items-center flex-wrap mb-1">' +
                             '<div>' +
                                 '<span class="badge badge-dark mr-1">#' + (i + 1) + '</span>' +
                                 scopeBadge(c.scope) + ' ' +
-                                '<span class="kba-code-mono ml-1">' + GarudaAiChatHelper.escapeHtml(c.doc_code) + '</span>' +
-                                ' <span class="text-muted small">&mdash; ' + GarudaAiChatHelper.escapeHtml(c.chunk_title) + '</span>' +
+                                '<span class="kba-code-mono ml-1">' + NosAiChatHelper.escapeHtml(c.doc_code) + '</span>' +
+                                ' <span class="text-muted small">&mdash; ' + NosAiChatHelper.escapeHtml(c.chunk_title) + '</span>' +
                             '</div>' +
                             '<span class="badge badge-warning">Skor RAG: ' + parseFloat(c.rag_score || 0).toFixed(2) + '</span>' +
                         '</div>' +
-                        '<div class="small text-dark" style="white-space: pre-wrap;">' + GarudaAiChatHelper.escapeHtml(c.preview) + '</div>' +
+                        '<div class="small text-dark" style="white-space: pre-wrap;">' + NosAiChatHelper.escapeHtml(c.preview) + '</div>' +
                     '</div>' +
                 '</div>';
             }).join('');

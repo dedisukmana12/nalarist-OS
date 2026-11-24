@@ -124,7 +124,7 @@
         {'name': 'LOGOUT', 'link': '', 'icon': 'fas fa-sign-out-alt', 'cbt': '1'},
     ];
 
-    const isLogin = localStorage.getItem('garudaCBT.login')
+    const isLogin = localStorage.getItem('nos.cbtMode')
     const isCbtMode = isLogin ? isLogin === '1' : false
     let htmlMenu = '';
     menus.forEach(function (header) {
