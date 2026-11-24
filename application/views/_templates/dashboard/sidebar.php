@@ -53,6 +53,12 @@ $admin_menus = [
             ['name' => 'Kedisiplinan & BK', 'link' => 'kedisiplinan', 'icon' => 'shield', 'cbt' => '1'],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1'],
             [
+                'name' => 'Keuangan Siswa', 'icon' => 'briefcase', 'cbt' => '1',
+                'submenu' => [
+                    ['name' => 'Master & Kebijakan', 'link' => 'keuangan/pengaturan', 'icon' => 'sliders'],
+                ],
+            ],
+            [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'is_ai' => true,
                 'submenu' => [
                     ['name' => 'Obrolan Baru', 'link' => 'aichat', 'icon' => 'edit', 'ai_action' => 'new'],
