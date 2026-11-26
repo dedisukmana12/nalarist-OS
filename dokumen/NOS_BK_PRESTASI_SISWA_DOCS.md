@@ -1,6 +1,6 @@
 # Dokumentasi Teknis & Panduan Operasional: Modul BK & Prestasi Siswa
 
-> **Aplikasi:** NOS (Nutren Oasis School) Madrasah Management Ecosystem  
+> **Aplikasi:** NOS (Nalarist Operating System) Madrasah Management Ecosystem  
 > **Modul:** Bimbingan Konseling (BK) & Portofolio Apresiasi Prestasi Siswa  
 > **Route URL:** `/bk`  
 > **Status:** Production Ready (Lolos Uji Web Audit 55/55 & Mobile REST API 16/16)  

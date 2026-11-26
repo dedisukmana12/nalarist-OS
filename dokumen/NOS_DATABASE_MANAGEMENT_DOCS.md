@@ -1,4 +1,4 @@
-# 🗄️ Dokumentasi Arsitektur Database & Maintenance NOS (Nutren Oasis School)
+# 🗄️ Dokumentasi Arsitektur Database & Maintenance NOS (Nalarist Operating System)
 
 Dokumentasi ini menjelaskan pembaruan menyeluruh sistem manajemen database NOS (`/dbclear` & `/dbmanager`), transformasi dari warisan lama (legacy CBT 2020) menuju **Pusat Manajemen Database Terintegrasi Ekosistem Modern**.
 

@@ -1,4 +1,4 @@
-# 📚 Indeks Dokumentasi Sistem NOS (Nutren Oasis School)
+# 📚 Indeks Dokumentasi Sistem NOS (Nalarist Operating System)
 
 Seluruh berkas dokumentasi arsitektur, modul sistem, spesifikasi aplikasi, dan strategi yang telah dirancang disatukan di dalam folder ini:
 

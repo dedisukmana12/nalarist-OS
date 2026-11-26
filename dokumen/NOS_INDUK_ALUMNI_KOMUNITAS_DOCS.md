@@ -1,6 +1,6 @@
 # 🎓 DOKUMENTASI TEKNIS & PANDUAN: INDUK ALUMNI & KOMUNITAS
 
-> **Platform:** NOS (Nutren Oasis School) Madrasah Management Ecosystem  
+> **Platform:** NOS (Nalarist Operating System) Madrasah Management Ecosystem  
 > **Modul:** Induk Alumni & Komunitas Silaturahmi Lintas Generasi  
 > **Route URL:** `/alumni`  
 > **Status:** Production Ready (Audit Web Views: 56/56 Lulus, Mobile REST API: 16/16 Lulus)  
