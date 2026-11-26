@@ -190,10 +190,10 @@ $admin_menus = [
                 ],
             ],
             [
-                'name' => 'Database', 'icon' => 'database', 'cbt' => '1',
+                'name' => 'Database & Maintenance', 'icon' => 'database', 'cbt' => '1',
                 'submenu' => [
-                    ['name' => 'Backup', 'link' => 'dbmanager', 'icon' => 'archive'],
-                    ['name' => 'Data Manager', 'link' => 'dbclear', 'icon' => 'database'],
+                    ['name' => 'Pusat Manajemen Database', 'link' => 'dbclear', 'icon' => 'database'],
+                    ['name' => 'Cadangan & Pemulihan (Backup)', 'link' => 'dbmanager', 'icon' => 'archive'],
                 ],
             ],
         ],

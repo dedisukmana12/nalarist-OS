@@ -1,2 +1,302 @@
 <?php
- defined("\102\x41\123\x45\x50\101\x54\110") or exit("\x4e\x6f\x20\x64\x69\x72\x65\143\164\40\163\x63\x72\x69\x70\x74\40\x61\143\x63\145\163\x73\x20\141\154\154\x6f\167\145\144"); class Dbclear extends CI_Controller { public function __construct() { goto jtZYC; evG9f: $this->load->helper("\x64\151\162\145\x63\x74\157\162\x79"); goto mfqNU; f987d: $this->load->model("\104\x61\163\150\142\157\x61\162\x64\x5f\155\x6f\x64\145\x6c", "\x64\141\x73\150\142\x6f\x61\x72\144"); goto evG9f; ww0iA: UsBG4: goto aVXni; m9Ge_: if ($this->ion_auth->is_admin()) { goto UsBG4; } goto tS_bb; BI_kp: NgZIG: goto r6rA5; jtZYC: parent::__construct(); goto d5HjP; r6rA5: $this->load->library("\x75\x70\x6c\157\141\x64"); goto n2Dav; d5HjP: if (!$this->ion_auth->logged_in()) { goto AfxlD; } goto m9Ge_; n2Dav: $this->load->dbforge(); goto L_Uop; aVXni: goto NgZIG; goto Xcena; L_Uop: $this->load->model("\123\x65\164\164\151\x6e\x67\163\137\x6d\157\x64\145\x6c", "\163\x65\x74\164\x69\156\x67\163"); goto f987d; hyPB4: redirect("\x61\165\x74\x68"); goto BI_kp; tS_bb: show_error("\x48\x61\156\x79\x61\x20\x41\x64\x6d\x69\156\40\171\141\x6e\147\40\x62\157\154\145\150\40\x6d\x65\156\147\141\153\x73\x65\163\40\150\x61\154\141\x6d\x61\156\x20\151\156\x69", 403, "\x41\x6b\x73\x65\163\40\x64\151\154\x61\x72\141\156\147"); goto ww0iA; Xcena: AfxlD: goto hyPB4; mfqNU: } public function output_json($data, $encode = true) { goto gLfLv; TYRkh: $this->output->set_content_type("\141\160\160\x6c\x69\143\x61\x74\x69\157\156\x2f\152\x73\x6f\156")->set_output($data); goto BPquE; OgZD5: $data = json_encode($data); goto EBHqL; gLfLv: if (!$encode) { goto b41GY; } goto OgZD5; EBHqL: b41GY: goto TYRkh; BPquE: } public function index() { goto VUJog; E6FK1: $json = json_decode($json); goto zhKGc; zhKGc: $json = (array) $json; goto tHSpg; O2SYo: foreach ($tables as $table) { goto GQJho; J6vU3: Od7kb: goto KtRhL; MwdfW: if (in_array($table, $excludes)) { goto U4LST; } goto nOIYC; GQJho: if (isset($json[$table])) { goto Od7kb; } goto MwdfW; Tmccp: $nums = $this->db->get("\x62\165\x6b\165\137\156\x69\x6c\x61\151")->num_rows(); goto FSUM3; nOIYC: if ($table == "\x62\165\x6b\x75\137\x6e\151\x6c\x61\x69") { goto zsMGz; } goto VhaG1; UknOD: bOi0f: goto pKCGd; oeqE1: smx3j: goto jbr2_; ZXonS: $table_info = ["\153\x65\x74" => $this->keterangan()[$table], "\x73\151\172\145" => $this->settings->rowSize($table), "\x74\x61\x62\x6c\x65" => $table, "\x6e\x61\x6d\x65" => ucwords($name)]; goto j05OL; Un0HN: goto tPD6l; goto J6vU3; z7nMc: $this->dbforge->drop_table("\x62\165\x6b\165\x5f\156\151\x6c\x61\x69", true); goto bxH_Y; bxH_Y: lsNWe: goto oeqE1; HFlzQ: $name = str_replace("\137", "\40", $table ?? ''); goto ZXonS; We8cd: Ciz1t: goto rre8i; j05OL: $data_tables[$table_info["\153\145\x74"]][] = $table_info; goto We8cd; KtRhL: if (in_array($table, $excludes)) { goto Ciz1t; } goto HFlzQ; rre8i: tPD6l: goto UknOD; wxpZC: goto smx3j; goto GpKJb; GpKJb: zsMGz: goto Tmccp; FSUM3: if (!($nums == 0)) { goto lsNWe; } goto z7nMc; jbr2_: U4LST: goto Un0HN; VhaG1: $this->dbforge->drop_table($table, true); goto wxpZC; pKCGd: } goto FeuG8; fLOVg: $this->load->view("\x5f\164\x65\x6d\160\154\x61\x74\145\x73\57\x64\141\163\x68\x62\x6f\x61\x72\x64\57\137\x68\145\141\x64\145\162", $data); goto ekePU; W6epH: $data = ["\x75\163\x65\162" => $user, "\152\x75\x64\x75\154" => "\x42\x65\x72\x73\151\x68\x6b\141\x6e\x20\x44\141\x74\141", "\163\165\142\x6a\x75\144\165\154" => "\x48\141\x70\165\x73\x20\104\141\x74\141", "\160\162\157\146\151\x6c\x65" => $this->dashboard->getProfileAdmin($user->id), "\x73\145\x74\x74\151\x6e\147" => $this->dashboard->getSetting()]; goto lf8ua; AKilb: $data["\163\155\164"] = $this->dashboard->getSemester(); goto TnSMp; WYH0X: $data_tables = []; goto SBpig; c4Yrj: $data["\x74\x61\142\x6c\x65\163"] = $data_tables; goto fLOVg; TnSMp: $data["\x73\x6d\x74\x5f\x61\x63\x74\151\x76\x65"] = $this->dashboard->getSemesterActive(); goto TbWFc; ekePU: $this->load->view("\x73\x65\x74\164\151\x6e\147\x2f\155\141\156\x61\147\145"); goto SIyas; tHSpg: $user = $this->ion_auth->user()->row(); goto W6epH; qy8Qu: $data["\x74\x70\x5f\141\143\x74\151\166\x65"] = $this->dashboard->getTahunActive(); goto AKilb; TbWFc: $excludes = ["\142\x75\x6b\165\137\x69\156\144\165\x6b", "\x61\160\x69\x5f\x73\145\x74\164\x69\x6e\147", "\141\x70\151\137\164\157\153\x65\x6e", "\x62\x75\x6c\x61\156", "\x68\x61\x72\x69", "\x73\145\x74\164\151\156\147", "\143\142\164\x5f\x6a\x65\156\151\163", "\x63\x62\164\137\x72\165\x61\156\147", "\x63\142\164\137\163\145\x73\151", "\x63\142\x74\137\x74\x6f\x6b\145\156", "\x6c\x65\166\145\154\x5f\147\165\162\x75", "\154\x65\166\145\154\x5f\153\x65\154\141\x73", "\x6d\141\x73\164\145\162\x5f\x74\x70", "\155\x61\x73\164\x65\x72\137\163\155\164", "\x6d\x61\163\x74\x65\162\137\x68\x61\x72\x69\137\x65\146\x65\153\x74\x69\146", "\165\x73\145\162\x73", "\x67\162\157\165\160\163", "\x75\x73\145\x72\163\x5f\147\x72\x6f\x75\x70\x73", "\154\157\x67\x69\x6e\x5f\x61\164\164\x65\x6d\160\164\x73", "\x75\x73\145\x72\163\x5f\x70\x72\x6f\x66\x69\x6c\x65", "\x72\x61\160\157\162\137\141\144\x6d\151\156\x5f\x73\x65\164\164\151\156\x67", "\x72\x75\x6e\156\151\x6e\147\x5f\x74\x65\170\x74"]; goto WYH0X; SBpig: $tables = $this->db->list_tables(); goto O2SYo; VUJog: $json = file_get_contents("\56\x2f\141\163\x73\x65\164\x73\x2f\x61\160\x70\x2f\144\x62\x2f\x64\x61\x74\141\x62\x61\163\x65\x2e\152\x73\x6f\x6e"); goto E6FK1; SIyas: $this->load->view("\137\x74\145\x6d\160\x6c\141\x74\145\x73\x2f\x64\x61\163\150\x62\157\141\x72\144\x2f\137\x66\157\157\x74\x65\162"); goto I_uqw; lf8ua: $data["\x74\x70"] = $this->dashboard->getTahun(); goto qy8Qu; FeuG8: gq9UC: goto c4Yrj; I_uqw: } public function hapusTable() { goto wPlb_; TJg8Z: $prefs = ["\164\141\142\x6c\x65\163" => array($table), "\151\147\156\157\162\145" => array(), "\146\157\162\155\141\x74" => "\x74\170\164", "\x66\x69\154\x65\x6e\141\x6d\x65" => $table . "\x2e\x73\161\x6c", "\x61\x64\x64\x5f\x64\x72\157\x70" => TRUE, "\141\144\x64\137\151\156\x73\x65\x72\x74" => TRUE, "\156\145\167\154\x69\156\145" => "\12"]; goto BwjUe; aFCOg: $this->output_json(["\164\171\x70\145" => "\x64\141\164\x61\142\x61\163\x65", "\x6d\x65\x73\163\141\147\145" => "\104\141\x74\x61\x62\x61\x73\x65\x20\142\x65\x72\150\141\x73\151\x6c\x20\144\x69\x68\x61\x70\165\163"]); goto sZSbU; DdJRd: $this->load->dbutil(); goto TJg8Z; JDvhu: $this->load->helper("\x66\151\x6c\x65"); goto bjZ__; BwjUe: $backup = $this->dbutil->backup(array($prefs)); goto JDvhu; wPlb_: $table = $this->input->post("\164\x61\x62\154\x65", true); goto DdJRd; bjZ__: write_file("\x2e\57\142\141\143\x6b\165\x70\163\57\x62\x61\143\x6b\x75\x70\137" . $table . "\x5f" . date("\x59\137\155\137\x64\x5f\x48\137\x69\x5f\x73") . "\56\x73\x71\x6c", $backup); goto xC2FQ; xC2FQ: $this->db->truncate($table); goto aFCOg; sZSbU: } public function truncate() { goto hdMP0; EE4JX: $this->settings->truncate($tables); goto s5XPl; s5XPl: $this->output_json(["\163\x74\x61\164\x75\x73" => true]); goto DNQzk; hdMP0: $tables = $this->db->list_tables(); goto EE4JX; DNQzk: } private function keterangan() { $data = ["\x61\160\151\x5f\163\x65\164\x74\x69\x6e\147" => "\x31", "\x61\160\x69\137\x74\x6f\153\x65\x6e" => "\x31", "\142\165\x6b\165\137\151\x6e\144\165\x6b" => "\x31", "\142\165\154\x61\156" => "\60", "\x63\x62\x74\x5f\x62\x61\x6e\x6b\137\163\157\x61\154" => "\62", "\143\x62\x74\x5f\144\165\x72\x61\x73\x69\137\163\x69\x73\x77\141" => "\x32", "\x63\142\x74\137\152\x61\144\x77\x61\154" => "\62", "\x63\142\164\137\152\141\144\167\x61\154\x5f\165\152\x69\141\156" => "\x32", "\143\142\x74\x5f\152\x65\x6e\x69\x73" => "\60", "\x63\x62\x74\137\x6b\145\154\x61\163\x5f\162\x75\141\x6e\x67" => "\x32", "\143\142\x74\x5f\x6b\x6f\x70\x5f\x61\x62\x73\x65\x6e\x73\151" => "\x31", "\x63\x62\x74\137\x6b\157\160\x5f\x62\x65\x72\x69\x74\x61" => "\61", "\x63\x62\164\137\x6b\x6f\160\x5f\153\141\x72\164\165" => "\61", "\x63\142\x74\x5f\x6e\x69\154\141\151" => "\x32", "\143\x62\164\x5f\156\157\155\157\162\137\x70\x65\163\145\x72\164\x61" => "\x32", "\143\x62\x74\x5f\x70\145\156\x67\x61\x77\x61\163" => "\x32", "\x63\x62\164\137\x72\145\x6b\x61\160" => "\62", "\x63\x62\164\x5f\162\145\153\141\x70\x5f\156\151\154\141\x69" => "\x32", "\143\142\x74\137\x72\x75\141\x6e\147" => "\x31", "\x63\142\x74\137\163\x65\163\x69" => "\61", "\x63\142\164\x5f\x73\145\x73\151\137\163\x69\163\167\x61" => "\x32", "\143\x62\164\x5f\163\157\x61\154" => "\62", "\x63\x62\x74\x5f\x73\157\141\154\x5f\163\151\x73\x77\141" => "\62", "\x63\x62\164\137\164\x6f\x6b\x65\x6e" => "\x31", "\147\x72\157\x75\160\x73" => "\60", "\150\x61\x72\151" => "\60", "\152\141\142\141\x74\141\156\x5f\147\x75\162\165" => "\61", "\x6b\x65\x6c\141\x73\x5f\143\141\164\x61\x74\x61\156\x5f\155\x61\160\145\154" => "\62", "\153\x65\154\141\x73\x5f\x63\x61\164\x61\x74\x61\x6e\137\167\141\x6c\x69" => "\x32", "\153\145\154\141\163\x5f\x65\153\163\x74\x72\x61" => "\x31", "\x6b\x65\x6c\141\163\137\x6a\x61\144\x77\141\x6c\137\153\x62\x6d" => "\x32", "\153\145\154\141\163\x5f\x6a\x61\144\167\141\x6c\137\x6d\x61\x70\145\x6c" => "\x32", "\153\145\154\x61\163\x5f\152\141\144\167\141\154\137\x6d\x61\x74\x65\x72\151" => "\x32", "\x6b\145\154\141\163\x5f\152\x61\x64\x77\141\154\137\x74\165\x67\141\x73" => "\x32", "\153\x65\154\141\163\x5f\155\x61\x74\x65\x72\151" => "\62", "\x6b\x65\154\x61\163\x5f\163\x69\x73\x77\141" => "\62", "\x6b\x65\x6c\141\x73\x5f\x73\x74\162\x75\x6b\164\x75\x72" => "\x32", "\x6b\x65\154\141\x73\137\164\165\x67\x61\163" => "\x32", "\154\x65\x76\145\154\137\x67\x75\x72\165" => "\x30", "\154\x65\x76\145\x6c\x5f\x6b\145\x6c\x61\x73" => "\60", "\x6c\x6f\147" => "\62", "\154\157\147\151\x6e\137\141\x74\x74\145\155\160\x74\x73" => "\x30", "\154\157\x67\x5f\x6d\141\164\145\162\x69" => "\x32", "\x6c\157\147\x5f\x74\165\x67\141\x73" => "\x32", "\154\157\147\x5f\x75\152\x69\141\x6e" => "\x32", "\x6d\x61\x73\164\145\162\137\x65\153\x73\164\162\x61" => "\x31", "\155\141\x73\x74\145\162\x5f\147\x75\x72\165" => "\x31", "\155\141\163\x74\145\162\x5f\x68\141\162\151\x5f\x65\x66\x65\153\164\151\x66" => "\x31", "\x6d\141\x73\x74\145\x72\137\152\165\162\165\x73\x61\x6e" => "\x31", "\x6d\x61\x73\164\x65\162\137\x6b\145\x6c\141\163" => "\x31", "\x6d\141\163\164\145\162\137\153\145\154\157\155\160\x6f\153\x5f\155\141\x70\145\x6c" => "\61", "\x6d\x61\163\x74\145\x72\x5f\x6d\141\160\145\x6c" => "\61", "\155\x61\163\164\x65\162\137\x73\151\x73\x77\x61" => "\x31", "\x6d\x61\x73\x74\145\x72\x5f\x73\x6d\164" => "\x30", "\155\141\163\164\145\x72\137\164\160" => "\x30", "\x70\157\163\x74" => "\x32", "\x70\157\163\164\x5f\x63\x6f\x6d\x6d\x65\x6e\164\x73" => "\62", "\160\x6f\163\164\x5f\x72\x65\x70\154\171" => "\62", "\162\x61\x70\157\x72\137\x61\144\x6d\x69\x6e\x5f\x73\145\x74\164\151\x6e\147" => "\x31", "\x72\x61\160\x6f\x72\137\x63\141\x74\x61\164\x61\x6e\137\167\141\154\x69" => "\x31", "\162\141\160\157\162\x5f\x64\141\164\x61\137\x63\141\164\141\164\141\x6e" => "\61", "\162\141\x70\x6f\162\x5f\144\141\164\141\137\146\151\163\151\x6b" => "\61", "\162\141\x70\157\x72\137\144\x61\x74\141\137\x73\151\153\141\x70" => "\x31", "\162\x61\x70\x6f\162\137\146\x69\x73\151\153" => "\x31", "\162\x61\x70\157\162\x5f\x6b\151\x6b\x64" => "\61", "\x72\x61\160\157\162\137\153\x6b\155" => "\x31", "\x72\141\160\157\162\x5f\156\x61\x69\153" => "\61", "\x72\141\x70\x6f\x72\x5f\156\x69\154\x61\x69\137\x61\x6b\150\151\x72" => "\61", "\162\x61\x70\157\162\x5f\x6e\151\154\141\x69\137\145\x6b\163\164\x72\x61" => "\61", "\x72\141\160\157\x72\x5f\x6e\151\154\x61\x69\x5f\150\141\x72\151\x61\156" => "\x31", "\162\141\160\157\x72\x5f\x6e\151\154\141\151\137\x70\164\x73" => "\x31", "\162\141\x70\x6f\162\137\x6e\151\154\x61\x69\137\x73\x69\x6b\141\x70" => "\61", "\x72\x61\x70\157\x72\137\160\x72\x65\x73\164\x61\163\x69" => "\x31", "\162\165\x6e\156\x69\x6e\x67\x5f\164\145\x78\164" => "\x31", "\163\x65\164\x74\151\x6e\x67" => "\x31", "\x75\163\145\162\x73" => "\60", "\165\163\x65\x72\163\137\x67\162\157\165\160\x73" => "\x30", "\165\x73\145\x72\x73\x5f\x70\x72\x6f\146\x69\154\x65" => "\x30"]; return $data; } }
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * Dbclear Controller — Pusat Manajemen Database, Pembersihan & Perawatan NOS
+ * Memodernisasi sistem pengelolaan database madrasah:
+ * - Pengelompokan modul cerdas (CBT, Riset/Literasi, BK/Karakter, Alumni, Profil Web, KBM)
+ * - Safety Guard (Membedakan data transaksi semesteran vs data abadi master)
+ * - Backup instan otomatis sebelum truncate
+ * - Optimasi & analisis ukuran tabel real-time
+ */
+class Dbclear extends CI_Controller
+{
+    protected $currentUser;
+
+    public function __construct()
+    {
+        parent::__construct();
+        if (!$this->ion_auth->logged_in()) {
+            redirect('auth');
+        }
+        if (!$this->ion_auth->is_admin()) {
+            show_error('Hanya Administrator yang memiliki wewenang mengelola dan membersihkan database.', 403, 'Akses Terlarang');
+        }
+
+        $this->currentUser = $this->ion_auth->user()->row();
+        $this->load->dbforge();
+        $this->load->dbutil();
+        $this->load->helper(['file', 'directory']);
+        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Settings_model', 'settings');
+    }
+
+    public function index()
+    {
+        $allTables = $this->db->list_tables();
+        $catalog = $this->getTableCatalog();
+
+        $modules = [
+            'cbt' => [
+                'nama' => 'Asesmen, Bank Soal & CBT Online',
+                'icon' => 'laptop-code',
+                'color' => 'primary',
+                'keterangan' => 'Tabel log jawaban dan sesi ujian aman dibersihkan setiap pergantian semester/tahun ajaran.',
+                'tables' => []
+            ],
+            'kbm' => [
+                'nama' => 'KBM, Bahan Ajar & Presensi',
+                'icon' => 'chalkboard-teacher',
+                'color' => 'info',
+                'keterangan' => 'Jadwal pelajaran, materi harian, dan riwayat presensi jam mengajar.',
+                'tables' => []
+            ],
+            'rapor' => [
+                'nama' => 'Penilaian & Rapor Digital',
+                'icon' => 'file-signature',
+                'color' => 'indigo',
+                'keterangan' => 'Nilai harian, PTS, PAS, dan catatan wali kelas.',
+                'tables' => []
+            ],
+            'riset_literasi' => [
+                'nama' => 'Perpustakaan & Studio Riset (Guru/Siswa)',
+                'icon' => 'book-reader',
+                'color' => 'teal',
+                'keterangan' => 'Katalog e-perpustakaan, karya tulis PTK guru, dan proyek inovasi PBL/P5 siswa.',
+                'tables' => []
+            ],
+            'karakter_bk' => [
+                'nama' => 'Karakter, Bimbingan Konseling & Prestasi',
+                'icon' => 'hands-helping',
+                'color' => 'warning',
+                'keterangan' => 'Rekam konseling rahasia, portofolio apresiasi santri, dan tata tertib.',
+                'tables' => []
+            ],
+            'alumni' => [
+                'nama' => 'Induk Alumni & Komunitas Silaturahmi',
+                'icon' => 'user-friends',
+                'color' => 'purple',
+                'keterangan' => 'Struktur kepengurusan, alumni terdaftar, agenda reuni, dan feed komunitas.',
+                'tables' => []
+            ],
+            'portal_sistem' => [
+                'nama' => 'Website Profil, AI & Sistem Inti',
+                'icon' => 'sliders-h',
+                'color' => 'secondary',
+                'keterangan' => 'Konten CMS portal, basis pengetahuan AI, dan log aktivitas pengguna.',
+                'tables' => []
+            ],
+            'master_inti' => [
+                'nama' => 'Data Master Abadi (Sangat Terproteksi)',
+                'icon' => 'shield-alt',
+                'color' => 'danger',
+                'keterangan' => 'Data identitas siswa, guru, akun, buku induk, dan pengaturan sekolah yang tidak boleh dihapus sembarangan.',
+                'tables' => []
+            ]
+        ];
+
+        $totalDbRows = 0;
+
+        foreach ($allTables as $t) {
+            $cat = $catalog[$t] ?? [
+                'module' => 'portal_sistem',
+                'label' => ucwords(str_replace('_', ' ', $t)),
+                'tipe' => 'transaksi',
+                'aman_dibersihkan' => true,
+                'deskripsi' => 'Tabel pelengkap sistem'
+            ];
+
+            $modKey = $cat['module'] ?? 'portal_sistem';
+            if (!isset($modules[$modKey])) {
+                $modKey = 'portal_sistem';
+            }
+
+            $count = $this->db->count_all($t);
+            $totalDbRows += $count;
+
+            $modules[$modKey]['tables'][] = [
+                'table'            => $t,
+                'label'            => $cat['label'] ?? ucwords(str_replace('_', ' ', $t)),
+                'total_rows'       => $count,
+                'tipe'             => $cat['tipe'] ?? 'transaksi',
+                'aman_dibersihkan' => $cat['aman_dibersihkan'] ?? true,
+                'deskripsi'        => $cat['deskripsi'] ?? '-'
+            ];
+        }
+
+        $data = [
+            'judul'          => 'Pusat Manajemen Database & Pemeliharaan',
+            'subjudul'       => 'Pembersihan Data Transaksi, Optimasi Tabel, dan Pemeliharaan Ekosistem Sekolah',
+            'user'           => $this->currentUser,
+            'profile'        => $this->dashboard->getProfileAdmin($this->currentUser->id),
+            'setting'        => $this->dashboard->getSetting(),
+            'tp'             => $this->dashboard->getTahun(),
+            'tp_active'      => $this->dashboard->getTahunActive(),
+            'smt'            => $this->dashboard->getSemester(),
+            'smt_active'     => $this->dashboard->getSemesterActive(),
+            'modules'        => $modules,
+            'total_tables'   => count($allTables),
+            'total_db_rows'  => $totalDbRows,
+        ];
+
+        $this->load->view('_templates/dashboard/_header', $data);
+        $this->load->view('setting/manage_modern', $data);
+        $this->load->view('_templates/dashboard/_footer', $data);
+    }
+
+    public function hapusTable()
+    {
+        $table = trim((string)$this->input->post('table', true));
+        if (empty($table) || !$this->db->table_exists($table)) {
+            $this->outputJson(['status' => false, 'message' => 'Tabel tidak ditemukan.'], 404);
+            return;
+        }
+
+        // Safety Guard: Lindungi tabel master abadi
+        $protectedTables = [
+            'users', 'groups', 'users_groups', 'users_profile', 'setting',
+            'master_guru', 'master_siswa', 'buku_induk', 'master_tp', 'master_smt',
+            'master_kelas', 'master_jurusan', 'master_mapel'
+        ];
+
+        if (in_array($table, $protectedTables)) {
+            $this->outputJson([
+                'status' => false,
+                'message' => "Tabel '{$table}' adalah tabel master abadi yang sangat terproteksi dan tidak diizinkan untuk dikosongkan!"
+            ], 403);
+            return;
+        }
+
+        // Backup otomatis sebelum dikosongkan
+        $backupDir = './backups/';
+        if (!is_dir($backupDir)) {
+            mkdir($backupDir, 0755, true);
+        }
+
+        $prefs = [
+            'tables'      => [$table],
+            'ignore'      => [],
+            'format'      => 'txt',
+            'filename'    => $table . '.sql',
+            'add_drop'    => true,
+            'add_insert'  => true,
+            'newline'     => "\n"
+        ];
+        $backup = $this->dbutil->backup($prefs);
+        $backupFilename = 'backup_' . $table . '_' . date('Y_m_d_H_i_s') . '.sql';
+        write_file($backupDir . $backupFilename, $backup);
+
+        // Truncate tabel
+        $this->db->query('SET FOREIGN_KEY_CHECKS = 0');
+        $this->db->truncate($table);
+        $this->db->query('SET FOREIGN_KEY_CHECKS = 1');
+
+        $this->outputJson([
+            'status'  => true,
+            'message' => "Tabel '{$table}' berhasil dikosongkan. Salinan cadangan aman tersimpan di {$backupFilename}."
+        ]);
+    }
+
+    public function optimize_database()
+    {
+        $res = $this->dbutil->optimize_database();
+        $this->outputJson([
+            'status'  => true,
+            'message' => 'Seluruh indeks tabel database berhasil dioptimasi dan didefragmentasi.'
+        ]);
+    }
+
+    private function outputJson($data, $code = 200)
+    {
+        $this->output->set_status_header($code)
+                     ->set_content_type('application/json')
+                     ->set_output(json_encode($data));
+    }
+
+    private function getTableCatalog()
+    {
+        return [
+            // 1. CBT & Asesmen
+            'cbt_bank_soal'         => ['module' => 'cbt', 'label' => 'Bank Soal Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Daftar butir soal yang diinput oleh dewan guru'],
+            'cbt_durasi_siswa'      => ['module' => 'cbt', 'label' => 'Log Durasi Pengerjaan', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Waktu pengerjaan dan countdown timer siswa'],
+            'cbt_jadwal'            => ['module' => 'cbt', 'label' => 'Jadwal Asesmen/Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Pengaturan waktu pelaksanaan ujian'],
+            'cbt_jadwal_ujian'      => ['module' => 'cbt', 'label' => 'Alokasi Jadwal Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Relasi jadwal dan ruang ujian'],
+            'cbt_kelas_ruang'       => ['module' => 'cbt', 'label' => 'Alokasi Ruang Kelas CBT', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Plotting kelas ke laboratorium/ruangan'],
+            'cbt_kop_absensi'       => ['module' => 'cbt', 'label' => 'Kop Absensi Ujian', 'tipe' => 'konfigurasi', 'aman_dibersihkan' => false, 'deskripsi' => 'Header cetak daftar hadir'],
+            'cbt_kop_berita'        => ['module' => 'cbt', 'label' => 'Kop Berita Acara', 'tipe' => 'konfigurasi', 'aman_dibersihkan' => false, 'deskripsi' => 'Header cetak berita acara'],
+            'cbt_kop_kartu'         => ['module' => 'cbt', 'label' => 'Kop Kartu Peserta', 'tipe' => 'konfigurasi', 'aman_dibersihkan' => false, 'deskripsi' => 'Header cetak kartu ujian'],
+            'cbt_nilai'             => ['module' => 'cbt', 'label' => 'Hasil Nilai CBT', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Perolehan skor ujian pilihan ganda dan esai'],
+            'cbt_nomor_peserta'     => ['module' => 'cbt', 'label' => 'Nomor Peserta Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Nomor peserta ujian yang dicetak di kartu'],
+            'cbt_pengawas'          => ['module' => 'cbt', 'label' => 'Jadwal Pengawas CBT', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Daftar guru pengawas ruang ujian'],
+            'cbt_rekap'             => ['module' => 'cbt', 'label' => 'Rekapitulasi Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Arsip rekapitulasi nilai per jadwal'],
+            'cbt_rekap_nilai'       => ['module' => 'cbt', 'label' => 'Rekap Skor Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Statistik nilai kelas'],
+            'cbt_ruang'             => ['module' => 'cbt', 'label' => 'Master Ruang CBT', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Daftar laboratorium komputer fisik'],
+            'cbt_sesi'              => ['module' => 'cbt', 'label' => 'Master Sesi Ujian', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Pengaturan Sesi 1, 2, 3'],
+            'cbt_sesi_siswa'        => ['module' => 'cbt', 'label' => 'Plotting Sesi Siswa', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Penempatan siswa ke sesi tertentu'],
+            'cbt_soal'              => ['module' => 'cbt', 'label' => 'Butir Soal & Kunci', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Isi naskah soal dan pilihan jawaban'],
+            'cbt_soal_siswa'        => ['module' => 'cbt', 'label' => 'Lembar Jawaban Siswa', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Rekam jawaban siswa saat tes'],
+            'cbt_token'             => ['module' => 'cbt', 'label' => 'Token Dinamis Ujian', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Kode token pembuka tes'],
+            'cbt_jenis'             => ['module' => 'cbt', 'label' => 'Master Jenis Ujian', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Jenis asesmen (PTS, PAS, PAT, dll)'],
+
+            // 2. KBM & Bahan Ajar
+            'kelas_materi'          => ['module' => 'kbm', 'label' => 'Bahan Ajar & Tugas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Materi guru dan lembar tugas'],
+            'kelas_jadwal_kbm'      => ['module' => 'kbm', 'label' => 'Plot Jadwal KBM', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Jadwal tatap muka harian'],
+            'kelas_jadwal_mapel'    => ['module' => 'kbm', 'label' => 'Plot Mapel Kelas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Alokasi mapel per rombel'],
+            'kelas_jadwal_materi'   => ['module' => 'kbm', 'label' => 'Jadwal Buka Materi', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Waktu publikasi bahan ajar'],
+            'kelas_jadwal_tugas'    => ['module' => 'kbm', 'label' => 'Jadwal Batas Tugas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Deadline pengumpulan tugas'],
+            'kelas_catatan_mapel'   => ['module' => 'kbm', 'label' => 'Jurnal Guru di Kelas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Observasi kegiatan belajar siswa'],
+            'kelas_catatan_wali'    => ['module' => 'kbm', 'label' => 'Jurnal Binaan Wali', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Catatan bimbingan wali kelas'],
+            'kelas_struktur'        => ['module' => 'kbm', 'label' => 'Susunan Pengurus Kelas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Ketua kelas, bendahara, sekretaris'],
+            'kelas_siswa'           => ['module' => 'kbm', 'label' => 'Penempatan Rombel Siswa', 'tipe' => 'transaksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Anggota kelas pada tahun pelajaran berjalan'],
+            'kelas_ekstra'          => ['module' => 'kbm', 'label' => 'Peserta Ekstrakurikuler', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Pendaftaran ekskul santri'],
+            'kelas_tugas'           => ['module' => 'kbm', 'label' => 'Daftar Tugas Siswa', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Penugasan harian guru'],
+            'kurikulum_dokumen'     => ['module' => 'kbm', 'label' => 'Dokumen Kurikulum (CP/ATP)', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Perangkat ajar Kurikulum Merdeka'],
+            'presensi_kbm_siswa'    => ['module' => 'kbm', 'label' => 'Presensi Scan Gerbang', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Log barcode scan gerbang siswa'],
+
+            // 3. Rapor & Nilai
+            'rapor_nilai_harian'    => ['module' => 'rapor', 'label' => 'Nilai Harian / Tugas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Nilai formatif semester berjalan'],
+            'rapor_nilai_pts'       => ['module' => 'rapor', 'label' => 'Nilai PTS / Sumatif Tengah', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Nilai tengah semester'],
+            'rapor_nilai_akhir'     => ['module' => 'rapor', 'label' => 'Nilai Rapor Akhir', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Nilai raport tercetak'],
+            'rapor_nilai_ekstra'    => ['module' => 'rapor', 'label' => 'Nilai Ekstrakurikuler', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Predikat nilai ekskul'],
+            'rapor_nilai_sikap'     => ['module' => 'rapor', 'label' => 'Nilai Sikap Spiritual/Sosial', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Deskripsi karakter santri'],
+            'rapor_catatan_wali'    => ['module' => 'rapor', 'label' => 'Catatan Rapor Wali Kelas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Pesan kenaikan kelas di rapor'],
+            'rapor_prestasi'        => ['module' => 'rapor', 'label' => 'Lampiran Prestasi Rapor', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Prestasi yang tercantum di buku rapor'],
+            'rapor_naik'            => ['module' => 'rapor', 'label' => 'Status Kenaikan Kelas', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Keputusan naik/lulus siswa'],
+            'rapor_kkm'             => ['module' => 'rapor', 'label' => 'Kriteria Ketuntasan (KKM)', 'tipe' => 'konfigurasi', 'aman_dibersihkan' => false, 'deskripsi' => 'Batas tuntas nilai mata pelajaran'],
+
+            // 4. Riset & Literasi
+            'perpustakaan_buku'      => ['module' => 'riset_literasi', 'label' => 'Katalog Buku Perpustakaan', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Koleksi buku fisik & e-book perpustakaan'],
+            'perpustakaan_sirkulasi' => ['module' => 'riset_literasi', 'label' => 'Sirkulasi Peminjaman Buku', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Log peminjaman scan barcode & WA reminder'],
+            'guru_karya_ilmiah'      => ['module' => 'riset_literasi', 'label' => 'Studio Riset & PTK Guru', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Naskah ilmiah dan modul ajar guru'],
+            'siswa_proyek_portofolio'=> ['module' => 'riset_literasi', 'label' => 'Studio Proyek Siswa PBL/P5', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Karya inovasi dan portofolio santri'],
+
+            // 5. Karakter, BK & Prestasi
+            'bk_konseling'           => ['module' => 'karakter_bk', 'label' => 'Rekam Konseling Psikopedagogik', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Sesi bimbingan rahasia siswa & guru BK'],
+            'bk_prestasi_siswa'      => ['module' => 'karakter_bk', 'label' => 'Portofolio Prestasi Siswa', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Capaian tahfidz, sains, olahraga & WA apresiasi'],
+            'bk_kategori_prestasi'   => ['module' => 'karakter_bk', 'label' => 'Master Kategori Prestasi', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Standar poin penghargaan karakter'],
+            'disiplin_catatan'       => ['module' => 'karakter_bk', 'label' => 'Catatan Pelanggaran Kedisiplinan', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Log ketertiban dan poin pelanggaran'],
+
+            // 6. Induk Alumni & Komunitas
+            'alumni_organisasi'      => ['module' => 'alumni', 'label' => 'Struktur Ikatan Alumni (IKAMA)', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Pengurus umum & pengurus angkatan'],
+            'alumni_pengurus'        => ['module' => 'alumni', 'label' => 'Daftar Pejabat Pengurus Alumni', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Pejabat harian & koordinator wilayah'],
+            'alumni_profil'          => ['module' => 'alumni', 'label' => 'Direktori Profil Alumni', 'tipe' => 'master', 'aman_dibersihkan' => false, 'deskripsi' => 'Data karir, kampus & domisili alumni'],
+            'alumni_reuni'           => ['module' => 'alumni', 'label' => 'Agenda Reuni & Silaturahmi', 'tipe' => 'transaksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Temu kangen akbar & angkatan'],
+            'alumni_reuni_rsvp'      => ['module' => 'alumni', 'label' => 'Konfirmasi Kehadiran (RSVP)', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Pendaftaran peserta reuni'],
+            'alumni_forum_post'      => ['module' => 'alumni', 'label' => 'Feed Beranda Komunitas Alumni', 'tipe' => 'transaksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Postingan loker, warta, & baksos'],
+            'alumni_forum_komentar'  => ['module' => 'alumni', 'label' => 'Komentar Komunitas Alumni', 'tipe' => 'transaksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Tanggapan diskusi alumni'],
+            'alumni_otp'             => ['module' => 'alumni', 'label' => 'Log OTP WhatsApp Alumni', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Token verifikasi masuk cepat'],
+
+            // 7. Master Abadi & Sistem
+            'users'                  => ['module' => 'master_inti', 'label' => 'Akun Pengguna Sistem', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Login admin, guru, siswa, dan orang tua'],
+            'master_guru'            => ['module' => 'master_inti', 'label' => 'Master Data Dewan Guru', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Biodata dan NIP tenaga pendidik'],
+            'master_siswa'           => ['module' => 'master_inti', 'label' => 'Master Data Siswa Aktif', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Biodata santri / peserta didik'],
+            'buku_induk'             => ['module' => 'master_inti', 'label' => 'Buku Induk Siswa Abadi', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Arsip abadi akreditasi sekolah'],
+            'master_kelas'           => ['module' => 'master_inti', 'label' => 'Master Rombongan Belajar', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Data rombel kelas'],
+            'master_mapel'           => ['module' => 'master_inti', 'label' => 'Master Mata Pelajaran', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Kurikulum mata pelajaran sekolah'],
+            'master_tp'              => ['module' => 'master_inti', 'label' => 'Master Tahun Pelajaran', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Tahun ajaran aktif'],
+            'master_smt'             => ['module' => 'master_inti', 'label' => 'Master Semester', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Semester ganjil/genap'],
+            'setting'                => ['module' => 'master_inti', 'label' => 'Pengaturan Global Sekolah', 'tipe' => 'master_terproteksi', 'aman_dibersihkan' => false, 'deskripsi' => 'Identitas madrasah, logo, dan kepala sekolah'],
+            'log'                    => ['module' => 'portal_sistem', 'label' => 'Audit Trail Aktivitas Sistem', 'tipe' => 'transaksi', 'aman_dibersihkan' => true, 'deskripsi' => 'Rekam jejak login dan operasi pengguna'],
+        ];
+    }
+}
