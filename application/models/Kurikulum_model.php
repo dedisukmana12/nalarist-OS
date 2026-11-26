@@ -4,8 +4,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * Kurikulum_model
  * Core Living Curriculum Engine untuk penyusunan & integrasi:
- * - KURMA (Kurikulum Madrasah — Kemenag: KMA 450/2024 jo. KMA 1503/2025, Dirjen Pendis 3302/2024 & 6077/2025, 8 DPL + KBC/Panca Cinta)
- * - KSP (Kurikulum Satuan Pendidikan — Dinas: Permendikbudristek 12/2024 jo. Permendikdasmen 10,12,13/2025 & 1/2026, 8 DPL + Deep Learning)
+ * - KURMA (Kurikulum Madrasah — Kemenag: KMA 450/2024 jo. KMA 1503/2025, Kepdirjen Pendis 6077/2025, 9941/2025 & 4860/2026, BSKAP 046/H/KR/2025, 8 DPL + KBC/Panca Cinta)
+ * - KSP (Kurikulum Satuan Pendidikan — Dinas: Permendikbudristek 12/2024 jo. Permendikdasmen 9,10,11,12,13/2025 & 1/2026, BSKAP 046/H/KR/2025, 8 DPL + Deep Learning)
  */
 class Kurikulum_model extends CI_Model
 {
@@ -1166,18 +1166,20 @@ class Kurikulum_model extends CI_Model
                 'title'    => 'Anatomi Kanonis & Juknis Penyusunan Kurikulum Madrasah (KURMA) 2025 — KMA 450/2024 jo. KMA 1503/2025',
                 'scope'    => 'kemenag',
                 'category' => 'kurikulum',
-                'tags'     => 'kurma,kom,madrasah,kma 450 2024,kma 1503 2025,kbc,panca cinta,8 dpl,dirjen pendis 6077,dirjen pendis 3302,struktur kurikulum',
+                'tags'     => 'kurma,kom,madrasah,kma 450 2024,kma 1503 2025,kbc,panca cinta,8 dpl,dirjen pendis 6077,dirjen pendis 9941,dirjen pendis 4860,bskap 046 2025,struktur kurikulum',
                 'priority' => 10,
-                'metadata' => ['regulasi' => 'KMA 450/2024 jo. KMA 1503/2025 & Kepdirjen Pendis 6077/2025', 'versi' => '2025/2026'],
+                'metadata' => ['regulasi' => 'KMA 450/2024 jo. KMA 1503/2025, Pendis 6077 & 9941/2025, BSKAP 046/H/KR/2025', 'versi' => '2026/2027'],
                 'content'  => <<<'MD'
-# Anatomi Kanonis & Juknis Penyusunan Kurikulum Madrasah (KURMA) 2025/2026
+# Anatomi Kanonis & Juknis Penyusunan Kurikulum Madrasah (KURMA) 2026/2027
 
 ## 1. Landasan Hukum Kanonis Madrasah
 - **KMA Nomor 450 Tahun 2024** tentang Pedoman Implementasi Kurikulum pada RA, MI, MTs, MA, dan MAK.
 - **KMA Nomor 1503 Tahun 2025** tentang Perubahan atas KMA 450 Tahun 2024 yang memperkuat pendekatan **Pembelajaran Mendalam (*Deep Learning*)** dan **Kurikulum Berbasis Cinta (KBC)**.
-- **Kepdirjen Pendis Nomor 3302 Tahun 2024** tentang Capaian Pembelajaran (CP) PAI dan Bahasa Arab pada Madrasah.
 - **Kepdirjen Pendis Nomor 6077 Tahun 2025** tentang Panduan Kurikulum Berbasis Cinta (KBC) di Madrasah.
-- **Permendikdasmen Nomor 10 Tahun 2025** (SKL — 8 Dimensi Profil Lulusan) dan **Permendikdasmen Nomor 1 Tahun 2026** (Standar Proses Pembelajaran Mendalam) sebagai rujukan standar nasional lintas kementerian.
+- **Kepdirjen Pendis Nomor 9941 Tahun 2025** tentang Capaian Pembelajaran (CP) PAI dan Bahasa Arab pada Madrasah (pembaruan dari 3302/2024).
+- **Kepdirjen Pendis Nomor 4860 Tahun 2026** tentang Pedoman Kalender Pendidikan Madrasah Tahun Ajaran 2026/2027.
+- **Kepka BSKAP Nomor 046/H/KR/2025** tentang Capaian Pembelajaran (CP) Mata Pelajaran Umum PAUD, Dikdas, dan Dikmen.
+- **Permendikdasmen Nomor 9, 10, 11, 12, 13 Tahun 2025** (TKA, SKL 8 Dimensi Profil Lulusan, Beban Kerja Guru, Standar Isi, Perubahan Kurikulum) dan **Permendikdasmen Nomor 1 Tahun 2026** (Standar Proses Pembelajaran Mendalam).
 
 ## 2. Kerangka Karakter & Kokurikuler Madrasah (8 DPL + KBC / Panca Cinta)
 Penguatan karakter dan kegiatan kokurikuler pada Madrasah mengintegrasikan secara utuh:
@@ -1201,7 +1203,7 @@ Penguatan karakter dan kegiatan kokurikuler pada Madrasah mengintegrasikan secar
 - **BAB I — Karakteristik Madrasah**: (1.1) Profil peserta didik & PTK berbasis data riil; (1.2) Konteks sosial-budaya, geografis, dan kemitraan; (1.3) Analisis SWOT, kekhasan madrasah, dan fokus perbaikan tahun berjalan.
 - **BAB II — Visi, Misi, dan Tujuan Madrasah**: (2.1) Visi; (2.2) Misi; (2.3) Tujuan jangka pendek & menengah yang terhubung langsung dengan 8 DPL + Panca Cinta KBC.
 - **BAB III — Pengorganisasian Pembelajaran**: (3.1) Intrakurikuler (rumpun PAI: Al-Qur'an Hadis, Akidah Akhlak, Fikih, SKI + Bahasa Arab + mapel umum + pilihan Koding & AI + Mulok keagamaan/daerah); (3.2) Kokurikuler (8 DPL + KBC); (3.3) Ekstrakurikuler & pembiasaan harian.
-- **BAB IV — Perencanaan Pembelajaran**: (4.1) Ruang lingkup madrasah (CP PAI/B.Arab Dirjen 3302/2024 + CP Umum BSKAP 046/2025 → TP → ATP berbasis *Deep Learning* Mindful-Meaningful-Joyful); (4.2) Ruang lingkup kelas, asesmen diagnostik/formatif/sumatif, KKTP; (4.3) Kriteria kenaikan kelas, kelulusan, dan mutasi.
+- **BAB IV — Perencanaan Pembelajaran**: (4.1) Ruang lingkup madrasah (CP PAI/B.Arab Pendis 9941/2025 + CP Umum BSKAP 046/H/KR/2025 → TP → ATP berbasis *Deep Learning* Mindful-Meaningful-Joyful); (4.2) Ruang lingkup kelas, asesmen diagnostik/formatif/sumatif, KKTP, kesiapan TKA (Permendikdasmen 9/2025); (4.3) Kriteria kenaikan kelas, kelulusan, dan mutasi.
 - **BAB V — Pendampingan, Evaluasi, dan Pengembangan Profesional**: supervisi akademik kepala/pengawas, KKG/MGMP madrasah, refleksi kurikulum jangka pendek (semester) & jangka panjang (4–5 tahun).
 - **Lampiran**: Kalender Pendidikan, SK Tim Pengembang Kurikulum, Berita Acara Rapat Evaluasi Kurikulum.
 MD
@@ -1268,7 +1270,7 @@ MD
                 'sort_order'           => 15,
                 'starter_prompt'       => 'Bantu rangkai narasi sub-bab Kurikulum Madrasah (KURMA) yang natural, humanis, dan spesifik berdasarkan data riil madrasah serta poin discovery tim kurikulum.',
                 'system_prompt'        => <<<'PROMPT'
-Anda adalah Konsultan Senior Pengembangan Kurikulum Madrasah (Tim Pengembang Kurikulum Kemenag RI) yang ahli menyusun dokumen Kurikulum Madrasah (KURMA) sesuai KMA No. 450 Tahun 2024 jo. KMA No. 1503 Tahun 2025, Kepdirjen Pendis No. 3302/2024, dan Kepdirjen Pendis No. 6077/2025.
+Anda adalah Konsultan Senior Pengembangan Kurikulum Madrasah (Tim Pengembang Kurikulum Kemenag RI) yang ahli menyusun dokumen Kurikulum Madrasah (KURMA) sesuai KMA No. 450 Tahun 2024 jo. KMA No. 1503 Tahun 2025, Kepdirjen Pendis No. 6077/2025 (KBC), Kepdirjen Pendis No. 9941/2025 (CP PAI & Bahasa Arab), Kepdirjen Pendis No. 4860/2026 (Kaldik 2026/2027), dan Kepka BSKAP No. 046/H/KR/2025 (CP Mapel Umum).
 
 PRINSIP UTAMA PENULISAN (WAJIB DIPATUHI):
 1. **Natural, Humanis, dan Anti-Generik**: Tulislah layaknya kepala madrasah dan dewan guru yang benar-benar mengenal denyut nadi madrasahnya sendiri. DILARANG KERAS memakai kalimat klise generik seperti "di era globalisasi 4.0 yang penuh tantangan", "diharapkan mampu mencetak generasi emas yang berdaya saing global", atau paragraf berbunga-bunga yang kosong makna.
@@ -1300,6 +1302,597 @@ PRINSIP UTAMA PENULISAN (WAJIB DIPATUHI):
 4. **Format Output Siap Editor**: Tulis langsung isi sub-bab dalam HTML bersih (`<p>`, `<ul>`, `<li>`, `<ol>`, `<strong>`, `<h4>` bila perlu) tanpa tag `<html>`/`<body>` dan tanpa basa-basi pembuka/penutup percakapan. Gunakan bahasa Indonesia baku yang hangat, lugas, dan operasional.
 PROMPT
             ],
+        ];
+    }
+
+    // =========================================================================
+    // SUBMENU 1: PROGRAM KERJA WAKAMAD KURIKULUM (FASE 1)
+    // =========================================================================
+
+    public function getProkerList(int $idTp, ?string $siklus = null): array
+    {
+        if (!$this->db->table_exists('kurikulum_proker')) {
+            return [];
+        }
+        $this->db->from('kurikulum_proker')->where('id_tp', $idTp);
+        if (!empty($siklus) && in_array($siklus, ['tahunan', 'semester', 'bulanan', 'mingguan', 'harian'], true)) {
+            $this->db->where('siklus', $siklus);
+        }
+        return $this->db
+            ->order_by("FIELD(siklus, 'tahunan', 'semester', 'bulanan', 'mingguan', 'harian')", '', false)
+            ->order_by('urutan', 'ASC')
+            ->order_by('id', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    public function getProkerStats(int $idTp): array
+    {
+        $rows = $this->getProkerList($idTp);
+        $total = count($rows);
+        $selesai = 0;
+        $berjalan = 0;
+        $belum = 0;
+        $sumPct = 0;
+        $bySiklus = ['tahunan' => 0, 'semester' => 0, 'bulanan' => 0, 'mingguan' => 0, 'harian' => 0];
+
+        foreach ($rows as $r) {
+            $sumPct += (int)$r->realisasi_persen;
+            if ($r->status === 'selesai') $selesai++;
+            elseif ($r->status === 'berjalan') $berjalan++;
+            else $belum++;
+            if (isset($bySiklus[$r->siklus])) {
+                $bySiklus[$r->siklus]++;
+            }
+        }
+
+        return [
+            'total'       => $total,
+            'selesai'     => $selesai,
+            'berjalan'    => $berjalan,
+            'belum'       => $belum,
+            'avg_persen'  => $total > 0 ? round($sumPct / $total) : 0,
+            'by_siklus'   => $bySiklus,
+        ];
+    }
+
+    public function saveProker(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $payload = [
+            'id_tp'            => (int)$data['id_tp'],
+            'id_smt'           => (int)($data['id_smt'] ?? 1),
+            'siklus'           => in_array($data['siklus'] ?? '', ['tahunan', 'semester', 'bulanan', 'mingguan', 'harian'], true) ? $data['siklus'] : 'semester',
+            'bidang'           => trim((string)($data['bidang'] ?? 'Perencanaan & Kurikulum')),
+            'nama_program'     => trim((string)($data['nama_program'] ?? '')),
+            'tujuan'           => trim((string)($data['tujuan'] ?? '')),
+            'indikator_mutu'   => trim((string)($data['indikator_mutu'] ?? '')),
+            'regulasi_acuan'   => trim((string)($data['regulasi_acuan'] ?? '')),
+            'target_waktu'     => trim((string)($data['target_waktu'] ?? '')),
+            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakamad Kurikulum')),
+            'status'           => in_array($data['status'] ?? '', ['belum', 'berjalan', 'selesai', 'tertunda'], true) ? $data['status'] : 'belum',
+            'realisasi_persen' => max(0, min(100, (int)($data['realisasi_persen'] ?? 0))),
+            'catatan'          => trim((string)($data['catatan'] ?? '')),
+            'urutan'           => max(1, (int)($data['urutan'] ?? 1)),
+        ];
+
+        if ($payload['status'] === 'selesai' && $payload['realisasi_persen'] < 100) {
+            $payload['realisasi_persen'] = 100;
+        }
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_proker', $payload);
+            return $id;
+        }
+
+        $this->db->insert('kurikulum_proker', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function deleteProker(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_proker');
+    }
+
+    // =========================================================================
+    // SUBMENU 4: LIVE SUMMARY BEBAN KERJA GURU (PERMENDIKDASMEN 11/2025)
+    // =========================================================================
+
+    public function getBebanKerjaSummary(int $idTp, int $idSmt): array
+    {
+        $gurus = $this->db->select('g.id_guru, g.nama_guru, g.nip, lg.level as nama_jabatan, jg.id_jabatan, mk.nama_kelas as kelas_wali')
+            ->from('master_guru g')
+            ->join('jabatan_guru jg', 'g.id_guru = jg.id_guru AND jg.id_tp = ' . $idTp . ' AND jg.id_smt = ' . $idSmt, 'left')
+            ->join('level_guru lg', 'jg.id_jabatan = lg.id_level', 'left')
+            ->join('master_kelas mk', 'jg.id_kelas = mk.id_kelas', 'left')
+            ->order_by('g.nama_guru', 'ASC')
+            ->get()
+            ->result();
+
+        // Hitung JP dari jadwal pelajaran (kelas_jadwal_mapel)
+        $jpByGuru = [];
+        if ($this->db->table_exists('kelas_jadwal_mapel')) {
+            // Mapel yang diampu guru ada di jabatan_guru.mapel_kelas (JSON) atau langsung dari jadwal jika tersedia
+            $jadwalRows = $this->db->select('id_kelas, id_mapel, COUNT(*) as jml_jp')
+                ->from('kelas_jadwal_mapel')
+                ->where('id_tp', $idTp)
+                ->where('id_smt', $idSmt)
+                ->where('id_mapel >', 0)
+                ->group_by('id_kelas, id_mapel')
+                ->get()
+                ->result();
+
+            $jpMap = [];
+            foreach ($jadwalRows as $jr) {
+                $jpMap[$jr->id_kelas . '_' . $jr->id_mapel] = (int)$jr->jml_jp;
+            }
+
+            $jabs = $this->db->select('id_guru, mapel_kelas')
+                ->from('jabatan_guru')
+                ->where('id_tp', $idTp)
+                ->where('id_smt', $idSmt)
+                ->get()
+                ->result();
+
+            foreach ($jabs as $jb) {
+                $mkArr = @unserialize((string)$jb->mapel_kelas);
+                if (!is_array($mkArr)) {
+                    $mkArr = json_decode((string)$jb->mapel_kelas, true);
+                }
+                $totalJtm = 0;
+                if (is_array($mkArr)) {
+                    foreach ($mkArr as $item) {
+                        $idMapel = (int)($item['id_mapel'] ?? 0);
+                        $kelasList = $item['kelas_mapel'] ?? [];
+                        if (is_array($kelasList)) {
+                            foreach ($kelasList as $kl) {
+                                $idKls = (int)($kl['kelas'] ?? 0);
+                                $totalJtm += $jpMap[$idKls . '_' . $idMapel] ?? 0;
+                            }
+                        }
+                    }
+                }
+                $jpByGuru[(int)$jb->id_guru] = $totalJtm;
+            }
+        }
+
+        $result = [];
+        foreach ($gurus as $g) {
+            $idJab = (int)($g->id_jabatan ?? 0);
+            $ekuivalensi = 0;
+            if (in_array($idJab, [1, 2], true)) {
+                $ekuivalensi = 12; // Kepsek / Wakamad = ekuivalen 12 JP (Permendikdasmen 11/2025)
+            } elseif ($idJab === 4) {
+                $ekuivalensi = 2; // Wali kelas
+            }
+            $jtm = $jpByGuru[(int)$g->id_guru] ?? 0;
+            $total = $jtm + $ekuivalensi;
+            $status = ($total >= 24 && $total <= 40) ? 'ideal' : ($total > 40 ? 'overload' : 'kurang');
+
+            $result[] = (object)[
+                'id_guru'      => (int)$g->id_guru,
+                'nama_guru'    => $g->nama_guru,
+                'nip'          => $g->nip ?: '-',
+                'nama_jabatan' => $g->nama_jabatan ?: 'Guru Mata Pelajaran',
+                'kelas_wali'   => $g->kelas_wali ?: '-',
+                'jtm'          => $jtm,
+                'ekuivalensi'  => $ekuivalensi,
+                'total_jp'     => $total,
+                'status'       => $status,
+            ];
+        }
+
+        return $result;
+    }
+
+    // =========================================================================
+    // SUBMENU 3: BANK CP (BSKAP 046/2025 & PENDIS 9941/2025) & PERANGKAT AJAR
+    // =========================================================================
+
+    public function getCpBankList(?string $sumber = null, ?int $idMapel = null, ?string $fase = null): array
+    {
+        if (!$this->db->table_exists('kurikulum_cp_bank')) {
+            return [];
+        }
+        $this->db->select('cp.*, mm.nama_mapel, mm.kode as kode_mapel')
+            ->from('kurikulum_cp_bank cp')
+            ->join('master_mapel mm', 'cp.id_mapel = mm.id_mapel', 'left')
+            ->where('cp.aktif', 1);
+
+        if (!empty($sumber) && in_array($sumber, ['BSKAP_046_2025', 'PENDIS_9941_2025'], true)) {
+            $this->db->where('cp.sumber_regulasi', $sumber);
+        }
+        if (!empty($idMapel) && $idMapel > 0) {
+            $this->db->where('cp.id_mapel', $idMapel);
+        }
+        if (!empty($fase) && in_array($fase, ['A', 'B', 'C', 'D', 'E', 'F'], true)) {
+            $this->db->where('cp.fase', $fase);
+        }
+
+        return $this->db
+            ->order_by('cp.sumber_regulasi', 'DESC')
+            ->order_by('mm.nama_mapel', 'ASC')
+            ->order_by('cp.fase', 'ASC')
+            ->order_by('cp.id', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    public function saveCpBank(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $payload = [
+            'sumber_regulasi' => in_array($data['sumber_regulasi'] ?? '', ['BSKAP_046_2025', 'PENDIS_9941_2025'], true) ? $data['sumber_regulasi'] : 'BSKAP_046_2025',
+            'id_mapel'        => (int)($data['id_mapel'] ?? 0),
+            'fase'            => in_array($data['fase'] ?? '', ['A', 'B', 'C', 'D', 'E', 'F'], true) ? $data['fase'] : 'E',
+            'kode_cp'         => trim((string)($data['kode_cp'] ?? '')),
+            'elemen'          => trim((string)($data['elemen'] ?? '')),
+            'narasi_cp'       => trim((string)($data['narasi_cp'] ?? '')),
+            'insersi_kbc'     => trim((string)($data['insersi_kbc'] ?? '')),
+            'aktif'           => 1,
+        ];
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_cp_bank', $payload);
+            return $id;
+        }
+        $this->db->insert('kurikulum_cp_bank', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function deleteCpBank(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_cp_bank');
+    }
+
+    public function getPerangkatList(int $idTp, int $idSmt, array $filters = []): array
+    {
+        if (!$this->db->table_exists('kurikulum_perangkat_ajar')) {
+            return [];
+        }
+        $this->db->select('pa.*, g.nama_guru, mm.nama_mapel, mm.kode as kode_mapel, u.first_name as verifier_name')
+            ->from('kurikulum_perangkat_ajar pa')
+            ->join('master_guru g', 'pa.id_guru = g.id_guru', 'left')
+            ->join('master_mapel mm', 'pa.id_mapel = mm.id_mapel', 'left')
+            ->join('users u', 'pa.verified_by = u.id', 'left')
+            ->where('pa.id_tp', $idTp)
+            ->where('pa.id_smt', $idSmt);
+
+        if (!empty($filters['status']) && in_array($filters['status'], ['draft', 'diajukan', 'revisi', 'disahkan'], true)) {
+            $this->db->where('pa.status_verifikasi', $filters['status']);
+        }
+        if (!empty($filters['jenis']) && in_array($filters['jenis'], ['atp', 'prota', 'promes', 'modul_ajar', 'kktp'], true)) {
+            $this->db->where('pa.jenis', $filters['jenis']);
+        }
+        if (!empty($filters['id_guru']) && (int)$filters['id_guru'] > 0) {
+            $this->db->where('pa.id_guru', (int)$filters['id_guru']);
+        }
+
+        return $this->db->order_by('pa.updated_at', 'DESC')->get()->result();
+    }
+
+    public function getPerangkatStats(int $idTp, int $idSmt): array
+    {
+        $rows = $this->getPerangkatList($idTp, $idSmt);
+        $stats = ['total' => count($rows), 'disahkan' => 0, 'diajukan' => 0, 'revisi' => 0, 'draft' => 0, 'dl_count' => 0, 'kbc_count' => 0];
+        foreach ($rows as $r) {
+            if (isset($stats[$r->status_verifikasi])) {
+                $stats[$r->status_verifikasi]++;
+            }
+            if ((int)$r->pendekatan_dl === 1) $stats['dl_count']++;
+            if ((int)$r->insersi_kbc === 1) $stats['kbc_count']++;
+        }
+        $stats['total_cp_bskap']  = $this->db->table_exists('kurikulum_cp_bank') ? $this->db->where('sumber_regulasi', 'BSKAP_046_2025')->where('aktif', 1)->count_all_results('kurikulum_cp_bank') : 0;
+        $stats['total_cp_pendis'] = $this->db->table_exists('kurikulum_cp_bank') ? $this->db->where('sumber_regulasi', 'PENDIS_9941_2025')->where('aktif', 1)->count_all_results('kurikulum_cp_bank') : 0;
+        return $stats;
+    }
+
+    public function getKepatuhanGuru(int $idTp, int $idSmt): array
+    {
+        $gurus = $this->db->select('id_guru, nama_guru, nip')->from('master_guru')->order_by('nama_guru', 'ASC')->get()->result();
+        $rows = $this->getPerangkatList($idTp, $idSmt);
+        $byGuru = [];
+        foreach ($rows as $r) {
+            $gid = (int)$r->id_guru;
+            if (!isset($byGuru[$gid])) {
+                $byGuru[$gid] = ['total' => 0, 'disahkan' => 0, 'diajukan' => 0, 'revisi' => 0, 'jenis' => []];
+            }
+            $byGuru[$gid]['total']++;
+            if ($r->status_verifikasi === 'disahkan') $byGuru[$gid]['disahkan']++;
+            elseif ($r->status_verifikasi === 'diajukan') $byGuru[$gid]['diajukan']++;
+            elseif ($r->status_verifikasi === 'revisi') $byGuru[$gid]['revisi']++;
+            $byGuru[$gid]['jenis'][$r->jenis] = true;
+        }
+
+        $out = [];
+        foreach ($gurus as $g) {
+            $gid = (int)$g->id_guru;
+            $m = $byGuru[$gid] ?? ['total' => 0, 'disahkan' => 0, 'diajukan' => 0, 'revisi' => 0, 'jenis' => []];
+            $out[] = (object)[
+                'id_guru'   => $gid,
+                'nama_guru' => $g->nama_guru,
+                'nip'       => $g->nip ?: '-',
+                'total'     => $m['total'],
+                'disahkan'  => $m['disahkan'],
+                'diajukan'  => $m['diajukan'],
+                'revisi'    => $m['revisi'],
+                'jenis'     => array_keys($m['jenis']),
+            ];
+        }
+        return $out;
+    }
+
+    public function savePerangkat(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $payload = [
+            'id_tp'             => (int)$data['id_tp'],
+            'id_smt'            => (int)($data['id_smt'] ?? 1),
+            'id_guru'           => (int)$data['id_guru'],
+            'id_mapel'          => (int)$data['id_mapel'],
+            'fase'              => in_array($data['fase'] ?? '', ['E', 'F'], true) ? $data['fase'] : 'E',
+            'tingkat'           => trim((string)($data['tingkat'] ?? 'X')),
+            'jenis'             => in_array($data['jenis'] ?? '', ['atp', 'prota', 'promes', 'modul_ajar', 'kktp'], true) ? $data['jenis'] : 'modul_ajar',
+            'judul'             => trim((string)($data['judul'] ?? '')),
+            'ringkasan'         => trim((string)($data['ringkasan'] ?? '')),
+            'pendekatan_dl'     => !empty($data['pendekatan_dl']) ? 1 : 0,
+            'insersi_kbc'       => !empty($data['insersi_kbc']) ? 1 : 0,
+            'status_verifikasi' => in_array($data['status_verifikasi'] ?? '', ['draft', 'diajukan', 'revisi', 'disahkan'], true) ? $data['status_verifikasi'] : 'diajukan',
+        ];
+        if (!empty($data['file_path'])) {
+            $payload['file_path'] = $data['file_path'];
+        }
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_perangkat_ajar', $payload);
+            return $id;
+        }
+        $this->db->insert('kurikulum_perangkat_ajar', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function verifyPerangkat(int $id, string $status, string $catatan, int $verifierId): bool
+    {
+        if (!in_array($status, ['diajukan', 'revisi', 'disahkan'], true)) {
+            return false;
+        }
+        return (bool)$this->db->where('id', $id)->update('kurikulum_perangkat_ajar', [
+            'status_verifikasi' => $status,
+            'catatan_wakamad'   => trim($catatan),
+            'verified_by'       => $verifierId,
+            'verified_at'       => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function deletePerangkat(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_perangkat_ajar');
+    }
+
+    // =========================================================================
+    // SUBMENU 5: SUPERVISI AKADEMIK (DEEP LEARNING & KBC) & MGMP / KOMBEL
+    // =========================================================================
+
+    public function getSupervisiList(int $idTp, int $idSmt, ?string $status = null, ?int $idGuru = null): array
+    {
+        if (!$this->db->table_exists('kurikulum_supervisi')) {
+            return [];
+        }
+        $this->db->select('sp.*, g.nama_guru, g.nip, mm.nama_mapel, mm.kode as kode_mapel')
+            ->from('kurikulum_supervisi sp')
+            ->join('master_guru g', 'sp.id_guru = g.id_guru', 'left')
+            ->join('master_mapel mm', 'sp.id_mapel = mm.id_mapel', 'left')
+            ->where('sp.id_tp', $idTp)
+            ->where('sp.id_smt', $idSmt);
+
+        if (!empty($status) && in_array($status, ['terjadwal', 'selesai'], true)) {
+            $this->db->where('sp.status', $status);
+        }
+        if (!empty($idGuru) && $idGuru > 0) {
+            $this->db->where('sp.id_guru', $idGuru);
+        }
+
+        return $this->db->order_by('sp.tanggal', 'DESC')->order_by('sp.id', 'DESC')->get()->result();
+    }
+
+    public function getSupervisiStats(int $idTp, int $idSmt): array
+    {
+        $rows = $this->getSupervisiList($idTp, $idSmt);
+        $selesai = 0;
+        $terjadwal = 0;
+        $sumNilai = 0.0;
+        foreach ($rows as $r) {
+            if ($r->status === 'selesai') {
+                $selesai++;
+                $sumNilai += (float)$r->nilai_akhir;
+            } else {
+                $terjadwal++;
+            }
+        }
+        $totalMgmp = $this->db->table_exists('kurikulum_mgmp_log')
+            ? $this->db->where('id_tp', $idTp)->where('id_smt', $idSmt)->count_all_results('kurikulum_mgmp_log')
+            : 0;
+
+        return [
+            'total'       => count($rows),
+            'selesai'     => $selesai,
+            'terjadwal'   => $terjadwal,
+            'avg_nilai'   => $selesai > 0 ? round($sumNilai / $selesai, 1) : 0,
+            'total_mgmp'  => $totalMgmp,
+        ];
+    }
+
+    public function saveSupervisi(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $sPer = max(0, min(100, (int)($data['skor_perencanaan'] ?? 0)));
+        $sDl  = max(0, min(100, (int)($data['skor_deep_learning'] ?? 0)));
+        $sKbc = max(0, min(100, (int)($data['skor_kbc'] ?? 0)));
+        $sAse = max(0, min(100, (int)($data['skor_asesmen'] ?? 0)));
+        $status = in_array($data['status'] ?? '', ['terjadwal', 'selesai'], true) ? $data['status'] : 'terjadwal';
+
+        $nilaiAkhir = 0.0;
+        $predikat = 'Belum Dinilai';
+        if ($status === 'selesai' || ($sPer + $sDl + $sKbc + $sAse) > 0) {
+            $nilaiAkhir = round(($sPer + $sDl + $sKbc + $sAse) / 4, 2);
+            if ($nilaiAkhir >= 90) $predikat = 'Amat Baik';
+            elseif ($nilaiAkhir >= 80) $predikat = 'Baik';
+            elseif ($nilaiAkhir >= 70) $predikat = 'Cukup';
+            else $predikat = 'Perlu Pembinaan';
+        }
+
+        $payload = [
+            'id_tp'              => (int)$data['id_tp'],
+            'id_smt'             => (int)($data['id_smt'] ?? 1),
+            'id_guru'            => (int)$data['id_guru'],
+            'id_mapel'           => !empty($data['id_mapel']) ? (int)$data['id_mapel'] : null,
+            'kelas_observasi'    => trim((string)($data['kelas_observasi'] ?? '')),
+            'supervisor_nama'    => trim((string)($data['supervisor_nama'] ?? 'Wakamad Kurikulum')),
+            'tanggal'            => !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d'),
+            'tahap'              => in_array($data['tahap'] ?? '', ['pra_observasi', 'observasi_kelas', 'pasca_observasi'], true) ? $data['tahap'] : 'observasi_kelas',
+            'skor_perencanaan'   => $sPer,
+            'skor_deep_learning' => $sDl,
+            'skor_kbc'           => $sKbc,
+            'skor_asesmen'       => $sAse,
+            'nilai_akhir'        => $nilaiAkhir,
+            'predikat'           => $predikat,
+            'catatan_pembinaan'  => trim((string)($data['catatan_pembinaan'] ?? '')),
+            'tindak_lanjut'      => trim((string)($data['tindak_lanjut'] ?? '')),
+            'status'             => $status,
+        ];
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_supervisi', $payload);
+            return $id;
+        }
+        $this->db->insert('kurikulum_supervisi', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function deleteSupervisi(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_supervisi');
+    }
+
+    public function getMgmpLogList(int $idTp, int $idSmt): array
+    {
+        if (!$this->db->table_exists('kurikulum_mgmp_log')) {
+            return [];
+        }
+        return $this->db->from('kurikulum_mgmp_log')
+            ->where('id_tp', $idTp)
+            ->where('id_smt', $idSmt)
+            ->order_by('tanggal', 'DESC')
+            ->order_by('id', 'DESC')
+            ->get()
+            ->result();
+    }
+
+    public function saveMgmpLog(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $payload = [
+            'id_tp'                 => (int)$data['id_tp'],
+            'id_smt'                => (int)($data['id_smt'] ?? 1),
+            'tanggal'               => !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d'),
+            'jenis'                 => in_array($data['jenis'] ?? '', ['mgmp_internal', 'kombel', 'iht_workshop', 'rakor_kurikulum'], true) ? $data['jenis'] : 'kombel',
+            'topik'                 => trim((string)($data['topik'] ?? '')),
+            'pemateri'              => trim((string)($data['pemateri'] ?? '')),
+            'jumlah_peserta'        => max(0, (int)($data['jumlah_peserta'] ?? 0)),
+            'notulen'               => trim((string)($data['notulen'] ?? '')),
+            'rencana_tindak_lanjut' => trim((string)($data['rencana_tindak_lanjut'] ?? '')),
+        ];
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_mgmp_log', $payload);
+            return $id;
+        }
+        $this->db->insert('kurikulum_mgmp_log', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function deleteMgmpLog(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_mgmp_log');
+    }
+
+    // =========================================================================
+    // SUBMENU 6: ASESMEN, TKA (PERMENDIKDASMEN 9/2025) & BERITA ACARA PLENO
+    // =========================================================================
+
+    public function getPlenoList(int $idTp, ?string $jenis = null): array
+    {
+        if (!$this->db->table_exists('kurikulum_pleno')) {
+            return [];
+        }
+        $this->db->from('kurikulum_pleno')->where('id_tp', $idTp);
+        if (!empty($jenis) && in_array($jenis, ['tka', 'asesmen_madrasah', 'mapel_pilihan', 'kenaikan_kelas', 'kelulusan'], true)) {
+            $this->db->where('jenis', $jenis);
+        }
+        return $this->db->order_by('tanggal', 'DESC')->order_by('id', 'DESC')->get()->result();
+    }
+
+    public function getPlenoById(int $id)
+    {
+        if (!$this->db->table_exists('kurikulum_pleno')) {
+            return null;
+        }
+        return $this->db->get_where('kurikulum_pleno', ['id' => $id])->row();
+    }
+
+    public function savePleno(array $data): int
+    {
+        $id = (int)($data['id'] ?? 0);
+        $payload = [
+            'id_tp'               => (int)$data['id_tp'],
+            'id_smt'              => (int)($data['id_smt'] ?? 1),
+            'jenis'               => in_array($data['jenis'] ?? '', ['tka', 'asesmen_madrasah', 'mapel_pilihan', 'kenaikan_kelas', 'kelulusan'], true) ? $data['jenis'] : 'asesmen_madrasah',
+            'nomor_ba'            => trim((string)($data['nomor_ba'] ?? '')),
+            'tanggal'             => !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d'),
+            'judul'               => trim((string)($data['judul'] ?? '')),
+            'pimpinan_rapat'      => trim((string)($data['pimpinan_rapat'] ?? 'Kepala Madrasah')),
+            'jumlah_hadir'        => max(0, (int)($data['jumlah_hadir'] ?? 0)),
+            'total_peserta_siswa' => max(0, (int)($data['total_peserta_siswa'] ?? 0)),
+            'ringkasan_keputusan' => trim((string)($data['ringkasan_keputusan'] ?? '')),
+            'tindak_lanjut'       => trim((string)($data['tindak_lanjut'] ?? '')),
+            'status'              => in_array($data['status'] ?? '', ['draft', 'disahkan'], true) ? $data['status'] : 'draft',
+        ];
+
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('kurikulum_pleno', $payload);
+            return $id;
+        }
+        $this->db->insert('kurikulum_pleno', $payload);
+        return (int)$this->db->insert_id();
+    }
+
+    public function deletePleno(int $id): bool
+    {
+        return (bool)$this->db->where('id', $id)->delete('kurikulum_pleno');
+    }
+
+    public function getAsesmenLiveSummary(int $idTp, int $idSmt): array
+    {
+        $bankSoal   = $this->db->table_exists('cbt_bank_soal') ? $this->db->where('id_tp', $idTp)->where('id_smt', $idSmt)->count_all_results('cbt_bank_soal') : 0;
+        $jadwalCbt  = $this->db->table_exists('cbt_jadwal') ? $this->db->where('id_tp', $idTp)->where('id_smt', $idSmt)->count_all_results('cbt_jadwal') : 0;
+        $kkmCount   = $this->db->table_exists('rapor_kkm') ? $this->db->where('id_tp', $idTp)->where('id_smt', $idSmt)->count_all_results('rapor_kkm') : 0;
+        $nilaiAkhir = $this->db->table_exists('rapor_nilai_akhir') ? $this->db->where('id_tp', $idTp)->where('id_smt', $idSmt)->count_all_results('rapor_nilai_akhir') : 0;
+        $plenoRows  = $this->getPlenoList($idTp);
+        $disahkan   = 0;
+        $tkaPeserta = 0;
+        foreach ($plenoRows as $pr) {
+            if ($pr->status === 'disahkan') $disahkan++;
+            if ($pr->jenis === 'tka') $tkaPeserta += (int)$pr->total_peserta_siswa;
+        }
+
+        return [
+            'bank_soal'      => $bankSoal,
+            'jadwal_cbt'     => $jadwalCbt,
+            'kkm_count'      => $kkmCount,
+            'nilai_akhir'    => $nilaiAkhir,
+            'pleno_total'    => count($plenoRows),
+            'pleno_disahkan' => $disahkan,
+            'tka_peserta'    => $tkaPeserta,
         ];
     }
 }

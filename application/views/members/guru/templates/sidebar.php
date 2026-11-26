@@ -16,8 +16,64 @@ $guru_menus = [
             ['name' => 'Beranda', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1', 'wali' => false],
             ['name' => 'Profil', 'link' => 'guruview', 'icon' => 'user', 'cbt' => '1', 'wali' => false],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false],
-            ['name' => 'Kedisiplinan & BK', 'link' => 'kedisiplinan', 'icon' => 'shield', 'cbt' => '1', 'wali' => false],
+            [
+                'name' => 'Presensi & KBM', 'icon' => 'qrcode', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Scanner Gerbang (Piket)', 'link' => 'presensi/gerbang', 'icon' => 'camera'],
+                    ['name' => 'Check-In & Jurnal Kelas', 'link' => 'presensi/kelas', 'icon' => 'user-check'],
+                    ['name' => 'Radar KBM Live', 'link' => 'presensi/radar', 'icon' => 'activity'],
+                    ['name' => 'Izin / Sakit Orang Tua', 'link' => 'presensi/izin_ortu', 'icon' => 'clipboard'],
+                    ['name' => 'Rekap Kehadiran & PKKM', 'link' => 'presensi/rekap', 'icon' => 'chart'],
+                    ['name' => 'Kartu Pelajar & QR Kelas', 'link' => 'presensi/kartu', 'icon' => 'id-card'],
+                ],
+            ],
+            [
+                'name' => 'Kesiswaan', 'icon' => 'users', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Program Kerja Kesiswaan', 'link' => 'kesiswaan/proker', 'icon' => 'clipboard'],
+                    ['name' => 'PMBM / PPDB & MATSAMA', 'link' => 'kesiswaan/matsama', 'icon' => 'user-plus'],
+                    ['name' => 'Kedisiplinan, BK & TPPK', 'link' => 'kesiswaan/tppk', 'icon' => 'shield'],
+                    ['name' => 'OSIM, LDKS & Ekskul', 'link' => 'kesiswaan/osim', 'icon' => 'users'],
+                    ['name' => 'Talenta & Prestasi (OMI)', 'link' => 'kesiswaan/prestasi', 'icon' => 'award'],
+                    ['name' => 'PIP, UKS, Mutasi & Alumni', 'link' => 'kesiswaan/layanan', 'icon' => 'briefcase'],
+                    ['name' => 'Laporan & PKKM Kesiswaan', 'link' => 'kesiswaan/laporan', 'icon' => 'archive'],
+                ],
+            ],
+            [
+                'name' => 'Sarana & Prasarana', 'icon' => 'layers', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Program Kerja Sarpras', 'link' => 'sarpras/proker', 'icon' => 'clipboard'],
+                    ['name' => 'Inventaris Aset & KIR', 'link' => 'sarpras/inventaris', 'icon' => 'folder'],
+                    ['name' => 'Pemeliharaan & 7K', 'link' => 'sarpras/pemeliharaan', 'icon' => 'sliders'],
+                    ['name' => 'Peminjaman Fasilitas', 'link' => 'sarpras/peminjaman', 'icon' => 'calendar'],
+                    ['name' => 'Pengadaan & Penghapusan', 'link' => 'sarpras/pengadaan', 'icon' => 'file-text'],
+                    ['name' => 'Laporan & PKKM Sarpras', 'link' => 'sarpras/laporan', 'icon' => 'archive'],
+                ],
+            ],
+            [
+                'name' => 'Humas & Kemitraan', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Program Kerja Humas', 'link' => 'humas/proker', 'icon' => 'clipboard'],
+                    ['name' => 'Komite & Aspirasi Ortu', 'link' => 'humas/komite', 'icon' => 'users'],
+                    ['name' => 'Kemitraan & MoU', 'link' => 'humas/kemitraan', 'icon' => 'briefcase'],
+                    ['name' => 'Publikasi & Pengumuman', 'link' => 'humas/publikasi', 'icon' => 'megaphone'],
+                    ['name' => 'Buku Tamu & PPID', 'link' => 'humas/tamu_ppid', 'icon' => 'book'],
+                    ['name' => 'Laporan & PKKM Humas', 'link' => 'humas/laporan', 'icon' => 'archive'],
+                ],
+            ],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1', 'wali' => false],
+            [
+                'name' => 'Kurikulum', 'icon' => 'book', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Program Kerja Kurikulum', 'link' => 'kurikulum/proker', 'icon' => 'clipboard'],
+                    ['name' => 'Dokumen KURMA / KSP', 'link' => 'kurikulum', 'icon' => 'book'],
+                    ['name' => 'Bank CP & Perangkat Ajar', 'link' => 'kurikulum/perangkat', 'icon' => 'file-text'],
+                    ['name' => 'Beban Kerja & SK Tugas', 'link' => 'kurikulum/beban_kerja', 'icon' => 'briefcase'],
+                    ['name' => 'Supervisi & MGMP', 'link' => 'kurikulum/supervisi', 'icon' => 'check-square'],
+                    ['name' => 'Asesmen, TKA & Pleno', 'link' => 'kurikulum/asesmen', 'icon' => 'award'],
+                    ['name' => 'Laporan & PKKM', 'link' => 'kurikulum/laporan', 'icon' => 'archive'],
+                ],
+            ],
             [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
                 'submenu' => [
@@ -74,6 +130,7 @@ $guru_menus = [
                 ],
             ],
             ['name' => 'Input Nilai', 'link' => 'rapor/rapornilai', 'icon' => 'edit', 'cbt' => '0', 'wali' => false],
+            ['name' => 'Export RDM & e-Rapor', 'link' => 'rdmexport', 'icon' => 'file-text', 'cbt' => '1', 'wali' => false],
             ['name' => 'Periksa Nilai', 'link' => 'rapor/rapornilaiguru', 'icon' => 'check-square', 'cbt' => '0', 'wali' => true],
             [
                 'name' => 'Input Wali Kelas', 'icon' => 'clipboard', 'cbt' => '0', 'wali' => true,
