@@ -23,4 +23,6 @@ application/cache/sessions/*
 application/config/ai_config.php
 application/config/database.php
 application/config/database.php.bak
+.env
+
 
