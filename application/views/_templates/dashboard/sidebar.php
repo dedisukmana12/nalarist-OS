@@ -39,11 +39,12 @@ $admin_menus = [
                 ],
             ],
             [
-                'name' => 'Kurikulum', 'icon' => 'book', 'cbt' => '1',
+                'name' => 'Kurikulum & Karya', 'icon' => 'book', 'cbt' => '1',
                 'submenu' => [
                     ['name' => 'Program Kerja Kurikulum', 'link' => 'kurikulum/proker', 'icon' => 'clipboard'],
                     ['name' => 'Dokumen KURMA / KSP', 'link' => 'kurikulum', 'icon' => 'book'],
                     ['name' => 'Bank CP & Perangkat Ajar', 'link' => 'kurikulum/perangkat', 'icon' => 'file-text'],
+                    ['name' => 'Studio Karya & Riset Guru', 'link' => 'gurukarya', 'icon' => 'edit'],
                     ['name' => 'Beban Kerja & SK Tugas', 'link' => 'kurikulum/beban_kerja', 'icon' => 'briefcase'],
                     ['name' => 'Supervisi & MGMP', 'link' => 'kurikulum/supervisi', 'icon' => 'check-square'],
                     ['name' => 'Asesmen, TKA & Pleno', 'link' => 'kurikulum/asesmen', 'icon' => 'award'],
@@ -91,6 +92,7 @@ $admin_menus = [
             [
                 'name' => 'Sarana & Prasarana', 'icon' => 'layers', 'cbt' => '1',
                 'submenu' => [
+                    ['name' => 'E-Perpustakaan & Barcode', 'link' => 'perpustakaan', 'icon' => 'book-open'],
                     ['name' => 'Program Kerja Sarpras', 'link' => 'sarpras/proker', 'icon' => 'clipboard'],
                     ['name' => 'Inventaris Aset & KIR', 'link' => 'sarpras/inventaris', 'icon' => 'folder'],
                     ['name' => 'Pemeliharaan & 7K', 'link' => 'sarpras/pemeliharaan', 'icon' => 'sliders'],
