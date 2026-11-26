@@ -114,6 +114,7 @@ $admin_menus = [
                     ['name' => 'Laporan & PKKM Humas', 'link' => 'humas/laporan', 'icon' => 'archive'],
                 ],
             ],
+            ['name' => 'Induk Alumni & Komunitas', 'link' => 'alumni', 'icon' => 'users', 'cbt' => '1'],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1'],
             [
                 'name' => 'Keuangan Siswa', 'icon' => 'briefcase', 'cbt' => '1',

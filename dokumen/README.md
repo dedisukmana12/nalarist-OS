@@ -11,7 +11,9 @@ Seluruh berkas dokumentasi arsitektur, modul sistem, spesifikasi aplikasi, dan s
 ---
 
 ## 🏛️ 1. Modul Ekosistem Sekolah & Inovasi Terbaru
-1. **[NOS_BK_PRESTASI_SISWA_DOCS.md](file:///var/www/nos/dokumen/NOS_BK_PRESTASI_SISWA_DOCS.md)**  
+1. **[NOS_INDUK_ALUMNI_KOMUNITAS_DOCS.md](file:///var/www/nos/dokumen/NOS_INDUK_ALUMNI_KOMUNITAS_DOCS.md)**  
+   *Panduan Teknis Modul Induk Alumni & Komunitas: Autentikasi No HP -> OTP WhatsApp (untuk alumni lama/baru), Struktur Pengurus Umum & Angkatan, Manajemen Reuni & RSVP, serta Forum Komunitas Ala Facebook (Loker & Saling Membantu).*
+2. **[NOS_BK_PRESTASI_SISWA_DOCS.md](file:///var/www/nos/dokumen/NOS_BK_PRESTASI_SISWA_DOCS.md)**  
    *Dokumentasi Teknis Modul Bimbingan Konseling (BK), Portofolio Apresiasi Prestasi Siswa, Radar Deteksi Dini Kerentanan, dan AI Counselor Copilot.*
 2. **[NOS_EPERPUSTAKAAN_AI_GURU_BLUEPRINT.md](file:///var/www/nos/dokumen/NOS_EPERPUSTAKAAN_AI_GURU_BLUEPRINT.md)**  
    *Cetak Biru Modul E-Perpustakaan Sirkulasi Barcode, Studio Karya Tulis Guru (PTK, Modul Ajar), dan Studio Riset/Proyek Portofolio Siswa (PBL / P5-PPRA) dengan AI Academic Coach.*
