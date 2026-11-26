@@ -1,0 +1,288 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+/**
+ * WhatsappGateway — Multi-Mode WhatsApp Dispatcher & Self-Hosted Bridge Controller
+ * Modes:
+ *  1. app_only           — NOS Parent Portal only (WA skipped/logged)
+ *  2. self_hosted_bridge — Local Node.js Baileys WhatsApp Web Bridge (127.0.0.1:3105, Rp 0/month)
+ *  3. cloud_api          — Paid WA Gateway (Fonnte, Wablas, WooWA, or Custom HTTP Webhook)
+ */
+class WhatsappGateway
+{
+    protected $CI;
+
+    public function __construct()
+    {
+        $this->CI =& get_instance();
+    }
+
+    public function getConfig()
+    {
+        return $this->CI->db->get_where('wa_config', ['id' => 1])->row();
+    }
+
+    private function bridgeBaseUrl($cfg = null)
+    {
+        $cfg  = $cfg ?: $this->getConfig();
+        $host = ($cfg && !empty($cfg->bridge_host)) ? $cfg->bridge_host : '127.0.0.1';
+        $port = ($cfg && (int)$cfg->bridge_port > 0) ? (int)$cfg->bridge_port : 3105;
+        return "http://{$host}:{$port}";
+    }
+
+    private function currentTenant()
+    {
+        return defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
+    }
+
+    public function getBridgeStatus()
+    {
+        $url = $this->bridgeBaseUrl() . '/status?tenant=' . urlencode($this->currentTenant());
+        $ch  = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 2,
+            CURLOPT_TIMEOUT        => 3,
+        ]);
+        $raw  = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($code === 200 && $raw) {
+            $json = json_decode($raw, true);
+            if (is_array($json)) {
+                $json['running'] = true;
+                return $json;
+            }
+        }
+        return [
+            'ok'         => false,
+            'running'    => false,
+            'state'      => 'stopped',
+            'qr'         => null,
+            'user'       => null,
+            'last_error' => 'Service WA Mandiri belum dijalankan.',
+        ];
+    }
+
+    public function ensureBridgeDaemonRunning()
+    {
+        $st = $this->getBridgeStatus();
+        if (!empty($st['running'])) {
+            return $st;
+        }
+        $script = FCPATH . 'wa_bridge/server.js';
+        $log    = FCPATH . 'wa_bridge/bridge.log';
+        if (is_file($script)) {
+            $cmd = 'nohup /usr/bin/node ' . escapeshellarg($script) . ' >> ' . escapeshellarg($log) . ' 2>&1 &';
+            @exec($cmd);
+            usleep(600000); // wait 0.6s for HTTP server listen
+        }
+        return $this->getBridgeStatus();
+    }
+
+    public function bridgeAction($action)
+    {
+        $this->ensureBridgeDaemonRunning();
+        $endpoint = $action === 'logout' ? '/logout' : '/connect';
+        $ch = curl_init($this->bridgeBaseUrl() . $endpoint);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => json_encode(['tenant' => $this->currentTenant()]),
+            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 5,
+        ]);
+        $raw = curl_exec($ch);
+        curl_close($ch);
+        $res = $raw ? json_decode($raw, true) : null;
+        usleep(400000);
+        return [
+            'action_result' => $res,
+            'status'        => $this->getBridgeStatus(),
+        ];
+    }
+
+    /**
+     * Send a single WhatsApp message through the currently configured mode.
+     */
+    public function sendDirect($phone, $message, $cfg = null)
+    {
+        $cfg  = $cfg ?: $this->getConfig();
+        $mode = $cfg ? $cfg->mode : 'app_only';
+
+        if ($mode === 'app_only') {
+            return [
+                'ok'    => false,
+                'skip'  => true,
+                'mode'  => 'app_only',
+                'error' => 'Mode pengiriman diatur ke Hanya Aplikasi NOS Parent (WA Nonaktif).',
+            ];
+        }
+
+        if ($mode === 'self_hosted_bridge') {
+            return $this->sendViaSelfHostedBridge($phone, $message, $cfg);
+        }
+
+        return $this->sendViaCloudApi($phone, $message, $cfg);
+    }
+
+    private function sendViaSelfHostedBridge($phone, $message, $cfg)
+    {
+        $payload = json_encode(['tenant' => $this->currentTenant(), 'to' => $phone, 'message' => $message], JSON_UNESCAPED_UNICODE);
+        $ch = curl_init($this->bridgeBaseUrl($cfg) . '/send');
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $payload,
+            CURLOPT_HTTPHEADER     => [
+                'Content-Type: application/json',
+                'X-Bridge-Secret: ' . ($cfg->bridge_secret ?? ''),
+            ],
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT        => 10,
+        ]);
+        $raw  = curl_exec($ch);
+        $err  = curl_error($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($raw === false) {
+            return ['ok' => false, 'mode' => 'self_hosted_bridge', 'error' => 'Bridge tidak merespons: ' . $err];
+        }
+        $json = json_decode($raw, true);
+        if ($code === 200 && !empty($json['ok'])) {
+            return ['ok' => true, 'mode' => 'self_hosted_bridge', 'response' => $raw];
+        }
+        return [
+            'ok'    => false,
+            'mode'  => 'self_hosted_bridge',
+            'error' => isset($json['error']) ? $json['error'] : ("HTTP {$code}: " . substr((string)$raw, 0, 180)),
+        ];
+    }
+
+    private function sendViaCloudApi($phone, $message, $cfg)
+    {
+        $provider = $cfg->provider ?? 'fonnte';
+        $apiUrl   = trim((string)($cfg->api_url ?? ''));
+        $token    = trim((string)($cfg->api_token ?? ''));
+
+        if ($apiUrl === '' || $token === '') {
+            return ['ok' => false, 'mode' => 'cloud_api:' . $provider, 'error' => 'API URL atau API Token WA Gateway belum diisi.'];
+        }
+
+        $headers = [];
+        $postFields = '';
+
+        if ($provider === 'fonnte') {
+            $headers[]  = 'Authorization: ' . $token;
+            $postFields = http_build_query([
+                'target'      => $phone,
+                'message'     => $message,
+                'countryCode' => '62',
+            ]);
+        } elseif ($provider === 'wablas') {
+            $headers[]  = 'Authorization: ' . $token;
+            $postFields = http_build_query([
+                'phone'   => $phone,
+                'message' => $message,
+            ]);
+        } elseif ($provider === 'woowa') {
+            $headers[]  = 'Content-Type: application/json';
+            $postFields = json_encode([
+                'phone_no' => $phone,
+                'key'      => $token,
+                'message'  => $message,
+            ], JSON_UNESCAPED_UNICODE);
+        } else {
+            // custom_http JSON webhook
+            $headers[]  = 'Content-Type: application/json';
+            $headers[]  = 'Authorization: Bearer ' . $token;
+            $postFields = json_encode([
+                'to'      => $phone,
+                'target'  => $phone,
+                'phone'   => $phone,
+                'message' => $message,
+                'token'   => $token,
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
+        $ch = curl_init($apiUrl);
+        curl_setopt_array($ch, [
+            CURLOPT_POST           => true,
+            CURLOPT_POSTFIELDS     => $postFields,
+            CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 5,
+            CURLOPT_TIMEOUT        => 12,
+            CURLOPT_SSL_VERIFYPEER => false,
+        ]);
+        $raw  = curl_exec($ch);
+        $err  = curl_error($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+
+        if ($raw === false) {
+            return ['ok' => false, 'mode' => 'cloud_api:' . $provider, 'error' => 'cURL Error: ' . $err];
+        }
+        $json = json_decode($raw, true);
+        $isErrorJson = is_array($json) && isset($json['status']) && ($json['status'] === false || $json['status'] === 'error');
+        if ($code >= 200 && $code < 300 && !$isErrorJson) {
+            return ['ok' => true, 'mode' => 'cloud_api:' . $provider, 'response' => substr((string)$raw, 0, 250)];
+        }
+        $reason = (is_array($json) && !empty($json['reason'])) ? $json['reason'] : ((is_array($json) && !empty($json['message'])) ? $json['message'] : substr((string)$raw, 0, 180));
+        return ['ok' => false, 'mode' => 'cloud_api:' . $provider, 'error' => "HTTP {$code}: {$reason}"];
+    }
+
+    /**
+     * Process a batch of due messages from wa_outbox.
+     */
+    public function processOutboxBatch($limit = 5, $ignoreScheduleTime = false)
+    {
+        $cfg     = $this->getConfig();
+        $maxTry  = $cfg ? max(1, (int)$cfg->maks_percobaan) : 3;
+
+        $this->CI->db->where_in('status', ['antri', 'gagal']);
+        $this->CI->db->where('percobaan <', $maxTry);
+        if (!$ignoreScheduleTime) {
+            $this->CI->db->where('jadwal_kirim <=', date('Y-m-d H:i:s'));
+        }
+        $rows = $this->CI->db->order_by('jadwal_kirim', 'ASC')->order_by('id', 'ASC')->limit((int)$limit)->get('wa_outbox')->result();
+
+        $summary = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0];
+        foreach ($rows as $r) {
+            $summary['processed']++;
+            $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', ['status' => 'diproses']);
+
+            $res = $this->sendDirect($r->tujuan, $r->pesan, $cfg);
+            if (!empty($res['skip'])) {
+                $summary['skipped']++;
+                $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', [
+                    'status'     => 'dilewati_mode_off',
+                    'mode_kirim' => 'app_only',
+                    'error'      => $res['error'] ?? null,
+                ]);
+            } elseif (!empty($res['ok'])) {
+                $summary['sent']++;
+                $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', [
+                    'status'      => 'terkirim',
+                    'mode_kirim'  => $res['mode'] ?? $cfg->mode,
+                    'percobaan'   => (int)$r->percobaan + 1,
+                    'terkirim_at' => date('Y-m-d H:i:s'),
+                    'error'       => null,
+                ]);
+            } else {
+                $summary['failed']++;
+                $nextTime = date('Y-m-d H:i:s', time() + 60);
+                $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', [
+                    'status'       => 'gagal',
+                    'mode_kirim'   => $res['mode'] ?? ($cfg ? $cfg->mode : 'unknown'),
+                    'percobaan'    => (int)$r->percobaan + 1,
+                    'jadwal_kirim' => $nextTime,
+                    'error'        => $res['error'] ?? 'Gagal mengirim pesan',
+                ]);
+            }
+        }
+        return $summary;
+    }
+}

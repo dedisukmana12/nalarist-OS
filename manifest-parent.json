@@ -1,0 +1,22 @@
+{
+  "name": "NOS Parent — MA Bojongjati",
+  "short_name": "NOS Parent",
+  "description": "Aplikasi Portal Orang Tua & Pantauan Kehadiran Real-Time MA Bojongjati",
+  "start_url": "/orangtua",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "icons": [
+    {
+      "src": "/assets/img/favicon.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/brand-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

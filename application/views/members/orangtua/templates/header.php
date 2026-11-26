@@ -13,6 +13,8 @@ $parent_name = !empty($user->first_name) ? trim($user->first_name . ' ' . ($user
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="theme-color" content="#0f766e">
+    <link rel="manifest" href="<?= base_url('manifest-parent.json') ?>">
     <title><?= html_escape($judul ?? 'Portal Orang Tua') ?> &mdash; <?= html_escape($app_name) ?></title>
     <link rel="shortcut icon" href="<?= empty($setting->logo_kiri) ? base_url('assets/img/favicon.png') : base_url($setting->logo_kiri) ?>" type="image/x-icon">
 
@@ -165,6 +167,7 @@ $parent_name = !empty($user->first_name) ? trim($user->first_name . ' ' . ($user
 
             <nav class="nos-parent-desktop-nav" aria-label="Menu Utama Orang Tua">
                 <a href="<?= base_url('orangtua') ?>" class="<?= $curNav === 'beranda' ? 'active' : '' ?>"><?= nos_icon('home', 15) ?> Beranda</a>
+                <a href="<?= base_url('orangtua/kehadiran') ?>" class="<?= $curNav === 'kehadiran' ? 'active' : '' ?>"><?= nos_icon('user-check', 15) ?> Kehadiran</a>
                 <a href="<?= base_url('orangtua/akademik') ?>" class="<?= $curNav === 'akademik' ? 'active' : '' ?>"><?= nos_icon('book-open', 15) ?> Akademik</a>
                 <a href="<?= base_url('orangtua/ujian') ?>" class="<?= $curNav === 'ujian' ? 'active' : '' ?>"><?= nos_icon('graduation', 15) ?> Ujian &amp; Nilai</a>
                 <a href="<?= base_url('orangtua/keuangan') ?>" class="<?= $curNav === 'keuangan' ? 'active' : '' ?>"><?= nos_icon('briefcase', 15) ?> Keuangan</a>
@@ -175,6 +178,9 @@ $parent_name = !empty($user->first_name) ? trim($user->first_name . ' ' . ($user
         </div>
 
         <div class="d-flex align-items-center" style="gap: 0.45rem;">
+            <button type="button" id="btnInstallParentPwa" class="btn btn-xs btn-outline-primary" style="display:none;border-radius:999px;font-weight:600;">
+                <i class="fas fa-download mr-1"></i> Install App
+            </button>
             <?php if (!empty($children)): ?>
                 <div class="dropdown">
                     <button type="button" class="nos-child-switcher-btn dropdown-toggle" data-toggle="dropdown" aria-expanded="false">

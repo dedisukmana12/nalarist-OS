@@ -39,6 +39,34 @@ $childFoto  = (!empty($active_child) && !empty($active_child->foto)) ? base_url(
                 <?php endif; ?>
             </div>
 
+            <?php if (!empty($gate_today)): ?>
+                <!-- Live Gate Attendance Card (Fase 2) -->
+                <div class="card mb-3" style="border-left: 5px solid #0f766e;">
+                    <div class="card-body py-3">
+                        <div class="d-flex justify-content-between align-items-center flex-wrap" style="gap: 0.75rem;">
+                            <div>
+                                <div class="d-flex align-items-center" style="gap: 0.5rem;">
+                                    <span class="badge badge-<?= html_escape($gate_today['badge_class']) ?> px-2 py-1"><?= html_escape(strtoupper($gate_today['headline'])) ?></span>
+                                    <small class="text-muted"><i class="far fa-calendar-alt mr-1"></i>Presensi Gerbang Hari Ini (<?= html_escape($gate_today['tanggal']) ?>)</small>
+                                </div>
+                                <div class="font-weight-bold mt-1" style="font-size: 0.98rem;"><?= html_escape($gate_today['subtext']) ?></div>
+                                <div class="small text-muted mt-1">
+                                    Jam Masuk: <strong><?= !empty($gate_today['masuk']) && substr($gate_today['masuk']->waktu, 11, 5) !== '00:00' ? date('H:i', strtotime($gate_today['masuk']->waktu)) . ' WIB' : '-' ?></strong>
+                                    &bull; Jam Pulang: <strong><?= !empty($gate_today['pulang']) ? date('H:i', strtotime($gate_today['pulang']->waktu)) . ' WIB' : (!empty($gate_today['izin_pulang']) ? date('H:i', strtotime($gate_today['izin_pulang']->waktu)) . ' WIB (Izin)' : '-') ?></strong>
+                                    <?php if (!empty($gate_month)): ?>
+                                        &bull; Bulan Ini: <span class="text-success font-weight-bold"><?= (int)$gate_month['tepat_waktu'] ?> Tepat</span> / <span class="text-warning font-weight-bold"><?= (int)$gate_month['terlambat'] ?> Telat</span>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                            <div class="d-flex" style="gap: 0.45rem;">
+                                <a href="<?= base_url('orangtua/kehadiran') ?>" class="btn btn-sm btn-outline-primary"><i class="fas fa-history mr-1"></i> Riwayat</a>
+                                <a href="<?= base_url('orangtua/kehadiran#form-izin') ?>" class="btn btn-sm btn-primary"><i class="fas fa-paper-plane mr-1"></i> Ajukan Izin/Sakit</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            <?php endif; ?>
+
             <!-- Bento KPI Grid -->
             <div class="nos-kpi-grid mb-3">
                 <div class="nos-kpi-card">

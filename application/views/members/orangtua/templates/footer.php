@@ -8,6 +8,10 @@ $curNav = $active_nav ?? 'beranda';
         <?= nos_icon('home', 19) ?>
         <span>Beranda</span>
     </a>
+    <a href="<?= base_url('orangtua/kehadiran') ?>" class="<?= $curNav === 'kehadiran' ? 'active' : '' ?>">
+        <?= nos_icon('user-check', 19) ?>
+        <span>Kehadiran</span>
+    </a>
     <a href="<?= base_url('orangtua/akademik') ?>" class="<?= $curNav === 'akademik' ? 'active' : '' ?>">
         <?= nos_icon('book-open', 19) ?>
         <span>Akademik</span>
@@ -20,14 +24,31 @@ $curNav = $active_nav ?? 'beranda';
         <?= nos_icon('shield', 19) ?>
         <span>Disiplin</span>
     </a>
-    <a href="<?= base_url('orangtua/layanan') ?>" class="<?= $curNav === 'layanan' ? 'active' : '' ?>">
-        <?= nos_icon('sparkles', 19) ?>
-        <span>NOS Care</span>
-    </a>
 </nav>
 
 <script src="<?= base_url('assets/plugins/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 <script src="<?= base_url('assets/plugins/sweetalert2/sweetalert2.min.js') ?>"></script>
 <script src="<?= base_url('assets/app/js/nos-ui.js') ?>"></script>
+<script>
+(function () {
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('<?= base_url('sw-parent.js') ?>').catch(function () {});
+    }
+    var deferredPrompt = null;
+    var btn = document.getElementById('btnInstallParentPwa');
+    window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        if (btn) btn.style.display = 'inline-block';
+    });
+    if (btn) {
+        btn.addEventListener('click', function () {
+            if (!deferredPrompt) return;
+            deferredPrompt.prompt();
+            deferredPrompt.userChoice.then(function () { btn.style.display = 'none'; deferredPrompt = null; });
+        });
+    }
+})();
+</script>
 </body>
 </html>

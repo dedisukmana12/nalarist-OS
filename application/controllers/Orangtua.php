@@ -9,6 +9,7 @@ class Orangtua extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+        if (function_exists('saas_require_feature')) saas_require_feature('orangtua', 'Portal Orang Tua (NOS Parent)');
         $this->load->library(['ion_auth', 'form_validation', 'session']);
         $this->load->helper(['url', 'form']);
         $this->load->model('Orangtua_model', 'orangtua');
@@ -89,6 +90,7 @@ class Orangtua extends CI_Controller
     public function index()
     {
         $this->requireParent();
+        $this->load->model('Presensi_model', 'presensi');
         $ctx = $this->getParentContext();
         $activeChild = $ctx['active_child'];
 
@@ -105,6 +107,8 @@ class Orangtua extends CI_Controller
             : [];
 
         $announcements = $this->orangtua->getRecentAnnouncements(5);
+        $gateToday     = $activeChild ? $this->presensi->getChildTodayGateStatus($activeChild->id_siswa) : null;
+        $gateMonth     = $activeChild ? $this->presensi->getChildMonthlyGateSummary($activeChild->id_siswa) : null;
 
         $data = array_merge($ctx, [
             'judul'          => 'Beranda Orang Tua',
@@ -113,11 +117,93 @@ class Orangtua extends CI_Controller
             'today_schedule' => $todaySchedule,
             'recent_cbt'     => $recentCbt,
             'announcements'  => $announcements,
+            'gate_today'     => $gateToday,
+            'gate_month'     => $gateMonth,
         ]);
 
         $this->load->view('members/orangtua/templates/header', $data);
         $this->load->view('members/orangtua/dashboard', $data);
         $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    /**
+     * Presensi Gerbang Real-Time, Riwayat Kehadiran & Pengajuan Izin/Sakit Digital
+     */
+    public function kehadiran()
+    {
+        $this->requireParent();
+        $this->load->model('Presensi_model', 'presensi');
+        $ctx         = $this->getParentContext();
+        $activeChild = $ctx['active_child'];
+
+        $data = array_merge($ctx, [
+            'judul'        => 'Kehadiran & Izin Siswa',
+            'active_nav'   => 'kehadiran',
+            'gate_today'   => $activeChild ? $this->presensi->getChildTodayGateStatus($activeChild->id_siswa) : null,
+            'gate_month'   => $activeChild ? $this->presensi->getChildMonthlyGateSummary($activeChild->id_siswa) : null,
+            'gate_history' => $activeChild ? $this->presensi->getChildGateHistory($activeChild->id_siswa, 60) : [],
+            'izin_list'    => $activeChild ? $this->presensi->getIzinOrtuList($ctx['id_tp'], $ctx['id_smt'], null, null, $activeChild->id_siswa) : [],
+        ]);
+
+        $this->load->view('members/orangtua/templates/header', $data);
+        $this->load->view('members/orangtua/kehadiran', $data);
+        $this->load->view('members/orangtua/templates/footer', $data);
+    }
+
+    public function ajukan_izin()
+    {
+        $this->requireParent();
+        if ($this->input->method() !== 'post') {
+            redirect('orangtua/kehadiran');
+            return;
+        }
+        $this->load->model('Presensi_model', 'presensi');
+        $ctx         = $this->getParentContext();
+        $user        = $ctx['user'];
+        $activeChild = $ctx['active_child'];
+
+        if (!$activeChild) {
+            redirect('orangtua/kehadiran');
+            return;
+        }
+
+        $mulai   = trim((string)$this->input->post('tanggal_mulai', true)) ?: date('Y-m-d');
+        $selesai = trim((string)$this->input->post('tanggal_selesai', true)) ?: $mulai;
+        if ($selesai < $mulai) {
+            $selesai = $mulai;
+        }
+
+        $lampiranPath = null;
+        if (!empty($_FILES['lampiran_foto']['name'])) {
+            $dir = FCPATH . 'uploads/izin_ortu/';
+            if (!is_dir($dir)) {
+                @mkdir($dir, 0775, true);
+            }
+            $ext = strtolower(pathinfo($_FILES['lampiran_foto']['name'], PATHINFO_EXTENSION));
+            if (in_array($ext, ['png', 'jpg', 'jpeg', 'webp', 'pdf'], true) && (int)$_FILES['lampiran_foto']['size'] <= 3 * 1024 * 1024) {
+                $fname = 'izin_' . (int)$activeChild->id_siswa . '_' . date('YmdHis') . '_' . bin2hex(random_bytes(3)) . '.' . $ext;
+                if (@move_uploaded_file($_FILES['lampiran_foto']['tmp_name'], $dir . $fname)) {
+                    $lampiranPath = 'uploads/izin_ortu/' . $fname;
+                }
+            }
+        }
+
+        $this->presensi->submitIzinOrtu([
+            'id_tp'                 => $ctx['id_tp'],
+            'id_smt'                => $ctx['id_smt'],
+            'id_siswa'              => (int)$activeChild->id_siswa,
+            'id_kelas'              => $activeChild->id_kelas ?: null,
+            'tanggal_mulai'         => $mulai,
+            'tanggal_selesai'       => $selesai,
+            'jenis_izin'            => trim((string)$this->input->post('jenis_izin', true)) ?: 'sakit',
+            'keterangan'            => trim((string)$this->input->post('keterangan', true)) ?: 'Permohonan izin dari Orang Tua',
+            'lampiran_foto'         => $lampiranPath,
+            'diajukan_oleh_user_id' => $user ? (int)$user->id : null,
+            'auto_approve'          => false,
+        ]);
+
+        $this->session->set_flashdata('parent_flash', 'Permohonan izin/sakit berhasil dikirim dan menunggu verifikasi Guru Piket / Wali Kelas.');
+        redirect('orangtua/kehadiran');
     }
 
     /**
