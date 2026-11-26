@@ -172,6 +172,7 @@ $admin_menus = [
         'header' => 'PENGATURAN', 'cbt' => '1',
         'menu' => [
             ['name' => 'Profil Sekolah', 'link' => 'settings', 'icon' => 'school', 'cbt' => '1'],
+            ['name' => 'Website Profil (CMS)', 'link' => 'webprofile', 'icon' => 'globe', 'cbt' => '1'],
             ['name' => 'Pengaturan AI', 'link' => 'aigenerator', 'icon' => 'sparkles', 'cbt' => '1'],
             ['name' => 'Perpustakaan AI (KBA)', 'link' => 'aiknowledge', 'icon' => 'brain', 'cbt' => '1'],
             [
