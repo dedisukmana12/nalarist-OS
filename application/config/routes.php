@@ -56,5 +56,16 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 $route['default_controller'] = 'auth'; //'install';
 $route['login'] = 'Auth/index';
 $route['logout'] = 'Auth/logout';
+
+// Mobile REST API Routes
+$route['api/branding'] = 'api/branding';
+$route['api/login'] = 'api/login';
+$route['api/siswa/dashboard'] = 'api/siswa_dashboard';
+$route['api/siswa/dashboard/(:any)'] = 'api/siswa_dashboard/$1';
+$route['api/siswa/ujian'] = 'api/siswa_ujian';
+$route['api/siswa/ujian/(:any)'] = 'api/siswa_ujian/$1';
+$route['api/siswa/log_kiosk'] = 'api/log_kiosk';
+
 $route['404_override'] = 'auth';
+
 $route['translate_uri_dashes'] = FALSE;
