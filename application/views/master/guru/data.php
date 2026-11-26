@@ -99,37 +99,41 @@ function sortByPosition($a, $b)
                                                             </tr>
                                                             <?php
                                                             $nn = 1;
-                                                            foreach ($mapels_guru as $mapel) :
-                                                                $all_kelas_mapel = $mapel->kelas_mapel;
-                                                                $kls_guru_mapel = '';
-                                                                foreach ($all_kelas_mapel as $kls_mpl) {
-                                                                    if (isset($kelass[$kls_mpl->kelas])) $kls_guru_mapel .= '<span class="badge badge-light border">' . $kelass[$kls_mpl->kelas]->nama_kelas . '</span> ';
-                                                                }
-                                                                ?>
-                                                                <tr>
-                                                                    <td class="text-center"><?= $nn ?></td>
-                                                                    <td><?= $mapel->nama_mapel ?></td>
-                                                                    <td class="text-center">
-                                                                        <?= $kls_guru_mapel ?>
-                                                                    </td>
-                                                                </tr>
-                                                                <?php $nn++; endforeach; ?>
+                                                            if (is_iterable($mapels_guru)) :
+                                                                foreach ($mapels_guru as $mapel) :
+                                                                    $all_kelas_mapel = is_iterable($mapel->kelas_mapel ?? null) ? $mapel->kelas_mapel : [];
+                                                                    $kls_guru_mapel = '';
+                                                                    foreach ($all_kelas_mapel as $kls_mpl) {
+                                                                        if (isset($kelass[$kls_mpl->kelas])) $kls_guru_mapel .= '<span class="badge badge-light border">' . $kelass[$kls_mpl->kelas]->nama_kelas . '</span> ';
+                                                                    }
+                                                                    ?>
+                                                                    <tr>
+                                                                        <td class="text-center"><?= $nn ?></td>
+                                                                        <td><?= $mapel->nama_mapel ?? '-' ?></td>
+                                                                        <td class="text-center">
+                                                                            <?= $kls_guru_mapel ?>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <?php $nn++; endforeach;
+                                                            endif; ?>
                                                             <?php
-                                                            foreach ($ekstras_guru as $ekstra) :
-                                                                $all_kelas_ekstra = $ekstra->kelas_ekstra;
-                                                                $kls_guru_ekstra = '';
-                                                                foreach ($all_kelas_ekstra as $kls_eks) {
-                                                                    if (isset($kelass[$kls_eks->kelas])) $kls_guru_ekstra .= '<span class="badge badge-light border">' . $kelass[$kls_eks->kelas]->nama_kelas . '</span> ';
-                                                                }
-                                                                ?>
-                                                                <tr>
-                                                                    <td class="text-center"><?= $nn ?></td>
-                                                                    <td><?= $ekstra->nama_ekstra ?></td>
-                                                                    <td class="text-center">
-                                                                        <?= $kls_guru_ekstra ?>
-                                                                    </td>
-                                                                </tr>
-                                                                <?php $nn++; endforeach; ?>
+                                                            if (is_iterable($ekstras_guru)) :
+                                                                foreach ($ekstras_guru as $ekstra) :
+                                                                    $all_kelas_ekstra = is_iterable($ekstra->kelas_ekstra ?? null) ? $ekstra->kelas_ekstra : [];
+                                                                    $kls_guru_ekstra = '';
+                                                                    foreach ($all_kelas_ekstra as $kls_eks) {
+                                                                        if (isset($kelass[$kls_eks->kelas])) $kls_guru_ekstra .= '<span class="badge badge-light border">' . $kelass[$kls_eks->kelas]->nama_kelas . '</span> ';
+                                                                    }
+                                                                    ?>
+                                                                    <tr>
+                                                                        <td class="text-center"><?= $nn ?></td>
+                                                                        <td><?= $ekstra->nama_ekstra ?? '-' ?></td>
+                                                                        <td class="text-center">
+                                                                            <?= $kls_guru_ekstra ?>
+                                                                        </td>
+                                                                    </tr>
+                                                                    <?php $nn++; endforeach;
+                                                            endif; ?>
                                                         </table>
                                                     </div>
                                                 <?php endif; ?>

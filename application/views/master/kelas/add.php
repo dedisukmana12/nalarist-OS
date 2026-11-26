@@ -55,11 +55,20 @@
                                             $siswas [$row->id_siswa] = $row->nama .' - '.$row->nis;
                                         }
                                     }
-                                    $oj = json_decode(json_encode($kelas->jumlah_siswa));
-                                    $jumlahSiswa = json_decode(json_encode(unserialize($oj ?? '')));
+                                    $oj = json_decode(json_encode($kelas->jumlah_siswa ?? ''));
+                                    $rawJs = is_string($oj) ? @unserialize($oj) : null;
+                                    $jumlahSiswa = is_array($rawJs) ? json_decode(json_encode($rawJs)) : [];
                                     $jjs = [];
-                                    foreach ($jumlahSiswa as $js) {
-                                        array_push($jjs, $js->id);
+                                    if (is_iterable($jumlahSiswa)) {
+                                        foreach ($jumlahSiswa as $js) {
+                                            if (is_object($js) && isset($js->id)) {
+                                                $jjs[] = $js->id;
+                                            } elseif (is_array($js) && isset($js['id'])) {
+                                                $jjs[] = $js['id'];
+                                            } elseif (is_scalar($js)) {
+                                                $jjs[] = $js;
+                                            }
+                                        }
                                     }
 
                                     echo form_input(

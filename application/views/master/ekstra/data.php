@@ -52,10 +52,19 @@
                                     if (count($kelas) > 0) :
                                         foreach ($kelas as $key => $kls) :
                                             $ids_selected = [];
-                                            if ($ekskul_kelas[$key] != null) {
-                                                $ids = unserialize($ekskul_kelas[$key][0]->ekstra ?? '');
-                                                foreach ($ids as $id) {
-                                                    array_push($ids_selected, $id['ekstra']);
+                                            if (!empty($ekskul_kelas[$key])) {
+                                                $rawEkstra = $ekskul_kelas[$key][0]->ekstra ?? '';
+                                                $ids = !empty($rawEkstra) ? @unserialize($rawEkstra) : [];
+                                                if (is_array($ids)) {
+                                                    foreach ($ids as $id) {
+                                                        if (is_array($id) && isset($id['ekstra'])) {
+                                                            $ids_selected[] = (string)$id['ekstra'];
+                                                        } elseif (is_object($id) && isset($id->ekstra)) {
+                                                            $ids_selected[] = (string)$id->ekstra;
+                                                        } elseif (is_scalar($id)) {
+                                                            $ids_selected[] = (string)$id;
+                                                        }
+                                                    }
                                                 }
                                             }
 

@@ -91,18 +91,21 @@
                                                 Pengampu
                                                 <ul>
                                                     <?php
-                                                    $mapels = json_decode(json_encode(unserialize($guru['jabatan'][$tahun_ids[0]][1]->mapel_kelas ?? '')));
-                                                    foreach ($mapels as $mapel) :
-                                                        $kls = '';
-                                                        foreach ($mapel->kelas_mapel as $mk) {
-                                                            if (isset($kelas[$tahun_ids[0]][1][$mk->kelas])) {
-                                                                $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[0]][1][$mk->kelas]->nama_kelas . '</span> ';
+                                                    $mapels = json_decode(json_encode(@unserialize($guru['jabatan'][$tahun_ids[0]][1]->mapel_kelas ?? '')));
+                                                    if (is_iterable($mapels)) :
+                                                        foreach ($mapels as $mapel) :
+                                                            $all_kls_mapel = is_iterable($mapel->kelas_mapel ?? null) ? $mapel->kelas_mapel : [];
+                                                            $kls = '';
+                                                            foreach ($all_kls_mapel as $mk) {
+                                                                if (isset($kelas[$tahun_ids[0]][1][$mk->kelas])) {
+                                                                    $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[0]][1][$mk->kelas]->nama_kelas . '</span> ';
+                                                                }
                                                             }
-                                                        }
-                                                        ?>
-                                                        <li><?= $mapel->nama_mapel ?><br><?= $kls ?>
-                                                        </li>
-                                                    <?php endforeach; ?>
+                                                            ?>
+                                                            <li><?= $mapel->nama_mapel ?? '-' ?><br><?= $kls ?>
+                                                            </li>
+                                                        <?php endforeach;
+                                                    endif; ?>
                                                 </ul>
                                             </li>
                                         </ul>
@@ -120,18 +123,21 @@
                                                 Pengampu
                                                 <ul>
                                                     <?php
-                                                    $mapels = json_decode(json_encode(unserialize($guru['jabatan'][$tahun_ids[0]][2]->mapel_kelas ?? '')));
-                                                    foreach ($mapels as $mapel) :
-                                                        $kls = '';
-                                                        foreach ($mapel->kelas_mapel as $mk) {
-                                                            if (isset($kelas[$tahun_ids[0]][2][$mk->kelas])) {
-                                                                $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[0]][2][$mk->kelas]->nama_kelas . '</span> ';
+                                                    $mapels = json_decode(json_encode(@unserialize($guru['jabatan'][$tahun_ids[0]][2]->mapel_kelas ?? '')));
+                                                    if (is_iterable($mapels)) :
+                                                        foreach ($mapels as $mapel) :
+                                                            $all_kls_mapel = is_iterable($mapel->kelas_mapel ?? null) ? $mapel->kelas_mapel : [];
+                                                            $kls = '';
+                                                            foreach ($all_kls_mapel as $mk) {
+                                                                if (isset($kelas[$tahun_ids[0]][2][$mk->kelas])) {
+                                                                    $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[0]][2][$mk->kelas]->nama_kelas . '</span> ';
+                                                                }
                                                             }
-                                                        }
-                                                        ?>
-                                                        <li><?= $mapel->nama_mapel ?><br><?= $kls ?>
-                                                        </li>
-                                                    <?php endforeach; ?>
+                                                            ?>
+                                                            <li><?= $mapel->nama_mapel ?? '-' ?><br><?= $kls ?>
+                                                            </li>
+                                                        <?php endforeach;
+                                                    endif; ?>
                                                 </ul>
                                             </li>
                                         </ul>
@@ -151,18 +157,21 @@
                                                     Pengampu
                                                     <ul>
                                                         <?php
-                                                        $mapels = json_decode(json_encode(unserialize($guru['jabatan'][$tahun_ids[$i]][1]->mapel_kelas ?? '')));
-                                                        foreach ($mapels as $mapel) :
-                                                            $kls = '';
-                                                            foreach ($mapel->kelas_mapel as $mk) {
-                                                                if (isset($kelas[$tahun_ids[$i]][1][$mk->kelas])) {
-                                                                    $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[$i]][1][$mk->kelas]->nama_kelas . '</span> ';
+                                                        $mapels = json_decode(json_encode(@unserialize($guru['jabatan'][$tahun_ids[$i]][1]->mapel_kelas ?? '')));
+                                                        if (is_iterable($mapels)) :
+                                                            foreach ($mapels as $mapel) :
+                                                                $all_kls_mapel = is_iterable($mapel->kelas_mapel ?? null) ? $mapel->kelas_mapel : [];
+                                                                $kls = '';
+                                                                foreach ($all_kls_mapel as $mk) {
+                                                                    if (isset($kelas[$tahun_ids[$i]][1][$mk->kelas])) {
+                                                                        $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[$i]][1][$mk->kelas]->nama_kelas . '</span> ';
+                                                                    }
                                                                 }
-                                                            }
-                                                            ?>
-                                                            <li><?= $mapel->nama_mapel ?><br><?= $kls ?>
-                                                            </li>
-                                                        <?php endforeach; ?>
+                                                                ?>
+                                                                <li><?= $mapel->nama_mapel ?? '-' ?><br><?= $kls ?>
+                                                                </li>
+                                                            <?php endforeach;
+                                                        endif; ?>
                                                     </ul>
                                                 </li>
                                             </ul>
@@ -179,18 +188,21 @@
                                                     Pengampu
                                                     <ul>
                                                         <?php
-                                                        $mapels = json_decode(json_encode(unserialize($guru['jabatan'][$tahun_ids[$i]][2]->mapel_kelas ?? '')));
-                                                        foreach ($mapels as $mapel) :
-                                                            $kls = '';
-                                                            foreach ($mapel->kelas_mapel as $mk) {
-                                                                if (isset($kelas[$tahun_ids[$i]][2][$mk->kelas])) {
-                                                                    $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[$i]][2][$mk->kelas]->nama_kelas . '</span> ';
+                                                        $mapels = json_decode(json_encode(@unserialize($guru['jabatan'][$tahun_ids[$i]][2]->mapel_kelas ?? '')));
+                                                        if (is_iterable($mapels)) :
+                                                            foreach ($mapels as $mapel) :
+                                                                $all_kls_mapel = is_iterable($mapel->kelas_mapel ?? null) ? $mapel->kelas_mapel : [];
+                                                                $kls = '';
+                                                                foreach ($all_kls_mapel as $mk) {
+                                                                    if (isset($kelas[$tahun_ids[$i]][2][$mk->kelas])) {
+                                                                        $kls .= '<span class="badge badge-btn badge-primary">' . $kelas[$tahun_ids[$i]][2][$mk->kelas]->nama_kelas . '</span> ';
+                                                                    }
                                                                 }
-                                                            }
-                                                            ?>
-                                                            <li><?= $mapel->nama_mapel ?><br><?= $kls ?>
-                                                            </li>
-                                                        <?php endforeach; ?>
+                                                                ?>
+                                                                <li><?= $mapel->nama_mapel ?? '-' ?><br><?= $kls ?>
+                                                                </li>
+                                                            <?php endforeach;
+                                                        endif; ?>
                                                     </ul>
                                                 </li>
                                             </ul>

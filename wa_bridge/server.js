@@ -158,7 +158,10 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/send') {
         const body = await readJsonBody(req);
         const s = getSession(body.tenant || queryTenant);
-        const rawTo = String(body.to || '').replace(/[^0-9]/g, '');
+        let rawTo = String(body.to || body.phone || '').replace(/[^0-9]/g, '');
+        if (rawTo.startsWith('0')) {
+            rawTo = '62' + rawTo.slice(1);
+        }
         const message = String(body.message || '').trim();
         if (!rawTo || !message) {
             return sendJson(res, 400, { ok: false, error: 'Nomor tujuan dan isi pesan wajib diisi.' });

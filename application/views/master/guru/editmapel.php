@@ -66,18 +66,20 @@
                                 $jmapel = json_decode(json_encode($guru->mapel_kelas));
                                 $jmapelval = json_decode(json_encode(unserialize($jmapel ?? '')));
                                 $jks = [];
-                                if ($jmapelval != null) {
+                                if (is_iterable($jmapelval)) {
                                     foreach ($jmapelval as $key => $val) {
-                                        array_push($jks, $val->id_mapel);
+                                        $idMapel = is_object($val) ? ($val->id_mapel ?? null) : (is_array($val) ? ($val['id_mapel'] ?? null) : $val);
+                                        if ($idMapel !== null) $jks[] = $idMapel;
                                     }
                                 }
 
-                                $jekstra = json_decode(json_encode($guru->ekstra_kelas));
-                                $jekstraval = json_decode(json_encode(unserialize($jekstra ?? '')));
+                                $jekstra = json_decode(json_encode($guru->ekstra_kelas ?? ''));
+                                $jekstraval = json_decode(json_encode(@unserialize($jekstra ?? '')));
                                 $jke = [];
-                                if ($jekstraval != null) {
+                                if (is_iterable($jekstraval)) {
                                     foreach ($jekstraval as $key => $val) {
-                                        array_push($jke, $val->id_ekstra);
+                                        $idEks = is_object($val) ? ($val->id_ekstra ?? null) : (is_array($val) ? ($val['id_ekstra'] ?? null) : $val);
+                                        if ($idEks !== null) $jke[] = $idEks;
                                     }
                                 }
                                 ?>
