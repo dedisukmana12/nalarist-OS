@@ -1,0 +1,103 @@
+<?php
+/**
+ * NOS Multi-Tenant SaaS Bootstrapper
+ * Loads .env, resolves HTTP_HOST to tenant database & isolated storage/session.
+ */
+(function () {
+    $root = defined('FCPATH') ? rtrim(FCPATH, DIRECTORY_SEPARATOR) : dirname(__DIR__, 2);
+    $envFile = $root . '/.env';
+    if (is_file($envFile)) {
+        $lines = @file($envFile, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+        if (is_array($lines)) {
+            foreach ($lines as $line) {
+                $line = trim($line);
+                if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) {
+                    continue;
+                }
+                list($k, $v) = explode('=', $line, 2);
+                $k = trim($k);
+                $v = trim($v, " \t\n\r\0\x0B\"'");
+                if ($k !== '' && !defined($k)) {
+                    define($k, $v);
+                }
+            }
+        }
+    }
+
+    $dbHost    = defined('NOS_DB_HOST') ? NOS_DB_HOST : 'localhost';
+    $dbUser    = defined('NOS_DB_USER') ? NOS_DB_USER : 'nos_app';
+    $dbPass    = defined('NOS_DB_PASS') ? NOS_DB_PASS : '';
+    $masterDb  = defined('NOS_MASTER_DB') ? NOS_MASTER_DB : 'nos_saas_master';
+    $defaultDb = defined('NOS_DEFAULT_DB') ? NOS_DEFAULT_DB : 'nos_staging';
+    $saasOn    = defined('NOS_SAAS_ENABLED') && NOS_SAAS_ENABLED === 'true';
+
+    $host = isset($_SERVER['HTTP_HOST']) ? strtolower(trim(explode(':', $_SERVER['HTTP_HOST'])[0])) : '';
+    $isOwnerHost = defined('NOS_OWNER_DOMAIN') && $host !== '' && $host === strtolower(NOS_OWNER_DOMAIN);
+
+    $tenantCode   = 'mabojongjati';
+    $tenantDb     = $defaultDb;
+    $tenantStatus = 'active';
+    $tenantName   = 'MA Bojongjati';
+    $featuresJson = '{"akademik":true,"elearning":true,"cbt":true,"rapor":true,"presensi":true,"orangtua":true,"keuangan":true,"wakamad":true,"ai":true}';
+    $maxSiswa     = 99999;
+
+    if ($isOwnerHost) {
+        $tenantCode = 'owner';
+        $tenantDb   = $masterDb;
+        $tenantName = 'NOS SaaS Owner';
+    } elseif ($saasOn && $host !== '' && PHP_SAPI !== 'cli' && function_exists('mysqli_connect')) {
+        $mysqli = @mysqli_connect($dbHost, $dbUser, $dbPass, $masterDb);
+        if ($mysqli) {
+            $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json
+                FROM saas_domains d
+                JOIN saas_tenants t ON t.id = d.tenant_id
+                JOIN saas_packages p ON p.id = t.package_id
+                WHERE d.domain = ? LIMIT 1");
+            if ($stmt) {
+                mysqli_stmt_bind_param($stmt, 's', $host);
+                mysqli_stmt_execute($stmt);
+                mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat);
+                if (mysqli_stmt_fetch($stmt)) {
+                    $tenantCode   = $cKode;
+                    $tenantName   = $cNama;
+                    $tenantDb     = $cDb;
+                    $tenantStatus = $cStatus;
+                    $featuresJson = $cFeat ?: $featuresJson;
+                    $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
+                }
+                mysqli_stmt_close($stmt);
+            }
+            mysqli_close($mysqli);
+        }
+    }
+
+    if (!defined('NOS_IS_OWNER'))       define('NOS_IS_OWNER', $isOwnerHost);
+    if (!defined('NOS_TENANT_CODE'))    define('NOS_TENANT_CODE', $tenantCode);
+    if (!defined('NOS_TENANT_NAME'))    define('NOS_TENANT_NAME', $tenantName);
+    if (!defined('NOS_TENANT_DB'))      define('NOS_TENANT_DB', $tenantDb);
+    if (!defined('NOS_TENANT_STATUS'))  define('NOS_TENANT_STATUS', $tenantStatus);
+    if (!defined('NOS_TENANT_FEATURES')) define('NOS_TENANT_FEATURES', $featuresJson);
+    if (!defined('NOS_TENANT_MAX_SISWA')) define('NOS_TENANT_MAX_SISWA', $maxSiswa);
+    if (PHP_SAPI !== 'cli' && !headers_sent()) {
+        header('X-NOS-Tenant: ' . $tenantCode . ':' . $tenantDb);
+    }
+
+    if (!$isOwnerHost && PHP_SAPI !== 'cli' && in_array($tenantStatus, ['suspended', 'expired'], true)) {
+        http_response_code(503);
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layanan Ditangguhkan</title><style>body{font-family:Arial,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}.box{max-width:460px;background:#fff;border-radius:12px;padding:28px;text-align:center;box-shadow:0 10px 25px rgba(15,23,42,.08)}.b{display:inline-block;background:#fee2e2;color:#991b1b;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:12px}</style></head><body><div class="box"><div class="b">LANGGANAN ' . strtoupper($tenantStatus) . '</div><h2>Portal ' . htmlspecialchars($tenantName, ENT_QUOTES, 'UTF-8') . ' Sedang Ditangguhkan</h2><p style="color:#475569;font-size:14px;line-height:1.6">Masa aktif langganan SaaS sekolah Anda telah berakhir. Silakan hubungi tim SaaS Owner untuk perpanjangan layanan.</p></div></body></html>';
+        exit;
+    }
+
+    // Ensure isolated session directory exists
+    $sessDir = $root . '/application/cache/sessions/' . $tenantCode;
+    if (!is_dir($sessDir)) {
+        @mkdir($sessDir, 0775, true);
+    }
+    // Ensure isolated tenant upload directory exists (skip for pilot 'mabojongjati' which uses root uploads/)
+    if ($tenantCode !== 'mabojongjati' && $tenantCode !== 'owner') {
+        $upDir = $root . '/uploads/tenants/' . $tenantCode;
+        if (!is_dir($upDir)) {
+            @mkdir($upDir, 0775, true);
+        }
+    }
+})();

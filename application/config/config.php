@@ -96,9 +96,9 @@ $config['encryption_key'] = '498f8140edc311eb94b9c83dd4416dc8';
 |
 */
 $config['sess_driver'] = 'files';
-$config['sess_cookie_name'] = 'nos_session';
+$config['sess_cookie_name'] = 'nos_sess_' . (defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default');
 $config['sess_expiration'] = 7200 * 12; // 1 jam
-$config['sess_save_path'] = APPPATH . 'cache/sessions';
+$config['sess_save_path'] = APPPATH . 'cache/sessions/' . (defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default');
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 3000;
 $config['sess_regenerate_destroy'] = FALSE;

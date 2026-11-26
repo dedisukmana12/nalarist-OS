@@ -149,6 +149,10 @@ if (!isset($view_folder[0]) && is_dir(APPPATH . 'views' . DIRECTORY_SEPARATOR)) 
 define('VIEWPATH', $view_folder . DIRECTORY_SEPARATOR);
 //require_once BASEPATH . 'core/CodeIgniter.php';
 
+if (is_file(APPPATH . 'core/Saas_bootstrap.php')) {
+    require_once APPPATH . 'core/Saas_bootstrap.php';
+}
+
 include 'application/config/database.php';
 $database = $db['default']['database'];
 if ($database == '') {
