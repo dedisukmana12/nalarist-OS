@@ -4,6 +4,12 @@ Seluruh berkas dokumentasi arsitektur, modul sistem, spesifikasi aplikasi, dan s
 
 ---
 
+## 🌟 0. BUKU PUTIH & ENSIKLOPEDIA SISTEM (MUST READ)
+- **[NOS_COMPREHENSIVE_SYSTEM_ENCYCLOPEDIA.md](file:///var/www/nos/dokumen/NOS_COMPREHENSIVE_SYSTEM_ENCYCLOPEDIA.md)**  
+  *Ensiklopedia Komprehensif Arsitektur Platform NOS: Mencakup seluruh peta ekosistem, 82 Controller terklasifikasi, 31 Model database layer, 16 Endpoint Mobile REST API, serta 7 entitas pengguna.*
+
+---
+
 ## 🏛️ 1. Modul Ekosistem Sekolah & Inovasi Terbaru
 1. **[NOS_BK_PRESTASI_SISWA_DOCS.md](file:///var/www/nos/dokumen/NOS_BK_PRESTASI_SISWA_DOCS.md)**  
    *Dokumentasi Teknis Modul Bimbingan Konseling (BK), Portofolio Apresiasi Prestasi Siswa, Radar Deteksi Dini Kerentanan, dan AI Counselor Copilot.*
