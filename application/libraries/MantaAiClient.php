@@ -34,6 +34,19 @@ class MantaAiClient
 
         $cfgTimeout = (int)$this->ci->config->item('ai_timeout', 'ai_config');
         $this->timeout = ($cfgTimeout >= 30 && $cfgTimeout <= 600) ? $cfgTimeout : 180;
+
+        if (is_file(APPPATH . 'libraries/Saas_ai_service.php')) {
+            $this->ci->load->library('Saas_ai_service', null, 'saas_ai');
+            if ($this->ci->saas_ai->isManagedMode()) {
+                $central = $this->ci->saas_ai->getCentralAiConfig();
+                if ($central && (int)$central->is_active === 1) {
+                    $this->provider = $central->provider ?: $this->provider;
+                    $this->apiUrl   = $central->api_url ?: $this->apiUrl;
+                    $this->apiKey   = (string)($central->api_key ?? '');
+                    $this->model    = $central->model ?: $this->model;
+                }
+            }
+        }
     }
 
     /**
@@ -212,6 +225,21 @@ class MantaAiClient
      * @throws Exception
      */
     public function chat(array $messages, array $options = []): array
+    {
+        if (isset($this->ci->saas_ai)) {
+            $chk = $this->ci->saas_ai->canUseAi();
+            if (empty($chk['allowed'])) {
+                return ['ok' => false, 'content' => '', 'error' => $chk['message'], 'http_code' => 402];
+            }
+        }
+        $res = $this->executeChat($messages, $options);
+        if (!empty($res['ok']) && isset($this->ci->saas_ai)) {
+            $this->ci->saas_ai->consumeCredit($this->provider, $this->model, 1);
+        }
+        return $res;
+    }
+
+    protected function executeChat(array $messages, array $options = []): array
     {
         $apiUrl  = trim((string)($options['api_url'] ?? $this->apiUrl));
         $apiKey  = isset($options['api_key']) ? trim((string)$options['api_key']) : $this->apiKey;

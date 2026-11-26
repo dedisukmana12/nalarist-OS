@@ -82,6 +82,15 @@ class Aigenerator extends CI_Controller
         ];
 
         $this->load->view('_templates/dashboard/_header', $data);
+        if (is_file(APPPATH . 'libraries/Saas_ai_service.php')) {
+            $this->load->library('Saas_ai_service', null, 'saas_ai');
+            if ($this->saas_ai->isManagedMode()) {
+                $data['quota'] = $this->saas_ai->getQuotaSummary();
+                $this->load->view('setting/ai_managed_quota', $data);
+                $this->load->view('_templates/dashboard/_footer');
+                return;
+            }
+        }
         $this->load->view('setting/ai_config', $data);
         $this->load->view('_templates/dashboard/_footer');
     }
@@ -91,6 +100,12 @@ class Aigenerator extends CI_Controller
      */
     public function save_settings()
     {
+        if (is_file(APPPATH . 'libraries/Saas_ai_service.php')) {
+            $this->load->library('Saas_ai_service', null, 'saas_ai');
+            if ($this->saas_ai->isManagedMode()) {
+                return $this->_jsonResponse(['status' => false, 'message' => 'Mode Managed AI aktif — konfigurasi dikelola oleh SaaS Owner.'], 403);
+            }
+        }
         try {
             $presets = MantaAiClient::getProviderPresets();
             $provider = trim((string)($this->input->post('ai_provider', true) ?? 'mantahost'));
