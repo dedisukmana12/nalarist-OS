@@ -81,6 +81,7 @@ $admin_menus = [
                 'name' => 'Kesiswaan & Proyek', 'icon' => 'users', 'cbt' => '1',
                 'submenu' => [
                     ['name' => 'Studio Proyek & Riset Siswa', 'link' => 'siswakarya', 'icon' => 'award'],
+                    ['name' => 'Bimbingan Konseling & Prestasi', 'link' => 'bk', 'icon' => 'hands-helping'],
                     ['name' => 'Program Kerja Kesiswaan', 'link' => 'kesiswaan/proker', 'icon' => 'clipboard'],
                     ['name' => 'PMBM / PPDB & MATSAMA', 'link' => 'kesiswaan/matsama', 'icon' => 'user-plus'],
                     ['name' => 'Kedisiplinan, BK & TPPK', 'link' => 'kesiswaan/tppk', 'icon' => 'shield'],

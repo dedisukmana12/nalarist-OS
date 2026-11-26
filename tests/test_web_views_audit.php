@@ -76,7 +76,7 @@ $routes = [
     "kesiswaan/proker", "kedisiplinan", "humas/proker", "sarpras/proker", "presensi/gerbang", "kurikulum",
     "keuangan", "kaskelas", "bukuinduk", "bukurapor", "rapor", "pengumuman",
     "dbmanager", "datasiswa", "rdmexport", "aichat", "aiknowledge",
-    "perpustakaan", "gurukarya", "siswakarya", "webprofile", "portal"
+    "perpustakaan", "gurukarya", "siswakarya", "bk", "webprofile", "portal"
 ];
 
 $passed = 0;
