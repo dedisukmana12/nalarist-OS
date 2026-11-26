@@ -68,7 +68,7 @@ $cols_name = ["PG", "PK", "JOD", "IS", "ES"];
                             </div>
                         </div>
                         <?php
-                        $isShow = count($siswas) > 0 ? '' : ' d-none';
+                        $isShow = !empty($siswas) && is_countable($siswas) && count($siswas) > 0 ? '' : ' d-none';
                         ?>
                         <div class="col-md-4 mb-3">
                             <div class="row">
@@ -113,7 +113,7 @@ $cols_name = ["PG", "PK", "JOD", "IS", "ES"];
                     <?php
                     $nilaiTertinggi = 0;
                     $nilaiTerrendah = -1;
-                    if (count($siswas) > 0) :
+                    if (!empty($siswas) && is_countable($siswas) && count($siswas) > 0) :
                         $cols = [$info->tampil_pg, $info->tampil_kompleks, $info->tampil_jodohkan, $info->tampil_isian, $info->tampil_esai];
                         $cols = array_filter($cols);
                         $rows = count($cols) > 1 ? 1 : 2;

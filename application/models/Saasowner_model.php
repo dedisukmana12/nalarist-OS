@@ -125,7 +125,7 @@ class Saasowner_model extends CI_Model
                 $this->master->query("INSERT IGNORE INTO `{$dbName}`.`{$refTbl}` SELECT * FROM `{$templateDb}`.`{$refTbl}`");
             }
         }
-        $this->master->query("INSERT INTO `{$dbName}`.`setting` (id_setting, sekolah, nama_aplikasi) VALUES (1, ?, 'NOS') ON DUPLICATE KEY UPDATE sekolah = VALUES(sekolah)", [$nama]);
+        $this->master->query("INSERT INTO `{$dbName}`.`setting` (id_setting, sekolah, nama_aplikasi, jenjang, satuan_pendidikan) VALUES (1, ?, 'NOS', 3, 2) ON DUPLICATE KEY UPDATE sekolah = VALUES(sekolah)", [$nama]);
 
         $adminUser = trim((string)($in['admin_username'] ?? 'admin')) ?: 'admin';
         $adminPass = (string)($in['admin_password'] ?? 'admin123') ?: 'admin123';

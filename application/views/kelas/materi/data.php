@@ -37,11 +37,16 @@ foreach ($materi as $k => $m) {
             <?php
             $days = [0, 1, 2, 3, 4, 5, 6];
             $disabledDay = [];
+            $jadwal_mapel = isset($jadwal_mapel) && is_array($jadwal_mapel) ? $jadwal_mapel : (isset($jadwal_materi) && is_array($jadwal_materi) ? $jadwal_materi : []);
             foreach ($jadwal_mapel as $km => $vm) {
+                if (!is_iterable($vm)) continue;
                 foreach ($vm as $kk => $vk) {
                     $disabledDay[$km][$kk] = $days;
+                    if (!is_iterable($vk)) continue;
                     foreach ($vk as $ih) {
-                        unset($disabledDay[$km][$kk][$ih->id_hari]);
+                        if (isset($ih->id_hari)) {
+                            unset($disabledDay[$km][$kk][$ih->id_hari]);
+                        }
                     }
                 }
             }
@@ -255,7 +260,7 @@ foreach ($materi as $k => $m) {
                     <div class="spinner-grow"></div>
                 </div>
             </div>
-            <div class="card card-default my-shadow mb-4 <?= count($jadwal_mapel) == 0 ? '' : 'd-none' ?>">
+            <div class="card card-default my-shadow mb-4 <?= empty($jadwal_mapel) ? '' : 'd-none' ?>">
                 <div class="card-header">
                     <h6 class="card-title"><?= $subjudul ?></h6>
                 </div>

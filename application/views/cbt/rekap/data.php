@@ -57,7 +57,7 @@ function my_array_unique($array, $keep_key_assoc = false)
                         <?php
                         $rekaps = my_array_unique($rekaps);
 
-                        if (count($rekaps) === 0) : ?>
+                        if (empty($rekaps)) : ?>
                             <?php if (!isset($tp_active) || !isset($smt_active)) : ?>
                                 <div class="col-12">
                                     <div class="alert alert-default-warning shadow align-content-center" role="alert">

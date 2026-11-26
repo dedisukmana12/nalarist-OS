@@ -565,7 +565,7 @@ if (isset($jadwal_ujian)) {
     var idGuru = '<?=$id_guru?>';
     var mode = '<?=$mode?>';
 
-    adaJadwalUjian = '<?=count($ada_ujian)?>';
+    adaJadwalUjian = '<?= !empty($ada_ujian) && is_countable($ada_ujian) ? count($ada_ujian) : 0 ?>';
     localStorage.setItem('ada_jadwal_ujian', adaJadwalUjian);
 
     $('.btn-disabled').click(function (e) {

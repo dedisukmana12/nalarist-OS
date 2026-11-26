@@ -35,7 +35,7 @@
                 </div>
                 <div class="card-body">
                     <?php
-                    if (count($rekaps) === 0) : ?>
+                    if (empty($rekaps)) : ?>
                         <?php if (!isset($tp_active) || !isset($smt_active)) : ?>
                             <div class="col-12">
                                 <div class="alert alert-default-warning shadow align-content-center" role="alert">

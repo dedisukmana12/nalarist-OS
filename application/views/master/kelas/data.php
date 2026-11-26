@@ -57,8 +57,7 @@
                     </div>
 
                     <?php
-                    //var_dump($kelas);
-                    if (count($kelas) === 0) : ?>
+                    if (empty($kelas)) : ?>
                         <div class="col-12">
                             <div class="alert alert-default-warning shadow align-content-center" role="alert">
                                 Belum ada data kelas untuk Tahun Pelajaran <b><?= $tp_active->tahun ?></b> Semester:

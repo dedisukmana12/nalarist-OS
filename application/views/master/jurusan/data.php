@@ -126,7 +126,7 @@
                         if (isset($mapel_peminatan[$kode->kode_kel_mapel])) : ?>
                             <label class="col-md-3 col-form-label"><?= $kode->nama_kel_mapel ?></label>
                             <div class="col-md-9">
-                                <?php if (count($mapel_peminatan) === 0) : ?>
+                                <?php if (empty($mapel_peminatan)) : ?>
                                     <select class="form-control">
                                         <option value="0" selected disabled>Belum ada mapel <?= $kode->nama_kel_mapel ?></option>
                                     </select>
@@ -186,7 +186,7 @@
                         <?php if (isset($mapel_peminatan[$kode->kode_kel_mapel])) : ?>
                             <label class="col-md-3 col-form-label"><?= $kode->nama_kel_mapel ?></label>
                             <div class="col-md-9">
-                                <?php if (count($mapel_peminatan) === 0) : ?>
+                                <?php if (empty($mapel_peminatan)) : ?>
                                     <select class="form-control">
                                         <option value="0" selected disabled>Belum ada mapel <?= $kode->nama_kel_mapel ?></option>
                                     </select>

@@ -357,7 +357,7 @@ $admin_name = !empty($profile->nama_lengkap) ? $profile->nama_lengkap : 'Adminis
 </div>
 
 <script>
-    adaJadwalUjian = '<?= count($ada_ujian) ?>';
+    adaJadwalUjian = '<?= !empty($ada_ujian) && is_countable($ada_ujian) ? count($ada_ujian) : 0 ?>';
     localStorage.setItem('ada_jadwal_ujian', adaJadwalUjian);
     function copyDashToken() {
         var t = $('#token-view').text().trim();

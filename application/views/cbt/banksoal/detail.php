@@ -47,6 +47,7 @@
                     </div>
 
                     <?php
+                    $soals = !empty($soals) && is_array($soals) ? $soals : [];
                     $soals_pg = [];
                     $soals_pg2 = [];
                     $soals_jodohkan = [];

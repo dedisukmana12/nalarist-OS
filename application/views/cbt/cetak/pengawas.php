@@ -84,8 +84,8 @@ $allowedDates = [];
                 <div class="d-flex justify-content-center bg-gray-light">
                     <div id="print-preview">
                         <?php
-                        $none = count($jadwals_ruang) > 0 ? '' : 'd-none';
-                        if (count($jadwals_ruang) > 0):
+                        $none = !empty($jadwals_ruang) ? '' : 'd-none';
+                        if (!empty($jadwals_ruang)):
                             $list_ruang = array_keys($jadwals_ruang);
                             foreach ($list_ruang as $rng) :
                                 ?>
