@@ -56,6 +56,9 @@
                                         <td class="text-center align-middle"><?=$kls?><br><?=$status?></td>
                                         <td class=" align-middle">
                                             <div class="text-center">
+                                                <a class="btn btn-xs btn-primary mr-1" href="<?=base_url('profilsiswa/detail/'.$siswa->id_siswa)?>" title="Buka Profil Siswa 360°">
+                                                    <i class="fa fa-id-card"></i> 360°
+                                                </a>
                                                 <a class="btn btn-xs btn-warning" href="<?=base_url('datasiswa/edit/'.$siswa->id_siswa)?>">
                                                     <i class="fa fa-pencil-alt"></i> Edit
                                                 </a>

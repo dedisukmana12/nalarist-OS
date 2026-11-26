@@ -108,7 +108,11 @@ $tindakanLabel = [
                                             <tr>
                                                 <td class="text-muted nos-tabular text-nowrap small"><?= html_escape($c->tanggal) ?></td>
                                                 <td>
-                                                    <div class="font-weight-bold"><?= html_escape($c->nama_siswa) ?></div>
+                                                    <div>
+                                                        <a href="<?= base_url('profilsiswa/detail/' . $c->id_siswa) ?>" class="font-weight-bold text-dark" title="Buka Profil Siswa 360°">
+                                                            <?= html_escape($c->nama_siswa) ?> <i class="fa fa-external-link-alt text-primary small ml-1"></i>
+                                                        </a>
+                                                    </div>
                                                     <small class="text-muted"><?= html_escape($c->nama_kelas ?: '-') ?> &bull; <?= html_escape($c->nis) ?></small>
                                                 </td>
                                                 <td>
@@ -185,7 +189,12 @@ $tindakanLabel = [
                                             else { $rec = '<span class="badge badge-success">Sangat Baik / Berprestasi</span>'; }
                                             ?>
                                             <tr>
-                                                <td class="font-weight-bold"><?= html_escape($r->nama_siswa) ?> <small class="text-muted">(<?= html_escape($r->nis) ?>)</small></td>
+                                                <td class="font-weight-bold">
+                                                    <a href="<?= base_url('profilsiswa/detail/' . $r->id_siswa) ?>" class="text-dark" title="Buka Profil Siswa 360°">
+                                                        <?= html_escape($r->nama_siswa) ?> <i class="fa fa-external-link-alt text-primary small ml-1"></i>
+                                                    </a>
+                                                    <small class="text-muted">(<?= html_escape($r->nis) ?>)</small>
+                                                </td>
                                                 <td><?= html_escape($r->nama_kelas ?: '-') ?></td>
                                                 <td class="text-center font-weight-bold text-danger nos-tabular"><?= $pPel ?></td>
                                                 <td class="text-center font-weight-bold text-success nos-tabular">+<?= $pPrs ?></td>
