@@ -67,7 +67,7 @@ echo " [OK] Authenticated successfully as $user.\n\n";
 
 // 3. Test Routes
 $routes = [
-    "dashboard", "settings", "useradmin", "userguru", "usersiswa", "userorangtua",
+    "dashboard", "settings", "useradmin", "userguru", "usersiswa", "userorangtua", "useralumni",
     "dataguru", "datasiswa", "datakelas", "datamapel", "dataekstra", "datajurusan",
     "dataalumni", "datatahun", "cbtbanksoal", "cbtjadwal", "cbtruang", "cbtsesi",
     "cbtsesisiswa", "cbtnomorpeserta", "cbtpengawas", "cbtstatus", "cbtnilai",

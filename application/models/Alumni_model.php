@@ -34,6 +34,7 @@ class Alumni_model extends CI_Model
                 `link_linkedin` VARCHAR(255) DEFAULT NULL,
                 `bio_singkat` TEXT DEFAULT NULL,
                 `is_verified` TINYINT(1) DEFAULT 1,
+                `is_active` TINYINT(1) DEFAULT 1,
                 `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
                 `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
                 PRIMARY KEY (`id`),
@@ -281,13 +282,17 @@ class Alumni_model extends CI_Model
 
         // Cek apakah profil alumni sudah ada
         $profil = $this->db->get_where('alumni_profil', ['no_hp' => $cleanPhone])->row();
+        if ($profil && isset($profil->is_active) && (int)$profil->is_active === 0) {
+            return 'BLOCKED';
+        }
         if (!$profil) {
             $newProfile = [
                 'nama_lengkap'    => !empty($nama) ? trim($nama) : 'Alumni Baru',
                 'no_hp'           => $cleanPhone,
                 'tahun_lulus'     => !empty($tahunLulus) ? trim($tahunLulus) : date('Y'),
                 'status_kegiatan' => 'kuliah',
-                'is_verified'     => 1
+                'is_verified'     => 1,
+                'is_active'       => 1
             ];
             $this->db->insert('alumni_profil', $newProfile);
             $newId = $this->db->insert_id();
@@ -447,5 +452,124 @@ class Alumni_model extends CI_Model
             $this->db->where('tahun_lulus', $tahun);
         }
         return $this->db->order_by('nama_lengkap ASC')->limit(150)->get('alumni_profil')->result();
+    }
+
+    // ==========================================
+    // 6. USER MANAGEMENT ALUMNI (ADMINISTRATOR)
+    // ==========================================
+
+    public function getAlumniUserMetrics()
+    {
+        $totalAlumni   = $this->db->count_all('alumni_profil');
+        $totalVerified = $this->db->where('is_verified', 1)->count_all_results('alumni_profil');
+        $totalActive   = $this->db->where('is_active', 1)->count_all_results('alumni_profil');
+        $totalBlocked  = $this->db->where('is_active', 0)->count_all_results('alumni_profil');
+        $totalLinked   = $this->db->where('id_siswa IS NOT NULL', null, false)->count_all_results('alumni_profil');
+
+        return [
+            'total_alumni'   => $totalAlumni,
+            'total_verified' => $totalVerified,
+            'total_active'   => $totalActive,
+            'total_blocked'  => $totalBlocked,
+            'total_linked'   => $totalLinked,
+        ];
+    }
+
+    public function getAllAlumniUsers($keyword = null, $angkatan = null, $statusVerif = null)
+    {
+        $this->db->select('a.*, s.nama as nama_siswa, s.nis, s.nisn')
+                 ->from('alumni_profil a')
+                 ->join('master_siswa s', 's.id_siswa = a.id_siswa', 'left');
+
+        if (!empty($keyword)) {
+            $this->db->group_start()
+                     ->like('a.nama_lengkap', $keyword)
+                     ->or_like('a.no_hp', $keyword)
+                     ->or_like('a.instansi_kampus', $keyword)
+                     ->or_like('a.kota_domisili', $keyword)
+                     ->group_end();
+        }
+
+        if (!empty($angkatan)) {
+            $this->db->where('a.tahun_lulus', $angkatan);
+        }
+
+        if ($statusVerif !== null && $statusVerif !== '') {
+            $this->db->where('a.is_verified', (int)$statusVerif);
+        }
+
+        $this->db->order_by('a.id', 'DESC');
+        return $this->db->get()->result();
+    }
+
+    public function getDistinctAngkatanList()
+    {
+        $rows = $this->db->distinct()->select('tahun_lulus')->order_by('tahun_lulus', 'DESC')->get('alumni_profil')->result();
+        $res = [];
+        foreach ($rows as $r) {
+            if (!empty($r->tahun_lulus)) {
+                $res[] = $r->tahun_lulus;
+            }
+        }
+        return $res;
+    }
+
+    public function toggleVerification($id)
+    {
+        $alumni = $this->db->get_where('alumni_profil', ['id' => $id])->row();
+        if (!$alumni) return false;
+
+        $newVal = (int)($alumni->is_verified ?? 0) === 1 ? 0 : 1;
+        $this->db->where('id', $id)->update('alumni_profil', ['is_verified' => $newVal]);
+        return $newVal;
+    }
+
+    public function toggleStatus($id)
+    {
+        $alumni = $this->db->get_where('alumni_profil', ['id' => $id])->row();
+        if (!$alumni) return false;
+
+        $newVal = (int)($alumni->is_active ?? 1) === 1 ? 0 : 1;
+        $this->db->where('id', $id)->update('alumni_profil', ['is_active' => $newVal]);
+        return $newVal;
+    }
+
+    public function linkSiswa($idAlumni, $idSiswa)
+    {
+        $this->db->where('id', $idAlumni)->update('alumni_profil', [
+            'id_siswa' => $idSiswa ? (int)$idSiswa : null
+        ]);
+        return true;
+    }
+
+    public function deleteAlumniUser($id)
+    {
+        // Bersihkan forum post dan komentar terkait jika ada
+        $this->db->where('id_alumni', $id)->delete('alumni_forum_post');
+        return $this->db->where('id', $id)->delete('alumni_profil');
+    }
+
+    public function saveAlumniUser($data)
+    {
+        if (isset($data['id']) && !empty($data['id'])) {
+            $id = $data['id'];
+            unset($data['id']);
+            $this->db->where('id', $id)->update('alumni_profil', $data);
+            return $id;
+        } else {
+            $this->db->insert('alumni_profil', $data);
+            return $this->db->insert_id();
+        }
+    }
+
+    public function getCandidateStudents()
+    {
+        // Ambil data siswa untuk modal tautkan ke buku induk
+        return $this->db->select('id_siswa, nama, nis, nisn, kelas_awal')
+                        ->from('master_siswa')
+                        ->order_by('nama', 'ASC')
+                        ->limit(200)
+                        ->get()
+                        ->result();
     }
 }

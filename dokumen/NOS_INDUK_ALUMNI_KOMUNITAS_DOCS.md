@@ -140,13 +140,29 @@ Alumni Buka /alumni ──> Klik "Masuk via WhatsApp OTP"
 
 ---
 
-## 📁 4. Komponen Berkas Sistem
+## 🛡️ 4. User Management Alumni & Moderasi Komunitas (`/useralumni`)
+
+Untuk memberikan otoritas pengawasan dan validasi bagi pihak madrasah/sekolah, sistem dilengkapi dengan **User Management Alumni**:
+1. **Validasi Identitas & Centang Biru (Verified Alumni):**
+   Admin dapat memeriksa data alumni yang mendaftar mandiri via WhatsApp OTP dan menyematkan badge centang biru resmi untuk menjamin keaslian alumni di forum komunitas.
+2. **Penangguhan Akun (Suspend / Ban 1-Klik):**
+   Jika ditemukan nomor fiktif atau postingan spam/pelanggaran etika, admin dapat menonaktifkan akun alumni secara instan sehingga tidak dapat login atau berinteraksi di forum.
+3. **Tautan ke Arsip Buku Induk Siswa (`master_siswa`):**
+   Admin dapat menghubungkan rekaman akun alumni mandiri dengan data historis NIS/NISN di buku induk sekolah.
+4. **Pendaftaran Manual & Ekspor Tracer Study:**
+   Admin dapat mendaftarkan alumni secara langsung dari dashboard dan mengekspor seluruh direktori profil/karir ke format CSV untuk kebutuhan akreditasi sekolah.
+
+---
+
+## 📁 5. Komponen Berkas Sistem
 
 | Komponen | Lokasi Berkas | Fungsi Utama |
 | :--- | :--- | :--- |
-| **Model** | [application/models/Alumni_model.php](file:///var/www/nos/application/models/Alumni_model.php) | Skema database mandiri, generator OTP WA, query direktori, dan ORM forum feed. |
-| **Controller** | [application/controllers/Alumni.php](file:///var/www/nos/application/controllers/Alumni.php) | Endpoint OTP WhatsApp, AJAX posting forum, RSVP reuni, dan manajemen struktur. |
-| **View Dashboard** | [application/views/alumni/index.php](file:///var/www/nos/application/views/alumni/index.php) | Antarmuka Bento 4 pilar, feed sosial ala Facebook, interaksi modal, dan direktori. |
+| **Model** | [application/models/Alumni_model.php](file:///var/www/nos/application/models/Alumni_model.php) | Skema database mandiri, generator OTP WA, query direktori, moderasi akun, dan ORM forum feed. |
+| **Controller Alumni** | [application/controllers/Alumni.php](file:///var/www/nos/application/controllers/Alumni.php) | Endpoint OTP WhatsApp, AJAX posting forum, RSVP reuni, dan manajemen struktur. |
+| **Controller User Management** | [application/controllers/Useralumni.php](file:///var/www/nos/application/controllers/Useralumni.php) | Dashboard kontrol admin: verifikasi centang biru, suspend akun, tautan buku induk, dan ekspor CSV. |
+| **View Dashboard Komunitas** | [application/views/alumni/index.php](file:///var/www/nos/application/views/alumni/index.php) | Antarmuka Bento 4 pilar, feed sosial ala Facebook, interaksi modal, dan direktori. |
+| **View User Management** | [application/views/users/alumni/data.php](file:///var/www/nos/application/views/users/alumni/data.php) | Antarmuka Bento kontrol admin untuk mengelola seluruh akun alumni terdaftar. |
 | **View Portal Publik** | [application/views/alumni/portal_alumni.php](file:///var/www/nos/application/views/alumni/portal_alumni.php) | Landing wrapper publik untuk alumni yang belum login ke sistem admin. |
-| **Navigasi Sidebar** | [application/views/_templates/dashboard/sidebar.php](file:///var/www/nos/application/views/_templates/dashboard/sidebar.php#L117) | Menu mandiri tingkat pertama: `Induk Alumni & Komunitas`. |
-| **Uji Audit** | [tests/test_web_views_audit.php](file:///var/www/nos/tests/test_web_views_audit.php#L79) | Verifikasi rute `/alumni` (Lulus 56/56). |
+| **Navigasi Sidebar** | [application/views/_templates/dashboard/sidebar.php](file:///var/www/nos/application/views/_templates/dashboard/sidebar.php#L190) | Submenu ke-5 di bawah `User Management` (`/useralumni`) & menu `Induk Alumni & Komunitas` (`/alumni`). |
+| **Uji Audit** | [tests/test_web_views_audit.php](file:///var/www/nos/tests/test_web_views_audit.php#L70) | Verifikasi rute `/useralumni` & `/alumni` (Lulus 57/57). |

@@ -114,6 +114,10 @@ class Alumni extends CI_Controller
         }
 
         $profil = $this->alumni->verifyOtp($noHp, $otpCode, $nama, $tahunLulus);
+        if ($profil === 'BLOCKED') {
+            $this->outputJson(['status' => false, 'message' => 'Akun alumni Anda saat ini ditangguhkan oleh Administrator. Silakan hubungi admin sekolah.']);
+            return;
+        }
         if (!$profil) {
             $this->outputJson(['status' => false, 'message' => 'Kode OTP salah atau telah kadaluarsa. Silakan minta kode baru.']);
             return;

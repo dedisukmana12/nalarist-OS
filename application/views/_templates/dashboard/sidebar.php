@@ -187,6 +187,7 @@ $admin_menus = [
                     ['name' => 'Guru', 'link' => 'userguru', 'icon' => 'user-check'],
                     ['name' => 'Siswa', 'link' => 'usersiswa', 'icon' => 'users'],
                     ['name' => 'Orang Tua', 'link' => 'userorangtua', 'icon' => 'user'],
+                    ['name' => 'Alumni', 'link' => 'useralumni', 'icon' => 'user-plus'],
                 ],
             ],
             [
