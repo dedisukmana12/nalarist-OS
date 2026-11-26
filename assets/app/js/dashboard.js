@@ -669,7 +669,7 @@ $(document).ready(function(){
 						'        <span class="float-right text-xs text-muted">'+tgl+'</span>' +
 						'        <span>'+nama+'</span>' +
 						'        <br />' +
-						'        <span class="text-'+clr+' text-sm">'+value.log_desc+'</span class="product-description">' +
+						'        <span class="text-'+clr+' text-sm">'+value.log_desc+'</span>' +
 						'      </div>' +
 						'    </div>' +
 						'  </li>';

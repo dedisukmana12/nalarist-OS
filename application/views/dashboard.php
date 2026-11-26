@@ -152,7 +152,7 @@ $admin_name = !empty($profile->nama_lengkap) ? $profile->nama_lengkap : 'Adminis
                             </div>
                         </div>
                         <div class="card-body">
-                            <div id="log-list"></div>
+                            <div id="log-list" class="nos-log-list"></div>
                         </div>
                     </div>
                 </div>

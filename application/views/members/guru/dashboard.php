@@ -141,7 +141,7 @@ $guru_kpi_map = [
                             </div>
                         </div>
                         <div class="card-body">
-                            <div id="log-list"></div>
+                            <div id="log-list" class="nos-log-list"></div>
                         </div>
                     </div>
                 </div>
@@ -784,7 +784,7 @@ $guru_kpi_map = [
                             '        <span class="float-right text-xs text-muted">' + tgl + '</span>' +
                             '        <span>' + nama + '</span>' +
                             '        <br />' +
-                            '        <span class="text-' + clr + ' text-sm">' + value.log_desc + '</span class="product-description">' +
+                            '        <span class="text-' + clr + ' text-sm">' + value.log_desc + '</span>' +
                             '      </div>' +
                             '    </div>' +
                             '  </li>';

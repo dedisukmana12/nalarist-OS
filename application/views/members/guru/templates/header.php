@@ -74,11 +74,11 @@ $need_katex      = in_array($uri1, ['cbtbanksoal', 'cbtanalisis', 'cbtnilai', 'c
     <link rel="stylesheet" href="<?= base_url('assets/app/css/mystyle.css') ?>">
 
     <!-- NOS Executive Emerald Design System -->
-    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css?v=20261124') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-core.css?v=20261124') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-components.css?v=20261124') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/pages.css?v=20261124') ?>">
-    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/print-safe.css?v=20261124') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css?v=20261125a') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-core.css?v=20261125a') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/modern-components.css?v=20261125a') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/pages.css?v=20261125a') ?>">
+    <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/print-safe.css?v=20261125a') ?>">
 
     <!-- Core Head Scripts -->
     <script src="<?= base_url('assets/plugins/jquery/jquery.min.js') ?>"></script>

@@ -24,6 +24,39 @@
         border-color: var(--nos-divider) !important;
     }
 
+    /* Products list & Recent Activity (Aktivitas Terbaru / Log List) */
+    .products-list,
+    .product-list-in-card {
+        background: transparent !important;
+        list-style: none;
+        padding-left: 0;
+    }
+
+    .products-list > .item,
+    .product-list-in-card > .item,
+    #log-list .item {
+        background: transparent !important;
+        border-bottom: 1px solid var(--nos-divider) !important;
+        color: var(--nos-text) !important;
+        padding: 0.65rem 0.25rem !important;
+        border-radius: 0;
+    }
+
+    .products-list > .item:last-of-type,
+    .product-list-in-card > .item:last-of-type,
+    #log-list .item:last-child {
+        border-bottom: none !important;
+    }
+
+    #log-list .media-body span {
+        color: var(--nos-text);
+    }
+
+    #log-list .media-body .text-muted,
+    #log-list .media-body .float-right {
+        color: var(--nos-text-muted) !important;
+    }
+
     .card-header {
         background-color: transparent !important;
         border-bottom: 1px solid var(--nos-divider) !important;
