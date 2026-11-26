@@ -60,11 +60,32 @@ $route['logout'] = 'Auth/logout';
 // Mobile REST API Routes
 $route['api/branding'] = 'api/branding';
 $route['api/login'] = 'api/login';
+
+// Device Token Registration (FCM)
+$route['api/device/register'] = 'api/device_register';
+
+// Siswa Endpoints
 $route['api/siswa/dashboard'] = 'api/siswa_dashboard';
 $route['api/siswa/dashboard/(:any)'] = 'api/siswa_dashboard/$1';
 $route['api/siswa/ujian'] = 'api/siswa_ujian';
 $route['api/siswa/ujian/(:any)'] = 'api/siswa_ujian/$1';
 $route['api/siswa/log_kiosk'] = 'api/log_kiosk';
+
+// Guru Endpoints
+$route['api/guru/scan_gerbang'] = 'api/guru_scan_gerbang';
+$route['api/guru/checkin_kbm'] = 'api/guru_checkin_kbm';
+$route['api/guru/radar_kbm'] = 'api/guru_radar_kbm';
+$route['api/guru/radar_kbm/(:any)'] = 'api/guru_radar_kbm/$1';
+$route['api/guru/jadwal'] = 'api/guru_jadwal';
+$route['api/guru/jadwal/(:any)'] = 'api/guru_jadwal/$1';
+
+// Orang Tua Endpoints
+$route['api/orangtua/anak'] = 'api/orangtua_anak';
+$route['api/orangtua/anak/(:any)'] = 'api/orangtua_anak/$1';
+$route['api/orangtua/kehadiran/(:any)'] = 'api/orangtua_kehadiran/$1';
+$route['api/orangtua/nilai/(:any)'] = 'api/orangtua_nilai/$1';
+$route['api/orangtua/keuangan/(:any)'] = 'api/orangtua_keuangan/$1';
+$route['api/orangtua/izin'] = 'api/orangtua_izin';
 
 $route['404_override'] = 'auth';
 
