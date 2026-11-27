@@ -12,13 +12,13 @@ $screenBase     = base_url('assets/img/landing-screens/');
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NOS (Nalaris-OS) — Platform Operasional Sekolah &amp; Madrasah Terpadu</title>
-    <meta name="description" content="NOS (Nalaris-OS) oleh PT. Strazetta Teknologi Solusindo: sistem informasi sekolah &amp; madrasah terpadu, aplikasi Android berlogo sekolah, ExamBrowser CBT &amp; AI.">
+    <title>NOS (Nalarist Operating System) — Platform Operasional Sekolah &amp; Madrasah Terpadu</title>
+    <meta name="description" content="NOS (Nalarist Operating System) oleh PT. Strazetta Teknologi Solusindo: sistem informasi sekolah &amp; madrasah terpadu, aplikasi Android berlogo sekolah, ExamBrowser CBT &amp; AI.">
     <meta name="keywords" content="aplikasi sekolah, sistem informasi sekolah, sistem informasi madrasah, aplikasi manajemen sekolah, software sekolah, aplikasi akademik sekolah, aplikasi CBT sekolah, exambrowser sekolah, aplikasi android sekolah, sistem absensi sekolah, digitalisasi sekolah">
     <link rel="canonical" href="<?= html_escape($canonical) ?>">
     <link rel="shortcut icon" href="<?= $favicon ?>" type="image/png">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="NOS (Nalaris-OS) — Platform Operasional Sekolah & Madrasah Terpadu">
+    <meta property="og:title" content="NOS (Nalarist Operating System) — Platform Operasional Sekolah & Madrasah Terpadu">
     <meta property="og:description" content="Kelola akademik, CBT + ExamBrowser siswa, aplikasi Android berlogo sekolah untuk sekolah & orang tua, presensi QR, keuangan, dan Managed AI bersama PT. Strazetta Teknologi Solusindo.">
     <meta property="og:url" content="<?= html_escape($canonical) ?>">
     <meta property="og:image" content="<?= $screenBase . 'demo-dashboard.png' ?>">
@@ -28,7 +28,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
       "@context": "https://schema.org",
       "@type": "Organization",
       "name": "PT. Strazetta Teknologi Solusindo",
-      "brand": "NOS (Nalaris-OS)",
+      "brand": "NOS (Nalarist Operating System)",
       "url": <?= json_encode($canonical, JSON_UNESCAPED_SLASHES) ?>,
       "logo": <?= json_encode($brandLogo, JSON_UNESCAPED_SLASHES) ?>,
       "contactPoint": [
@@ -61,11 +61,11 @@ $screenBase     = base_url('assets/img/landing-screens/');
 <!-- SECTION 1: STICKY NAVIGATION HEADER -->
 <header class="lp-header" role="banner">
     <div class="lp-container lp-header-inner">
-        <a href="#beranda" class="lp-brand" aria-label="NOS Nalaris-OS Beranda">
-            <img src="<?= $brandLogo ?>" alt="Logo NOS Nalaris-OS">
+        <a href="#beranda" class="lp-brand" aria-label="NOS Nalarist Operating System Beranda">
+            <img src="<?= $brandLogo ?>" alt="Logo NOS Nalarist Operating System">
             <span>
                 <span class="lp-brand-name">NOS</span>
-                <span class="lp-brand-sub">Nalaris-OS</span>
+                <span class="lp-brand-sub">Nalarist Operating System</span>
             </span>
         </a>
 
@@ -712,7 +712,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
 <section id="tentang-nos" class="lp-section lp-section-subtle">
     <div class="lp-container">
         <div class="lp-section-head">
-            <div class="lp-eyebrow">Tentang NOS (Nalaris-OS)</div>
+            <div class="lp-eyebrow">Tentang NOS (Nalarist Operating System)</div>
             <h2 class="lp-h2">Dibangun dengan Prinsip Tata Kelola, Keamanan Data &amp; Transparansi</h2>
             <p class="lp-lead">Kami memilih membuktikan kualitas melalui keterbukaan arsitektur dan pendampingan implementasi nyata — bukan angka klaim yang dibuat-buat.</p>
         </div>
@@ -785,7 +785,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
         <div class="lp-faq-list">
             <?php
             $faqs = [
-                ['Apa itu NOS (Nalaris-OS)?', 'NOS adalah platform SaaS operasional sekolah dan madrasah terpadu yang menggabungkan pengelolaan akademik, ujian CBT, presensi QR (gerbang & kelas), keuangan siswa, portal orang tua, administrasi 4 Wakil Kepala, ekspor RDM/e-Rapor, dan Managed AI dalam satu sistem.'],
+                ['Apa itu NOS (Nalarist Operating System)?', 'NOS adalah platform SaaS operasional sekolah dan madrasah terpadu yang menggabungkan pengelolaan akademik, ujian CBT, presensi QR (gerbang & kelas), keuangan siswa, portal orang tua, administrasi 4 Wakil Kepala, ekspor RDM/e-Rapor, dan Managed AI dalam satu sistem.'],
                 ['NOS cocok untuk sekolah dan madrasah apa saja?', 'NOS dirancang untuk jenjang SD/MI, SMP/MTs, SMA/MA, SMK, hingga yayasan yang mengelola lebih dari satu unit pendidikan.'],
                 ['Apakah NOS mendukung migrasi data dari Excel?', 'Ya. Tim NOS membantu proses pemetaan dan impor data awal dari format Excel (seperti ekspor Dapodik/EMIS) sesuai ruang lingkup paket implementasi yang disepakati setelah assessment.'],
                 ['Apakah tersedia pelatihan online?', 'Ya. Pelatihan online berbasis peran (administrator, operator, guru, wali kelas) merupakan bagian dari rangkaian implementasi NOS.'],
@@ -842,7 +842,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                     <img src="<?= $brandLogo ?>" alt="Logo NOS">
                     <span>
                         <span class="lp-brand-name" style="color:#FFFFFF;">NOS</span>
-                        <span class="lp-brand-sub" style="color:#94A3B8;">Nalaris-OS</span>
+                        <span class="lp-brand-sub" style="color:#94A3B8;">Nalarist Operating System</span>
                     </span>
                 </div>
                 <p style="margin:0;color:#94A3B8;font-size:0.84rem;line-height:1.6;">
@@ -891,7 +891,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
             </div>
         </div>
         <div class="lp-footer-bottom">
-            <span>&copy; <?= date('Y') ?> PT. Strazetta Teknologi Solusindo — NOS (Nalaris-OS). Seluruh hak cipta dilindungi.</span>
+            <span>&copy; <?= date('Y') ?> PT. Strazetta Teknologi Solusindo — NOS (Nalarist Operating System). Seluruh hak cipta dilindungi.</span>
             <span>Integrated Digital Operations Platform for Schools &amp; Madrasahs</span>
         </div>
     </div>

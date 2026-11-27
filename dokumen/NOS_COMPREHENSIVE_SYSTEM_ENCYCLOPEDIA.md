@@ -1,4 +1,4 @@
-# 📖 ENSIKLOPEDIA & BUKU PUTIH ARSITEKTUR SISTEM NOS (NUTREN OASIS SCHOOL)
+# 📖 ENSIKLOPEDIA & BUKU PUTIH ARSITEKTUR SISTEM NOS (NALARIST OPERATING SYSTEM)
 
 > **Dokumen Resmi Arsitektur & Direktori Modul Menyeluruh (End-to-End)**  
 > **Platform:** NOS Madrasah Management & Smart Education Operating System  

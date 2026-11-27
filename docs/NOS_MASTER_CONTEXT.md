@@ -1,11 +1,11 @@
 # NOS — MASTER CONTEXT
-## Nalaris-OS: Integrated School & Madrasah SaaS Ecosystem
+## Nalarist Operating System: Integrated School & Madrasah SaaS Ecosystem
 ### Product, Market Intelligence, Competitive Strategy, Channel Partnership, Implementation & Unit Economics
 
 | Metadata | Value |
 |---|---|
 | Dokumen | Canonical Master Context |
-| Produk | NOS — Nalaris-OS |
+| Produk | NOS — Nalarist Operating System |
 | Versi | 1.1 |
 | Status | Consolidated Draft — Internalized in Repository |
 | Tanggal konsolidasi | 26 November 2026 |

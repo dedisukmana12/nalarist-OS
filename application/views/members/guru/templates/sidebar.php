@@ -45,6 +45,7 @@ $guru_menus = [
         'header' => 'UTAMA', 'cbt' => '1', 'wali' => false,
         'menu' => [
             ['name' => 'Beranda', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Eksekutif & Radar EWS', 'link' => 'eksekutif', 'icon' => 'trending-up', 'cbt' => '1', 'wali' => false, 'show' => $can_wakil_kepala],
             ['name' => 'Profil', 'link' => 'guruview', 'icon' => 'user', 'cbt' => '1', 'wali' => false],
             ['name' => 'Pengumuman', 'link' => 'pengumuman', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false],
             [
@@ -127,6 +128,13 @@ $guru_menus = [
                     ['name' => 'Induk Alumni & Komunitas', 'link' => 'alumni', 'icon' => 'users'],
                 ],
             ],
+            ['name' => 'SDM & Presensi GTK', 'link' => 'sdmgtk', 'icon' => 'briefcase', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Diagnostik & Remedial', 'link' => 'intervensibelajar', 'icon' => 'book-open', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Keuangan Institusi (RKAS)', 'link' => 'keuanganinstitusi', 'icon' => 'layers', 'cbt' => '1', 'wali' => false, 'show' => ($can_keuangan || $is_kepsek || $is_katu)],
+            ['name' => 'Tahfidz & Karakter', 'link' => 'tahfidz', 'icon' => 'book', 'cbt' => '1', 'wali' => false],
+            ['name' => 'UKS & Kantin Cashless', 'link' => 'layananpenunjang', 'icon' => 'heart', 'cbt' => '1', 'wali' => false],
+            ['name' => 'Akreditasi BAN-PDM', 'link' => 'akreditasi', 'icon' => 'shield', 'cbt' => '1', 'wali' => false, 'show' => ($can_wakil_kepala || $is_katu)],
+            ['name' => 'Tata Usaha & E-Surat', 'link' => 'persuratan', 'icon' => 'file-text', 'cbt' => '1', 'wali' => false, 'show' => ($can_wakil_kepala || $is_katu)],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1', 'wali' => false],
             [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
@@ -183,6 +191,7 @@ $guru_menus = [
                     ['name' => 'Indikator Nilai', 'link' => 'rapor/raporkikd', 'icon' => 'book'],
                 ],
             ],
+            ['name' => 'Rapor Merdeka & P5', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1', 'wali' => false],
             ['name' => 'Input Nilai', 'link' => 'rapor/rapornilai', 'icon' => 'edit', 'cbt' => '0', 'wali' => false],
             ['name' => 'Export RDM & e-Rapor', 'link' => 'rdmexport', 'icon' => 'file-text', 'cbt' => '1', 'wali' => false],
             ['name' => 'Periksa Nilai', 'link' => 'rapor/rapornilaiguru', 'icon' => 'check-square', 'cbt' => '0', 'wali' => true],

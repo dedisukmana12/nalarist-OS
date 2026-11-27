@@ -8,7 +8,7 @@
 
 ## 1. Ringkasan Ekosistem & Arsitektur Backend
 
-- **Platform:** NOS (Nusantara Open School) — Platform Operasional Sekolah & Madrasah Terpadu.
+- **Platform:** NOS (Nalarist Operating System) — Platform Operasional Sekolah & Madrasah Terpadu.
 - **Backend Stack:** CodeIgniter 3 (PHP 8.x) + Multi-Tenant MySQL Database.
 - **Production / Staging Base URL:** `https://nos.mabojongjati.duckdns.org`
 - **Konsep Bisnis Utama:** **White-Label**. Setiap sekolah/madrasah memiliki identitas eksklusif (Nama Sekolah, Logo Kiri/Kanan, Warna Tema Emerald `#0F5132`).

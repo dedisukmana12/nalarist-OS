@@ -13,6 +13,7 @@ $admin_menus = [
         'header' => 'UTAMA', 'cbt' => '1',
         'menu' => [
             ['name' => 'Dashboard', 'link' => 'dashboard', 'icon' => 'dashboard', 'cbt' => '1'],
+            ['name' => 'Eksekutif & Radar EWS', 'link' => 'eksekutif', 'icon' => 'trending-up', 'cbt' => '1'],
             [
                 'name' => 'Presensi & KBM', 'icon' => 'qrcode', 'cbt' => '1',
                 'submenu' => [
@@ -118,6 +119,13 @@ $admin_menus = [
                 ],
             ],
             ['name' => 'Induk Alumni & Komunitas', 'link' => 'alumni', 'icon' => 'users', 'cbt' => '1'],
+            ['name' => 'Tata Usaha & E-Surat', 'link' => 'persuratan', 'icon' => 'file-text', 'cbt' => '1'],
+            ['name' => 'SDM & Presensi GTK', 'link' => 'sdmgtk', 'icon' => 'briefcase', 'cbt' => '1'],
+            ['name' => 'Diagnostik & Remedial', 'link' => 'intervensibelajar', 'icon' => 'book-open', 'cbt' => '1'],
+            ['name' => 'Keuangan Institusi (RKAS)', 'link' => 'keuanganinstitusi', 'icon' => 'layers', 'cbt' => '1'],
+            ['name' => 'Tahfidz & Karakter', 'link' => 'tahfidz', 'icon' => 'book', 'cbt' => '1'],
+            ['name' => 'UKS & Kantin Cashless', 'link' => 'layananpenunjang', 'icon' => 'heart', 'cbt' => '1'],
+            ['name' => 'Akreditasi BAN-PDM', 'link' => 'akreditasi', 'icon' => 'shield', 'cbt' => '1'],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1'],
             [
                 'name' => 'Keuangan Siswa', 'icon' => 'briefcase', 'cbt' => '1',
@@ -170,6 +178,7 @@ $admin_menus = [
     [
         'header' => 'RAPOR', 'cbt' => '1',
         'menu' => [
+            ['name' => 'Rapor Merdeka & P5', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1'],
             ['name' => 'Setting Rapor', 'link' => 'rapor', 'icon' => 'book', 'cbt' => '1'],
             ['name' => 'Export RDM & e-Rapor', 'link' => 'rdmexport', 'icon' => 'file-text', 'cbt' => '1'],
             ['name' => 'Kumpulan Nilai Rapor', 'link' => 'bukurapor', 'icon' => 'archive', 'cbt' => '0'],

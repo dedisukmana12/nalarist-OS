@@ -3,7 +3,7 @@
 **Date:** 26 November 2026
 
 ## 1. Brand Positioning & Headline
-- **Brand:** **NOS (Nalaris-OS)** — *Platform Operasional Sekolah dan Madrasah Terpadu.*
+- **Brand:** **NOS (Nalarist Operating System)** — *Platform Operasional Sekolah dan Madrasah Terpadu.*
 - **Selected Hero Headline:** *"Digitalisasi Sekolah Tidak Harus Rumit. NOS Membantu dari Migrasi hingga Operasional."*
 - **Supporting Proposition:** *"Satu ekosistem untuk mengelola akademik, CBT, presensi, keuangan, komunikasi orang tua, dan Managed AI — didukung migrasi data, pelatihan online, dan pendampingan berkelanjutan."*
 - **Primary CTA:** `Jadwalkan Demo` (scrolls smoothly to `#konsultasi-demo` lead qualification form).

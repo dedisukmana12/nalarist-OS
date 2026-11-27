@@ -2,7 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 /**
- * Landing — Public B2B SaaS Marketing Page & Lead Qualification Capture for NOS (Nalaris-OS)
+ * Landing — Public B2B SaaS Marketing Page & Lead Qualification Capture for NOS (Nalarist Operating System)
  */
 class Landing extends CI_Controller
 {
