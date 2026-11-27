@@ -79,7 +79,7 @@
                 </div>
                 <div class="row">
                     <div class="col-md-4 form-group"><label class="small font-weight-bold">Target Waktu</label><input type="text" name="target_waktu" id="hp_waktu" class="form-control form-control-sm"></div>
-                    <div class="col-md-4 form-group"><label class="small font-weight-bold">PIC</label><input type="text" name="pic_nama" id="hp_pic" class="form-control form-control-sm" value="Wakamad Humas"></div>
+                    <div class="col-md-4 form-group"><label class="small font-weight-bold">PIC</label><input type="text" name="pic_nama" id="hp_pic" class="form-control form-control-sm" value="Wakil Kepala Humas"></div>
                     <div class="col-md-4 form-group"><label class="small font-weight-bold">Status</label><select name="status" id="hp_status" class="form-control form-control-sm"><option value="belum">Belum</option><option value="berjalan">Berjalan</option><option value="selesai">Selesai</option></select></div>
                 </div>
             </div>

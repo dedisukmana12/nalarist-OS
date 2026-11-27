@@ -7,6 +7,9 @@ $siswa_icon_map = [
     'siswa/hasil'           => ['icon' => 'award',      'tone' => 'green'],
     'siswa/kehadiran'       => ['icon' => 'user-check', 'tone' => 'purple'],
     'siswa/catatan'         => ['icon' => 'message',    'tone' => 'blue'],
+    'siswakarya'            => ['icon' => 'sparkles',   'tone' => 'emerald'],
+    'perpustakaan'          => ['icon' => 'book',       'tone' => 'gold'],
+    'bk'                    => ['icon' => 'shield',     'tone' => 'purple'],
 ];
 ?>
 <!-- Content Wrapper. Contains page content -->

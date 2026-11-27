@@ -11,7 +11,7 @@ $smtTxt = ($smt->smt ?? 1) == 1 ? 'Ganjil' : 'Genap';
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Laporan Wakamad Bidang Kurikulum — <?= html_escape($school) ?></title>
+    <title>Laporan Wakil Kepala Bidang Kurikulum — <?= html_escape($school) ?></title>
     <link rel="stylesheet" href="<?= base_url('assets/fonts/plus-jakarta-sans/plus-jakarta-sans.css') ?>">
     <style>
         * { box-sizing: border-box; }
@@ -58,7 +58,7 @@ $smtTxt = ($smt->smt ?? 1) == 1 ? 'Ganjil' : 'Genap';
         <h2 style="margin:0 0 4px;font-size:14.5px;text-transform:uppercase;">LAPORAN PELAKSANAAN PROGRAM KERJA BIDANG KURIKULUM</h2>
         <div>Semester <?= $smtTxt ?> &bull; Tahun Pelajaran <?= html_escape($tp->tahun ?? '-') ?></div>
         <div style="font-size:10.5px;color:#475569;margin-top:3px;">
-            Dokumen Pertanggungjawaban Kinerja Wakamad Kurikulum (Evidence PKKM &amp; Akreditasi BAN-PDM)
+            Dokumen Pertanggungjawaban Kinerja Wakil Kepala Kurikulum (Evidence PKKM &amp; Akreditasi BAN-PDM)
         </div>
     </div>
 

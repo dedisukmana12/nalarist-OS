@@ -11,7 +11,7 @@
         <div class="container-fluid">
             <?php
             $items = [
-                ['Program Kerja Wakamad Bidang Humas', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('humas/cetak_proker'), 'Cetak Proker'],
+                ['Program Kerja Wakil Kepala Bidang Humas', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('humas/cetak_proker'), 'Cetak Proker'],
                 ['Kepengurusan & Notulen Rapat Komite Madrasah', 'PMA No. 16 Tahun 2020', ($global_stats['komite_pengurus'] ?? 0) . ' Pengurus & ' . ($global_stats['komite_rapat'] ?? 0) . ' Rapat', ($global_stats['komite_pengurus'] ?? 0) > 0, base_url('humas/komite'), 'Buka Komite'],
                 ['Register Kemitraan & MoU Stakeholder', 'PMA 58/2017 & KBC 6077/2025', ($global_stats['mou_aktif'] ?? 0) . ' MoU Aktif', ($global_stats['mou_aktif'] ?? 0) > 0, base_url('humas/kemitraan'), 'Buka MoU'],
                 ['Publikasi Berita Positif & Pengumuman Madrasah', 'SOP Publikasi Humas Kemenag', ($global_stats['pub_terbit'] ?? 0) . ' Berita Terbit & ' . ($global_stats['post_total'] ?? 0) . ' Pengumuman', ($global_stats['pub_terbit'] ?? 0) > 0, base_url('humas/publikasi'), 'Buka Publikasi'],
@@ -21,7 +21,7 @@
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:0.5rem;">
                     <h3 class="card-title font-weight-bold mb-0">Matriks Bukti Fisik (Evidence) PKKM &amp; Akreditasi Bidang Humas</h3>
-                    <a href="<?= base_url('humas/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakamad Humas (PDF)</a>
+                    <a href="<?= base_url('humas/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakil Kepala Humas (PDF)</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

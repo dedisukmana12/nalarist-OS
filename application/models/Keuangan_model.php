@@ -1372,7 +1372,7 @@ class Keuangan_model extends CI_Model
             if (!isset($students[$sid])) {
                 // Get linked parent count / names
                 $parents = $this->db->select('u.id, u.first_name, u.phone')
-                    ->from('parent_student ps')
+                    ->from('parent_siswa ps')
                     ->join('users u', 'u.id = ps.parent_user_id', 'inner')
                     ->where('ps.id_siswa', $sid)
                     ->get()

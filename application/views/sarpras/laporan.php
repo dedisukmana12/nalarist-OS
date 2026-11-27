@@ -21,7 +21,7 @@
             <div class="card">
                 <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:0.5rem;">
                     <h3 class="card-title font-weight-bold mb-0">Matriks Bukti Fisik (Evidence) PKKM &amp; Akreditasi Bidang Sarpras</h3>
-                    <a href="<?= base_url('sarpras/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakamad Sarpras (PDF)</a>
+                    <a href="<?= base_url('sarpras/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakil Kepala Sarpras (PDF)</a>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">

@@ -10,6 +10,11 @@ class Bk extends CI_Controller
         parent::__construct();
         if (!$this->ion_auth->logged_in()) {
             redirect('auth');
+            return;
+        }
+        if ($this->ion_auth->in_group('orangtua') && !$this->ion_auth->is_admin()) {
+            redirect('orangtua/kedisiplinan');
+            return;
         }
         $this->currentUser = $this->ion_auth->user()->row();
         $this->load->model('Bk_model', 'bk');
@@ -21,20 +26,25 @@ class Bk extends CI_Controller
     {
         $isAdmin = $this->ion_auth->is_admin();
         $isGuru  = $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('bk') || $this->ion_auth->in_group('kesiswaan');
-        $isSiswa = $this->ion_auth->in_group('siswa');
+        $isSiswa = $this->ion_auth->in_group('siswa') && !$isAdmin && !$isGuru;
+
+        $tp  = $this->dashboard->getTahunActive();
+        $smt = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
 
         $siswaProfile = null;
         $idSiswa = null;
         if ($isSiswa) {
-            $siswaProfile = $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
-            $idSiswa = $siswaProfile ? $siswaProfile->id_siswa : null;
+            $siswaProfile = $this->dashboard->getDataSiswa($this->currentUser->username, $idTp, $idSmt)
+                ?: $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
+            $idSiswa = $siswaProfile ? $siswaProfile->id_siswa : 0;
         }
 
         $guruProfile = null;
-        $idGuru = null;
         if ($isGuru && !$isAdmin) {
-            $guruProfile = $this->db->get_where('master_guru', ['username' => $this->currentUser->username])->row();
-            $idGuru = $guruProfile ? $guruProfile->id_guru : null;
+            $guruProfile = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $idTp, $idSmt)
+                ?: $this->db->get_where('master_guru', ['username' => $this->currentUser->username])->row();
         }
 
         // Hak akses sesi rahasia: Admin & Guru BK
@@ -53,9 +63,12 @@ class Bk extends CI_Controller
         $data = [
             'user'                => $this->currentUser,
             'judul'               => 'Bimbingan Konseling (BK) & Apresiasi Prestasi Siswa',
-            'subjudul'            => 'Layanan Psikopedagogik, Portofolio Karakter Santri, Deteksi Dini & AI Counselor Copilot',
-            'profile'             => $this->dashboard->getProfileAdmin($this->currentUser->id),
+            'subjudul'            => 'Layanan Psikopedagogik, Portofolio Karakter Siswa, Deteksi Dini & AI Counselor Copilot',
             'setting'             => $this->dashboard->getSetting(),
+            'tp'                  => $this->dashboard->getTahun(),
+            'tp_active'           => $tp,
+            'smt'                 => $this->dashboard->getSemester(),
+            'smt_active'          => $smt,
             'konseling_list'      => $konselingList,
             'prestasi_list'       => $prestasiList,
             'radar_kerentanan'    => $radarKerentanan,
@@ -71,9 +84,22 @@ class Bk extends CI_Controller
             'all_siswas'          => $allSiswas,
         ];
 
-        $this->load->view('_templates/dashboard/_header', $data);
-        $this->load->view('bk/index', $data);
-        $this->load->view('_templates/dashboard/_footer', $data);
+        if ($isAdmin) {
+            $data['profile'] = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $this->load->view('_templates/dashboard/_header', $data);
+            $this->load->view('bk/index', $data);
+            $this->load->view('_templates/dashboard/_footer', $data);
+        } elseif ($isGuru) {
+            $data['guru'] = $guruProfile;
+            $this->load->view('members/guru/templates/header', $data);
+            $this->load->view('bk/index', $data);
+            $this->load->view('members/guru/templates/footer', $data);
+        } else {
+            $data['siswa'] = $siswaProfile;
+            $this->load->view('members/siswa/templates/header', $data);
+            $this->load->view('bk/index', $data);
+            $this->load->view('members/siswa/templates/footer', $data);
+        }
     }
 
     public function save_konseling()

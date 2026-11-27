@@ -75,7 +75,7 @@
                         <i class="fas fa-lock text-secondary mb-3" style="font-size: 2.5rem;"></i>
                         <h5 class="font-weight-bold">Akses Terbatas — Catatan Rahasia Tim TPPK &amp; BK</h5>
                         <p class="text-muted small mx-auto" style="max-width: 560px;">
-                            Sesuai <strong>PMA No. 73 Tahun 2022</strong> dan <strong>Permendikbudristek No. 46 Tahun 2023</strong>, rincian laporan dan penanganan kasus kekerasan/perundungan bersifat rahasia dan hanya dapat diakses oleh Kepala Madrasah, Wakamad Kesiswaan, Guru BK, dan Tim TPPK.
+                            Sesuai <strong>PMA No. 73 Tahun 2022</strong> dan <strong>Permendikbudristek No. 46 Tahun 2023</strong>, rincian laporan dan penanganan kasus kekerasan/perundungan bersifat rahasia dan hanya dapat diakses oleh Kepala Madrasah, Wakil Kepala Kesiswaan, Guru BK, dan Tim TPPK.
                         </p>
                         <a href="<?= base_url('kedisiplinan') ?>" class="btn btn-sm btn-primary">Buka Modul Kedisiplinan Umum</a>
                     </div>

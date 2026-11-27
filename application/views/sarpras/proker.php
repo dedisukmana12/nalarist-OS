@@ -75,7 +75,7 @@
                 </div>
                 <div class="row">
                     <div class="col-md-4 form-group"><label class="small font-weight-bold">Target Waktu</label><input type="text" name="target_waktu" id="sp_waktu" class="form-control form-control-sm"></div>
-                    <div class="col-md-4 form-group"><label class="small font-weight-bold">PIC</label><input type="text" name="pic_nama" id="sp_pic" class="form-control form-control-sm" value="Wakamad Sarpras"></div>
+                    <div class="col-md-4 form-group"><label class="small font-weight-bold">PIC</label><input type="text" name="pic_nama" id="sp_pic" class="form-control form-control-sm" value="Wakil Kepala Sarpras"></div>
                     <div class="col-md-4 form-group"><label class="small font-weight-bold">Status</label><select name="status" id="sp_status" class="form-control form-control-sm"><option value="belum">Belum</option><option value="berjalan">Berjalan</option><option value="selesai">Selesai</option></select></div>
                 </div>
             </div>

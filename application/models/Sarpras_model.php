@@ -34,7 +34,7 @@ class Sarpras_model extends CI_Model
             'indikator_mutu'   => trim((string)($data['indikator_mutu'] ?? '')),
             'regulasi_acuan'   => trim((string)($data['regulasi_acuan'] ?? '')),
             'target_waktu'     => trim((string)($data['target_waktu'] ?? '')),
-            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakamad Sarpras')),
+            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakil Kepala Sarpras')),
             'status'           => in_array($data['status'] ?? '', ['belum', 'berjalan', 'selesai', 'tertunda'], true) ? $data['status'] : 'belum',
             'realisasi_persen' => max(0, min(100, (int)($data['realisasi_persen'] ?? 0))),
             'catatan'          => trim((string)($data['catatan'] ?? '')),

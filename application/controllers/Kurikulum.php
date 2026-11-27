@@ -10,9 +10,13 @@ class Kurikulum extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakamad & PKKM');
+        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakil Kepala & PKKM');
         if (!$this->ion_auth->logged_in()) {
             redirect('auth', 'refresh');
+            return;
+        }
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan') && !$this->ion_auth->in_group('bk') && !$this->ion_auth->in_group('bendahara')) {
+            redirect($this->ion_auth->in_group('orangtua') ? 'orangtua' : 'dashboard');
             return;
         }
         $this->load->model('Dashboard_model', 'dashboard');
@@ -625,7 +629,7 @@ class Kurikulum extends CI_Controller
     }
 
     // =========================================================================
-    // SUBMENU 1: DASHBOARD & PROGRAM KERJA WAKAMAD KURIKULUM
+    // SUBMENU 1: DASHBOARD & PROGRAM KERJA WAKIL KEPALA KURIKULUM
     // =========================================================================
 
     public function proker()
@@ -639,7 +643,7 @@ class Kurikulum extends CI_Controller
 
         $data = [
             'judul'        => 'Dashboard & Program Kerja Kurikulum',
-            'subjudul'     => 'Program Kerja & Sasaran Mutu Wakamad Kurikulum — KMA 1503/2025 & BSKAP 046/H/KR/2025',
+            'subjudul'     => 'Program Kerja & Sasaran Mutu Wakil Kepala Kurikulum — KMA 1503/2025 & BSKAP 046/H/KR/2025',
             'dokumen'      => $ctx['dokumen'],
             'stats'        => $ctx['stats'],
             'progress'     => $progress,
@@ -720,7 +724,7 @@ class Kurikulum extends CI_Controller
         $tp   = $this->dashboard->getTahunActive();
         $smt  = $this->dashboard->getSemesterActive();
         $guru = $this->dashboard->getDataGuruByUserId($user->id, $tp ? (int)$tp->id_tp : 0, $smt ? (int)$smt->id_smt : 0);
-        return $guru && in_array((int)($guru->id_jabatan ?? 0), [1, 2], true); // Kepsek / Wakamad
+        return $guru && in_array((int)($guru->id_jabatan ?? 0), [1, 2], true); // Kepsek / Wakil Kepala
     }
 
     public function perangkat()
@@ -766,7 +770,7 @@ class Kurikulum extends CI_Controller
     public function save_cp()
     {
         if (!$this->canVerifyKurikulum()) {
-            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Kepala Madrasah / Wakamad Kurikulum yang dapat mengelola Bank CP.'], 403);
+            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Kepala Madrasah / Wakil Kepala Kurikulum yang dapat mengelola Bank CP.'], 403);
             return;
         }
         $elemen = trim((string)$this->input->post('elemen'));
@@ -862,7 +866,7 @@ class Kurikulum extends CI_Controller
     public function verify_perangkat()
     {
         if (!$this->canVerifyKurikulum()) {
-            $this->outputJson(['status' => false, 'message' => 'Hanya Wakamad Kurikulum / Kepala Madrasah / Admin yang dapat memverifikasi perangkat ajar.'], 403);
+            $this->outputJson(['status' => false, 'message' => 'Hanya Wakil Kepala Kurikulum / Kepala Madrasah / Admin yang dapat memverifikasi perangkat ajar.'], 403);
             return;
         }
         $id      = (int)$this->input->post('id');
@@ -948,7 +952,7 @@ class Kurikulum extends CI_Controller
     public function save_supervisi()
     {
         if (!$this->canVerifyKurikulum()) {
-            $this->outputJson(['status' => false, 'message' => 'Hanya Kepala Madrasah / Wakamad / Admin yang dapat mengelola supervisi.'], 403);
+            $this->outputJson(['status' => false, 'message' => 'Hanya Kepala Madrasah / Wakil Kepala / Admin yang dapat mengelola supervisi.'], 403);
             return;
         }
         $ctx = $this->getActiveContext();
@@ -1060,7 +1064,7 @@ class Kurikulum extends CI_Controller
     public function save_pleno()
     {
         if (!$this->canVerifyKurikulum()) {
-            $this->outputJson(['status' => false, 'message' => 'Hanya Kepala Madrasah / Wakamad / Admin yang dapat mengelola Berita Acara Pleno.'], 403);
+            $this->outputJson(['status' => false, 'message' => 'Hanya Kepala Madrasah / Wakil Kepala / Admin yang dapat mengelola Berita Acara Pleno.'], 403);
             return;
         }
         $ctx   = $this->getActiveContext();

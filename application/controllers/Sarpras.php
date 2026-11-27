@@ -10,9 +10,13 @@ class Sarpras extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakamad & PKKM');
+        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakil Kepala & PKKM');
         if (!$this->ion_auth->logged_in()) {
             redirect('auth', 'refresh');
+            return;
+        }
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan') && !$this->ion_auth->in_group('bk') && !$this->ion_auth->in_group('bendahara')) {
+            redirect($this->ion_auth->in_group('orangtua') ? 'orangtua' : 'dashboard');
             return;
         }
         $this->load->model('Dashboard_model', 'dashboard');
@@ -32,7 +36,7 @@ class Sarpras extends CI_Controller
         $tp   = $this->dashboard->getTahunActive();
         $smt  = $this->dashboard->getSemesterActive();
         $guru = $this->dashboard->getDataGuruByUserId($user->id, $tp ? (int)$tp->id_tp : 0, $smt ? (int)$smt->id_smt : 0);
-        return $guru && in_array((int)($guru->id_jabatan ?? 0), [1, 2, 6], true); // Kepsek, Wakamad, KA TU
+        return $guru && in_array((int)($guru->id_jabatan ?? 0), [1, 2, 6], true); // Kepsek, Wakil Kepala, KA TU
     }
 
     private function renderView(string $view, array $data): void
@@ -76,7 +80,7 @@ class Sarpras extends CI_Controller
         $siklus = trim((string)$this->input->get('siklus'));
         $this->renderView('sarpras/proker.php', [
             'judul'        => 'Dashboard & Program Kerja Sarpras',
-            'subjudul'     => 'Program Kerja Wakamad Bidang Sarpras — Permendikbudristek 22/2023 & Penatausahaan Aset/BMN',
+            'subjudul'     => 'Program Kerja Wakil Kepala Bidang Sarpras — Permendikbudristek 22/2023 & Penatausahaan Aset/BMN',
             'proker_list'  => $this->sarpras->getProkerList($ctx['id_tp'], $siklus ?: null),
             'proker_stats' => $this->sarpras->getProkerStats($ctx['id_tp']),
             'global_stats' => $this->sarpras->getGlobalStats($ctx['id_tp']),

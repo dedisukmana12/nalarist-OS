@@ -273,7 +273,7 @@
                 <div class="row">
                     <div class="col-md-4 form-group">
                         <label class="small font-weight-bold">Supervisor</label>
-                        <input type="text" name="supervisor_nama" id="sp_supervisor" class="form-control form-control-sm" value="Wakamad Kurikulum">
+                        <input type="text" name="supervisor_nama" id="sp_supervisor" class="form-control form-control-sm" value="Wakil Kepala Kurikulum">
                     </div>
                     <div class="col-md-3 form-group">
                         <label class="small font-weight-bold">Tanggal</label>
@@ -394,7 +394,7 @@ function openSupModal(row) {
         $('#sp_guru').val(row.id_guru);
         $('#sp_mapel').val(row.id_mapel || '');
         $('#sp_kelas').val(row.kelas_observasi || '');
-        $('#sp_supervisor').val(row.supervisor_nama || 'Wakamad Kurikulum');
+        $('#sp_supervisor').val(row.supervisor_nama || 'Wakil Kepala Kurikulum');
         $('#sp_tanggal').val(row.tanggal);
         $('#sp_tahap').val(row.tahap);
         $('#sp_status').val(row.status);

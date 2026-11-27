@@ -10,16 +10,35 @@ class Gurukarya extends CI_Controller
         parent::__construct();
         if (!$this->ion_auth->logged_in()) {
             redirect('auth');
+            return;
+        }
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan') && !$this->ion_auth->in_group('bk') && !$this->ion_auth->in_group('bendahara')) {
+            redirect($this->ion_auth->in_group('orangtua') ? 'orangtua' : 'dashboard');
+            return;
         }
         $this->currentUser = $this->ion_auth->user()->row();
         $this->load->model('Gurukarya_model', 'gurukarya');
         $this->load->model('Dashboard_model', 'dashboard');
     }
 
+    private function findCurrentGuru()
+    {
+        $g = $this->db->get_where('master_guru', ['id_user' => $this->currentUser->id])->row();
+        if (!$g && !empty($this->currentUser->username)) {
+            $g = $this->db->get_where('master_guru', ['username' => $this->currentUser->username])->row();
+        }
+        if (!$g && !empty($this->currentUser->email)) {
+            $g = $this->db->get_where('master_guru', ['email' => $this->currentUser->email])->row();
+        }
+        return $g;
+    }
+
     public function index()
     {
         $isAdmin = $this->ion_auth->is_admin();
-        $guruProfile = $this->db->get_where('master_guru', ['email' => $this->currentUser->email])->row();
+        $tp      = $this->dashboard->getTahunActive();
+        $smt     = $this->dashboard->getSemesterActive();
+        $guruProfile = $this->findCurrentGuru();
         $guruId = $guruProfile ? $guruProfile->id_guru : ($isAdmin ? null : 0);
 
         $karyaList = $this->gurukarya->getKaryaList($isAdmin ? null : $guruId);
@@ -29,26 +48,44 @@ class Gurukarya extends CI_Controller
             'user'         => $this->currentUser,
             'judul'        => 'Studio Karya Tulis & Penelitian Guru',
             'subjudul'     => 'Penyusunan Modul Ajar, Laporan PTK, dan Publikasi Ilmiah Berbantuan AI Academic Coach',
-            'profile'      => $this->dashboard->getProfileAdmin($this->currentUser->id),
             'setting'      => $this->dashboard->getSetting(),
+            'tp'           => $this->dashboard->getTahun(),
+            'tp_active'    => $tp,
+            'smt'          => $this->dashboard->getSemester(),
+            'smt_active'   => $smt,
             'karya_list'   => $karyaList,
             'is_admin'     => $isAdmin,
             'current_guru' => $guruProfile,
             'all_gurus'    => $allGurus,
         ];
 
-        $this->load->view('_templates/dashboard/_header', $data);
-        $this->load->view('gurukarya/index', $data);
-        $this->load->view('_templates/dashboard/_footer', $data);
+        if ($isAdmin) {
+            $data['profile'] = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $this->load->view('_templates/dashboard/_header', $data);
+            $this->load->view('gurukarya/index', $data);
+            $this->load->view('_templates/dashboard/_footer', $data);
+        } else {
+            $data['guru'] = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $tp ? (int)$tp->id_tp : 0, $smt ? (int)$smt->id_smt : 0) ?: $guruProfile;
+            $this->load->view('members/guru/templates/header', $data);
+            $this->load->view('gurukarya/index', $data);
+            $this->load->view('members/guru/templates/footer', $data);
+        }
     }
 
     public function save()
     {
         $post = $this->input->post(null, false); // allow rich HTML/markdown content
         if (!empty($post['judul'])) {
-            if (!$this->ion_auth->is_admin() && empty($post['id_guru'])) {
-                $guruProfile = $this->db->get_where('master_guru', ['email' => $this->currentUser->email])->row();
-                $post['id_guru'] = $guruProfile ? $guruProfile->id_guru : 1;
+            if (!$this->ion_auth->is_admin()) {
+                $guruProfile = $this->findCurrentGuru();
+                $post['id_guru'] = $guruProfile ? (int)$guruProfile->id_guru : 0;
+                if (!empty($post['id'])) {
+                    $existing = $this->gurukarya->getKaryaById((int)$post['id']);
+                    if ($existing && (int)$existing->id_guru !== (int)$post['id_guru']) {
+                        show_error('Anda tidak berhak mengubah karya guru lain.', 403);
+                        return;
+                    }
+                }
             }
             $this->gurukarya->saveKarya($post);
             $this->session->set_flashdata('pesan', '<div class="alert alert-success">Karya tulis / modul ajar berhasil disimpan.</div>');
@@ -58,6 +95,14 @@ class Gurukarya extends CI_Controller
 
     public function delete($id)
     {
+        $existing = $this->gurukarya->getKaryaById((int)$id);
+        if (!$this->ion_auth->is_admin()) {
+            $guruProfile = $this->findCurrentGuru();
+            if (!$existing || !$guruProfile || (int)$existing->id_guru !== (int)$guruProfile->id_guru) {
+                show_error('Akses ditolak.', 403);
+                return;
+            }
+        }
         $this->gurukarya->deleteKarya((int)$id);
         $this->session->set_flashdata('pesan', '<div class="alert alert-info">Karya tulis berhasil dihapus.</div>');
         redirect('gurukarya');

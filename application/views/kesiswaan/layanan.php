@@ -82,7 +82,7 @@
                             <div class="text-center py-4">
                                 <i class="fas fa-lock text-secondary mb-2" style="font-size:2rem;"></i>
                                 <h6 class="font-weight-bold">Data PIP &amp; Beasiswa Terproteksi</h6>
-                                <p class="small text-muted mb-0">Data ekonomi penerima PIP Madrasah (Pendis 60/2025) &amp; beasiswa hanya dapat dilihat oleh Pimpinan Madrasah, Wakamad Kesiswaan, dan BK.</p>
+                                <p class="small text-muted mb-0">Data ekonomi penerima PIP Madrasah (Pendis 60/2025) &amp; beasiswa hanya dapat dilihat oleh Pimpinan Madrasah, Wakil Kepala Kesiswaan, dan BK.</p>
                             </div>
                         <?php else: ?>
                             <div class="table-responsive">

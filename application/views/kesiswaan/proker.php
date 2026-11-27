@@ -231,7 +231,7 @@
                     </div>
                     <div class="col-md-4 form-group">
                         <label class="small font-weight-bold">PIC</label>
-                        <input type="text" name="pic_nama" id="kp_pic" class="form-control form-control-sm" value="Wakamad Kesiswaan">
+                        <input type="text" name="pic_nama" id="kp_pic" class="form-control form-control-sm" value="Wakil Kepala Kesiswaan">
                     </div>
                     <div class="col-md-2 form-group">
                         <label class="small font-weight-bold">Status</label>

@@ -62,7 +62,7 @@
                 </div>
                 <div class="form-group"><label class="small font-weight-bold">Keperluan / Informasi yang Diminta *</label><textarea name="keperluan_informasi" id="tm_kep" rows="2" class="form-control form-control-sm" required></textarea></div>
                 <div class="row">
-                    <div class="col-md-6 form-group mb-0"><label class="small font-weight-bold">Petugas Penerima</label><input type="text" name="penerima_petugas" id="tm_petugas" class="form-control form-control-sm" value="Wakamad Humas / Piket"></div>
+                    <div class="col-md-6 form-group mb-0"><label class="small font-weight-bold">Petugas Penerima</label><input type="text" name="penerima_petugas" id="tm_petugas" class="form-control form-control-sm" value="Wakil Kepala Humas / Piket"></div>
                     <div class="col-md-6 form-group mb-0"><label class="small font-weight-bold">Catatan / Hasil Layanan</label><input type="text" name="catatan" id="tm_catatan" class="form-control form-control-sm"></div>
                 </div>
             </div>

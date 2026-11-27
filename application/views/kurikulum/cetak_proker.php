@@ -22,7 +22,7 @@ $siklusLabels = [
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Program Kerja Wakamad Kurikulum — <?= html_escape($school) ?></title>
+    <title>Program Kerja Wakil Kepala Kurikulum — <?= html_escape($school) ?></title>
     <link rel="stylesheet" href="<?= base_url('assets/fonts/plus-jakarta-sans/plus-jakarta-sans.css') ?>">
     <style>
         * { box-sizing: border-box; }

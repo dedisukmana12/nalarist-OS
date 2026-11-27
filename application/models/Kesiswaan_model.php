@@ -4,7 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 /**
  * Kesiswaan_model
  * Core Engine untuk Menu Induk Kesiswaan Madrasah:
- * - Program Kerja Wakamad Kesiswaan (5 siklus)
+ * - Program Kerja Wakil Kepala Kesiswaan (5 siklus)
  * - PMBM / PPDB & MATSAMA
  * - Integrasi Kedisiplinan, BK & TPPK (PMA 73/2022 & Permendikbudristek 46/2023)
  * - OSIM, LDKS & Ekstrakurikuler
@@ -14,7 +14,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Kesiswaan_model extends CI_Model
 {
     // =========================================================================
-    // SUBMENU 1: PROGRAM KERJA WAKAMAD KESISWAAN
+    // SUBMENU 1: PROGRAM KERJA WAKIL KEPALA KESISWAAN
     // =========================================================================
 
     public function getProkerList(int $idTp, ?string $siklus = null): array
@@ -77,7 +77,7 @@ class Kesiswaan_model extends CI_Model
             'indikator_mutu'   => trim((string)($data['indikator_mutu'] ?? '')),
             'regulasi_acuan'   => trim((string)($data['regulasi_acuan'] ?? '')),
             'target_waktu'     => trim((string)($data['target_waktu'] ?? '')),
-            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakamad Kesiswaan')),
+            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakil Kepala Kesiswaan')),
             'status'           => in_array($data['status'] ?? '', ['belum', 'berjalan', 'selesai', 'tertunda'], true) ? $data['status'] : 'belum',
             'realisasi_persen' => max(0, min(100, (int)($data['realisasi_persen'] ?? 0))),
             'catatan'          => trim((string)($data['catatan'] ?? '')),

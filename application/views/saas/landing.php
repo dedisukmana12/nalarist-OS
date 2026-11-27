@@ -160,7 +160,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                     <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Data tersebar di banyak spreadsheet:</strong> data siswa, kelas, nilai, dan tagihan harus diinput berulang kali.</span></li>
                     <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Akademik &amp; CBT terpisah:</strong> nilai ujian harus disalin manual ke rekap nilai, RDM, atau e-Rapor.</span></li>
                     <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Pantauan presensi terbatas di gerbang:</strong> sulit mendeteksi siswa keluar tanpa izin atau kelas kosong tanpa guru.</span></li>
-                    <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Beban dokumentasi pimpinan tinggi:</strong> laporan Wakamad, inventaris, dan administrasi masih manual.</span></li>
+                    <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Beban dokumentasi pimpinan tinggi:</strong> laporan Wakil Kepala, inventaris, dan administrasi masih manual.</span></li>
                     <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Komunikasi orang tua lambat:</strong> orang tua baru mengetahui keterlambatan atau ketidakhadiran saat evaluasi bulanan.</span></li>
                     <li><i class="fas fa-minus-circle" style="color:#DC2626;"></i><span><strong>Migrasi &amp; pelatihan membingungkan:</strong> operator sering dilepas sendiri setelah membeli software.</span></li>
                 </ul>
@@ -172,7 +172,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                     <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>Satu database terisolasi per lembaga:</strong> biodata siswa, rombel, guru, dan akun terhubung di seluruh modul.</span></li>
                     <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>CBT, nilai &amp; 1-Click Export .xlsx:</strong> hasil ujian CBT dan rapor dapat langsung diekspor ke format RDM &amp; e-Rapor.</span></li>
                     <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>Presensi QR Gerbang + Check-In Double-Lock:</strong> guru validasi hadir di kelas, siswa kabur &amp; kelas kosong terpantau di Radar KBM.</span></li>
-                    <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>4 Menu Wakamad terstruktur:</strong> program kerja, supervisi, kesiswaan, KIR sarpras, dan humas dalam satu portal.</span></li>
+                    <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>4 Menu Wakil Kepala terstruktur:</strong> program kerja, supervisi, kesiswaan, KIR sarpras, dan humas dalam satu portal.</span></li>
                     <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>Aplikasi Android berlogo sekolah &amp; ExamBrowser siswa:</strong> pihak sekolah dan orang tua mengakses aplikasi Android khusus beridentitas sekolah, sementara ujian CBT siswa diamankan melalui ExamBrowser.</span></li>
                     <li><i class="fas fa-check-circle" style="color:#047857;"></i><span><strong>Pendampingan implementasi menyeluruh:</strong> mulai dari assessment, migrasi Excel, pelatihan online, hingga <em>after-sales</em>.</span></li>
                 </ul>
@@ -203,7 +203,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 ['icon' => 'fa-mobile-alt', 'name' => '8. Aplikasi Android Sekolah & Orang Tua', 'prob' => 'Orang tua & guru enggan mengakses sistem lewat tautan browser yang mudah lupa.', 'fn' => 'Aplikasi Android khusus dengan logo sekolah untuk pihak sekolah & orang tua, plus PWA dan WhatsApp Multi-Mode.', 'ben' => 'Meningkatkan citra digital lembaga, adopsi guru, serta keterlibatan wali murid.'],
                 ['icon' => 'fa-graduation-cap', 'name' => '9. Learning Management', 'prob' => 'Distribusi materi dan tugas tidak terdokumentasi.', 'fn' => 'Jadwal materi, pengumpulan tugas online, nilai harian, dan catatan guru.', 'ben' => 'Mendukung KBM tatap muka maupun pembelajaran daring terstruktur.'],
                 ['icon' => 'fa-robot', 'name' => '10. AI Education Assistant', 'prob' => 'Guru kewalahan menyusun soal dan perangkat ajar.', 'fn' => 'Managed NOS AI dengan kuota bulanan untuk draf soal CBT, modul ajar, dan pustaka KBA.', 'ben' => 'Menghemat waktu persiapan guru dengan kontrol biaya terukur.'],
-                ['icon' => 'fa-university', 'name' => '11. Madrasah & Four Wakamad', 'prob' => 'Administrasi 4 Wakamad belum terdigitalisasi.', 'fn' => 'Modul khusus Kurikulum, Kesiswaan (PPDB/TPPK/OSIM/OMI), Sarpras (KIR), dan Humas (Komite/MoU/PPID).', 'ben' => 'Mendukung ketertiban dokumentasi dan pelaporan pimpinan madrasah.'],
+                ['icon' => 'fa-university', 'name' => '11. Madrasah & Four Wakil Kepala', 'prob' => 'Administrasi 4 Wakil Kepala belum terdigitalisasi.', 'fn' => 'Modul khusus Kurikulum, Kesiswaan (PPDB/TPPK/OSIM/OMI), Sarpras (KIR), dan Humas (Komite/MoU/PPID).', 'ben' => 'Mendukung ketertiban dokumentasi dan pelaporan pimpinan madrasah.'],
                 ['icon' => 'fa-chart-bar', 'name' => '12. Reporting & Analytics', 'prob' => 'Pimpinan lambat memperoleh rekap operasional.', 'fn' => 'Rekap presensi bulanan, rekonsiliasi sore, ketertiban guru, ledger rapor, dan cetak A4.', 'ben' => 'Pengambilan keputusan pimpinan berbasis data aktual.'],
             ];
             foreach ($modules as $m): ?>
@@ -232,7 +232,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
 
         <div class="lp-tabs" role="tablist" aria-label="Pratinjau Dashboard Live Akun Demo">
             <button type="button" role="tab" aria-selected="true" class="lp-tab-btn is-active" data-tab-group="dash" data-tab="kepsek">Radar KBM &amp; Presensi</button>
-            <button type="button" role="tab" aria-selected="false" class="lp-tab-btn" data-tab-group="dash" data-tab="kurikulum">Kurikulum &amp; Wakamad</button>
+            <button type="button" role="tab" aria-selected="false" class="lp-tab-btn" data-tab-group="dash" data-tab="kurikulum">Kurikulum &amp; Wakil Kepala</button>
             <button type="button" role="tab" aria-selected="false" class="lp-tab-btn" data-tab-group="dash" data-tab="operator">Operator &amp; Export RDM</button>
             <button type="button" role="tab" aria-selected="false" class="lp-tab-btn" data-tab-group="dash" data-tab="ai">Managed NOS AI</button>
             <button type="button" role="tab" aria-selected="false" class="lp-tab-btn" data-tab-group="dash" data-tab="cbt">CBT &amp; ExamBrowser</button>
@@ -250,7 +250,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'alt'    => 'Tangkapan layar langsung Radar KBM Live NOS (Akun Demo)',
             ],
             'kurikulum' => [
-                'title'  => 'Ekosistem 4 Menu Wakamad & Kurikulum Satuan Pendidikan',
+                'title'  => 'Ekosistem 4 Menu Wakil Kepala & Kurikulum Satuan Pendidikan',
                 'desc'   => 'Mendigitalkan program kerja, penyusunan dokumen KSP/KURMA terstruktur Bab I–V, bank perangkat ajar, beban kerja/SK tugas, supervisi guru, kesiswaan, sarpras (KIR), hingga humas.',
                 'points' => ['Struktur dokumen kanonis Bab I s.d. Bab V dengan Guided Discovery dan dukungan AI.', 'Mencakup 4 bidang: Kurikulum, Kesiswaan (PPDB/TPPK/OSIM), Sarpras (KIR), dan Humas (MoU/PPID).', 'Ekspor dokumen rapi siap jilid untuk kebutuhan tata kelola dan pelaporan pimpinan.'],
                 'url'    => 'demo.nos.mabojongjati.duckdns.org/kurikulum',
@@ -334,7 +334,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
             $insts = [
                 ['jenjang' => 'SD / MI', 'icon' => 'fa-child', 'chall' => 'Komunikasi intensif dengan orang tua & rekap presensi harian.', 'mods' => 'SIS, Presensi Gerbang QR, NOS Parent PWA, Keuangan SPP, Rapor.', 'ben' => 'Orang tua lebih tenang memantau kedatangan dan kepulangan anak.'],
                 ['jenjang' => 'SMP / MTs', 'icon' => 'fa-user-graduate', 'chall' => 'Pengawasan disiplin jam pelajaran dan persiapan ujian CBT.', 'mods' => 'CBT, Presensi Double-Lock, Radar KBM, Buku Poin BK, Export RDM/e-Rapor.', 'ben' => 'Meminimalkan siswa keluar kelas tanpa izin dan mempercepat penilaian.'],
-                ['jenjang' => 'SMA / MA', 'icon' => 'fa-school', 'chall' => 'Kompleksitas penjurusan, supervisi guru, dan dokumentasi 4 Wakamad.', 'mods' => 'Ekosistem Lengkap + 4 Wakamad + Managed NOS AI + CBT + Presensi.', 'ben' => 'Koordinasi antar-Wakamad dan arsip laporan pimpinan lebih tertib.'],
+                ['jenjang' => 'SMA / MA', 'icon' => 'fa-school', 'chall' => 'Kompleksitas penjurusan, supervisi guru, dan dokumentasi 4 Wakil Kepala.', 'mods' => 'Ekosistem Lengkap + 4 Wakil Kepala + Managed NOS AI + CBT + Presensi.', 'ben' => 'Koordinasi antar-Wakil Kepala dan arsip laporan pimpinan lebih tertib.'],
                 ['jenjang' => 'SMK', 'icon' => 'fa-tools', 'chall' => 'Pengelolaan banyak kompetensi keahlian, aset sarpras, dan humas DUDI.', 'mods' => 'Akademik, CBT, Sarpras Inventaris/KIR, Humas MoU/Kemitraan, Keuangan.', 'ben' => 'Inventaris alat praktik dan kemitraan industri terdokumentasi rapi.'],
                 ['jenjang' => 'Yayasan / Multi-Unit', 'icon' => 'fa-sitemap', 'chall' => 'Standardisasi sistem lintas unit dengan data yang tetap terpisah.', 'mods' => 'Arsitektur Multi-Tenant (Database terpisah per unit), Paket Custom & BYOK AI.', 'ben' => 'Satu standar teknologi untuk seluruh unit pendidikan di bawah yayasan.'],
             ];
@@ -366,11 +366,11 @@ $screenBase     = base_url('assets/img/landing-screens/');
         <div class="lp-grid-2" style="gap:16px;">
             <?php
             $roles = [
-                ['Kepala Sekolah / Kepala Madrasah', 'fa-user-tie', 'Memantau Radar KBM kelas secara real-time, meninjau progres program kerja 4 Wakamad, dan mengambil keputusan berbasis rekap operasional.'],
-                ['Waka Kurikulum', 'fa-book', 'Mengelola program kerja, perangkat ajar, beban kerja/SK tugas, supervisi guru, jadwal pelajaran, hingga rekap ketertiban mengajar.'],
-                ['Waka Kesiswaan', 'fa-users', 'Mengelola PPDB/MATSAMA, pembinaan kedisiplinan & TPPK, OSIM/ekstrakurikuler, prestasi siswa, layanan UKS/mutasi, serta Profil Siswa 360°.'],
-                ['Waka Sarpras', 'fa-boxes', 'Mendata inventaris aset, mencetak Kartu Inventaris Ruangan (KIR), tiket pemeliharaan, peminjaman fasilitas, hingga usulan pengadaan.'],
-                ['Waka Humas', 'fa-bullhorn', 'Mengelola komite & aspirasi orang tua, register MoU/kemitraan, publikasi pengumuman, buku tamu dinas, serta register informasi publik (PPID).'],
+                ['Kepala Sekolah / Kepala Madrasah', 'fa-user-tie', 'Memantau Radar KBM kelas secara real-time, meninjau progres program kerja 4 Wakil Kepala, dan mengambil keputusan berbasis rekap operasional.'],
+                ['Wakil Kepala Kurikulum', 'fa-book', 'Mengelola program kerja, perangkat ajar, beban kerja/SK tugas, supervisi guru, jadwal pelajaran, hingga rekap ketertiban mengajar.'],
+                ['Wakil Kepala Kesiswaan', 'fa-users', 'Mengelola PPDB/MATSAMA, pembinaan kedisiplinan & TPPK, OSIM/ekstrakurikuler, prestasi siswa, layanan UKS/mutasi, serta Profil Siswa 360°.'],
+                ['Wakil Kepala Sarpras', 'fa-boxes', 'Mendata inventaris aset, mencetak Kartu Inventaris Ruangan (KIR), tiket pemeliharaan, peminjaman fasilitas, hingga usulan pengadaan.'],
+                ['Wakil Kepala Humas', 'fa-bullhorn', 'Mengelola komite & aspirasi orang tua, register MoU/kemitraan, publikasi pengumuman, buku tamu dinas, serta register informasi publik (PPID).'],
                 ['Operator / Staf TU', 'fa-desktop', 'Mengelola master data siswa & guru, mencetak Kartu Pelajar QR/Barcode, membantu scanner gerbang, serta mengekspor nilai ke format RDM/e-Rapor.'],
                 ['Guru & Wali Kelas', 'fa-chalkboard-teacher', 'Akses harian via web maupun Aplikasi Android khusus berlogo sekolah untuk Check-In kelas Double-Lock, penyusunan draf soal dibantu NOS AI, dan catatan wali kelas.'],
                 ['Bendahara', 'fa-file-invoice-dollar', 'Mengatur tarif tagihan, menerima pembayaran di loket kasir, memverifikasi bukti bayar orang tua, dan memantau laporan tunggakan serta buku kas.'],
@@ -559,7 +559,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                                 <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>NOS Parent PWA, WhatsApp Center &amp; Keuangan Siswa</span></li>
                             <?php endif; ?>
                             <?php if ($p->kode === 'unggulan'): ?>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Ekosistem 4 Menu Wakamad</strong> (Kurikulum, Kesiswaan, Sarpras, Humas)</span></li>
+                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Ekosistem 4 Menu Wakil Kepala</strong> (Kurikulum, Kesiswaan, Sarpras, Humas)</span></li>
                                 <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>Dukungan Custom Domain .sch.id / .com sesuai ketentuan</span></li>
                             <?php endif; ?>
                         </ul>
@@ -643,7 +643,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                         <select id="f_jabatan" name="jabatan" required>
                             <option value="Kepala Sekolah / Madrasah">Kepala Sekolah / Madrasah</option>
                             <option value="Pengurus Yayasan">Pengurus Yayasan</option>
-                            <option value="Wakil Kepala / Wakamad">Wakil Kepala / Wakamad</option>
+                            <option value="Wakil Kepala / Wakil Kepala">Wakil Kepala / Wakil Kepala</option>
                             <option value="Operator / Staf TU">Operator / Staf TU</option>
                             <option value="Guru / Tim IT">Guru / Tim IT</option>
                             <option value="Mitra / Lainnya">Mitra / Lainnya</option>
@@ -731,7 +731,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
             <div class="lp-card">
                 <div class="lp-icon-box"><i class="fas fa-user-lock"></i></div>
                 <h3 class="lp-h3">Kontrol Akses Berbasis Peran</h3>
-                <p style="font-size:0.85rem;color:var(--nos-text-secondary);margin:0;">Pemisahan hak akses jelas antara Administrator, Kepala Sekolah, Wakamad, Guru, Bendahara, Siswa, dan Orang Tua.</p>
+                <p style="font-size:0.85rem;color:var(--nos-text-secondary);margin:0;">Pemisahan hak akses jelas antara Administrator, Kepala Sekolah, Wakil Kepala, Guru, Bendahara, Siswa, dan Orang Tua.</p>
             </div>
             <div class="lp-card">
                 <div class="lp-icon-box lp-icon-box-gold"><i class="fas fa-handshake"></i></div>
@@ -785,7 +785,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
         <div class="lp-faq-list">
             <?php
             $faqs = [
-                ['Apa itu NOS (Nalaris-OS)?', 'NOS adalah platform SaaS operasional sekolah dan madrasah terpadu yang menggabungkan pengelolaan akademik, ujian CBT, presensi QR (gerbang & kelas), keuangan siswa, portal orang tua, administrasi 4 Wakamad, ekspor RDM/e-Rapor, dan Managed AI dalam satu sistem.'],
+                ['Apa itu NOS (Nalaris-OS)?', 'NOS adalah platform SaaS operasional sekolah dan madrasah terpadu yang menggabungkan pengelolaan akademik, ujian CBT, presensi QR (gerbang & kelas), keuangan siswa, portal orang tua, administrasi 4 Wakil Kepala, ekspor RDM/e-Rapor, dan Managed AI dalam satu sistem.'],
                 ['NOS cocok untuk sekolah dan madrasah apa saja?', 'NOS dirancang untuk jenjang SD/MI, SMP/MTs, SMA/MA, SMK, hingga yayasan yang mengelola lebih dari satu unit pendidikan.'],
                 ['Apakah NOS mendukung migrasi data dari Excel?', 'Ya. Tim NOS membantu proses pemetaan dan impor data awal dari format Excel (seperti ekspor Dapodik/EMIS) sesuai ruang lingkup paket implementasi yang disepakati setelah assessment.'],
                 ['Apakah tersedia pelatihan online?', 'Ya. Pelatihan online berbasis peran (administrator, operator, guru, wali kelas) merupakan bagian dari rangkaian implementasi NOS.'],
@@ -865,7 +865,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                     <li><a href="#ekosistem">Akademik, CBT &amp; ExamBrowser</a></li>
                     <li><a href="#ekosistem">Aplikasi Android Berlogo Sekolah</a></li>
                     <li><a href="#ekosistem">Presensi QR Double-Lock</a></li>
-                    <li><a href="#ekosistem">4 Menu Wakamad</a></li>
+                    <li><a href="#ekosistem">4 Menu Wakil Kepala</a></li>
                     <li><a href="#ekosistem">Export RDM &amp; Managed AI</a></li>
                 </ul>
             </div>

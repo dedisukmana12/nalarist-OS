@@ -1,13 +1,44 @@
 <?php
 $page        = strtolower((string)$this->uri->segment(1));
 $pageact     = strtolower((string)$this->uri->segment(2));
-$is_wali     = ((string)($guru->id_jabatan ?? '') === '4');
+$jabatan_id  = (int)($guru->id_jabatan ?? 5);
+$is_kepsek   = ($jabatan_id === 1);
+$is_waka     = ($jabatan_id === 2);
+$is_bk_jab   = ($jabatan_id === 3);
+$is_wali     = ($jabatan_id === 4);
+$is_katu     = ($jabatan_id === 6);
+$is_grp_kes  = $this->ion_auth->in_group('kesiswaan');
+$is_grp_bk   = $this->ion_auth->in_group('bk');
+$is_grp_bend = $this->ion_auth->in_group('bendahara');
+
+$can_wakil_kepala = $is_kepsek || $is_waka;
+$can_kesiswaan    = $can_wakil_kepala || $is_bk_jab || $is_grp_kes || $is_grp_bk;
+$can_sarpras      = $can_wakil_kepala || $is_katu;
+$can_humas        = $can_wakil_kepala || $is_katu;
+$can_kurikulum    = $can_wakil_kepala;
+$can_keuangan     = $is_grp_bend;
+
+$jabatan_labels = [
+    1 => 'Kepala Sekolah',
+    2 => 'Wakil Kepala Sekolah',
+    3 => 'Guru BK',
+    4 => 'Wali Kelas',
+    5 => 'Guru Mata Pelajaran',
+    6 => 'Kepala TU',
+];
 $logo_app    = empty($setting->logo_kiri) ? base_url('assets/img/brand-mark.svg') : base_url($setting->logo_kiri);
 $app_name    = !empty($setting->nama_aplikasi) ? $setting->nama_aplikasi : 'NOS';
 $school_name = !empty($setting->sekolah) ? $setting->sekolah : 'Portal Guru';
 $guru_avatar = !empty($guru->foto) ? base_url($guru->foto) : base_url('assets/img/user.jpg');
-$guru_name   = !empty($guru->nama_guru) ? $guru->nama_guru : 'Guru';
-$guru_role   = $is_wali ? 'Wali Kelas' : 'Guru Mata Pelajaran';
+$guru_name   = !empty($guru->nama_guru) ? $guru->nama_guru : (!empty($user->first_name) ? $user->first_name : 'Guru');
+$guru_role   = $jabatan_labels[$jabatan_id] ?? 'Guru Mata Pelajaran';
+if ($is_grp_kes && !$is_kepsek && !$is_waka) {
+    $guru_role = 'Wakil Kepala Kesiswaan';
+} elseif ($is_grp_bend && $jabatan_id === 5) {
+    $guru_role = 'Bendahara Sekolah';
+} elseif ($is_grp_bk && $jabatan_id === 5) {
+    $guru_role = 'Guru BK';
+}
 
 $guru_menus = [
     [
@@ -28,10 +59,11 @@ $guru_menus = [
                 ],
             ],
             [
-                'name' => 'Kesiswaan', 'icon' => 'users', 'cbt' => '1', 'wali' => false,
+                'name' => 'Kesiswaan (Wakil Kepala)', 'icon' => 'users', 'cbt' => '1', 'wali' => false, 'show' => $can_kesiswaan,
                 'submenu' => [
                     ['name' => 'Program Kerja Kesiswaan', 'link' => 'kesiswaan/proker', 'icon' => 'clipboard'],
                     ['name' => 'PMBM / PPDB & MATSAMA', 'link' => 'kesiswaan/matsama', 'icon' => 'user-plus'],
+                    ['name' => 'Kedisiplinan & Poin Siswa', 'link' => 'kedisiplinan', 'icon' => 'shield'],
                     ['name' => 'Kedisiplinan, BK & TPPK', 'link' => 'kesiswaan/tppk', 'icon' => 'shield'],
                     ['name' => 'OSIM, LDKS & Ekskul', 'link' => 'kesiswaan/osim', 'icon' => 'users'],
                     ['name' => 'Talenta & Prestasi (OMI)', 'link' => 'kesiswaan/prestasi', 'icon' => 'award'],
@@ -40,7 +72,7 @@ $guru_menus = [
                 ],
             ],
             [
-                'name' => 'Sarana & Prasarana', 'icon' => 'layers', 'cbt' => '1', 'wali' => false,
+                'name' => 'Sarana & Prasarana', 'icon' => 'layers', 'cbt' => '1', 'wali' => false, 'show' => $can_sarpras,
                 'submenu' => [
                     ['name' => 'Program Kerja Sarpras', 'link' => 'sarpras/proker', 'icon' => 'clipboard'],
                     ['name' => 'Inventaris Aset & KIR', 'link' => 'sarpras/inventaris', 'icon' => 'folder'],
@@ -51,7 +83,7 @@ $guru_menus = [
                 ],
             ],
             [
-                'name' => 'Humas & Kemitraan', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false,
+                'name' => 'Humas & Kemitraan', 'icon' => 'megaphone', 'cbt' => '1', 'wali' => false, 'show' => $can_humas,
                 'submenu' => [
                     ['name' => 'Program Kerja Humas', 'link' => 'humas/proker', 'icon' => 'clipboard'],
                     ['name' => 'Komite & Aspirasi Ortu', 'link' => 'humas/komite', 'icon' => 'users'],
@@ -61,9 +93,8 @@ $guru_menus = [
                     ['name' => 'Laporan & PKKM Humas', 'link' => 'humas/laporan', 'icon' => 'archive'],
                 ],
             ],
-            ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1', 'wali' => false],
             [
-                'name' => 'Kurikulum', 'icon' => 'book', 'cbt' => '1', 'wali' => false,
+                'name' => 'Kurikulum (Wakil Kepala)', 'icon' => 'book', 'cbt' => '1', 'wali' => false, 'show' => $can_kurikulum,
                 'submenu' => [
                     ['name' => 'Program Kerja Kurikulum', 'link' => 'kurikulum/proker', 'icon' => 'clipboard'],
                     ['name' => 'Dokumen KURMA / KSP', 'link' => 'kurikulum', 'icon' => 'book'],
@@ -74,6 +105,29 @@ $guru_menus = [
                     ['name' => 'Laporan & PKKM', 'link' => 'kurikulum/laporan', 'icon' => 'archive'],
                 ],
             ],
+            [
+                'name' => 'Keuangan Siswa', 'icon' => 'briefcase', 'cbt' => '1', 'wali' => false, 'show' => $can_keuangan,
+                'submenu' => [
+                    ['name' => 'Loket Kasir', 'link' => 'keuangan/kasir', 'icon' => 'clipboard'],
+                    ['name' => 'Tagihan Siswa', 'link' => 'keuangan/tagihan', 'icon' => 'file-text'],
+                    ['name' => 'Verifikasi Bayar', 'link' => 'keuangan/verifikasi', 'icon' => 'check-square'],
+                    ['name' => 'Laporan Tunggakan', 'link' => 'keuangan/tunggakan', 'icon' => 'alert-circle'],
+                    ['name' => 'Rekap & Buku Kas', 'link' => 'keuangan/rekap', 'icon' => 'trending-up'],
+                    ['name' => 'Kas Kelas', 'link' => 'kaskelas', 'icon' => 'layers'],
+                    ['name' => 'Master & Kebijakan', 'link' => 'keuangan/pengaturan', 'icon' => 'sliders'],
+                ],
+            ],
+            [
+                'name' => 'Karya, BK & Literasi', 'icon' => 'book-open', 'cbt' => '1', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'Studio Karya & Riset Guru', 'link' => 'gurukarya', 'icon' => 'edit'],
+                    ['name' => 'Studio Proyek Siswa', 'link' => 'siswakarya', 'icon' => 'award'],
+                    ['name' => 'BK & Prestasi Siswa', 'link' => 'bk', 'icon' => 'shield'],
+                    ['name' => 'E-Perpustakaan & Barcode', 'link' => 'perpustakaan', 'icon' => 'book-open'],
+                    ['name' => 'Induk Alumni & Komunitas', 'link' => 'alumni', 'icon' => 'users'],
+                ],
+            ],
+            ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1', 'wali' => false],
             [
                 'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
                 'submenu' => [
@@ -189,6 +243,7 @@ $guru_menus = [
                     <li class="nav-header" data-cbt="<?= $group['cbt'] ?>"><?= html_escape($group['header']) ?></li>
                     <?php foreach ($group['menu'] as $item):
                         if (!empty($item['wali']) && !$is_wali) continue;
+                        if (array_key_exists('show', $item) && !$item['show']) continue;
                         if (!empty($item['submenu'])):
                             $is_open = !empty($item['is_ai']) && ($page === 'aichat');
                             if (!$is_open) {

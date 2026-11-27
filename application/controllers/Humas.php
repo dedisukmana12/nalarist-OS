@@ -10,9 +10,13 @@ class Humas extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakamad & PKKM');
+        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakil Kepala & PKKM');
         if (!$this->ion_auth->logged_in()) {
             redirect('auth', 'refresh');
+            return;
+        }
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan') && !$this->ion_auth->in_group('bk') && !$this->ion_auth->in_group('bendahara')) {
+            redirect($this->ion_auth->in_group('orangtua') ? 'orangtua' : 'dashboard');
             return;
         }
         $this->load->model('Dashboard_model', 'dashboard');
@@ -76,7 +80,7 @@ class Humas extends CI_Controller
         $siklus = trim((string)$this->input->get('siklus'));
         $this->renderView('humas/proker.php', [
             'judul'        => 'Dashboard & Program Kerja Humas',
-            'subjudul'     => 'Program Kerja Wakamad Bidang Humas — PMA 16/2020 (Komite) & UU 14/2008 (PPID Kemenag)',
+            'subjudul'     => 'Program Kerja Wakil Kepala Bidang Humas — PMA 16/2020 (Komite) & UU 14/2008 (PPID Kemenag)',
             'proker_list'  => $this->humas->getProkerList($ctx['id_tp'], $siklus ?: null),
             'proker_stats' => $this->humas->getProkerStats($ctx['id_tp']),
             'global_stats' => $this->humas->getGlobalStats($ctx['id_tp']),

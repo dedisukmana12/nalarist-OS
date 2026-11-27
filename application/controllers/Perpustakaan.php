@@ -10,6 +10,11 @@ class Perpustakaan extends CI_Controller
         parent::__construct();
         if (!$this->ion_auth->logged_in()) {
             redirect('auth');
+            return;
+        }
+        if ($this->ion_auth->in_group('orangtua') && !$this->ion_auth->is_admin()) {
+            redirect('orangtua');
+            return;
         }
         $this->currentUser = $this->ion_auth->user()->row();
         $this->load->model('Perpustakaan_model', 'perpus');
@@ -17,8 +22,20 @@ class Perpustakaan extends CI_Controller
         $this->load->library('WhatsappGateway', null, 'wa_gateway');
     }
 
+    private function canManagePerpus(): bool
+    {
+        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+    }
+
     public function index()
     {
+        $isAdmin = $this->ion_auth->is_admin();
+        $isGuru  = $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan') || $this->ion_auth->in_group('bk') || $this->ion_auth->in_group('bendahara');
+        $tp  = $this->dashboard->getTahunActive();
+        $smt = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
         $tab = $this->input->get('tab') ?: 'katalog';
         $validTabs = ['katalog', 'sirkulasi', 'scan'];
         if (!in_array($tab, $validTabs, true)) {
@@ -36,24 +53,41 @@ class Perpustakaan extends CI_Controller
             'user'       => $this->currentUser,
             'judul'      => 'E-Perpustakaan & Sirkulasi Barcode',
             'subjudul'   => 'Manajemen Katalog Buku Fisik & Digital, Peminjaman Barcode Kilat, dan Notifikasi Otomatis',
-            'profile'    => $this->dashboard->getProfileAdmin($this->currentUser->id),
             'setting'    => $this->dashboard->getSetting(),
+            'tp'         => $this->dashboard->getTahun(),
+            'tp_active'  => $tp,
+            'smt'        => $this->dashboard->getSemester(),
+            'smt_active' => $smt,
             'tab'        => $tab,
             'buku_list'  => $bukuList,
             'sirkulasi'  => $sirkulasi,
             'stats'      => $stats,
             'siswa_list' => $siswaList,
-            'can_manage' => $this->ion_auth->is_admin(),
+            'can_manage' => $this->canManagePerpus(),
         ];
 
-        $this->load->view('_templates/dashboard/_header', $data);
-        $this->load->view('perpustakaan/index', $data);
-        $this->load->view('_templates/dashboard/_footer', $data);
+        if ($isAdmin) {
+            $data['profile'] = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $this->load->view('_templates/dashboard/_header', $data);
+            $this->load->view('perpustakaan/index', $data);
+            $this->load->view('_templates/dashboard/_footer', $data);
+        } elseif ($isGuru) {
+            $data['guru'] = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $idTp, $idSmt);
+            $this->load->view('members/guru/templates/header', $data);
+            $this->load->view('perpustakaan/index', $data);
+            $this->load->view('members/guru/templates/footer', $data);
+        } else {
+            $data['siswa'] = $this->dashboard->getDataSiswa($this->currentUser->username, $idTp, $idSmt)
+                ?: $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
+            $this->load->view('members/siswa/templates/header', $data);
+            $this->load->view('perpustakaan/index', $data);
+            $this->load->view('members/siswa/templates/footer', $data);
+        }
     }
 
     public function save_buku()
     {
-        if (!$this->ion_auth->is_admin()) {
+        if (!$this->canManagePerpus()) {
             show_error('Akses ditolak.', 403);
             return;
         }
@@ -68,7 +102,7 @@ class Perpustakaan extends CI_Controller
 
     public function delete_buku($id)
     {
-        if (!$this->ion_auth->is_admin()) {
+        if (!$this->canManagePerpus()) {
             show_error('Akses ditolak.', 403);
             return;
         }
@@ -79,6 +113,10 @@ class Perpustakaan extends CI_Controller
 
     public function pinjam_ajax()
     {
+        if (!$this->canManagePerpus()) {
+            $this->outputJson(['ok' => false, 'error' => 'Akses ditolak. Hanya petugas perpustakaan / guru / admin.'], 403);
+            return;
+        }
         if ($this->input->method() !== 'post') {
             $this->outputJson(['ok' => false, 'error' => 'Metode request tidak diizinkan.'], 405);
             return;
@@ -100,6 +138,10 @@ class Perpustakaan extends CI_Controller
 
     public function kembali_ajax()
     {
+        if (!$this->canManagePerpus()) {
+            $this->outputJson(['ok' => false, 'error' => 'Akses ditolak. Hanya petugas perpustakaan / guru / admin.'], 403);
+            return;
+        }
         if ($this->input->method() !== 'post') {
             $this->outputJson(['ok' => false, 'error' => 'Metode request tidak diizinkan.'], 405);
             return;

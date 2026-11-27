@@ -1306,7 +1306,7 @@ PROMPT
     }
 
     // =========================================================================
-    // SUBMENU 1: PROGRAM KERJA WAKAMAD KURIKULUM (FASE 1)
+    // SUBMENU 1: PROGRAM KERJA WAKIL KEPALA KURIKULUM (FASE 1)
     // =========================================================================
 
     public function getProkerList(int $idTp, ?string $siklus = null): array
@@ -1369,7 +1369,7 @@ PROMPT
             'indikator_mutu'   => trim((string)($data['indikator_mutu'] ?? '')),
             'regulasi_acuan'   => trim((string)($data['regulasi_acuan'] ?? '')),
             'target_waktu'     => trim((string)($data['target_waktu'] ?? '')),
-            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakamad Kurikulum')),
+            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakil Kepala Kurikulum')),
             'status'           => in_array($data['status'] ?? '', ['belum', 'berjalan', 'selesai', 'tertunda'], true) ? $data['status'] : 'belum',
             'realisasi_persen' => max(0, min(100, (int)($data['realisasi_persen'] ?? 0))),
             'catatan'          => trim((string)($data['catatan'] ?? '')),
@@ -1461,7 +1461,7 @@ PROMPT
             $idJab = (int)($g->id_jabatan ?? 0);
             $ekuivalensi = 0;
             if (in_array($idJab, [1, 2], true)) {
-                $ekuivalensi = 12; // Kepsek / Wakamad = ekuivalen 12 JP (Permendikdasmen 11/2025)
+                $ekuivalensi = 12; // Kepsek / Wakil Kepala = ekuivalen 12 JP (Permendikdasmen 11/2025)
             } elseif ($idJab === 4) {
                 $ekuivalensi = 2; // Wali kelas
             }
@@ -1747,7 +1747,7 @@ PROMPT
             'id_guru'            => (int)$data['id_guru'],
             'id_mapel'           => !empty($data['id_mapel']) ? (int)$data['id_mapel'] : null,
             'kelas_observasi'    => trim((string)($data['kelas_observasi'] ?? '')),
-            'supervisor_nama'    => trim((string)($data['supervisor_nama'] ?? 'Wakamad Kurikulum')),
+            'supervisor_nama'    => trim((string)($data['supervisor_nama'] ?? 'Wakil Kepala Kurikulum')),
             'tanggal'            => !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d'),
             'tahap'              => in_array($data['tahap'] ?? '', ['pra_observasi', 'observasi_kelas', 'pasca_observasi'], true) ? $data['tahap'] : 'observasi_kelas',
             'skor_perencanaan'   => $sPer,

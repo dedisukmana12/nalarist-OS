@@ -29,7 +29,7 @@
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between">
                         <div>
                             <h3 class="card-title font-weight-bold mb-0">Rekapitulasi Beban Kerja Guru &amp; Ekuivalensi Tugas Tambahan</h3>
-                            <div class="small text-muted">Standar Permendikdasmen No. 11/2025: 24–40 JTM Tatap Muka; Kepala/Wakamad = Ekuivalen 12 JP</div>
+                            <div class="small text-muted">Standar Permendikdasmen No. 11/2025: 24–40 JTM Tatap Muka; Kepala/Wakil Kepala = Ekuivalen 12 JP</div>
                         </div>
                         <div class="d-flex flex-wrap" style="gap:0.4rem;">
                             <a href="<?= base_url('kurikulum/cetak_sk_tugas') ?>" target="_blank" class="btn btn-sm btn-primary"><i class="fas fa-print mr-1"></i> Cetak SK Pembagian Tugas</a>
@@ -86,7 +86,7 @@
                 <?php
                 $items = [
                     ['Dokumen Induk Kurikulum Madrasah (KURMA / KSP)', 'KMA 1503/2025 & Panduan KSP 2025', ($progress['overall_pct'] ?? 0) . '% Lengkap', ($progress['overall_pct'] ?? 0) >= 60, base_url('kurikulum/cetak'), 'Cetak KURMA'],
-                    ['Program Kerja Wakamad Bidang Kurikulum', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('kurikulum/cetak_proker'), 'Cetak Proker'],
+                    ['Program Kerja Wakil Kepala Bidang Kurikulum', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('kurikulum/cetak_proker'), 'Cetak Proker'],
                     ['Bank Capaian Pembelajaran (CP) Resmi', 'BSKAP 046/H/KR/2025 & Pendis 9941/2025', ($evidence['cp_total'] ?? 0) . ' Butir CP Aktif', ($evidence['cp_total'] ?? 0) > 0, base_url('kurikulum/perangkat?tab=cp'), 'Buka Bank CP'],
                     ['Perangkat Ajar Guru Terverifikasi (ATP/Modul Ajar/KKTP)', 'Permendikdasmen 1/2026 & KMA 1503/2025', ($evidence['perangkat_disahkan'] ?? 0) . ' Disahkan / ' . ($evidence['perangkat_total'] ?? 0) . ' Total', ($evidence['perangkat_disahkan'] ?? 0) > 0, base_url('kurikulum/perangkat'), 'Buka Perangkat'],
                     ['SK Pembagian Tugas & Beban Kerja Guru', 'Permendikdasmen 11/2025', '26 Guru Terpetakan', true, base_url('kurikulum/cetak_sk_tugas'), 'Cetak SK Tugas'],
@@ -103,7 +103,7 @@
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:0.5rem;">
                         <h3 class="card-title font-weight-bold mb-0"><i class="fas fa-clipboard-check text-success mr-2"></i>Matriks Bukti Fisik (Evidence) PKKM &amp; Akreditasi BAN-PDM</h3>
                         <a href="<?= base_url('kurikulum/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary">
-                            <i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakamad Kurikulum (PDF)
+                            <i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakil Kepala Kurikulum (PDF)
                         </a>
                     </div>
                     <div class="card-body p-0">

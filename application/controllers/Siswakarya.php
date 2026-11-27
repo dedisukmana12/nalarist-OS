@@ -10,6 +10,11 @@ class Siswakarya extends CI_Controller
         parent::__construct();
         if (!$this->ion_auth->logged_in()) {
             redirect('auth');
+            return;
+        }
+        if ($this->ion_auth->in_group('orangtua') && !$this->ion_auth->is_admin()) {
+            redirect('orangtua');
+            return;
         }
         $this->currentUser = $this->ion_auth->user()->row();
         $this->load->model('Siswakarya_model', 'siswakarya');
@@ -19,10 +24,18 @@ class Siswakarya extends CI_Controller
     public function index()
     {
         $isAdmin = $this->ion_auth->is_admin();
-        $isGuru  = $this->ion_auth->in_group('guru');
-        $isSiswa = $this->ion_auth->in_group('siswa');
+        $isGuru  = $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan') || $this->ion_auth->in_group('bk');
+        $isSiswa = $this->ion_auth->in_group('siswa') && !$isAdmin && !$isGuru;
 
-        $siswaProfile = $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
+        $tp  = $this->dashboard->getTahunActive();
+        $smt = $this->dashboard->getSemesterActive();
+        $idTp  = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+
+        $siswaProfile = $isSiswa ? $this->dashboard->getDataSiswa($this->currentUser->username, $idTp, $idSmt) : null;
+        if ($isSiswa && !$siswaProfile) {
+            $siswaProfile = $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
+        }
         $idSiswa = $siswaProfile ? $siswaProfile->id_siswa : null;
 
         // Jika siswa, hanya lihat karya miliknya. Jika guru/admin, lihat semua untuk kurasi
@@ -34,8 +47,11 @@ class Siswakarya extends CI_Controller
             'user'          => $this->currentUser,
             'judul'         => 'Studio Proyek Inovasi & Portofolio Siswa (PBL / P5-PPRA)',
             'subjudul'      => 'Wadah Karya Nyata, Riset Siswa, Problem-Based Learning, dan AI Student Mentor',
-            'profile'       => $this->dashboard->getProfileAdmin($this->currentUser->id),
             'setting'       => $this->dashboard->getSetting(),
+            'tp'            => $this->dashboard->getTahun(),
+            'tp_active'     => $tp,
+            'smt'           => $this->dashboard->getSemester(),
+            'smt_active'    => $smt,
             'proyek_list'   => $proyekList,
             'is_admin'      => $isAdmin,
             'is_guru'       => $isGuru,
@@ -45,18 +61,31 @@ class Siswakarya extends CI_Controller
             'all_siswas'    => $allSiswas,
         ];
 
-        $this->load->view('_templates/dashboard/_header', $data);
-        $this->load->view('siswakarya/index', $data);
-        $this->load->view('_templates/dashboard/_footer', $data);
+        if ($isAdmin) {
+            $data['profile'] = $this->dashboard->getProfileAdmin($this->currentUser->id);
+            $this->load->view('_templates/dashboard/_header', $data);
+            $this->load->view('siswakarya/index', $data);
+            $this->load->view('_templates/dashboard/_footer', $data);
+        } elseif ($isGuru) {
+            $data['guru'] = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $idTp, $idSmt);
+            $this->load->view('members/guru/templates/header', $data);
+            $this->load->view('siswakarya/index', $data);
+            $this->load->view('members/guru/templates/footer', $data);
+        } else {
+            $data['siswa'] = $siswaProfile;
+            $this->load->view('members/siswa/templates/header', $data);
+            $this->load->view('siswakarya/index', $data);
+            $this->load->view('members/siswa/templates/footer', $data);
+        }
     }
 
     public function save()
     {
         $post = $this->input->post(null, false);
         if (!empty($post['judul'])) {
-            if ($this->ion_auth->in_group('siswa') && empty($post['id_siswa'])) {
+            if ($this->ion_auth->in_group('siswa') && !$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru')) {
                 $siswaProfile = $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
-                $post['id_siswa'] = $siswaProfile ? $siswaProfile->id_siswa : 1;
+                $post['id_siswa'] = $siswaProfile ? (int)$siswaProfile->id_siswa : 0;
             }
             $this->siswakarya->saveProyek($post);
             $this->session->set_flashdata('pesan', '<div class="alert alert-success">Proyek inovasi / portofolio siswa berhasil disimpan.</div>');
@@ -66,6 +95,14 @@ class Siswakarya extends CI_Controller
 
     public function delete($id)
     {
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan')) {
+            $siswaProfile = $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
+            $existing = $this->db->get_where('siswa_proyek_portofolio', ['id' => (int)$id])->row();
+            if (!$existing || !$siswaProfile || (int)$existing->id_siswa !== (int)$siswaProfile->id_siswa) {
+                show_error('Akses ditolak.', 403);
+                return;
+            }
+        }
         $this->siswakarya->deleteProyek((int)$id);
         $this->session->set_flashdata('pesan', '<div class="alert alert-info">Proyek siswa berhasil dihapus.</div>');
         redirect('siswakarya');

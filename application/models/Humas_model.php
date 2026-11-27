@@ -43,7 +43,7 @@ class Humas_model extends CI_Model
             'indikator_mutu'   => trim((string)($data['indikator_mutu'] ?? '')),
             'regulasi_acuan'   => trim((string)($data['regulasi_acuan'] ?? '')),
             'target_waktu'     => trim((string)($data['target_waktu'] ?? '')),
-            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakamad Humas')),
+            'pic_nama'         => trim((string)($data['pic_nama'] ?? 'Wakil Kepala Humas')),
             'status'           => in_array($data['status'] ?? '', ['belum', 'berjalan', 'selesai', 'tertunda'], true) ? $data['status'] : 'belum',
             'realisasi_persen' => max(0, min(100, (int)($data['realisasi_persen'] ?? 0))),
             'catatan'          => trim((string)($data['catatan'] ?? '')),
@@ -161,7 +161,7 @@ class Humas_model extends CI_Model
             'nama_tamu_pemohon'   => trim((string)($data['nama_tamu_pemohon'] ?? '')),
             'instansi'            => trim((string)($data['instansi'] ?? '')),
             'keperluan_informasi' => trim((string)($data['keperluan_informasi'] ?? '')),
-            'penerima_petugas'    => trim((string)($data['penerima_petugas'] ?? 'Wakamad Humas / Piket')),
+            'penerima_petugas'    => trim((string)($data['penerima_petugas'] ?? 'Wakil Kepala Humas / Piket')),
             'status'              => in_array($data['status'] ?? '', ['tercatat', 'diproses', 'selesai'], true) ? $data['status'] : 'selesai',
             'catatan'             => trim((string)($data['catatan'] ?? '')),
         ];

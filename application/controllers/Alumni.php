@@ -66,13 +66,24 @@ class Alumni extends CI_Controller
             'is_guru'             => $isGuru,
         ];
 
-        // Jika user admin/guru, gunakan layout dashboard standar
-        if ($this->ion_auth->logged_in()) {
+        // Jika user admin/guru, gunakan layout dashboard sesuai role
+        if ($isAdmin) {
             $this->load->view('_templates/dashboard/_header', $data);
             $this->load->view('alumni/index', $data);
             $this->load->view('_templates/dashboard/_footer', $data);
+        } elseif ($isGuru || ($this->ion_auth->logged_in() && ($this->ion_auth->in_group('kesiswaan') || $this->ion_auth->in_group('bk') || $this->ion_auth->in_group('bendahara')))) {
+            $tp  = $this->dashboard->getTahunActive();
+            $smt = $this->dashboard->getSemesterActive();
+            $data['tp']         = $this->dashboard->getTahun();
+            $data['tp_active']  = $tp;
+            $data['smt']        = $this->dashboard->getSemester();
+            $data['smt_active'] = $smt;
+            $data['guru']       = $this->dashboard->getDataGuruByUserId($this->currentUser->id, $tp ? (int)$tp->id_tp : 0, $smt ? (int)$smt->id_smt : 0);
+            $this->load->view('members/guru/templates/header', $data);
+            $this->load->view('alumni/index', $data);
+            $this->load->view('members/guru/templates/footer', $data);
         } else {
-            // Tampilan portal mandiri publik alumni
+            // Tampilan portal mandiri publik alumni (juga aman untuk siswa/orangtua tanpa membocorkan sidebar admin)
             $this->load->view('alumni/portal_alumni', $data);
         }
     }

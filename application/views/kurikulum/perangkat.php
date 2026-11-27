@@ -44,7 +44,7 @@
                     <div class="info-box mb-0">
                         <span class="info-box-icon bg-success"><i class="fas fa-check-double"></i></span>
                         <div class="info-box-content">
-                            <span class="info-box-text">Disahkan Wakamad</span>
+                            <span class="info-box-text">Disahkan Wakil Kepala</span>
                             <span class="info-box-number"><?= (int)$perangkat_stats['disahkan'] ?> Dokumen</span>
                             <small class="text-success">Terverifikasi siap KBM</small>
                         </div>
@@ -160,7 +160,7 @@
                                                     <div class="small text-muted mt-1"><?= html_escape($pa->ringkasan) ?></div>
                                                 <?php endif; ?>
                                                 <?php if (!empty($pa->catatan_wakamad)): ?>
-                                                    <div class="small text-info mt-1"><i class="fas fa-comment-dots mr-1"></i><strong>Catatan Wakamad:</strong> <?= html_escape($pa->catatan_wakamad) ?></div>
+                                                    <div class="small text-info mt-1"><i class="fas fa-comment-dots mr-1"></i><strong>Catatan Wakil Kepala:</strong> <?= html_escape($pa->catatan_wakamad) ?></div>
                                                 <?php endif; ?>
                                             </td>
                                             <td>
@@ -396,7 +396,7 @@
 </div>
 
 <?php if ($can_verify): ?>
-<!-- Modal Verifikasi Wakamad -->
+<!-- Modal Verifikasi Wakil Kepala -->
 <div class="modal fade" id="modalVerify" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <form id="formVerify" class="modal-content">
@@ -416,7 +416,7 @@
                     </select>
                 </div>
                 <div class="form-group mb-0">
-                    <label class="small font-weight-bold">Catatan Wakamad Kurikulum</label>
+                    <label class="small font-weight-bold">Catatan Wakil Kepala Kurikulum</label>
                     <textarea name="catatan_wakamad" id="vf_catatan" rows="3" class="form-control form-control-sm" placeholder="Berikan apresiasi atau poin revisi spesifik (CP/DL/KBC/KKTP)..."></textarea>
                 </div>
             </div>

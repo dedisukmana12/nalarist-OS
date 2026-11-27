@@ -52,16 +52,25 @@ class Keuangan extends CI_Controller
     {
         $user = $this->ion_auth->user()->row();
         $data['user']       = $user;
-        $data['profile']    = $this->dashboard->getProfileAdmin($user->id);
         $data['setting']    = $this->dashboard->getSetting();
         $data['tp']         = $this->dashboard->getTahun();
         $data['tp_active']  = $this->dashboard->getTahunActive();
         $data['smt']        = $this->dashboard->getSemester();
         $data['smt_active'] = $this->dashboard->getSemesterActive();
 
-        $this->load->view('_templates/dashboard/_header.php', $data);
-        $this->load->view($view, $data);
-        $this->load->view('_templates/dashboard/_footer.php');
+        if ($this->isAdmin) {
+            $data['profile'] = $this->dashboard->getProfileAdmin($user->id);
+            $this->load->view('_templates/dashboard/_header.php', $data);
+            $this->load->view($view, $data);
+            $this->load->view('_templates/dashboard/_footer.php');
+        } else {
+            $idTp  = $data['tp_active'] ? (int)$data['tp_active']->id_tp : 0;
+            $idSmt = $data['smt_active'] ? (int)$data['smt_active']->id_smt : 0;
+            $data['guru'] = $this->dashboard->getDataGuruByUserId($user->id, $idTp, $idSmt);
+            $this->load->view('members/guru/templates/header.php', $data);
+            $this->load->view($view, $data);
+            $this->load->view('members/guru/templates/footer.php');
+        }
     }
 
     /**

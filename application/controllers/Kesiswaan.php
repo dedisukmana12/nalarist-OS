@@ -10,9 +10,13 @@ class Kesiswaan extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakamad & PKKM');
+        if (function_exists('saas_require_feature')) saas_require_feature('wakamad', 'Ekosistem Wakil Kepala & PKKM');
         if (!$this->ion_auth->logged_in()) {
             redirect('auth', 'refresh');
+            return;
+        }
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('kesiswaan') && !$this->ion_auth->in_group('bk') && !$this->ion_auth->in_group('bendahara')) {
+            redirect($this->ion_auth->in_group('orangtua') ? 'orangtua' : 'dashboard');
             return;
         }
         $this->load->model('Dashboard_model', 'dashboard');
@@ -87,7 +91,7 @@ class Kesiswaan extends CI_Controller
     }
 
     // =========================================================================
-    // SUBMENU 1: PROGRAM KERJA WAKAMAD KESISWAAN
+    // SUBMENU 1: PROGRAM KERJA WAKIL KEPALA KESISWAAN
     // =========================================================================
 
     public function proker()
@@ -97,7 +101,7 @@ class Kesiswaan extends CI_Controller
 
         $data = [
             'judul'        => 'Dashboard & Program Kerja Kesiswaan',
-            'subjudul'     => 'Program Kerja Wakamad Bidang Kesiswaan — KBC 6077/2025, OMI 4657/2025, PIP 60/2025 & PMA 73/2022',
+            'subjudul'     => 'Program Kerja Wakil Kepala Bidang Kesiswaan — KBC 6077/2025, OMI 4657/2025, PIP 60/2025 & PMA 73/2022',
             'proker_list'  => $this->kesiswaan->getProkerList($ctx['id_tp'], $siklus ?: null),
             'proker_stats' => $this->kesiswaan->getProkerStats($ctx['id_tp']),
             'global_stats' => $this->kesiswaan->getGlobalKesiswaanStats($ctx['id_tp'], $ctx['id_smt']),
@@ -111,7 +115,7 @@ class Kesiswaan extends CI_Controller
     public function save_proker()
     {
         if (!$this->canManageKesiswaan()) {
-            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Kepala Madrasah / Wakamad Kesiswaan yang dapat mengelola Program Kerja.'], 403);
+            $this->outputJson(['status' => false, 'message' => 'Hanya Admin / Kepala Madrasah / Wakil Kepala Kesiswaan yang dapat mengelola Program Kerja.'], 403);
             return;
         }
         $ctx  = $this->getActiveTpSmt();

@@ -258,7 +258,7 @@
                     </div>
                     <div class="col-md-4 form-group">
                         <label class="small font-weight-bold">Penanggung Jawab (PIC)</label>
-                        <input type="text" name="pic_nama" id="pk_pic" class="form-control form-control-sm" value="Wakamad Kurikulum">
+                        <input type="text" name="pic_nama" id="pk_pic" class="form-control form-control-sm" value="Wakil Kepala Kurikulum">
                     </div>
                     <div class="col-md-2 form-group">
                         <label class="small font-weight-bold">Status</label>

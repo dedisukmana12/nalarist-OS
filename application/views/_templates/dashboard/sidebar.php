@@ -33,6 +33,7 @@ $admin_menus = [
                     ['name' => 'Mata Pelajaran', 'link' => 'datamapel', 'icon' => 'book'],
                     ['name' => 'Jurusan', 'link' => 'datajurusan', 'icon' => 'flask'],
                     ['name' => 'Siswa', 'link' => 'datasiswa', 'icon' => 'users'],
+                    ['name' => 'Buku Induk Siswa', 'link' => 'bukuinduk', 'icon' => 'book'],
                     ['name' => 'Kelas / Rombel', 'link' => 'datakelas', 'icon' => 'school'],
                     ['name' => 'Ekstrakurikuler', 'link' => 'dataekstra', 'icon' => 'award'],
                     ['name' => 'Guru', 'link' => 'dataguru', 'icon' => 'user-check'],
@@ -82,6 +83,8 @@ $admin_menus = [
                 'submenu' => [
                     ['name' => 'Studio Proyek & Riset Siswa', 'link' => 'siswakarya', 'icon' => 'award'],
                     ['name' => 'Bimbingan Konseling & Prestasi', 'link' => 'bk', 'icon' => 'hands-helping'],
+                    ['name' => 'Kedisiplinan & Poin Siswa', 'link' => 'kedisiplinan', 'icon' => 'shield'],
+                    ['name' => 'PPDB / SPMB Online', 'link' => 'ppdb/kelola', 'icon' => 'user-plus'],
                     ['name' => 'Program Kerja Kesiswaan', 'link' => 'kesiswaan/proker', 'icon' => 'clipboard'],
                     ['name' => 'PMBM / PPDB & MATSAMA', 'link' => 'kesiswaan/matsama', 'icon' => 'user-plus'],
                     ['name' => 'Kedisiplinan, BK & TPPK', 'link' => 'kesiswaan/tppk', 'icon' => 'shield'],

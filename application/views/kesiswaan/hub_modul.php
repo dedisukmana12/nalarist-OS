@@ -36,7 +36,7 @@
                             <div class="card-header font-weight-bold"><i class="fas fa-lock text-danger mr-2"></i>Tim PPK / Anti-Kekerasan (PMA 73/2022 &amp; 46/2023)</div>
                             <div class="card-body">
                                 <?php if (!empty($can_sensitive)): ?>
-                                    <p class="small text-muted">Modul pencatatan kasus rahasia TPPK (perundungan, kekerasan fisik/verbal/digital/seksual) &amp; SK Tim TPPK akan diaktifkan penuh pada <strong>Fase 2</strong> dengan proteksi privasi khusus Kepala Madrasah, Wakamad Kesiswaan, dan BK.</p>
+                                    <p class="small text-muted">Modul pencatatan kasus rahasia TPPK (perundungan, kekerasan fisik/verbal/digital/seksual) &amp; SK Tim TPPK akan diaktifkan penuh pada <strong>Fase 2</strong> dengan proteksi privasi khusus Kepala Madrasah, Wakil Kepala Kesiswaan, dan BK.</p>
                                 <?php else: ?>
                                     <div class="alert alert-secondary small mb-0"><i class="fas fa-lock mr-1"></i> Data kasus TPPK terproteksi hak akses khusus Tim TPPK / BK / Pimpinan Madrasah.</div>
                                 <?php endif; ?>
@@ -89,7 +89,7 @@
                 <!-- SUBMENU 7: LAPORAN & PKKM KESISWAAN -->
                 <?php
                 $items = [
-                    ['Program Kerja Wakamad Bidang Kesiswaan', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('kesiswaan/cetak_proker'), 'Cetak Proker'],
+                    ['Program Kerja Wakil Kepala Bidang Kesiswaan', 'PMA 58/2017 & Permendikdasmen 11/2025', ($proker_stats['total'] ?? 0) . ' Program (' . ($proker_stats['avg_persen'] ?? 0) . '%)', ($proker_stats['total'] ?? 0) > 0, base_url('kesiswaan/cetak_proker'), 'Cetak Proker'],
                     ['Dokumentasi PMBM / PPDB & MATSAMA', 'Juknis PMBM & MATSAMA Ditjen Pendis', ($global_stats['ppdb']['total'] ?? 0) . ' Pendaftar & ' . ($global_stats['matsama_total'] ?? 0) . ' Sesi MATSAMA', ($global_stats['matsama_total'] ?? 0) > 0, base_url('kesiswaan/matsama'), 'Buka MATSAMA'],
                     ['Catatan Kedisiplinan & Layanan Konseling BK', 'Permendikbud 111/2014 & KBC 6077/2025', ($global_stats['disiplin_total'] ?? 0) . ' Catatan & ' . ($global_stats['bk_total'] ?? 0) . ' Konseling', ($global_stats['disiplin_total'] ?? 0) > 0, base_url('kedisiplinan'), 'Buka Disiplin/BK'],
                     ['Register Tim PPK / Anti-Kekerasan (Madrasah Ramah Anak)', 'PMA 73/2022 & Permendikbudristek 46/2023', ($global_stats['tppk_selesai'] ?? 0) . ' Selesai / ' . ($global_stats['tppk_total'] ?? 0) . ' Kasus Tercatat', ($global_stats['tppk_total'] ?? 0) > 0, base_url('kesiswaan/tppk'), 'Buka TPPK'],
@@ -103,7 +103,7 @@
                     <div class="card-header d-flex flex-wrap align-items-center justify-content-between" style="gap:0.5rem;">
                         <h3 class="card-title font-weight-bold mb-0"><i class="fas fa-clipboard-check text-success mr-2"></i>Matriks Bukti Fisik (Evidence) PKKM &amp; Akreditasi Bidang Kesiswaan</h3>
                         <a href="<?= base_url('kesiswaan/cetak_laporan') ?>" target="_blank" class="btn btn-sm btn-primary">
-                            <i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakamad Kesiswaan (PDF)
+                            <i class="fas fa-print mr-1"></i> Cetak Laporan Komprehensif Wakil Kepala Kesiswaan (PDF)
                         </a>
                     </div>
                     <div class="card-body p-0">
