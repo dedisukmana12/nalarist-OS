@@ -137,11 +137,14 @@ $guru_menus = [
             ['name' => 'Tata Usaha & E-Surat', 'link' => 'persuratan', 'icon' => 'file-text', 'cbt' => '1', 'wali' => false, 'show' => ($can_wakil_kepala || $is_katu)],
             ['name' => 'Komunikasi Ortu', 'link' => 'komunikasi', 'icon' => 'message', 'cbt' => '1', 'wali' => false],
             [
-                'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
+                'name' => 'Studio AI Guru & Media', 'icon' => 'sparkles', 'cbt' => '1', 'wali' => false, 'is_ai' => true,
                 'submenu' => [
-                    ['name' => 'Obrolan Baru', 'link' => 'aichat', 'icon' => 'edit', 'ai_action' => 'new'],
-                    ['name' => 'Jelajahi Skills', 'link' => 'aichat?open=skills', 'icon' => 'layers', 'ai_action' => 'skills'],
-                    ['name' => 'Arsip Obrolan', 'link' => 'aichat?open=archive', 'icon' => 'archive', 'ai_action' => 'archive'],
+                    ['name' => 'Dashboard Studio', 'link' => 'aistudio', 'icon' => 'activity'],
+                    ['name' => 'Proyek Ajar Baru', 'link' => 'aistudio/proyek', 'icon' => 'layers'],
+                    ['name' => 'Generator Slide (PPTX)', 'link' => 'aistudio/slide', 'icon' => 'file-text'],
+                    ['name' => 'Generator Visual & Gambar', 'link' => 'aistudio/gambar', 'icon' => 'image'],
+                    ['name' => 'Pustaka Media Saya', 'link' => 'aistudio/media', 'icon' => 'folder'],
+                    ['name' => 'Asisten Obrolan Guru', 'link' => 'aichat', 'icon' => 'message'],
                 ],
             ],
             [
@@ -184,25 +187,25 @@ $guru_menus = [
     [
         'header' => 'PENILAIAN', 'cbt' => '0', 'wali' => false,
         'menu' => [
-            [
-                'name' => 'Data Rapor', 'icon' => 'sliders', 'cbt' => '0', 'wali' => false,
-                'submenu' => [
-                    ['name' => 'KKM dan Bobot', 'link' => 'rapor/raporkkm', 'icon' => 'scale'],
-                    ['name' => 'Indikator Nilai', 'link' => 'rapor/raporkikd', 'icon' => 'book'],
-                ],
-            ],
-            ['name' => 'Rapor Merdeka & P5', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1', 'wali' => false],
-            ['name' => 'Input Nilai', 'link' => 'rapor/rapornilai', 'icon' => 'edit', 'cbt' => '0', 'wali' => false],
+            ['name' => 'Rapor Merdeka & 8DPL', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1', 'wali' => false],
             ['name' => 'Export RDM & e-Rapor', 'link' => 'rdmexport', 'icon' => 'file-text', 'cbt' => '1', 'wali' => false],
             ['name' => 'Periksa Nilai', 'link' => 'rapor/rapornilaiguru', 'icon' => 'check-square', 'cbt' => '0', 'wali' => true],
             [
                 'name' => 'Input Wali Kelas', 'icon' => 'clipboard', 'cbt' => '0', 'wali' => true,
                 'submenu' => [
-                    ['name' => 'Sikap Spiritual', 'link' => 'rapor/raporspiritual', 'icon' => 'heart'],
-                    ['name' => 'Sikap Sosial', 'link' => 'rapor/raporsosial', 'icon' => 'users'],
                     ['name' => 'Prestasi', 'link' => 'rapor/raporprestasi', 'icon' => 'award'],
                     ['name' => 'Kehadiran', 'link' => 'rapor/raporcatatan', 'icon' => 'user-check'],
                     ['name' => 'Kenaikan Kelas', 'link' => 'rapor/rapornaik', 'icon' => 'trending-up'],
+                ],
+            ],
+            [
+                'name' => 'Arsip & Nilai K-2013', 'icon' => 'layers', 'cbt' => '0', 'wali' => false,
+                'submenu' => [
+                    ['name' => 'KKM dan Bobot K13', 'link' => 'rapor/raporkkm', 'icon' => 'scale'],
+                    ['name' => 'Indikator KI/KD', 'link' => 'rapor/raporkikd', 'icon' => 'book'],
+                    ['name' => 'Input Nilai K13', 'link' => 'rapor/rapornilai', 'icon' => 'edit'],
+                    ['name' => 'Sikap Spiritual (K13)', 'link' => 'rapor/raporspiritual', 'icon' => 'heart'],
+                    ['name' => 'Sikap Sosial (K13)', 'link' => 'rapor/raporsosial', 'icon' => 'users'],
                 ],
             ],
         ],
@@ -254,7 +257,7 @@ $guru_menus = [
                         if (!empty($item['wali']) && !$is_wali) continue;
                         if (array_key_exists('show', $item) && !$item['show']) continue;
                         if (!empty($item['submenu'])):
-                            $is_open = !empty($item['is_ai']) && ($page === 'aichat');
+                            $is_open = !empty($item['is_ai']) && in_array($page, ['aistudio', 'aichat'], true);
                             if (!$is_open) {
                                 foreach ($item['submenu'] as $sub) {
                                     $sub_link = strtolower(strtok($sub['link'], '?'));

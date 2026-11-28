@@ -140,13 +140,16 @@ $admin_menus = [
                 ],
             ],
             [
-                'name' => 'NOS AI', 'icon' => 'sparkles', 'cbt' => '1', 'is_ai' => true,
+                'name' => 'Studio AI Guru & Media', 'icon' => 'sparkles', 'cbt' => '1', 'is_ai' => true,
                 'submenu' => [
-                    ['name' => 'Obrolan Baru', 'link' => 'aichat', 'icon' => 'edit', 'ai_action' => 'new'],
-                    ['name' => 'Jelajahi Skills', 'link' => 'aichat?open=skills', 'icon' => 'layers', 'ai_action' => 'skills'],
-                    ['name' => 'Arsip Obrolan', 'link' => 'aichat?open=archive', 'icon' => 'archive', 'ai_action' => 'archive'],
-                    ['name' => 'Pustaka KBA', 'link' => 'aiknowledge', 'icon' => 'brain'],
-                    ['name' => 'Pengaturan AI', 'link' => 'aigenerator', 'icon' => 'settings'],
+                    ['name' => 'Dashboard Studio', 'link' => 'aistudio', 'icon' => 'activity'],
+                    ['name' => 'Proyek Ajar Baru', 'link' => 'aistudio/proyek', 'icon' => 'layers'],
+                    ['name' => 'Generator Slide (PPTX)', 'link' => 'aistudio/slide', 'icon' => 'file-text'],
+                    ['name' => 'Generator Visual & Gambar', 'link' => 'aistudio/gambar', 'icon' => 'image'],
+                    ['name' => 'Pustaka Media Digital', 'link' => 'aistudio/media', 'icon' => 'folder'],
+                    ['name' => 'Asisten Obrolan Guru', 'link' => 'aichat', 'icon' => 'message'],
+                    ['name' => 'Pustaka KBA (Regulasi)', 'link' => 'aiknowledge', 'icon' => 'brain'],
+                    ['name' => 'Pengaturan Provider AI', 'link' => 'aigenerator', 'icon' => 'settings'],
                 ],
             ],
         ],
@@ -176,13 +179,21 @@ $admin_menus = [
         ],
     ],
     [
-        'header' => 'RAPOR', 'cbt' => '1',
+        'header' => 'PENILAIAN & RAPOR', 'cbt' => '1',
         'menu' => [
-            ['name' => 'Rapor Merdeka & P5', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1'],
+            ['name' => 'Rapor Merdeka & 8DPL', 'link' => 'rapormerdeka', 'icon' => 'award', 'cbt' => '1'],
             ['name' => 'Setting Rapor', 'link' => 'rapor', 'icon' => 'book', 'cbt' => '1'],
             ['name' => 'Export RDM & e-Rapor', 'link' => 'rdmexport', 'icon' => 'file-text', 'cbt' => '1'],
-            ['name' => 'Kumpulan Nilai Rapor', 'link' => 'bukurapor', 'icon' => 'archive', 'cbt' => '0'],
+            ['name' => 'Buku Induk & Nilai Rapor', 'link' => 'bukurapor', 'icon' => 'archive', 'cbt' => '0'],
             ['name' => 'Alumni', 'link' => 'dataalumni', 'icon' => 'graduation', 'cbt' => '0'],
+            [
+                'name' => 'Arsip & Nilai K-2013', 'icon' => 'layers', 'cbt' => '0',
+                'submenu' => [
+                    ['name' => 'KKM & Bobot K13', 'link' => 'rapor/raporkkm', 'icon' => 'scale'],
+                    ['name' => 'Kompetensi Inti & Dasar', 'link' => 'rapor/raporkikd', 'icon' => 'book'],
+                    ['name' => 'Input Nilai K13', 'link' => 'rapor/rapornilai', 'icon' => 'edit'],
+                ],
+            ],
         ],
     ],
     [
@@ -243,7 +254,7 @@ $admin_menus = [
                     <li class="nav-header" data-cbt="<?= $group['cbt'] ?>"><?= html_escape($group['header']) ?></li>
                     <?php foreach ($group['menu'] as $item): ?>
                         <?php if (!empty($item['submenu'])):
-                            $is_open = !empty($item['is_ai']) && in_array($page, ['aichat', 'aiknowledge', 'aigenerator'], true);
+                            $is_open = !empty($item['is_ai']) && in_array($page, ['aistudio', 'aichat', 'aiknowledge', 'aigenerator'], true);
                             if (!$is_open) {
                                 foreach ($item['submenu'] as $sub) {
                                     $sub_link = strtolower(strtok($sub['link'], '?'));
