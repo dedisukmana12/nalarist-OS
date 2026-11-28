@@ -14,6 +14,7 @@ $fmtRp = function ($n) { return 'Rp ' . number_format((int)$n, 0, ',', '.'); };
                     <p class="text-muted small mb-0"><?= html_escape($subjudul) ?></p>
                 </div>
                 <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                    <a href="<?= base_url('app/eksekutif') ?>" class="btn btn-xs btn-teal mr-1"><i class="fas fa-bolt mr-1"></i> Tampilan Modern</a>
                     <a href="<?= base_url('rapormerdeka') ?>" class="btn btn-xs btn-outline-teal mr-1">Rapor Merdeka</a>
                     <a href="<?= base_url('keuanganinstitusi') ?>" class="btn btn-xs btn-outline-primary mr-1">RKAS/BKU</a>
                     <a href="<?= base_url('sdmgtk') ?>" class="btn btn-xs btn-outline-secondary">SDM GTK</a>

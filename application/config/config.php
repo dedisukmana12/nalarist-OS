@@ -121,7 +121,11 @@ $config['sess_regenerate_destroy'] = FALSE;
 $config['cookie_prefix']	= '';
 $config['cookie_domain']	= '';
 $config['cookie_path']		= '/';
-$config['cookie_secure']	= FALSE;
+// Dynamic HTTPS detection (CI Security::csrf_set_cookie aborts if secure && !https)
+$is_https_req = (isset($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS']) === 'on')
+    || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string)$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
+    || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
+$config['cookie_secure']	= $is_https_req;
 $config['cookie_httponly'] 	= FALSE;
 
 /*
@@ -187,7 +191,7 @@ $config['csrf_expire'] = 9000;
 $config['csrf_regenerate'] = FALSE;
 $config['csrf_exclude_uris'] = array(
     'api',
-    'api/(.*)'
+    'api/(?!v1/)(.*)' // legacy Android API (Bearer); /api/v1/* (web session) MUST keep CSRF
 );
 
 /*

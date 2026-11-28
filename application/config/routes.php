@@ -87,6 +87,16 @@ $route['api/orangtua/nilai/(:any)'] = 'api/orangtua_nilai/$1';
 $route['api/orangtua/keuangan/(:any)'] = 'api/orangtua_keuangan/$1';
 $route['api/orangtua/izin'] = 'api/orangtua_izin';
 
+// Modern React SPA Routes (/app/*)
+$route['app'] = 'appspa/index';
+$route['app/(:any)'] = 'appspa/index';
+
+// Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
+$route['api/v1/bootstrap'] = 'api_v1/bootstrap';
+$route['api/v1/eksekutif/summary'] = 'api_v1/eksekutif_summary';
+$route['api/v1/eksekutif/intervensi'] = 'api_v1/eksekutif_save_intervensi';
+$route['api/v1/eksekutif/intervensi/status'] = 'api_v1/eksekutif_update_intervensi';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

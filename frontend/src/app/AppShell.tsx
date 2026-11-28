@@ -1,0 +1,68 @@
+import { useState } from 'react'
+import { NavLink, Outlet } from 'react-router-dom'
+import { LayoutDashboard, Sparkles, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
+import type { BootstrapData } from '../types/api'
+import { cn } from '../lib/utils'
+
+export default function AppShell({ boot }: { boot: BootstrapData }) {
+  const [open, setOpen] = useState(() => (typeof window !== 'undefined' ? window.innerWidth >= 768 : true))
+  const [dark, setDark] = useState(document.documentElement.getAttribute('data-theme') === 'dark')
+
+  const toggleTheme = () => {
+    const next = !dark
+    setDark(next)
+    document.documentElement.setAttribute('data-theme', next ? 'dark' : 'light')
+    try { localStorage.setItem('nos.theme', next ? 'dark' : 'light') } catch { /* ignore */ }
+  }
+
+  const item = 'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition'
+  const inactiveItem = 'text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10'
+
+  return (
+    <div className="flex min-h-screen">
+      {open && <div className="fixed inset-0 z-30 bg-black/40 md:hidden" onClick={() => setOpen(false)} />}
+      <aside className={cn('fixed inset-y-0 left-0 z-40 md:static shrink-0 border-r border-[var(--border)] bg-[var(--surface)] transition-all duration-200', open ? 'w-64 translate-x-0' : 'w-0 -translate-x-full md:translate-x-0 overflow-hidden border-r-0')}>
+        <div className="flex items-center justify-between p-4 border-b border-[var(--border)]">
+          <div className="min-w-0">
+            <div className="font-extrabold text-emerald-nos dark:text-emerald-400">{boot.school.nama_aplikasi}</div>
+            <div className="text-xs text-[var(--muted)] truncate">{boot.school.nama}</div>
+          </div>
+          <button onClick={() => setOpen(false)} aria-label="Tutup menu" className="md:hidden cursor-pointer text-[var(--muted)] hover:text-[var(--text)]">
+            <X size={18} />
+          </button>
+        </div>
+        <nav className="p-3 space-y-1">
+          <NavLink to="eksekutif" className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}>
+            <LayoutDashboard size={16} /> Dashboard Eksekutif
+          </NavLink>
+          <a href="/aistudio" className={cn(item, inactiveItem)}>
+            <Sparkles size={16} /> Studio AI Guru <ExternalLink size={12} className="ml-auto opacity-60" />
+          </a>
+          <a href="/dashboard" className={cn(item, inactiveItem)}>
+            <Home size={16} /> Tampilan Klasik <ExternalLink size={12} className="ml-auto opacity-60" />
+          </a>
+        </nav>
+      </aside>
+
+      <div className="flex-1 min-w-0 flex flex-col">
+        <header className="flex items-center gap-3 border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5">
+          <button onClick={() => setOpen(!open)} aria-label="Menu" className="cursor-pointer"><Menu size={20} /></button>
+          <div className="text-xs text-[var(--muted)]">
+            TP {boot.period.tahun ?? '-'} • Smt {boot.period.semester ?? '-'}
+          </div>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="rounded-full bg-teal-500/15 px-2.5 py-0.5 text-[11px] font-bold text-teal-700 dark:text-teal-300">{boot.tenant.code}</span>
+            <div className="text-right leading-tight">
+              <div className="text-sm font-bold">{boot.user.nama}</div>
+              <div className="text-[11px] text-[var(--muted)]">{boot.user.jabatan?.label ?? boot.user.role}</div>
+            </div>
+            <button onClick={toggleTheme} aria-label="Ganti tema" className="cursor-pointer">
+              {dark ? <Sun size={18} /> : <Moon size={18} />}
+            </button>
+          </div>
+        </header>
+        <main className="p-4 md:p-6"><Outlet /></main>
+      </div>
+    </div>
+  )
+}

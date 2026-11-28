@@ -26,3 +26,11 @@ application/config/database.php.bak
 .env
 
 
+
+frontend/node_modules/
+uploads/ai_studio/slides/*
+!uploads/ai_studio/slides/.gitkeep
+uploads/ai_studio/images/*
+!uploads/ai_studio/images/.gitkeep
+uploads/ai_studio/docs/*
+!uploads/ai_studio/docs/.gitkeep
