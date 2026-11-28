@@ -14,6 +14,9 @@
                     <span class="badge badge-light border px-3 py-2 mr-2" title="Provider AI aktif saat ini">
                         <i class="fas fa-microchip text-primary mr-1"></i> <?= html_escape($ai_provider_lbl) ?> (<?= html_escape($ai_model) ?>)
                     </span>
+                    <a href="<?= base_url('app/ai-studio') ?>" class="btn btn-outline-teal btn-sm mr-1">
+                        <i class="fas fa-bolt mr-1"></i> Tampilan Modern
+                    </a>
                     <a href="<?= base_url('aistudio/proyek') ?>" class="btn btn-teal btn-sm shadow-sm">
                         <i class="fas fa-plus-circle mr-1"></i> Buat Paket Ajar Baru
                     </a>

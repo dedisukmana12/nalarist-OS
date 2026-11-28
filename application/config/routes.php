@@ -97,6 +97,22 @@ $route['api/v1/eksekutif/summary'] = 'api_v1/eksekutif_summary';
 $route['api/v1/eksekutif/intervensi'] = 'api_v1/eksekutif_save_intervensi';
 $route['api/v1/eksekutif/intervensi/status'] = 'api_v1/eksekutif_update_intervensi';
 
+// Modern Web REST API v1 — Pilot 2: Studio AI Guru
+$route['api/v1/ai-studio/overview'] = 'aistudio/api_overview';
+$route['api/v1/ai-studio/cp'] = 'aistudio/ajax_get_cp';
+$route['api/v1/ai-studio/proyek'] = 'aistudio/ajax_create_proyek';
+$route['api/v1/ai-studio/proyek/delete'] = 'aistudio/ajax_delete_proyek';
+$route['api/v1/ai-studio/proyek/derive-tp'] = 'aistudio/ajax_derive_tp';
+$route['api/v1/ai-studio/proyek/prota-promes'] = 'aistudio/ajax_calculate_prota_promes';
+$route['api/v1/ai-studio/proyek/modul-ajar'] = 'aistudio/ajax_generate_modul_ajar';
+$route['api/v1/ai-studio/proyek/lkpd'] = 'aistudio/ajax_generate_lkpd';
+$route['api/v1/ai-studio/proyek/kisi-kisi'] = 'aistudio/ajax_generate_kisi_kisi';
+$route['api/v1/ai-studio/proyek/inject-cbt'] = 'aistudio/ajax_inject_cbt';
+$route['api/v1/ai-studio/slide'] = 'aistudio/ajax_generate_slide';
+$route['api/v1/ai-studio/gambar'] = 'aistudio/ajax_generate_gambar';
+$route['api/v1/ai-studio/media/publish'] = 'aistudio/ajax_publish_to_materi';
+$route['api/v1/ai-studio/media/delete'] = 'aistudio/ajax_delete_media';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

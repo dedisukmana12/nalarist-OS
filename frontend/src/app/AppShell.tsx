@@ -32,12 +32,20 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
           </button>
         </div>
         <nav className="p-3 space-y-1">
-          <NavLink to="eksekutif" className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}>
+          <NavLink
+            to="eksekutif"
+            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+          >
             <LayoutDashboard size={16} /> Dashboard Eksekutif
           </NavLink>
-          <a href="/aistudio" className={cn(item, inactiveItem)}>
-            <Sparkles size={16} /> Studio AI Guru <ExternalLink size={12} className="ml-auto opacity-60" />
-          </a>
+          <NavLink
+            to="ai-studio"
+            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+          >
+            <Sparkles size={16} /> Studio AI Guru
+          </NavLink>
           <a href="/dashboard" className={cn(item, inactiveItem)}>
             <Home size={16} /> Tampilan Klasik <ExternalLink size={12} className="ml-auto opacity-60" />
           </a>

@@ -122,16 +122,37 @@ class Aistudio_model extends CI_Model
     public function saveProyek(array $data): int
     {
         $id = (int)($data['id'] ?? 0);
-        $payload = [
-            'id_tp'        => (int)$data['id_tp'],
-            'id_smt'       => (int)$data['id_smt'],
-            'id_guru'      => (int)$data['id_guru'],
-            'id_mapel'     => (int)$data['id_mapel'],
-            'fase'         => in_array($data['fase'] ?? '', ['A', 'B', 'C', 'D', 'E', 'F'], true) ? $data['fase'] : 'E',
-            'tingkat'      => trim((string)($data['tingkat'] ?? 'X')),
-            'judul_proyek' => trim((string)($data['judul_proyek'] ?? 'Proyek Pembelajaran')),
-            'id_cp'        => !empty($data['id_cp']) ? (int)$data['id_cp'] : null,
-        ];
+        if ($id > 0) {
+            $payload = [];
+            foreach (['id_tp', 'id_smt', 'id_guru', 'id_mapel'] as $intField) {
+                if (isset($data[$intField])) {
+                    $payload[$intField] = (int)$data[$intField];
+                }
+            }
+            if (isset($data['fase']) && in_array($data['fase'], ['A', 'B', 'C', 'D', 'E', 'F'], true)) {
+                $payload['fase'] = $data['fase'];
+            }
+            if (isset($data['tingkat'])) {
+                $payload['tingkat'] = trim((string)$data['tingkat']);
+            }
+            if (isset($data['judul_proyek']) && trim((string)$data['judul_proyek']) !== '') {
+                $payload['judul_proyek'] = trim((string)$data['judul_proyek']);
+            }
+            if (array_key_exists('id_cp', $data)) {
+                $payload['id_cp'] = !empty($data['id_cp']) ? (int)$data['id_cp'] : null;
+            }
+        } else {
+            $payload = [
+                'id_tp'        => (int)$data['id_tp'],
+                'id_smt'       => (int)$data['id_smt'],
+                'id_guru'      => (int)$data['id_guru'],
+                'id_mapel'     => (int)$data['id_mapel'],
+                'fase'         => in_array($data['fase'] ?? '', ['A', 'B', 'C', 'D', 'E', 'F'], true) ? $data['fase'] : 'E',
+                'tingkat'      => trim((string)($data['tingkat'] ?? 'X')),
+                'judul_proyek' => trim((string)($data['judul_proyek'] ?? 'Proyek Pembelajaran')),
+                'id_cp'        => !empty($data['id_cp']) ? (int)$data['id_cp'] : null,
+            ];
+        }
 
         if (isset($data['data_tp_json'])) {
             $payload['data_tp_json'] = is_array($data['data_tp_json']) ? json_encode($data['data_tp_json'], JSON_UNESCAPED_UNICODE) : $data['data_tp_json'];

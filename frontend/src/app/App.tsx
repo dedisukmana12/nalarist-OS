@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api-client'
@@ -5,6 +6,8 @@ import type { BootstrapData } from '../types/api'
 import AppShell from './AppShell'
 import ExecutiveDashboardPage from '../features/eksekutif/ExecutiveDashboardPage'
 import { Skeleton } from '../components/ui/ui'
+
+const AiStudioPage = lazy(() => import('../features/ai-studio/AiStudioPage'))
 
 export default function App() {
   const { data, isLoading, error, refetch } = useQuery({
@@ -33,6 +36,14 @@ export default function App() {
       <Route element={<AppShell boot={data} />}>
         <Route index element={<Navigate to="eksekutif" replace />} />
         <Route path="eksekutif" element={<ExecutiveDashboardPage boot={data} />} />
+        <Route
+          path="ai-studio"
+          element={
+            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>}>
+              <AiStudioPage boot={data} />
+            </Suspense>
+          }
+        />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>

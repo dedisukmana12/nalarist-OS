@@ -67,6 +67,19 @@ class Aistudio extends CI_Controller
                 $this->smtActive->id_smt ?? 1
             );
         }
+
+        // Allow JSON request bodies (used by React SPA /api/v1/ai-studio/*) seamlessly alongside form POSTs
+        $ct = (string)$this->input->get_request_header('Content-Type', true);
+        if ($this->input->method() === 'post' && stripos($ct, 'application/json') !== false) {
+            $decoded = json_decode((string)file_get_contents('php://input'), true);
+            if (is_array($decoded)) {
+                foreach ($decoded as $k => $v) {
+                    if (!isset($_POST[$k])) {
+                        $_POST[$k] = $v;
+                    }
+                }
+            }
+        }
     }
 
     /**
@@ -77,11 +90,17 @@ class Aistudio extends CI_Controller
         $this->output
             ->set_status_header(200)
             ->set_content_type('application/json', 'utf-8')
+            ->set_header('Cache-Control: no-store')
             ->set_output(json_encode([
                 'success' => true,
                 'message' => $message,
-                'data'    => $data
-            ], JSON_UNESCAPED_UNICODE))
+                'data'    => $data,
+                'meta'    => [
+                    'tenant'      => defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default',
+                    'csrf_token'  => $this->security->get_csrf_hash(),
+                    'server_time' => date('Y-m-d H:i:s'),
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
             ->_display();
         exit;
     }
@@ -94,10 +113,17 @@ class Aistudio extends CI_Controller
         $this->output
             ->set_status_header($code)
             ->set_content_type('application/json', 'utf-8')
+            ->set_header('Cache-Control: no-store')
             ->set_output(json_encode([
                 'success' => false,
-                'message' => $message
-            ], JSON_UNESCAPED_UNICODE))
+                'code'    => $code === 401 ? 'UNAUTHENTICATED' : ($code === 403 ? 'FORBIDDEN' : 'API_ERROR'),
+                'message' => $message,
+                'meta'    => [
+                    'tenant'      => defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default',
+                    'csrf_token'  => $this->security->get_csrf_hash(),
+                    'server_time' => date('Y-m-d H:i:s'),
+                ],
+            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
             ->_display();
         exit;
     }
@@ -131,6 +157,38 @@ class Aistudio extends CI_Controller
             $this->load->view($viewPath, $data);
             $this->load->view('members/guru/templates/footer');
         }
+    }
+
+    /**
+     * API v1: Ringkasan data Studio AI Guru (stats, proyek, media, mapel, provider)
+     */
+    public function api_overview(): void
+    {
+        $guruId = $this->currentGuru ? (int)$this->currentGuru->id_guru : null;
+        $idTp   = (int)($this->tpActive->id_tp ?? 1);
+        $idSmt  = (int)($this->smtActive->id_smt ?? 1);
+
+        $stats      = $this->aistudio->getStatsSummary($guruId, $idTp, $idSmt);
+        $proyekList = $this->aistudio->getProyekList($guruId, $idTp, $idSmt, []);
+        $mediaList  = $this->aistudio->getMediaList($guruId, []);
+        $mapelList  = $this->db->select('id_mapel, nama_mapel, kode')->from('master_mapel')->order_by('nama_mapel', 'ASC')->get()->result();
+
+        $activeCfg   = $this->mantaaiclient->getActiveConfig();
+        $presetsMeta = MantaAiClient::getProviderPresets();
+        $providerKey = $activeCfg['provider'];
+        $providerLbl = isset($presetsMeta[$providerKey]) ? $presetsMeta[$providerKey]['label'] : ucfirst($providerKey);
+
+        $this->sendJsonSuccess([
+            'stats'       => $stats,
+            'proyek_list' => $proyekList,
+            'media_list'  => $mediaList,
+            'mapel_list'  => $mapelList,
+            'ai_provider' => [
+                'label'      => $providerLbl,
+                'model'      => $activeCfg['model'],
+                'configured' => ($providerKey === 'custom') || !MantaAiClient::isPlaceholderKey($activeCfg['api_key']),
+            ],
+        ], 'Data Studio AI Guru berhasil dimuat.');
     }
 
     /**
