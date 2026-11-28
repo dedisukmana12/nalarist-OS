@@ -113,6 +113,14 @@ $route['api/v1/ai-studio/gambar'] = 'aistudio/ajax_generate_gambar';
 $route['api/v1/ai-studio/media/publish'] = 'aistudio/ajax_publish_to_materi';
 $route['api/v1/ai-studio/media/delete'] = 'aistudio/ajax_delete_media';
 
+// Modern Web REST API v1 — Fase 4: Presensi, Keuangan & Kurikulum
+$route['api/v1/presensi/overview'] = 'api_v1/presensi_overview';
+$route['api/v1/presensi/izin/review'] = 'api_v1/presensi_review_izin';
+$route['api/v1/keuangan/overview'] = 'api_v1/keuangan_overview';
+$route['api/v1/keuangan/verifikasi'] = 'api_v1/keuangan_verifikasi';
+$route['api/v1/kurikulum/overview'] = 'api_v1/kurikulum_overview';
+$route['api/v1/kurikulum/perangkat/verify'] = 'api_v1/kurikulum_verify_perangkat';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

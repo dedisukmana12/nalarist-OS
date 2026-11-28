@@ -264,4 +264,203 @@ class Api_v1 extends CI_Controller
         $this->eks->updateIntervensiStatus($id, $status);
         $this->sendSuccess(['id' => $id, 'status' => $status], 'Status tindak lanjut EWS diperbarui.');
     }
+
+    // ------------------------------------------------------------------
+    // FASE 4A: PRESENSI & RADAR KBM (/api/v1/presensi/*)
+    // ------------------------------------------------------------------
+    protected function requirePresensiRole(): void
+    {
+        if (
+            !$this->ion_auth->is_admin()
+            && !$this->ion_auth->in_group('guru')
+            && !$this->ion_auth->in_group('kesiswaan')
+            && !$this->ion_auth->in_group('bk')
+        ) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses Presensi ditolak.');
+        }
+    }
+
+    public function presensi_overview()
+    {
+        $this->requireAuth();
+        $this->requirePresensiRole();
+        $this->load->model('Presensi_model', 'presensi');
+
+        $p       = $this->periode();
+        $today   = trim((string)$this->input->get('tanggal', true)) ?: date('Y-m-d');
+        $jamKe   = (int)$this->input->get('jam_ke') ?: (int)$this->presensi->getCurrentJamKeNow($p['id_tp'], $p['id_smt']);
+        if ($jamKe <= 0) $jamKe = 1;
+        $idKelas = (int)$this->input->get('id_kelas') ?: null;
+
+        $this->sendSuccess([
+            'tanggal'     => $today,
+            'jam_ke'      => $jamKe,
+            'gate_stats'  => $this->presensi->getTodayGateStats($p['id_tp'], $p['id_smt'], $today),
+            'recent_logs' => $this->presensi->getRecentGateLogs($today, 50, $idKelas),
+            'radar'       => $this->presensi->getRadarKbmLive($p['id_tp'], $p['id_smt'], $today, $jamKe),
+            'izin_ortu'   => $this->presensi->getIzinOrtuList($p['id_tp'], $p['id_smt'], null, $idKelas),
+            'wa_stats'    => $this->presensi->getWaOutboxStats(),
+            'kelas_list'  => $this->presensi->getActiveClassesWithTokensAndOfficers($p['id_tp'], $p['id_smt']),
+        ], 'Data Presensi & Radar KBM berhasil dimuat.');
+    }
+
+    public function presensi_review_izin()
+    {
+        $user = $this->requireAuth();
+        $this->requirePresensiRole();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        $this->load->model('Presensi_model', 'presensi');
+
+        $in        = $this->getJsonInput();
+        $id        = (int)($in['id'] ?? 0);
+        $keputusan = trim((string)($in['keputusan'] ?? ''));
+        $catatan   = trim((string)($in['catatan'] ?? ''));
+        if ($id <= 0 || !in_array($keputusan, ['disetujui', 'ditolak'], true)) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'ID izin dan keputusan (disetujui/ditolak) wajib valid.');
+        }
+        $ok = $this->presensi->reviewIzinOrtu($id, $keputusan, $catatan, (int)$user->id);
+        if (!$ok) {
+            $this->sendError(404, 'NOT_FOUND', 'Pengajuan izin tidak ditemukan.');
+        }
+        $this->sendSuccess(['id' => $id, 'keputusan' => $keputusan], 'Status pengajuan izin orang tua diperbarui.');
+    }
+
+    // ------------------------------------------------------------------
+    // FASE 4B: KEUANGAN SISWA (/api/v1/keuangan/*)
+    // ------------------------------------------------------------------
+    protected function requireKeuanganRole(): void
+    {
+        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('bendahara')) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses Keuangan khusus Administrator & Bendahara.');
+        }
+    }
+
+    public function keuangan_overview()
+    {
+        $this->requireAuth();
+        $this->requireKeuanganRole();
+        $this->load->model('Keuangan_model', 'keu');
+
+        $p = $this->periode();
+        $filters = [
+            'id_kelas' => (int)$this->input->get('id_kelas'),
+            'status'   => trim((string)$this->input->get('status', true)),
+        ];
+
+        $this->sendSuccess([
+            'period'             => $p,
+            'buku_kas'           => $this->keu->getBukuKasSummary(),
+            'pending_verifikasi' => $this->keu->getPendingVerifications(50),
+            'tagihan'            => $this->keu->getTagihanList($p['id_tp'], $p['id_smt'], $filters, 100),
+            'tunggakan'          => $this->keu->getLaporanTunggakan($p['id_tp'], $p['id_smt']),
+            'items'              => $this->keu->getItems(true),
+            'classes'            => $this->keu->getActiveClasses($p['id_tp'], $p['id_smt']),
+        ], 'Data Keuangan Siswa berhasil dimuat.');
+    }
+
+    public function keuangan_verifikasi()
+    {
+        $user = $this->requireAuth();
+        $this->requireKeuanganRole();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        $this->load->model('Keuangan_model', 'keu');
+
+        $in      = $this->getJsonInput();
+        $txId    = (int)($in['id'] ?? 0);
+        $approve = !empty($in['approve']);
+        $catatan = trim((string)($in['catatan'] ?? ''));
+        if ($txId <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'ID transaksi tidak valid.');
+        }
+        $res = $this->keu->verifyAndNotify($txId, $approve, (int)$user->id, $catatan);
+        if (empty($res['status'])) {
+            $this->sendError(404, 'NOT_FOUND', $res['message'] ?? 'Transaksi tidak ditemukan.');
+        }
+        $this->sendSuccess(['id' => $txId, 'approved' => $approve], $res['message'] ?? 'Verifikasi pembayaran berhasil.');
+    }
+
+    // ------------------------------------------------------------------
+    // FASE 4C: KURIKULUM & PERANGKAT AJAR (/api/v1/kurikulum/*)
+    // ------------------------------------------------------------------
+    protected function requireKurikulumRole(): void
+    {
+        if (
+            !$this->ion_auth->is_admin()
+            && !$this->ion_auth->in_group('guru')
+            && !$this->ion_auth->in_group('kesiswaan')
+            && !$this->ion_auth->in_group('bk')
+            && !$this->ion_auth->in_group('bendahara')
+        ) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses Kurikulum ditolak.');
+        }
+    }
+
+    public function kurikulum_overview()
+    {
+        $this->requireAuth();
+        $this->requireKurikulumRole();
+        $this->load->model('Kurikulum_model', 'kurikulum');
+
+        $p       = $this->periode();
+        $setting = $this->dashboard->getSetting();
+        $dokumen = $this->kurikulum->getOrCreateDokumen($p['id_tp'], $p['id_smt'], $setting);
+        $disc    = json_decode((string)$dokumen->discovery_json, true);
+        if (!is_array($disc)) $disc = $this->kurikulum->getEmptyDiscoveryStructure();
+
+        $this->sendSuccess([
+            'period'          => $p,
+            'dokumen'         => [
+                'id'           => (int)$dokumen->id,
+                'judul'        => $dokumen->judul_dokumen ?? 'KURMA / KSP',
+                'mode_naungan' => $dokumen->mode_naungan ?? 'kemenag',
+                'status'       => $dokumen->status ?? 'draft',
+                'updated_at'   => $dokumen->updated_at ?? null,
+            ],
+            'progress'        => $this->kurikulum->getProgressSummary((int)$dokumen->id, $disc),
+            'babs'            => $this->kurikulum->getBabList((int)$dokumen->id),
+            'proker_stats'    => $this->kurikulum->getProkerStats($p['id_tp']),
+            'proker_list'     => $this->kurikulum->getProkerList($p['id_tp']),
+            'perangkat_stats' => $this->kurikulum->getPerangkatStats($p['id_tp'], $p['id_smt']),
+            'perangkat_list'  => $this->kurikulum->getPerangkatList($p['id_tp'], $p['id_smt'], []),
+            'cp_bank_count'   => count($this->kurikulum->getCpBankList()),
+        ], 'Data Kurikulum & Perangkat Ajar berhasil dimuat.');
+    }
+
+    public function kurikulum_verify_perangkat()
+    {
+        $user = $this->requireAuth();
+        $this->requireKurikulumRole();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        $this->load->model('Kurikulum_model', 'kurikulum');
+
+        // Hanya Admin / Kepsek / Waka yang boleh memverifikasi perangkat ajar
+        $canVerify = $this->ion_auth->is_admin();
+        if (!$canVerify) {
+            $p = $this->periode();
+            $g = $this->dashboard->getDataGuruByUserId($user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1);
+            $canVerify = $g && in_array((int)($g->id_jabatan ?? 0), [1, 2], true);
+        }
+        if (!$canVerify) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya Admin / Kepala Sekolah / Wakil Kepala yang dapat memverifikasi perangkat ajar.');
+        }
+
+        $in      = $this->getJsonInput();
+        $id      = (int)($in['id'] ?? 0);
+        $status  = trim((string)($in['status_verifikasi'] ?? ''));
+        $catatan = trim((string)($in['catatan_wakamad'] ?? ''));
+        if ($id <= 0 || !in_array($status, ['diajukan', 'revisi', 'disahkan'], true)) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'ID dan status verifikasi (diajukan/revisi/disahkan) wajib valid.');
+        }
+        if ($this->db->where('id', $id)->count_all_results('kurikulum_perangkat_ajar') === 0) {
+            $this->sendError(404, 'NOT_FOUND', 'Perangkat ajar tidak ditemukan.');
+        }
+        $this->kurikulum->verifyPerangkat($id, $status, $catatan, (int)$user->id);
+        $this->sendSuccess(['id' => $id, 'status_verifikasi' => $status], 'Status verifikasi perangkat ajar diperbarui.');
+    }
 }

@@ -8,6 +8,11 @@ import ExecutiveDashboardPage from '../features/eksekutif/ExecutiveDashboardPage
 import { Skeleton } from '../components/ui/ui'
 
 const AiStudioPage = lazy(() => import('../features/ai-studio/AiStudioPage'))
+const PresensiPage = lazy(() => import('../features/presensi/PresensiPage'))
+const KeuanganPage = lazy(() => import('../features/keuangan/KeuanganPage'))
+const KurikulumPage = lazy(() => import('../features/kurikulum/KurikulumPage'))
+
+const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
 export default function App() {
   const { data, isLoading, error, refetch } = useQuery({
@@ -38,11 +43,19 @@ export default function App() {
         <Route path="eksekutif" element={<ExecutiveDashboardPage boot={data} />} />
         <Route
           path="ai-studio"
-          element={
-            <Suspense fallback={<div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>}>
-              <AiStudioPage boot={data} />
-            </Suspense>
-          }
+          element={<Suspense fallback={<PageFallback />}><AiStudioPage boot={data} /></Suspense>}
+        />
+        <Route
+          path="presensi"
+          element={<Suspense fallback={<PageFallback />}><PresensiPage boot={data} /></Suspense>}
+        />
+        <Route
+          path="keuangan"
+          element={<Suspense fallback={<PageFallback />}><KeuanganPage boot={data} /></Suspense>}
+        />
+        <Route
+          path="kurikulum"
+          element={<Suspense fallback={<PageFallback />}><KurikulumPage boot={data} /></Suspense>}
         />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>
