@@ -744,4 +744,181 @@ class Api_v1 extends CI_Controller
         $this->db->where('id_mapel', $id)->delete('master_mapel');
         $this->sendSuccess(['id_mapel' => $id], 'Mata pelajaran berhasil dihapus.');
     }
+
+    // ------------------------------------------------------------------
+    // FASE 6A: CBT COMMAND CENTER (/api/v1/cbt/*)
+    // ------------------------------------------------------------------
+    public function cbt_overview()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $p   = $this->periode();
+        $pag = $this->paginationParams();
+
+        $totalBank = $this->db->table_exists('cbt_bank_soal') ? (int)$this->db->count_all('cbt_bank_soal') : 0;
+        $totalSoal = $this->db->table_exists('cbt_soal') ? (int)$this->db->count_all('cbt_soal') : 0;
+        $jadwalAktif = $this->db->table_exists('cbt_jadwal')
+            ? (int)$this->db->where('status', 1)->count_all_results('cbt_jadwal')
+            : 0;
+        $tokenRow = $this->db->table_exists('cbt_token')
+            ? $this->db->order_by('id_token', 'DESC')->limit(1)->get('cbt_token')->row()
+            : null;
+
+        $bankItems = [];
+        $bankTotal = 0;
+        if ($this->db->table_exists('cbt_bank_soal')) {
+            $applyBank = function () use ($pag) {
+                $this->db->from('cbt_bank_soal b')
+                    ->join('master_mapel mm', 'mm.id_mapel = b.bank_mapel_id', 'left')
+                    ->join('master_guru mg', 'mg.id_guru = b.bank_guru_id', 'left');
+                if ($pag['search'] !== '') {
+                    $this->db->group_start()
+                        ->like('b.bank_kode', $pag['search'])
+                        ->or_like('b.bank_nama', $pag['search'])
+                        ->or_like('mm.nama_mapel', $pag['search'])
+                        ->group_end();
+                }
+            };
+            $applyBank();
+            $bankTotal = (int)$this->db->count_all_results();
+            $applyBank();
+            $bankItems = $this->db
+                ->select('b.id_bank, b.bank_kode, b.bank_nama, b.bank_level, b.jml_soal, b.jml_esai, b.status, b.status_soal, mm.nama_mapel, mg.nama_guru')
+                ->order_by('b.id_bank', 'DESC')
+                ->limit($pag['per_page'], $pag['offset'])
+                ->get()->result();
+        }
+
+        $jadwalItems = [];
+        if ($this->db->table_exists('cbt_jadwal')) {
+            $jadwalItems = $this->db
+                ->select('j.id_jadwal, j.tgl_mulai, j.tgl_selesai, j.durasi_ujian, j.status, j.token, b.bank_kode, b.bank_nama, mm.nama_mapel')
+                ->from('cbt_jadwal j')
+                ->join('cbt_bank_soal b', 'b.id_bank = j.id_bank', 'left')
+                ->join('master_mapel mm', 'mm.id_mapel = b.bank_mapel_id', 'left')
+                ->order_by('j.id_jadwal', 'DESC')
+                ->limit(50)
+                ->get()->result();
+        }
+
+        $this->sendSuccess([
+            'period' => $p,
+            'stats'  => [
+                'total_bank'   => $totalBank,
+                'total_soal'   => $totalSoal,
+                'jadwal_aktif' => $jadwalAktif,
+                'token_aktif'  => $tokenRow ? $tokenRow->token : '-',
+                'token_updated'=> $tokenRow ? $tokenRow->updated : null,
+            ],
+            'bank_list'   => $bankItems,
+            'jadwal_list' => $jadwalItems,
+        ], 'Data CBT Command Center berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $bankTotal,
+            'total_pages' => max(1, (int)ceil($bankTotal / $pag['per_page'])),
+        ]);
+    }
+
+    public function cbt_refresh_token()
+    {
+        $this->requireAuth();
+        $this->requireAdmin();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        if (!$this->db->table_exists('cbt_token')) {
+            $this->sendError(500, 'TABLE_MISSING', 'Tabel cbt_token tidak tersedia.');
+        }
+        $chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        $token = '';
+        for ($i = 0; $i < 6; $i++) {
+            $token .= $chars[random_int(0, strlen($chars) - 1)];
+        }
+        $now = date('Y-m-d H:i:s');
+        $row = $this->db->order_by('id_token', 'DESC')->limit(1)->get('cbt_token')->row();
+        if ($row) {
+            $this->db->where('id_token', $row->id_token)->update('cbt_token', ['token' => $token, 'updated' => $now]);
+        } else {
+            $this->db->insert('cbt_token', ['token' => $token, 'auto' => 0, 'jarak' => 1, 'updated' => $now]);
+        }
+        $this->sendSuccess(['token' => $token, 'updated' => $now], 'Token ujian CBT berhasil diperbarui.');
+    }
+
+    // ------------------------------------------------------------------
+    // FASE 6B: RAPOR MERDEKA & 8DPL (/api/v1/rapor/*)
+    // ------------------------------------------------------------------
+    public function rapor_overview()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $p   = $this->periode();
+        $pag = $this->paginationParams();
+
+        $rataNilai   = 0.0;
+        $tpTercapai  = 0;
+        $tpBimbingan = 0;
+        $nilaiItems  = [];
+        $nilaiTotal  = 0;
+        $projekItems = [];
+
+        if ($this->db->table_exists('rm_nilai_akhir')) {
+            $avg = $this->db->select_avg('nilai_akhir')->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->get('rm_nilai_akhir')->row();
+            $rataNilai = $avg && $avg->nilai_akhir !== null ? round((float)$avg->nilai_akhir, 1) : 0.0;
+
+            $applyNilai = function () use ($p, $pag) {
+                $this->db->from('rm_nilai_akhir n')
+                    ->join('master_siswa s', 's.id_siswa = n.id_siswa', 'left')
+                    ->join('master_kelas mk', 'mk.id_kelas = n.id_kelas', 'left')
+                    ->join('master_mapel mm', 'mm.id_mapel = n.id_mapel', 'left')
+                    ->where(['n.id_tp' => $p['id_tp'], 'n.id_smt' => $p['id_smt']]);
+                if ($pag['search'] !== '') {
+                    $this->db->group_start()
+                        ->like('s.nama', $pag['search'])
+                        ->or_like('mk.nama_kelas', $pag['search'])
+                        ->or_like('mm.nama_mapel', $pag['search'])
+                        ->group_end();
+                }
+            };
+            $applyNilai();
+            $nilaiTotal = (int)$this->db->count_all_results();
+            $applyNilai();
+            $nilaiItems = $this->db
+                ->select('n.id, n.nilai_sumatif_lingkup, n.nilai_sas, n.nilai_akhir, s.nama AS nama_siswa, s.nis, mk.nama_kelas, mm.nama_mapel')
+                ->order_by('n.nilai_akhir', 'DESC')
+                ->limit($pag['per_page'], $pag['offset'])
+                ->get()->result();
+        }
+
+        if ($this->db->table_exists('rm_nilai_tp')) {
+            $tpTercapai  = (int)$this->db->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'status_kktp' => 'tercapai'])->count_all_results('rm_nilai_tp');
+            $tpBimbingan = (int)$this->db->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'status_kktp' => 'perlu_bimbingan'])->count_all_results('rm_nilai_tp');
+        }
+
+        if ($this->db->table_exists('rm_p5_projek')) {
+            $projekItems = $this->db
+                ->select('id, fase, tingkat, tema, judul_projek, status, created_at')
+                ->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])
+                ->order_by('id', 'DESC')
+                ->limit(30)
+                ->get('rm_p5_projek')->result();
+        }
+
+        $this->sendSuccess([
+            'period' => $p,
+            'stats'  => [
+                'rata_nilai'   => $rataNilai,
+                'tp_tercapai'  => $tpTercapai,
+                'tp_bimbingan' => $tpBimbingan,
+                'total_projek' => count($projekItems),
+            ],
+            'nilai_list'  => $nilaiItems,
+            'projek_list' => $projekItems,
+        ], 'Data Rapor Merdeka & 8DPL berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $nilaiTotal,
+            'total_pages' => max(1, (int)ceil($nilaiTotal / $pag['per_page'])),
+        ]);
+    }
 }

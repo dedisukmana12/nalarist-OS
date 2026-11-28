@@ -130,6 +130,11 @@ $route['api/v1/master/mapel'] = 'api_v1/master_mapel';
 $route['api/v1/master/mapel/save'] = 'api_v1/master_save_mapel';
 $route['api/v1/master/mapel/delete'] = 'api_v1/master_delete_mapel';
 
+// Modern Web REST API v1 — Fase 6: CBT Command Center & Rapor Merdeka 8DPL
+$route['api/v1/cbt/overview'] = 'api_v1/cbt_overview';
+$route['api/v1/cbt/token/refresh'] = 'api_v1/cbt_refresh_token';
+$route['api/v1/rapor/overview'] = 'api_v1/rapor_overview';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;
