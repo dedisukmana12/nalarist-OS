@@ -1,6 +1,14 @@
 import { z } from 'zod'
 
-export interface ApiMeta { tenant: string; csrf_token: string; server_time: string }
+export interface ApiMeta {
+  tenant: string
+  csrf_token: string
+  server_time: string
+  page?: number
+  per_page?: number
+  total?: number
+  total_pages?: number
+}
 export interface ApiSuccess<T> { success: true; message: string; data: T; meta: ApiMeta }
 export interface ApiFailure { success: false; code: string; message: string; errors?: Record<string, string[]> }
 

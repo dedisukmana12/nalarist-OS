@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
+import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
 import type { BootstrapData } from '../types/api'
 import { cn } from '../lib/utils'
 
@@ -68,6 +68,13 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
             className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
           >
             <BookOpen size={16} /> Kurikulum & Perangkat
+          </NavLink>
+          <NavLink
+            to="master"
+            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+          >
+            <Database size={16} /> Data Master
           </NavLink>
           <a href="/dashboard" className={cn(item, inactiveItem)}>
             <Home size={16} /> Tampilan Klasik <ExternalLink size={12} className="ml-auto opacity-60" />

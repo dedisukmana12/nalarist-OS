@@ -11,6 +11,7 @@ const AiStudioPage = lazy(() => import('../features/ai-studio/AiStudioPage'))
 const PresensiPage = lazy(() => import('../features/presensi/PresensiPage'))
 const KeuanganPage = lazy(() => import('../features/keuangan/KeuanganPage'))
 const KurikulumPage = lazy(() => import('../features/kurikulum/KurikulumPage'))
+const DataMasterPage = lazy(() => import('../features/master/DataMasterPage'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -56,6 +57,10 @@ export default function App() {
         <Route
           path="kurikulum"
           element={<Suspense fallback={<PageFallback />}><KurikulumPage boot={data} /></Suspense>}
+        />
+        <Route
+          path="master"
+          element={<Suspense fallback={<PageFallback />}><DataMasterPage boot={data} /></Suspense>}
         />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>

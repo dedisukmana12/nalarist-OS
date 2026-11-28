@@ -463,4 +463,285 @@ class Api_v1 extends CI_Controller
         $this->kurikulum->verifyPerangkat($id, $status, $catatan, (int)$user->id);
         $this->sendSuccess(['id' => $id, 'status_verifikasi' => $status], 'Status verifikasi perangkat ajar diperbarui.');
     }
+
+    // ------------------------------------------------------------------
+    // FASE 5: DATA MASTER SERVER-SIDE PAGINATION (/api/v1/master/*)
+    // Strangler Pattern replacing obfuscated Datasiswa/Dataguru/Datakelas/Datamapel
+    // ------------------------------------------------------------------
+    protected function requireAdmin(): void
+    {
+        if (!$this->ion_auth->is_admin()) {
+            $this->sendError(403, 'FORBIDDEN', 'Aksi ini khusus Administrator.');
+        }
+    }
+
+    protected function paginationParams(): array
+    {
+        $page    = max(1, (int)$this->input->get('page'));
+        $perPage = (int)$this->input->get('per_page');
+        if ($perPage < 5) $perPage = 20;
+        if ($perPage > 100) $perPage = 100;
+        $search  = trim((string)$this->input->get('search', true));
+        $sortDir = strtolower(trim((string)$this->input->get('sort_dir', true))) === 'desc' ? 'DESC' : 'ASC';
+        return [
+            'page'     => $page,
+            'per_page' => $perPage,
+            'offset'   => ($page - 1) * $perPage,
+            'search'   => $search,
+            'sort_dir' => $sortDir,
+        ];
+    }
+
+    public function master_stats()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $p = $this->periode();
+
+        $totalSiswa = $this->db->table_exists('master_siswa') ? (int)$this->db->count_all('master_siswa') : 0;
+        $totalGuru  = $this->db->table_exists('master_guru') ? (int)$this->db->count_all('master_guru') : 0;
+        $totalMapel = $this->db->table_exists('master_mapel') ? (int)$this->db->count_all('master_mapel') : 0;
+        $kelasRows  = $this->db->table_exists('master_kelas')
+            ? $this->db->select('id_kelas, nama_kelas, kode_kelas, level_id')
+                ->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])
+                ->order_by('level_id', 'ASC')
+                ->order_by('nama_kelas', 'ASC')
+                ->get('master_kelas')->result()
+            : [];
+
+        $this->sendSuccess([
+            'total_siswa'   => $totalSiswa,
+            'total_guru'    => $totalGuru,
+            'total_kelas'   => count($kelasRows),
+            'total_mapel'   => $totalMapel,
+            'kelas_options' => $kelasRows,
+        ], 'Ringkasan Data Master berhasil dimuat.');
+    }
+
+    public function master_siswa()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $p   = $this->periode();
+        $pag = $this->paginationParams();
+        $idKelas = (int)$this->input->get('id_kelas');
+
+        $sortMap = ['nama' => 's.nama', 'nis' => 's.nis', 'nama_kelas' => 'mk.nama_kelas'];
+        $sortBy  = $sortMap[strtolower((string)$this->input->get('sort_by', true))] ?? 's.nama';
+
+        $applyFilters = function () use ($p, $pag, $idKelas) {
+            $this->db->from('master_siswa s')
+                ->join('kelas_siswa ks', 'ks.id_siswa = s.id_siswa AND ks.id_tp = ' . (int)$p['id_tp'] . ' AND ks.id_smt = ' . (int)$p['id_smt'], 'left')
+                ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
+            if ($idKelas > 0) {
+                $this->db->where('ks.id_kelas', $idKelas);
+            }
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('s.nama', $pag['search'])
+                    ->or_like('s.nis', $pag['search'])
+                    ->or_like('s.nisn', $pag['search'])
+                    ->or_like('s.username', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyFilters();
+        $total = (int)$this->db->count_all_results();
+
+        $applyFilters();
+        $items = $this->db
+            ->select('s.id_siswa, s.nis, s.nisn, s.nama, s.jenis_kelamin, s.username, s.hp, s.tahun_masuk, ks.id_kelas, mk.nama_kelas')
+            ->order_by($sortBy, $pag['sort_dir'])
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $this->sendSuccess(['items' => $items], 'Data siswa berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function master_guru()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $pag = $this->paginationParams();
+
+        $sortMap = ['nama_guru' => 'nama_guru', 'nip' => 'nip', 'kode_guru' => 'kode_guru'];
+        $sortBy  = $sortMap[strtolower((string)$this->input->get('sort_by', true))] ?? 'nama_guru';
+
+        $applyFilters = function () use ($pag) {
+            $this->db->from('master_guru');
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('nama_guru', $pag['search'])
+                    ->or_like('nip', $pag['search'])
+                    ->or_like('nuptk', $pag['search'])
+                    ->or_like('kode_guru', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyFilters();
+        $total = (int)$this->db->count_all_results();
+
+        $applyFilters();
+        $items = $this->db
+            ->select('id_guru, nip, nuptk, nama_guru, kode_guru, username, email, no_hp, jenis_kelamin, status_pegawai, status_aktif')
+            ->order_by($sortBy, $pag['sort_dir'])
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $this->sendSuccess(['items' => $items], 'Data guru berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function master_kelas()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $p   = $this->periode();
+        $pag = $this->paginationParams();
+
+        $applyFilters = function () use ($p, $pag) {
+            $this->db->from('master_kelas mk')
+                ->join('master_guru mg', 'mg.id_guru = mk.guru_id', 'left')
+                ->where(['mk.id_tp' => $p['id_tp'], 'mk.id_smt' => $p['id_smt']]);
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('mk.nama_kelas', $pag['search'])
+                    ->or_like('mk.kode_kelas', $pag['search'])
+                    ->or_like('mg.nama_guru', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyFilters();
+        $total = (int)$this->db->count_all_results();
+
+        $applyFilters();
+        $items = $this->db
+            ->select('mk.id_kelas, mk.nama_kelas, mk.kode_kelas, mk.level_id, mg.nama_guru AS nama_wali, (SELECT COUNT(*) FROM kelas_siswa ks WHERE ks.id_kelas = mk.id_kelas AND ks.id_tp = mk.id_tp AND ks.id_smt = mk.id_smt) AS total_siswa', false)
+            ->order_by('mk.level_id', 'ASC')
+            ->order_by('mk.nama_kelas', $pag['sort_dir'])
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $this->sendSuccess(['items' => $items], 'Data kelas berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function master_mapel()
+    {
+        $this->requireAuth();
+        $this->requireAdminOrGuru();
+        $pag = $this->paginationParams();
+
+        $applyFilters = function () use ($pag) {
+            $this->db->from('master_mapel');
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('nama_mapel', $pag['search'])
+                    ->or_like('kode', $pag['search'])
+                    ->or_like('kelompok', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyFilters();
+        $total = (int)$this->db->count_all_results();
+
+        $applyFilters();
+        $items = $this->db
+            ->select('id_mapel, nama_mapel, kode, kelompok, status, deletable, urutan_tampil')
+            ->order_by('urutan_tampil', 'ASC')
+            ->order_by('nama_mapel', $pag['sort_dir'])
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $this->sendSuccess(['items' => $items], 'Data mata pelajaran berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function master_save_mapel()
+    {
+        $this->requireAuth();
+        $this->requireAdmin();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+
+        $in       = $this->getJsonInput();
+        $id       = (int)($in['id_mapel'] ?? 0);
+        $nama     = trim((string)($in['nama_mapel'] ?? ''));
+        $kode     = strtoupper(trim((string)($in['kode'] ?? '')));
+        $kelompok = strtoupper(trim((string)($in['kelompok'] ?? 'A'))) ?: 'A';
+        $status   = isset($in['status']) ? (int)$in['status'] : 1;
+
+        $errors = [];
+        if (mb_strlen($nama) < 2) $errors['nama_mapel'] = ['Nama mapel minimal 2 karakter.'];
+        if (mb_strlen($kode) < 2) $errors['kode'] = ['Kode mapel minimal 2 karakter.'];
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data mata pelajaran tidak valid.', $errors);
+        }
+
+        $payload = [
+            'nama_mapel' => $nama,
+            'kode'       => substr($kode, 0, 20),
+            'kelompok'   => substr($kelompok, 0, 5),
+            'status'     => $status ? 1 : 0,
+        ];
+
+        if ($id > 0) {
+            if ($this->db->where('id_mapel', $id)->count_all_results('master_mapel') === 0) {
+                $this->sendError(404, 'NOT_FOUND', 'Mata pelajaran tidak ditemukan.');
+            }
+            $this->db->where('id_mapel', $id)->update('master_mapel', $payload);
+            $this->sendSuccess(['id_mapel' => $id], 'Mata pelajaran berhasil diperbarui.');
+        }
+
+        $payload['deletable'] = 1;
+        $payload['urutan_tampil'] = 99;
+        $this->db->insert('master_mapel', $payload);
+        $newId = (int)$this->db->insert_id();
+        $this->sendSuccess(['id_mapel' => $newId], 'Mata pelajaran baru berhasil ditambahkan.', [], 201);
+    }
+
+    public function master_delete_mapel()
+    {
+        $this->requireAuth();
+        $this->requireAdmin();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        $in = $this->getJsonInput();
+        $id = (int)($in['id_mapel'] ?? 0);
+        if ($id <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'ID mata pelajaran tidak valid.');
+        }
+        $row = $this->db->get_where('master_mapel', ['id_mapel' => $id])->row();
+        if (!$row) {
+            $this->sendError(404, 'NOT_FOUND', 'Mata pelajaran tidak ditemukan.');
+        }
+        if ((int)($row->deletable ?? 0) === 0) {
+            $this->sendError(403, 'FORBIDDEN', 'Mata pelajaran bawaan sistem tidak dapat dihapus.');
+        }
+        $this->db->where('id_mapel', $id)->delete('master_mapel');
+        $this->sendSuccess(['id_mapel' => $id], 'Mata pelajaran berhasil dihapus.');
+    }
 }
