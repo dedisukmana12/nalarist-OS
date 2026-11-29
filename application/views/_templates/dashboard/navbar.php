@@ -2,6 +2,7 @@
 $nav_avatar = empty($profile->foto) ? base_url('assets/img/user.jpg') : base_url($profile->foto);
 $nav_name   = empty($profile->nama_lengkap) ? 'Administrator' : $profile->nama_lengkap;
 $nav_role   = empty($profile->jabatan) ? 'Administrator' : $profile->jabatan;
+$can_modern_spa = isset($this->ion_auth) && ($this->ion_auth->is_admin() || !$this->ion_auth->in_group(['siswa', 'orangtua', 'alumni']));
 ?>
 <!-- Executive Top Navbar -->
 <nav class="main-header navbar navbar-expand navbar-light">
@@ -29,6 +30,19 @@ $nav_role   = empty($profile->jabatan) ? 'Administrator' : $profile->jabatan;
 
     <!-- Right controls -->
     <ul class="navbar-nav ml-auto align-items-center" style="gap: 0.45rem;">
+        <?php if ($can_modern_spa): ?>
+        <!-- Switch to Modern React SPA -->
+        <li class="nav-item d-none d-md-block">
+            <a href="<?= base_url('app/eksekutif') ?>"
+               class="d-inline-flex align-items-center"
+               title="Buka Antarmuka Baru NOS Modern (Beta)"
+               style="gap: 0.4rem; padding: 0.36rem 0.85rem; border-radius: 9999px; background: linear-gradient(135deg, #0d9488 0%, #0f766e 100%); color: #ffffff; font-size: 0.78rem; font-weight: 600; text-decoration: none; box-shadow: 0 2px 6px rgba(13, 148, 136, 0.28); white-space: nowrap;">
+                <?= nos_icon('sparkles', 14) ?>
+                <span>Coba NOS Modern</span>
+            </a>
+        </li>
+        <?php endif; ?>
+
         <!-- Command Palette Quick Search -->
         <li class="nav-item d-none d-lg-block">
             <button type="button" class="nos-cmd-trigger" data-nos-cmd-open title="Cari Menu Cepat (Ctrl+K)">
@@ -75,6 +89,11 @@ $nav_role   = empty($profile->jabatan) ? 'Administrator' : $profile->jabatan;
                     <div class="text-muted" style="font-size: 0.74rem;"><?= html_escape($nav_role) ?></div>
                 </div>
                 <div class="dropdown-divider"></div>
+                <?php if ($can_modern_spa): ?>
+                <a class="dropdown-item font-weight-bold" href="<?= base_url('app/eksekutif') ?>" style="color: #0d9488;">
+                    <?= nos_icon('sparkles', 15) ?> <span>Buka NOS Modern</span>
+                </a>
+                <?php endif; ?>
                 <a class="dropdown-item" href="<?= base_url('settings') ?>">
                     <?= nos_icon('school', 15) ?> <span>Profil Sekolah</span>
                 </a>
