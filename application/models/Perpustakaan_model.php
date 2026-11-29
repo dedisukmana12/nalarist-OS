@@ -6,6 +6,39 @@ class Perpustakaan_model extends CI_Model
     public function __construct()
     {
         parent::__construct();
+        $this->ensureTables();
+    }
+
+    protected function ensureTables(): void
+    {
+        if ($this->db->table_exists('perpustakaan_sirkulasi')
+            && !$this->db->field_exists('kondisi_kembali', 'perpustakaan_sirkulasi')) {
+            $this->db->query("ALTER TABLE `perpustakaan_sirkulasi`
+                ADD `kondisi_kembali` ENUM('baik','rusak_ringan','rusak_berat','hilang') NULL DEFAULT NULL
+                AFTER `tanggal_kembali`");
+        }
+        if (!$this->db->table_exists('wa_outbox')) {
+            $this->db->query("CREATE TABLE IF NOT EXISTS `wa_outbox` (
+                `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+                `tujuan` VARCHAR(30) NOT NULL,
+                `nama_penerima` VARCHAR(120) NULL,
+                `pesan` TEXT NOT NULL,
+                `jenis` VARCHAR(40) NOT NULL DEFAULT 'umum',
+                `id_siswa` INT NULL,
+                `id_guru` INT NULL,
+                `ref_id` BIGINT UNSIGNED NULL,
+                `status` ENUM('antri','diproses','terkirim','gagal','dilewati_mode_off') NOT NULL DEFAULT 'antri',
+                `mode_kirim` VARCHAR(32) NULL,
+                `percobaan` TINYINT UNSIGNED NOT NULL DEFAULT 0,
+                `jadwal_kirim` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `terkirim_at` DATETIME NULL,
+                `error` TEXT NULL,
+                `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                KEY `idx_status_jadwal` (`status`,`jadwal_kirim`),
+                KEY `idx_created` (`created_at`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        }
     }
 
     public function getBukuList($limit = 100, $offset = 0, $kategori = null, $format = null, $search = null)
@@ -90,92 +123,127 @@ class Perpustakaan_model extends CI_Model
 
     public function pinjamBuku($barcodeBuku, $idSiswa, $durasiHari = 7, $catatan = '')
     {
-        $buku = $this->getBukuByBarcode($barcodeBuku);
+        $this->db->trans_begin();
+        $buku = $this->db->query('SELECT * FROM perpustakaan_buku WHERE barcode_buku = ? LIMIT 1 FOR UPDATE', [trim((string)$barcodeBuku)])->row();
         if (!$buku) {
+            $this->db->trans_rollback();
             return ['ok' => false, 'error' => 'Buku dengan barcode ' . $barcodeBuku . ' tidak ditemukan.'];
         }
-        if ($buku->stok_tersedia < 1) {
+        if ((int)$buku->stok_tersedia < 1) {
+            $this->db->trans_rollback();
             return ['ok' => false, 'error' => 'Stok buku "' . $buku->judul . '" sedang habis.'];
         }
 
         $siswa = $this->db->get_where('master_siswa', ['id_siswa' => (int)$idSiswa])->row();
         if (!$siswa) {
+            $this->db->trans_rollback();
             return ['ok' => false, 'error' => 'Data santri/siswa tidak ditemukan.'];
         }
-
-        // Cek apakah siswa sedang meminjam buku yang sama dan belum dikembalikan
         $alreadyBorrowed = $this->db->get_where('perpustakaan_sirkulasi', [
-            'id_buku'  => $buku->id,
+            'id_buku' => $buku->id,
             'id_siswa' => $siswa->id_siswa,
-            'status'   => 'dipinjam'
+            'status' => 'dipinjam',
         ])->num_rows();
-
         if ($alreadyBorrowed > 0) {
+            $this->db->trans_rollback();
             return ['ok' => false, 'error' => $siswa->nama . ' masih meminjam buku ini dan belum mengembalikannya.'];
         }
 
         $tglPinjam = date('Y-m-d');
-        $batasKembali = date('Y-m-d', strtotime("+{$durasiHari} days"));
+        $batasKembali = date('Y-m-d', strtotime('+' . max(1, (int)$durasiHari) . ' days'));
         $kodeTrx = 'TRX-' . date('ymd') . '-' . mt_rand(1000, 9999);
-
         $payload = [
             'kode_transaksi' => $kodeTrx,
-            'id_buku'        => $buku->id,
-            'id_siswa'       => $siswa->id_siswa,
+            'id_buku' => $buku->id,
+            'id_siswa' => $siswa->id_siswa,
             'tanggal_pinjam' => $tglPinjam,
-            'batas_kembali'  => $batasKembali,
-            'status'         => 'dipinjam',
-            'catatan'        => $catatan,
+            'batas_kembali' => $batasKembali,
+            'status' => 'dipinjam',
+            'catatan' => $catatan,
         ];
+        $inserted = $this->db->insert('perpustakaan_sirkulasi', $payload);
+        $sirkulasiId = $inserted ? (int)$this->db->insert_id() : 0;
+        $stockUpdated = $inserted && $this->db->where('id', $buku->id)
+            ->set('stok_tersedia', 'stok_tersedia - 1', false)->update('perpustakaan_buku');
+        if ($this->db->trans_status() === false || $sirkulasiId <= 0 || !$stockUpdated) {
+            $this->db->trans_rollback();
+            return ['ok' => false, 'error' => 'Peminjaman gagal diproses.'];
+        }
+        $this->db->trans_commit();
 
-        $this->db->insert('perpustakaan_sirkulasi', $payload);
-        $sirkulasiId = $this->db->insert_id();
-
-        // Kurangi stok buku
-        $this->db->where('id', $buku->id)->set('stok_tersedia', 'stok_tersedia - 1', false)->update('perpustakaan_buku');
-
-        // Trigger Notifikasi WhatsApp ke Wali / Siswa jika ada nomor HP
-        $this->sendWaNotifPinjam($siswa, $buku, $batasKembali);
+        $phone = $siswa->hp ?: ($siswa->nohp_ayah ?: ($siswa->nohp_ibu ?: null));
+        $message = "Informasi Peminjaman Perpustakaan\n\n"
+            . "Santri/siswa *{$siswa->nama}* telah meminjam buku:\n"
+            . "Judul: *{$buku->judul}*\nBarcode: {$buku->barcode_buku}\n"
+            . "Batas pengembalian: *{$batasKembali}*\n\nMohon dijaga dengan baik dan dikembalikan tepat waktu.";
+        $waId = $phone ? $this->enqueueWa($phone, $siswa->nama, $message, 'perpustakaan_pinjam', (int)$siswa->id_siswa, $sirkulasiId) : 0;
 
         return [
-            'ok'             => true,
-            'sirkulasi_id'   => $sirkulasiId,
+            'ok' => true,
+            'sirkulasi_id' => $sirkulasiId,
             'kode_transaksi' => $kodeTrx,
-            'judul'          => $buku->judul,
-            'nama_siswa'     => $siswa->nama,
-            'batas_kembali'  => $batasKembali,
+            'judul' => $buku->judul,
+            'nama_siswa' => $siswa->nama,
+            'batas_kembali' => $batasKembali,
+            'wa_outbox_id' => $waId,
         ];
     }
 
     public function kembalikanBuku($sirkulasiId, $kondisi = 'baik')
     {
-        $sirkulasi = $this->db->get_where('perpustakaan_sirkulasi', ['id' => (int)$sirkulasiId])->row();
+        if (!in_array($kondisi, ['baik', 'rusak_ringan', 'rusak_berat', 'hilang'], true)) {
+            return ['ok' => false, 'error' => 'Kondisi pengembalian tidak valid.'];
+        }
+        $this->db->trans_begin();
+        $sirkulasi = $this->db->query('SELECT * FROM perpustakaan_sirkulasi WHERE id = ? LIMIT 1 FOR UPDATE', [(int)$sirkulasiId])->row();
         if (!$sirkulasi || $sirkulasi->status === 'kembali') {
+            $this->db->trans_rollback();
             return ['ok' => false, 'error' => 'Transaksi tidak valid atau sudah dikembalikan.'];
         }
 
         $tglKembali = date('Y-m-d');
         $terlambatHari = max(0, (int)((strtotime($tglKembali) - strtotime($sirkulasi->batas_kembali)) / 86400));
-        $tarifDendaPerHari = 500; // Rp 500/hari
+        $tarifDendaPerHari = 500;
         $totalDenda = $terlambatHari * $tarifDendaPerHari;
-
-        $status = ($terlambatHari > 0) ? 'terlambat' : 'kembali';
-
-        $this->db->where('id', $sirkulasi->id)->update('perpustakaan_sirkulasi', [
+        $updated = $this->db->where('id', $sirkulasi->id)->update('perpustakaan_sirkulasi', [
             'tanggal_kembali' => $tglKembali,
-            'status'          => 'kembali',
-            'denda'           => $totalDenda,
-            'catatan'         => $sirkulasi->catatan . " [Kembali: {$tglKembali}, Kondisi: {$kondisi}]",
+            'kondisi_kembali' => $kondisi,
+            'status' => 'kembali',
+            'denda' => $totalDenda,
+            'catatan' => $sirkulasi->catatan . " [Kembali: {$tglKembali}, Kondisi: {$kondisi}]",
         ]);
+        $stockUpdated = $updated && $this->db->where('id', $sirkulasi->id_buku)
+            ->set('stok_tersedia', 'stok_tersedia + 1', false)->update('perpustakaan_buku');
+        if ($this->db->trans_status() === false || !$updated || !$stockUpdated) {
+            $this->db->trans_rollback();
+            return ['ok' => false, 'error' => 'Pengembalian gagal diproses.'];
+        }
+        $this->db->trans_commit();
 
-        // Tambah stok kembali
-        $this->db->where('id', $sirkulasi->id_buku)->set('stok_tersedia', 'stok_tersedia + 1', false)->update('perpustakaan_buku');
+        $buku = $this->getBukuById($sirkulasi->id_buku);
+        $siswa = $this->db->get_where('master_siswa', ['id_siswa' => $sirkulasi->id_siswa])->row();
+        $phone = $siswa ? ($siswa->hp ?: ($siswa->nohp_ayah ?: ($siswa->nohp_ibu ?: null))) : null;
+        $message = $siswa && $buku
+            ? "Informasi Pengembalian Perpustakaan\n\nBuku *{$buku->judul}* telah dikembalikan oleh *{$siswa->nama}*.\n"
+                . "Tanggal kembali: {$tglKembali}\nKondisi: {$kondisi}\nTerlambat: {$terlambatHari} hari\nDenda: Rp {$totalDenda}"
+            : '';
+        $waId = $phone && $message !== ''
+            ? $this->enqueueWa($phone, $siswa->nama, $message, 'perpustakaan_kembali', (int)$siswa->id_siswa, (int)$sirkulasi->id)
+            : 0;
 
         return [
-            'ok'             => true,
+            'ok' => true,
             'terlambat_hari' => $terlambatHari,
-            'denda'          => $totalDenda,
+            'denda' => $totalDenda,
+            'kondisi_kembali' => $kondisi,
+            'wa_outbox_id' => $waId,
         ];
+    }
+
+    public function getWaOutboxList($limit = 50)
+    {
+        return $this->db->where_in('jenis', ['perpustakaan_pinjam', 'perpustakaan_kembali'])
+            ->order_by('id', 'DESC')->limit((int)$limit)->get('wa_outbox')->result();
     }
 
     public function getLibraryStats()
@@ -195,25 +263,35 @@ class Perpustakaan_model extends CI_Model
         ];
     }
 
-    private function sendWaNotifPinjam($siswa, $buku, $batasKembali)
+    protected function enqueueWa($phone, $namaPenerima, $pesan, $jenis, $idSiswa, $refId)
     {
-        $noHp = $siswa->hp ?: ($siswa->nohp_ayah ?: $siswa->nohp_ibu);
-        if (empty($noHp)) return;
-
-        $msg = "📚 *Informasi Peminjaman Perpustakaan*\n\n"
-             . "Assalamu'alaikum Wr. Wb.\n"
-             . "Diberitahukan bahwa santri/siswa atas nama *{$siswa->nama}* telah meminjam buku perpustakaan:\n\n"
-             . "📖 Judul: *{$buku->judul}*\n"
-             . "🏷 Barcode: {$buku->barcode_buku}\n"
-             . "📅 Batas Pengembalian: *" . date('d F Y', strtotime($batasKembali)) . "*\n\n"
-             . "Mohon dijaga dengan baik dan dikembalikan tepat waktu. Terima kasih.\n"
-             . "_Perpustakaan Digital MA Bojongjati_";
-
-        if (class_exists('CI_Controller')) {
-            $CI =& get_instance();
-            if (isset($CI->wa_gateway)) {
-                $CI->wa_gateway->sendDirect($noHp, $msg);
+        if (empty($phone)) return 0;
+        $cfg = $this->db->table_exists('wa_config') ? $this->db->get_where('wa_config', ['id' => 1])->row() : null;
+        $mode = $cfg ? $cfg->mode : 'app_only';
+        $minD = $cfg ? max(1, (int)$cfg->jeda_min_detik) : 3;
+        $maxD = $cfg ? max($minD, (int)$cfg->jeda_maks_detik) : 6;
+        $lastRow = $this->db->select_max('jadwal_kirim', 'max_jk')->where('status', 'antri')->get('wa_outbox')->row();
+        $lastTs = $lastRow && !empty($lastRow->max_jk) ? strtotime($lastRow->max_jk) : 0;
+        $nowTs = time();
+        $scheduled = $lastTs >= $nowTs ? $lastTs + random_int($minD, $maxD) : $nowTs;
+        $inserted = $this->db->insert('wa_outbox', [
+            'tujuan' => $phone,
+            'nama_penerima' => $namaPenerima,
+            'pesan' => $pesan,
+            'jenis' => $jenis,
+            'id_siswa' => $idSiswa,
+            'ref_id' => $refId,
+            'status' => $mode === 'app_only' ? 'dilewati_mode_off' : 'antri',
+            'mode_kirim' => $mode,
+            'jadwal_kirim' => date('Y-m-d H:i:s', $scheduled),
+        ]);
+        $id = $inserted ? (int)$this->db->insert_id() : 0;
+        if ($id > 0 && $mode !== 'app_only') {
+            $lock = '/tmp/nos_wa_worker.lock';
+            if (!is_file($lock) || (time() - @filemtime($lock)) >= 45) {
+                @exec('nohup /usr/bin/php ' . escapeshellarg(FCPATH . 'index.php') . ' presensi cron_wa > /dev/null 2>&1 &');
             }
         }
+        return $id;
     }
 }

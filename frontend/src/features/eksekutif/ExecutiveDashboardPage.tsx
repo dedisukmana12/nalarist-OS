@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Link } from 'react-router-dom'
 import { createColumnHelper, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/react-table'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -99,8 +100,8 @@ export default function ExecutiveDashboardPage({ boot }: { boot: BootstrapData }
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
           <a href="/rapormerdeka" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Rapor Merdeka</a>
-          <a href="/keuanganinstitusi" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">RKAS/BKU</a>
-          <a href="/sdmgtk" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">SDM GTK</a>
+          {boot.user.permissions.keuangan_institusi.view && <Link to="/keuangan-institusi" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">RKAS/BKU</Link>}
+          <a href="/app/sdm" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">SDM GTK</a>
           <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
             <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang
           </Button>

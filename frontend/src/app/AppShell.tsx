@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Trophy, Users, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
+import { LayoutDashboard, Sparkles, QrCode, Wallet, Landmark, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Trophy, Users, Home, Moon, Sun, Menu, ExternalLink, X, CalendarRange } from 'lucide-react'
 import type { BootstrapData } from '../types/api'
+import { canAccessModule } from '../lib/permissions'
 import { cn } from '../lib/utils'
 
 export default function AppShell({ boot }: { boot: BootstrapData }) {
@@ -32,65 +33,106 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
           </button>
         </div>
         <nav className="p-3 space-y-1">
-          <NavLink
-            to="eksekutif"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <LayoutDashboard size={16} /> Dashboard Eksekutif
-          </NavLink>
-          <NavLink
-            to="ai-studio"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Sparkles size={16} /> Studio AI Guru
-          </NavLink>
-          <NavLink
-            to="presensi"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <QrCode size={16} /> Presensi & Radar KBM
-          </NavLink>
-          {boot.user.role === 'admin' && (
+          {canAccessModule(boot, 'eksekutif') && (
+            <NavLink
+              to="eksekutif"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <LayoutDashboard size={16} /> Dashboard Eksekutif
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'ai_studio') && (
+            <NavLink
+              to="ai-studio"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Sparkles size={16} /> Studio AI Guru
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'presensi') && (
+            <NavLink
+              to="presensi"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <QrCode size={16} /> Presensi & Radar KBM
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'sdm') && (
+            <NavLink
+              to="sdm"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Users size={16} /> SDM & Presensi GTK
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'elearning') && (
+            <NavLink
+              to="elearning"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <CalendarRange size={16} /> E-Learning &amp; Jadwal
+            </NavLink>
+          )}
+          {(canAccessModule(boot, 'keuangan') || canAccessModule(boot, 'keuangan', 'kas_kelas')) && (
             <NavLink
               to="keuangan"
               onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
               className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
             >
-              <Wallet size={16} /> Keuangan Siswa
+              <Wallet size={16} /> Keuangan
             </NavLink>
           )}
-          <NavLink
-            to="kurikulum"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <BookOpen size={16} /> Kurikulum & Perangkat
-          </NavLink>
-          <NavLink
-            to="master"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Database size={16} /> Data Master
-          </NavLink>
-          <NavLink
-            to="cbt"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <MonitorCheck size={16} /> CBT Command Center
-          </NavLink>
-          <NavLink
-            to="rapor"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Award size={16} /> Rapor Merdeka & 8DPL
-          </NavLink>
-          {boot.user.permissions.bk_access && (
+          {canAccessModule(boot, 'keuangan_institusi') && (
+            <NavLink
+              to="keuangan-institusi"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Landmark size={16} /> Keuangan Institusi
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'kurikulum') && (
+            <NavLink
+              to="kurikulum"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <BookOpen size={16} /> Kurikulum & Perangkat
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'master') && (
+            <NavLink
+              to="master"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Database size={16} /> Data Master
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'cbt') && (
+            <NavLink
+              to="cbt"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <MonitorCheck size={16} /> CBT Command Center
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'rapor') && (
+            <NavLink
+              to="rapor"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Award size={16} /> Rapor Merdeka & 8DPL
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'bk') && (
             <NavLink
               to="bk"
               onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
@@ -99,35 +141,43 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
               <HeartHandshake size={16} /> Bimbingan Konseling
             </NavLink>
           )}
-          <NavLink
-            to="kesiswaan"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Trophy size={16} /> Kesiswaan &amp; Talenta
-          </NavLink>
-          <NavLink
-            to="perpustakaan"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Library size={16} /> E-Perpustakaan
-          </NavLink>
-          <NavLink
-            to="sarpras"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Building2 size={16} /> Sarana &amp; Prasarana
-          </NavLink>
-          <NavLink
-            to="humas"
-            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
-            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
-          >
-            <Handshake size={16} /> Humas &amp; Kemitraan
-          </NavLink>
-          {boot.user.role === 'admin' && (
+          {canAccessModule(boot, 'kesiswaan') && (
+            <NavLink
+              to="kesiswaan"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Trophy size={16} /> Kesiswaan &amp; Talenta
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'perpustakaan') && (
+            <NavLink
+              to="perpustakaan"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Library size={16} /> E-Perpustakaan
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'sarpras') && (
+            <NavLink
+              to="sarpras"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Building2 size={16} /> Sarana &amp; Prasarana
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'humas') && (
+            <NavLink
+              to="humas"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Handshake size={16} /> Humas &amp; Kemitraan
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'users') && (
             <NavLink
               to="users"
               onClick={() => { if (window.innerWidth < 768) setOpen(false) }}

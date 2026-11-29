@@ -67,3 +67,21 @@ table tbody tr:last-child {
 table tbody tr:hover {
   background-color: var(--table-row-hover);
 }
+
+@media print {
+  body * { visibility: hidden !important; }
+  #presensi-print, #presensi-print * { visibility: visible !important; }
+  #presensi-print { position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; }
+  #elearning-print, #elearning-print * { visibility: visible !important; }
+  #elearning-print { position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; }
+  #kurikulum-print, #kurikulum-print * { visibility: visible !important; }
+  #kurikulum-print { position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; }
+  #keuangan-print, #keuangan-print * { visibility: visible !important; }
+  #keuangan-print { position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; }
+  #keuangan-institusi-print, #keuangan-institusi-print * { visibility: visible !important; }
+  #keuangan-institusi-print { position: absolute !important; inset: 0 !important; width: 100% !important; background: #fff !important; color: #000 !important; }
+  .cbt-print-area, .cbt-print-area * { visibility: visible !important; }
+  .cbt-print-area { position: absolute !important; inset: 0 !important; width: 100% !important; padding: 12mm !important; background: #fff !important; color: #000 !important; }
+  .cbt-print-area table th, .cbt-print-area table td { color: #000 !important; border-color: #000 !important; }
+  .print-hidden { display: none !important; }
+}

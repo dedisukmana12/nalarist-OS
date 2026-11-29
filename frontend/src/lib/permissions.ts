@@ -1,0 +1,54 @@
+import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
+
+export const moduleFeatures: Record<PermissionModule, string | null> = {
+  eksekutif: 'akademik',
+  master: 'akademik',
+  presensi: 'presensi',
+  sdm: null,
+  jadwal: 'elearning',
+  elearning: 'elearning',
+  kurikulum: 'wakamad',
+  keuangan: 'keuangan',
+  keuangan_institusi: 'keuangan',
+  cbt: 'cbt',
+  rapor: 'rapor',
+  bk: 'akademik',
+  kesiswaan: 'wakamad',
+  perpustakaan: 'akademik',
+  sarpras: 'wakamad',
+  humas: 'wakamad',
+  ai_studio: 'ai',
+  users: null,
+}
+
+export const modulePaths: Record<PermissionModule, string> = {
+  eksekutif: '/eksekutif',
+  master: '/master',
+  presensi: '/presensi',
+  sdm: '/sdm',
+  jadwal: '/elearning',
+  elearning: '/elearning',
+  kurikulum: '/kurikulum',
+  keuangan: '/keuangan',
+  keuangan_institusi: '/keuangan-institusi',
+  cbt: '/cbt',
+  rapor: '/rapor',
+  bk: '/bk',
+  kesiswaan: '/kesiswaan',
+  perpustakaan: '/perpustakaan',
+  sarpras: '/sarpras',
+  humas: '/humas',
+  ai_studio: '/ai-studio',
+  users: '/users',
+}
+
+export function canAccessModule(
+  boot: BootstrapData,
+  module: PermissionModule,
+  ability: keyof ModulePermission = 'view',
+): boolean {
+  const permission = boot.user.permissions[module]
+  const feature = moduleFeatures[module]
+  const featureEnabled = feature === null || boot.tenant.features[feature] !== false
+  return Boolean(permission?.[ability] && featureEnabled)
+}

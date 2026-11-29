@@ -45,6 +45,13 @@ class Aistudio extends CI_Controller
             $this->sendJsonError(403, 'Akses ditolak. Fitur ini hanya untuk Administrator dan Guru.');
         }
 
+        if (function_exists('saas_has_feature') && !saas_has_feature('ai')) {
+            if ($isHtmlPage) {
+                show_error('Fitur AI tidak tersedia pada paket langganan ini.', 403, 'Fitur Tidak Tersedia');
+            }
+            $this->sendJsonError(403, 'Fitur AI tidak tersedia pada paket langganan ini.');
+        }
+
         $this->currentUser = $this->ion_auth->user()->row();
 
         $this->load->model('Dashboard_model', 'dashboard');

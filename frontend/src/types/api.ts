@@ -14,12 +14,61 @@ export interface ApiFailure { success: false; code: string; message: string; err
 
 export interface Period { id_tp: number; tahun: string | null; id_smt: number; semester: string | null }
 
+export type UserRole = 'admin' | 'guru' | 'kesiswaan' | 'bk' | 'bendahara' | 'siswa' | 'orangtua'
+
+export interface ModulePermission {
+  view: boolean
+  manage: boolean
+  view_sensitive?: boolean
+  read_confidential?: boolean
+  write?: boolean
+  delete?: boolean
+  view_own?: boolean
+  checkin?: boolean
+  journal?: boolean
+  export?: boolean
+  self_checkin?: boolean
+  self_leave?: boolean
+  teach?: boolean
+  proktor?: boolean
+  kas_kelas?: boolean
+  input?: boolean
+  approve?: boolean
+}
+
+export interface UserPermissions {
+  eksekutif: ModulePermission
+  master: ModulePermission & { view_sensitive: boolean }
+  presensi: ModulePermission & { view_own: boolean; checkin: boolean; journal: boolean; export: boolean }
+  sdm: ModulePermission & { view_own: boolean; self_checkin: boolean; self_leave: boolean }
+  jadwal: ModulePermission & { view_own: boolean }
+  elearning: ModulePermission & { teach: boolean }
+  kurikulum: ModulePermission & { teach: boolean }
+  keuangan: ModulePermission & { kas_kelas: boolean }
+  keuangan_institusi: ModulePermission & { input: boolean; approve: boolean }
+  cbt: ModulePermission & { teach: boolean; proktor: boolean }
+  rapor: ModulePermission
+  bk: ModulePermission & { read_confidential: boolean; write: boolean; delete: boolean }
+  kesiswaan: ModulePermission
+  perpustakaan: ModulePermission
+  sarpras: ModulePermission
+  humas: ModulePermission
+  ai_studio: ModulePermission
+  users: ModulePermission
+  bk_access: boolean
+  bk_confidential_read: boolean
+  bk_write: boolean
+}
+
+export type PermissionModule = keyof Omit<UserPermissions, 'bk_access' | 'bk_confidential_read' | 'bk_write'>
+
 export interface BootstrapData {
   user: {
     id: number; username: string; nama: string
-    role: 'admin' | 'guru' | 'siswa' | 'orangtua'
-    jabatan: { id: number; label: string; is_kepsek: boolean; is_waka: boolean; is_wali: boolean } | null
-    permissions: { bk_access: boolean; bk_confidential_read: boolean; bk_write: boolean }
+    groups: string[]
+    role: UserRole
+    jabatan: { id: number; ids: number[]; label: string; is_kepsek: boolean; is_waka: boolean; is_wali: boolean } | null
+    permissions: UserPermissions
   }
   school: { nama: string; nama_aplikasi: string; logo: string | null }
   tenant: { code: string; name: string; features: Record<string, boolean> }

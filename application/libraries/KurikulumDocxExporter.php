@@ -210,26 +210,77 @@ class KurikulumDocxExporter
             $bodyXml .= $this->p('Belum ada catatan rapat evaluasi pada tahun pelajaran ini.', ['italic' => true, 'color' => '64748B']);
         }
 
-        // Section properties: A4 (11906 x 16838 twips), margin jilid Kiri 4cm (2268), Atas/Kanan/Bawah 3cm (1701)
+        return $this->writeDocx($bodyXml, 'kurikulum', (int)$dokumen->id);
+    }
+
+    public function buildPerangkatDocxFile(array $perangkat, array $context = []): string
+    {
+        $sekolah = strtoupper((string)($context['sekolah'] ?? 'SATUAN PENDIDIKAN'));
+        $tahun = (string)($context['tahun'] ?? date('Y') . '/' . (date('Y') + 1));
+        $bodyXml = '';
+        $bodyXml .= $this->p('PERANGKAT AJAR', ['align' => 'center', 'bold' => true, 'size' => 36, 'before' => 1200, 'after' => 160]);
+        $bodyXml .= $this->p((string)($perangkat['judul'] ?? 'Perangkat Ajar'), ['align' => 'center', 'bold' => true, 'size' => 30, 'color' => '065F46', 'after' => 160]);
+        $bodyXml .= $this->p($sekolah, ['align' => 'center', 'bold' => true, 'size' => 26, 'after' => 100]);
+        $bodyXml .= $this->p('TAHUN PELAJARAN ' . $tahun, ['align' => 'center', 'size' => 24, 'after' => 800]);
+        $bodyXml .= $this->pageBreak();
+        $bodyXml .= $this->heading1('IDENTITAS PERANGKAT AJAR');
+        $bodyXml .= $this->table(['Komponen', 'Keterangan'], [
+            ['Jenis', strtoupper(str_replace('_', ' ', (string)($perangkat['jenis'] ?? 'modul_ajar')))],
+            ['Mata Pelajaran', (string)($context['nama_mapel'] ?? $perangkat['nama_mapel'] ?? '-')],
+            ['Guru', (string)($context['nama_guru'] ?? $perangkat['nama_guru'] ?? '-')],
+            ['Fase / Tingkat', (string)($perangkat['fase'] ?? 'E') . ' / ' . (string)($perangkat['tingkat'] ?? '-')],
+            ['Status Verifikasi', strtoupper((string)($perangkat['status_verifikasi'] ?? 'draft'))],
+            ['Pendekatan DL', !empty($perangkat['pendekatan_dl']) ? 'Ya' : 'Tidak'],
+            ['Insersi KBC', !empty($perangkat['insersi_kbc']) ? 'Ya' : 'Tidak'],
+        ], [2600, 5800]);
+        $bodyXml .= $this->heading1('RINGKASAN PERANGKAT AJAR');
+        $bodyXml .= $this->htmlToOoxml((string)($perangkat['ringkasan'] ?? ''));
+        if (!empty($perangkat['catatan_wakamad'])) {
+            $bodyXml .= $this->heading1('CATATAN VERIFIKATOR');
+            $bodyXml .= $this->htmlToOoxml((string)$perangkat['catatan_wakamad']);
+        }
+        return $this->writeDocx($bodyXml, 'perangkat_ajar', (int)($perangkat['id'] ?? 0));
+    }
+
+    public function buildMgmpDocxFile(array $log, array $context = []): string
+    {
+        $sekolah = strtoupper((string)($context['sekolah'] ?? 'SATUAN PENDIDIKAN'));
+        $tahun = (string)($context['tahun'] ?? date('Y') . '/' . (date('Y') + 1));
+        $bodyXml = '';
+        $bodyXml .= $this->p('LOG KEGIATAN MGMP / KOMBEL', ['align' => 'center', 'bold' => true, 'size' => 32, 'before' => 1200, 'after' => 180]);
+        $bodyXml .= $this->p($sekolah . ' • ' . $tahun, ['align' => 'center', 'size' => 24, 'after' => 700]);
+        $bodyXml .= $this->heading1((string)($log['topik'] ?? 'Kegiatan MGMP'));
+        $bodyXml .= $this->table(['Komponen', 'Keterangan'], [
+            ['Tanggal', (string)($log['tanggal'] ?? '-')],
+            ['Jenis', strtoupper(str_replace('_', ' ', (string)($log['jenis'] ?? 'kombel')))],
+            ['Pemateri', (string)($log['pemateri'] ?? '-')],
+            ['Jumlah Peserta', (string)($log['jumlah_peserta'] ?? 0)],
+        ], [2600, 5800]);
+        $bodyXml .= $this->heading1('NOTULEN');
+        $bodyXml .= $this->htmlToOoxml((string)($log['notulen'] ?? ''));
+        $bodyXml .= $this->heading1('RENCANA TINDAK LANJUT');
+        $bodyXml .= $this->htmlToOoxml((string)($log['rencana_tindak_lanjut'] ?? ''));
+        return $this->writeDocx($bodyXml, 'mgmp', (int)($log['id'] ?? 0));
+    }
+
+    private function writeDocx(string $bodyXml, string $prefix, int $id = 0): string
+    {
+        if (!class_exists('ZipArchive')) throw new Exception('Ekstensi PHP ZipArchive tidak aktif di server.');
         $sectPr = '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1701" w:right="1701" w:bottom="1701" w:left="2268" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr>';
-
         $documentXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
-            . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">'
-            . '<w:body>' . $bodyXml . $sectPr . '</w:body></w:document>';
-
-        $tmpPath = sys_get_temp_dir() . '/kurikulum_' . (int)$dokumen->id . '_' . uniqid() . '.docx';
+            . '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'
+            . $bodyXml . $sectPr . '</w:body></w:document>';
+        $tmpPath = sys_get_temp_dir() . '/' . preg_replace('/[^a-z0-9_]+/i', '_', $prefix) . '_' . $id . '_' . uniqid() . '.docx';
         $zip = new ZipArchive();
         if ($zip->open($tmpPath, ZipArchive::CREATE | ZipArchive::OVERWRITE) !== true) {
             throw new Exception('Gagal membuat arsip DOCX sementara.');
         }
-
         $zip->addFromString('[Content_Types].xml', $this->contentTypesXml());
         $zip->addFromString('_rels/.rels', $this->rootRelsXml());
         $zip->addFromString('word/_rels/document.xml.rels', $this->docRelsXml());
         $zip->addFromString('word/styles.xml', $this->stylesXml());
         $zip->addFromString('word/document.xml', $documentXml);
         $zip->close();
-
         return $tmpPath;
     }
 

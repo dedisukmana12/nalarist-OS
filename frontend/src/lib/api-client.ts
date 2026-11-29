@@ -24,7 +24,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (method !== 'GET') {
     headers['Content-Type'] = 'application/json'
-    headers['X-CSRF-TOKEN'] = csrfToken || readCsrfCookie()
+    headers['X-CSRF-TOKEN'] = readCsrfCookie() || csrfToken
   }
   const res = await fetch('/api/v1' + path, {
     method,
@@ -32,6 +32,36 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     headers,
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
   })
+  let json: ApiSuccess<T> | ApiFailure | null = null
+  try { json = await res.json() } catch { /* non-JSON */ }
+
+  if (json && 'meta' in json && json.meta?.csrf_token) csrfToken = json.meta.csrf_token
+
+  if (res.status === 401) {
+    window.location.href = '/auth'
+    throw new ApiError(401, 'UNAUTHENTICATED', 'Sesi login telah berakhir.')
+  }
+  if (!res.ok || !json || json.success === false) {
+    const f = json as ApiFailure | null
+    throw new ApiError(res.status, f?.code ?? 'HTTP_ERROR', f?.message ?? 'Terjadi kesalahan pada server.', f?.errors)
+  }
+  return json as ApiSuccess<T>
+}
+
+export async function apiUpload<T>(path: string, formData: FormData, method = 'POST'): Promise<ApiSuccess<T>> {
+  const normalizedMethod = method.toUpperCase()
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    'X-CSRF-TOKEN': readCsrfCookie() || csrfToken,
+  }
+
+  const res = await fetch('/api/v1' + path, {
+    method: normalizedMethod,
+    credentials: 'include',
+    headers,
+    body: formData,
+  })
+
   let json: ApiSuccess<T> | ApiFailure | null = null
   try { json = await res.json() } catch { /* non-JSON */ }
 

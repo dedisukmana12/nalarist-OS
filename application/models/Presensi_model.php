@@ -1651,9 +1651,14 @@ class Presensi_model extends CI_Model
 
     // ========================================= FASE 3 — REKAP & LAPIS 2 SORE
 
-    public function getRekapSiswaKelas($idTp, $idSmt, $idKelas, $ym)
+    public function getRekapSiswaKelas($idTp, $idSmt, $idKelas, $ym, $start = null, $end = null, $idSiswa = null)
     {
         $students = $this->getStudentsForCards($idTp, $idSmt, $idKelas ?: null);
+        if ($idSiswa) $students = array_values(array_filter($students, static function ($row) use ($idSiswa) { return (int)$row->id_siswa === (int)$idSiswa; }));
+        $filterSql = "DATE_FORMAT(tanggal, '%Y-%m') = ?";
+        $binds = [$ym];
+        if ($start && $end) { $filterSql = 'tanggal BETWEEN ? AND ?'; $binds = [$start, $end]; }
+        if ($idSiswa) { $filterSql .= ' AND id_siswa = ?'; $binds[] = (int)$idSiswa; }
         $gateAgg = [];
         $qGate = $this->db->query("SELECT id_siswa,
             SUM(jenis='masuk' AND status='tepat_waktu') AS tepat_waktu,
@@ -1663,13 +1668,13 @@ class Presensi_model extends CI_Model
             SUM(jenis='izin_pulang') AS izin_pulang,
             SUM(jenis='pulang') AS sudah_pulang,
             SUM(jenis='alfa_cutoff') AS alfa
-            FROM presensi_gerbang WHERE DATE_FORMAT(tanggal, '%Y-%m') = ? GROUP BY id_siswa", [$ym])->result();
+            FROM presensi_gerbang WHERE " . $filterSql . ' GROUP BY id_siswa', $binds)->result();
         foreach ($qGate as $g) {
             $gateAgg[(int)$g->id_siswa] = $g;
         }
 
         $bolosAgg = [];
-        $qBolos = $this->db->query("SELECT id_siswa, COUNT(*) AS cnt FROM presensi_kbm_siswa WHERE status='bolos' AND verifikasi_piket='terkonfirmasi_kabur' AND DATE_FORMAT(tanggal, '%Y-%m') = ? GROUP BY id_siswa", [$ym])->result();
+        $qBolos = $this->db->query("SELECT id_siswa, COUNT(*) AS cnt FROM presensi_kbm_siswa WHERE status='bolos' AND verifikasi_piket='terkonfirmasi_kabur' AND " . $filterSql . ' GROUP BY id_siswa', $binds)->result();
         foreach ($qBolos as $b) {
             $bolosAgg[(int)$b->id_siswa] = (int)$b->cnt;
         }
@@ -1748,15 +1753,23 @@ class Presensi_model extends CI_Model
         $minD  = max(1, min(60, (int)($in['jeda_min_detik'] ?? 3)));
         $maxD  = max($minD, min(120, (int)($in['jeda_maks_detik'] ?? 6)));
 
+        $existing = $this->getWaConfig();
+        $apiToken = trim((string)($in['api_token'] ?? ''));
+        if ($apiToken === '' || $apiToken === '********') $apiToken = (string)($existing->api_token ?? '');
+        $bridgeSecret = trim((string)($in['bridge_secret'] ?? ''));
+        if ($bridgeSecret === '' || $bridgeSecret === '********') $bridgeSecret = (string)($existing->bridge_secret ?? '');
         $upd = [
             'mode'           => $mode,
             'provider'       => $prov,
-            'api_url'        => trim((string)($in['api_url'] ?? 'https://api.fonnte.com/send')),
-            'api_token'      => trim((string)($in['api_token'] ?? '')),
-            'sender_number'  => trim((string)($in['sender_number'] ?? '')),
+            'api_url'        => trim((string)($in['api_url'] ?? ($existing->api_url ?? 'https://api.fonnte.com/send'))),
+            'api_token'      => $apiToken,
+            'sender_number'  => trim((string)($in['sender_number'] ?? ($existing->sender_number ?? ''))),
+            'bridge_host'    => trim((string)($in['bridge_host'] ?? ($existing->bridge_host ?? '127.0.0.1'))),
+            'bridge_port'    => max(1, min(65535, (int)($in['bridge_port'] ?? ($existing->bridge_port ?? 3105)))),
+            'bridge_secret'  => $bridgeSecret,
             'jeda_min_detik' => $minD,
             'jeda_maks_detik' => $maxD,
-            'maks_percobaan' => max(1, min(10, (int)($in['maks_percobaan'] ?? 3))),
+            'maks_percobaan' => max(1, min(10, (int)($in['maks_percobaan'] ?? ($existing->maks_percobaan ?? 3)))),
         ];
         foreach (['tpl_masuk_tepat', 'tpl_masuk_telat', 'tpl_izin_pulang', 'tpl_pulang', 'tpl_cutoff_alfa', 'tpl_bolos_kbm', 'tpl_guru_kosong'] as $tf) {
             if (isset($in[$tf]) && trim((string)$in[$tf]) !== '') {

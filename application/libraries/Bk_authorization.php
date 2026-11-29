@@ -20,6 +20,7 @@ class Bk_authorization
             'is_guru_bk' => false,
             'is_leadership' => false,
             'jabatan_id' => 0,
+            'jabatan_ids' => [],
             'groups' => [],
         ];
         if (!$user || (int)($user->active ?? 0) !== 1) return $denied;
@@ -35,9 +36,10 @@ class Bk_authorization
         };
 
         $isStaff = $inGroup('guru') || $inGroup('bk') || $inGroup('kesiswaan');
-        $jabatanId = $this->resolveJabatan($user);
-        $isGuruBk = $inGroup('bk') || $jabatanId === 3;
-        $isLeadership = in_array($jabatanId, [1, 2], true);
+        $jabatanIds = $this->resolveJabatanIds($user);
+        $jabatanId = $jabatanIds ? $this->primaryJabatan($jabatanIds) : 0;
+        $isGuruBk = $inGroup('bk') || in_array(3, $jabatanIds, true);
+        $isLeadership = count(array_intersect($jabatanIds, [1, 2])) > 0;
         $canAccess = $isAdmin || $isStaff || $isGuruBk || $isLeadership;
         $canReadConfidential = $isAdmin || $isGuruBk || $isLeadership;
 
@@ -50,30 +52,53 @@ class Bk_authorization
             'is_guru_bk' => $isGuruBk,
             'is_leadership' => $isLeadership,
             'jabatan_id' => $jabatanId,
+            'jabatan_ids' => $jabatanIds,
             'groups' => $groups,
         ];
     }
 
     protected function resolveJabatan($user): int
     {
+        $ids = $this->resolveJabatanIds($user);
+        return $ids ? $this->primaryJabatan($ids) : 0;
+    }
+
+    protected function resolveJabatanIds($user): array
+    {
         $ci =& get_instance();
         if (!$ci->db->table_exists('master_guru') || !$ci->db->table_exists('jabatan_guru')) {
-            return 0;
+            return [];
         }
 
         $tp = $ci->dashboard ? $ci->dashboard->getTahunActive() : null;
         $smt = $ci->dashboard ? $ci->dashboard->getSemesterActive() : null;
         $idTp = $tp ? (int)$tp->id_tp : 0;
         $idSmt = $smt ? (int)$smt->id_smt : 0;
-        if ($idTp <= 0 || $idSmt <= 0) return 0;
+        if ($idTp <= 0 || $idSmt <= 0) return [];
 
-        $rows = $ci->db->select('mg.id_guru, jg.id_jabatan')
+        $rows = $ci->db->select('jg.id_jabatan')
             ->from('master_guru mg')
             ->join('jabatan_guru jg', 'jg.id_guru = mg.id_guru AND jg.id_tp = ' . $idTp . ' AND jg.id_smt = ' . $idSmt, 'inner')
             ->where('mg.id_user', (int)$user->id)
-            ->where('mg.status_aktif', 1)
+            ->where_in('mg.status_aktif', ['1', 'aktif', 'Aktif', 'YA', 'ya'])
             ->get()->result();
 
-        return count($rows) === 1 ? (int)($rows[0]->id_jabatan ?? 0) : 0;
+        $ids = array_values(array_unique(array_map(static function ($row) {
+            return (int)$row->id_jabatan;
+        }, $rows)));
+        sort($ids);
+        return $ids;
+    }
+
+    private function primaryJabatan(array $ids): int
+    {
+        $priority = [1 => 0, 2 => 1, 3 => 2, 4 => 3, 6 => 4, 5 => 5];
+        $primary = 0;
+        $rank = 99;
+        foreach ($ids as $id) {
+            $candidateRank = $priority[$id] ?? 99;
+            if ($candidateRank < $rank) { $primary = $id; $rank = $candidateRank; }
+        }
+        return $primary;
     }
 }

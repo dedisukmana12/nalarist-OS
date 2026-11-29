@@ -1,0 +1,54 @@
+import { useMemo, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { z } from 'zod'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Check, Coins, CreditCard, Search, UserRound, Wallet } from 'lucide-react'
+import { apiFetch, ApiError } from '../../lib/api-client'
+import { formatRupiah } from '../../lib/utils'
+import { Badge, Button, Card, CardHeader, Input, Textarea } from '../../components/ui/ui'
+import { useToast } from '../../components/ui/Toast'
+import { FormActions, FormField, QueryState, StatusBadge, formatDate, selectClass } from './KeuanganShared'
+import ReceiptDialog from './ReceiptDialog'
+import type { FinanceOptions, StudentCard } from './types'
+
+const PaymentSchema = z.object({ metode_id: z.number().int().positive('Metode wajib dipilih'), nominal_bayar: z.number().positive('Nominal harus lebih dari 0'), uang_diterima: z.number().nonnegative(), pakai_deposit: z.boolean(), catatan: z.string().max(2000) })
+type PaymentForm = z.infer<typeof PaymentSchema>
+const paymentDefaults: PaymentForm = { metode_id: 0, nominal_bayar: 0, uang_diterima: 0, pakai_deposit: false, catatan: '' }
+export default function KasirTab() {
+  const qc = useQueryClient(); const { toast } = useToast()
+  const [search, setSearch] = useState(''); const [studentId, setStudentId] = useState<number | null>(null)
+  const [invoiceId, setInvoiceId] = useState<number | null>(null); const [voluntaryId, setVoluntaryId] = useState<number | null>(null); const [receiptId, setReceiptId] = useState<number | null>(null)
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<PaymentForm>({ resolver: zodResolver(PaymentSchema), defaultValues: paymentDefaults })
+  const values = watch()
+  const options = useQuery({ queryKey: ['keuangan-students', search], queryFn: async () => (await apiFetch<FinanceOptions>('/keuangan/students?search=' + encodeURIComponent(search))).data })
+  const card = useQuery({ queryKey: ['keuangan-student-card', studentId], queryFn: async () => (await apiFetch<StudentCard>('/keuangan/students/card?id_siswa=' + studentId)).data, enabled: studentId !== null })
+  const data = options.data
+  const method = data?.metodes.find((row) => row.id === values.metode_id)
+  const selectedInvoice = card.data?.tagihan.find((row) => row.id === invoiceId && !['lunas', 'bebas'].includes(row.status))
+  const voluntary = data?.items.filter((row) => row.sifat_tagihan === 'sukarela') ?? []
+  const depositUsed = values.pakai_deposit ? Math.min(values.nominal_bayar, card.data?.deposit ?? 0) : 0
+  const external = Math.max(0, values.nominal_bayar - depositUsed)
+  const change = method?.tipe === 'tunai' && values.uang_diterima > 0 ? Math.max(0, values.uang_diterima - external) : 0
+  const canSubmit = studentId !== null && values.nominal_bayar > 0 && values.metode_id > 0 && (invoiceId !== null || voluntaryId !== null)
+  const recent = useMemo(() => data?.recent_tx?.slice(0, 8) ?? [], [data])
+  const pay = useMutation({
+    mutationFn: (payment: PaymentForm) => apiFetch<{ id: number; no_kwitansi: string; kembalian: number }>('/keuangan/kasir/pay', { method: 'POST', body: {
+      id_siswa: studentId, tagihan_id: invoiceId, item_id: voluntaryId, metode_id: payment.metode_id, nominal_bayar: payment.nominal_bayar,
+      pakai_deposit: payment.pakai_deposit, uang_diterima: method?.tipe === 'tunai' && payment.uang_diterima > 0 ? payment.uang_diterima : undefined, catatan: payment.catatan,
+    } }),
+    onSuccess: (res) => { setReceiptId(res.data.id); reset(paymentDefaults); qc.invalidateQueries({ queryKey: ['keuangan-student-card'] }); qc.invalidateQueries({ queryKey: ['keuangan-overview'] }); qc.invalidateQueries({ queryKey: ['keuangan-transaksi'] }); toast(res.message, 'success') },
+    onError: (error) => toast(error instanceof ApiError ? error.message : 'Pembayaran gagal disimpan.', 'error'),
+  })
+  const chooseStudent = (id: number) => { setStudentId(id); setInvoiceId(null); setVoluntaryId(null); reset(paymentDefaults) }
+  const chooseInvoice = (id: number, remaining: number) => { setInvoiceId(id); setVoluntaryId(null); setValue('nominal_bayar', remaining); setValue('pakai_deposit', false) }
+  const chooseVoluntary = (id: number) => { setVoluntaryId(id); setInvoiceId(null); setValue('nominal_bayar', 0); setValue('pakai_deposit', false) }
+  return <div className="grid gap-4 lg:grid-cols-[320px_1fr]">
+    <Card><CardHeader>Pencarian Siswa</CardHeader><div className="space-y-3 p-3"><div className="relative"><Search size={14} className="absolute left-3 top-2.5 text-[var(--muted)]" /><Input className="pl-8" placeholder="Nama, NIS, atau kelas…" value={search} onChange={(e) => setSearch(e.target.value)} /></div><QueryState loading={options.isLoading} error={options.error} onRetry={() => options.refetch()} /><div className="max-h-[520px] space-y-1 overflow-y-auto">{data?.students.map((student) => <button key={student.id_siswa} onClick={() => chooseStudent(student.id_siswa)} className={`flex w-full items-center gap-2 rounded-lg p-2.5 text-left text-sm ${studentId === student.id_siswa ? 'bg-teal-nos text-white' : 'hover:bg-black/5 dark:hover:bg-white/5'}`}><UserRound size={15} /><span className="min-w-0"><span className="block truncate font-semibold">{student.nama}</span><span className="block text-[11px] opacity-75">{student.nis} • {student.nama_kelas ?? '-'}</span></span></button>)}{data?.students.length === 0 && <div className="p-4 text-center text-xs text-[var(--muted)]">Siswa tidak ditemukan.</div>}</div></div></Card>
+    <div className="space-y-4"><Card><CardHeader>Kartu Siswa &amp; Tagihan Aktif</CardHeader><QueryState loading={card.isLoading} error={card.error} onRetry={() => card.refetch()} />{card.data && <><div className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] p-4"><div><div className="font-bold">{card.data.siswa.nama}</div><div className="text-xs text-[var(--muted)]">{card.data.siswa.nis} • {card.data.siswa.nama_kelas ?? '-'}</div></div><Badge tone="info" className="ml-auto"><Coins size={12} /> Deposit {formatRupiah(card.data.deposit)}</Badge></div><div className="divide-y divide-[var(--border)]">{card.data.tagihan.map((invoice) => <div key={invoice.id} className="flex flex-wrap items-center gap-3 p-3"><div className="min-w-0 flex-1"><div className="text-sm font-semibold">{invoice.nama_item}</div><div className="text-xs text-[var(--muted)]">{invoice.periode_label} • Jatuh tempo {formatDate(invoice.jatuh_tempo)}</div></div><div className="text-right"><div className="font-bold">{formatRupiah(invoice.sisa ?? 0)}</div><StatusBadge status={invoice.status} /></div><Button size="sm" variant={invoiceId === invoice.id ? 'primary' : 'outline'} disabled={['lunas', 'bebas'].includes(invoice.status)} onClick={() => chooseInvoice(invoice.id, invoice.sisa ?? 0)}>{invoiceId === invoice.id ? <Check size={12} /> : <Wallet size={12} />} Pilih</Button></div>)}{card.data.tagihan.length === 0 && <div className="p-6 text-center text-sm text-[var(--muted)]">Tidak ada tagihan untuk siswa ini.</div>}</div></>}</Card>
+      <Card><CardHeader>Pembayaran Sukarela / Event</CardHeader><div className="flex flex-wrap gap-2 p-3">{voluntary.map((item) => <Button key={item.id} size="sm" variant={voluntaryId === item.id ? 'primary' : 'outline'} onClick={() => chooseVoluntary(item.id)}>{item.nama} • {formatRupiah(item.nominal_default)}</Button>)}{voluntary.length === 0 && <span className="text-xs text-[var(--muted)]">Belum ada item sukarela aktif.</span>}</div></Card>
+      <Card><CardHeader>Input Pembayaran</CardHeader><form className="grid gap-3 p-4 sm:grid-cols-2" onSubmit={handleSubmit((payment) => { if (canSubmit) pay.mutate(payment) })}><div className="rounded-lg bg-black/[0.03] p-3 text-sm dark:bg-white/[0.03]"><div className="font-semibold">{selectedInvoice ? selectedInvoice.nama_item : voluntary.find((row) => row.id === voluntaryId)?.nama ?? 'Pilih tagihan/item'}</div><div className="text-xs text-[var(--muted)]">Sisa tagihan {selectedInvoice ? formatRupiah(selectedInvoice.sisa ?? 0) : '-'}</div></div><FormField label="Metode pembayaran" error={errors.metode_id?.message}><select className={selectClass} {...register('metode_id', { valueAsNumber: true })}><option value={0}>Pilih metode</option>{data?.metodes.map((row) => <option key={row.id} value={row.id}>{row.nama}</option>)}</select></FormField><FormField label="Nominal diterapkan" error={errors.nominal_bayar?.message}><Input type="number" min="0.01" step="0.01" {...register('nominal_bayar', { valueAsNumber: true })} /></FormField><FormField label="Uang diterima (tunai)"><Input type="number" min="0" step="0.01" {...register('uang_diterima', { valueAsNumber: true })} disabled={method?.tipe !== 'tunai'} placeholder="Opsional" /></FormField><label className="flex items-center gap-2 text-sm"><input type="checkbox" {...register('pakai_deposit')} disabled={!card.data || card.data.deposit <= 0} /> Gunakan saldo deposit (maks. {formatRupiah(card.data?.deposit ?? 0)})</label><div className="rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm dark:border-teal-900 dark:bg-teal-950/30"><div className="flex justify-between"><span>Deposit digunakan</span><strong>{formatRupiah(depositUsed)}</strong></div><div className="flex justify-between"><span>Dana tunai/transfer</span><strong>{formatRupiah(external)}</strong></div><div className="flex justify-between text-teal-700 dark:text-teal-300"><span>Kembalian</span><strong>{formatRupiah(change)}</strong></div></div><FormField label="Catatan" className="sm:col-span-2"><Textarea rows={2} {...register('catatan')} /></FormField><div className="sm:col-span-2"><FormActions pending={pay.isPending} onClose={() => reset(paymentDefaults)} submitLabel="Simpan Pembayaran Sah" /></div><div className="text-xs text-[var(--muted)] sm:col-span-2">Nominal tidak boleh melebihi sisa tagihan. Transaksi kasir langsung berstatus sah dan dapat dicetak.</div></form></Card>
+      <Card><CardHeader>Transaksi Terbaru</CardHeader><div className="divide-y divide-[var(--border)]">{recent.map((tx) => <button key={tx.id} onClick={() => setReceiptId(tx.id)} className="flex w-full items-center gap-3 p-3 text-left hover:bg-black/[0.02]"><CreditCard size={15} className="text-teal-nos" /><div className="min-w-0 flex-1"><div className="text-sm font-semibold">{tx.nama_siswa} • {tx.nama_item}</div><div className="text-xs text-[var(--muted)]">{tx.no_kwitansi} • {formatDate(tx.tanggal_bayar)}</div></div><div className="text-right"><div className="font-bold">{formatRupiah(tx.nominal_diterapkan)}</div><StatusBadge status={tx.status} /></div></button>)}</div></Card>
+    </div><ReceiptDialog id={receiptId} onClose={() => setReceiptId(null)} />
+  </div>
+}

@@ -75,19 +75,64 @@ export function Skeleton({ className }: { className?: string }) {
   return <div className={cn('animate-pulse rounded-lg bg-black/10 dark:bg-white/10', className)} />
 }
 
-export function Dialog({ open, onClose, title, children }:
-  { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
+export function Dialog({ open, onClose, title, children, wide = false }:
+  { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+  React.useEffect(() => {
+    if (!open) return
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [open, onClose])
+
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" className="w-full max-w-lg rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl"
+      <div role="dialog" aria-modal="true" className={cn('w-full rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl', wide ? 'max-w-4xl' : 'max-w-lg')}
            onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
           <h2 className="font-bold text-sm">{title}</h2>
-          <button onClick={onClose} aria-label="Tutup" className="cursor-pointer"><X size={18} /></button>
+          <button type="button" onClick={onClose} aria-label="Tutup" className="cursor-pointer"><X size={18} /></button>
         </div>
-        <div className="p-4">{children}</div>
+        <div className="max-h-[75vh] overflow-y-auto p-4">{children}</div>
       </div>
+    </div>
+  )
+}
+
+export function EmptyState({ title, description, action, className }: {
+  title: string
+  description?: string
+  action?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <div className={cn('flex flex-col items-center justify-center px-6 py-12 text-center', className)}>
+      <div className="mb-2 text-sm font-bold">{title}</div>
+      {description && <p className="max-w-md text-xs text-[var(--muted)]">{description}</p>}
+      {action && <div className="mt-4">{action}</div>}
+    </div>
+  )
+}
+
+export function PageHeader({ title, description, actions }: {
+  title: React.ReactNode
+  description?: React.ReactNode
+  actions?: React.ReactNode
+}) {
+  return (
+    <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-xl font-extrabold">{title}</h1>
+        {description && <p className="mt-1 text-sm text-[var(--muted)]">{description}</p>}
+      </div>
+      {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
   )
 }

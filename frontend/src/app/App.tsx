@@ -1,15 +1,20 @@
-import { lazy, Suspense } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api-client'
-import type { BootstrapData } from '../types/api'
+import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
+import { canAccessModule, modulePaths } from '../lib/permissions'
 import AppShell from './AppShell'
+import { ProtectedRoute } from './ProtectedRoute'
 import ExecutiveDashboardPage from '../features/eksekutif/ExecutiveDashboardPage'
 import { Skeleton } from '../components/ui/ui'
 
 const AiStudioPage = lazy(() => import('../features/ai-studio/AiStudioPage'))
 const PresensiPage = lazy(() => import('../features/presensi/PresensiPage'))
+const SdmPage = lazy(() => import('../features/sdm/SdmPage'))
+const ElearningPage = lazy(() => import('../features/elearning/ElearningPage'))
 const KeuanganPage = lazy(() => import('../features/keuangan/KeuanganPage'))
+const KeuanganInstitusiPage = lazy(() => import('../features/keuangan-institusi/KeuanganInstitusiPage'))
 const KurikulumPage = lazy(() => import('../features/kurikulum/KurikulumPage'))
 const DataMasterPage = lazy(() => import('../features/master/DataMasterPage'))
 const CbtPage = lazy(() => import('../features/cbt/CbtPage'))
@@ -45,62 +50,88 @@ export default function App() {
     )
   }
 
+  const guarded = (module: PermissionModule, node: ReactNode, ability: keyof ModulePermission = 'view') => (
+    <ProtectedRoute boot={data} module={module} ability={ability}>{node}</ProtectedRoute>
+  )
+  const landingOrder: PermissionModule[] = [
+    'eksekutif', 'ai_studio', 'presensi', 'sdm', 'elearning', 'keuangan', 'keuangan_institusi', 'kurikulum', 'master',
+    'cbt', 'rapor', 'bk', 'kesiswaan', 'perpustakaan', 'sarpras', 'humas', 'users',
+  ]
+  const landingModule = landingOrder.find((module) => canAccessModule(data, module) || (module === 'keuangan' && canAccessModule(data, module, 'kas_kelas')))
+
   return (
     <Routes>
       <Route element={<AppShell boot={data} />}>
-        <Route index element={<Navigate to="eksekutif" replace />} />
-        <Route path="eksekutif" element={<ExecutiveDashboardPage boot={data} />} />
+        <Route
+          index
+          element={landingModule
+            ? <Navigate to={modulePaths[landingModule]} replace />
+            : guarded('eksekutif', <ExecutiveDashboardPage boot={data} />)}
+        />
+        <Route path="eksekutif" element={guarded('eksekutif', <ExecutiveDashboardPage boot={data} />)} />
         <Route
           path="ai-studio"
-          element={<Suspense fallback={<PageFallback />}><AiStudioPage boot={data} /></Suspense>}
+          element={guarded('ai_studio', <Suspense fallback={<PageFallback />}><AiStudioPage boot={data} /></Suspense>)}
         />
         <Route
           path="presensi"
-          element={<Suspense fallback={<PageFallback />}><PresensiPage boot={data} /></Suspense>}
+          element={guarded('presensi', <Suspense fallback={<PageFallback />}><PresensiPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="sdm"
+          element={guarded('sdm', <Suspense fallback={<PageFallback />}><SdmPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="elearning"
+          element={guarded('elearning', <Suspense fallback={<PageFallback />}><ElearningPage boot={data} /></Suspense>)}
         />
         <Route
           path="keuangan"
-          element={<Suspense fallback={<PageFallback />}><KeuanganPage boot={data} /></Suspense>}
+          element={guarded('keuangan', <Suspense fallback={<PageFallback />}><KeuanganPage boot={data} /></Suspense>, canAccessModule(data, 'keuangan', 'view') ? 'view' : 'kas_kelas')}
+        />
+        <Route
+          path="keuangan-institusi"
+          element={guarded('keuangan_institusi', <Suspense fallback={<PageFallback />}><KeuanganInstitusiPage boot={data} /></Suspense>)}
         />
         <Route
           path="kurikulum"
-          element={<Suspense fallback={<PageFallback />}><KurikulumPage boot={data} /></Suspense>}
+          element={guarded('kurikulum', <Suspense fallback={<PageFallback />}><KurikulumPage boot={data} /></Suspense>)}
         />
         <Route
           path="master"
-          element={<Suspense fallback={<PageFallback />}><DataMasterPage boot={data} /></Suspense>}
+          element={guarded('master', <Suspense fallback={<PageFallback />}><DataMasterPage boot={data} /></Suspense>)}
         />
         <Route
           path="cbt"
-          element={<Suspense fallback={<PageFallback />}><CbtPage boot={data} /></Suspense>}
+          element={guarded('cbt', <Suspense fallback={<PageFallback />}><CbtPage boot={data} /></Suspense>)}
         />
         <Route
           path="rapor"
-          element={<Suspense fallback={<PageFallback />}><RaporPage boot={data} /></Suspense>}
+          element={guarded('rapor', <Suspense fallback={<PageFallback />}><RaporPage boot={data} /></Suspense>)}
         />
         <Route
           path="bk"
-          element={<Suspense fallback={<PageFallback />}><BkPage boot={data} /></Suspense>}
+          element={guarded('bk', <Suspense fallback={<PageFallback />}><BkPage boot={data} /></Suspense>)}
         />
         <Route
           path="perpustakaan"
-          element={<Suspense fallback={<PageFallback />}><PerpustakaanPage /></Suspense>}
+          element={guarded('perpustakaan', <Suspense fallback={<PageFallback />}><PerpustakaanPage /></Suspense>)}
         />
         <Route
           path="sarpras"
-          element={<Suspense fallback={<PageFallback />}><SarprasPage /></Suspense>}
+          element={guarded('sarpras', <Suspense fallback={<PageFallback />}><SarprasPage /></Suspense>)}
         />
         <Route
           path="humas"
-          element={<Suspense fallback={<PageFallback />}><HumasPage /></Suspense>}
+          element={guarded('humas', <Suspense fallback={<PageFallback />}><HumasPage /></Suspense>)}
         />
         <Route
           path="users"
-          element={<Suspense fallback={<PageFallback />}><UsersPage boot={data} /></Suspense>}
+          element={guarded('users', <Suspense fallback={<PageFallback />}><UsersPage boot={data} /></Suspense>)}
         />
         <Route
           path="kesiswaan"
-          element={<Suspense fallback={<PageFallback />}><KesiswaanPage /></Suspense>}
+          element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><KesiswaanPage /></Suspense>)}
         />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>

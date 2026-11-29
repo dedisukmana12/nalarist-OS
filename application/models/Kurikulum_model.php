@@ -155,6 +155,11 @@ class Kurikulum_model extends CI_Model
                 CONSTRAINT `fk_kur_eval_dok` FOREIGN KEY (`dokumen_id`) REFERENCES `kurikulum_dokumen` (`id`) ON DELETE CASCADE
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
+
+        if ($this->db->table_exists('kurikulum_mgmp_log')) {
+            $ownerColumn = $this->db->query("SHOW COLUMNS FROM `kurikulum_mgmp_log` LIKE 'id_guru'")->row();
+            if (!$ownerColumn) $this->db->query("ALTER TABLE `kurikulum_mgmp_log` ADD COLUMN `id_guru` INT NULL AFTER `id_smt`, ADD KEY `idx_mgmp_guru` (`id_guru`)");
+        }
     }
 
     /**
@@ -1794,6 +1799,7 @@ PROMPT
         $payload = [
             'id_tp'                 => (int)$data['id_tp'],
             'id_smt'                => (int)($data['id_smt'] ?? 1),
+            'id_guru'               => !empty($data['id_guru']) ? (int)$data['id_guru'] : null,
             'tanggal'               => !empty($data['tanggal']) ? $data['tanggal'] : date('Y-m-d'),
             'jenis'                 => in_array($data['jenis'] ?? '', ['mgmp_internal', 'kombel', 'iht_workshop', 'rakor_kurikulum'], true) ? $data['jenis'] : 'kombel',
             'topik'                 => trim((string)($data['topik'] ?? '')),

@@ -1,0 +1,17 @@
+import { useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { Download } from 'lucide-react'
+import { apiFetch } from '../../lib/api-client'
+import { formatRupiah } from '../../lib/utils'
+import { Button, Card, CardHeader, Input } from '../../components/ui/ui'
+import { Metric, PrintButton, QueryState, download, formatDate } from './KeuanganShared'
+import type { FinanceReport } from './types'
+
+export default function RekapTab() {
+  const [start, setStart] = useState(dateFirst()); const [end, setEnd] = useState(new Date().toISOString().slice(0, 10))
+  const query = useQuery({ queryKey: ['keuangan-rekap', start, end], queryFn: async () => (await apiFetch<FinanceReport>('/keuangan/rekap?tgl_mulai=' + start + '&tgl_akhir=' + end)).data })
+  const data = query.data
+  const exportPath = '/keuangan/rekap/export?type=rekap&tgl_mulai=' + start + '&tgl_akhir=' + end
+  return <div className="space-y-4"><Card><CardHeader className="flex flex-wrap items-center gap-2 print-hidden"><span>Rekapitulasi & Buku Kas</span><div className="ml-auto flex flex-wrap items-center gap-2"><Input type="date" className="max-w-40" value={start} onChange={(e) => setStart(e.target.value)} /><span className="text-xs text-[var(--muted)]">s/d</span><Input type="date" className="max-w-40" value={end} onChange={(e) => setEnd(e.target.value)} /><Button size="sm" variant="outline" onClick={() => download(exportPath)}><Download size={13} /> CSV</Button><PrintButton /></div></CardHeader><QueryState loading={query.isLoading} error={query.error} onRetry={() => query.refetch()} />{data && <div id="keuangan-print" className="space-y-4 p-4"><div><div className="text-lg font-extrabold">LAPORAN KEUANGAN SISWA</div><div className="text-xs text-[var(--muted)]">Periode {formatDate(start)} — {formatDate(end)}</div></div><div className="grid gap-3 sm:grid-cols-3"><Metric label="Total Penerimaan Sah" value={formatRupiah(data.grand_total)} /><Metric label="Jumlah Transaksi" value={data.transactions.length} /><Metric label="Saldo Deposit Siswa" value={formatRupiah(data.deposits.reduce((sum, row) => sum + row.saldo, 0))} /></div><div className="grid gap-4 lg:grid-cols-2"><Card><CardHeader>Rekap per Metode</CardHeader><table><tbody>{data.buku_kas.methods.map((row) => <tr key={row.metode_id}><td>{row.nama_metode}<div className="text-xs text-[var(--muted)]">{row.total_transaksi} transaksi</div></td><td className="text-right font-bold">{formatRupiah(row.total_masuk)}</td></tr>)}</tbody></table></Card><Card><CardHeader>Rekap Bulanan</CardHeader><table><tbody>{data.monthly.map((row) => <tr key={row.bulan}><td>{row.bulan}</td><td className="text-right font-bold">{formatRupiah(row.total)}</td></tr>)}</tbody></table></Card></div><Card><CardHeader>Detail Transaksi Sah</CardHeader><div className="overflow-x-auto"><table><thead><tr><th>Tanggal</th><th>Kwitansi</th><th>Siswa</th><th>Item</th><th>Metode</th><th>Nominal</th></tr></thead><tbody>{data.transactions.map((row) => <tr key={row.id}><td className="text-xs">{formatDate(row.tanggal_bayar)}</td><td className="font-mono text-xs">{row.no_kwitansi}</td><td>{row.nama_siswa}<div className="text-xs text-[var(--muted)]">{row.nama_kelas}</div></td><td>{row.nama_item}</td><td>{row.nama_metode}</td><td className="font-bold">{formatRupiah(row.nominal_bayar)}</td></tr>)}</tbody></table></div></Card></div>}</Card></div>
+}
+function dateFirst(): string { const now = new Date(); return new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10) }

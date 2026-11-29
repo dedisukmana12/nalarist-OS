@@ -1,198 +1,65 @@
 import { useState } from 'react'
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpen, RefreshCw, CheckCircle2, FileCheck2, ClipboardList, ExternalLink, Check, RotateCcw } from 'lucide-react'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { BarChart3, BookMarked, BookOpen, BookOpenCheck, CalendarDays, ClipboardList, Download, FileCheck2, FileText, Layers3, LayoutDashboard, RefreshCw, UsersRound } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
-import { Badge, Button, Card, CardHeader, Skeleton } from '../../components/ui/ui'
+import { Badge, Button, PageHeader, Skeleton } from '../../components/ui/ui'
+import { useToast } from '../../components/ui/Toast'
+import OverviewTab from './OverviewTab'
+import DokumenTab from './DokumenTab'
+import StrukturTab from './StrukturTab'
+import KalenderEvaluasiTab from './KalenderEvaluasiTab'
+import CpBankTab from './CpBankTab'
+import PerangkatTab from './PerangkatTab'
+import ProkerTab from './ProkerTab'
+import BebanKerjaTab from './BebanKerjaTab'
+import SupervisiMgmpTab from './SupervisiMgmpTab'
+import PlenoLaporanTab from './PlenoLaporanTab'
+import { QueryError, download } from './KurikulumShared'
+import type { KurikulumOverview } from './types'
 
-interface KurikulumOverview {
-  dokumen: { id: number; judul: string; mode_naungan: string; status: string; updated_at: string | null }
-  progress: { percent?: number; total_bab?: number; selesai_bab?: number }
-  babs: Array<{ id: number; nomor_bab?: string; judul_bab?: string; status?: string }>
-  proker_stats: Record<string, number>
-  proker_list: Array<{ id: number; nama_program?: string; siklus?: string; status?: string }>
-  perangkat_stats: Record<string, number>
-  perangkat_list: Array<{
-    id: number; judul?: string; jenis?: string; fase?: string; tingkat?: string
-    nama_guru?: string; nama_mapel?: string; status_verifikasi?: string
-  }>
-  cp_bank_count: number
-}
+type Tab = 'ringkasan' | 'dokumen' | 'struktur' | 'kalender' | 'cp' | 'perangkat' | 'proker' | 'beban' | 'supervisi' | 'pleno'
 
 export default function KurikulumPage({ boot }: { boot: BootstrapData }) {
-  const qc = useQueryClient()
-  const [tab, setTab] = useState<'perangkat' | 'dokumen' | 'proker'>('perangkat')
-  const [notice, setNotice] = useState<string | null>(null)
-
-  const { data, isLoading, error, refetch, isFetching } = useQuery({
-    queryKey: ['kurikulum-overview'],
-    queryFn: async () => (await apiFetch<KurikulumOverview>('/kurikulum/overview')).data,
-  })
-
-  const verifyMut = useMutation({
-    mutationFn: (v: { id: number; status_verifikasi: 'disahkan' | 'revisi' }) =>
-      apiFetch('/kurikulum/perangkat/verify', { method: 'POST', body: v }),
-    onSuccess: (res) => {
-      qc.invalidateQueries({ queryKey: ['kurikulum-overview'] })
-      setNotice(res.message)
-    },
-  })
-
-  if (isLoading) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
-  if (error || !data) {
-    return (
-      <Card className="mx-auto mt-10 max-w-md p-6 text-center">
-        <div className="mb-1 font-bold text-red-600">Gagal memuat Kurikulum</div>
-        <p className="mb-4 text-sm text-[var(--muted)]">{(error as Error | null)?.message}</p>
-        <Button onClick={() => refetch()}>Coba Lagi</Button>
-      </Card>
-    )
-  }
-
-  const canVerify = boot.user.role === 'admin' || boot.user.jabatan?.is_kepsek || boot.user.jabatan?.is_waka
-
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start gap-3">
-        <div>
-          <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <BookOpen size={20} className="text-teal-nos" /> Kurikulum & Perangkat Ajar
-          </h1>
-          <p className="text-sm text-[var(--muted)]">
-            {data.dokumen.judul} ({data.dokumen.mode_naungan.toUpperCase()}) • {boot.school.nama}
-          </p>
-        </div>
-        <div className="ml-auto flex flex-wrap gap-2">
-          <a href="/kurikulum/editor" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1">
-            Editor KURMA/KSP <ExternalLink size={12} />
-          </a>
-          <a href="/kurikulum/export_docx" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold inline-flex items-center gap-1">
-            Ekspor DOCX <ExternalLink size={12} />
-          </a>
-          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang
-          </Button>
-        </div>
-      </div>
-
-      {notice && (
-        <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm text-emerald-700 dark:text-emerald-300">
-          {notice}
-        </div>
-      )}
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="p-4">
-          <div className="text-xs font-semibold text-[var(--muted)]">Progres Dokumen Induk</div>
-          <div className="mt-1 text-2xl font-extrabold">{data.progress?.percent ?? 0}%</div>
-          <div className="mt-0.5 text-xs text-[var(--muted)]">Status: {data.dokumen.status}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-xs font-semibold text-[var(--muted)]">Perangkat Ajar Guru</div>
-          <div className="mt-1 text-2xl font-extrabold">{data.perangkat_list?.length ?? 0}</div>
-          <div className="mt-0.5 text-xs text-[var(--muted)]">Disahkan: {data.perangkat_stats?.disahkan ?? 0}</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-xs font-semibold text-[var(--muted)]">Bank CP Resmi 2025</div>
-          <div className="mt-1 text-2xl font-extrabold">{data.cp_bank_count}</div>
-          <div className="mt-0.5 text-xs text-[var(--muted)]">BSKAP 046/2025 & KMA 1503</div>
-        </Card>
-        <Card className="p-4">
-          <div className="text-xs font-semibold text-[var(--muted)]">Program Kerja Kurikulum</div>
-          <div className="mt-1 text-2xl font-extrabold">{data.proker_list?.length ?? 0}</div>
-          <div className="mt-0.5 text-xs text-[var(--muted)]">Selesai: {data.proker_stats?.selesai ?? 0}</div>
-        </Card>
-      </div>
-
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">
-        <Button size="sm" variant={tab === 'perangkat' ? 'primary' : 'outline'} onClick={() => setTab('perangkat')}>
-          <FileCheck2 size={14} /> Perangkat Ajar ({data.perangkat_list?.length ?? 0})
-        </Button>
-        <Button size="sm" variant={tab === 'dokumen' ? 'primary' : 'outline'} onClick={() => setTab('dokumen')}>
-          <CheckCircle2 size={14} /> Bab KURMA/KSP ({data.babs?.length ?? 0})
-        </Button>
-        <Button size="sm" variant={tab === 'proker' ? 'primary' : 'outline'} onClick={() => setTab('proker')}>
-          <ClipboardList size={14} /> Program Kerja ({data.proker_list?.length ?? 0})
-        </Button>
-      </div>
-
-      {tab === 'perangkat' && (
-        <Card>
-          <CardHeader>Verifikasi Perangkat Ajar Guru (ATP, Prota, Promes, Modul Ajar)</CardHeader>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-[var(--muted)]">
-                <tr className="border-b border-[var(--border)]">
-                  <th className="px-4 py-2">Judul & Jenis</th>
-                  <th className="px-4 py-2">Guru / Mapel</th>
-                  <th className="px-4 py-2">Status</th>
-                  {canVerify && <th className="px-4 py-2 text-right">Verifikasi</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {(data.perangkat_list ?? []).length === 0 ? (
-                  <tr><td colSpan={canVerify ? 4 : 3} className="py-8 text-center text-[var(--muted)]">Belum ada perangkat ajar yang diajukan.</td></tr>
-                ) : (data.perangkat_list ?? []).map((p) => (
-                  <tr key={p.id} className="border-t border-[var(--border)]">
-                    <td className="px-4 py-2.5"><div className="font-bold">{p.judul ?? '-'}</div><div className="text-xs text-[var(--muted)]">{p.jenis?.toUpperCase()} • Fase {p.fase}</div></td>
-                    <td className="px-4 py-2.5 text-xs">{p.nama_guru ?? '-'} • {p.nama_mapel ?? '-'}</td>
-                    <td className="px-4 py-2.5">
-                      <Badge tone={p.status_verifikasi === 'disahkan' ? 'success' : p.status_verifikasi === 'revisi' ? 'danger' : 'warning'}>
-                        {p.status_verifikasi ?? 'draft'}
-                      </Badge>
-                    </td>
-                    {canVerify && (
-                      <td className="px-4 py-2.5 text-right">
-                        <div className="inline-flex gap-1.5">
-                          {p.status_verifikasi !== 'disahkan' && (
-                            <Button size="sm" variant="success" disabled={verifyMut.isPending} onClick={() => verifyMut.mutate({ id: p.id, status_verifikasi: 'disahkan' })}>
-                              <Check size={12} /> Sahkan
-                            </Button>
-                          )}
-                          {p.status_verifikasi !== 'revisi' && (
-                            <Button size="sm" variant="outline" disabled={verifyMut.isPending} onClick={() => verifyMut.mutate({ id: p.id, status_verifikasi: 'revisi' })}>
-                              <RotateCcw size={12} /> Revisi
-                            </Button>
-                          )}
-                        </div>
-                      </td>
-                    )}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
-      {tab === 'dokumen' && (
-        <Card>
-          <CardHeader>Struktur Bab Dokumen Induk</CardHeader>
-          <div className="divide-y divide-[var(--border)]">
-            {(data.babs ?? []).map((b) => (
-              <div key={b.id} className="flex items-center justify-between p-3.5 text-sm">
-                <div className="font-bold">{b.nomor_bab ? `${b.nomor_bab} — ` : ''}{b.judul_bab ?? '-'}</div>
-                <Badge tone={b.status === 'selesai' ? 'success' : 'neutral'}>{b.status ?? 'draft'}</Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
-
-      {tab === 'proker' && (
-        <Card>
-          <CardHeader>Program Kerja Kurikulum</CardHeader>
-          <div className="divide-y divide-[var(--border)]">
-            {(data.proker_list ?? []).length === 0 && <div className="p-8 text-center text-sm text-[var(--muted)]">Belum ada program kerja tercatat.</div>}
-            {(data.proker_list ?? []).map((pr) => (
-              <div key={pr.id} className="flex items-center justify-between p-3.5 text-sm">
-                <div><div className="font-bold">{pr.nama_program ?? '-'}</div><div className="text-xs text-[var(--muted)]">{pr.siklus ?? '-'}</div></div>
-                <Badge tone={pr.status === 'selesai' ? 'success' : 'info'}>{pr.status ?? 'rencana'}</Badge>
-              </div>
-            ))}
-          </div>
-        </Card>
-      )}
+  const qc = useQueryClient(); const { toast } = useToast(); const [tab, setTab] = useState<Tab>('ringkasan')
+  const canManage = boot.user.permissions.kurikulum.manage; const canTeach = boot.user.permissions.kurikulum.teach
+  const query = useQuery({ queryKey: ['kurikulum-overview'], queryFn: async () => (await apiFetch<KurikulumOverview>('/kurikulum/overview')).data })
+  const data = query.data
+  const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode; allowed: boolean }> = [
+    { id: 'ringkasan', label: 'Ringkasan', icon: <LayoutDashboard size={14} />, allowed: true },
+    { id: 'dokumen', label: 'Dokumen KURMA/KSP', icon: <BookOpenCheck size={14} />, allowed: true },
+    { id: 'struktur', label: 'Struktur & Kokurikuler', icon: <Layers3 size={14} />, allowed: true },
+    { id: 'kalender', label: 'Kalender & Evaluasi', icon: <CalendarDays size={14} />, allowed: true },
+    { id: 'cp', label: 'Bank CP', icon: <BookMarked size={14} />, allowed: true },
+    { id: 'perangkat', label: 'Perangkat Ajar', icon: <FileCheck2 size={14} />, allowed: canTeach },
+    { id: 'proker', label: 'Program Kerja', icon: <ClipboardList size={14} />, allowed: canManage },
+    { id: 'beban', label: 'Beban Kerja & SK', icon: <BarChart3 size={14} />, allowed: canManage },
+    { id: 'supervisi', label: 'Supervisi & MGMP', icon: <UsersRound size={14} />, allowed: canTeach },
+    { id: 'pleno', label: 'Pleno & Laporan', icon: <FileText size={14} />, allowed: canManage },
+  ]
+  const refresh = () => { qc.invalidateQueries({ queryKey: ['kurikulum-overview'] }); toast('Data kurikulum dimuat ulang.', 'success') }
+  if (query.isLoading) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
+  if (query.error || !data) return <div className="space-y-4"><QueryError error={query.error} /><Button onClick={() => query.refetch()}>Coba Lagi</Button></div>
+  return <div className="space-y-6">
+    <PageHeader
+      title={<span className="flex items-center gap-2"><BookOpen size={21} className="text-teal-nos" /> Kurikulum &amp; Perangkat Ajar</span>}
+      description={<span>{data.dokumen.judul} ({data.dokumen.mode_naungan.toUpperCase()}) • {boot.school.nama}</span>}
+      actions={<><Badge tone={canManage ? 'success' : 'info'}>{canManage ? 'Mode pengelola' : 'Mode guru'}</Badge><Button size="sm" variant="outline" onClick={() => download('/kurikulum/export-docx')}><Download size={13} /> Ekspor DOCX</Button><Button size="sm" variant="outline" onClick={refresh} disabled={query.isFetching}><RefreshCw size={13} /> Muat Ulang</Button></>}
+    />
+    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {[{ label: 'Progres Dokumen Induk', value: `${data.progress.bab_pct ?? 0}%`, note: `Discovery ${data.progress.discovery_pct ?? 0}%` }, { label: 'Perangkat Ajar', value: data.perangkat_stats.total ?? 0, note: `${data.perangkat_stats.disahkan ?? 0} disahkan` }, { label: 'Bank CP Resmi', value: data.cp_bank_count, note: 'BSKAP 046 & Pendis 9941' }, { label: 'Program Kerja', value: canManage ? data.proker_stats.total ?? 0 : '—', note: canManage ? `${data.proker_stats.selesai ?? 0} selesai` : 'Khusus pengelola' }].map((item) => <div key={item.label} className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4"><div className="text-xs font-semibold text-[var(--muted)]">{item.label}</div><div className="mt-1 text-2xl font-extrabold">{item.value}</div><div className="mt-0.5 text-xs text-[var(--muted)]">{item.note}</div></div>)}
     </div>
-  )
+    <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3 print-hidden">{tabs.filter((item) => item.allowed).map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon}{item.label}</Button>)}</div>
+    {tab === 'ringkasan' && <OverviewTab data={data} canManage={canManage} onOpenPerangkat={() => setTab('perangkat')} />}
+    {tab === 'dokumen' && <DokumenTab canManage={canManage} />}
+    {tab === 'struktur' && <StrukturTab canManage={canManage} />}
+    {tab === 'kalender' && <KalenderEvaluasiTab canManage={canManage} />}
+    {tab === 'cp' && <CpBankTab canManage={canManage} />}
+    {tab === 'perangkat' && canTeach && <PerangkatTab canManage={canManage} guruId={data.guru_id} />}
+    {tab === 'proker' && canManage && <ProkerTab />}
+    {tab === 'beban' && canManage && <BebanKerjaTab />}
+    {tab === 'supervisi' && canTeach && <SupervisiMgmpTab canManage={canManage} guruId={data.guru_id} />}
+    {tab === 'pleno' && canManage && <PlenoLaporanTab />}
+    <div className="flex items-center gap-2 text-xs text-[var(--muted)]"><BookOpen size={13} /> Modul ini sepenuhnya terpisah dari controller/view AdminLTE Kurikulum; editor dan ekspor DOCX berjalan melalui API modular.</div>
+  </div>
 }

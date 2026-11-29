@@ -99,6 +99,7 @@ reqHost($studentDomain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['id
 $rSiswaBoot = reqHost($studentDomain, $cookieSiswa, 'GET', '/api/v1/bootstrap');
 $jSiswaBoot = json_decode($rSiswaBoot['body'], true);
 check('Siswa login bootstrap -> 200 (role=siswa)', $rSiswaBoot['code'] === 200 && ($jSiswaBoot['data']['user']['role'] ?? '') === 'siswa', 'role=' . ($jSiswaBoot['data']['user']['role'] ?? 'none'));
+check('Siswa bootstrap groups and Users permission', in_array('siswa', $jSiswaBoot['data']['user']['groups'] ?? [], true) && empty($jSiswaBoot['data']['user']['permissions']['users']['view']));
 
 $rSiswaEks = reqHost($studentDomain, $cookieSiswa, 'GET', '/api/v1/eksekutif/summary');
 $jSiswaEks = json_decode($rSiswaEks['body'], true);
@@ -129,6 +130,7 @@ $j = json_decode($r['body'], true);
 check('GET /api/v1/bootstrap 200', $r['code'] === 200 && ($j['success'] ?? false) === true, "HTTP {$r['code']}");
 check('Bootstrap tenant = demo', ($j['data']['tenant']['code'] ?? '') === 'demo', (string)($j['data']['tenant']['code'] ?? ''));
 check('Bootstrap role = admin', ($j['data']['user']['role'] ?? '') === 'admin');
+check('Bootstrap groups and structured module permissions', in_array('admin', $j['data']['user']['groups'] ?? [], true) && !empty($j['data']['user']['permissions']['users']['view']) && !empty($j['data']['user']['permissions']['users']['manage']) && isset($j['data']['user']['permissions']['master']['view_sensitive']));
 $token = $j['meta']['csrf_token'] ?? '';
 
 $r = req('GET', '/api/v1/eksekutif/summary');

@@ -1,13 +1,18 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+
 /**
  * Api_v1 — Modern Web REST API (session cookie + CSRF, same-origin).
  * Consumed by the React SPA served at /app/*.
  */
 class Api_v1 extends CI_Controller
 {
+    use Api_v1_controller_trait;
+
     protected $jsonBody = null;
+    protected $authUser = null;
 
     public function __construct()
     {
@@ -15,88 +20,21 @@ class Api_v1 extends CI_Controller
         $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Bk_authorization', null, 'bk_auth');
         $this->load->model('Bk_audit_model', 'bk_audit');
+        $this->load->library('Api_v1_policy', null, 'api_policy');
     }
 
     // ------------------------------------------------------------------
     // Helpers
     // ------------------------------------------------------------------
 
-    protected function getJsonInput(): array
+    protected function requireAdminOrGuru(string $module = 'cbt'): void
     {
-        if ($this->jsonBody !== null) {
-            return $this->jsonBody;
-        }
-        $data = [];
-        $ct = (string)$this->input->get_request_header('Content-Type', true);
-        if (stripos($ct, 'application/json') !== false) {
-            $raw = file_get_contents('php://input');
-            $decoded = json_decode((string)$raw, true);
-            if (is_array($decoded)) {
-                $data = $decoded;
-            }
-        }
-        $post = $this->input->post(null, true);
-        if (is_array($post)) {
-            $data = array_merge($post, $data);
-        }
-        return $this->jsonBody = $data;
+        $this->requirePermission($module, 'view');
     }
 
-    protected function meta(array $extra = []): array
+    protected static function extractAiAdvisorReply(array $response): string
     {
-        return array_merge([
-            'tenant'      => defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default',
-            'csrf_token'  => $this->security->get_csrf_hash(),
-            'server_time' => date('Y-m-d H:i:s'),
-        ], $extra);
-    }
-
-    protected function sendSuccess($data, string $message = 'OK', array $meta = [], int $code = 200): void
-    {
-        $this->output
-            ->set_status_header($code)
-            ->set_content_type('application/json', 'utf-8')
-            ->set_header('Cache-Control: no-store')
-            ->set_output(json_encode([
-                'success' => true,
-                'message' => $message,
-                'data'    => $data,
-                'meta'    => $this->meta($meta),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
-            ->_display();
-        exit;
-    }
-
-    protected function sendError(int $code, string $errorCode, string $message, array $errors = []): void
-    {
-        $this->output
-            ->set_status_header($code)
-            ->set_content_type('application/json', 'utf-8')
-            ->set_header('Cache-Control: no-store')
-            ->set_output(json_encode([
-                'success' => false,
-                'code'    => $errorCode,
-                'message' => $message,
-                'errors'  => (object)$errors,
-                'meta'    => $this->meta(),
-            ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES))
-            ->_display();
-        exit;
-    }
-
-    protected function requireAuth()
-    {
-        if (!$this->ion_auth->logged_in()) {
-            $this->sendError(401, 'UNAUTHENTICATED', 'Sesi login telah berakhir.');
-        }
-        return $this->ion_auth->user()->row();
-    }
-
-    protected function requireAdminOrGuru(): void
-    {
-        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru')) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses ditolak.');
-        }
+        return trim((string)($response['reply'] ?? $response['content'] ?? ''));
     }
 
     protected function periode(): array
@@ -118,15 +56,10 @@ class Api_v1 extends CI_Controller
     {
         $user = $this->requireAuth();
         $periode = $this->periode();
-
-        $role = 'siswa';
-        if ($this->ion_auth->is_admin()) {
-            $role = 'admin';
-        } elseif ($this->ion_auth->in_group('guru')) {
-            $role = 'guru';
-        } elseif ($this->ion_auth->in_group('orangtua')) {
-            $role = 'orangtua';
-        }
+        $context = $this->api_policy->forUser($user);
+        $role = $context['role'];
+        $groups = $context['groups'];
+        $guru = $context['guru'];
 
         $labels = [1 => 'Kepala Sekolah', 2 => 'Wakil Kepala Sekolah', 3 => 'Guru BK', 4 => 'Wali Kelas', 5 => 'Guru Mata Pelajaran', 6 => 'Kepala TU'];
         $profile = ['nama' => trim(($user->first_name ?? '') . ' ' . ($user->last_name ?? '')) ?: ($user->username ?? 'Pengguna')];
@@ -137,38 +70,35 @@ class Api_v1 extends CI_Controller
             if ($p && !empty($p->nama_lengkap)) {
                 $profile['nama'] = $p->nama_lengkap;
             }
-            $jabatan = ['id' => 0, 'label' => 'Administrator', 'is_kepsek' => false, 'is_waka' => false, 'is_wali' => false];
-        } elseif ($role === 'guru') {
-            $g = $this->dashboard->getDataGuruByUserId($user->id, $periode['id_tp'] ?: 1, $periode['id_smt'] ?: 1);
-            $jid = $g ? (int)($g->id_jabatan ?? 5) : 5;
-            if ($g && !empty($g->nama_guru)) {
-                $profile['nama'] = $g->nama_guru;
+            $jabatan = ['id' => 0, 'label' => 'Administrator', 'ids' => [], 'is_kepsek' => false, 'is_waka' => false, 'is_wali' => false];
+        } elseif ($guru) {
+            $jid = (int)($guru->id_jabatan ?? 5);
+            $jabatanIds = array_values(array_map('intval', $context['jabatan_ids'] ?? []));
+            if (!empty($guru->nama_guru)) {
+                $profile['nama'] = $guru->nama_guru;
             }
             $jabatan = [
                 'id'        => $jid,
+                'ids'       => $jabatanIds,
                 'label'     => $labels[$jid] ?? 'Guru Mata Pelajaran',
-                'is_kepsek' => $jid === 1,
-                'is_waka'   => $jid === 2,
-                'is_wali'   => $jid === 4,
+                'is_kepsek' => in_array(1, $jabatanIds, true),
+                'is_waka'   => in_array(2, $jabatanIds, true),
+                'is_wali'   => in_array(4, $jabatanIds, true),
             ];
         }
 
         $s = $this->dashboard->getSetting();
         $features = defined('NOS_TENANT_FEATURES') ? json_decode(NOS_TENANT_FEATURES, true) : [];
-        $bkAccess = $this->bk_auth->forUser($user);
 
         $this->sendSuccess([
             'user' => [
                 'id'       => (int)$user->id,
                 'username' => $user->username ?? '',
                 'nama'     => $profile['nama'],
+                'groups'   => $groups,
                 'role'     => $role,
                 'jabatan'  => $jabatan,
-                'permissions' => [
-                    'bk_access' => $bkAccess['can_access'],
-                    'bk_confidential_read' => $bkAccess['can_read_confidential'],
-                    'bk_write' => $bkAccess['can_write'],
-                ],
+                'permissions' => $this->api_policy->permissions($user),
             ],
             'school' => [
                 'nama'          => $s->sekolah ?? '',
@@ -191,7 +121,7 @@ class Api_v1 extends CI_Controller
     public function eksekutif_summary()
     {
         $this->requireAuth();
-        $this->requireAdminOrGuru();
+        $this->requirePermission('eksekutif', 'view');
         $this->load->model('Eksekutif_model', 'eks');
 
         $p = $this->periode();
@@ -209,7 +139,7 @@ class Api_v1 extends CI_Controller
     public function eksekutif_save_intervensi()
     {
         $user = $this->requireAuth();
-        $this->requireAdminOrGuru();
+        $this->requirePermission('eksekutif', 'manage');
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
@@ -251,7 +181,7 @@ class Api_v1 extends CI_Controller
     public function eksekutif_update_intervensi()
     {
         $this->requireAuth();
-        $this->requireAdminOrGuru();
+        $this->requirePermission('eksekutif', 'manage');
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
@@ -274,81 +204,17 @@ class Api_v1 extends CI_Controller
     }
 
     // ------------------------------------------------------------------
-    // FASE 4A: PRESENSI & RADAR KBM (/api/v1/presensi/*)
-    // ------------------------------------------------------------------
-    protected function requirePresensiRole(): void
-    {
-        if (
-            !$this->ion_auth->is_admin()
-            && !$this->ion_auth->in_group('guru')
-            && !$this->ion_auth->in_group('kesiswaan')
-            && !$this->ion_auth->in_group('bk')
-        ) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses Presensi ditolak.');
-        }
-    }
-
-    public function presensi_overview()
-    {
-        $this->requireAuth();
-        $this->requirePresensiRole();
-        $this->load->model('Presensi_model', 'presensi');
-
-        $p       = $this->periode();
-        $today   = trim((string)$this->input->get('tanggal', true)) ?: date('Y-m-d');
-        $jamKe   = (int)$this->input->get('jam_ke') ?: (int)$this->presensi->getCurrentJamKeNow($p['id_tp'], $p['id_smt']);
-        if ($jamKe <= 0) $jamKe = 1;
-        $idKelas = (int)$this->input->get('id_kelas') ?: null;
-
-        $this->sendSuccess([
-            'tanggal'     => $today,
-            'jam_ke'      => $jamKe,
-            'gate_stats'  => $this->presensi->getTodayGateStats($p['id_tp'], $p['id_smt'], $today),
-            'recent_logs' => $this->presensi->getRecentGateLogs($today, 50, $idKelas),
-            'radar'       => $this->presensi->getRadarKbmLive($p['id_tp'], $p['id_smt'], $today, $jamKe),
-            'izin_ortu'   => $this->presensi->getIzinOrtuList($p['id_tp'], $p['id_smt'], null, $idKelas),
-            'wa_stats'    => $this->presensi->getWaOutboxStats(),
-            'kelas_list'  => $this->presensi->getActiveClassesWithTokensAndOfficers($p['id_tp'], $p['id_smt']),
-        ], 'Data Presensi & Radar KBM berhasil dimuat.');
-    }
-
-    public function presensi_review_izin()
-    {
-        $user = $this->requireAuth();
-        $this->requirePresensiRole();
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
-        }
-        $this->load->model('Presensi_model', 'presensi');
-
-        $in        = $this->getJsonInput();
-        $id        = (int)($in['id'] ?? 0);
-        $keputusan = trim((string)($in['keputusan'] ?? ''));
-        $catatan   = trim((string)($in['catatan'] ?? ''));
-        if ($id <= 0 || !in_array($keputusan, ['disetujui', 'ditolak'], true)) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'ID izin dan keputusan (disetujui/ditolak) wajib valid.');
-        }
-        $ok = $this->presensi->reviewIzinOrtu($id, $keputusan, $catatan, (int)$user->id);
-        if (!$ok) {
-            $this->sendError(404, 'NOT_FOUND', 'Pengajuan izin tidak ditemukan.');
-        }
-        $this->sendSuccess(['id' => $id, 'keputusan' => $keputusan], 'Status pengajuan izin orang tua diperbarui.');
-    }
-
-    // ------------------------------------------------------------------
     // FASE 4B: KEUANGAN SISWA (/api/v1/keuangan/*)
     // ------------------------------------------------------------------
-    protected function requireKeuanganRole(): void
+    protected function requireKeuanganRole(string $ability = 'view'): void
     {
-        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('bendahara')) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses Keuangan khusus Administrator & Bendahara.');
-        }
+        $this->requirePermission('keuangan', $ability);
     }
 
     public function keuangan_overview()
     {
         $this->requireAuth();
-        $this->requireKeuanganRole();
+        $this->requireKeuanganRole('view');
         $this->load->model('Keuangan_model', 'keu');
 
         $p = $this->periode();
@@ -371,7 +237,7 @@ class Api_v1 extends CI_Controller
     public function keuangan_verifikasi()
     {
         $user = $this->requireAuth();
-        $this->requireKeuanganRole();
+        $this->requireKeuanganRole('manage');
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
@@ -394,23 +260,15 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     // FASE 4C: KURIKULUM & PERANGKAT AJAR (/api/v1/kurikulum/*)
     // ------------------------------------------------------------------
-    protected function requireKurikulumRole(): void
+    protected function requireKurikulumRole(string $ability = 'view'): void
     {
-        if (
-            !$this->ion_auth->is_admin()
-            && !$this->ion_auth->in_group('guru')
-            && !$this->ion_auth->in_group('kesiswaan')
-            && !$this->ion_auth->in_group('bk')
-            && !$this->ion_auth->in_group('bendahara')
-        ) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses Kurikulum ditolak.');
-        }
+        $this->requirePermission('kurikulum', $ability);
     }
 
     public function kurikulum_overview()
     {
-        $this->requireAuth();
-        $this->requireKurikulumRole();
+        $user = $this->requireAuth();
+        $this->requireKurikulumRole('view');
         $this->load->model('Kurikulum_model', 'kurikulum');
 
         $p       = $this->periode();
@@ -418,6 +276,28 @@ class Api_v1 extends CI_Controller
         $dokumen = $this->kurikulum->getOrCreateDokumen($p['id_tp'], $p['id_smt'], $setting);
         $disc    = json_decode((string)$dokumen->discovery_json, true);
         if (!is_array($disc)) $disc = $this->kurikulum->getEmptyDiscoveryStructure();
+
+        $canManage = $this->api_policy->can('kurikulum', 'manage', $user);
+        $userContext = $this->api_policy->forUser($user);
+        $guruId = $canManage ? null : (int)($userContext['guru']->id_guru ?? 0);
+        if (!$canManage && $guruId <= 0) {
+            $this->sendError(403, 'FORBIDDEN', 'Profil guru belum terhubung dengan akun ini.');
+        }
+
+        $perangkatList = $this->kurikulum->getPerangkatList($p['id_tp'], $p['id_smt'], $guruId ? ['id_guru' => $guruId] : []);
+        $perangkatStats = ['total' => count($perangkatList), 'disahkan' => 0, 'diajukan' => 0, 'revisi' => 0, 'draft' => 0, 'dl_count' => 0, 'kbc_count' => 0];
+        foreach ($perangkatList as $perangkat) {
+            $status = (string)($perangkat->status_verifikasi ?? 'draft');
+            if (isset($perangkatStats[$status])) {
+                $perangkatStats[$status]++;
+            }
+            if (!empty($perangkat->pendekatan_dl)) {
+                $perangkatStats['dl_count']++;
+            }
+            if (!empty($perangkat->insersi_kbc)) {
+                $perangkatStats['kbc_count']++;
+            }
+        }
 
         $this->sendSuccess([
             'period'          => $p,
@@ -429,11 +309,11 @@ class Api_v1 extends CI_Controller
                 'updated_at'   => $dokumen->updated_at ?? null,
             ],
             'progress'        => $this->kurikulum->getProgressSummary((int)$dokumen->id, $disc),
-            'babs'            => $this->kurikulum->getBabList((int)$dokumen->id),
-            'proker_stats'    => $this->kurikulum->getProkerStats($p['id_tp']),
-            'proker_list'     => $this->kurikulum->getProkerList($p['id_tp']),
-            'perangkat_stats' => $this->kurikulum->getPerangkatStats($p['id_tp'], $p['id_smt']),
-            'perangkat_list'  => $this->kurikulum->getPerangkatList($p['id_tp'], $p['id_smt'], []),
+            'babs'            => $canManage ? $this->kurikulum->getBabList((int)$dokumen->id) : [],
+            'proker_stats'    => $canManage ? $this->kurikulum->getProkerStats($p['id_tp']) : ['total' => 0, 'selesai' => 0, 'avg_persen' => 0],
+            'proker_list'     => $canManage ? $this->kurikulum->getProkerList($p['id_tp']) : [],
+            'perangkat_stats' => $perangkatStats,
+            'perangkat_list'  => $perangkatList,
             'cp_bank_count'   => count($this->kurikulum->getCpBankList()),
         ], 'Data Kurikulum & Perangkat Ajar berhasil dimuat.');
     }
@@ -441,7 +321,7 @@ class Api_v1 extends CI_Controller
     public function kurikulum_verify_perangkat()
     {
         $user = $this->requireAuth();
-        $this->requireKurikulumRole();
+        $this->requireKurikulumRole('manage');
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
@@ -477,6 +357,9 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     protected function requireBkAccess($user): array
     {
+        if (!$this->api_policy->can('bk', 'view', $user)) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses Bimbingan Konseling ditolak.');
+        }
         $access = $this->bk_auth->forUser($user);
         if (!$access['can_access']) {
             $this->sendError(403, 'FORBIDDEN', 'Akses Bimbingan Konseling ditolak.');
@@ -484,18 +367,34 @@ class Api_v1 extends CI_Controller
         return $access;
     }
 
-    protected function requireBkWriter($user): array
+    protected function requireBkWriter($user, string $route = 'bk/catatan/save'): array
     {
         $access = $this->bk_auth->forUser($user);
-        if (!$access['can_write']) {
+        if (!$this->api_policy->can('bk', 'manage', $user) || !$access['can_write']) {
             $this->bk_audit->record('write_denied', null, 'api_v1', [
                 'reason_code' => 'BK_WRITE_FORBIDDEN',
                 'http_status' => 403,
-                'route' => 'bk/catatan/save',
+                'route' => $route,
                 'method' => 'POST',
                 'jabatan_id' => $access['jabatan_id'],
             ]);
-            $this->sendError(403, 'FORBIDDEN', 'Hanya Administrator / Guru BK yang dapat menyimpan catatan konseling.');
+            $this->sendError(403, 'FORBIDDEN', 'Hanya Administrator / Guru BK yang dapat menyimpan data Bimbingan Konseling.');
+        }
+        return $access;
+    }
+
+    protected function requireBkDeleter($user, string $route): array
+    {
+        $access = $this->bk_auth->forUser($user);
+        if (!$this->api_policy->can('bk', 'delete', $user) || !$access['can_delete']) {
+            $this->bk_audit->record('delete_denied', null, 'api_v1', [
+                'reason_code' => 'BK_DELETE_FORBIDDEN',
+                'http_status' => 403,
+                'route' => $route,
+                'method' => 'POST',
+                'jabatan_id' => $access['jabatan_id'],
+            ]);
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak berwenang menghapus data Bimbingan Konseling.');
         }
         return $access;
     }
@@ -547,11 +446,18 @@ class Api_v1 extends CI_Controller
             'total_poin_pelanggaran' => $totalPoinPelanggaran,
             'total_poin_prestasi'    => $totalPoinPrestasi,
         ]);
+        $prestasi = $this->bk->getPrestasiList(null, 100);
+        foreach ($prestasi as &$item) {
+            unset($item->nohp_ayah, $item->nohp_ibu);
+        }
+        unset($item);
 
         $this->sendSuccess([
             'period'               => $p,
             'stats'                => $stats,
             'catatan_konseling'    => $konseling,
+            'prestasi_list'        => $prestasi,
+            'kategori_prestasi'    => $this->bk->getKategoriPrestasi(),
             'rekap_kedisiplinan'   => $rekap,
             'thresholds'           => $thresholds,
             'siswa_options'        => array_slice($this->disiplin->getStudentsWithActiveClass($p['id_tp'], $p['id_smt']), 0, 500),
@@ -559,6 +465,8 @@ class Api_v1 extends CI_Controller
             'permissions'          => [
                 'can_read_confidential' => $access['can_read_confidential'],
                 'can_write' => $access['can_write'],
+                'can_delete' => $access['can_delete'],
+                'ai_available' => function_exists('saas_has_feature') ? (bool)saas_has_feature('ai') : false,
             ],
         ], 'Data Bimbingan Konseling & Kedisiplinan berhasil dimuat.');
     }
@@ -668,285 +576,178 @@ class Api_v1 extends CI_Controller
         ], 'Catatan konseling berhasil disimpan.', [], 201);
     }
 
-    // ------------------------------------------------------------------
-    // FASE 5: DATA MASTER SERVER-SIDE PAGINATION (/api/v1/master/*)
-    // Strangler Pattern replacing obfuscated Datasiswa/Dataguru/Datakelas/Datamapel
-    // ------------------------------------------------------------------
-    protected function requireAdmin(): void
+    public function bk_save_prestasi()
     {
-        if (!$this->ion_auth->is_admin()) {
-            $this->sendError(403, 'FORBIDDEN', 'Aksi ini khusus Administrator.');
-        }
-    }
+        $user = $this->requirePostPermission('bk', 'manage');
+        $access = $this->requireBkWriter($user, 'bk/prestasi/save');
+        $this->load->model('Bk_model', 'bk');
+        $this->load->library('WhatsappGateway', null, 'wa_gateway');
 
-    protected function paginationParams(): array
-    {
-        $page    = max(1, (int)$this->input->get('page'));
-        $perPage = (int)$this->input->get('per_page');
-        if ($perPage < 5) $perPage = 20;
-        if ($perPage > 100) $perPage = 100;
-        $search  = trim((string)$this->input->get('search', true));
-        $sortDir = strtolower(trim((string)$this->input->get('sort_dir', true))) === 'desc' ? 'DESC' : 'ASC';
-        return [
-            'page'     => $page,
-            'per_page' => $perPage,
-            'offset'   => ($page - 1) * $perPage,
-            'search'   => $search,
-            'sort_dir' => $sortDir,
-        ];
-    }
-
-    public function master_stats()
-    {
-        $this->requireAuth();
-        $this->requireAdminOrGuru();
-        $p = $this->periode();
-
-        $totalSiswa = $this->db->table_exists('master_siswa') ? (int)$this->db->count_all('master_siswa') : 0;
-        $totalGuru  = $this->db->table_exists('master_guru') ? (int)$this->db->count_all('master_guru') : 0;
-        $totalMapel = $this->db->table_exists('master_mapel') ? (int)$this->db->count_all('master_mapel') : 0;
-        $kelasRows  = $this->db->table_exists('master_kelas')
-            ? $this->db->select('id_kelas, nama_kelas, kode_kelas, level_id')
-                ->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])
-                ->order_by('level_id', 'ASC')
-                ->order_by('nama_kelas', 'ASC')
-                ->get('master_kelas')->result()
-            : [];
-
-        $this->sendSuccess([
-            'total_siswa'   => $totalSiswa,
-            'total_guru'    => $totalGuru,
-            'total_kelas'   => count($kelasRows),
-            'total_mapel'   => $totalMapel,
-            'kelas_options' => $kelasRows,
-        ], 'Ringkasan Data Master berhasil dimuat.');
-    }
-
-    public function master_siswa()
-    {
-        $this->requireAuth();
-        $this->requireAdminOrGuru();
-        $p   = $this->periode();
-        $pag = $this->paginationParams();
-        $idKelas = (int)$this->input->get('id_kelas');
-
-        $sortMap = ['nama' => 's.nama', 'nis' => 's.nis', 'nama_kelas' => 'mk.nama_kelas'];
-        $sortBy  = $sortMap[strtolower((string)$this->input->get('sort_by', true))] ?? 's.nama';
-
-        $applyFilters = function () use ($p, $pag, $idKelas) {
-            $this->db->from('master_siswa s')
-                ->join('kelas_siswa ks', 'ks.id_siswa = s.id_siswa AND ks.id_tp = ' . (int)$p['id_tp'] . ' AND ks.id_smt = ' . (int)$p['id_smt'], 'left')
-                ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
-            if ($idKelas > 0) {
-                $this->db->where('ks.id_kelas', $idKelas);
-            }
-            if ($pag['search'] !== '') {
-                $this->db->group_start()
-                    ->like('s.nama', $pag['search'])
-                    ->or_like('s.nis', $pag['search'])
-                    ->or_like('s.nisn', $pag['search'])
-                    ->or_like('s.username', $pag['search'])
-                    ->group_end();
-            }
-        };
-
-        $applyFilters();
-        $total = (int)$this->db->count_all_results();
-
-        $applyFilters();
-        $items = $this->db
-            ->select('s.id_siswa, s.nis, s.nisn, s.nama, s.jenis_kelamin, s.username, s.hp, s.tahun_masuk, ks.id_kelas, mk.nama_kelas')
-            ->order_by($sortBy, $pag['sort_dir'])
-            ->limit($pag['per_page'], $pag['offset'])
-            ->get()->result();
-
-        $this->sendSuccess(['items' => $items], 'Data siswa berhasil dimuat.', [
-            'page'        => $pag['page'],
-            'per_page'    => $pag['per_page'],
-            'total'       => $total,
-            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
-        ]);
-    }
-
-    public function master_guru()
-    {
-        $this->requireAuth();
-        $this->requireAdminOrGuru();
-        $pag = $this->paginationParams();
-
-        $sortMap = ['nama_guru' => 'nama_guru', 'nip' => 'nip', 'kode_guru' => 'kode_guru'];
-        $sortBy  = $sortMap[strtolower((string)$this->input->get('sort_by', true))] ?? 'nama_guru';
-
-        $applyFilters = function () use ($pag) {
-            $this->db->from('master_guru');
-            if ($pag['search'] !== '') {
-                $this->db->group_start()
-                    ->like('nama_guru', $pag['search'])
-                    ->or_like('nip', $pag['search'])
-                    ->or_like('nuptk', $pag['search'])
-                    ->or_like('kode_guru', $pag['search'])
-                    ->group_end();
-            }
-        };
-
-        $applyFilters();
-        $total = (int)$this->db->count_all_results();
-
-        $applyFilters();
-        $items = $this->db
-            ->select('id_guru, nip, nuptk, nama_guru, kode_guru, username, email, no_hp, jenis_kelamin, status_pegawai, status_aktif')
-            ->order_by($sortBy, $pag['sort_dir'])
-            ->limit($pag['per_page'], $pag['offset'])
-            ->get()->result();
-
-        $this->sendSuccess(['items' => $items], 'Data guru berhasil dimuat.', [
-            'page'        => $pag['page'],
-            'per_page'    => $pag['per_page'],
-            'total'       => $total,
-            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
-        ]);
-    }
-
-    public function master_kelas()
-    {
-        $this->requireAuth();
-        $this->requireAdminOrGuru();
-        $p   = $this->periode();
-        $pag = $this->paginationParams();
-
-        $applyFilters = function () use ($p, $pag) {
-            $this->db->from('master_kelas mk')
-                ->join('master_guru mg', 'mg.id_guru = mk.guru_id', 'left')
-                ->where(['mk.id_tp' => $p['id_tp'], 'mk.id_smt' => $p['id_smt']]);
-            if ($pag['search'] !== '') {
-                $this->db->group_start()
-                    ->like('mk.nama_kelas', $pag['search'])
-                    ->or_like('mk.kode_kelas', $pag['search'])
-                    ->or_like('mg.nama_guru', $pag['search'])
-                    ->group_end();
-            }
-        };
-
-        $applyFilters();
-        $total = (int)$this->db->count_all_results();
-
-        $applyFilters();
-        $items = $this->db
-            ->select('mk.id_kelas, mk.nama_kelas, mk.kode_kelas, mk.level_id, mg.nama_guru AS nama_wali, (SELECT COUNT(*) FROM kelas_siswa ks WHERE ks.id_kelas = mk.id_kelas AND ks.id_tp = mk.id_tp AND ks.id_smt = mk.id_smt) AS total_siswa', false)
-            ->order_by('mk.level_id', 'ASC')
-            ->order_by('mk.nama_kelas', $pag['sort_dir'])
-            ->limit($pag['per_page'], $pag['offset'])
-            ->get()->result();
-
-        $this->sendSuccess(['items' => $items], 'Data kelas berhasil dimuat.', [
-            'page'        => $pag['page'],
-            'per_page'    => $pag['per_page'],
-            'total'       => $total,
-            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
-        ]);
-    }
-
-    public function master_mapel()
-    {
-        $this->requireAuth();
-        $this->requireAdminOrGuru();
-        $pag = $this->paginationParams();
-
-        $applyFilters = function () use ($pag) {
-            $this->db->from('master_mapel');
-            if ($pag['search'] !== '') {
-                $this->db->group_start()
-                    ->like('nama_mapel', $pag['search'])
-                    ->or_like('kode', $pag['search'])
-                    ->or_like('kelompok', $pag['search'])
-                    ->group_end();
-            }
-        };
-
-        $applyFilters();
-        $total = (int)$this->db->count_all_results();
-
-        $applyFilters();
-        $items = $this->db
-            ->select('id_mapel, nama_mapel, kode, kelompok, status, deletable, urutan_tampil')
-            ->order_by('urutan_tampil', 'ASC')
-            ->order_by('nama_mapel', $pag['sort_dir'])
-            ->limit($pag['per_page'], $pag['offset'])
-            ->get()->result();
-
-        $this->sendSuccess(['items' => $items], 'Data mata pelajaran berhasil dimuat.', [
-            'page'        => $pag['page'],
-            'per_page'    => $pag['per_page'],
-            'total'       => $total,
-            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
-        ]);
-    }
-
-    public function master_save_mapel()
-    {
-        $this->requireAuth();
-        $this->requireAdmin();
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
-        }
-
-        $in       = $this->getJsonInput();
-        $id       = (int)($in['id_mapel'] ?? 0);
-        $nama     = trim((string)($in['nama_mapel'] ?? ''));
-        $kode     = strtoupper(trim((string)($in['kode'] ?? '')));
-        $kelompok = strtoupper(trim((string)($in['kelompok'] ?? 'A'))) ?: 'A';
-        $status   = isset($in['status']) ? (int)$in['status'] : 1;
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $idSiswa = (int)($in['id_siswa'] ?? 0);
+        $idKategori = (int)($in['id_kategori'] ?? 0);
+        $nama = trim((string)($in['nama_prestasi'] ?? ''));
+        $tanggal = trim((string)($in['tanggal_perolehan'] ?? '')) ?: date('Y-m-d');
+        $bidang = (string)($in['bidang'] ?? 'akademik_sains');
+        $poin = (int)($in['poin_prestasi'] ?? 0);
+        $tampilWeb = filter_var($in['is_tampil_web'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
 
         $errors = [];
-        if (mb_strlen($nama) < 2) $errors['nama_mapel'] = ['Nama mapel minimal 2 karakter.'];
-        if (mb_strlen($kode) < 2) $errors['kode'] = ['Kode mapel minimal 2 karakter.'];
-        if ($errors) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Data mata pelajaran tidak valid.', $errors);
+        if ($id > 0 && !$this->bk->getPrestasiById($id)) {
+            $this->sendError(404, 'NOT_FOUND', 'Prestasi siswa tidak ditemukan.');
         }
-
-        $payload = [
-            'nama_mapel' => $nama,
-            'kode'       => substr($kode, 0, 20),
-            'kelompok'   => substr($kelompok, 0, 5),
-            'status'     => $status ? 1 : 0,
-        ];
-
-        if ($id > 0) {
-            if ($this->db->where('id_mapel', $id)->count_all_results('master_mapel') === 0) {
-                $this->sendError(404, 'NOT_FOUND', 'Mata pelajaran tidak ditemukan.');
+        if ($idSiswa <= 0 || $this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $errors['id_siswa'] = ['Siswa tidak ditemukan pada tenant ini.'];
+        }
+        if (mb_strlen($nama) < 3 || mb_strlen($nama) > 255) {
+            $errors['nama_prestasi'] = ['Nama prestasi harus berisi 3-255 karakter.'];
+        }
+        if (!in_array($bidang, ['keagamaan_tahfidz', 'akademik_sains', 'seni_sastra', 'olahraga', 'kepemimpinan_organisasi', 'akhlak_teladan'], true)) {
+            $errors['bidang'] = ['Bidang prestasi tidak valid.'];
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $tanggal);
+        if (!$date || $date->format('Y-m-d') !== $tanggal) {
+            $errors['tanggal_perolehan'] = ['Tanggal perolehan harus menggunakan format Y-m-d.'];
+        }
+        if ($tampilWeb === null) {
+            $errors['is_tampil_web'] = ['Penanda tampil web tidak valid.'];
+        }
+        $kategori = null;
+        if ($idKategori > 0) {
+            $kategori = $this->db->get_where('bk_kategori_prestasi', ['id' => $idKategori])->row();
+            if (!$kategori) {
+                $errors['id_kategori'] = ['Kategori prestasi tidak ditemukan.'];
+            } elseif ($poin <= 0) {
+                $poin = (int)$kategori->poin_penghargaan;
             }
-            $this->db->where('id_mapel', $id)->update('master_mapel', $payload);
-            $this->sendSuccess(['id_mapel' => $id], 'Mata pelajaran berhasil diperbarui.');
+        }
+        if ($poin < 0 || $poin > 1000) {
+            $errors['poin_prestasi'] = ['Poin prestasi harus antara 0 sampai 1000.'];
+        }
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data prestasi siswa tidak valid.', $errors);
         }
 
-        $payload['deletable'] = 1;
-        $payload['urutan_tampil'] = 99;
-        $this->db->insert('master_mapel', $payload);
-        $newId = (int)$this->db->insert_id();
-        $this->sendSuccess(['id_mapel' => $newId], 'Mata pelajaran baru berhasil ditambahkan.', [], 201);
+        $p = $this->periode();
+        $guru = $this->dashboard->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
+            ?: $this->db->where('username', $user->username)->get('master_guru')->row();
+        $payload = [
+            'id_siswa' => $idSiswa,
+            'id_kategori' => $kategori ? (int)$kategori->id : null,
+            'nama_prestasi' => $nama,
+            'bidang' => $bidang,
+            'tingkat' => mb_substr(trim((string)($in['tingkat'] ?? 'Kabupaten')), 0, 50) ?: 'Kabupaten',
+            'peringkat' => mb_substr(trim((string)($in['peringkat'] ?? 'Juara 1')), 0, 50) ?: 'Juara 1',
+            'poin_prestasi' => $poin > 0 ? $poin : 20,
+            'tanggal_perolehan' => $tanggal,
+            'penyelenggara' => mb_substr(trim((string)($in['penyelenggara'] ?? '')), 0, 150),
+            'bukti_sertifikat_gdrive' => trim((string)($in['bukti_sertifikat_gdrive'] ?? '')),
+            'foto_penghargaan_gdrive' => trim((string)($in['foto_penghargaan_gdrive'] ?? '')),
+            'id_guru_pencatat' => $guru ? (int)$guru->id_guru : null,
+            'catatan_apresiasi' => trim((string)($in['catatan_apresiasi'] ?? '')),
+            'is_tampil_web' => $tampilWeb ? 1 : 0,
+        ];
+        if ($id > 0) {
+            $payload['id'] = $id;
+        }
+        $savedId = (int)$this->bk->savePrestasi($payload);
+        if ($savedId <= 0) {
+            $this->sendError(500, 'SAVE_FAILED', 'Prestasi siswa gagal disimpan.');
+        }
+        $this->sendSuccess(
+            $this->bk->getPrestasiById($savedId),
+            $id > 0 ? 'Prestasi siswa berhasil diperbarui.' : 'Prestasi siswa berhasil ditambahkan.',
+            [],
+            $id > 0 ? 200 : 201
+        );
     }
 
-    public function master_delete_mapel()
+    public function bk_delete_prestasi()
     {
-        $this->requireAuth();
-        $this->requireAdmin();
+        $user = $this->requirePostPermission('bk', 'delete');
+        $this->requireBkDeleter($user, 'bk/prestasi/delete');
+        $this->load->model('Bk_model', 'bk');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        if ($id <= 0 || !$this->bk->getPrestasiById($id)) {
+            $this->sendError(404, 'NOT_FOUND', 'Prestasi siswa tidak ditemukan.');
+        }
+        if (!$this->bk->deletePrestasi($id)) {
+            $this->sendError(500, 'DELETE_FAILED', 'Prestasi siswa gagal dihapus.');
+        }
+        $this->sendSuccess(['id' => $id], 'Prestasi siswa berhasil dihapus.');
+    }
+
+    public function bk_delete_catatan()
+    {
+        $user = $this->requirePostPermission('bk', 'delete');
+        $access = $this->requireBkDeleter($user, 'bk/catatan/delete');
+        $this->load->model('Bk_model', 'bk');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+
+        $this->db->trans_begin();
+        $row = $id > 0 ? $this->bk->lockKonselingById($id) : null;
+        if (!$row) {
+            $this->db->trans_rollback();
+            $this->sendError(404, 'NOT_FOUND', 'Catatan konseling tidak ditemukan.');
+        }
+        $deleted = (bool)$this->bk->deleteKonseling($id);
+        $auditId = $deleted ? $this->bk_audit->record('delete', $id, 'api_v1', [
+            'route' => 'bk/catatan/delete',
+            'method' => 'POST',
+            'jabatan_id' => $access['jabatan_id'],
+        ], ['was_confidential' => (bool)$row->is_rahasia]) : 0;
+        if (!$deleted || $auditId <= 0) {
+            $this->db->trans_rollback();
+            $this->sendError(500, 'DELETE_FAILED', 'Catatan gagal dihapus atau audit tidak tersedia.');
+        }
+        $this->db->trans_commit();
+        $this->sendSuccess(['id' => $id], 'Catatan konseling berhasil dihapus.');
+    }
+
+    public function bk_ai_advisor()
+    {
+        $user = $this->requireAuth();
+        $this->requireBkAccess($user);
+        $this->requireFeature('ai', 'AI Advisor BK');
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
         $in = $this->getJsonInput();
-        $id = (int)($in['id_mapel'] ?? 0);
-        if ($id <= 0) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'ID mata pelajaran tidak valid.');
+        $kasus = trim((string)($in['kasus'] ?? ''));
+        $kategori = (string)($in['kategori'] ?? 'pribadi');
+        if (mb_strlen($kasus) < 10 || mb_strlen($kasus) > 4000) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Deskripsi kasus harus berisi 10-4000 karakter.', ['kasus' => ['Deskripsi kasus tidak valid.']]);
         }
-        $row = $this->db->get_where('master_mapel', ['id_mapel' => $id])->row();
-        if (!$row) {
-            $this->sendError(404, 'NOT_FOUND', 'Mata pelajaran tidak ditemukan.');
+        if (!in_array($kategori, ['pribadi', 'karir', 'belajar', 'sosial', 'anti_perundungan'], true)) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Kategori advisor tidak valid.', ['kategori' => ['Kategori tidak valid.']]);
         }
-        if ((int)($row->deletable ?? 0) === 0) {
-            $this->sendError(403, 'FORBIDDEN', 'Mata pelajaran bawaan sistem tidak dapat dihapus.');
+
+        $this->load->library('MantaAiClient', null, 'manta_ai');
+        $system = 'Anda adalah konselor BK madrasah yang membantu tenaga pendidik menyusun pendekatan psikopedagogik. '
+            . 'Jangan mendiagnosis klinis, jangan meminta data identitas, dan tegakkan kerahasiaan serta pendekatan humanis-religius. '
+            . 'Berikan langkah praktis: membangun rapport, eksplorasi masalah, rencana tindak lanjut, dan kapan harus merujuk kepada ahli.';
+        try {
+            $res = $this->manta_ai->chat([
+                ['role' => 'system', 'content' => $system],
+                ['role' => 'user', 'content' => 'Kategori: ' . $kategori . "\n\nSituasi:\n" . $kasus],
+            ], ['temperature' => 0.4, 'max_tokens' => 1200]);
+        } catch (Throwable $e) {
+            $this->sendError(502, 'AI_PROVIDER_ERROR', 'AI Advisor BK belum dapat memproses permintaan. Periksa konfigurasi provider AI.');
         }
-        $this->db->where('id_mapel', $id)->delete('master_mapel');
-        $this->sendSuccess(['id_mapel' => $id], 'Mata pelajaran berhasil dihapus.');
+        if ((isset($res['ok']) && empty($res['ok'])) || !empty($res['error'])) {
+            $this->sendError(502, 'AI_PROVIDER_ERROR', (string)($res['error'] ?? 'AI Advisor BK mengembalikan respons tidak valid.'));
+        }
+        $reply = self::extractAiAdvisorReply($res);
+        if ($reply === '') {
+            $this->sendError(502, 'AI_PROVIDER_ERROR', 'AI Advisor BK mengembalikan jawaban kosong.');
+        }
+        $this->sendSuccess([
+            'advisor_result' => $reply,
+            'model' => (string)($res['model'] ?? ''),
+        ], 'Rekomendasi AI Advisor BK berhasil dibuat.');
     }
 
     // ------------------------------------------------------------------
@@ -955,7 +756,7 @@ class Api_v1 extends CI_Controller
     public function cbt_overview()
     {
         $this->requireAuth();
-        $this->requireAdminOrGuru();
+        $this->requireAdminOrGuru('cbt');
         $p   = $this->periode();
         $pag = $this->paginationParams();
 
@@ -1027,6 +828,7 @@ class Api_v1 extends CI_Controller
     public function cbt_refresh_token()
     {
         $this->requireAuth();
+        $this->requirePermission('cbt', 'view');
         $this->requireAdmin();
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
@@ -1055,7 +857,7 @@ class Api_v1 extends CI_Controller
     public function rapor_overview()
     {
         $this->requireAuth();
-        $this->requireAdminOrGuru();
+        $this->requireAdminOrGuru('rapor');
         $p   = $this->periode();
         $pag = $this->paginationParams();
 
@@ -1131,20 +933,12 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     protected function requirePerpusAccess(): void
     {
-        if (
-            !$this->ion_auth->is_admin() &&
-            !$this->ion_auth->in_group('guru') &&
-            !$this->ion_auth->in_group('kesiswaan') &&
-            !$this->ion_auth->in_group('bk') &&
-            !$this->ion_auth->in_group('bendahara')
-        ) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses E-Perpustakaan khusus Administrator / Guru / Staf.');
-        }
+        $this->requirePermission('perpustakaan', 'view');
     }
 
     protected function canManagePerpus(): bool
     {
-        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+        return $this->api_policy->can('perpustakaan', 'manage', $this->requireAuth());
     }
 
     public function perpustakaan_overview()
@@ -1191,13 +985,15 @@ class Api_v1 extends CI_Controller
         $sirkulasiList = $this->perpus->getSirkulasiList(null, 50);
         $stats         = $this->perpus->getLibraryStats();
         $siswaOptions  = $this->db->select('id_siswa, nama, nis')->order_by('nama', 'ASC')->limit(200)->get('master_siswa')->result();
+        $canManage     = $this->canManagePerpus();
 
         $this->sendSuccess([
             'stats'          => $stats,
             'buku_list'      => $bukuList,
             'sirkulasi_list' => $sirkulasiList,
+            'wa_outbox_list' => $canManage ? $this->perpus->getWaOutboxList(50) : [],
             'siswa_options'  => $siswaOptions,
-            'can_manage'     => $this->canManagePerpus(),
+            'can_manage'     => $canManage,
         ], 'Data E-Perpustakaan berhasil dimuat.', [
             'page'        => $pag['page'],
             'per_page'    => $pag['per_page'],
@@ -1364,27 +1160,19 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     // WAVE 2A: SARANA & PRASARANA (/api/v1/sarpras/*)
     // ------------------------------------------------------------------
-    protected function requireSarprasHumasAccess(): void
+    protected function requireSarprasHumasAccess(string $module = 'sarpras', string $ability = 'view'): void
     {
-        if (
-            !$this->ion_auth->is_admin() &&
-            !$this->ion_auth->in_group('guru') &&
-            !$this->ion_auth->in_group('kesiswaan') &&
-            !$this->ion_auth->in_group('bk') &&
-            !$this->ion_auth->in_group('bendahara')
-        ) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses khusus Administrator / Guru / Staf.');
-        }
+        $this->requirePermission($module, $ability);
     }
 
     protected function canManageSarpras(): bool
     {
-        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+        return $this->api_policy->can('sarpras', 'manage', $this->requireAuth());
     }
 
     protected function canManageHumas(): bool
     {
-        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+        return $this->api_policy->can('humas', 'manage', $this->requireAuth());
     }
 
     public function sarpras_overview()
@@ -1393,7 +1181,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
         }
         $this->requireAuth();
-        $this->requireSarprasHumasAccess();
+        $this->requireSarprasHumasAccess('sarpras', 'view');
         $this->load->model('Sarpras_model', 'sarpras');
 
         $p    = $this->periode();
@@ -1406,6 +1194,8 @@ class Api_v1 extends CI_Controller
             'proker_list'       => $this->sarpras->getProkerList($idTp),
             'inventaris_list'   => $this->sarpras->getInventarisList(),
             'pemeliharaan_list' => $this->sarpras->getPemeliharaanList($idTp),
+            'peminjaman_list'  => $this->sarpras->getPeminjamanList($idTp),
+            'usulan_list'      => $this->sarpras->getUsulanList($idTp),
             'can_manage'        => $this->canManageSarpras(),
         ], 'Data Sarana & Prasarana berhasil dimuat.');
     }
@@ -1525,6 +1315,69 @@ class Api_v1 extends CI_Controller
         $this->sendSuccess($row, 'Tiket pemeliharaan berhasil disimpan.', [], !empty($in['id']) ? 200 : 201);
     }
 
+    public function sarpras_save_peminjaman()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $in = $this->getJsonInput();
+        $namaFasilitas = trim((string)($in['nama_fasilitas'] ?? ''));
+        $peminjam = trim((string)($in['peminjam_nama'] ?? ''));
+        $keperluan = trim((string)($in['keperluan'] ?? ''));
+        $errors = [];
+        if (mb_strlen($namaFasilitas) < 2) $errors['nama_fasilitas'] = ['Nama fasilitas wajib diisi.'];
+        if (mb_strlen($peminjam) < 2) $errors['peminjam_nama'] = ['Nama peminjam wajib diisi.'];
+        if (mb_strlen($keperluan) < 3) $errors['keperluan'] = ['Keperluan wajib diisi.'];
+        if ((int)($in['jumlah'] ?? 1) < 1) $errors['jumlah'] = ['Jumlah minimal 1.'];
+        if (!empty($in['id_inventaris']) && !$this->db->get_where('sarpras_inventaris', ['id' => (int)$in['id_inventaris']])->row()) {
+            $errors['id_inventaris'] = ['Aset inventaris tidak ditemukan.'];
+        }
+        if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data peminjaman fasilitas tidak valid.', $errors);
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('sarpras_peminjaman', $id, (int)$p['id_tp'], 'Peminjaman fasilitas');
+        $savedId = $this->sarpras->savePeminjaman(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('sarpras_peminjaman', ['id' => $savedId])->row(), 'Peminjaman fasilitas berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function sarpras_delete_peminjaman()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('sarpras_peminjaman', $id, (int)$this->periode()['id_tp'], 'Peminjaman fasilitas');
+        $this->sarpras->deletePeminjaman($id);
+        $this->sendSuccess(['id' => $id], 'Peminjaman fasilitas berhasil dihapus.');
+    }
+
+    public function sarpras_save_usulan()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $in = $this->getJsonInput();
+        $namaItem = trim((string)($in['nama_item'] ?? ''));
+        $errors = [];
+        if (mb_strlen($namaItem) < 2) $errors['nama_item'] = ['Nama item wajib diisi.'];
+        if ((int)($in['jumlah'] ?? 1) < 1) $errors['jumlah'] = ['Jumlah minimal 1.'];
+        if ((int)($in['estimasi_nilai'] ?? 0) < 0) $errors['estimasi_nilai'] = ['Estimasi nilai tidak boleh negatif.'];
+        if (!in_array($in['jenis'] ?? 'pengadaan', ['pengadaan', 'penghapusan'], true)) $errors['jenis'] = ['Jenis usulan tidak valid.'];
+        if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data usulan sarpras tidak valid.', $errors);
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('sarpras_usulan', $id, (int)$p['id_tp'], 'Usulan sarpras');
+        $savedId = $this->sarpras->saveUsulan(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('sarpras_usulan', ['id' => $savedId])->row(), 'Usulan sarpras berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function sarpras_delete_usulan()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('sarpras_usulan', $id, (int)$this->periode()['id_tp'], 'Usulan sarpras');
+        $this->sarpras->deleteUsulan($id);
+        $this->sendSuccess(['id' => $id], 'Usulan sarpras berhasil dihapus.');
+    }
+
     // ------------------------------------------------------------------
     // WAVE 2B: HUMAS & KEMITRAAN (/api/v1/humas/*)
     // ------------------------------------------------------------------
@@ -1534,7 +1387,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
         }
         $this->requireAuth();
-        $this->requireSarprasHumasAccess();
+        $this->requireSarprasHumasAccess('humas', 'view');
         $this->load->model('Humas_model', 'humas');
 
         $p    = $this->periode();
@@ -1549,6 +1402,7 @@ class Api_v1 extends CI_Controller
             'proker_list'    => $this->humas->getProkerList($idTp),
             'kemitraan_list' => $this->humas->getKemitraanList($idTp),
             'komite_list'    => $this->humas->getKomiteList($idTp),
+            'publikasi_list' => $this->humas->getPublikasiList($idTp),
             'tamu_ppid_list' => array_merge($tamu, $ppid),
             'can_manage'     => $this->canManageHumas(),
         ], 'Data Humas & Kemitraan berhasil dimuat.');
@@ -1659,276 +1513,60 @@ class Api_v1 extends CI_Controller
         $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], 201);
     }
 
-    // ------------------------------------------------------------------
-    // WAVE 2C: MANAJEMEN AKUN USER (/api/v1/users/*) — ADMIN ONLY
-    // Strangler Pattern replacing obfuscated Users / Useradmin / Userguru / Usersiswa
-    // ------------------------------------------------------------------
-    public function users_overview()
+    public function humas_save_proker()
     {
-        if ($this->input->method() !== 'get') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
-        }
-        $this->requireAuth();
-        $this->requireAdmin();
-
-        $pag    = $this->paginationParams();
-        $role   = trim((string)$this->input->get('role', true));
-        $status = trim((string)$this->input->get('status', true));
-
-        $totalUsers    = (int)$this->db->count_all('users');
-        $activeUsers   = (int)$this->db->where('active', 1)->count_all_results('users');
-        $inactiveUsers = max(0, $totalUsers - $activeUsers);
-
-        $roleCountsRaw = $this->db
-            ->select('g.name, COUNT(DISTINCT ug.user_id) AS cnt')
-            ->from('users_groups ug')
-            ->join('groups g', 'g.id = ug.group_id', 'inner')
-            ->group_by('g.name')
-            ->get()->result();
-        $roleMap = [];
-        foreach ($roleCountsRaw as $rc) {
-            $roleMap[$rc->name] = (int)$rc->cnt;
-        }
-
-        $byRole = [
-            'admin'      => $roleMap['admin'] ?? 0,
-            'guru_staff' => ($roleMap['guru'] ?? 0) + ($roleMap['kesiswaan'] ?? 0) + ($roleMap['bk'] ?? 0) + ($roleMap['bendahara'] ?? 0),
-            'siswa'      => $roleMap['siswa'] ?? 0,
-            'orangtua'   => $roleMap['orangtua'] ?? 0,
-        ];
-
-        $applyUserFilter = function () use ($pag, $role, $status) {
-            $this->db->from('users u');
-            if ($role !== '') {
-                if ($role === 'guru_staff') {
-                    $this->db->where("EXISTS (SELECT 1 FROM users_groups ug JOIN groups g ON g.id = ug.group_id WHERE ug.user_id = u.id AND g.name IN ('guru','kesiswaan','bk','bendahara'))", null, false);
-                } elseif (in_array($role, ['admin', 'guru', 'siswa', 'orangtua', 'kesiswaan', 'bk', 'bendahara'], true)) {
-                    $this->db->where('EXISTS (SELECT 1 FROM users_groups ug JOIN groups g ON g.id = ug.group_id WHERE ug.user_id = u.id AND g.name = ' . $this->db->escape($role) . ')', null, false);
-                }
-            }
-            if ($status === 'active') {
-                $this->db->where('u.active', 1);
-            } elseif ($status === 'inactive') {
-                $this->db->where('u.active', 0);
-            }
-            if ($pag['search'] !== '') {
-                $this->db->group_start()
-                    ->like('u.username', $pag['search'])
-                    ->or_like('u.email', $pag['search'])
-                    ->or_like('u.first_name', $pag['search'])
-                    ->or_like('u.last_name', $pag['search'])
-                    ->or_like('u.phone', $pag['search'])
-                    ->group_end();
-            }
-        };
-
-        $applyUserFilter();
-        $total = (int)$this->db->count_all_results();
-
-        $applyUserFilter();
-        $rows = $this->db
-            ->select('u.id, u.username, u.email, u.first_name, u.last_name, u.company, u.phone, u.active, u.created_on, u.last_login')
-            ->order_by('u.id', 'DESC')
-            ->limit($pag['per_page'], $pag['offset'])
-            ->get()->result();
-
-        $userIds = array_map(static fn($r) => (int)$r->id, $rows);
-        $groupsByUser = [];
-        if (!empty($userIds)) {
-            $ugRows = $this->db
-                ->select('ug.user_id, g.id AS group_id, g.name, g.description')
-                ->from('users_groups ug')
-                ->join('groups g', 'g.id = ug.group_id', 'inner')
-                ->where_in('ug.user_id', $userIds)
-                ->get()->result();
-            foreach ($ugRows as $ug) {
-                $uid = (int)$ug->user_id;
-                $groupsByUser[$uid][] = [
-                    'id'          => (int)$ug->group_id,
-                    'name'        => $ug->name,
-                    'description' => $ug->description,
-                ];
-            }
-        }
-
-        $items = [];
-        foreach ($rows as $r) {
-            $uid = (int)$r->id;
-            $fullName = trim(($r->first_name ?? '') . ' ' . ($r->last_name ?? ''));
-            $items[] = [
-                'id'         => $uid,
-                'username'   => $r->username,
-                'email'      => $r->email,
-                'nama'       => $fullName !== '' ? $fullName : $r->username,
-                'first_name' => $r->first_name ?? '',
-                'last_name'  => $r->last_name ?? '',
-                'phone'      => $r->phone ?? '',
-                'company'    => $r->company ?? '',
-                'active'     => (int)$r->active,
-                'created_on' => $r->created_on ? date('Y-m-d H:i', (int)$r->created_on) : null,
-                'last_login' => $r->last_login ? date('Y-m-d H:i', (int)$r->last_login) : null,
-                'roles'      => $groupsByUser[$uid] ?? [],
-            ];
-        }
-
-        $allGroups = $this->db->select('id, name, description')->order_by('id', 'ASC')->get('groups')->result();
-
-        $this->sendSuccess([
-            'stats' => [
-                'total_users'    => $totalUsers,
-                'active_users'   => $activeUsers,
-                'inactive_users' => $inactiveUsers,
-                'by_role'        => $byRole,
-            ],
-            'groups' => $allGroups,
-            'items'  => $items,
-        ], 'Data Manajemen Akun User berhasil dimuat.', [
-            'page'        => $pag['page'],
-            'per_page'    => $pag['per_page'],
-            'total'       => $total,
-            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
-        ]);
-    }
-
-    public function users_create()
-    {
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
-        }
-        $this->requireAuth();
-        $this->requireAdmin();
-
-        $in        = $this->getJsonInput();
-        $username  = trim((string)($in['username'] ?? ''));
-        $password  = (string)($in['password'] ?? '');
-        $firstName = trim((string)($in['first_name'] ?? ''));
-        $lastName  = trim((string)($in['last_name'] ?? ''));
-        $email     = trim((string)($in['email'] ?? ''));
-        $phone     = trim((string)($in['phone'] ?? ''));
-        $groupId   = (int)($in['group_id'] ?? 0);
-
-        if ($email === '' && $username !== '') {
-            $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
-        }
-
-        $errors = [];
-        if (mb_strlen($username) < 3) {
-            $errors['username'] = ['Username minimal 3 karakter.'];
-        } elseif ($this->db->where('username', $username)->count_all_results('users') > 0) {
-            $errors['username'] = ['Username sudah digunakan.'];
-        }
-        if (mb_strlen($firstName) < 2) {
-            $errors['first_name'] = ['Nama lengkap minimal 2 karakter.'];
-        }
-        if (strlen($password) < 6) {
-            $errors['password'] = ['Password minimal 6 karakter.'];
-        }
-        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $errors['email'] = ['Format email tidak valid.'];
-        } elseif ($this->db->where('email', $email)->count_all_results('users') > 0) {
-            $errors['email'] = ['Email sudah terdaftar.'];
-        }
-        $groupRow = $this->db->get_where('groups', ['id' => $groupId])->row();
-        if (!$groupRow) {
-            $errors['group_id'] = ['Role / Group pengguna tidak valid.'];
-        }
-        if ($errors) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Data akun pengguna tidak valid.', $errors);
-        }
-
-        $extra = [
-            'first_name' => $firstName,
-            'last_name'  => $lastName,
-            'phone'      => $phone,
-            'company'    => $groupRow->description ?: strtoupper($groupRow->name),
-        ];
-
-        $userId = $this->ion_auth->register($username, $password, $email, $extra, [$groupId]);
-        if (!$userId) {
-            $this->sendError(422, 'REGISTER_FAILED', strip_tags((string)$this->ion_auth->errors()) ?: 'Gagal membuat akun pengguna.');
-        }
-
-        $this->db->where('id', (int)$userId)->update('users', ['active' => 1]);
-
-        $this->sendSuccess([
-            'id'       => (int)$userId,
-            'username' => $username,
-            'email'    => $email,
-            'role'     => $groupRow->name,
-        ], 'Akun pengguna baru berhasil dibuat.', [], 201);
-    }
-
-    public function users_toggle_active()
-    {
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
-        }
-        $currentUser = $this->requireAuth();
-        $this->requireAdmin();
-
-        $in     = $this->getJsonInput();
-        $id     = (int)($in['id'] ?? 0);
-        $active = !empty($in['active']) ? 1 : 0;
-
-        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
-        }
-        if ($id === (int)$currentUser->id && $active === 0) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
-        }
-
-        $this->db->where('id', $id)->update('users', ['active' => $active]);
-        $this->sendSuccess(['id' => $id, 'active' => $active], $active ? 'Akun pengguna diaktifkan.' : 'Akun pengguna dinonaktifkan.');
-    }
-
-    public function users_reset_password()
-    {
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
-        }
-        $this->requireAuth();
-        $this->requireAdmin();
-
-        $in          = $this->getJsonInput();
-        $id          = (int)($in['id'] ?? 0);
-        $newPassword = (string)($in['new_password'] ?? '');
-
-        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
-        }
-        if (strlen($newPassword) < 6) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Password baru minimal 6 karakter.', [
-                'new_password' => ['Password baru minimal 6 karakter.'],
-            ]);
-        }
-
-        $ok = $this->ion_auth->update($id, ['password' => $newPassword]);
-        if (!$ok) {
-            $this->sendError(500, 'UPDATE_FAILED', 'Gagal memperbarui password pengguna.');
-        }
-        $this->sendSuccess(['id' => $id], 'Password pengguna berhasil direset.');
-    }
-
-    public function users_delete()
-    {
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
-        }
-        $currentUser = $this->requireAuth();
-        $this->requireAdmin();
-
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
         $in = $this->getJsonInput();
+        $nama = trim((string)($in['nama_program'] ?? ''));
+        if (mb_strlen($nama) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Nama program kerja minimal 3 karakter.', ['nama_program' => ['Nama program wajib diisi.']]);
+        }
+        $p = $this->periode();
         $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('humas_proker', $id, (int)$p['id_tp'], 'Program kerja humas');
+        $savedId = $this->humas->saveProker(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('humas_proker', ['id' => $savedId])->row(), 'Program kerja humas berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
 
-        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
-        }
-        if ($id === (int)$currentUser->id) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
-        }
+    public function humas_delete_proker()
+    {
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('humas_proker', $id, (int)$this->periode()['id_tp'], 'Program kerja humas');
+        $this->humas->deleteProker($id);
+        $this->sendSuccess(['id' => $id], 'Program kerja humas berhasil dihapus.');
+    }
 
-        $this->ion_auth->delete_user($id);
-        $this->sendSuccess(['id' => $id], 'Akun pengguna berhasil dihapus.');
+    public function humas_save_publikasi()
+    {
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
+        $in = $this->getJsonInput();
+        $judul = trim((string)($in['judul_konten'] ?? ''));
+        $tautan = trim((string)($in['tautan_url'] ?? ''));
+        if (mb_strlen($judul) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Judul konten minimal 3 karakter.', ['judul_konten' => ['Judul konten wajib diisi.']]);
+        }
+        if ($tautan !== '' && (!filter_var($tautan, FILTER_VALIDATE_URL) || !preg_match('#^https?://#i', $tautan))) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Tautan publikasi harus menggunakan URL http atau https.', ['tautan_url' => ['URL tidak valid.']]);
+        }
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('humas_publikasi', $id, (int)$p['id_tp'], 'Publikasi humas');
+        $savedId = $this->humas->savePublikasi(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('humas_publikasi', ['id' => $savedId])->row(), 'Publikasi humas berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function humas_delete_publikasi()
+    {
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('humas_publikasi', $id, (int)$this->periode()['id_tp'], 'Publikasi humas');
+        $this->humas->deletePublikasi($id);
+        $this->sendSuccess(['id' => $id], 'Publikasi humas berhasil dihapus.');
     }
 
     // ------------------------------------------------------------------
@@ -1936,7 +1574,7 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     protected function canManageKesiswaan(): bool
     {
-        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('kesiswaan') || $this->ion_auth->in_group('guru');
+        return $this->api_policy->can('kesiswaan', 'manage', $this->requireAuth());
     }
 
     public function kesiswaan_overview()
@@ -1945,7 +1583,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
         }
         $this->requireAuth();
-        $this->requireSarprasHumasAccess();
+        $this->requireSarprasHumasAccess('kesiswaan', 'view');
         $this->load->model('Kesiswaan_model', 'kesiswaan');
 
         $p     = $this->periode();
@@ -1955,6 +1593,7 @@ class Api_v1 extends CI_Controller
         $osimPengurus = $this->kesiswaan->getOsimList($idTp, 'pengurus');
         $osimKegiatan = $this->kesiswaan->getOsimList($idTp, 'kegiatan');
         $siswaOptions = $this->db->select('id_siswa, nama, nis')->order_by('nama', 'ASC')->limit(200)->get('master_siswa')->result();
+        $canViewSensitive = $this->api_policy->can('kesiswaan', 'view_sensitive', $this->requireAuth());
 
         $this->sendSuccess([
             'period'        => $p,
@@ -1964,8 +1603,15 @@ class Api_v1 extends CI_Controller
             'osim_list'     => array_merge($osimPengurus, $osimKegiatan),
             'layanan_list'  => $this->kesiswaan->getLayananList($idTp),
             'proker_list'   => $this->kesiswaan->getProkerList($idTp),
+            'matsama_list'  => $this->kesiswaan->getMatsamaList($idTp),
+            'jurnal_list'   => $this->kesiswaan->getEkskulJurnalList($idTp),
+            'tppk_list'     => $canViewSensitive ? $this->kesiswaan->getTppkList($idTp) : [],
+            'ekstra_options' => $this->db->table_exists('master_ekstra')
+                ? $this->db->select('id_ekstra, nama_ekstra, kode_ekstra')->order_by('nama_ekstra', 'ASC')->get('master_ekstra')->result()
+                : [],
             'siswa_options' => $siswaOptions,
             'can_manage'    => $this->canManageKesiswaan(),
+            'can_view_sensitive' => $canViewSensitive,
         ], 'Data Kesiswaan berhasil dimuat.');
     }
 
@@ -1996,30 +1642,148 @@ class Api_v1 extends CI_Controller
         }
 
         $p       = $this->periode();
+        $id      = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_prestasi', $id, (int)$p['id_tp'], 'Prestasi');
+        }
         $savedId = $this->kesiswaan->savePrestasi(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('kesiswaan_prestasi', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Data talenta & prestasi siswa berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Data talenta & prestasi siswa berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 
     public function kesiswaan_delete_prestasi()
     {
-        if ($this->input->method() !== 'post') {
-            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
-        }
-        $this->requireAuth();
-        if (!$this->canManageKesiswaan()) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses hapus prestasi ditolak.');
-        }
+        $this->requirePostPermission('kesiswaan', 'manage');
         $this->load->model('Kesiswaan_model', 'kesiswaan');
-
-        $in = $this->getJsonInput();
-        $id = (int)($in['id'] ?? 0);
-        if ($id <= 0 || !$this->db->get_where('kesiswaan_prestasi', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Data prestasi tidak ditemukan.');
-        }
-
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_prestasi', $id, (int)$this->periode()['id_tp'], 'Prestasi');
         $this->kesiswaan->deletePrestasi($id);
         $this->sendSuccess(['id' => $id], 'Data prestasi siswa berhasil dihapus.');
+    }
+
+    public function kesiswaan_delete_osim()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_osim', $id, (int)$this->periode()['id_tp'], 'Data OSIM');
+        $this->kesiswaan->deleteOsim($id);
+        $this->sendSuccess(['id' => $id], 'Data OSIM berhasil dihapus.');
+    }
+
+    public function kesiswaan_delete_layanan()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_layanan', $id, (int)$this->periode()['id_tp'], 'Layanan siswa');
+        $this->kesiswaan->deleteLayanan($id);
+        $this->sendSuccess(['id' => $id], 'Data layanan siswa berhasil dihapus.');
+    }
+
+    public function kesiswaan_delete_proker()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_proker', $id, (int)$this->periode()['id_tp'], 'Program kerja');
+        $this->kesiswaan->deleteProker($id);
+        $this->sendSuccess(['id' => $id], 'Program kerja kesiswaan berhasil dihapus.');
+    }
+
+    public function kesiswaan_save_matsama()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $in = $this->getJsonInput();
+        $materi = trim((string)($in['materi'] ?? ''));
+        if (mb_strlen($materi) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Materi MATSAMA minimal 3 karakter.', ['materi' => ['Materi wajib diisi.']]);
+        }
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_matsama', $id, (int)$p['id_tp'], 'Agenda MATSAMA');
+        }
+        $savedId = $this->kesiswaan->saveMatsama(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('kesiswaan_matsama', ['id' => $savedId])->row(), 'Agenda MATSAMA berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function kesiswaan_delete_matsama()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_matsama', $id, (int)$this->periode()['id_tp'], 'Agenda MATSAMA');
+        $this->kesiswaan->deleteMatsama($id);
+        $this->sendSuccess(['id' => $id], 'Agenda MATSAMA berhasil dihapus.');
+    }
+
+    public function kesiswaan_save_jurnal()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $in = $this->getJsonInput();
+        $idEkstra = (int)($in['id_ekstra'] ?? 0);
+        $materi = trim((string)($in['materi_latihan'] ?? ''));
+        if ($idEkstra <= 0 || $this->db->where('id_ekstra', $idEkstra)->count_all_results('master_ekstra') === 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Cabang ekstrakurikuler tidak valid.', ['id_ekstra' => ['Pilih ekstrakurikuler yang terdaftar.']]);
+        }
+        if (mb_strlen($materi) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Materi latihan minimal 3 karakter.', ['materi_latihan' => ['Materi wajib diisi.']]);
+        }
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_ekskul_jurnal', $id, (int)$p['id_tp'], 'Jurnal ekskul');
+        }
+        $savedId = $this->kesiswaan->saveEkskulJurnal(array_merge($in, [
+            'id_tp' => (int)$p['id_tp'],
+            'id_smt' => (int)$p['id_smt'],
+        ]));
+        $this->sendSuccess($this->db->get_where('kesiswaan_ekskul_jurnal', ['id' => $savedId])->row(), 'Jurnal ekstrakurikuler berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function kesiswaan_delete_jurnal()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_ekskul_jurnal', $id, (int)$this->periode()['id_tp'], 'Jurnal ekskul');
+        $this->kesiswaan->deleteEkskulJurnal($id);
+        $this->sendSuccess(['id' => $id], 'Jurnal ekstrakurikuler berhasil dihapus.');
+    }
+
+    public function kesiswaan_save_tppk()
+    {
+        $this->requirePostPermission('kesiswaan', 'view_sensitive');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $in = $this->getJsonInput();
+        $ringkasan = trim((string)($in['ringkasan_rahasia'] ?? ''));
+        if (mb_strlen($ringkasan) < 5) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Ringkasan rahasia minimal 5 karakter.', ['ringkasan_rahasia' => ['Ringkasan wajib diisi.']]);
+        }
+        $idSiswa = (int)($in['id_siswa_terlapor'] ?? 0);
+        if ($idSiswa > 0 && $this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa tidak ditemukan pada tenant ini.');
+        }
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_tppk', $id, (int)$p['id_tp'], 'Kasus TPPK');
+        }
+        $savedId = $this->kesiswaan->saveTppk(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $this->sendSuccess($this->db->get_where('kesiswaan_tppk', ['id' => $savedId])->row(), 'Catatan kasus TPPK berhasil disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function kesiswaan_delete_tppk()
+    {
+        $this->requirePostPermission('kesiswaan', 'view_sensitive');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('kesiswaan_tppk', $id, (int)$this->periode()['id_tp'], 'Kasus TPPK');
+        $this->kesiswaan->deleteTppk($id);
+        $this->sendSuccess(['id' => $id], 'Catatan kasus TPPK berhasil dihapus.');
     }
 
     public function kesiswaan_save_osim()
@@ -2043,9 +1807,16 @@ class Api_v1 extends CI_Controller
         }
 
         $p       = $this->periode();
+        $id      = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_osim', $id, (int)$p['id_tp'], 'Data OSIM');
+        }
+        if (!empty($in['id_siswa']) && $this->db->where('id_siswa', (int)$in['id_siswa'])->count_all_results('master_siswa') === 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa tidak ditemukan pada tenant ini.');
+        }
         $savedId = $this->kesiswaan->saveOsim(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('kesiswaan_osim', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Data OSIM / kegiatan kesiswaan berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Data OSIM / kegiatan kesiswaan berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 
     public function kesiswaan_save_layanan()
@@ -2062,14 +1833,21 @@ class Api_v1 extends CI_Controller
         $in      = $this->getJsonInput();
         $idSiswa = (int)($in['id_siswa'] ?? 0);
         $judul   = trim((string)($in['judul_keterangan'] ?? ''));
-        if ($idSiswa <= 0 || mb_strlen($judul) < 3) {
+        if ($idSiswa <= 0 || $this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa tidak ditemukan pada tenant ini.');
+        }
+        if (mb_strlen($judul) < 3) {
             $this->sendError(422, 'VALIDATION_ERROR', 'Siswa dan judul keterangan layanan wajib diisi.');
         }
 
         $p       = $this->periode();
+        $id      = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_layanan', $id, (int)$p['id_tp'], 'Layanan siswa');
+        }
         $savedId = $this->kesiswaan->saveLayanan(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('kesiswaan_layanan', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Data layanan kesiswaan (PIP/Beasiswa/UKS/Mutasi) berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Data layanan kesiswaan (PIP/Beasiswa/UKS/Mutasi) berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 
     public function kesiswaan_save_proker()
@@ -2090,11 +1868,15 @@ class Api_v1 extends CI_Controller
         }
 
         $p       = $this->periode();
+        $id      = (int)($in['id'] ?? 0);
+        if ($id > 0) {
+            $this->findPeriodRecord('kesiswaan_proker', $id, (int)$p['id_tp'], 'Program kerja');
+        }
         $savedId = $this->kesiswaan->saveProker(array_merge($in, [
             'id_tp'  => (int)$p['id_tp'],
             'id_smt' => (int)$p['id_smt'],
         ]));
         $row = $this->db->get_where('kesiswaan_proker', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Program kerja kesiswaan berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Program kerja kesiswaan berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 }
