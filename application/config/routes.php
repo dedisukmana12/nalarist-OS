@@ -121,6 +121,10 @@ $route['api/v1/keuangan/verifikasi'] = 'api_v1/keuangan_verifikasi';
 $route['api/v1/kurikulum/overview'] = 'api_v1/kurikulum_overview';
 $route['api/v1/kurikulum/perangkat/verify'] = 'api_v1/kurikulum_verify_perangkat';
 
+// Modern Web REST API v1 — BK & Kedisiplinan
+$route['api/v1/bk/overview'] = 'api_v1/bk_overview';
+$route['api/v1/bk/catatan/save'] = 'api_v1/bk_save_catatan';
+
 // Modern Web REST API v1 — Fase 5: Data Master (Server-Side Pagination)
 $route['api/v1/master/stats'] = 'api_v1/master_stats';
 $route['api/v1/master/siswa'] = 'api_v1/master_siswa';

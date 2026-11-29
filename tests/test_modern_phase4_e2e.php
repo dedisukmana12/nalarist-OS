@@ -6,6 +6,9 @@
  */
 $domainDemo = 'demo.nos.mabojongjati.duckdns.org';
 $domainMain = 'nos.mabojongjati.duckdns.org';
+$studentDomain = getenv('NOS_TEST_STUDENT_HOST') ?: $domainMain;
+$studentIdentity = getenv('NOS_TEST_STUDENT_IDENTITY') ?: 'MASBojongjati123';
+$studentPassword = getenv('NOS_TEST_STUDENT_PASSWORD') ?: '0115063121';
 $cookieDemo = sys_get_temp_dir() . '/nos_p4_demo_' . getmypid() . '.txt';
 $cookieSiswa = sys_get_temp_dir() . '/nos_p4_siswa_' . getmypid() . '.txt';
 @unlink($cookieDemo);
@@ -74,12 +77,12 @@ foreach (['/api/v1/presensi/overview', '/api/v1/keuangan/overview', '/api/v1/kur
 }
 
 // 4. Siswa RBAC checks (must be 403 FORBIDDEN on all 3 modules)
-$rSAuth = reqHost($domainMain, $cookieSiswa, 'GET', '/auth');
+$rSAuth = reqHost($studentDomain, $cookieSiswa, 'GET', '/auth');
 preg_match('/name="csrf_token"\s+value="([^"]+)"/', $rSAuth['body'], $ms);
 if (empty($ms[1])) preg_match('/csrf_token[^>]*value="([^"]+)"/', $rSAuth['body'], $ms);
-reqHost($domainMain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => 'MASBojongjati123', 'password' => '0115063121', 'csrf_token' => $ms[1] ?? '']]);
+reqHost($studentDomain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => $studentIdentity, 'password' => $studentPassword, 'csrf_token' => $ms[1] ?? '']]);
 foreach (['/api/v1/presensi/overview', '/api/v1/keuangan/overview', '/api/v1/kurikulum/overview'] as $ep) {
-    $rs = reqHost($domainMain, $cookieSiswa, 'GET', $ep);
+    $rs = reqHost($studentDomain, $cookieSiswa, 'GET', $ep);
     $js = json_decode($rs['body'], true);
     check("Siswa RBAC blocked $ep -> 403 FORBIDDEN", $rs['code'] === 403 && ($js['code'] ?? '') === 'FORBIDDEN', "HTTP {$rs['code']}");
 }

@@ -19,6 +19,7 @@ export interface BootstrapData {
     id: number; username: string; nama: string
     role: 'admin' | 'guru' | 'siswa' | 'orangtua'
     jabatan: { id: number; label: string; is_kepsek: boolean; is_waka: boolean; is_wali: boolean } | null
+    permissions: { bk_access: boolean; bk_confidential_read: boolean; bk_write: boolean }
   }
   school: { nama: string; nama_aplikasi: string; logo: string | null }
   tenant: { code: string; name: string; features: Record<string, boolean> }

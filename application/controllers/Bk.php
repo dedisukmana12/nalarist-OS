@@ -4,6 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Bk extends CI_Controller
 {
     protected $currentUser;
+    protected $bkAccess;
 
     public function __construct()
     {
@@ -20,13 +21,22 @@ class Bk extends CI_Controller
         $this->load->model('Bk_model', 'bk');
         $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('WhatsappGateway', null, 'wa_gateway');
+        $this->load->library('Bk_authorization', null, 'bk_auth');
+        $this->load->model('Bk_audit_model', 'bk_audit');
+        $this->bkAccess = $this->bk_auth->forUser($this->currentUser);
+        if (!$this->bkAccess['can_access']) {
+            show_error('Akses Bimbingan Konseling ditolak.', 403, 'Forbidden');
+            return;
+        }
     }
 
     public function index()
     {
         $isAdmin = $this->ion_auth->is_admin();
-        $isGuru  = $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('bk') || $this->ion_auth->in_group('kesiswaan');
-        $isSiswa = $this->ion_auth->in_group('siswa') && !$isAdmin && !$isGuru;
+        $isGuru  = $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('bk') || $this->ion_auth->in_group('kesiswaan') || $this->bkAccess['is_leadership'] || $this->bkAccess['is_guru_bk'];
+        $isSiswa = false;
+        $canViewConfidential = $this->bkAccess['can_read_confidential'];
+        $canWrite = $this->bkAccess['can_write'];
 
         $tp  = $this->dashboard->getTahunActive();
         $smt = $this->dashboard->getSemesterActive();
@@ -35,11 +45,6 @@ class Bk extends CI_Controller
 
         $siswaProfile = null;
         $idSiswa = null;
-        if ($isSiswa) {
-            $siswaProfile = $this->dashboard->getDataSiswa($this->currentUser->username, $idTp, $idSmt)
-                ?: $this->db->get_where('master_siswa', ['username' => $this->currentUser->username])->row();
-            $idSiswa = $siswaProfile ? $siswaProfile->id_siswa : 0;
-        }
 
         $guruProfile = null;
         if ($isGuru && !$isAdmin) {
@@ -47,15 +52,12 @@ class Bk extends CI_Controller
                 ?: $this->db->get_where('master_guru', ['username' => $this->currentUser->username])->row();
         }
 
-        // Hak akses sesi rahasia: Admin & Guru BK
-        $canViewConfidential = $isAdmin || $isGuru;
-
-        // Data Lists
+        // Hak akses sesi rahasia mengikuti kebijakan bersama BK.
         $konselingList = $this->bk->getKonselingList(null, $idSiswa, $canViewConfidential, 100);
         $prestasiList  = $this->bk->getPrestasiList($idSiswa, 100);
-        $radarKerentanan = ($isAdmin || $isGuru) ? $this->bk->getRadarKerentanan(15) : [];
+        $radarKerentanan = $canViewConfidential ? $this->bk->getRadarKerentanan(15) : [];
         $kategoriPrestasi = $this->bk->getKategoriPrestasi();
-        $bkStats = $this->bk->getBkStats();
+        $bkStats = $this->bk->getBkStatsForApi($canViewConfidential);
 
         $allGurus   = $this->db->select('id_guru, nama_guru')->get('master_guru')->result();
         $allSiswas  = $this->db->select('id_siswa, nama, nis, nisn')->order_by('nama', 'ASC')->limit(300)->get('master_siswa')->result();
@@ -78,6 +80,7 @@ class Bk extends CI_Controller
             'is_guru'             => $isGuru,
             'is_siswa'            => $isSiswa,
             'can_confidential'    => $canViewConfidential,
+            'can_write'           => $canWrite,
             'current_siswa'       => $siswaProfile,
             'current_guru'        => $guruProfile,
             'all_gurus'           => $allGurus,
@@ -104,66 +107,183 @@ class Bk extends CI_Controller
 
     public function save_konseling()
     {
-        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('bk')) {
-            $this->output->set_content_type('application/json')->set_output(json_encode([
-                'status' => 'error',
-                'message' => 'Hanya Guru BK / Admin yang berwenang mencatat konseling.'
+        if ($this->input->method() !== 'post') {
+            $this->output->set_status_header(405)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Gunakan metode POST.'
+            ]));
+            return;
+        }
+        if (!$this->bkAccess['can_write']) {
+            $this->bk_audit->record('write_denied', null, 'legacy', [
+                'reason_code' => 'BK_WRITE_FORBIDDEN', 'http_status' => 403,
+                'route' => 'bk/save_konseling', 'method' => 'POST', 'jabatan_id' => $this->bkAccess['jabatan_id'],
+            ]);
+            $this->output->set_status_header(403)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Hanya Guru BK / Admin yang berwenang mencatat konseling.'
             ]));
             return;
         }
 
         $post = $this->input->post(null, true);
-        if (empty($post['id_siswa']) || empty($post['topik_bahasan'])) {
-            $this->output->set_content_type('application/json')->set_output(json_encode([
-                'status' => 'error',
-                'message' => 'Pilih siswa dan isi topik bahasan konseling.'
+        $idSiswa = (int)($post['id_siswa'] ?? 0);
+        $topik = trim((string)($post['topik_bahasan'] ?? ''));
+        if ($idSiswa <= 0 || $this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $this->output->set_status_header(422)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Siswa tidak ditemukan pada tenant ini.'
+            ]));
+            return;
+        }
+        if (mb_strlen($topik) < 3 || mb_strlen($topik) > 255) {
+            $this->output->set_status_header(422)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Topik bahasan harus berisi 3-255 karakter.'
             ]));
             return;
         }
 
-        // Tentukan guru BK pencatat
-        $idGuruBk = !empty($post['id_guru_bk']) ? (int)$post['id_guru_bk'] : null;
-        if (empty($idGuruBk)) {
-            $guru = $this->db->get_where('master_guru', ['username' => $this->currentUser->username])->row();
-            $idGuruBk = $guru ? $guru->id_guru : 1;
+        $tp = $this->dashboard->getTahunActive();
+        $smt = $this->dashboard->getSemesterActive();
+        $guru = null;
+        if ($this->bkAccess['is_admin']) {
+            $idGuruBk = (int)($post['id_guru_bk'] ?? 0);
+            if ($idGuruBk > 0) {
+                $guru = $this->db->where('id_guru', $idGuruBk)->get('master_guru')->row();
+                if (!$guru) {
+                    $this->output->set_status_header(422)->set_content_type('application/json')->set_output(json_encode([
+                        'status' => 'error', 'message' => 'Guru BK tidak ditemukan pada tenant ini.'
+                    ]));
+                    return;
+                }
+            }
+        } else {
+            $guru = $this->dashboard->getDataGuruByUserId((int)$this->currentUser->id, $tp ? (int)$tp->id_tp : 1, $smt ? (int)$smt->id_smt : 1)
+                ?: $this->db->where('username', $this->currentUser->username)->get('master_guru')->row();
+            if (!$guru) {
+                $this->output->set_status_header(422)->set_content_type('application/json')->set_output(json_encode([
+                    'status' => 'error', 'message' => 'Profil Guru BK belum terhubung dengan akun ini.'
+                ]));
+                return;
+            }
+        }
+
+        $jenisLayanan = (string)($post['jenis_layanan'] ?? 'konseling_pribadi');
+        $statusKasus = (string)($post['status_kasus'] ?? 'dalam_proses');
+        $urgensi = (string)($post['tingkat_urgensi'] ?? 'sedang');
+        $isRahasia = filter_var($post['is_rahasia'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+        if (!in_array($jenisLayanan, ['bimbingan_karir_kuliah', 'konseling_pribadi', 'bimbingan_belajar', 'konseling_sosial', 'penjuruan_timteng_ptn', 'pemanggilan_ortu'], true)
+            || !in_array($statusKasus, ['dalam_proses', 'tuntas_selesai', 'alih_tangan_ahli', 'pantau_lanjutan'], true)
+            || !in_array($urgensi, ['rendah', 'sedang', 'tinggi_kritis'], true)
+            || $isRahasia === null) {
+            $this->output->set_status_header(422)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Data catatan konseling tidak valid.'
+            ]));
+            return;
         }
 
         $data = [
-            'id_siswa'                => (int)$post['id_siswa'],
-            'id_guru_bk'              => $idGuruBk,
-            'tanggal_konseling'       => !empty($post['tanggal_konseling']) ? $post['tanggal_konseling'] : date('Y-m-d'),
-            'jenis_layanan'           => !empty($post['jenis_layanan']) ? $post['jenis_layanan'] : 'konseling_pribadi',
-            'topik_bahasan'           => trim($post['topik_bahasan']),
-            'gejala_masalah'          => trim($post['gejala_masalah'] ?? ''),
-            'analisis_latar_belakang' => trim($post['analisis_latar_belakang'] ?? ''),
-            'tindakan_solusi'         => trim($post['tindakan_solusi'] ?? ''),
-            'rencana_tindak_lanjut'   => trim($post['rencana_tindak_lanjut'] ?? ''),
-            'status_kasus'            => !empty($post['status_kasus']) ? $post['status_kasus'] : 'dalam_proses',
-            'tingkat_urgensi'         => !empty($post['tingkat_urgensi']) ? $post['tingkat_urgensi'] : 'sedang',
-            'is_rahasia'              => isset($post['is_rahasia']) ? (int)$post['is_rahasia'] : 1,
+            'id_siswa'                => $idSiswa,
+            'id_guru_bk'              => $guru ? (int)$guru->id_guru : 0,
+            'tanggal_konseling'       => !empty($post['tanggal_konseling']) ? (string)$post['tanggal_konseling'] : date('Y-m-d'),
+            'jenis_layanan'           => $jenisLayanan,
+            'topik_bahasan'           => $topik,
+            'gejala_masalah'          => trim((string)($post['gejala_masalah'] ?? '')),
+            'analisis_latar_belakang' => trim((string)($post['analisis_latar_belakang'] ?? '')),
+            'tindakan_solusi'         => trim((string)($post['tindakan_solusi'] ?? '')),
+            'rencana_tindak_lanjut'   => trim((string)($post['rencana_tindak_lanjut'] ?? '')),
+            'status_kasus'            => $statusKasus,
+            'tingkat_urgensi'         => $urgensi,
+            'is_rahasia'              => $isRahasia ? 1 : 0,
         ];
-
-        if (!empty($post['id'])) {
-            $data['id'] = (int)$post['id'];
+        $id = (int)($post['id'] ?? 0);
+        $this->db->trans_begin();
+        $existing = $id > 0 ? $this->bk->lockKonselingById($id) : null;
+        if ($id > 0 && !$existing) {
+            $this->db->trans_rollback();
+            $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Catatan konseling tidak ditemukan.'
+            ]));
+            return;
+        }
+        if ($id > 0) $data['id'] = $id;
+        $changedFields = [];
+        if ($existing) {
+            foreach ($data as $field => $value) {
+                if ((string)($existing->$field ?? '') !== (string)$value) $changedFields[] = $field;
+            }
+        } else {
+            $changedFields = array_keys($data);
         }
 
-        $id = $this->bk->saveKonseling($data);
+        $id = (int)$this->bk->saveKonseling($data);
+        $auditId = $id > 0 ? $this->bk_audit->record($existing ? 'update' : 'create', $id, 'legacy', [
+            'route' => 'bk/save_konseling', 'method' => 'POST', 'jabatan_id' => $this->bkAccess['jabatan_id'],
+        ], [
+            'changed_fields' => $changedFields,
+            'from_status' => $existing->status_kasus ?? null,
+            'to_status' => $statusKasus,
+            'is_confidential' => $isRahasia,
+        ]) : 0;
+        if ($id <= 0 || $auditId <= 0) {
+            $this->db->trans_rollback();
+            $this->output->set_status_header(500)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Catatan gagal disimpan atau audit tidak tersedia.'
+            ]));
+            return;
+        }
+        $this->db->trans_commit();
 
         $this->output->set_content_type('application/json')->set_output(json_encode([
             'status' => 'success',
             'message' => 'Catatan konseling psikopedagogik berhasil disimpan secara aman.',
-            'id' => $id
+            'id' => $id,
+            'audit_id' => $auditId,
         ]));
     }
 
     public function delete_konseling($id)
     {
-        if (!$this->ion_auth->is_admin() && !$this->ion_auth->in_group('guru') && !$this->ion_auth->in_group('bk')) {
-            show_error('Akses ditolak', 403);
+        if ($this->input->method() !== 'post') {
+            $this->output->set_status_header(405)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Penghapusan catatan wajib menggunakan POST.'
+            ]));
+            return;
+        }
+        if (!$this->bkAccess['can_delete']) {
+            $this->bk_audit->record('delete_denied', (int)$id > 0 ? (int)$id : null, 'legacy', [
+                'reason_code' => 'BK_DELETE_FORBIDDEN', 'http_status' => 403,
+                'route' => 'bk/delete_konseling', 'method' => 'POST', 'jabatan_id' => $this->bkAccess['jabatan_id'],
+            ]);
+            $this->output->set_status_header(403)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Anda tidak berwenang menghapus catatan konseling.'
+            ]));
             return;
         }
 
-        $this->bk->deleteKonseling($id);
+        $id = (int)$id;
+        $this->db->trans_begin();
+        $row = $id > 0 ? $this->bk->lockKonselingById($id) : null;
+        if (!$row) {
+            $this->db->trans_rollback();
+            $this->output->set_status_header(404)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Catatan konseling tidak ditemukan.'
+            ]));
+            return;
+        }
+
+        $deleted = (bool)$this->bk->deleteKonseling($id);
+        $auditId = $deleted ? $this->bk_audit->record('delete', $id, 'legacy', [
+            'route' => 'bk/delete_konseling', 'method' => 'POST', 'jabatan_id' => $this->bkAccess['jabatan_id'],
+        ], [
+            'was_confidential' => (bool)$row->is_rahasia,
+        ]) : 0;
+        if (!$deleted || $auditId <= 0) {
+            $this->db->trans_rollback();
+            $this->output->set_status_header(500)->set_content_type('application/json')->set_output(json_encode([
+                'status' => 'error', 'message' => 'Catatan gagal dihapus atau audit tidak tersedia.'
+            ]));
+            return;
+        }
+        $this->db->trans_commit();
+        $this->session->set_flashdata('message', 'Catatan konseling berhasil dihapus.');
         redirect('bk');
     }
 

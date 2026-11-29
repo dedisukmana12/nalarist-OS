@@ -6,6 +6,9 @@
  */
 $domainDemo = 'demo.nos.mabojongjati.duckdns.org';
 $domainMain = 'nos.mabojongjati.duckdns.org';
+$studentDomain = getenv('NOS_TEST_STUDENT_HOST') ?: $domainMain;
+$studentIdentity = getenv('NOS_TEST_STUDENT_IDENTITY') ?: 'MASBojongjati123';
+$studentPassword = getenv('NOS_TEST_STUDENT_PASSWORD') ?: '0115063121';
 $cookieDemo = sys_get_temp_dir() . '/nos_modern_demo_' . getmypid() . '.txt';
 $cookieSiswa = sys_get_temp_dir() . '/nos_modern_siswa_' . getmypid() . '.txt';
 @unlink($cookieDemo);
@@ -88,21 +91,21 @@ $jCross = json_decode($rCross['body'], true);
 check('Cross-tenant isolation (demo cookie rejected on main tenant -> 401)', $rCross['code'] === 401 && ($jCross['code'] ?? '') === 'UNAUTHENTICATED', "HTTP {$rCross['code']}");
 
 // 5. Role-based Authorization (RBAC): Siswa role MUST get 403 FORBIDDEN on /api/v1/eksekutif/*
-$rSiswaAuth = reqHost($domainMain, $cookieSiswa, 'GET', '/auth');
+$rSiswaAuth = reqHost($studentDomain, $cookieSiswa, 'GET', '/auth');
 preg_match('/name="csrf_token"\s+value="([^"]+)"/', $rSiswaAuth['body'], $ms);
 if (empty($ms[1])) preg_match('/csrf_token[^>]*value="([^"]+)"/', $rSiswaAuth['body'], $ms);
 $csrfSiswa = $ms[1] ?? '';
-reqHost($domainMain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => 'MASBojongjati123', 'password' => '0115063121', 'csrf_token' => $csrfSiswa]]);
-$rSiswaBoot = reqHost($domainMain, $cookieSiswa, 'GET', '/api/v1/bootstrap');
+reqHost($studentDomain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => $studentIdentity, 'password' => $studentPassword, 'csrf_token' => $csrfSiswa]]);
+$rSiswaBoot = reqHost($studentDomain, $cookieSiswa, 'GET', '/api/v1/bootstrap');
 $jSiswaBoot = json_decode($rSiswaBoot['body'], true);
 check('Siswa login bootstrap -> 200 (role=siswa)', $rSiswaBoot['code'] === 200 && ($jSiswaBoot['data']['user']['role'] ?? '') === 'siswa', 'role=' . ($jSiswaBoot['data']['user']['role'] ?? 'none'));
 
-$rSiswaEks = reqHost($domainMain, $cookieSiswa, 'GET', '/api/v1/eksekutif/summary');
+$rSiswaEks = reqHost($studentDomain, $cookieSiswa, 'GET', '/api/v1/eksekutif/summary');
 $jSiswaEks = json_decode($rSiswaEks['body'], true);
 check('Siswa blocked from /api/v1/eksekutif/summary -> 403 FORBIDDEN', $rSiswaEks['code'] === 403 && ($jSiswaEks['code'] ?? '') === 'FORBIDDEN', "HTTP {$rSiswaEks['code']}");
 
 $siswaToken = $jSiswaBoot['meta']['csrf_token'] ?? '';
-$rSiswaPost = reqHost($domainMain, $cookieSiswa, 'POST', '/api/v1/eksekutif/intervensi', [
+$rSiswaPost = reqHost($studentDomain, $cookieSiswa, 'POST', '/api/v1/eksekutif/intervensi', [
     'json' => ['id_siswa' => 4, 'rencana_intervensi' => 'Unauthorized attempt'],
     'headers' => ["X-CSRF-TOKEN: $siswaToken"],
 ]);

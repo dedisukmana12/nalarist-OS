@@ -7,10 +7,12 @@
                     <p class="text-muted small mb-0"><?= htmlspecialchars($subjudul ?? 'Layanan Psikopedagogik, Apresiasi Karakter, Deteksi Dini & AI Counselor Copilot', ENT_QUOTES, 'UTF-8') ?></p>
                 </div>
                 <div class="col-sm-6 text-right">
-                    <?php if ($is_admin || $is_guru): ?>
+                    <?php if ($can_write): ?>
                         <button class="btn btn-teal btn-sm shadow-sm mr-2" data-toggle="modal" data-target="#modalKonseling">
                             <i class="fas fa-plus-circle mr-1"></i> Rekam Sesi Konseling
                         </button>
+                    <?php endif; ?>
+                    <?php if ($is_admin || $is_guru): ?>
                         <button class="btn btn-outline-primary btn-sm shadow-sm" data-toggle="modal" data-target="#modalPrestasi">
                             <i class="fas fa-award mr-1"></i> Catat Prestasi Siswa
                         </button>
@@ -76,7 +78,7 @@
                                 <i class="fas fa-medal text-warning mr-1"></i> Portofolio & Apresiasi Prestasi Siswa
                             </a>
                         </li>
-                        <?php if ($is_admin || $is_guru): ?>
+                        <?php if ($can_confidential): ?>
                         <li class="nav-item">
                             <a class="nav-link font-weight-bold" id="tab-radar-link" data-toggle="pill" href="#tab-radar" role="tab">
                                 <i class="fas fa-radar text-danger mr-1"></i> Radar Deteksi Dini & Kerentanan
@@ -105,7 +107,7 @@
                                             <th>Status</th>
                                             <th>Urgensi</th>
                                             <th>Guru BK</th>
-                                            <?php if ($is_admin || $is_guru): ?>
+                                            <?php if ($can_write): ?>
                                             <th class="text-center" style="width: 120px;">Aksi</th>
                                             <?php endif; ?>
                                         </tr>
@@ -130,7 +132,7 @@
                                                     <td>
                                                         <span class="badge badge-info mb-1"><?= ucwords(str_replace('_', ' ', $k->jenis_layanan)) ?></span>
                                                         <div class="font-weight-bold text-dark"><?= htmlspecialchars($k->topik_bahasan, ENT_QUOTES, 'UTF-8') ?></div>
-                                                        <?php if (!empty($k->tindakan_solusi)): ?>
+                                                        <?php if ($can_confidential && !empty($k->tindakan_solusi)): ?>
                                                             <small class="text-muted d-block text-truncate" style="max-width: 320px;">
                                                                 <i class="fas fa-lightbulb text-warning mr-1"></i><?= htmlspecialchars($k->tindakan_solusi, ENT_QUOTES, 'UTF-8') ?>
                                                             </small>
@@ -156,11 +158,12 @@
                                                         <?php endif; ?>
                                                     </td>
                                                     <td><small class="text-muted"><?= htmlspecialchars($k->nama_guru_bk ?? 'Guru BK', ENT_QUOTES, 'UTF-8') ?></small></td>
-                                                    <?php if ($is_admin || $is_guru): ?>
+                                                    <?php if ($can_write): ?>
                                                     <td class="text-center">
-                                                        <a href="<?= base_url('bk/delete_konseling/' . $k->id) ?>" class="btn btn-outline-danger btn-xs" onclick="return confirm('Hapus catatan konseling ini?')">
-                                                            <i class="fas fa-trash"></i>
-                                                        </a>
+                                                        <form method="post" action="<?= base_url('bk/delete_konseling/' . $k->id) ?>" onsubmit="return confirm('Hapus catatan konseling ini?')" class="d-inline">
+                                                            <input type="hidden" name="<?= $this->security->get_csrf_token_name(); ?>" value="<?= $this->security->get_csrf_hash(); ?>">
+                                                            <button type="submit" class="btn btn-outline-danger btn-xs"><i class="fas fa-trash"></i></button>
+                                                        </form>
                                                     </td>
                                                     <?php endif; ?>
                                                 </tr>
@@ -220,7 +223,7 @@
                         </div>
 
                         <!-- TAB 3: RADAR DETEKSI DINI -->
-                        <?php if ($is_admin || $is_guru): ?>
+                        <?php if ($can_confidential): ?>
                         <div class="tab-pane fade" id="tab-radar" role="tabpanel">
                             <div class="alert alert-info border-0 shadow-sm">
                                 <i class="fas fa-info-circle mr-1"></i> <strong>Radar Deteksi Dini & Kerentanan Siswa:</strong> Algoritma pemantauan otomatis yang mendeteksi santri/siswa dengan konseling berulang, eskalasi urgensi kritis, atau catatan pelanggaran untuk segera diintervensi oleh Guru BK dan Wali Kelas secara suportif.
@@ -325,7 +328,7 @@
 </div>
 
 <!-- Modal Rekam Konseling -->
-<?php if ($is_admin || $is_guru): ?>
+<?php if ($can_write): ?>
 <div class="modal fade" id="modalKonseling" tabindex="-1" role="dialog" aria-hidden="true">
     <div class="modal-dialog modal-lg" role="document">
         <form id="formKonseling">

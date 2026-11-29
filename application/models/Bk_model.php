@@ -162,6 +162,24 @@ class Bk_model extends CI_Model
         return $this->db->get()->result();
     }
 
+    public function getKonselingListForApi($canViewConfidential = false, $limit = 100)
+    {
+        $select = $canViewConfidential
+            ? 'k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk'
+            : 'k.id, k.id_siswa, k.id_guru_bk, k.tanggal_konseling, k.jenis_layanan, k.topik_bahasan, k.status_kasus, k.tingkat_urgensi, k.is_rahasia, k.created_at, k.updated_at, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk';
+        $this->db->select($select);
+        $this->db->from('bk_konseling k');
+        $this->db->join('master_siswa s', 's.id_siswa = k.id_siswa', 'left');
+        $this->db->join('master_guru g', 'g.id_guru = k.id_guru_bk', 'left');
+        if (!$canViewConfidential) {
+            $this->db->where('k.is_rahasia', 0);
+        }
+        $this->db->order_by('k.tanggal_konseling', 'DESC');
+        $this->db->order_by('k.id', 'DESC');
+        $this->db->limit((int)$limit);
+        return $this->db->get()->result();
+    }
+
     public function getKonselingById($id)
     {
         $this->db->select('k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk');
@@ -172,22 +190,32 @@ class Bk_model extends CI_Model
         return $this->db->get()->row();
     }
 
+    public function lockKonselingById($id)
+    {
+        return $this->db->query("SELECT k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk
+            FROM bk_konseling k
+            LEFT JOIN master_siswa s ON s.id_siswa = k.id_siswa
+            LEFT JOIN master_guru g ON g.id_guru = k.id_guru_bk
+            WHERE k.id = ? LIMIT 1 FOR UPDATE", [(int)$id])->row();
+    }
+
     public function saveKonseling($data)
     {
         if (!empty($data['id'])) {
             $id = $data['id'];
             unset($data['id']);
-            $this->db->where('id', $id)->update('bk_konseling', $data);
-            return $id;
+            $ok = $this->db->where('id', $id)->update('bk_konseling', $data);
+            return $ok ? $id : 0;
         } else {
-            $this->db->insert('bk_konseling', $data);
-            return $this->db->insert_id();
+            if (!$this->db->insert('bk_konseling', $data)) return 0;
+            return (int)$this->db->insert_id();
         }
     }
 
     public function deleteKonseling($id)
     {
-        return $this->db->where('id', (int)$id)->delete('bk_konseling');
+        $ok = $this->db->where('id', (int)$id)->delete('bk_konseling');
+        return $ok && $this->db->affected_rows() > 0;
     }
 
     public function getBkStats()
@@ -202,6 +230,32 @@ class Bk_model extends CI_Model
             'total_konseling' => (int)$totalKonseling,
             'total_tuntas' => (int)$totalTuntas,
             'total_poin_prestasi' => (int)$totalPoinPrestasi,
+        ];
+    }
+
+    public function getBkStatsForApi($canViewConfidential = true)
+    {
+        $this->db->select("
+            COUNT(*) AS total_konseling,
+            SUM(CASE WHEN status_kasus = 'tuntas_selesai' THEN 1 ELSE 0 END) AS total_tuntas,
+            SUM(CASE WHEN status_kasus IN ('dalam_proses', 'pantau_lanjutan') THEN 1 ELSE 0 END) AS kasus_aktif,
+            SUM(CASE WHEN tingkat_urgensi = 'tinggi_kritis' THEN 1 ELSE 0 END) AS urgensi_tinggi
+        ", false);
+        $this->db->from('bk_konseling');
+        if (!$canViewConfidential) {
+            $this->db->where('is_rahasia', 0);
+        }
+        $row = $this->db->get()->row();
+        $totalPrestasi = (int)$this->db->count_all('bk_prestasi_siswa');
+        $poin = $this->db->select_sum('poin_prestasi')->get('bk_prestasi_siswa')->row();
+
+        return [
+            'total_konseling' => (int)($row->total_konseling ?? 0),
+            'total_tuntas' => (int)($row->total_tuntas ?? 0),
+            'kasus_aktif' => (int)($row->kasus_aktif ?? 0),
+            'urgensi_tinggi' => (int)($row->urgensi_tinggi ?? 0),
+            'total_prestasi' => $totalPrestasi,
+            'total_poin_prestasi' => (int)($poin->poin_prestasi ?? 0),
         ];
     }
 

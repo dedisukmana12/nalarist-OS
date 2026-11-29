@@ -14,6 +14,7 @@ const KurikulumPage = lazy(() => import('../features/kurikulum/KurikulumPage'))
 const DataMasterPage = lazy(() => import('../features/master/DataMasterPage'))
 const CbtPage = lazy(() => import('../features/cbt/CbtPage'))
 const RaporPage = lazy(() => import('../features/rapor/RaporPage'))
+const BkPage = lazy(() => import('../features/bk/BkPage'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -71,6 +72,10 @@ export default function App() {
         <Route
           path="rapor"
           element={<Suspense fallback={<PageFallback />}><RaporPage boot={data} /></Suspense>}
+        />
+        <Route
+          path="bk"
+          element={<Suspense fallback={<PageFallback />}><BkPage boot={data} /></Suspense>}
         />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>

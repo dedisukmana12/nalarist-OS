@@ -3,8 +3,10 @@
  * NOS Mobile REST API & Portal E2E Test Suite
  */
 
-$baseUrl = 'https://localhost';
-$host = 'nos.mabojongjati.duckdns.org';
+$baseUrl = getenv('NOS_TEST_BASE_URL') ?: 'https://localhost';
+$host = getenv('NOS_TEST_HOST') ?: 'nos.mabojongjati.duckdns.org';
+$studentUsername = getenv('NOS_TEST_STUDENT_IDENTITY') ?: 'MASBojongjati123';
+$studentPassword = getenv('NOS_TEST_STUDENT_PASSWORD') ?: '0115063121';
 
 function httpReq($url, $method = 'GET', $data = null, $headers = []) {
     global $host;
@@ -75,10 +77,10 @@ runTest("1. GET /api/branding (White-label & Logo)", function() use ($baseUrl) {
 
 // 2. Login Siswa
 $token = '';
-runTest("2. POST /api/login (Siswa Auth & Token)", function() use ($baseUrl, &$token) {
+runTest("2. POST /api/login (Siswa Auth & Token)", function() use ($baseUrl, &$token, $studentUsername, $studentPassword) {
     $res = httpReq("$baseUrl/api/login", 'POST', [
-        'username' => 'MASBojongjati123',
-        'password' => '0115063121'
+        'username' => $studentUsername,
+        'password' => $studentPassword
     ]);
     if ($res['code'] !== 200) return ['ok' => false, 'error' => "HTTP {$res['code']}"];
     if (empty($res['json']['token']) || empty($res['json']['data']['siswa'])) {

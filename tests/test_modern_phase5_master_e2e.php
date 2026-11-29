@@ -6,6 +6,9 @@
  */
 $domainDemo = 'demo.nos.mabojongjati.duckdns.org';
 $domainMain = 'nos.mabojongjati.duckdns.org';
+$studentDomain = getenv('NOS_TEST_STUDENT_HOST') ?: $domainMain;
+$studentIdentity = getenv('NOS_TEST_STUDENT_IDENTITY') ?: 'MASBojongjati123';
+$studentPassword = getenv('NOS_TEST_STUDENT_PASSWORD') ?: '0115063121';
 $cookieDemo = sys_get_temp_dir() . '/nos_p5_demo_' . getmypid() . '.txt';
 $cookieSiswa = sys_get_temp_dir() . '/nos_p5_siswa_' . getmypid() . '.txt';
 @unlink($cookieDemo);
@@ -69,11 +72,11 @@ $rCross = reqHost($domainMain, $cookieDemo, 'GET', '/api/v1/master/siswa');
 check('Cross-tenant isolation /api/v1/master/siswa -> 401', $rCross['code'] === 401, "HTTP {$rCross['code']}");
 
 // 4. Siswa RBAC blocked
-$rSAuth = reqHost($domainMain, $cookieSiswa, 'GET', '/auth');
+$rSAuth = reqHost($studentDomain, $cookieSiswa, 'GET', '/auth');
 preg_match('/name="csrf_token"\s+value="([^"]+)"/', $rSAuth['body'], $ms);
 if (empty($ms[1])) preg_match('/csrf_token[^>]*value="([^"]+)"/', $rSAuth['body'], $ms);
-reqHost($domainMain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => 'MASBojongjati123', 'password' => '0115063121', 'csrf_token' => $ms[1] ?? '']]);
-$rSiswa = reqHost($domainMain, $cookieSiswa, 'GET', '/api/v1/master/siswa');
+reqHost($studentDomain, $cookieSiswa, 'POST', '/auth/cek_login', ['form' => ['identity' => $studentIdentity, 'password' => $studentPassword, 'csrf_token' => $ms[1] ?? '']]);
+$rSiswa = reqHost($studentDomain, $cookieSiswa, 'GET', '/api/v1/master/siswa');
 check('Siswa blocked from /api/v1/master/siswa -> 403', $rSiswa['code'] === 403, "HTTP {$rSiswa['code']}");
 
 // 5. SPA route & stats

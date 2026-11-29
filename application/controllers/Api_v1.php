@@ -13,6 +13,8 @@ class Api_v1 extends CI_Controller
     {
         parent::__construct();
         $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->library('Bk_authorization', null, 'bk_auth');
+        $this->load->model('Bk_audit_model', 'bk_audit');
     }
 
     // ------------------------------------------------------------------
@@ -153,6 +155,7 @@ class Api_v1 extends CI_Controller
 
         $s = $this->dashboard->getSetting();
         $features = defined('NOS_TENANT_FEATURES') ? json_decode(NOS_TENANT_FEATURES, true) : [];
+        $bkAccess = $this->bk_auth->forUser($user);
 
         $this->sendSuccess([
             'user' => [
@@ -161,6 +164,11 @@ class Api_v1 extends CI_Controller
                 'nama'     => $profile['nama'],
                 'role'     => $role,
                 'jabatan'  => $jabatan,
+                'permissions' => [
+                    'bk_access' => $bkAccess['can_access'],
+                    'bk_confidential_read' => $bkAccess['can_read_confidential'],
+                    'bk_write' => $bkAccess['can_write'],
+                ],
             ],
             'school' => [
                 'nama'          => $s->sekolah ?? '',
@@ -462,6 +470,202 @@ class Api_v1 extends CI_Controller
         }
         $this->kurikulum->verifyPerangkat($id, $status, $catatan, (int)$user->id);
         $this->sendSuccess(['id' => $id, 'status_verifikasi' => $status], 'Status verifikasi perangkat ajar diperbarui.');
+    }
+
+    // ------------------------------------------------------------------
+    // BK & KEDISIPLINAN (/api/v1/bk/*)
+    // ------------------------------------------------------------------
+    protected function requireBkAccess($user): array
+    {
+        $access = $this->bk_auth->forUser($user);
+        if (!$access['can_access']) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses Bimbingan Konseling ditolak.');
+        }
+        return $access;
+    }
+
+    protected function requireBkWriter($user): array
+    {
+        $access = $this->bk_auth->forUser($user);
+        if (!$access['can_write']) {
+            $this->bk_audit->record('write_denied', null, 'api_v1', [
+                'reason_code' => 'BK_WRITE_FORBIDDEN',
+                'http_status' => 403,
+                'route' => 'bk/catatan/save',
+                'method' => 'POST',
+                'jabatan_id' => $access['jabatan_id'],
+            ]);
+            $this->sendError(403, 'FORBIDDEN', 'Hanya Administrator / Guru BK yang dapat menyimpan catatan konseling.');
+        }
+        return $access;
+    }
+
+    public function bk_overview()
+    {
+        $user = $this->requireAuth();
+        $access = $this->requireBkAccess($user);
+        $this->load->model('Bk_model', 'bk');
+        $this->load->model('Kedisiplinan_model', 'disiplin');
+
+        $p = $this->periode();
+        $konseling = $this->bk->getKonselingListForApi($access['can_read_confidential'], 100);
+        foreach ($konseling as $row) {
+            if ((int)($row->id_guru_bk ?? 0) === 0) {
+                $row->nama_guru_bk = 'Administrator';
+            }
+        }
+
+        $rekap = $this->disiplin->getRadarSiswa($p['id_tp'], $p['id_smt'], 50);
+        $thresholds = $this->disiplin->getThresholds();
+        $totalPoinPelanggaran = 0;
+        $totalPoinPrestasi = 0;
+        foreach ($rekap as &$row) {
+            $row->id_siswa = (int)$row->id_siswa;
+            $row->poin_pelanggaran = (int)$row->poin_pelanggaran;
+            $row->poin_prestasi = (int)$row->poin_prestasi;
+            $row->total_catatan = (int)$row->total_catatan;
+            if ($row->poin_pelanggaran >= $thresholds['sp3']) {
+                $row->status_sanksi = 'SP3';
+            } elseif ($row->poin_pelanggaran >= $thresholds['sp2']) {
+                $row->status_sanksi = 'SP2';
+            } elseif ($row->poin_pelanggaran >= $thresholds['sp1']) {
+                $row->status_sanksi = 'SP1';
+            } else {
+                $row->status_sanksi = 'Pembinaan';
+            }
+        }
+        unset($row);
+
+        $poinQuery = $this->db->select("SUM(CASE WHEN jenis = 'pelanggaran' THEN poin ELSE 0 END) AS poin_pelanggaran, SUM(CASE WHEN jenis = 'prestasi' THEN poin ELSE 0 END) AS poin_prestasi", false);
+        if ($p['id_tp'] > 0) $poinQuery->where('id_tp', $p['id_tp']);
+        if ($p['id_smt'] > 0) $poinQuery->where('id_smt', $p['id_smt']);
+        $poinAktif = $poinQuery->get('disiplin_catatan')->row();
+        $totalPoinPelanggaran = (int)($poinAktif->poin_pelanggaran ?? 0);
+        $totalPoinPrestasi = (int)($poinAktif->poin_prestasi ?? 0);
+
+        $stats = array_merge($this->bk->getBkStatsForApi($access['can_read_confidential']), [
+            'total_poin_pelanggaran' => $totalPoinPelanggaran,
+            'total_poin_prestasi'    => $totalPoinPrestasi,
+        ]);
+
+        $this->sendSuccess([
+            'period'               => $p,
+            'stats'                => $stats,
+            'catatan_konseling'    => $konseling,
+            'rekap_kedisiplinan'   => $rekap,
+            'thresholds'           => $thresholds,
+            'siswa_options'        => array_slice($this->disiplin->getStudentsWithActiveClass($p['id_tp'], $p['id_smt']), 0, 500),
+            'guru_options'         => $this->db->select('id_guru, nama_guru')->order_by('nama_guru', 'ASC')->limit(200)->get('master_guru')->result(),
+            'permissions'          => [
+                'can_read_confidential' => $access['can_read_confidential'],
+                'can_write' => $access['can_write'],
+            ],
+        ], 'Data Bimbingan Konseling & Kedisiplinan berhasil dimuat.');
+    }
+
+    public function bk_save_catatan()
+    {
+        $user = $this->requireAuth();
+        $access = $this->requireBkWriter($user);
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+        $this->load->model('Bk_model', 'bk');
+
+        $in = $this->getJsonInput();
+        $idSiswa = (int)($in['id_siswa'] ?? 0);
+        $tanggal = trim((string)($in['tanggal_konseling'] ?? '')) ?: date('Y-m-d');
+        $jenisLayanan = (string)($in['jenis_layanan'] ?? 'konseling_pribadi');
+        $topik = trim((string)($in['topik_bahasan'] ?? ''));
+        $statusKasus = (string)($in['status_kasus'] ?? 'dalam_proses');
+        $urgensi = (string)($in['tingkat_urgensi'] ?? 'sedang');
+        $isRahasia = filter_var($in['is_rahasia'] ?? true, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+
+        $errors = [];
+        if ($idSiswa <= 0) {
+            $errors['id_siswa'] = ['Siswa wajib dipilih.'];
+        } elseif ($this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $errors['id_siswa'] = ['Siswa tidak ditemukan pada tenant ini.'];
+        }
+        $date = DateTimeImmutable::createFromFormat('!Y-m-d', $tanggal);
+        if (!$date || $date->format('Y-m-d') !== $tanggal) {
+            $errors['tanggal_konseling'] = ['Tanggal konseling harus menggunakan format Y-m-d.'];
+        }
+        if (!in_array($jenisLayanan, ['bimbingan_karir_kuliah', 'konseling_pribadi', 'bimbingan_belajar', 'konseling_sosial', 'penjuruan_timteng_ptn', 'pemanggilan_ortu'], true)) {
+            $errors['jenis_layanan'] = ['Jenis layanan tidak valid.'];
+        }
+        if (mb_strlen($topik) < 3) {
+            $errors['topik_bahasan'] = ['Topik bahasan wajib diisi (min. 3 karakter).'];
+        } elseif (mb_strlen($topik) > 255) {
+            $errors['topik_bahasan'] = ['Topik bahasan maksimal 255 karakter.'];
+        }
+        if (!in_array($statusKasus, ['dalam_proses', 'tuntas_selesai', 'alih_tangan_ahli', 'pantau_lanjutan'], true)) {
+            $errors['status_kasus'] = ['Status kasus tidak valid.'];
+        }
+        if (!in_array($urgensi, ['rendah', 'sedang', 'tinggi_kritis'], true)) {
+            $errors['tingkat_urgensi'] = ['Tingkat urgensi tidak valid.'];
+        }
+        if ($isRahasia === null) {
+            $errors['is_rahasia'] = ['Penanda kerahasiaan tidak valid.'];
+        }
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data catatan konseling tidak valid.', $errors);
+        }
+
+        $p = $this->periode();
+        $guru = null;
+        if ($this->ion_auth->is_admin()) {
+            $idGuruBk = (int)($in['id_guru_bk'] ?? 0);
+            if ($idGuruBk > 0) {
+                $guru = $this->db->where('id_guru', $idGuruBk)->get('master_guru')->row();
+                if (!$guru) {
+                    $this->sendError(422, 'VALIDATION_ERROR', 'Guru BK tidak ditemukan pada tenant ini.', ['id_guru_bk' => ['ID guru tidak terdaftar.']]);
+                }
+            }
+        } else {
+            $guru = $this->dashboard->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
+                ?: $this->db->where('username', $user->username)->get('master_guru')->row();
+            if (!$guru) {
+                $this->sendError(422, 'VALIDATION_ERROR', 'Profil Guru BK belum terhubung dengan akun ini.', ['id_guru_bk' => ['Hubungkan akun dengan data master guru.']]);
+            }
+        }
+
+        $payload = [
+            'id_siswa'                => $idSiswa,
+            'id_guru_bk'              => $guru ? (int)$guru->id_guru : 0,
+            'tanggal_konseling'       => $tanggal,
+            'jenis_layanan'           => $jenisLayanan,
+            'topik_bahasan'           => $topik,
+            'gejala_masalah'          => trim((string)($in['gejala_masalah'] ?? '')),
+            'analisis_latar_belakang' => trim((string)($in['analisis_latar_belakang'] ?? '')),
+            'tindakan_solusi'         => trim((string)($in['tindakan_solusi'] ?? '')),
+            'rencana_tindak_lanjut'   => trim((string)($in['rencana_tindak_lanjut'] ?? '')),
+            'status_kasus'            => $statusKasus,
+            'tingkat_urgensi'         => $urgensi,
+            'is_rahasia'              => $isRahasia ? 1 : 0,
+        ];
+
+        $this->db->trans_begin();
+        $id = (int)$this->bk->saveKonseling($payload);
+        $auditId = $id > 0 ? $this->bk_audit->record('create', $id, 'api_v1', [
+            'route' => 'bk/catatan/save',
+            'method' => 'POST',
+            'jabatan_id' => $access['jabatan_id'],
+        ], [
+            'changed_fields' => array_keys($payload),
+            'is_confidential' => $isRahasia,
+        ]) : 0;
+        if ($id <= 0 || $auditId <= 0) {
+            $this->db->trans_rollback();
+            $this->sendError(500, 'SAVE_FAILED', 'Catatan konseling gagal disimpan atau audit tidak tersedia.');
+        }
+        $this->db->trans_commit();
+
+        $this->sendSuccess([
+            'id'         => $id,
+            'id_siswa'   => $idSiswa,
+            'id_guru_bk' => $guru ? (int)$guru->id_guru : 0,
+        ], 'Catatan konseling berhasil disimpan.', [], 201);
     }
 
     // ------------------------------------------------------------------
