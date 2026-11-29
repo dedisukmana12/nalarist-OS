@@ -153,6 +153,14 @@ $route['api/v1/users/toggle-active'] = 'api_v1/users_toggle_active';
 $route['api/v1/users/reset-password'] = 'api_v1/users_reset_password';
 $route['api/v1/users/delete'] = 'api_v1/users_delete';
 
+// Modern Web REST API v1 — Wave 2: Kesiswaan (Wakil Kepala Kesiswaan)
+$route['api/v1/kesiswaan/overview'] = 'api_v1/kesiswaan_overview';
+$route['api/v1/kesiswaan/prestasi/save'] = 'api_v1/kesiswaan_save_prestasi';
+$route['api/v1/kesiswaan/prestasi/delete'] = 'api_v1/kesiswaan_delete_prestasi';
+$route['api/v1/kesiswaan/osim/save'] = 'api_v1/kesiswaan_save_osim';
+$route['api/v1/kesiswaan/layanan/save'] = 'api_v1/kesiswaan_save_layanan';
+$route['api/v1/kesiswaan/proker/save'] = 'api_v1/kesiswaan_save_proker';
+
 // Modern Web REST API v1 — Fase 5: Data Master (Server-Side Pagination)
 $route['api/v1/master/stats'] = 'api_v1/master_stats';
 $route['api/v1/master/siswa'] = 'api_v1/master_siswa';

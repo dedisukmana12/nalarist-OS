@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Users, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
+import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Trophy, Users, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
 import type { BootstrapData } from '../types/api'
 import { cn } from '../lib/utils'
 
@@ -99,6 +99,13 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
               <HeartHandshake size={16} /> Bimbingan Konseling
             </NavLink>
           )}
+          <NavLink
+            to="kesiswaan"
+            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+          >
+            <Trophy size={16} /> Kesiswaan &amp; Talenta
+          </NavLink>
           <NavLink
             to="perpustakaan"
             onClick={() => { if (window.innerWidth < 768) setOpen(false) }}

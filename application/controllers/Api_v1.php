@@ -1930,4 +1930,171 @@ class Api_v1 extends CI_Controller
         $this->ion_auth->delete_user($id);
         $this->sendSuccess(['id' => $id], 'Akun pengguna berhasil dihapus.');
     }
+
+    // ------------------------------------------------------------------
+    // WAVE 2D: KESISWAAN (/api/v1/kesiswaan/*) — WAKIL KEPALA KESISWAAN
+    // ------------------------------------------------------------------
+    protected function canManageKesiswaan(): bool
+    {
+        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('kesiswaan') || $this->ion_auth->in_group('guru');
+    }
+
+    public function kesiswaan_overview()
+    {
+        if ($this->input->method() !== 'get') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        }
+        $this->requireAuth();
+        $this->requireSarprasHumasAccess();
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $p     = $this->periode();
+        $idTp  = (int)$p['id_tp'];
+        $idSmt = (int)$p['id_smt'];
+
+        $osimPengurus = $this->kesiswaan->getOsimList($idTp, 'pengurus');
+        $osimKegiatan = $this->kesiswaan->getOsimList($idTp, 'kegiatan');
+        $siswaOptions = $this->db->select('id_siswa, nama, nis')->order_by('nama', 'ASC')->limit(200)->get('master_siswa')->result();
+
+        $this->sendSuccess([
+            'period'        => $p,
+            'stats'         => $this->kesiswaan->getGlobalKesiswaanStats($idTp, $idSmt),
+            'proker_stats'  => $this->kesiswaan->getProkerStats($idTp),
+            'prestasi_list' => $this->kesiswaan->getPrestasiList($idTp),
+            'osim_list'     => array_merge($osimPengurus, $osimKegiatan),
+            'layanan_list'  => $this->kesiswaan->getLayananList($idTp),
+            'proker_list'   => $this->kesiswaan->getProkerList($idTp),
+            'siswa_options' => $siswaOptions,
+            'can_manage'    => $this->canManageKesiswaan(),
+        ], 'Data Kesiswaan berhasil dimuat.');
+    }
+
+    public function kesiswaan_save_prestasi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageKesiswaan()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses kelola prestasi kesiswaan ditolak.');
+        }
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $in        = $this->getJsonInput();
+        $idSiswa   = (int)($in['id_siswa'] ?? 0);
+        $namaLomba = trim((string)($in['nama_lomba'] ?? ''));
+
+        $errors = [];
+        if ($idSiswa <= 0 || $this->db->where('id_siswa', $idSiswa)->count_all_results('master_siswa') === 0) {
+            $errors['id_siswa'] = ['Siswa peserta wajib dipilih.'];
+        }
+        if (mb_strlen($namaLomba) < 3) {
+            $errors['nama_lomba'] = ['Nama lomba/kompetisi minimal 3 karakter.'];
+        }
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data prestasi tidak valid.', $errors);
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->kesiswaan->savePrestasi(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $row     = $this->db->get_where('kesiswaan_prestasi', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Data talenta & prestasi siswa berhasil disimpan.', [], 201);
+    }
+
+    public function kesiswaan_delete_prestasi()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageKesiswaan()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses hapus prestasi ditolak.');
+        }
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        if ($id <= 0 || !$this->db->get_where('kesiswaan_prestasi', ['id' => $id])->row()) {
+            $this->sendError(404, 'NOT_FOUND', 'Data prestasi tidak ditemukan.');
+        }
+
+        $this->kesiswaan->deletePrestasi($id);
+        $this->sendSuccess(['id' => $id], 'Data prestasi siswa berhasil dihapus.');
+    }
+
+    public function kesiswaan_save_osim()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageKesiswaan()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses kelola OSIM ditolak.');
+        }
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $in           = $this->getJsonInput();
+        $namaKegiatan = trim((string)($in['nama_kegiatan'] ?? ''));
+        $jabatan      = trim((string)($in['jabatan_sekbid'] ?? ''));
+        if (mb_strlen($namaKegiatan) < 2 && mb_strlen($jabatan) < 2) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Jabatan atau nama kegiatan OSIM wajib diisi.', [
+                'nama_kegiatan' => ['Isi jabatan sekbid atau nama kegiatan OSIM.'],
+            ]);
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->kesiswaan->saveOsim(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $row     = $this->db->get_where('kesiswaan_osim', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Data OSIM / kegiatan kesiswaan berhasil disimpan.', [], 201);
+    }
+
+    public function kesiswaan_save_layanan()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageKesiswaan()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses layanan kesiswaan ditolak.');
+        }
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $in      = $this->getJsonInput();
+        $idSiswa = (int)($in['id_siswa'] ?? 0);
+        $judul   = trim((string)($in['judul_keterangan'] ?? ''));
+        if ($idSiswa <= 0 || mb_strlen($judul) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa dan judul keterangan layanan wajib diisi.');
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->kesiswaan->saveLayanan(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $row     = $this->db->get_where('kesiswaan_layanan', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Data layanan kesiswaan (PIP/Beasiswa/UKS/Mutasi) berhasil disimpan.', [], 201);
+    }
+
+    public function kesiswaan_save_proker()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageKesiswaan()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses kelola program kerja kesiswaan ditolak.');
+        }
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+
+        $in          = $this->getJsonInput();
+        $namaProgram = trim((string)($in['nama_program'] ?? ''));
+        if (mb_strlen($namaProgram) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Nama program kerja minimal 3 karakter.');
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->kesiswaan->saveProker(array_merge($in, [
+            'id_tp'  => (int)$p['id_tp'],
+            'id_smt' => (int)$p['id_smt'],
+        ]));
+        $row = $this->db->get_where('kesiswaan_proker', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Program kerja kesiswaan berhasil disimpan.', [], 201);
+    }
 }
