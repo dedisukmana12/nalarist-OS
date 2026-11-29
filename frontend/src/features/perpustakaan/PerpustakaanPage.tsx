@@ -101,7 +101,7 @@ export default function PerpustakaanPage() {
         search,
         format: formatFilter,
       })
-      const res = await apiFetch<PerpusOverview>(`/api/v1/perpustakaan/overview?${qs.toString()}`)
+      const res = await apiFetch<PerpusOverview>(`/perpustakaan/overview?${qs.toString()}`)
       return res
     },
   })
@@ -111,9 +111,9 @@ export default function PerpustakaanPage() {
 
   const saveBukuMut = useMutation({
     mutationFn: () =>
-      apiFetch('/api/v1/perpustakaan/buku/save', {
+      apiFetch('/perpustakaan/buku/save', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           id: editId,
           judul,
           pengarang,
@@ -125,7 +125,7 @@ export default function PerpustakaanPage() {
           format_buku: formatBuku,
           stok_total: Number(stokTotal) || 1,
           stok_tersedia: Number(stokTotal) || 1,
-        }),
+        },
       }),
     onSuccess: (res) => {
       setMsg({ type: 'ok', text: res.message || 'Katalog buku disimpan.' })
@@ -137,9 +137,9 @@ export default function PerpustakaanPage() {
 
   const deleteBukuMut = useMutation({
     mutationFn: (id: number) =>
-      apiFetch('/api/v1/perpustakaan/buku/delete', {
+      apiFetch('/perpustakaan/buku/delete', {
         method: 'POST',
-        body: JSON.stringify({ id }),
+        body: { id },
       }),
     onSuccess: (res) => {
       setMsg({ type: 'ok', text: res.message || 'Buku dihapus.' })
@@ -150,14 +150,14 @@ export default function PerpustakaanPage() {
 
   const pinjamMut = useMutation({
     mutationFn: () =>
-      apiFetch('/api/v1/perpustakaan/pinjam', {
+      apiFetch('/perpustakaan/pinjam', {
         method: 'POST',
-        body: JSON.stringify({
+        body: {
           barcode_buku: pinjamBarcode,
           id_siswa: Number(pinjamSiswaId),
           durasi: Number(pinjamDurasi) || 7,
           catatan: pinjamCatatan,
-        }),
+        },
       }),
     onSuccess: (res) => {
       setMsg({ type: 'ok', text: res.message || 'Peminjaman dicatat.' })
@@ -171,9 +171,9 @@ export default function PerpustakaanPage() {
 
   const kembaliMut = useMutation({
     mutationFn: (sirkulasiId: number) =>
-      apiFetch('/api/v1/perpustakaan/kembali', {
+      apiFetch('/perpustakaan/kembali', {
         method: 'POST',
-        body: JSON.stringify({ sirkulasi_id: sirkulasiId, kondisi: 'baik' }),
+        body: { sirkulasi_id: sirkulasiId, kondisi: 'baik' },
       }),
     onSuccess: (res) => {
       setMsg({ type: 'ok', text: res.message || 'Pengembalian buku berhasil.' })
