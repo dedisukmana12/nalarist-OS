@@ -1,6 +1,6 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, Handshake, Plus, RefreshCw, Search, Trash2, Users, Wrench } from 'lucide-react'
+import { Building2, ClipboardCheck, Plus, RefreshCw, Search, Trash2, Wallet, Wrench } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { formatRupiah } from '../../lib/utils'
 import { Badge, Button, Card, CardHeader, Dialog, Input, Skeleton } from '../../components/ui/ui'
@@ -33,31 +33,20 @@ interface PemeliharaanItem {
   lokasi_ruang: string | null
 }
 
-interface KemitraanItem {
+interface ProkerItem {
   id: number
-  nama_mitra: string
-  kategori: string
-  nomor_mou: string
-  ruang_lingkup: string
-  tanggal_mulai: string
-  tanggal_berakhir: string | null
-  pic_mitra: string
-  status: 'aktif' | 'segera_berakhir' | 'selesai'
+  siklus: string
+  bidang: string
+  nama_program: string
+  indikator_mutu: string
+  target_waktu: string
+  pic_nama: string
+  status: 'belum' | 'berjalan' | 'selesai' | 'tertunda'
+  realisasi_persen: number
 }
 
-interface TamuPpidItem {
-  id: number
-  jenis: 'buku_tamu' | 'ppid'
-  tanggal: string
-  nama_tamu_pemohon: string
-  instansi: string
-  keperluan_informasi: string
-  penerima_petugas: string
-  status: 'tercatat' | 'diproses' | 'selesai'
-}
-
-interface SarprasHumasOverview {
-  sarpras_stats: {
+interface SarprasOverview {
+  stats: {
     inv_total: number
     inv_baik: number
     inv_ringan: number
@@ -67,17 +56,14 @@ interface SarprasHumasOverview {
     maint_selesai: number
     pinjam_aktif: number
   }
-  humas_stats: {
-    mou_aktif: number
-    mou_total: number
-    pub_terbit: number
-    tamu_total: number
-    ppid_total: number
+  proker_stats: {
+    total: number
+    selesai: number
+    avg_persen: number
   }
+  proker_list: ProkerItem[]
   inventaris_list: InventarisItem[]
   pemeliharaan_list: PemeliharaanItem[]
-  kemitraan_list: KemitraanItem[]
-  tamu_ppid_list: TamuPpidItem[]
   can_manage: boolean
 }
 
@@ -87,11 +73,11 @@ const kondisiTone: Record<InventarisItem['kondisi'], 'success' | 'warning' | 'da
   rusak_berat: 'danger',
 }
 
-const labelKategori = (v: string) => v.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
+const labelText = (v: string) => v.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())
 
-export default function SarprasHumasPage() {
+export default function SarprasPage() {
   const qc = useQueryClient()
-  const [tab, setTab] = useState<'inventaris' | 'pemeliharaan' | 'kemitraan' | 'tamu'>('inventaris')
+  const [tab, setTab] = useState<'inventaris' | 'pemeliharaan' | 'proker'>('inventaris')
   const [q, setQ] = useState('')
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null)
 
@@ -112,28 +98,20 @@ export default function SarprasHumasPage() {
   const [uraianMaint, setUraianMaint] = useState('')
   const [biayaMaint, setBiayaMaint] = useState('0')
 
-  const [mitraOpen, setMitraOpen] = useState(false)
-  const [mitraId, setMitraId] = useState(0)
-  const [namaMitra, setNamaMitra] = useState('')
-  const [kategoriMitra, setKategoriMitra] = useState('kemenag_pemerintah')
-  const [nomorMou, setNomorMou] = useState('')
-  const [ruangLingkup, setRuangLingkup] = useState('')
-  const [picMitra, setPicMitra] = useState('')
-
-  const [tamuOpen, setTamuOpen] = useState(false)
-  const [jenisTamu, setJenisTamu] = useState<'buku_tamu' | 'ppid'>('buku_tamu')
-  const [namaTamu, setNamaTamu] = useState('')
-  const [instansiTamu, setInstansiTamu] = useState('')
-  const [keperluanTamu, setKeperluanTamu] = useState('')
+  const [prokerOpen, setProkerOpen] = useState(false)
+  const [namaProgram, setNamaProgram] = useState('')
+  const [siklusProker, setSiklusProker] = useState('semester')
+  const [indikatorMutu, setIndikatorMutu] = useState('')
+  const [targetWaktu, setTargetWaktu] = useState('')
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['sarpras-humas-overview'],
-    queryFn: async () => (await apiFetch<SarprasHumasOverview>('/sarpras/overview')).data,
+    queryKey: ['sarpras-overview'],
+    queryFn: async () => (await apiFetch<SarprasOverview>('/sarpras/overview')).data,
   })
 
   const refresh = (text: string) => {
     setMsg({ type: 'ok', text })
-    qc.invalidateQueries({ queryKey: ['sarpras-humas-overview'] })
+    qc.invalidateQueries({ queryKey: ['sarpras-overview'] })
   }
 
   const saveInvMut = useMutation({
@@ -178,42 +156,20 @@ export default function SarprasHumasPage() {
     onError: (err: Error) => setMsg({ type: 'err', text: err.message }),
   })
 
-  const saveMitraMut = useMutation({
+  const saveProkerMut = useMutation({
     mutationFn: () =>
-      apiFetch('/humas/kemitraan/save', {
+      apiFetch('/sarpras/proker/save', {
         method: 'POST',
         body: {
-          id: mitraId,
-          nama_mitra: namaMitra,
-          kategori: kategoriMitra,
-          nomor_mou: nomorMou,
-          ruang_lingkup: ruangLingkup,
-          pic_mitra: picMitra,
-          status: 'aktif',
+          nama_program: namaProgram,
+          siklus: siklusProker,
+          indikator_mutu: indikatorMutu,
+          target_waktu: targetWaktu,
+          status: 'berjalan',
+          realisasi_persen: 25,
         },
       }),
-    onSuccess: (res) => { setMitraOpen(false); refresh(res.message || 'Data kemitraan disimpan.') },
-    onError: (err: Error) => setMsg({ type: 'err', text: err.message }),
-  })
-
-  const delMitraMut = useMutation({
-    mutationFn: (id: number) => apiFetch('/humas/kemitraan/delete', { method: 'POST', body: { id } }),
-    onSuccess: (res) => refresh(res.message || 'Data kemitraan dihapus.'),
-    onError: (err: Error) => setMsg({ type: 'err', text: err.message }),
-  })
-
-  const saveTamuMut = useMutation({
-    mutationFn: () =>
-      apiFetch('/humas/tamu/save', {
-        method: 'POST',
-        body: {
-          jenis: jenisTamu,
-          nama_tamu_pemohon: namaTamu,
-          instansi: instansiTamu,
-          keperluan_informasi: keperluanTamu,
-        },
-      }),
-    onSuccess: (res) => { setTamuOpen(false); setNamaTamu(''); setKeperluanTamu(''); refresh(res.message || 'Buku tamu / PPID disimpan.') },
+    onSuccess: (res) => { setProkerOpen(false); setNamaProgram(''); refresh(res.message || 'Program kerja sarpras disimpan.') },
     onError: (err: Error) => setMsg({ type: 'err', text: err.message }),
   })
 
@@ -226,13 +182,9 @@ export default function SarprasHumasPage() {
     () => (data?.pemeliharaan_list ?? []).filter((r) => !qLower || `${r.uraian} ${r.pelapor} ${r.nama_barang ?? ''}`.toLowerCase().includes(qLower)),
     [data?.pemeliharaan_list, qLower],
   )
-  const filteredMitra = useMemo(
-    () => (data?.kemitraan_list ?? []).filter((r) => !qLower || `${r.nama_mitra} ${r.nomor_mou} ${r.ruang_lingkup}`.toLowerCase().includes(qLower)),
-    [data?.kemitraan_list, qLower],
-  )
-  const filteredTamu = useMemo(
-    () => (data?.tamu_ppid_list ?? []).filter((r) => !qLower || `${r.nama_tamu_pemohon} ${r.instansi} ${r.keperluan_informasi}`.toLowerCase().includes(qLower)),
-    [data?.tamu_ppid_list, qLower],
+  const filteredProker = useMemo(
+    () => (data?.proker_list ?? []).filter((r) => !qLower || `${r.nama_program} ${r.indikator_mutu} ${r.pic_nama}`.toLowerCase().includes(qLower)),
+    [data?.proker_list, qLower],
   )
 
   if (isLoading) {
@@ -249,7 +201,7 @@ export default function SarprasHumasPage() {
   if (isError || !data) {
     return (
       <Card className="mx-auto mt-10 max-w-md p-6 text-center">
-        <div className="mb-1 font-bold text-rose-600">Gagal memuat data Sarpras &amp; Humas</div>
+        <div className="mb-1 font-bold text-rose-600">Gagal memuat data Sarana &amp; Prasarana</div>
         <p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p>
         <Button onClick={() => refetch()}>Coba Lagi</Button>
       </Card>
@@ -259,30 +211,30 @@ export default function SarprasHumasPage() {
   const statCards = [
     {
       label: 'Total Aset Inventaris',
-      value: data.sarpras_stats.inv_total.toLocaleString('id-ID'),
-      hint: `${data.sarpras_stats.inv_baik} kondisi baik • ${formatRupiah(data.sarpras_stats.inv_nilai)}`,
+      value: data.stats.inv_total.toLocaleString('id-ID'),
+      hint: `${data.stats.inv_baik} baik • ${data.stats.inv_ringan + data.stats.inv_berat} perlu perbaikan`,
       icon: Building2,
       tone: 'text-slate-900 dark:text-white',
     },
     {
-      label: 'Pemeliharaan & 7K',
-      value: data.sarpras_stats.maint_total.toLocaleString('id-ID'),
-      hint: `${data.sarpras_stats.maint_selesai} tiket selesai ditangani`,
-      icon: Wrench,
+      label: 'Nilai Perolehan Aset',
+      value: formatRupiah(data.stats.inv_nilai),
+      hint: 'Akumulasi buku induk inventaris BMN',
+      icon: Wallet,
       tone: 'text-teal-nos',
     },
     {
-      label: 'Kemitraan & MoU Aktif',
-      value: data.humas_stats.mou_aktif.toLocaleString('id-ID'),
-      hint: `Dari ${data.humas_stats.mou_total} instansi mitra terdaftar`,
-      icon: Handshake,
+      label: 'Pemeliharaan & 7K',
+      value: data.stats.maint_total.toLocaleString('id-ID'),
+      hint: `${data.stats.maint_selesai} tiket selesai ditangani`,
+      icon: Wrench,
       tone: 'text-sky-600 dark:text-sky-400',
     },
     {
-      label: 'Buku Tamu & PPID',
-      value: (data.humas_stats.tamu_total + data.humas_stats.ppid_total).toLocaleString('id-ID'),
-      hint: `${data.humas_stats.tamu_total} tamu • ${data.humas_stats.ppid_total} permohonan PPID`,
-      icon: Users,
+      label: 'Program Kerja Sarpras',
+      value: `${data.proker_stats.avg_persen}%`,
+      hint: `${data.proker_stats.selesai} dari ${data.proker_stats.total} proker tuntas`,
+      icon: ClipboardCheck,
       tone: 'text-amber-600 dark:text-amber-400',
     },
   ]
@@ -313,24 +265,14 @@ export default function SarprasHumasPage() {
     setInvOpen(true)
   }
 
-  const openNewMitra = () => {
-    setMitraId(0)
-    setNamaMitra('')
-    setKategoriMitra('kemenag_pemerintah')
-    setNomorMou('')
-    setRuangLingkup('')
-    setPicMitra('')
-    setMitraOpen(true)
-  }
-
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-xl font-extrabold flex items-center gap-2">
-            <Building2 className="text-teal-nos" size={22} /> Sarpras &amp; Humas Kemitraan
+            <Building2 className="text-teal-nos" size={22} /> Sarana &amp; Prasarana (Sarpras)
           </h1>
-          <p className="text-sm text-[var(--muted)]">Inventaris aset KIR/BMN, pemeliharaan 7K, kemitraan MoU, serta layanan tamu &amp; PPID.</p>
+          <p className="text-sm text-[var(--muted)]">Unit Kerja Wakil Kepala Bidang Sarpras &amp; KA TU — Inventaris KIR/BMN, Pemeliharaan 7K &amp; Program Kerja.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
@@ -341,11 +283,8 @@ export default function SarprasHumasPage() {
               <Button size="sm" variant="outline" onClick={() => setMaintOpen(true)}>
                 <Wrench size={14} /> Tiket Pemeliharaan
               </Button>
-              <Button size="sm" variant="outline" onClick={openNewMitra}>
-                <Handshake size={14} /> Tambah MoU Mitra
-              </Button>
-              <Button size="sm" variant="outline" onClick={() => setTamuOpen(true)}>
-                <Users size={14} /> Catat Tamu / PPID
+              <Button size="sm" variant="outline" onClick={() => setProkerOpen(true)}>
+                <ClipboardCheck size={14} /> Tambah Proker
               </Button>
               <Button size="sm" onClick={openNewInv}>
                 <Plus size={14} /> Tambah Inventaris
@@ -390,25 +329,20 @@ export default function SarprasHumasPage() {
         <Button size="sm" variant={tab === 'pemeliharaan' ? 'primary' : 'outline'} onClick={() => setTab('pemeliharaan')}>
           <Wrench size={14} /> Pemeliharaan &amp; 7K ({data.pemeliharaan_list.length})
         </Button>
-        <Button size="sm" variant={tab === 'kemitraan' ? 'primary' : 'outline'} onClick={() => setTab('kemitraan')}>
-          <Handshake size={14} /> Kemitraan &amp; MoU ({data.kemitraan_list.length})
-        </Button>
-        <Button size="sm" variant={tab === 'tamu' ? 'primary' : 'outline'} onClick={() => setTab('tamu')}>
-          <Users size={14} /> Buku Tamu &amp; PPID ({data.tamu_ppid_list.length})
+        <Button size="sm" variant={tab === 'proker' ? 'primary' : 'outline'} onClick={() => setTab('proker')}>
+          <ClipboardCheck size={14} /> Program Kerja Sarpras ({data.proker_list.length})
         </Button>
         <div className="relative ml-auto w-full sm:w-64">
           <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari di tab aktif..." className="pl-8" />
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Cari data sarpras..." className="pl-8" />
         </div>
       </div>
 
       {tab === 'inventaris' && (
         <Card>
-          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <div>Buku Induk Barang Inventaris &amp; Ruang (KIR)</div>
-              <div className="text-xs font-normal text-[var(--muted)]">Penatausahaan aset fasilitas madrasah sesuai Permendikbudristek 22/2023</div>
-            </div>
+          <CardHeader>
+            <div>Buku Induk Barang Inventaris &amp; Ruang (KIR)</div>
+            <div className="text-xs font-normal text-[var(--muted)]">Penatausahaan aset fasilitas madrasah sesuai Permendikbudristek 22/2023</div>
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
@@ -434,13 +368,13 @@ export default function SarprasHumasPage() {
                       <td className="px-5 py-3.5 font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{row.kode_barang}</td>
                       <td className="px-5 py-3.5">
                         <div className="font-bold">{row.nama_barang}</div>
-                        <div className="mt-0.5 text-xs text-[var(--muted)]">{labelKategori(row.kategori)} • {row.sumber_dana} ({row.tahun_perolehan})</div>
+                        <div className="mt-0.5 text-xs text-[var(--muted)]">{labelText(row.kategori)} • {row.sumber_dana} ({row.tahun_perolehan})</div>
                       </td>
                       <td className="px-5 py-3.5 font-medium">{row.lokasi_ruang}</td>
                       <td className="px-5 py-3.5 font-bold tabular-nums">{row.jumlah} {row.satuan}</td>
                       <td className="px-5 py-3.5 tabular-nums">{formatRupiah(Number(row.nilai_perolehan || 0))}</td>
                       <td className="px-5 py-3.5">
-                        <Badge tone={kondisiTone[row.kondisi] || 'neutral'}>{labelKategori(row.kondisi).toUpperCase()}</Badge>
+                        <Badge tone={kondisiTone[row.kondisi] || 'neutral'}>{labelText(row.kondisi).toUpperCase()}</Badge>
                       </td>
                       {data.can_manage && (
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
@@ -492,7 +426,7 @@ export default function SarprasHumasPage() {
                     <tr key={row.id}>
                       <td className="px-5 py-3.5 text-xs">
                         <div className="font-semibold">{row.tanggal_lapor}</div>
-                        <div className="mt-0.5 text-[var(--muted)]">{labelKategori(row.jenis)}</div>
+                        <div className="mt-0.5 text-[var(--muted)]">{labelText(row.jenis)}</div>
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="font-bold">{row.uraian}</div>
@@ -514,108 +448,42 @@ export default function SarprasHumasPage() {
         </Card>
       )}
 
-      {tab === 'kemitraan' && (
+      {tab === 'proker' && (
         <Card>
           <CardHeader>
-            <div>Register Kemitraan, MoU &amp; Stakeholder Humas</div>
-            <div className="text-xs font-normal text-[var(--muted)]">Kerja sama instansi pemerintah, Puskesmas, Perguruan Tinggi, Pesantren, dan DUDI</div>
+            <div>Program Kerja &amp; RKAM Wakil Kepala Bidang Sarpras</div>
+            <div className="text-xs font-normal text-[var(--muted)]">Target mutu sarana prasarana tahunan, semester, dan berkala</div>
           </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr>
-                  <th className="px-5 py-3">Instansi Mitra</th>
-                  <th className="px-5 py-3">Nomor MoU &amp; Ruang Lingkup</th>
-                  <th className="px-5 py-3">Masa Berlaku</th>
-                  <th className="px-5 py-3">Status</th>
-                  {data.can_manage && <th className="px-5 py-3 text-right">Aksi</th>}
-                </tr>
-              </thead>
-              <tbody>
-                {filteredMitra.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[var(--muted)]">Belum ada data kemitraan/MoU yang tercatat.</td>
-                  </tr>
-                ) : (
-                  filteredMitra.map((row) => (
-                    <tr key={row.id}>
-                      <td className="px-5 py-3.5">
-                        <div className="font-bold">{row.nama_mitra}</div>
-                        <div className="mt-0.5 text-xs text-[var(--muted)]">{labelKategori(row.kategori)} {row.pic_mitra ? `• PIC: ${row.pic_mitra}` : ''}</div>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{row.nomor_mou || '-'}</div>
-                        <div className="mt-0.5 text-xs text-[var(--muted)]">{row.ruang_lingkup || '-'}</div>
-                      </td>
-                      <td className="px-5 py-3.5 text-xs">
-                        <div>Mulai: {row.tanggal_mulai}</div>
-                        <div className="mt-0.5 text-[var(--muted)]">Berakhir: {row.tanggal_berakhir || '-'}</div>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <Badge tone={row.status === 'aktif' ? 'success' : row.status === 'segera_berakhir' ? 'warning' : 'neutral'}>
-                          {labelKategori(row.status).toUpperCase()}
-                        </Badge>
-                      </td>
-                      {data.can_manage && (
-                        <td className="px-5 py-3.5 text-right">
-                          <Button
-                            size="sm"
-                            variant="danger"
-                            onClick={() => { if (window.confirm(`Hapus mitra "${row.nama_mitra}"?`)) delMitraMut.mutate(row.id) }}
-                          >
-                            <Trash2 size={13} />
-                          </Button>
-                        </td>
-                      )}
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-      )}
-
-      {tab === 'tamu' && (
-        <Card>
-          <CardHeader>
-            <div>Buku Tamu Digital &amp; Layanan Informasi Publik (PPID)</div>
-            <div className="text-xs font-normal text-[var(--muted)]">Keterbukaan informasi publik sesuai UU 14/2008 &amp; pelayanan tamu madrasah</div>
-          </CardHeader>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr>
-                  <th className="px-5 py-3">Tanggal &amp; Jenis</th>
-                  <th className="px-5 py-3">Nama Tamu / Pemohon</th>
-                  <th className="px-5 py-3">Keperluan / Permohonan Informasi</th>
+                  <th className="px-5 py-3">Siklus</th>
+                  <th className="px-5 py-3">Nama Program &amp; Indikator Mutu</th>
+                  <th className="px-5 py-3">Target Waktu</th>
+                  <th className="px-5 py-3">Realisasi</th>
                   <th className="px-5 py-3">Status</th>
                 </tr>
               </thead>
               <tbody>
-                {filteredTamu.length === 0 ? (
+                {filteredProker.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-5 py-10 text-center text-[var(--muted)]">Belum ada catatan kunjungan tamu atau permohonan PPID.</td>
+                    <td colSpan={5} className="px-5 py-10 text-center text-[var(--muted)]">Belum ada program kerja sarpras terdaftar.</td>
                   </tr>
                 ) : (
-                  filteredTamu.map((row) => (
+                  filteredProker.map((row) => (
                     <tr key={row.id}>
-                      <td className="px-5 py-3.5 text-xs">
-                        <div className="font-semibold">{row.tanggal}</div>
-                        <Badge tone={row.jenis === 'ppid' ? 'info' : 'neutral'} className="mt-1">
-                          {row.jenis === 'ppid' ? 'PPID' : 'BUKU TAMU'}
+                      <td className="px-5 py-3.5"><Badge tone="info">{row.siklus.toUpperCase()}</Badge></td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-bold">{row.nama_program}</div>
+                        <div className="mt-0.5 text-xs text-[var(--muted)]">{row.indikator_mutu || row.bidang}</div>
+                      </td>
+                      <td className="px-5 py-3.5 text-xs font-medium">{row.target_waktu || '-'}</td>
+                      <td className="px-5 py-3.5 font-bold tabular-nums">{row.realisasi_persen}%</td>
+                      <td className="px-5 py-3.5">
+                        <Badge tone={row.status === 'selesai' ? 'success' : row.status === 'berjalan' ? 'info' : 'warning'}>
+                          {row.status.toUpperCase()}
                         </Badge>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="font-bold">{row.nama_tamu_pemohon}</div>
-                        <div className="mt-0.5 text-xs text-[var(--muted)]">{row.instansi || 'Umum'}</div>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="font-medium">{row.keperluan_informasi}</div>
-                        <div className="mt-0.5 text-xs text-[var(--muted)]">Penerima: {row.penerima_petugas}</div>
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <Badge tone={row.status === 'selesai' ? 'success' : 'warning'}>{row.status.toUpperCase()}</Badge>
                       </td>
                     </tr>
                   ))
@@ -726,81 +594,39 @@ export default function SarprasHumasPage() {
         </form>
       </Dialog>
 
-      <Dialog open={mitraOpen} onClose={() => setMitraOpen(false)} title="Tambah Kemitraan / MoU Humas">
-        <form onSubmit={(e: FormEvent) => { e.preventDefault(); saveMitraMut.mutate() }} className="space-y-3">
+      <Dialog open={prokerOpen} onClose={() => setProkerOpen(false)} title="Tambah Program Kerja Sarpras">
+        <form onSubmit={(e: FormEvent) => { e.preventDefault(); saveProkerMut.mutate() }} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium">Nama Instansi Mitra *</label>
-            <Input required value={namaMitra} onChange={(e) => setNamaMitra(e.target.value)} placeholder="Contoh: Puskesmas Kecamatan / PT Telkom" />
+            <label className="mb-1 block text-xs font-medium">Nama Program Kerja *</label>
+            <Input required value={namaProgram} onChange={(e) => setNamaProgram(e.target.value)} placeholder="Contoh: Digitalisasi Inventaris QR Code Ruangan" />
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-medium">Kategori Mitra</label>
+              <label className="mb-1 block text-xs font-medium">Siklus Pelaksanaan</label>
               <select
-                value={kategoriMitra}
-                onChange={(e) => setKategoriMitra(e.target.value)}
+                value={siklusProker}
+                onChange={(e) => setSiklusProker(e.target.value)}
                 className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
               >
-                <option value="kemenag_pemerintah">Kemenag &amp; Pemerintah</option>
-                <option value="kesehatan">Kesehatan / Puskesmas</option>
-                <option value="perguruan_tinggi">Perguruan Tinggi</option>
-                <option value="pesantren">Pondok Pesantren</option>
-                <option value="dudi">Dunia Usaha &amp; Industri (DUDI)</option>
-                <option value="lembaga_sosial">Lembaga Sosial / BAZNAS</option>
+                <option value="tahunan">Tahunan</option>
+                <option value="semester">Semester</option>
+                <option value="bulanan">Bulanan</option>
+                <option value="mingguan">Mingguan</option>
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-medium">Nomor MoU</label>
-              <Input value={nomorMou} onChange={(e) => setNomorMou(e.target.value)} placeholder="MOU/2026/001" />
+              <label className="mb-1 block text-xs font-medium">Target Waktu</label>
+              <Input value={targetWaktu} onChange={(e) => setTargetWaktu(e.target.value)} placeholder="Semester Ganjil" />
             </div>
           </div>
           <div>
-            <label className="mb-1 block text-xs font-medium">Ruang Lingkup Kerja Sama</label>
-            <Input value={ruangLingkup} onChange={(e) => setRuangLingkup(e.target.value)} placeholder="Contoh: Pembinaan UKS & Pemeriksaan Kesehatan Berkala" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium">PIC / Kontak Mitra</label>
-            <Input value={picMitra} onChange={(e) => setPicMitra(e.target.value)} placeholder="Nama penanggung jawab" />
+            <label className="mb-1 block text-xs font-medium">Indikator Mutu</label>
+            <Input value={indikatorMutu} onChange={(e) => setIndikatorMutu(e.target.value)} placeholder="100% ruangan memiliki KIR terverifikasi" />
           </div>
           <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => setMitraOpen(false)}>Batal</Button>
-            <Button type="submit" disabled={saveMitraMut.isPending}>
-              {saveMitraMut.isPending ? 'Menyimpan...' : 'Simpan MoU Mitra'}
-            </Button>
-          </div>
-        </form>
-      </Dialog>
-
-      <Dialog open={tamuOpen} onClose={() => setTamuOpen(false)} title="Catat Kunjungan Tamu / Permohonan PPID">
-        <form onSubmit={(e: FormEvent) => { e.preventDefault(); saveTamuMut.mutate() }} className="space-y-3">
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-medium">Jenis Layanan</label>
-              <select
-                value={jenisTamu}
-                onChange={(e) => setJenisTamu(e.target.value as 'buku_tamu' | 'ppid')}
-                className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
-              >
-                <option value="buku_tamu">Buku Tamu Kunjungan</option>
-                <option value="ppid">Permohonan Informasi PPID</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-medium">Asal Instansi / Lembaga</label>
-              <Input value={instansiTamu} onChange={(e) => setInstansiTamu(e.target.value)} placeholder="Wali Murid / Kemenag / Umum" />
-            </div>
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium">Nama Tamu / Pemohon *</label>
-            <Input required value={namaTamu} onChange={(e) => setNamaTamu(e.target.value)} placeholder="Nama lengkap" />
-          </div>
-          <div>
-            <label className="mb-1 block text-xs font-medium">Keperluan / Rincian Informasi *</label>
-            <Input required value={keperluanTamu} onChange={(e) => setKeperluanTamu(e.target.value)} placeholder="Keperluan kunjungan atau informasi yang diminta" />
-          </div>
-          <div className="flex justify-end gap-2 pt-2">
-            <Button type="button" variant="outline" onClick={() => setTamuOpen(false)}>Batal</Button>
-            <Button type="submit" disabled={saveTamuMut.isPending}>
-              {saveTamuMut.isPending ? 'Menyimpan...' : 'Simpan Catatan'}
+            <Button type="button" variant="outline" onClick={() => setProkerOpen(false)}>Batal</Button>
+            <Button type="submit" disabled={saveProkerMut.isPending}>
+              {saveProkerMut.isPending ? 'Menyimpan...' : 'Simpan Proker'}
             </Button>
           </div>
         </form>

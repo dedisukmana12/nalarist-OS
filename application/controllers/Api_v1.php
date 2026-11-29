@@ -1362,7 +1362,7 @@ class Api_v1 extends CI_Controller
     }
 
     // ------------------------------------------------------------------
-    // WAVE 2: SARPRAS & HUMAS (/api/v1/sarpras/* & /api/v1/humas/*)
+    // WAVE 2A: SARANA & PRASARANA (/api/v1/sarpras/*)
     // ------------------------------------------------------------------
     protected function requireSarprasHumasAccess(): void
     {
@@ -1373,11 +1373,16 @@ class Api_v1 extends CI_Controller
             !$this->ion_auth->in_group('bk') &&
             !$this->ion_auth->in_group('bendahara')
         ) {
-            $this->sendError(403, 'FORBIDDEN', 'Akses Sarpras & Humas khusus Administrator / Guru / Staf.');
+            $this->sendError(403, 'FORBIDDEN', 'Akses khusus Administrator / Guru / Staf.');
         }
     }
 
-    protected function canManageSarprasHumas(): bool
+    protected function canManageSarpras(): bool
+    {
+        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+    }
+
+    protected function canManageHumas(): bool
     {
         return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
     }
@@ -1390,23 +1395,44 @@ class Api_v1 extends CI_Controller
         $this->requireAuth();
         $this->requireSarprasHumasAccess();
         $this->load->model('Sarpras_model', 'sarpras');
-        $this->load->model('Humas_model', 'humas');
 
-        $p     = $this->periode();
-        $idTp  = (int)$p['id_tp'];
-        $tamu  = $this->humas->getTamuPpidList($idTp, 'buku_tamu');
-        $ppid  = $this->humas->getTamuPpidList($idTp, 'ppid');
+        $p    = $this->periode();
+        $idTp = (int)$p['id_tp'];
 
         $this->sendSuccess([
             'period'            => $p,
-            'sarpras_stats'     => $this->sarpras->getGlobalStats($idTp),
-            'humas_stats'       => $this->humas->getGlobalStats($idTp),
+            'stats'             => $this->sarpras->getGlobalStats($idTp),
+            'proker_stats'      => $this->sarpras->getProkerStats($idTp),
+            'proker_list'       => $this->sarpras->getProkerList($idTp),
             'inventaris_list'   => $this->sarpras->getInventarisList(),
             'pemeliharaan_list' => $this->sarpras->getPemeliharaanList($idTp),
-            'kemitraan_list'    => $this->humas->getKemitraanList($idTp),
-            'tamu_ppid_list'    => array_merge($tamu, $ppid),
-            'can_manage'        => $this->canManageSarprasHumas(),
-        ], 'Data Sarpras & Humas berhasil dimuat.');
+            'can_manage'        => $this->canManageSarpras(),
+        ], 'Data Sarana & Prasarana berhasil dimuat.');
+    }
+
+    public function sarpras_save_proker()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageSarpras()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses kelola program kerja sarpras ditolak.');
+        }
+        $this->load->model('Sarpras_model', 'sarpras');
+
+        $in          = $this->getJsonInput();
+        $namaProgram = trim((string)($in['nama_program'] ?? ''));
+        if (mb_strlen($namaProgram) < 3) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Nama program kerja minimal 3 karakter.', [
+                'nama_program' => ['Nama program wajib diisi.'],
+            ]);
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->sarpras->saveProker(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $row     = $this->db->get_where('sarpras_proker', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Program kerja sarpras berhasil disimpan.', [], !empty($in['id']) ? 200 : 201);
     }
 
     public function sarpras_save_inventaris()
@@ -1415,7 +1441,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageSarpras()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses kelola inventaris ditolak.');
         }
         $this->load->model('Sarpras_model', 'sarpras');
@@ -1459,7 +1485,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageSarpras()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses hapus inventaris ditolak.');
         }
         $this->load->model('Sarpras_model', 'sarpras');
@@ -1480,7 +1506,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageSarpras()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses pemeliharaan ditolak.');
         }
         $this->load->model('Sarpras_model', 'sarpras');
@@ -1499,13 +1525,42 @@ class Api_v1 extends CI_Controller
         $this->sendSuccess($row, 'Tiket pemeliharaan berhasil disimpan.', [], !empty($in['id']) ? 200 : 201);
     }
 
+    // ------------------------------------------------------------------
+    // WAVE 2B: HUMAS & KEMITRAAN (/api/v1/humas/*)
+    // ------------------------------------------------------------------
+    public function humas_overview()
+    {
+        if ($this->input->method() !== 'get') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        }
+        $this->requireAuth();
+        $this->requireSarprasHumasAccess();
+        $this->load->model('Humas_model', 'humas');
+
+        $p    = $this->periode();
+        $idTp = (int)$p['id_tp'];
+        $tamu = $this->humas->getTamuPpidList($idTp, 'buku_tamu');
+        $ppid = $this->humas->getTamuPpidList($idTp, 'ppid');
+
+        $this->sendSuccess([
+            'period'         => $p,
+            'stats'          => $this->humas->getGlobalStats($idTp),
+            'proker_stats'   => $this->humas->getProkerStats($idTp),
+            'proker_list'    => $this->humas->getProkerList($idTp),
+            'kemitraan_list' => $this->humas->getKemitraanList($idTp),
+            'komite_list'    => $this->humas->getKomiteList($idTp),
+            'tamu_ppid_list' => array_merge($tamu, $ppid),
+            'can_manage'     => $this->canManageHumas(),
+        ], 'Data Humas & Kemitraan berhasil dimuat.');
+    }
+
     public function humas_save_kemitraan()
     {
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageHumas()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses kelola kemitraan ditolak.');
         }
         $this->load->model('Humas_model', 'humas');
@@ -1539,7 +1594,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageHumas()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses hapus kemitraan ditolak.');
         }
         $this->load->model('Humas_model', 'humas');
@@ -1560,7 +1615,7 @@ class Api_v1 extends CI_Controller
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
         }
         $this->requireAuth();
-        if (!$this->canManageSarprasHumas()) {
+        if (!$this->canManageHumas()) {
             $this->sendError(403, 'FORBIDDEN', 'Akses buku tamu & PPID ditolak.');
         }
         $this->load->model('Humas_model', 'humas');
@@ -1577,5 +1632,30 @@ class Api_v1 extends CI_Controller
         $savedId = $this->humas->saveTamuPpid(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('humas_tamu_ppid', ['id' => $savedId])->row();
         $this->sendSuccess($row, 'Catatan buku tamu / PPID berhasil disimpan.', [], 201);
+    }
+
+    public function humas_save_komite()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManageHumas()) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses komite & aspirasi ditolak.');
+        }
+        $this->load->model('Humas_model', 'humas');
+
+        $in     = $this->getJsonInput();
+        $agenda = trim((string)($in['nama_atau_agenda'] ?? ''));
+        if (mb_strlen($agenda) < 2) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Nama pengurus / agenda / aspirasi minimal 2 karakter.', [
+                'nama_atau_agenda' => ['Nama / agenda wajib diisi.'],
+            ]);
+        }
+
+        $p       = $this->periode();
+        $savedId = $this->humas->saveKomite(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
+        $row     = $this->db->get_where('humas_komite', ['id' => $savedId])->row();
+        $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], 201);
     }
 }

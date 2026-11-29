@@ -132,14 +132,19 @@ $route['api/v1/perpustakaan/buku/delete'] = 'api_v1/perpustakaan_delete_buku';
 $route['api/v1/perpustakaan/pinjam'] = 'api_v1/perpustakaan_pinjam';
 $route['api/v1/perpustakaan/kembali'] = 'api_v1/perpustakaan_kembali';
 
-// Modern Web REST API v1 — Wave 2: Sarpras & Humas
+// Modern Web REST API v1 — Wave 2: Sarpras (Wakil Kepala Sarpras / KA TU)
 $route['api/v1/sarpras/overview'] = 'api_v1/sarpras_overview';
 $route['api/v1/sarpras/inventaris/save'] = 'api_v1/sarpras_save_inventaris';
 $route['api/v1/sarpras/inventaris/delete'] = 'api_v1/sarpras_delete_inventaris';
 $route['api/v1/sarpras/pemeliharaan/save'] = 'api_v1/sarpras_save_pemeliharaan';
+$route['api/v1/sarpras/proker/save'] = 'api_v1/sarpras_save_proker';
+
+// Modern Web REST API v1 — Wave 2: Humas & Kemitraan (Wakil Kepala Humas)
+$route['api/v1/humas/overview'] = 'api_v1/humas_overview';
 $route['api/v1/humas/kemitraan/save'] = 'api_v1/humas_save_kemitraan';
 $route['api/v1/humas/kemitraan/delete'] = 'api_v1/humas_delete_kemitraan';
 $route['api/v1/humas/tamu/save'] = 'api_v1/humas_save_tamu';
+$route['api/v1/humas/komite/save'] = 'api_v1/humas_save_komite';
 
 // Modern Web REST API v1 — Fase 5: Data Master (Server-Side Pagination)
 $route['api/v1/master/stats'] = 'api_v1/master_stats';
