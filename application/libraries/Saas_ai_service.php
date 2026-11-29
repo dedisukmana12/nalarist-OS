@@ -43,10 +43,10 @@ class Saas_ai_service
         if ($row) {
             $ym = date('Y-m');
             if ($row->ai_quota_reset_ym !== $ym) {
-                $this->master->where('id', (int)$row->id)->update('saas_tenants', [
-                    'ai_used_this_month' => 0,
-                    'ai_quota_reset_ym'  => $ym,
-                ]);
+                $this->master->query(
+                    'UPDATE saas_tenants SET ai_used_this_month=0, ai_quota_reset_ym=? WHERE id=? AND ai_quota_reset_ym<>?',
+                    [$ym, (int)$row->id, $ym]
+                );
                 $row->ai_used_this_month = 0;
                 $row->ai_quota_reset_ym  = $ym;
             }
@@ -101,17 +101,99 @@ class Saas_ai_service
 
     public function consumeCredit($provider = 'mantahost', $model = 'gpt-4o-mini', $credits = 1)
     {
-        $t = $this->getTenantContext();
-        if (!$t) return;
-        $this->master->set('ai_used_this_month', 'ai_used_this_month + ' . (int)$credits, false)
-            ->where('id', (int)$t->id)->update('saas_tenants');
-        $this->master->insert('saas_ai_usage_logs', [
-            'tenant_id'    => (int)$t->id,
-            'kode_tenant'  => $t->kode_tenant,
-            'ym'           => date('Y-m'),
-            'provider'     => substr((string)$provider, 0, 40),
-            'model'        => substr((string)$model, 0, 120),
-            'credits_used' => (int)$credits,
-        ]);
+        return $this->deduct_credit($provider, $model, $credits);
+    }
+
+    /**
+     * Atomically reserve credits before inference. The tenant row is locked
+     * before quota validation so parallel requests cannot overshoot the limit.
+     */
+    public function reserve_credit($provider = 'mantahost', $model = 'gpt-4o-mini', $credits = 1)
+    {
+        $kode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
+        $credits = max(1, (int)$credits);
+        $ym = date('Y-m');
+
+        $this->master->trans_begin();
+        try {
+            $tenant = $this->master->query(
+                'SELECT t.*, p.ai_quota_monthly FROM saas_tenants t LEFT JOIN saas_packages p ON p.id=t.package_id WHERE t.kode_tenant=? LIMIT 1 FOR UPDATE',
+                [$kode]
+            )->row();
+            if (!$tenant) throw new Exception('Tenant AI tidak ditemukan.');
+
+            $charged = 0;
+            $used = $tenant->ai_quota_reset_ym === $ym ? (int)$tenant->ai_used_this_month : 0;
+            if ($tenant->ai_mode !== 'byok') {
+                $limit = (int)$tenant->ai_quota_monthly + (int)$tenant->ai_quota_bonus;
+                if (($used + $credits) > $limit) {
+                    throw new Exception("Kuota NOS AI bulan ini ({$used}/{$limit} kredit) telah habis.", 402);
+                }
+                $this->master->query(
+                    'UPDATE saas_tenants SET ai_used_this_month=?, ai_quota_reset_ym=? WHERE id=?',
+                    [$used + $credits, $ym, (int)$tenant->id]
+                );
+                $charged = $credits;
+            }
+
+            $this->master->insert('saas_ai_usage_logs', [
+                'tenant_id'    => (int)$tenant->id,
+                'kode_tenant'  => $tenant->kode_tenant,
+                'ym'           => $ym,
+                'provider'     => substr((string)$provider, 0, 40),
+                'model'        => substr((string)$model, 0, 120),
+                'credits_used' => $charged,
+            ]);
+            $reservationId = (int)$this->master->insert_id();
+
+            if (!$this->master->trans_status()) throw new Exception('Transaksi reservasi kredit AI gagal.');
+            $this->master->trans_commit();
+            return ['reservation_id' => $reservationId, 'deducted' => $charged, 'used' => $used + $charged, 'tenant_id' => (int)$tenant->id];
+        } catch (Throwable $e) {
+            $this->master->trans_rollback();
+            throw $e;
+        }
+    }
+
+    public function deduct_credit($provider = 'mantahost', $model = 'gpt-4o-mini', $credits = 1)
+    {
+        return $this->reserve_credit($provider, $model, $credits);
+    }
+
+    /** Release a pre-inference reservation when the provider call fails. */
+    public function refund_credit($reservationId, $credits = 1)
+    {
+        $reservationId = (int)$reservationId;
+        if ($reservationId <= 0) return false;
+        $kode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
+        $ym = date('Y-m');
+        $this->master->trans_begin();
+        try {
+            $tenant = $this->master->query('SELECT id,ai_used_this_month,ai_quota_reset_ym FROM saas_tenants WHERE kode_tenant=? LIMIT 1 FOR UPDATE', [$kode])->row();
+            $log = $this->master->query('SELECT id,ym,credits_used FROM saas_ai_usage_logs WHERE id=? AND kode_tenant=? LIMIT 1 FOR UPDATE', [$reservationId, $kode])->row();
+            if ($tenant && $log) {
+                $this->master->query('DELETE FROM saas_ai_usage_logs WHERE id=? AND kode_tenant=?', [$reservationId, $kode]);
+                if ((int)$log->credits_used > 0 && $log->ym === $ym && $tenant->ai_quota_reset_ym === $ym) {
+                    $used = max(0, (int)$tenant->ai_used_this_month - (int)$log->credits_used);
+                    $this->master->query('UPDATE saas_tenants SET ai_used_this_month=? WHERE id=?', [$used, (int)$tenant->id]);
+                }
+            }
+            if (!$this->master->trans_status()) throw new Exception('Transaksi pengembalian kredit AI gagal.');
+            $this->master->trans_commit();
+            return (bool)$log;
+        } catch (Throwable $e) {
+            $this->master->trans_rollback();
+            throw $e;
+        }
+    }
+
+    public function getUsageLogs(int $limit = 50): array
+    {
+        $kode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
+        $limit = max(1, min(200, $limit));
+        return $this->master->query(
+            'SELECT id,tenant_id,kode_tenant,ym,provider,model,credits_used,created_at FROM saas_ai_usage_logs WHERE kode_tenant=? ORDER BY id DESC LIMIT ?',
+            [$kode, $limit]
+        )->result();
     }
 }

@@ -421,11 +421,11 @@ class AiKnowledgeEngine
     {
         $this->ensureSeeded(false);
 
-        $institutionScope = ($institutionScope === 'dinas') ? 'dinas' : 'kemenag';
-        // Isolasi lintas lembaga:
-        // - Mode Dinas: HANYA 'umum' + 'dinas' (tidak pernah bocor KMA/KBC Kemenag)
-        // - Mode Kemenag: 'umum' + 'dinas' + 'kemenag' (dengan boost prioritas untuk KBA 'kemenag')
-        $allowedScopes = ($institutionScope === 'dinas') ? ['umum', 'dinas'] : ['umum', 'dinas', 'kemenag'];
+        $institutionScope = in_array($institutionScope, ['umum', 'dinas', 'kemenag'], true) ? $institutionScope : 'kemenag';
+        // Isolasi lintas lembaga: umum hanya melihat dokumen umum.
+        $allowedScopes = $institutionScope === 'umum'
+            ? ['umum']
+            : ($institutionScope === 'dinas' ? ['umum', 'dinas'] : ['umum', 'dinas', 'kemenag']);
 
         $prefCats = [];
         if ($skill && !empty($skill->knowledge_categories)) {

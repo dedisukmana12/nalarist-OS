@@ -304,7 +304,8 @@ class Api_v1_policy
                 return $isAdmin || $this->hasJabatan($jabatanIds, [1, 2, 6]);
 
             case 'ai_studio':
-                return $isAdmin || $inGroup('guru');
+                if ($ability === 'manage') return $isAdmin || $leadership;
+                return $isAdmin || $leadership || $inGroup('guru');
 
             case 'users':
                 return $isAdmin;

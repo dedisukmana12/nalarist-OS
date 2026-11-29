@@ -48,6 +48,30 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   return json as ApiSuccess<T>
 }
 
+export async function apiDownload(path: string, fallbackFilename = 'download'): Promise<void> {
+  const res = await fetch('/api/v1' + path, { credentials: 'include', headers: { Accept: '*/*' } })
+  if (!res.ok) {
+    let message = 'Unduhan gagal diproses.'
+    try {
+      const json = await res.json() as ApiFailure
+      if (json?.message) message = json.message
+    } catch { /* binary or non-JSON error */ }
+    throw new ApiError(res.status, 'DOWNLOAD_FAILED', message)
+  }
+  const blob = await res.blob()
+  const disposition = res.headers.get('Content-Disposition') ?? ''
+  const match = disposition.match(/filename="?([^";]+)"?/i)
+  const filename = match?.[1] || fallbackFilename
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  URL.revokeObjectURL(url)
+}
+
 export async function apiUpload<T>(path: string, formData: FormData, method = 'POST'): Promise<ApiSuccess<T>> {
   const normalizedMethod = method.toUpperCase()
   const headers: Record<string, string> = {

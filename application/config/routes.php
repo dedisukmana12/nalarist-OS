@@ -97,21 +97,58 @@ $route['api/v1/eksekutif/summary'] = 'api_v1/eksekutif_summary';
 $route['api/v1/eksekutif/intervensi'] = 'api_v1/eksekutif_save_intervensi';
 $route['api/v1/eksekutif/intervensi/status'] = 'api_v1/eksekutif_update_intervensi';
 
-// Modern Web REST API v1 — Pilot 2: Studio AI Guru
-$route['api/v1/ai-studio/overview'] = 'aistudio/api_overview';
-$route['api/v1/ai-studio/cp'] = 'aistudio/ajax_get_cp';
-$route['api/v1/ai-studio/proyek'] = 'aistudio/ajax_create_proyek';
-$route['api/v1/ai-studio/proyek/delete'] = 'aistudio/ajax_delete_proyek';
-$route['api/v1/ai-studio/proyek/derive-tp'] = 'aistudio/ajax_derive_tp';
-$route['api/v1/ai-studio/proyek/prota-promes'] = 'aistudio/ajax_calculate_prota_promes';
-$route['api/v1/ai-studio/proyek/modul-ajar'] = 'aistudio/ajax_generate_modul_ajar';
-$route['api/v1/ai-studio/proyek/lkpd'] = 'aistudio/ajax_generate_lkpd';
-$route['api/v1/ai-studio/proyek/kisi-kisi'] = 'aistudio/ajax_generate_kisi_kisi';
-$route['api/v1/ai-studio/proyek/inject-cbt'] = 'aistudio/ajax_inject_cbt';
-$route['api/v1/ai-studio/slide'] = 'aistudio/ajax_generate_slide';
-$route['api/v1/ai-studio/gambar'] = 'aistudio/ajax_generate_gambar';
-$route['api/v1/ai-studio/media/publish'] = 'aistudio/ajax_publish_to_materi';
-$route['api/v1/ai-studio/media/delete'] = 'aistudio/ajax_delete_media';
+// Modern Web REST API v1 — Batch 9: AI Suite, Knowledge Base & Co-Pilot
+// Pilot 2-compatible /ai-studio/* routes now use the modular controller.
+$route['api/v1/ai-studio/overview'] = 'api_v1_ai/overview';
+$route['api/v1/ai-studio/cp'] = 'api_v1_ai/cp';
+$route['api/v1/ai-studio/proyek'] = 'api_v1_ai/createProject';
+$route['api/v1/ai-studio/proyek/delete'] = 'api_v1_ai/deleteProject';
+$route['api/v1/ai-studio/proyek/derive-tp'] = 'api_v1_ai/deriveTp';
+$route['api/v1/ai-studio/proyek/prota-promes'] = 'api_v1_ai/protaPromes';
+$route['api/v1/ai-studio/proyek/modul-ajar'] = 'api_v1_ai/modulAjar';
+$route['api/v1/ai-studio/proyek/lkpd'] = 'api_v1_ai/lkpd';
+$route['api/v1/ai-studio/proyek/kisi-kisi'] = 'api_v1_ai/kisiKisi';
+$route['api/v1/ai-studio/proyek/inject-cbt'] = 'api_v1_ai/injectCbt';
+$route['api/v1/ai-studio/slide'] = 'api_v1_ai/generateSlide';
+$route['api/v1/ai-studio/gambar'] = 'api_v1_ai/generateVisual';
+$route['api/v1/ai-studio/media/publish'] = 'api_v1_ai/publishMedia';
+$route['api/v1/ai-studio/media/delete'] = 'api_v1_ai/deleteMedia';
+
+$route['api/v1/ai/context'] = 'api_v1_ai/context';
+$route['api/v1/ai/studio/overview'] = 'api_v1_ai/overview';
+$route['api/v1/ai/studio/cp'] = 'api_v1_ai/cp';
+$route['api/v1/ai/studio/proyek'] = 'api_v1_ai/createProject';
+$route['api/v1/ai/studio/proyek/delete'] = 'api_v1_ai/deleteProject';
+$route['api/v1/ai/studio/proyek/derive-tp'] = 'api_v1_ai/deriveTp';
+$route['api/v1/ai/studio/proyek/prota-promes'] = 'api_v1_ai/protaPromes';
+$route['api/v1/ai/studio/proyek/modul-ajar'] = 'api_v1_ai/modulAjar';
+$route['api/v1/ai/studio/proyek/lkpd'] = 'api_v1_ai/lkpd';
+$route['api/v1/ai/studio/proyek/kisi-kisi'] = 'api_v1_ai/kisiKisi';
+$route['api/v1/ai/studio/proyek/inject-cbt'] = 'api_v1_ai/injectCbt';
+$route['api/v1/ai/studio/proyek/bundle'] = 'api_v1_ai/bundle';
+$route['api/v1/ai/media/slide'] = 'api_v1_ai/generateSlide';
+$route['api/v1/ai/media/visual'] = 'api_v1_ai/generateVisual';
+$route['api/v1/ai/media/storyboard'] = 'api_v1_ai/generateStoryboard';
+$route['api/v1/ai/media/publish'] = 'api_v1_ai/publishMedia';
+$route['api/v1/ai/media/delete'] = 'api_v1_ai/deleteMedia';
+$route['api/v1/ai/media/download'] = 'api_v1_ai/downloadMedia';
+$route['api/v1/ai/chat/skills'] = 'api_v1_ai/chatSkills';
+$route['api/v1/ai/chat/sessions'] = 'api_v1_ai/chatSessions';
+$route['api/v1/ai/chat/messages'] = 'api_v1_ai/chatMessages';
+$route['api/v1/ai/chat/session'] = 'api_v1_ai/chatSessionAction';
+$route['api/v1/ai/chat/send'] = 'api_v1_ai/chatSend';
+$route['api/v1/ai/chat/export'] = 'api_v1_ai/chatExport';
+$route['api/v1/ai/copilot'] = 'api_v1_ai/copilot';
+$route['api/v1/ai/settings'] = 'api_v1_ai/settings';
+$route['api/v1/ai/settings/save'] = 'api_v1_ai/saveSettings';
+$route['api/v1/ai/settings/test'] = 'api_v1_ai/testConnection';
+$route['api/v1/ai/settings/models'] = 'api_v1_ai/fetchModels';
+$route['api/v1/ai/knowledge/docs'] = 'api_v1_ai_knowledge/docs';
+$route['api/v1/ai/knowledge/docs/save'] = 'api_v1_ai_knowledge/saveDoc';
+$route['api/v1/ai/knowledge/docs/toggle'] = 'api_v1_ai_knowledge/toggleDoc';
+$route['api/v1/ai/knowledge/docs/delete'] = 'api_v1_ai_knowledge/deleteDoc';
+$route['api/v1/ai/knowledge/search'] = 'api_v1_ai_knowledge/search';
+$route['api/v1/ai/knowledge/skills'] = 'api_v1_ai_knowledge/skills';
 
 // Modern Web REST API v1 — Batch 3: Presensi, KBM & WhatsApp Center
 $route['api/v1/presensi/overview'] = 'api_v1_presensi/overview';

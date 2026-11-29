@@ -43,30 +43,96 @@ export interface AiMediaItem {
   created_at: string
 }
 
-export interface MapelOption {
-  id_mapel: number
-  nama_mapel: string
-  kode: string
-}
-
-export interface CpOption {
-  id: number
-  elemen: string
-  narasi_cp: string
-  sumber_regulasi: string
-}
+export interface MapelOption { id_mapel: number; nama_mapel: string; kode: string }
+export interface CpOption { id: number; elemen: string; narasi_cp: string; sumber_regulasi: string }
+export interface AiQuota { limit: number; used: number; remaining: number; mode: string; monthly?: number; bonus?: number }
 
 export interface AiStudioOverview {
   stats: AiStudioStats
   proyek_list: AiProyekItem[]
   media_list: AiMediaItem[]
   mapel_list: MapelOption[]
-  ai_provider: {
-    label: string
-    model: string
-    configured: boolean
-  }
+  ai_provider: { label: string; model: string; configured: boolean }
+  quota?: AiQuota
 }
+
+export interface AiChatSession {
+  id: number
+  user_id: number
+  role: string
+  title: string
+  preset: string
+  scope: 'dinas' | 'kemenag'
+  model: string | null
+  is_pinned: number
+  is_archived: number
+  message_count?: number
+  last_preview?: string | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AiChatMessage {
+  id: number
+  session_id: number
+  role: 'user' | 'assistant'
+  content: string
+  model?: string | null
+  latency_ms?: number | null
+  cited_sources?: Array<{ doc_code: string; title: string; scope: string; category: string }>
+  created_at: string
+}
+
+export interface AiSkill {
+  code: string
+  label: string
+  short: string
+  scope: string
+  category: string
+  description: string
+  starter: string
+}
+
+export interface AiKnowledgeDoc {
+  id: number
+  doc_code: string
+  title: string
+  scope: 'umum' | 'dinas' | 'kemenag'
+  category: string
+  format: string
+  tags: string
+  priority: number
+  is_active: number
+  is_builtin: number
+  chunk_count: number
+  created_at: string
+  updated_at: string
+}
+
+export interface AiKnowledgeChunk {
+  id: number
+  doc_id: number
+  doc_code: string
+  title: string
+  chunk_title: string
+  content: string
+  score: number
+}
+
+export interface AiSettings {
+  provider: string
+  api_url: string
+  model: string
+  timeout: number
+  mode: 'managed' | 'byok'
+  has_api_key: boolean
+  masked_api_key: string
+  presets: Record<string, { label: string; default_model: string; models: string[]; requires_api_key: boolean }>
+  quota: AiQuota | null
+  usage_logs: Array<{ id: number; provider: string; model: string; credits_used: number; ym: string; created_at: string }>
+}
+
+export interface AiCopilotResult { type: string; result: string; school: string }
 
 export const CreateProyekSchema = z.object({
   judul_proyek: z.string().min(3, 'Judul proyek minimal 3 karakter'),
@@ -83,6 +149,7 @@ export const GenerateSlideSchema = z.object({
   fase: z.enum(['A', 'B', 'C', 'D', 'E', 'F']),
   durasi: z.string().min(1),
   gaya: z.string().min(1),
+  id_proyek: z.coerce.number().optional(),
 })
 export type GenerateSlideForm = z.infer<typeof GenerateSlideSchema>
 
@@ -92,5 +159,31 @@ export const GenerateGambarSchema = z.object({
   gaya: z.string().min(1),
   rasio: z.string().min(1),
   target_kelas: z.string().min(1),
+  id_proyek: z.coerce.number().optional(),
 })
 export type GenerateGambarForm = z.infer<typeof GenerateGambarSchema>
+
+export const KnowledgeDocSchema = z.object({
+  doc_code: z.string().min(2, 'Kode dokumen wajib diisi'),
+  title: z.string().min(3, 'Judul minimal 3 karakter'),
+  scope: z.enum(['umum', 'dinas', 'kemenag']),
+  category: z.string().min(1),
+  tags: z.string().optional(),
+  content: z.string().optional(),
+})
+export type KnowledgeDocForm = z.infer<typeof KnowledgeDocSchema>
+
+export const CopilotSchema = z.object({
+  type: z.enum(['sambutan_kepsek', 'hero_headline', 'program_unggulan', 'seo_meta', 'artikel_berita']),
+  prompt: z.string().optional(),
+})
+export type CopilotForm = z.infer<typeof CopilotSchema>
+
+export const AiSettingsSchema = z.object({
+  ai_provider: z.string().min(1),
+  ai_api_url: z.string().url('URL harus valid'),
+  ai_model: z.string().min(1, 'Model wajib diisi'),
+  ai_api_key: z.string().optional(),
+  ai_timeout: z.coerce.number().min(30).max(600),
+})
+export type AiSettingsForm = z.infer<typeof AiSettingsSchema>

@@ -47,6 +47,24 @@ class MantaAiClient
                 }
             }
         }
+
+        // BYOK configuration is tenant-scoped and never written to shared config.
+        if ($this->ci->db->table_exists('ai_settings')) {
+            $tenantCode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default';
+            $tenantSettings = $this->ci->db->get_where('ai_settings', ['tenant_code' => $tenantCode])->row();
+            if ($tenantSettings && (!isset($this->ci->saas_ai) || !$this->ci->saas_ai->isManagedMode())) {
+                $this->provider = $tenantSettings->provider ?: $this->provider;
+                $this->apiUrl   = $tenantSettings->api_url ?: $this->apiUrl;
+                $this->apiKey   = (string)($tenantSettings->api_key ?? '');
+                $this->model    = $tenantSettings->model ?: $this->model;
+                $this->timeout  = (int)($tenantSettings->timeout ?? $this->timeout);
+            }
+        }
+    }
+
+    protected function managedMode(): bool
+    {
+        return isset($this->ci->saas_ai) && $this->ci->saas_ai->isManagedMode();
     }
 
     /**
@@ -177,6 +195,12 @@ class MantaAiClient
         $apiUrl   = trim((string)($override['api_url'] ?? $this->apiUrl));
         $apiKey   = isset($override['api_key']) ? trim((string)$override['api_key']) : $this->apiKey;
         $model    = trim((string)($override['model'] ?? $this->model));
+        if ($this->managedMode()) {
+            $provider = $this->provider;
+            $apiUrl = $this->apiUrl;
+            $apiKey = $this->apiKey;
+            $model = $this->model;
+        }
 
         if ($apiUrl === '' || !filter_var($apiUrl, FILTER_VALIDATE_URL)) {
             throw new Exception("URL Endpoint API tidak valid.");
@@ -204,7 +228,8 @@ class MantaAiClient
         $elapsedMs = (int)round((microtime(true) - $start) * 1000);
 
         $decoded = json_decode($raw, true);
-        if (!$decoded || !isset($decoded['choices'][0]['message']['content'])) {
+        $reply = $this->normalizeReply($decoded);
+        if ($reply === '') {
             throw new Exception("Endpoint merespons HTTP 200, tetapi struktur respons bukan format OpenAI Chat Completions yang valid.");
         }
 
@@ -212,7 +237,8 @@ class MantaAiClient
             'ok'         => true,
             'model'      => $decoded['model'] ?? $model,
             'latency_ms' => $elapsedMs,
-            'reply'      => trim((string)$decoded['choices'][0]['message']['content'])
+            'reply'      => $reply,
+            'content'    => $reply,
         ];
     }
 
@@ -226,17 +252,59 @@ class MantaAiClient
      */
     public function chat(array $messages, array $options = []): array
     {
+        $reservation = null;
         if (isset($this->ci->saas_ai)) {
             $chk = $this->ci->saas_ai->canUseAi();
-            if (empty($chk['allowed'])) {
-                return ['ok' => false, 'content' => '', 'error' => $chk['message'], 'http_code' => 402];
-            }
+            if (empty($chk['allowed'])) throw new Exception($chk['message'], 402);
+            $model = $this->managedMode() ? $this->model : (string)($options['model'] ?? $this->model);
+            $reservation = $this->ci->saas_ai->reserve_credit($this->provider, $model, 1);
         }
-        $res = $this->executeChat($messages, $options);
-        if (!empty($res['ok']) && isset($this->ci->saas_ai)) {
-            $this->ci->saas_ai->consumeCredit($this->provider, $this->model, 1);
+        try {
+            $res = $this->executeChat($messages, $options);
+        } catch (Throwable $e) {
+            if ($reservation && isset($this->ci->saas_ai)) {
+                try { $this->ci->saas_ai->refund_credit($reservation['reservation_id']); } catch (Throwable $refundError) { log_message('error', 'AI credit refund failed: ' . $refundError->getMessage()); }
+            }
+            throw $e;
+        }
+        if (empty($res['ok'])) {
+            if ($reservation && isset($this->ci->saas_ai)) $this->ci->saas_ai->refund_credit($reservation['reservation_id']);
+            throw new Exception($res['error'] ?? 'AI tidak dapat memproses permintaan.', 502);
         }
         return $res;
+    }
+
+    /**
+     * Backward-compatible alias used by copilot callers.
+     * Accepts an optional system_prompt and always returns reply + content.
+     */
+    public function chatCompletion(array $messages, array $options = []): array
+    {
+        $system = trim((string)($options['system_prompt'] ?? ''));
+        if ($system !== '') {
+            array_unshift($messages, ['role' => 'system', 'content' => $system]);
+        }
+        unset($options['system_prompt']);
+        return $this->chat($messages, $options);
+    }
+
+    /** Normalize provider variants into one non-empty reply string. */
+    protected function normalizeReply($decoded): string
+    {
+        if (!is_array($decoded)) return '';
+        $candidates = [
+            $decoded['choices'][0]['message']['content'] ?? null,
+            $decoded['choices'][0]['message']['reply'] ?? null,
+            $decoded['choices'][0]['text'] ?? null,
+            $decoded['reply'] ?? null,
+            $decoded['content'] ?? null,
+            $decoded['output_text'] ?? null,
+        ];
+        foreach ($candidates as $candidate) {
+            if (is_array($candidate) && isset($candidate['text'])) $candidate = $candidate['text'];
+            if (is_string($candidate) && trim($candidate) !== '') return trim($candidate);
+        }
+        return '';
     }
 
     protected function executeChat(array $messages, array $options = []): array
@@ -244,6 +312,11 @@ class MantaAiClient
         $apiUrl  = trim((string)($options['api_url'] ?? $this->apiUrl));
         $apiKey  = isset($options['api_key']) ? trim((string)$options['api_key']) : $this->apiKey;
         $model   = trim((string)($options['model'] ?? $this->model));
+        if ($this->managedMode()) {
+            $apiUrl = $this->apiUrl;
+            $apiKey = $this->apiKey;
+            $model = $this->model;
+        }
         $timeout = isset($options['timeout']) ? (int)$options['timeout'] : min($this->timeout, 120);
         if ($timeout < 30 || $timeout > 300) {
             $timeout = 120;
@@ -277,17 +350,16 @@ class MantaAiClient
         $elapsedMs = (int)round((microtime(true) - $start) * 1000);
 
         $decoded = json_decode($raw, true);
-        if (!$decoded || !isset($decoded['choices'][0]['message']['content'])) {
+        $reply = $this->normalizeReply($decoded);
+        if ($reply === '') {
             throw new Exception("Format respons dari server AI tidak valid.");
         }
 
-        $reply = trim((string)$decoded['choices'][0]['message']['content']);
-        if ($reply === '') {
-            throw new Exception("AI mengembalikan jawaban kosong. Silakan coba kirim ulang pertanyaan Anda.");
-        }
-
         return [
+            'ok'         => true,
+            'provider'   => $this->provider,
             'reply'      => $reply,
+            'content'    => $reply,
             'model'      => (string)($decoded['model'] ?? $model),
             'latency_ms' => $elapsedMs,
             'usage'      => isset($decoded['usage']) && is_array($decoded['usage']) ? $decoded['usage'] : null
@@ -306,6 +378,11 @@ class MantaAiClient
         $provider = $override['provider'] ?? $this->provider;
         $apiUrl   = trim((string)($override['api_url'] ?? $this->apiUrl));
         $apiKey   = isset($override['api_key']) ? trim((string)$override['api_key']) : $this->apiKey;
+        if ($this->managedMode()) {
+            $provider = $this->provider;
+            $apiUrl = $this->apiUrl;
+            $apiKey = $this->apiKey;
+        }
 
         if ($apiUrl === '' || !filter_var($apiUrl, FILTER_VALIDATE_URL)) {
             throw new Exception("URL Endpoint API tidak valid.");

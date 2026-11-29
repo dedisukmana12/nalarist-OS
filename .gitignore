@@ -34,3 +34,7 @@ uploads/ai_studio/images/*
 !uploads/ai_studio/images/.gitkeep
 uploads/ai_studio/docs/*
 !uploads/ai_studio/docs/.gitkeep
+uploads/ai_studio/tenants/*
+!uploads/ai_studio/tenants/.gitkeep
+uploads/profiles/siswa/*
+!uploads/profiles/siswa/.gitkeep

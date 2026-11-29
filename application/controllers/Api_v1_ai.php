@@ -1,0 +1,248 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Ai_exception.php';
+require_once __DIR__ . '/../libraries/Ai_authorization.php';
+require_once __DIR__ . '/../libraries/Ai_studio_service.php';
+require_once __DIR__ . '/../libraries/Ai_chat_service.php';
+require_once __DIR__ . '/../libraries/Ai_settings_service.php';
+require_once __DIR__ . '/../libraries/Ai_copilot_service.php';
+
+/** Modular AI Studio, chat, co-pilot and tenant settings API. */
+class Api_v1_ai extends CI_Controller
+{
+    use Api_v1_controller_trait;
+    protected $jsonBody = null;
+    protected $authUser = null;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->library('Api_v1_policy', null, 'api_policy');
+        $this->load->library('Ai_authorization', null, 'ai_auth');
+        $this->load->library('Ai_media_storage', null, 'ai_storage');
+        $this->load->library('MantaAiClient', null, 'ai_client');
+        $this->load->library('Saas_ai_service', null, 'saas_ai');
+        $this->load->library('AiKnowledgeEngine', null, 'aiknowledgeengine');
+        $this->load->library('AiAttachmentExtractor', null, 'aiattachmentextractor');
+        $this->load->library('AiPptxExporter', null, 'ai_pptx');
+        $this->load->library('AiDocxExporter', null, 'ai_docx');
+        $this->load->library('AiBankSoalSaver', null, 'ai_bank_saver');
+        $this->load->library('Ai_studio_service', null, 'ai_studio');
+        $this->load->library('Ai_chat_service', null, 'ai_chat');
+        $this->load->library('Ai_settings_service', null, 'ai_settings');
+        $this->load->library('Ai_copilot_service', null, 'ai_copilot');
+        if (function_exists('saas_require_feature') && saas_has_feature('ai')) saas_require_feature('ai', 'AI');
+        $this->requireFeature('ai', 'AI');
+    }
+
+    protected function requireView(): void { $this->requirePermission('ai_studio', 'view'); }
+    protected function requireManage(): void { $this->requirePermission('ai_studio', 'manage'); }
+    protected function requirePost(): void
+    {
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+    }
+    protected function respond(callable $callback, string $message = 'OK', int $code = 200): void
+    {
+        try { $this->sendSuccess($callback(), $message, [], $code); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Throwable $e) { log_message('error', 'Api_v1_ai: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Permintaan AI gagal diproses.'); }
+    }
+    protected function positiveId($value, string $label): int
+    {
+        $id = (int)$value;
+        if ($id <= 0) throw new Ai_exception('ID ' . strtolower($label) . ' tidak valid.');
+        return $id;
+    }
+    protected function sendBinary(array $file): void
+    {
+        $this->output->set_status_header(200)->set_content_type($file['mime'])
+            ->set_header('Content-Disposition: attachment; filename="' . $file['filename'] . '"')
+            ->set_header('X-Content-Type-Options: nosniff')->set_header('Cache-Control: private, no-store')
+            ->set_header('Content-Length: ' . strlen($file['bytes']))->set_output($file['bytes'])->_display();
+        exit;
+    }
+
+    public function overview()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->ai_studio->overview($user); }, 'Data Studio AI berhasil dimuat.');
+    }
+
+    public function context()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->ai_chat->context($user); }, 'Konteks AI terfilter berhasil dimuat.');
+    }
+
+    public function cp()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $mapelId = $this->positiveId($this->input->get('id_mapel'), 'mapel');
+        $phase = trim((string)$this->input->get('fase', true)) ?: 'E';
+        $this->respond(function () use ($user, $mapelId, $phase) { return $this->ai_studio->cpList($user, $mapelId, $phase); });
+    }
+
+    public function createProject()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->createProject($user, $this->getJsonInput()); }, 'Proyek ajar dibuat.');
+    }
+
+    public function deleteProject()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->deleteProject($user, $this->positiveId($this->getJsonInput()['id'] ?? 0, 'proyek')); }, 'Proyek ajar dihapus.');
+    }
+
+    public function deriveTp()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->deriveTp($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek')); }, 'TP/ATP berhasil disusun.');
+    }
+
+    public function protaPromes()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->protaPromes($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek'), (string)($this->getJsonInput()['metode_atp'] ?? 'konkret_ke_abstrak')); }, 'Prota dan Promes berhasil dihitung.');
+    }
+
+    public function modulAjar()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->modulAjar($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek')); }, 'Modul ajar DOCX berhasil dibuat.');
+    }
+
+    public function lkpd()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->lkpd($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek')); }, 'LKPD DOCX berhasil dibuat.');
+    }
+
+    public function kisiKisi()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->kisiKisi($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek')); }, 'Kisi-kisi berhasil dibuat.');
+    }
+
+    public function injectCbt()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->injectCbt($user, $this->positiveId($this->getJsonInput()['id_proyek'] ?? 0, 'proyek')); }, 'Soal berhasil diinjeksi ke Bank Soal CBT.');
+    }
+
+    public function bundle()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        try { $this->sendBinary($this->ai_studio->bundle($user, $this->positiveId($this->input->get('id_proyek'), 'proyek'))); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Throwable $e) { log_message('error', 'AI bundle: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Arsip proyek gagal dibuat.'); }
+    }
+
+    public function generateSlide()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->generateSlide($user, $this->getJsonInput()); }, 'Presentasi PPTX berhasil dibuat.');
+    }
+
+    public function generateVisual()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->generateVisual($user, $this->getJsonInput()); }, 'Visual AI berhasil dibuat.');
+    }
+
+    public function generateStoryboard()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->generateStoryboard($user, $this->getJsonInput()); }, 'Storyboard video berhasil dibuat.');
+    }
+
+    public function publishMedia()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->publishMedia($user, $this->getJsonInput()); }, 'Media diterbitkan ke e-learning.');
+    }
+
+    public function deleteMedia()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_studio->deleteMedia($user, $this->positiveId($this->getJsonInput()['id_media'] ?? $this->getJsonInput()['id'] ?? 0, 'media')); }, 'Media dihapus.');
+    }
+
+    public function downloadMedia()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        try { $this->sendBinary($this->ai_studio->downloadMedia($user, $this->positiveId($this->input->get('id_media'), 'media'))); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Throwable $e) { log_message('error', 'AI media download: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Media gagal diunduh.'); }
+    }
+
+    public function chatSkills()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->ai_chat->skills($user, (string)$this->input->get('scope', true)); });
+    }
+
+    public function chatSessions()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->ai_chat->sessions($user, (string)$this->input->get('archived', true) === '1'); });
+    }
+
+    public function chatMessages()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->ai_chat->messages($user, $this->positiveId($this->input->get('session_id'), 'sesi')); });
+    }
+
+    public function chatSessionAction()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_chat->sessionAction($user, $this->getJsonInput()); }, 'Sesi diperbarui.');
+    }
+
+    public function chatSend()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_chat->send($user, $this->getJsonInput()); }, 'Jawaban AI berhasil dibuat.');
+    }
+
+    public function chatExport()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        try { $this->sendBinary($this->ai_chat->exportMessage($user, $this->positiveId($this->input->get('message_id'), 'pesan'))); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Throwable $e) { log_message('error', 'AI chat export: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Dokumen gagal diekspor.'); }
+    }
+
+    public function copilot()
+    {
+        $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_copilot->generate($user, $this->getJsonInput()); }, 'Konten co-pilot berhasil dibuat.');
+    }
+
+    public function settings()
+    {
+        $user = $this->requireAuth(); $this->requireManage();
+        $this->respond(function () use ($user) { return $this->ai_settings->settings($user); }, 'Pengaturan AI dimuat.');
+    }
+
+    public function saveSettings()
+    {
+        $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_settings->saveSettings($user, $this->getJsonInput()); }, 'Pengaturan AI disimpan.');
+    }
+
+    public function testConnection()
+    {
+        $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_settings->testConnection($user, $this->getJsonInput()); }, 'Koneksi AI berhasil diuji.');
+    }
+
+    public function fetchModels()
+    {
+        $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->ai_settings->fetchModels($user, $this->getJsonInput()); }, 'Daftar model AI dimuat.');
+    }
+}

@@ -48,7 +48,7 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
               onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
               className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
             >
-              <Sparkles size={16} /> Studio AI Guru
+              <Sparkles size={16} /> AI Suite & Co-Pilot
             </NavLink>
           )}
           {canAccessModule(boot, 'presensi') && (
