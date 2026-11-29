@@ -125,6 +125,13 @@ $route['api/v1/kurikulum/perangkat/verify'] = 'api_v1/kurikulum_verify_perangkat
 $route['api/v1/bk/overview'] = 'api_v1/bk_overview';
 $route['api/v1/bk/catatan/save'] = 'api_v1/bk_save_catatan';
 
+// Modern Web REST API v1 — Wave 2: E-Perpustakaan & Sirkulasi
+$route['api/v1/perpustakaan/overview'] = 'api_v1/perpustakaan_overview';
+$route['api/v1/perpustakaan/buku/save'] = 'api_v1/perpustakaan_save_buku';
+$route['api/v1/perpustakaan/buku/delete'] = 'api_v1/perpustakaan_delete_buku';
+$route['api/v1/perpustakaan/pinjam'] = 'api_v1/perpustakaan_pinjam';
+$route['api/v1/perpustakaan/kembali'] = 'api_v1/perpustakaan_kembali';
+
 // Modern Web REST API v1 — Fase 5: Data Master (Server-Side Pagination)
 $route['api/v1/master/stats'] = 'api_v1/master_stats';
 $route['api/v1/master/siswa'] = 'api_v1/master_siswa';

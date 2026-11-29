@@ -1125,4 +1125,239 @@ class Api_v1 extends CI_Controller
             'total_pages' => max(1, (int)ceil($nilaiTotal / $pag['per_page'])),
         ]);
     }
+
+    // ------------------------------------------------------------------
+    // WAVE 2: E-PERPUSTAKAAN & SIRKULASI (/api/v1/perpustakaan/*)
+    // ------------------------------------------------------------------
+    protected function requirePerpusAccess(): void
+    {
+        if (
+            !$this->ion_auth->is_admin() &&
+            !$this->ion_auth->in_group('guru') &&
+            !$this->ion_auth->in_group('kesiswaan') &&
+            !$this->ion_auth->in_group('bk') &&
+            !$this->ion_auth->in_group('bendahara')
+        ) {
+            $this->sendError(403, 'FORBIDDEN', 'Akses E-Perpustakaan khusus Administrator / Guru / Staf.');
+        }
+    }
+
+    protected function canManagePerpus(): bool
+    {
+        return $this->ion_auth->is_admin() || $this->ion_auth->in_group('guru') || $this->ion_auth->in_group('kesiswaan');
+    }
+
+    public function perpustakaan_overview()
+    {
+        if ($this->input->method() !== 'get') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        }
+        $this->requireAuth();
+        $this->requirePerpusAccess();
+        $this->load->model('Perpustakaan_model', 'perpus');
+
+        $pag    = $this->paginationParams();
+        $format = trim((string)$this->input->get('format', true));
+        if (!in_array($format, ['fisik', 'digital', 'hybrid'], true)) {
+            $format = '';
+        }
+
+        $applyBukuFilter = function () use ($pag, $format) {
+            $this->db->from('perpustakaan_buku');
+            if ($format !== '') {
+                $this->db->where('format_buku', $format);
+            }
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('judul', $pag['search'])
+                    ->or_like('pengarang', $pag['search'])
+                    ->or_like('barcode_buku', $pag['search'])
+                    ->or_like('isbn', $pag['search'])
+                    ->or_like('kategori', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyBukuFilter();
+        $total = (int)$this->db->count_all_results();
+
+        $applyBukuFilter();
+        $bukuList = $this->db
+            ->select('id, judul, pengarang, penerbit, tahun_terbit, isbn, barcode_buku, kategori, lokasi_rak, format_buku, stok_total, stok_tersedia, sumber_karya, is_active')
+            ->order_by('id', 'DESC')
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $sirkulasiList = $this->perpus->getSirkulasiList(null, 50);
+        $stats         = $this->perpus->getLibraryStats();
+        $siswaOptions  = $this->db->select('id_siswa, nama, nis')->order_by('nama', 'ASC')->limit(200)->get('master_siswa')->result();
+
+        $this->sendSuccess([
+            'stats'          => $stats,
+            'buku_list'      => $bukuList,
+            'sirkulasi_list' => $sirkulasiList,
+            'siswa_options'  => $siswaOptions,
+            'can_manage'     => $this->canManagePerpus(),
+        ], 'Data E-Perpustakaan berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function perpustakaan_save_buku()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManagePerpus()) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya Administrator / Guru / Kesiswaan yang dapat mengelola katalog buku.');
+        }
+        $this->load->model('Perpustakaan_model', 'perpus');
+
+        $in        = $this->getJsonInput();
+        $id        = (int)($in['id'] ?? 0);
+        $judul     = trim((string)($in['judul'] ?? ''));
+        $pengarang = trim((string)($in['pengarang'] ?? ''));
+        $format    = trim((string)($in['format_buku'] ?? 'fisik'));
+        $stokTotal = isset($in['stok_total']) ? (int)$in['stok_total'] : 1;
+        $stokSedia = isset($in['stok_tersedia']) ? (int)$in['stok_tersedia'] : $stokTotal;
+
+        $errors = [];
+        if (mb_strlen($judul) < 2) {
+            $errors['judul'] = ['Judul buku minimal 2 karakter.'];
+        }
+        if (mb_strlen($pengarang) < 2) {
+            $errors['pengarang'] = ['Nama pengarang minimal 2 karakter.'];
+        }
+        if (!in_array($format, ['fisik', 'digital', 'hybrid'], true)) {
+            $errors['format_buku'] = ['Format buku tidak valid.'];
+        }
+        if ($stokTotal < 0 || $stokSedia < 0) {
+            $errors['stok_total'] = ['Stok tidak boleh bernilai negatif.'];
+        }
+        if ($id > 0 && !$this->perpus->getBukuById($id)) {
+            $this->sendError(404, 'NOT_FOUND', 'Buku tidak ditemukan.');
+        }
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data buku tidak valid.', $errors);
+        }
+
+        $savedId = (int)$this->perpus->saveBuku([
+            'id'            => $id,
+            'judul'         => $judul,
+            'pengarang'     => $pengarang,
+            'penerbit'      => trim((string)($in['penerbit'] ?? '')),
+            'tahun_terbit'  => !empty($in['tahun_terbit']) ? (int)$in['tahun_terbit'] : (int)date('Y'),
+            'isbn'          => trim((string)($in['isbn'] ?? '')),
+            'barcode_buku'  => trim((string)($in['barcode_buku'] ?? '')),
+            'kategori'      => trim((string)($in['kategori'] ?? 'Umum')) ?: 'Umum',
+            'lokasi_rak'    => trim((string)($in['lokasi_rak'] ?? '')),
+            'format_buku'   => $format,
+            'stok_total'    => $stokTotal,
+            'stok_tersedia' => $stokSedia,
+            'sinopsis'      => trim((string)($in['sinopsis'] ?? '')),
+            'sumber_karya'  => trim((string)($in['sumber_karya'] ?? 'penerbit_luar')),
+        ]);
+
+        $buku = $this->perpus->getBukuById($savedId);
+        $this->sendSuccess(
+            $buku,
+            $id > 0 ? 'Katalog buku diperbarui.' : 'Buku baru ditambahkan ke katalog.',
+            [],
+            $id > 0 ? 200 : 201
+        );
+    }
+
+    public function perpustakaan_delete_buku()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManagePerpus()) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya Administrator / Guru / Kesiswaan yang dapat menghapus buku.');
+        }
+        $this->load->model('Perpustakaan_model', 'perpus');
+
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        if ($id <= 0 || !$this->perpus->getBukuById($id)) {
+            $this->sendError(404, 'NOT_FOUND', 'Buku tidak ditemukan.');
+        }
+
+        $dipinjam = (int)$this->db->where(['id_buku' => $id, 'status' => 'dipinjam'])->count_all_results('perpustakaan_sirkulasi');
+        if ($dipinjam > 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Buku masih dalam status dipinjam dan tidak dapat dihapus.');
+        }
+
+        $this->perpus->deleteBuku($id);
+        $this->sendSuccess(['id' => $id], 'Buku berhasil dihapus dari katalog.');
+    }
+
+    public function perpustakaan_pinjam()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManagePerpus()) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya petugas perpustakaan / guru / admin yang dapat mencatat peminjaman.');
+        }
+        $this->load->model('Perpustakaan_model', 'perpus');
+
+        $in          = $this->getJsonInput();
+        $barcodeBuku = trim((string)($in['barcode_buku'] ?? ''));
+        $idSiswa     = (int)($in['id_siswa'] ?? 0);
+        $durasi      = (int)($in['durasi'] ?? 7);
+        $catatan     = trim((string)($in['catatan'] ?? ''));
+
+        if ($barcodeBuku === '' || $idSiswa <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Barcode buku dan siswa peminjam wajib diisi.');
+        }
+        if ($durasi < 1 || $durasi > 60) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Durasi peminjaman harus antara 1 sampai 60 hari.');
+        }
+
+        $res = $this->perpus->pinjamBuku($barcodeBuku, $idSiswa, $durasi, $catatan);
+        if (empty($res['ok'])) {
+            $this->sendError(422, 'VALIDATION_ERROR', $res['error'] ?? 'Peminjaman gagal diproses.');
+        }
+        $this->sendSuccess($res, 'Peminjaman buku berhasil dicatat.', [], 201);
+    }
+
+    public function perpustakaan_kembali()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        if (!$this->canManagePerpus()) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya petugas perpustakaan / guru / admin yang dapat mencatat pengembalian.');
+        }
+        $this->load->model('Perpustakaan_model', 'perpus');
+
+        $in          = $this->getJsonInput();
+        $sirkulasiId = (int)($in['sirkulasi_id'] ?? 0);
+        $kondisi     = trim((string)($in['kondisi'] ?? 'baik'));
+
+        if ($sirkulasiId <= 0) {
+            $this->sendError(404, 'NOT_FOUND', 'Transaksi sirkulasi tidak ditemukan.');
+        }
+        $trx = $this->db->get_where('perpustakaan_sirkulasi', ['id' => $sirkulasiId])->row();
+        if (!$trx) {
+            $this->sendError(404, 'NOT_FOUND', 'Transaksi sirkulasi tidak ditemukan.');
+        }
+        if (!in_array($kondisi, ['baik', 'rusak_ringan', 'rusak_berat', 'hilang'], true)) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Kondisi pengembalian tidak valid.');
+        }
+
+        $res = $this->perpus->kembalikanBuku($sirkulasiId, $kondisi);
+        if (empty($res['ok'])) {
+            $this->sendError(422, 'VALIDATION_ERROR', $res['error'] ?? 'Pengembalian gagal diproses.');
+        }
+        $this->sendSuccess($res, 'Pengembalian buku berhasil dicatat.');
+    }
 }
