@@ -14,6 +14,8 @@
   --border: #e2e8f0;
   --text: #0f172a;
   --muted: #64748b;
+  --table-head-bg: #f8fafc;
+  --table-row-hover: rgba(0, 137, 123, 0.04);
 }
 [data-theme="dark"] {
   --bg: #0b1210;
@@ -21,10 +23,47 @@
   --border: #22322d;
   --text: #e6f0ec;
   --muted: #8fa59d;
+  --table-head-bg: rgba(255, 255, 255, 0.025);
+  --table-row-hover: rgba(0, 137, 123, 0.08);
 }
 body {
   margin: 0;
   font-family: var(--font-sans);
   background: var(--bg);
   color: var(--text);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Global Table Polish across all SPA modules */
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+table thead tr {
+  background: var(--table-head-bg);
+  border-bottom: 1px solid var(--border);
+}
+table thead th {
+  padding: 0.75rem 1.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+table tbody td {
+  padding: 0.875rem 1.25rem;
+  vertical-align: middle;
+  line-height: 1.45;
+}
+table tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background-color 120ms ease;
+}
+table tbody tr:last-child {
+  border-bottom: none;
+}
+table tbody tr:hover {
+  background-color: var(--table-row-hover);
 }

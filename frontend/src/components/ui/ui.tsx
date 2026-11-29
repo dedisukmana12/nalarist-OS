@@ -25,22 +25,38 @@ export function Button({ variant = 'primary', size = 'md', className, ...p }:
 }
 
 export function Card({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...p} className={cn('rounded-xl border border-[var(--border)] bg-[var(--surface)] shadow-sm', className)} />
+  return (
+    <div
+      {...p}
+      className={cn(
+        'overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[0_1px_3px_rgba(15,23,42,0.05),0_1px_2px_rgba(15,23,42,0.03)]',
+        className,
+      )}
+    />
+  )
 }
 export function CardHeader({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div {...p} className={cn('px-4 py-3 border-b border-[var(--border)] font-bold text-sm', className)} />
+  return (
+    <div
+      {...p}
+      className={cn(
+        'px-5 py-3.5 border-b border-[var(--border)] bg-black/[0.012] dark:bg-white/[0.015] font-bold text-sm',
+        className,
+      )}
+    />
+  )
 }
 
 const badgeStyles = {
-  danger: 'bg-red-100 text-red-700 dark:bg-red-950 dark:text-red-300',
-  warning: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
-  info: 'bg-sky-100 text-sky-700 dark:bg-sky-950 dark:text-sky-300',
-  success: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
+  danger: 'bg-red-100 text-red-700 dark:bg-red-950/80 dark:text-red-300',
+  warning: 'bg-amber-100 text-amber-700 dark:bg-amber-950/80 dark:text-amber-300',
+  info: 'bg-sky-100 text-sky-700 dark:bg-sky-950/80 dark:text-sky-300',
+  success: 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300',
   neutral: 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300',
 }
 export function Badge({ tone = 'neutral', className, ...p }:
   React.HTMLAttributes<HTMLSpanElement> & { tone?: keyof typeof badgeStyles }) {
-  return <span {...p} className={cn('inline-block rounded-full px-2 py-0.5 text-[11px] font-bold', badgeStyles[tone], className)} />
+  return <span {...p} className={cn('inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide', badgeStyles[tone], className)} />
 }
 
 export const Input = React.forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(

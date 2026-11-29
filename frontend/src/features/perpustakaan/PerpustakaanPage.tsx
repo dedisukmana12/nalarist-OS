@@ -233,32 +233,64 @@ export default function PerpustakaanPage() {
 
   if (isError || !payload) {
     return (
-      <Card>
-        <p className="text-sm text-rose-600">{(error as Error)?.message || 'Gagal memuat data E-Perpustakaan.'}</p>
-        <Button className="mt-3" onClick={() => refetch()}>Coba Lagi</Button>
+      <Card className="mx-auto mt-10 max-w-md p-6 text-center">
+        <div className="mb-1 font-bold text-rose-600">Gagal memuat data E-Perpustakaan</div>
+        <p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p>
+        <Button onClick={() => refetch()}>Coba Lagi</Button>
       </Card>
     )
   }
 
+  const statCards = [
+    {
+      label: 'Total Judul Buku',
+      value: payload.stats.total_judul.toLocaleString('id-ID'),
+      hint: `${payload.stats.total_karya_guru} karya guru internal`,
+      icon: Library,
+      tone: 'text-slate-900 dark:text-white',
+    },
+    {
+      label: 'Total Eksemplar Fisik',
+      value: payload.stats.total_fisik.toLocaleString('id-ID'),
+      hint: 'Stok buku cetak terdaftar',
+      icon: BookMarked,
+      tone: 'text-teal-nos',
+    },
+    {
+      label: 'Koleksi Digital / Hybrid',
+      value: payload.stats.total_digital.toLocaleString('id-ID'),
+      hint: 'E-Book & referensi daring',
+      icon: BookOpenCheck,
+      tone: 'text-sky-600 dark:text-sky-400',
+    },
+    {
+      label: 'Sedang Dipinjam',
+      value: payload.stats.sedang_dipinjam.toLocaleString('id-ID'),
+      hint: 'Transaksi sirkulasi aktif',
+      icon: RotateCcw,
+      tone: 'text-amber-600 dark:text-amber-400',
+    },
+  ]
+
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold flex items-center gap-2">
+          <h1 className="text-xl font-extrabold flex items-center gap-2">
             <Library className="text-teal-nos" size={22} /> E-Perpustakaan &amp; Sirkulasi
           </h1>
-          <p className="text-xs text-[var(--muted)]">Manajemen katalog buku fisik &amp; digital serta sirkulasi peminjaman barcode.</p>
+          <p className="text-sm text-[var(--muted)]">Manajemen katalog buku fisik &amp; digital serta sirkulasi peminjaman barcode.</p>
         </div>
-        <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw size={14} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang
+        <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
+            <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang
           </Button>
           {payload.can_manage && (
             <>
-              <Button variant="outline" onClick={() => setShowPinjamDialog(true)}>
+              <Button size="sm" variant="outline" onClick={() => setShowPinjamDialog(true)}>
                 <BookOpenCheck size={14} /> Catat Peminjaman
               </Button>
-              <Button onClick={openNewBuku}>
+              <Button size="sm" onClick={openNewBuku}>
                 <Plus size={14} /> Tambah Buku
               </Button>
             </>
@@ -279,62 +311,59 @@ export default function PerpustakaanPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card>
-          <p className="text-xs text-[var(--muted)]">Total Judul Buku</p>
-          <p className="mt-1 text-2xl font-bold">{payload.stats.total_judul}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-[var(--muted)]">Total Eksemplar Fisik</p>
-          <p className="mt-1 text-2xl font-bold text-teal-nos">{payload.stats.total_fisik}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-[var(--muted)]">Koleksi Digital / Hybrid</p>
-          <p className="mt-1 text-2xl font-bold text-sky-600 dark:text-sky-400">{payload.stats.total_digital}</p>
-        </Card>
-        <Card>
-          <p className="text-xs text-[var(--muted)]">Sedang Dipinjam</p>
-          <p className="mt-1 text-2xl font-bold text-amber-600 dark:text-amber-400">{payload.stats.sedang_dipinjam}</p>
-        </Card>
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        {statCards.map(({ label, value, hint, icon: Icon, tone }) => (
+          <Card key={label} className="p-4">
+            <div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]">
+              <span>{label}</span>
+              <span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos">
+                <Icon size={15} />
+              </span>
+            </div>
+            <div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div>
+            <div className="mt-1 text-xs text-[var(--muted)]">{hint}</div>
+          </Card>
+        ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-2">
-        <button
+      <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
+        <Button
+          size="sm"
+          variant={tab === 'katalog' ? 'primary' : 'outline'}
           onClick={() => setTab('katalog')}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-            tab === 'katalog' ? 'bg-teal-nos text-white' : 'text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5'
-          }`}
         >
-          Katalog Buku ({meta?.total ?? payload.buku_list.length})
-        </button>
-        <button
+          <BookMarked size={14} /> Katalog Buku ({meta?.total ?? payload.buku_list.length})
+        </Button>
+        <Button
+          size="sm"
+          variant={tab === 'sirkulasi' ? 'primary' : 'outline'}
           onClick={() => setTab('sirkulasi')}
-          className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-            tab === 'sirkulasi' ? 'bg-teal-nos text-white' : 'text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/5'
-          }`}
         >
-          Riwayat Sirkulasi ({payload.sirkulasi_list.length})
-        </button>
+          <RotateCcw size={14} /> Riwayat Sirkulasi ({payload.sirkulasi_list.length})
+        </Button>
       </div>
 
       {tab === 'katalog' ? (
         <Card>
-          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
-            <span>Katalog Koleksi Perpustakaan</span>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div>Katalog Koleksi Perpustakaan</div>
+              <div className="text-xs font-normal text-[var(--muted)]">Daftar buku fisik, e-book digital, dan karya guru</div>
+            </div>
             <div className="flex flex-wrap items-center gap-2 font-normal">
               <div className="relative">
-                <Search size={14} className="absolute left-3 top-2.5 text-[var(--muted)]" />
+                <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
                 <Input
                   value={search}
                   onChange={(e) => { setSearch(e.target.value); setPage(1) }}
                   placeholder="Cari judul, pengarang, barcode..."
-                  className="pl-8 w-56"
+                  className="pl-8 w-60"
                 />
               </div>
               <select
                 value={formatFilter}
                 onChange={(e) => { setFormatFilter(e.target.value); setPage(1) }}
-                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-1.5 text-sm"
+                className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"
               >
                 <option value="">Semua Format</option>
                 <option value="fisik">Fisik</option>
@@ -347,49 +376,54 @@ export default function PerpustakaanPage() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
-                  <th className="py-2 pr-3">Barcode</th>
-                  <th className="py-2 pr-3">Judul &amp; Pengarang</th>
-                  <th className="py-2 pr-3">Kategori / Rak</th>
-                  <th className="py-2 pr-3">Format</th>
-                  <th className="py-2 pr-3">Stok</th>
-                  {payload.can_manage && <th className="py-2 text-right">Aksi</th>}
+                  <th className="px-5 py-3">Barcode</th>
+                  <th className="px-5 py-3">Judul &amp; Pengarang</th>
+                  <th className="px-5 py-3">Kategori / Rak</th>
+                  <th className="px-5 py-3">Format</th>
+                  <th className="px-5 py-3">Stok</th>
+                  {payload.can_manage && <th className="px-5 py-3 text-right">Aksi</th>}
                 </tr>
               </thead>
               <tbody>
                 {payload.buku_list.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[var(--muted)]">Belum ada buku yang sesuai filter.</td>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[var(--muted)]">Belum ada buku yang sesuai filter.</td>
                   </tr>
                 ) : (
                   payload.buku_list.map((b) => (
                     <tr key={b.id} className="border-b border-[var(--border)]/60">
-                      <td className="py-2.5 pr-3 font-mono text-xs">{b.barcode_buku}</td>
-                      <td className="py-2.5 pr-3">
-                        <div className="font-medium">{b.judul}</div>
-                        <div className="text-xs text-[var(--muted)]">{b.pengarang} {b.penerbit ? `• ${b.penerbit}` : ''}</div>
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{b.barcode_buku}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-bold text-[var(--text)]">{b.judul}</div>
+                        <div className="mt-0.5 text-xs text-[var(--muted)]">
+                          {b.pengarang} {b.penerbit ? `• ${b.penerbit}` : ''} {b.tahun_terbit ? `(${b.tahun_terbit})` : ''}
+                        </div>
                       </td>
-                      <td className="py-2.5 pr-3 text-xs">
-                        <div>{b.kategori || 'Umum'}</div>
-                        <div className="text-[var(--muted)]">{b.lokasi_rak || '-'}</div>
+                      <td className="px-5 py-3.5 text-xs">
+                        <div className="font-semibold">{b.kategori || 'Umum'}</div>
+                        <div className="mt-0.5 text-[var(--muted)]">Rak: {b.lokasi_rak || '-'}</div>
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td className="px-5 py-3.5">
                         <Badge tone={formatTone[b.format_buku] || 'neutral'}>{b.format_buku.toUpperCase()}</Badge>
                       </td>
-                      <td className="py-2.5 pr-3 font-medium">
-                        {b.stok_tersedia} / {b.stok_total}
+                      <td className="px-5 py-3.5">
+                        <span className="font-bold tabular-nums">{b.stok_tersedia}</span>
+                        <span className="text-xs text-[var(--muted)]"> / {b.stok_total}</span>
                       </td>
                       {payload.can_manage && (
-                        <td className="py-2.5 text-right whitespace-nowrap space-x-1">
-                          <Button variant="outline" size="sm" onClick={() => openEditBuku(b)}>Edit</Button>
-                          <Button
-                            variant="danger"
-                            size="sm"
-                            onClick={() => {
-                              if (window.confirm(`Hapus buku "${b.judul}"?`)) deleteBukuMut.mutate(b.id)
-                            }}
-                          >
-                            <Trash2 size={13} />
-                          </Button>
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center gap-1.5">
+                            <Button variant="outline" size="sm" onClick={() => openEditBuku(b)}>Edit</Button>
+                            <Button
+                              variant="danger"
+                              size="sm"
+                              onClick={() => {
+                                if (window.confirm(`Hapus buku "${b.judul}"?`)) deleteBukuMut.mutate(b.id)
+                              }}
+                            >
+                              <Trash2 size={13} />
+                            </Button>
+                          </div>
                         </td>
                       )}
                     </tr>
@@ -400,7 +434,7 @@ export default function PerpustakaanPage() {
           </div>
 
           {meta && (meta.total_pages ?? 1) > 1 && (
-            <div className="mt-4 flex items-center justify-between text-xs text-[var(--muted)] px-4 pb-4">
+            <div className="flex items-center justify-between border-t border-[var(--border)] px-5 py-3.5 text-xs text-[var(--muted)]">
               <span>Halaman {meta.page} dari {meta.total_pages ?? 1} ({meta.total} buku)</span>
               <div className="flex gap-2">
                 <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>Sebelumnya</Button>
@@ -411,50 +445,55 @@ export default function PerpustakaanPage() {
         </Card>
       ) : (
         <Card>
-          <CardHeader>Sirkulasi Peminjaman &amp; Pengembalian</CardHeader>
+          <CardHeader className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div>Sirkulasi Peminjaman &amp; Pengembalian</div>
+              <div className="text-xs font-normal text-[var(--muted)]">Log peminjaman aktif, pengembalian buku, dan perhitungan denda otomatis</div>
+            </div>
+          </CardHeader>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-[var(--border)] text-xs text-[var(--muted)]">
-                  <th className="py-2 pr-3">Kode</th>
-                  <th className="py-2 pr-3">Peminjam</th>
-                  <th className="py-2 pr-3">Buku</th>
-                  <th className="py-2 pr-3">Tgl Pinjam / Batas</th>
-                  <th className="py-2 pr-3">Status</th>
-                  {payload.can_manage && <th className="py-2 text-right">Aksi</th>}
+                  <th className="px-5 py-3">Kode Transaksi</th>
+                  <th className="px-5 py-3">Peminjam</th>
+                  <th className="px-5 py-3">Buku</th>
+                  <th className="px-5 py-3">Tgl Pinjam / Batas</th>
+                  <th className="px-5 py-3">Status</th>
+                  {payload.can_manage && <th className="px-5 py-3 text-right">Aksi</th>}
                 </tr>
               </thead>
               <tbody>
                 {payload.sirkulasi_list.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[var(--muted)]">Belum ada riwayat sirkulasi.</td>
+                    <td colSpan={6} className="px-5 py-10 text-center text-[var(--muted)]">Belum ada riwayat sirkulasi peminjaman.</td>
                   </tr>
                 ) : (
                   payload.sirkulasi_list.map((s) => (
                     <tr key={s.id} className="border-b border-[var(--border)]/60">
-                      <td className="py-2.5 pr-3 font-mono text-xs">{s.kode_transaksi}</td>
-                      <td className="py-2.5 pr-3">
-                        <div className="font-medium">{s.nama_siswa || '-'}</div>
-                        <div className="text-xs text-[var(--muted)]">NIS: {s.nis || '-'}</div>
+                      <td className="px-5 py-3.5 font-mono text-xs font-semibold">{s.kode_transaksi}</td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-bold">{s.nama_siswa || '-'}</div>
+                        <div className="mt-0.5 text-xs text-[var(--muted)]">NIS: {s.nis || '-'}</div>
                       </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="font-medium">{s.judul || '-'}</div>
-                        <div className="text-xs font-mono text-[var(--muted)]">{s.barcode_buku || '-'}</div>
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold">{s.judul || '-'}</div>
+                        <div className="mt-0.5 text-xs font-mono text-[var(--muted)]">{s.barcode_buku || '-'}</div>
                       </td>
-                      <td className="py-2.5 pr-3 text-xs">
-                        <div>Pinjam: {s.tanggal_pinjam}</div>
-                        <div className="text-[var(--muted)]">Batas: {s.batas_kembali}</div>
+                      <td className="px-5 py-3.5 text-xs">
+                        <div>Pinjam: <span className="font-medium">{s.tanggal_pinjam}</span></div>
+                        <div className="mt-0.5 text-[var(--muted)]">Batas: {s.batas_kembali}</div>
                       </td>
-                      <td className="py-2.5 pr-3">
+                      <td className="px-5 py-3.5">
                         <Badge tone={s.status === 'kembali' ? 'success' : s.status === 'terlambat' ? 'danger' : 'warning'}>
                           {s.status.toUpperCase()}
                         </Badge>
                         {Number(s.denda) > 0 && (
-                          <div className="mt-1 text-xs text-rose-600">Denda: Rp {Number(s.denda).toLocaleString('id-ID')}</div>
+                          <div className="mt-1 text-xs font-semibold text-rose-600">Denda: Rp {Number(s.denda).toLocaleString('id-ID')}</div>
                         )}
                       </td>
                       {payload.can_manage && (
-                        <td className="py-2.5 text-right">
+                        <td className="px-5 py-3.5 text-right">
                           {s.status === 'dipinjam' ? (
                             <Button
                               variant="outline"
