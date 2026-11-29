@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
+import { LayoutDashboard, Sparkles, QrCode, Wallet, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Home, Moon, Sun, Menu, ExternalLink, X } from 'lucide-react'
 import type { BootstrapData } from '../types/api'
 import { cn } from '../lib/utils'
 
@@ -105,6 +105,13 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
             className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
           >
             <Library size={16} /> E-Perpustakaan
+          </NavLink>
+          <NavLink
+            to="sarpras"
+            onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+            className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+          >
+            <Building2 size={16} /> Sarpras &amp; Humas
           </NavLink>
           <a href="/dashboard" className={cn(item, inactiveItem)}>
             <Home size={16} /> Tampilan Klasik <ExternalLink size={12} className="ml-auto opacity-60" />
