@@ -146,6 +146,13 @@ $route['api/v1/humas/kemitraan/delete'] = 'api_v1/humas_delete_kemitraan';
 $route['api/v1/humas/tamu/save'] = 'api_v1/humas_save_tamu';
 $route['api/v1/humas/komite/save'] = 'api_v1/humas_save_komite';
 
+// Modern Web REST API v1 — Wave 2: Manajemen Akun User (Admin Only)
+$route['api/v1/users/overview'] = 'api_v1/users_overview';
+$route['api/v1/users/create'] = 'api_v1/users_create';
+$route['api/v1/users/toggle-active'] = 'api_v1/users_toggle_active';
+$route['api/v1/users/reset-password'] = 'api_v1/users_reset_password';
+$route['api/v1/users/delete'] = 'api_v1/users_delete';
+
 // Modern Web REST API v1 — Fase 5: Data Master (Server-Side Pagination)
 $route['api/v1/master/stats'] = 'api_v1/master_stats';
 $route['api/v1/master/siswa'] = 'api_v1/master_siswa';

@@ -1658,4 +1658,276 @@ class Api_v1 extends CI_Controller
         $row     = $this->db->get_where('humas_komite', ['id' => $savedId])->row();
         $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], 201);
     }
+
+    // ------------------------------------------------------------------
+    // WAVE 2C: MANAJEMEN AKUN USER (/api/v1/users/*) — ADMIN ONLY
+    // Strangler Pattern replacing obfuscated Users / Useradmin / Userguru / Usersiswa
+    // ------------------------------------------------------------------
+    public function users_overview()
+    {
+        if ($this->input->method() !== 'get') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        }
+        $this->requireAuth();
+        $this->requireAdmin();
+
+        $pag    = $this->paginationParams();
+        $role   = trim((string)$this->input->get('role', true));
+        $status = trim((string)$this->input->get('status', true));
+
+        $totalUsers    = (int)$this->db->count_all('users');
+        $activeUsers   = (int)$this->db->where('active', 1)->count_all_results('users');
+        $inactiveUsers = max(0, $totalUsers - $activeUsers);
+
+        $roleCountsRaw = $this->db
+            ->select('g.name, COUNT(DISTINCT ug.user_id) AS cnt')
+            ->from('users_groups ug')
+            ->join('groups g', 'g.id = ug.group_id', 'inner')
+            ->group_by('g.name')
+            ->get()->result();
+        $roleMap = [];
+        foreach ($roleCountsRaw as $rc) {
+            $roleMap[$rc->name] = (int)$rc->cnt;
+        }
+
+        $byRole = [
+            'admin'      => $roleMap['admin'] ?? 0,
+            'guru_staff' => ($roleMap['guru'] ?? 0) + ($roleMap['kesiswaan'] ?? 0) + ($roleMap['bk'] ?? 0) + ($roleMap['bendahara'] ?? 0),
+            'siswa'      => $roleMap['siswa'] ?? 0,
+            'orangtua'   => $roleMap['orangtua'] ?? 0,
+        ];
+
+        $applyUserFilter = function () use ($pag, $role, $status) {
+            $this->db->from('users u');
+            if ($role !== '') {
+                if ($role === 'guru_staff') {
+                    $this->db->where("EXISTS (SELECT 1 FROM users_groups ug JOIN groups g ON g.id = ug.group_id WHERE ug.user_id = u.id AND g.name IN ('guru','kesiswaan','bk','bendahara'))", null, false);
+                } elseif (in_array($role, ['admin', 'guru', 'siswa', 'orangtua', 'kesiswaan', 'bk', 'bendahara'], true)) {
+                    $this->db->where('EXISTS (SELECT 1 FROM users_groups ug JOIN groups g ON g.id = ug.group_id WHERE ug.user_id = u.id AND g.name = ' . $this->db->escape($role) . ')', null, false);
+                }
+            }
+            if ($status === 'active') {
+                $this->db->where('u.active', 1);
+            } elseif ($status === 'inactive') {
+                $this->db->where('u.active', 0);
+            }
+            if ($pag['search'] !== '') {
+                $this->db->group_start()
+                    ->like('u.username', $pag['search'])
+                    ->or_like('u.email', $pag['search'])
+                    ->or_like('u.first_name', $pag['search'])
+                    ->or_like('u.last_name', $pag['search'])
+                    ->or_like('u.phone', $pag['search'])
+                    ->group_end();
+            }
+        };
+
+        $applyUserFilter();
+        $total = (int)$this->db->count_all_results();
+
+        $applyUserFilter();
+        $rows = $this->db
+            ->select('u.id, u.username, u.email, u.first_name, u.last_name, u.company, u.phone, u.active, u.created_on, u.last_login')
+            ->order_by('u.id', 'DESC')
+            ->limit($pag['per_page'], $pag['offset'])
+            ->get()->result();
+
+        $userIds = array_map(static fn($r) => (int)$r->id, $rows);
+        $groupsByUser = [];
+        if (!empty($userIds)) {
+            $ugRows = $this->db
+                ->select('ug.user_id, g.id AS group_id, g.name, g.description')
+                ->from('users_groups ug')
+                ->join('groups g', 'g.id = ug.group_id', 'inner')
+                ->where_in('ug.user_id', $userIds)
+                ->get()->result();
+            foreach ($ugRows as $ug) {
+                $uid = (int)$ug->user_id;
+                $groupsByUser[$uid][] = [
+                    'id'          => (int)$ug->group_id,
+                    'name'        => $ug->name,
+                    'description' => $ug->description,
+                ];
+            }
+        }
+
+        $items = [];
+        foreach ($rows as $r) {
+            $uid = (int)$r->id;
+            $fullName = trim(($r->first_name ?? '') . ' ' . ($r->last_name ?? ''));
+            $items[] = [
+                'id'         => $uid,
+                'username'   => $r->username,
+                'email'      => $r->email,
+                'nama'       => $fullName !== '' ? $fullName : $r->username,
+                'first_name' => $r->first_name ?? '',
+                'last_name'  => $r->last_name ?? '',
+                'phone'      => $r->phone ?? '',
+                'company'    => $r->company ?? '',
+                'active'     => (int)$r->active,
+                'created_on' => $r->created_on ? date('Y-m-d H:i', (int)$r->created_on) : null,
+                'last_login' => $r->last_login ? date('Y-m-d H:i', (int)$r->last_login) : null,
+                'roles'      => $groupsByUser[$uid] ?? [],
+            ];
+        }
+
+        $allGroups = $this->db->select('id, name, description')->order_by('id', 'ASC')->get('groups')->result();
+
+        $this->sendSuccess([
+            'stats' => [
+                'total_users'    => $totalUsers,
+                'active_users'   => $activeUsers,
+                'inactive_users' => $inactiveUsers,
+                'by_role'        => $byRole,
+            ],
+            'groups' => $allGroups,
+            'items'  => $items,
+        ], 'Data Manajemen Akun User berhasil dimuat.', [
+            'page'        => $pag['page'],
+            'per_page'    => $pag['per_page'],
+            'total'       => $total,
+            'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
+        ]);
+    }
+
+    public function users_create()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        $this->requireAdmin();
+
+        $in        = $this->getJsonInput();
+        $username  = trim((string)($in['username'] ?? ''));
+        $password  = (string)($in['password'] ?? '');
+        $firstName = trim((string)($in['first_name'] ?? ''));
+        $lastName  = trim((string)($in['last_name'] ?? ''));
+        $email     = trim((string)($in['email'] ?? ''));
+        $phone     = trim((string)($in['phone'] ?? ''));
+        $groupId   = (int)($in['group_id'] ?? 0);
+
+        if ($email === '' && $username !== '') {
+            $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
+        }
+
+        $errors = [];
+        if (mb_strlen($username) < 3) {
+            $errors['username'] = ['Username minimal 3 karakter.'];
+        } elseif ($this->db->where('username', $username)->count_all_results('users') > 0) {
+            $errors['username'] = ['Username sudah digunakan.'];
+        }
+        if (mb_strlen($firstName) < 2) {
+            $errors['first_name'] = ['Nama lengkap minimal 2 karakter.'];
+        }
+        if (strlen($password) < 6) {
+            $errors['password'] = ['Password minimal 6 karakter.'];
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors['email'] = ['Format email tidak valid.'];
+        } elseif ($this->db->where('email', $email)->count_all_results('users') > 0) {
+            $errors['email'] = ['Email sudah terdaftar.'];
+        }
+        $groupRow = $this->db->get_where('groups', ['id' => $groupId])->row();
+        if (!$groupRow) {
+            $errors['group_id'] = ['Role / Group pengguna tidak valid.'];
+        }
+        if ($errors) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Data akun pengguna tidak valid.', $errors);
+        }
+
+        $extra = [
+            'first_name' => $firstName,
+            'last_name'  => $lastName,
+            'phone'      => $phone,
+            'company'    => $groupRow->description ?: strtoupper($groupRow->name),
+        ];
+
+        $userId = $this->ion_auth->register($username, $password, $email, $extra, [$groupId]);
+        if (!$userId) {
+            $this->sendError(422, 'REGISTER_FAILED', strip_tags((string)$this->ion_auth->errors()) ?: 'Gagal membuat akun pengguna.');
+        }
+
+        $this->db->where('id', (int)$userId)->update('users', ['active' => 1]);
+
+        $this->sendSuccess([
+            'id'       => (int)$userId,
+            'username' => $username,
+            'email'    => $email,
+            'role'     => $groupRow->name,
+        ], 'Akun pengguna baru berhasil dibuat.', [], 201);
+    }
+
+    public function users_toggle_active()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $currentUser = $this->requireAuth();
+        $this->requireAdmin();
+
+        $in     = $this->getJsonInput();
+        $id     = (int)($in['id'] ?? 0);
+        $active = !empty($in['active']) ? 1 : 0;
+
+        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
+            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
+        }
+        if ($id === (int)$currentUser->id && $active === 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        }
+
+        $this->db->where('id', $id)->update('users', ['active' => $active]);
+        $this->sendSuccess(['id' => $id, 'active' => $active], $active ? 'Akun pengguna diaktifkan.' : 'Akun pengguna dinonaktifkan.');
+    }
+
+    public function users_reset_password()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $this->requireAuth();
+        $this->requireAdmin();
+
+        $in          = $this->getJsonInput();
+        $id          = (int)($in['id'] ?? 0);
+        $newPassword = (string)($in['new_password'] ?? '');
+
+        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
+            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
+        }
+        if (strlen($newPassword) < 6) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Password baru minimal 6 karakter.', [
+                'new_password' => ['Password baru minimal 6 karakter.'],
+            ]);
+        }
+
+        $ok = $this->ion_auth->update($id, ['password' => $newPassword]);
+        if (!$ok) {
+            $this->sendError(500, 'UPDATE_FAILED', 'Gagal memperbarui password pengguna.');
+        }
+        $this->sendSuccess(['id' => $id], 'Password pengguna berhasil direset.');
+    }
+
+    public function users_delete()
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        }
+        $currentUser = $this->requireAuth();
+        $this->requireAdmin();
+
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+
+        if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) {
+            $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
+        }
+        if ($id === (int)$currentUser->id) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
+        }
+
+        $this->ion_auth->delete_user($id);
+        $this->sendSuccess(['id' => $id], 'Akun pengguna berhasil dihapus.');
+    }
 }
