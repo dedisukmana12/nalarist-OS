@@ -47,7 +47,7 @@ export interface UserPermissions {
   keuangan: ModulePermission & { kas_kelas: boolean }
   keuangan_institusi: ModulePermission & { input: boolean; approve: boolean }
   cbt: ModulePermission & { teach: boolean; proktor: boolean }
-  rapor: ModulePermission
+  rapor: ModulePermission & { teach: boolean; wali: boolean }
   bk: ModulePermission & { read_confidential: boolean; write: boolean; delete: boolean }
   kesiswaan: ModulePermission
   perpustakaan: ModulePermission

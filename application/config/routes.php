@@ -464,7 +464,32 @@ $route['api/v1/cbt/analysis'] = 'api_v1_cbt_pelaksanaan/analysis';
 $route['api/v1/cbt/rekap'] = 'api_v1_cbt_pelaksanaan/rekap';
 $route['api/v1/cbt/rekap/generate'] = 'api_v1_cbt_pelaksanaan/generateRekap';
 $route['api/v1/cbt/print'] = 'api_v1_cbt_pelaksanaan/printData';
-$route['api/v1/rapor/overview'] = 'api_v1/rapor_overview';
+// Modern Web REST API v1 — Batch 8: Complete Rapor, Wali Class, K-2013, RDM & Print
+$route['api/v1/rapor/overview'] = 'api_v1_rapor/overview';
+$route['api/v1/rapor/options'] = 'api_v1_rapor/options';
+$route['api/v1/rapor/settings'] = 'api_v1_rapor/settings';
+$route['api/v1/rapor/settings/save'] = 'api_v1_rapor/saveSettings';
+$route['api/v1/rapor/lock'] = 'api_v1_rapor/lock';
+$route['api/v1/rapor/kktp'] = 'api_v1_rapor/kktp';
+$route['api/v1/rapor/tp/save'] = 'api_v1_rapor/saveTp';
+$route['api/v1/rapor/tp/delete'] = 'api_v1_rapor/deleteTp';
+$route['api/v1/rapor/nilai/grid'] = 'api_v1_rapor/nilaiGrid';
+$route['api/v1/rapor/nilai/save'] = 'api_v1_rapor/saveNilai';
+$route['api/v1/rapor/projek'] = 'api_v1_rapor/projek';
+$route['api/v1/rapor/projek/save'] = 'api_v1_rapor/saveProject';
+$route['api/v1/rapor/projek/delete'] = 'api_v1_rapor/deleteProject';
+$route['api/v1/rapor/projek/grid'] = 'api_v1_rapor/p5Grid';
+$route['api/v1/rapor/projek/nilai'] = 'api_v1_rapor/saveP5Nilai';
+$route['api/v1/rapor/wali/grid'] = 'api_v1_rapor/waliGrid';
+$route['api/v1/rapor/wali/save'] = 'api_v1_rapor/saveWali';
+$route['api/v1/rapor/wali/kehadiran/sync'] = 'api_v1_rapor/syncAttendance';
+$route['api/v1/rapor/k13/grid'] = 'api_v1_rapor/k13Grid';
+$route['api/v1/rapor/k13/nilai'] = 'api_v1_rapor/saveK13Nilai';
+$route['api/v1/rapor/k13/kikd'] = 'api_v1_rapor/saveKikd';
+$route['api/v1/rapor/k13/kikd/delete'] = 'api_v1_rapor/deleteKikd';
+$route['api/v1/rapor/print/report'] = 'api_v1_rapor_cetak/report';
+$route['api/v1/rapor/print/leger'] = 'api_v1_rapor_cetak/leger';
+$route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 
 $route['404_override'] = 'auth';
 

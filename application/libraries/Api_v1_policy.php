@@ -50,7 +50,7 @@ class Api_v1_policy
         'keuangan' => ['view', 'manage', 'kas_kelas'],
         'keuangan_institusi' => ['view', 'input', 'approve'],
         'cbt' => ['view', 'manage', 'teach', 'proktor'],
-        'rapor' => ['view', 'manage'],
+        'rapor' => ['view', 'manage', 'teach', 'wali'],
         'bk' => ['view', 'manage', 'read_confidential', 'write', 'delete'],
         'kesiswaan' => ['view', 'view_sensitive', 'manage'],
         'perpustakaan' => ['view', 'manage'],
@@ -262,7 +262,9 @@ class Api_v1_policy
                 return $isAdmin || $leadership || $inGroup('guru');
 
             case 'rapor':
-                return $isAdmin || $inGroup('guru');
+                if ($ability === 'manage') return $isAdmin || $leadership;
+                if ($ability === 'teach' || $ability === 'wali') return $isAdmin || $leadership || $inGroup('guru');
+                return $isAdmin || $leadership || $inGroup('guru');
 
             case 'bk':
                 $bk = $this->ci->bk_auth->forUser($user);
@@ -342,6 +344,8 @@ class Api_v1_policy
         $permissions['kurikulum']['teach'] = $this->can('kurikulum', 'teach', $user);
         $permissions['cbt']['teach'] = $this->can('cbt', 'teach', $user);
         $permissions['cbt']['proktor'] = $this->can('cbt', 'proktor', $user);
+        $permissions['rapor']['teach'] = $this->can('rapor', 'teach', $user);
+        $permissions['rapor']['wali'] = $this->can('rapor', 'wali', $user);
         $permissions['keuangan']['kas_kelas'] = $this->can('keuangan', 'kas_kelas', $user);
         $permissions['keuangan_institusi']['input'] = $this->can('keuangan_institusi', 'input', $user);
         $permissions['keuangan_institusi']['approve'] = $this->can('keuangan_institusi', 'approve', $user);

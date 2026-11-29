@@ -1,0 +1,181 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/Rapor_exception.php';
+require_once __DIR__ . '/Rapor_authorization.php';
+require_once __DIR__ . '/SimpleXlsxWriter.php';
+
+/** Print-ready report, leger/DKN payloads and native RDM/e-Rapor exports. */
+class Rapor_cetak_service
+{
+    protected $ci;
+    protected $auth;
+    protected $core;
+    protected $wali;
+
+    public function __construct()
+    {
+        $this->ci =& get_instance();
+        $this->auth = $this->ci->rapor_auth;
+        $this->core = $this->ci->rapor_service;
+        $this->wali = $this->ci->rapor_wali;
+    }
+
+    protected function students(int $classId, array $period): array
+    {
+        return $this->ci->db->select('s.id_siswa,s.nama,s.nis,s.nisn,s.jenis_kelamin,s.tempat_lahir,s.tanggal_lahir,s.nohp_ayah,s.nohp_ibu')
+            ->from('kelas_siswa ks')->join('master_siswa s', 's.id_siswa=ks.id_siswa', 'inner')
+            ->where(['ks.id_kelas' => $classId, 'ks.id_tp' => $period['id_tp'], 'ks.id_smt' => $period['id_smt']])->order_by('s.nama')->get()->result();
+    }
+
+    protected function predikat($nilai, int $kkm = 75): string
+    {
+        $n = (float)$nilai; if ($n <= 0) return '-';
+        if ($n < $kkm) return 'D';
+        $cMax = (int)floor($kkm + (100 - $kkm) / 3); if ($n <= $cMax) return 'C';
+        $bMin = $cMax + 1; $bMax = (int)floor($bMin + (100 - $bMin) / 2); if ($n <= $bMax) return 'B';
+        return 'A';
+    }
+
+    public function report($user, int $studentId, string $type): array
+    {
+        if (!in_array($type, ['pts', 'akhir'], true)) throw new Rapor_exception('Jenis rapor tidak valid.');
+        $class = $this->auth->assertStudentReportAccess($user, $studentId); $period = $this->auth->period();
+        $student = $this->ci->db->select('s.*,mk.nama_kelas,mk.level_id,g.nama_guru AS nama_wali,g.nip AS nip_wali')->from('master_siswa s')
+            ->join('kelas_siswa ks', 'ks.id_siswa=s.id_siswa', 'inner')->join('master_kelas mk', 'mk.id_kelas=ks.id_kelas', 'left')
+            ->join('master_guru g', 'g.id_guru=mk.guru_id', 'left')->where(['s.id_siswa' => $studentId, 'ks.id_tp' => $period['id_tp'], 'ks.id_smt' => $period['id_smt']])->get()->row();
+        if (!$student) throw new Rapor_exception('Data siswa tidak ditemukan.', 404, 'NOT_FOUND');
+        $km = $this->ci->db->select('n.*,m.nama_mapel,m.kode,m.kelompok')->from('rm_nilai_akhir n')->join('master_mapel m', 'm.id_mapel=n.id_mapel', 'left')
+            ->where(['n.id_siswa' => $studentId, 'n.id_tp' => $period['id_tp'], 'n.id_smt' => $period['id_smt']])->order_by('m.kelompok')->order_by('m.nama_mapel')->get()->result();
+        if ($type === 'pts') foreach ($km as $row) { $row->nilai_akhir = $row->nilai_sas; $row->sumber = 'SAS'; }
+        $p5Rows = $type === 'akhir' ? $this->ci->db->select('n.*,p.tema,p.judul_projek,p.deskripsi_projek,p.fase')->from('rm_p5_nilai n')->join('rm_p5_projek p', 'p.id=n.id_projek', 'inner')
+            ->where(['n.id_siswa' => $studentId, 'p.id_tp' => $period['id_tp'], 'p.id_smt' => $period['id_smt']])->order_by('p.id')->order_by('n.id')->get()->result() : [];
+        $p5 = []; foreach ($p5Rows as $row) { $pid = (int)$row->id_projek; if (!isset($p5[$pid])) $p5[$pid] = ['id' => $pid, 'tema' => $row->tema, 'judul_projek' => $row->judul_projek, 'deskripsi_projek' => $row->deskripsi_projek, 'fase' => $row->fase, 'dimensi' => [], 'catatan' => '']; $p5[$pid]['dimensi'][] = ['dimensi' => $row->dimensi, 'capaian' => $row->capaian, 'catatan' => $row->catatan_proses]; if ($row->catatan_proses) $p5[$pid]['catatan'] = $row->catatan_proses; }
+        $wali = $this->wali->waliGrid($user, (int)$class['id_kelas']); $sid = $studentId;
+        $catatan = $wali['catatan'][$sid] ?? null; $attendance = $wali['kehadiran'][$sid] ?? null;
+        if (!$attendance && $catatan) { $decoded = @unserialize((string)$catatan->nilai); $attendance = (object)(is_array($decoded) ? ['sakit' => $decoded['s'] ?? 0, 'izin' => $decoded['i'] ?? 0, 'alpa' => $decoded['a'] ?? 0] : ['sakit' => 0, 'izin' => 0, 'alpa' => 0]); }
+        $sikap = $wali['sikap'][$sid] ?? []; $sikapOut = [];
+        foreach ($sikap as $jenis => $row) { $decoded = @unserialize((string)$row->nilai); $sikapOut[] = ['jenis' => (int)$jenis, 'predikat' => is_array($decoded) ? ($decoded['predikat'] ?? '') : '', 'deskripsi' => $row->deskripsi]; }
+        $k13 = $this->ci->db->select('h.*,pt.nilai AS nilai_pts,a.nilai AS nilai_pas,a.akhir AS nilai_akhir,m.nama_mapel')->from('rapor_nilai_harian h')->join('master_mapel m', 'm.id_mapel=h.id_mapel', 'left')
+            ->join('rapor_nilai_pts pt', 'pt.id_siswa=h.id_siswa AND pt.id_mapel=h.id_mapel AND pt.id_tp=h.id_tp AND pt.id_smt=h.id_smt', 'left')
+            ->join('rapor_nilai_akhir a', 'a.id_siswa=h.id_siswa AND a.id_mapel=h.id_mapel AND a.id_tp=h.id_tp AND a.id_smt=h.id_smt', 'left')
+            ->where(['h.id_siswa' => $studentId, 'h.id_tp' => $period['id_tp'], 'h.id_smt' => $period['id_smt']])->order_by('m.nama_mapel')->get()->result();
+        if ($type === 'pts') foreach ($k13 as $row) { $row->nilai_pas = null; $row->nilai_akhir = null; }
+        $setting = $this->ci->dashboard->getSetting();
+        return [
+            'type' => $type, 'title' => $type === 'pts' ? 'Rapor PTS' : 'Rapor Akhir', 'period' => $period, 'settings' => $this->core->settings(),
+            'sekolah' => ['nama' => $setting->sekolah ?? '', 'alamat' => $setting->alamat ?? '', 'kecamatan' => $setting->kecamatan ?? '', 'kota' => $setting->kota ?? '', 'logo' => $setting->logo ?? null],
+            'siswa' => $student, 'kelas' => $class, 'intrakurikuler' => $km, 'projek' => array_values($p5),
+            'catatan_wali' => $catatan ? $catatan->deskripsi : '', 'kehadiran' => $attendance,
+            'prestasi' => $wali['prestasi'][$sid] ?? null, 'sikap' => $sikapOut, 'naik' => $wali['naik'][$sid] ?? null,
+            'ekstra' => $wali['ekstra'][$sid] ?? [], 'daftar_ekstra' => $wali['daftar_ekstra'], 'k13' => $k13,
+        ];
+    }
+
+    protected function assertClassAccess($user, int $classId, int $mapelId = 0): void
+    {
+        if ($this->auth->globalManager($user) || in_array($classId, $this->auth->waliClassIds($user), true)) return;
+        if ($mapelId <= 0) throw new Rapor_exception('Pilih mata pelajaran yang Anda ampu.', 403, 'FORBIDDEN');
+        $this->auth->assertMapelClass($user, $mapelId, $classId);
+    }
+
+    public function leger($user, int $classId, int $mapelId, string $type): array
+    {
+        if (!in_array($type, ['leger', 'dkn'], true)) throw new Rapor_exception('Jenis rekap tidak valid.');
+        $this->assertClassAccess($user, $classId, $mapelId); $period = $this->auth->period(); $students = $this->students($classId, $period);
+        $class = $this->ci->db->get_where('master_kelas', ['id_kelas' => $classId])->row(); if (!$class) throw new Rapor_exception('Kelas tidak ditemukan.', 404, 'NOT_FOUND');
+        $km = []; $k13 = []; $subjects = [];
+        $this->ci->db->select('n.*,m.nama_mapel')->from('rm_nilai_akhir n')->join('master_mapel m', 'm.id_mapel=n.id_mapel', 'left')->where(['n.id_tp' => $period['id_tp'], 'n.id_smt' => $period['id_smt'], 'n.id_kelas' => $classId]);
+        if ($mapelId > 0) $this->ci->db->where('n.id_mapel', $mapelId);
+        foreach ($this->ci->db->get()->result() as $row) { $km[(int)$row->id_siswa][(int)$row->id_mapel] = $row; $subjects[(int)$row->id_mapel] = $row->nama_mapel; }
+        $this->ci->db->select('a.*,m.nama_mapel')->from('rapor_nilai_akhir a')->join('master_mapel m', 'm.id_mapel=a.id_mapel', 'left')->where(['a.id_tp' => $period['id_tp'], 'a.id_smt' => $period['id_smt'], 'a.id_kelas' => $classId]);
+        if ($mapelId > 0) $this->ci->db->where('a.id_mapel', $mapelId);
+        foreach ($this->ci->db->get()->result() as $row) { $k13[(int)$row->id_siswa][(int)$row->id_mapel] = $row; $subjects[(int)$row->id_mapel] = $row->nama_mapel; }
+        $rows = [];
+        foreach ($students as $student) {
+            $sid = (int)$student->id_siswa; $kmValues = $km[$sid] ?? []; $k13Values = $k13[$sid] ?? [];
+            $rows[] = [
+                'id_siswa' => $sid, 'nama_siswa' => $student->nama, 'nis' => $student->nis, 'nama_kelas' => $class->nama_kelas,
+                'km' => array_map(function ($row) { return ['nilai' => (float)$row->nilai_akhir, 'predikat' => $row->nilai_akhir !== null ? $this->predikat($row->nilai_akhir) : '-']; }, $kmValues),
+                'k13' => array_map(function ($row) { return ['nilai' => (float)($row->akhir ?? $row->nilai), 'predikat' => $row->predikat ?: $this->predikat($row->akhir ?? $row->nilai)]; }, $k13Values),
+                'rata_km' => $kmValues ? round(array_sum(array_map(function ($row) { return (float)$row->nilai_akhir; }, $kmValues)) / count($kmValues), 2) : null,
+                'rata_k13' => $k13Values ? round(array_sum(array_map(function ($row) { return (float)($row->akhir ?? $row->nilai); }, $k13Values)) / count($k13Values), 2) : null,
+            ];
+        }
+        return ['type' => $type, 'title' => $type === 'dkn' ? 'Daftar Kumpulan Nilai (DKN)' : 'Leger Nilai', 'period' => $period, 'kelas' => $class, 'mapel' => $mapelId ? $subjects[$mapelId] ?? '' : '', 'subjects' => $subjects, 'items' => $rows];
+    }
+
+    protected function csvSafe($value): string
+    {
+        $text = (string)$value;
+        return preg_match('/^[=+\-@]/', $text) ? "'" . $text : $text;
+    }
+
+    protected function rdmDataset($user, int $classId, int $mapelId, string $source, string $format): array
+    {
+        if (!in_array($source, ['gabungan', 'rapor', 'cbt', 'km'], true)) throw new Rapor_exception('Sumber nilai RDM tidak valid.');
+        if (!in_array($format, ['rdm_pas', 'rdm_harian', 'erapor_km', 'rdm_master_siswa'], true)) throw new Rapor_exception('Format RDM tidak valid.');
+        if ($format === 'rdm_master_siswa') {
+            if (!$this->auth->globalManager($user) && !in_array($classId, $this->auth->waliClassIds($user), true)) throw new Rapor_exception('Ekspor master siswa hanya untuk Admin/Kepala/Wakil atau wali kelas.', 403, 'FORBIDDEN');
+        } else $this->assertClassAccess($user, $classId, $mapelId);
+        $period = $this->auth->period(); $students = $this->students($classId, $period); $ids = array_map(static function ($row) { return (int)$row->id_siswa; }, $students);
+        $class = $this->ci->db->get_where('master_kelas', ['id_kelas' => $classId])->row(); if (!$class) throw new Rapor_exception('Kelas tidak ditemukan.', 404, 'NOT_FOUND'); $mapel = $mapelId ? $this->ci->db->get_where('master_mapel', ['id_mapel' => $mapelId])->row() : null;
+        $km = []; $harian = []; $pts = []; $akhir = []; $cbt = [];
+        if ($ids && $mapelId > 0 && $source !== 'cbt') {
+            foreach ($this->ci->db->select('n.*')->from('rm_nilai_akhir n')->where(['n.id_tp' => $period['id_tp'], 'n.id_smt' => $period['id_smt'], 'n.id_kelas' => $classId, 'n.id_mapel' => $mapelId])->where_in('n.id_siswa', $ids)->get()->result() as $row) $km[(int)$row->id_siswa] = $row;
+            foreach ($this->ci->db->where(['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_kelas' => $classId, 'id_mapel' => $mapelId])->where_in('id_siswa', $ids)->get('rapor_nilai_harian')->result() as $row) $harian[(int)$row->id_siswa] = $row;
+            foreach ($this->ci->db->where(['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_kelas' => $classId, 'id_mapel' => $mapelId])->where_in('id_siswa', $ids)->get('rapor_nilai_pts')->result() as $row) $pts[(int)$row->id_siswa] = $row;
+            foreach ($this->ci->db->where(['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_kelas' => $classId, 'id_mapel' => $mapelId])->where_in('id_siswa', $ids)->get('rapor_nilai_akhir')->result() as $row) $akhir[(int)$row->id_siswa] = $row;
+        }
+        if ($ids && $mapelId > 0 && $source !== 'rapor') {
+            $rows = $this->ci->db->query('SELECT cn.id_siswa, AVG(COALESCE(cn.pg_nilai,0)+COALESCE(cn.kompleks_nilai,0)+COALESCE(cn.jodohkan_nilai,0)+COALESCE(cn.isian_nilai,0)+COALESCE(cn.essai_nilai,0)) AS nilai FROM cbt_nilai cn JOIN cbt_jadwal cj ON cj.id_jadwal=cn.id_jadwal JOIN cbt_bank_soal cb ON cb.id_bank=cj.id_bank WHERE cb.bank_mapel_id=? AND cj.id_tp=? AND cj.id_smt=? GROUP BY cn.id_siswa', [$mapelId, $period['id_tp'], $period['id_smt']])->result();
+            foreach ($rows as $row) if (in_array((int)$row->id_siswa, $ids, true)) $cbt[(int)$row->id_siswa] = round((float)$row->nilai, 2);
+        }
+        $data = [];
+        foreach ($students as $index => $student) {
+            $sid = (int)$student->id_siswa; $nisn = preg_replace('/[^0-9]/', '', (string)$student->nisn); $nisn = $nisn !== '' ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : '';
+            $base = [$index + 1, $nisn, $student->nis, $student->nama];
+            if ($format === 'rdm_master_siswa') { $data[] = array_merge($base, [$student->jenis_kelamin ?: '-', $student->tempat_lahir ?: '-', $student->tanggal_lahir ?: '-', $class->nama_kelas ?? '-', $student->nohp_ayah ?: ($student->nohp_ibu ?: '-')]); continue; }
+            $kmRow = $km[$sid] ?? null; $h = $harian[$sid] ?? null; $p = $pts[$sid] ?? null; $a = $akhir[$sid] ?? null; $cbtNilai = $cbt[$sid] ?? null;
+            $harianNilai = $h && is_numeric($h->p_rata_rata) ? (float)$h->p_rata_rata : ''; $ptsNilai = $p && is_numeric($p->nilai) ? (float)$p->nilai : ''; $pasNilai = $a && is_numeric($a->nilai) ? (float)$a->nilai : '';
+            $final = $a && is_numeric($a->akhir) ? (float)$a->akhir : '';
+            if ($source === 'km' || $format === 'erapor_km') { $harianNilai = $kmRow && is_numeric($kmRow->nilai_sumatif_lingkup) ? (float)$kmRow->nilai_sumatif_lingkup : ''; $ptsNilai = $kmRow && is_numeric($kmRow->nilai_sas) ? (float)$kmRow->nilai_sas : ''; $pasNilai = $kmRow && is_numeric($kmRow->nilai_akhir) ? (float)$kmRow->nilai_akhir : ''; $final = $pasNilai; }
+            if ($source === 'cbt') { $harianNilai = $ptsNilai = $pasNilai = $final = $cbtNilai ?? ''; }
+            elseif ($source === 'gabungan' && $final === '' && $cbtNilai !== null) $final = $cbtNilai;
+            $description = $format === 'erapor_km' && $kmRow ? ($kmRow->deskripsi_tertinggi ?? '') : ($h->p_deskripsi ?? '');
+            if ($format === 'rdm_harian') $data[] = array_merge($base, [$h ? $h->p1 : '', $h ? $h->p2 : '', $h ? $h->p3 : '', $h ? $h->p4 : '', $harianNilai, $description]);
+            elseif ($format === 'erapor_km') $data[] = [$index + 1, $nisn, $student->nama, $final, $description, $final !== '' && $final < 75 ? 'Perlu bimbingan lebih lanjut.' : '-'];
+            else $data[] = array_merge($base, [$harianNilai, $ptsNilai, $pasNilai, $final, $this->predikat($final), $description]);
+        }
+        $setting = $this->ci->dashboard->getSetting(); $school = $setting->sekolah ?? 'Madrasah'; $className = $class->nama_kelas ?? 'Kelas'; $subjectName = $mapel->nama_mapel ?? 'Mapel';
+        $headers = $format === 'rdm_harian' ? ['No', 'NISN', 'NIS', 'Nama Siswa', 'PH-1', 'PH-2', 'PH-3', 'PH-4', 'Rata-Rata Harian', 'Keterangan'] : ($format === 'erapor_km' ? ['No', 'NISN', 'Nama Peserta Didik', 'Nilai Akhir', 'Capaian Kompetensi Tertinggi', 'Capaian Perlu Bimbingan'] : ($format === 'rdm_master_siswa' ? ['No', 'NISN', 'NIS', 'Nama Lengkap', 'L/P', 'Tempat Lahir', 'Tanggal Lahir', 'Rombel / Kelas', 'No HP Ortu'] : ['No', 'NISN', 'NIS', 'Nama Siswa', 'Nilai Harian', 'Nilai PTS', 'Nilai PAS', 'Nilai Akhir', 'Predikat', 'Deskripsi Capaian']));
+        $meta = [["EXPOR RDM / E-RAPOR — {$school}"], ["Kelas: {$className}", "Mata Pelajaran: {$subjectName}", "TP: {$period['tahun']}", "Semester: {$period['semester']}", 'Sumber: ' . strtoupper($source)], ['']];
+        $sheet = $format === 'rdm_harian' ? 'RDM Nilai Harian' : ($format === 'erapor_km' ? 'e-Rapor KM' : ($format === 'rdm_master_siswa' ? 'Master Siswa RDM' : 'RDM Nilai PAS'));
+        $prefix = $format === 'rdm_harian' ? 'RDM_Nilai_Harian' : ($format === 'erapor_km' ? 'eRapor_KM' : ($format === 'rdm_master_siswa' ? 'Master_Siswa_RDM' : 'RDM_Nilai_PAS'));
+        $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', "{$prefix}_{$className}_{$subjectName}_" . date('Ymd'));
+        return compact('headers', 'data', 'meta', 'sheet', 'filename');
+    }
+
+    public function exportRdm($user, int $classId, int $mapelId, string $source, string $format): array
+    {
+        $dataset = $this->rdmDataset($user, $classId, $mapelId, $source, $format);
+        $writer = new SimpleXlsxWriter(); $typed = [];
+        foreach ($dataset['data'] as $row) {
+            $typedRow = [];
+            foreach ($row as $column => $value) {
+                $header = $dataset['headers'][$column] ?? '';
+                $typedRow[] = ['v' => $value, 't' => in_array($header, ['NIS', 'NISN'], true) ? 's' : (is_numeric($value) ? 'n' : 's')];
+            }
+            $typed[] = $typedRow;
+        }
+        return ['bytes' => $writer->buildXlsx($dataset['sheet'], $dataset['meta'], $dataset['headers'], $typed), 'filename' => $dataset['filename'] . '.xlsx', 'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'];
+    }
+
+    public function exportRdmCsv($user, int $classId, int $mapelId, string $source, string $format): array
+    {
+        $dataset = $this->rdmDataset($user, $classId, $mapelId, $source, $format);
+        $stream = fopen('php://temp', 'w+'); fputcsv($stream, $dataset['headers']);
+        foreach ($dataset['data'] as $row) fputcsv($stream, array_map([$this, 'csvSafe'], $row));
+        rewind($stream); $bytes = stream_get_contents($stream); fclose($stream);
+        return ['bytes' => $bytes, 'filename' => $dataset['filename'] . '.csv', 'mime' => 'text/csv; charset=utf-8'];
+    }
+}
