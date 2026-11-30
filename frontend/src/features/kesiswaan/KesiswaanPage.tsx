@@ -1,11 +1,13 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpenCheck, ClipboardCheck, Flag, HeartPulse, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldAlert, Trash2, Trophy, Users } from 'lucide-react'
+import { BookOpenCheck, BriefcaseBusiness, ClipboardCheck, Flag, HeartPulse, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldAlert, Trash2, Trophy, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
+import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
+import PklTab from './PklTab'
 
 type Resource = 'prestasi' | 'osim' | 'layanan' | 'proker' | 'matsama' | 'jurnal' | 'tppk'
 type FormValues = Record<string, string | number | null>
@@ -53,15 +55,18 @@ function Select({ label, value, onChange, children }: { label: string; value: st
   return <label className="space-y-1 text-xs font-semibold"><span>{label}</span><select className={inputClass} value={value} onChange={(event) => onChange(event.target.value)}>{children}</select></label>
 }
 
-export default function KesiswaanPage() {
+export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient()
   const { toast } = useToast()
+  const terms = boot.school.terminology
+  const labels = { ...resourceLabels, osim: `${terms.student_organization} & Kegiatan`, matsama: terms.orientation }
   const [tab, setTab] = useState<Resource>('prestasi')
   const [q, setQ] = useState('')
   const [activeResource, setActiveResource] = useState<Resource | null>(null)
   const [editId, setEditId] = useState(0)
   const [forms, setForms] = useState(defaultForms)
   const [deleteTarget, setDeleteTarget] = useState<{ resource: Resource; id: number; label: string } | null>(null)
+  const [showPkl, setShowPkl] = useState(false)
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['kesiswaan-overview'],
@@ -137,32 +142,35 @@ export default function KesiswaanPage() {
   }
   const statCards = [
     { label: 'Talenta & Prestasi (OMI)', value: data.stats.prestasi_total.toLocaleString('id-ID'), hint: `${data.stats.prestasi_juara} raihan juara • KSM & MYRES`, icon: Trophy, tone: 'text-slate-900 dark:text-white' },
-    { label: 'OSIM & Ekstrakurikuler', value: (data.stats.osim_pengurus + data.stats.osim_kegiatan).toLocaleString('id-ID'), hint: `${data.stats.ekstra_total} ekskul • ${data.stats.jurnal_ekskul} jurnal latihan`, icon: Flag, tone: 'text-teal-nos' },
+    { label: `${terms.student_organization} & Ekstrakurikuler`, value: (data.stats.osim_pengurus + data.stats.osim_kegiatan).toLocaleString('id-ID'), hint: `${data.stats.ekstra_total} ekskul • ${data.stats.jurnal_ekskul} jurnal latihan`, icon: Flag, tone: 'text-teal-nos' },
     { label: 'PIP, Beasiswa & UKS', value: (data.stats.pip_total + data.stats.uks_total + data.stats.mutasi_total).toLocaleString('id-ID'), hint: `${data.stats.pip_total} PIP/Beasiswa • ${data.stats.uks_total} layanan UKS`, icon: HeartPulse, tone: 'text-sky-600 dark:text-sky-400' },
     { label: 'Program Kerja Kesiswaan', value: `${data.proker_stats.avg_persen}%`, hint: `${data.proker_stats.selesai} dari ${data.proker_stats.total} proker tuntas`, icon: ClipboardCheck, tone: 'text-amber-600 dark:text-amber-400' },
   ]
   const tabs: Array<{ id: Resource; label: string; icon: ReactNode; count: number }> = [
     { id: 'prestasi', label: 'Talenta & Prestasi', icon: <Trophy size={14} />, count: data.prestasi_list.length },
-    { id: 'osim', label: 'OSIM & Kegiatan', icon: <Flag size={14} />, count: data.osim_list.length },
+    { id: 'osim', label: `${terms.student_organization} & Kegiatan`, icon: <Flag size={14} />, count: data.osim_list.length },
     { id: 'layanan', label: 'Layanan Siswa', icon: <HeartPulse size={14} />, count: data.layanan_list.length },
     { id: 'proker', label: 'Program Kerja', icon: <ClipboardCheck size={14} />, count: data.proker_list.length },
     { id: 'jurnal', label: 'Jurnal Ekskul', icon: <BookOpenCheck size={14} />, count: data.jurnal_list.length },
-    { id: 'matsama', label: 'MATSAMA', icon: <Users size={14} />, count: data.matsama_list.length },
+    { id: 'matsama', label: terms.orientation, icon: <Users size={14} />, count: data.matsama_list.length },
     ...(data.can_view_sensitive ? [{ id: 'tppk' as Resource, label: 'TPPK', icon: <ShieldAlert size={14} />, count: data.tppk_list.length }] : []),
   ]
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Trophy size={22} className="text-teal-nos" /> Kesiswaan, Talenta & OSIM</span>} description="Program kerja, prestasi, OSIM, layanan siswa, MATSAMA, jurnal ekskul, dan TPPK." actions={<>
+    <PageHeader title={<span className="flex items-center gap-2"><Trophy size={22} className="text-teal-nos" /> Kesiswaan, Talenta &amp; {terms.student_organization}</span>} description={`Program kerja, prestasi, ${terms.student_organization}, layanan siswa, ${terms.orientation}, jurnal ekskul, dan TPPK.`} actions={<>
       <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
-      {canWrite(tab) && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {resourceLabels[tab]}</Button>}
+      {canWrite(tab) && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {labels[tab]}</Button>}
     </>} />
 
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
 
     <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
       {tabs.map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon} {item.label} ({item.count})</Button>)}
+      {terms.industry_internship && <Button size="sm" variant={showPkl ? 'primary' : 'outline'} onClick={() => setShowPkl((current) => !current)}><BriefcaseBusiness size={14} /> {terms.industry_internship}</Button>}
       <div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data kesiswaan..." className="pl-8" /></div>
     </div>
+
+    {showPkl && terms.industry_internship && <PklTab students={data.siswa_options} canManage={data.can_manage} />}
 
     {tab === 'prestasi' && <DataTable<PrestasiItem> rows={filtered.prestasi as PrestasiItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada prestasi/lomba" emptyDescription="Catatan delegasi, pembinaan, dan capaian siswa." columns={[
       { key: 'siswa', header: 'Siswa Peserta', render: (row) => <div><div className="font-bold">{row.nama_siswa || `Siswa #${row.id_siswa}`}</div><div className="text-xs text-[var(--muted)]">NIS: {row.nis || '-'}</div></div> },
@@ -172,7 +180,7 @@ export default function KesiswaanPage() {
       ...actionColumns<PrestasiItem>('prestasi'),
     ]} />}
 
-    {tab === 'osim' && <DataTable<OsimItem> rows={filtered.osim as OsimItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada data OSIM" emptyDescription="Struktur pengurus dan agenda kepemimpinan siswa." columns={[
+    {tab === 'osim' && <DataTable<OsimItem> rows={filtered.osim as OsimItem[]} getRowKey={(row) => row.id} emptyTitle={`Belum ada data ${terms.student_organization}`} emptyDescription="Struktur pengurus dan agenda kepemimpinan siswa." columns={[
       { key: 'jenis', header: 'Kategori', render: (row) => <Badge tone={row.jenis === 'pengurus' ? 'info' : 'warning'}>{row.jenis.toUpperCase()}</Badge> },
       { key: 'nama', header: 'Jabatan / Nama Kegiatan', render: (row) => <div><div className="font-bold">{row.nama_kegiatan || row.jabatan_sekbid}</div><div className="text-xs text-[var(--muted)]">{[row.jabatan_sekbid, row.nama_siswa ? `Siswa: ${row.nama_siswa}` : ''].filter(Boolean).join(' • ')}</div></div> },
       { key: 'tanggal', header: 'Tanggal', render: (row) => row.tanggal },
@@ -206,7 +214,7 @@ export default function KesiswaanPage() {
       ...actionColumns<JurnalItem>('jurnal'),
     ]} />}
 
-    {tab === 'matsama' && <DataTable<MatsamaItem> rows={filtered.matsama as MatsamaItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada agenda MATSAMA" emptyDescription="Agenda Masa Ta'aruf Siswa Madrasah." columns={[
+    {tab === 'matsama' && <DataTable<MatsamaItem> rows={filtered.matsama as MatsamaItem[]} getRowKey={(row) => row.id} emptyTitle={`Belum ada agenda ${terms.orientation}`} emptyDescription={`Agenda ${terms.orientation}.`} columns={[
       { key: 'hari', header: 'Hari & Tanggal', render: (row) => <div><Badge tone="info">Hari {row.hari_ke}</Badge><div className="mt-1 text-xs text-[var(--muted)]">{row.tanggal} • {row.waktu}</div></div> },
       { key: 'materi', header: 'Materi', render: (row) => <div><div className="font-bold">{row.materi}</div><div className="text-xs text-[var(--muted)]">{labelText(row.kategori)}</div></div> },
       { key: 'pemateri', header: 'Pemateri / Tempat', render: (row) => <div className="text-xs"><div>{row.pemateri || '-'}</div><div className="text-[var(--muted)]">{row.tempat}</div></div> },
@@ -223,7 +231,7 @@ export default function KesiswaanPage() {
       ...actionColumns<TppkItem>('tppk'),
     ]} />}
 
-    {activeResource && <Dialog open onClose={() => setActiveResource(null)} title={`${editId ? 'Edit' : 'Tambah'} ${resourceLabels[activeResource]}`}>
+    {activeResource && <Dialog open onClose={() => setActiveResource(null)} title={`${editId ? 'Edit' : 'Tambah'} ${labels[activeResource]}`}>
       <form onSubmit={(event) => submitForm(event, activeResource)} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
         {activeResource === 'tppk' && <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-2 text-xs text-amber-700 dark:text-amber-300"><LockKeyhole size={13} className="mr-1 inline" /> Data kasus bersifat rahasia dan hanya dapat diakses role yang berwenang.</div>}
         {activeResource === 'prestasi' && <>

@@ -3,6 +3,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
 require_once __DIR__ . '/../libraries/Master_siswa_spreadsheet.php';
+require_once __DIR__ . '/../libraries/Master_smart_import_service.php';
+require_once __DIR__ . '/../libraries/Account_generation_service.php';
 
 /**
  * Api_v1_master — modular academic master data API.
@@ -14,6 +16,7 @@ class Api_v1_master extends CI_Controller
 
     protected $jsonBody = null;
     protected $authUser = null;
+    protected $importClassesCreated = 0;
     protected $idKeys = [
         'tp' => 'id_tp', 'smt' => 'id_smt', 'jurusan' => 'id_jurusan',
         'mapel' => 'id_mapel', 'ekstra' => 'id_ekstra', 'kelas' => 'id_kelas',
@@ -59,6 +62,8 @@ class Api_v1_master extends CI_Controller
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('upload', null, 'upload');
         $this->load->library('Master_siswa_spreadsheet', null, 'spreadsheet');
+        $this->load->library('Master_smart_import_service', null, 'smart_import');
+        $this->load->library('Account_generation_service', null, 'account_generation');
     }
 
     protected function periode(): array
@@ -877,6 +882,141 @@ class Api_v1_master extends CI_Controller
             }
         }
         $this->sendSuccess($report, $dryRun ? 'Pratinjau import selesai. Tidak ada data yang disimpan.' : 'Import siswa selesai dengan laporan validasi per baris.');
+    }
+
+    public function smartImportPreview()
+    {
+        $this->writePermission();
+        $entity = strtolower(trim((string)$this->input->post('entity_type', true)) ?: 'siswa');
+        $source = strtolower(trim((string)$this->input->post('source_mode', true)) ?: 'dapodik');
+        if (!in_array($entity, ['siswa', 'guru'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Tipe import harus siswa atau guru.');
+        if (!in_array($source, ['dapodik', 'emis', 'custom', 'nos_template'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Mode sumber tidak valid.');
+        try { $preview = $this->smart_import->previewFile($_FILES['file'] ?? [], $entity, $source); }
+        catch (Throwable $e) { $this->sendError(422, 'INVALID_FILE', $e->getMessage()); }
+        $this->sendSuccess($preview, 'Header berkas dan saran pemetaan kolom berhasil dimuat.');
+    }
+
+    public function smartImportRun()
+    {
+        $this->writePermission();
+        $entity = strtolower(trim((string)$this->input->post('entity_type', true)) ?: 'siswa');
+        $source = strtolower(trim((string)$this->input->post('source_mode', true)) ?: 'dapodik');
+        if (!in_array($entity, ['siswa', 'guru'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Tipe import harus siswa atau guru.');
+        if (!in_array($source, ['dapodik', 'emis', 'custom', 'nos_template'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Mode sumber tidak valid.');
+        $mappingInput = $this->input->post('mapping', false);
+        $mapping = is_array($mappingInput) ? $mappingInput : (json_decode((string)$mappingInput, true) ?: []);
+        try { $prepared = $this->smart_import->prepareFile($_FILES['file'] ?? [], $entity, $source, $mapping); }
+        catch (Throwable $e) { $this->sendError(422, 'INVALID_FILE', $e->getMessage()); }
+        $dryRun = $this->truthy($this->input->post('dry_run'));
+        $autoRombel = $this->truthy($this->input->post('auto_create_rombel'));
+        $autoAccounts = $this->truthy($this->input->post('auto_generate_accounts'));
+        $this->importClassesCreated = 0;
+        $report = ['dry_run' => $dryRun, 'entity_type' => $entity, 'source_mode' => $source, 'mapping' => $prepared['mapping'], 'total_rows' => count($prepared['records']), 'valid_count' => 0, 'invalid_count' => 0, 'created' => 0, 'updated' => 0, 'classes_created' => 0, 'accounts' => [], 'errors' => [], 'warnings' => [], 'processed' => [], 'normalized_preview' => []];
+        $valid = []; $seen = []; $classNames = [];
+        foreach ($prepared['records'] as $record) {
+            $rowNo = $record['row']; $values = $record['values']; $errors = $record['warnings'];
+            if ($entity === 'siswa') {
+                $nisn = preg_replace('/\D/', '', (string)($values['nisn'] ?? '')); $nis = trim((string)($values['nis'] ?? ''));
+                if ($nisn !== '' && isset($seen['nisn'][$nisn])) $errors['nisn'] = ['NISN duplikat dalam berkas.'];
+                if ($nis !== '' && isset($seen['nis'][$nis])) $errors['nis'] = ['NIS duplikat dalam berkas.'];
+                $byNisn = $nisn !== '' ? $this->db->get_where('master_siswa', ['nisn' => $nisn])->row() : null;
+                $byNis = $nis !== '' ? $this->db->get_where('master_siswa', ['nis' => $nis])->row() : null;
+                if ($byNisn && $byNis && (int)$byNisn->id_siswa !== (int)$byNis->id_siswa) $errors['nis'] = ['NIS dan NISN mengarah ke siswa berbeda.'];
+                $existing = $byNisn ?: $byNis;
+                if ($nisn !== '') $seen['nisn'][$nisn] = true;
+                if ($nis !== '') $seen['nis'][$nis] = true;
+                $rombel = trim((string)($values['rombel'] ?? ''));
+                if ($autoRombel && $rombel !== '') $classNames[strtolower($rombel)] = $rombel;
+            } else {
+                $nip = trim((string)($values['nip'] ?? '')); $nuptk = trim((string)($values['nuptk'] ?? ''));
+                if ($nip !== '' && isset($seen['nip'][$nip])) $errors['nip'] = ['NIP duplikat dalam berkas.'];
+                if ($nuptk !== '' && isset($seen['nuptk'][$nuptk])) $errors['nuptk'] = ['NUPTK duplikat dalam berkas.'];
+                $existing = $nip !== '' ? $this->db->get_where('master_guru', ['nip' => $nip])->row() : null;
+                if (!$existing && $nuptk !== '') $existing = $this->db->get_where('master_guru', ['nuptk' => $nuptk])->row();
+                if ($nip !== '') $seen['nip'][$nip] = true;
+                if ($nuptk !== '') $seen['nuptk'][$nuptk] = true;
+            }
+            [$payload, $validationErrors] = $this->profilePayload($entity, $values, $existing ?? null);
+            $errors = array_merge($errors, $validationErrors);
+            if ($errors) { $report['invalid_count']++; $report['errors'][] = ['row' => $rowNo, 'nama' => (string)($values['nama'] ?? $values['nama_guru'] ?? ''), 'messages' => $errors]; continue; }
+            $valid[] = ['row' => $rowNo, 'existing' => $existing ?? null, 'payload' => $payload, 'values' => $values];
+            if (count($report['normalized_preview']) < 10) $report['normalized_preview'][] = ['row' => $rowNo, 'values' => $values];
+        }
+        $report['valid_count'] = count($valid);
+        $report['would_create_classes'] = $autoRombel ? array_values($classNames) : [];
+        if (!$dryRun && $valid) {
+            $this->db->trans_begin();
+            try {
+                foreach ($valid as $entry) {
+                    $existing = $entry['existing']; $payload = $entry['payload'];
+                    if ($entity === 'siswa') {
+                        if ($existing) { $id = (int)$existing->id_siswa; $this->db->where('id_siswa', $id)->update('master_siswa', $payload); $action = 'updated'; $report['updated']++; }
+                        else { $this->db->insert('master_siswa', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
+                        $this->syncBookForStudent($id);
+                        $rombel = trim((string)($entry['values']['rombel'] ?? ''));
+                        if ($autoRombel && $rombel !== '') { $classId = $this->findOrCreateImportClass($rombel); $this->placeImportedStudent($id, $classId); }
+                        $report['processed'][] = ['row' => $entry['row'], 'id_siswa' => $id, 'nama' => $payload['nama'], 'action' => $action];
+                    } else {
+                        if ($existing) { $id = (int)$existing->id_guru; $this->db->where('id_guru', $id)->update('master_guru', $payload); $action = 'updated'; $report['updated']++; }
+                        else { $this->db->insert('master_guru', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
+                        $report['processed'][] = ['row' => $entry['row'], 'id_guru' => $id, 'nama' => $payload['nama_guru'], 'action' => $action];
+                    }
+                }
+                if ($this->db->trans_status() === false) throw new RuntimeException('Transaksi import gagal.');
+                $this->db->trans_commit();
+            } catch (Throwable $e) {
+                $this->db->trans_rollback();
+                $this->sendError(500, 'IMPORT_FAILED', 'Import dibatalkan karena kesalahan database.');
+            }
+            if ($autoAccounts) {
+                foreach ($report['processed'] as $processed) {
+                    if ($entity === 'siswa') {
+                        $report['accounts'][] = $this->account_generation->generateStudent((int)$processed['id_siswa']);
+                        foreach ($this->account_generation->generateParents((int)$processed['id_siswa']) as $account) $report['accounts'][] = $account;
+                    } else $report['accounts'][] = $this->account_generation->generateTeacher((int)$processed['id_guru']);
+                }
+            }
+        }
+        $report['classes_created'] = $this->importClassesCreated;
+        $this->sendSuccess($report, $dryRun ? 'Dry-run selesai. Tidak ada data yang disimpan.' : 'Smart import selesai.');
+    }
+
+    protected function findOrCreateImportClass(string $name): int
+    {
+        $name = mb_substr(trim($name), 0, 30);
+        $p = $this->periode();
+        $row = $this->db->get_where('master_kelas', ['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'nama_kelas' => $name])->row();
+        if ($row) return (int)$row->id_kelas;
+        $level = $this->db->select('id_level')->order_by('id_level')->limit(1)->get('level_kelas')->row();
+        $kode = strtoupper(preg_replace('/[^A-Za-z0-9]+/', '-', $name) ?: 'ROMBEL');
+        $this->db->insert('master_kelas', ['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'nama_kelas' => $name, 'kode_kelas' => mb_substr($kode, 0, 20), 'level_id' => (int)($level->id_level ?? 1), 'guru_id' => null, 'set_siswa' => '1']);
+        $this->importClassesCreated++;
+        return (int)$this->db->insert_id();
+    }
+
+    protected function placeImportedStudent(int $studentId, int $classId): void
+    {
+        $p = $this->periode();
+        $existing = $this->db->get_where('kelas_siswa', ['id_siswa' => $studentId, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->row();
+        if ($existing) { $this->db->where('id_kelas_siswa', (int)$existing->id_kelas_siswa)->update('kelas_siswa', ['id_kelas' => $classId]); return; }
+        $max = (int)$this->db->select('COALESCE(MAX(id_kelas_siswa),0) AS max_id')->get('kelas_siswa')->row()->max_id;
+        $this->db->insert('kelas_siswa', ['id_kelas_siswa' => $max + 1, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_siswa' => $studentId, 'id_kelas' => $classId]);
+    }
+
+    public function guruImport()
+    {
+        $_POST['entity_type'] = 'guru';
+        $this->smartImportRun();
+    }
+
+    public function importTemplate()
+    {
+        $this->readPermission(true);
+        $entity = strtolower((string)$this->input->get('type', true)) === 'guru' ? 'guru' : 'siswa';
+        $format = strtolower((string)$this->input->get('format', true)) === 'csv' ? 'csv' : 'xlsx';
+        $headers = $entity === 'guru' ? ['nama_guru', 'nip', 'nuptk', 'no_ktp', 'jenis_kelamin', 'tempat_lahir', 'tgl_lahir', 'agama', 'email', 'no_hp', 'alamat_jalan'] : $this->exportHeaders();
+        $example = $entity === 'guru' ? ['Guru Contoh', '198001012010011001', '1234567890123456', '1234567890123456', 'L', 'Kota', '1980-01-01', 'Islam', 'guru@example.com', '081234567890', 'Alamat Guru'] : ['0012345678', '2026001', 'Nama Contoh', 'L', '2026001', '1', '2026/2027', 'Kota', '2012-01-01', 'Islam', '081234567890', 'siswa@example.com', 'Alamat', '001', '002', 'Kelurahan', 'Kecamatan', 'Kabupaten', 'Provinsi', '12345', 'Nama Ayah', '081234567891', 'Nama Ibu', '081234567892', 'Nama Wali', '081234567893', '1234567890123456', 'Indonesia'];
+        $this->downloadSpreadsheet('Template_Smart_Import_' . ucfirst($entity), $format, $headers, [$example]);
     }
 
     protected function exportHeaders(): array

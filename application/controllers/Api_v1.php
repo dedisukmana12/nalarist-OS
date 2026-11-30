@@ -21,6 +21,7 @@ class Api_v1 extends CI_Controller
         $this->load->library('Bk_authorization', null, 'bk_auth');
         $this->load->model('Bk_audit_model', 'bk_audit');
         $this->load->library('Api_v1_policy', null, 'api_policy');
+        $this->load->library('Settings_service', null, 'settings_service');
     }
 
     // ------------------------------------------------------------------
@@ -88,7 +89,9 @@ class Api_v1 extends CI_Controller
         }
 
         $s = $this->dashboard->getSetting();
+        $schoolProfile = $this->settings_service->schoolProfile();
         $features = defined('NOS_TENANT_FEATURES') ? json_decode(NOS_TENANT_FEATURES, true) : [];
+        $features = $this->settings_service->effectiveFeatures(is_array($features) ? $features : []);
 
         $this->sendSuccess([
             'user' => [
@@ -104,6 +107,10 @@ class Api_v1 extends CI_Controller
                 'nama'          => $s->sekolah ?? '',
                 'nama_aplikasi' => $s->nama_aplikasi ?? 'NOS',
                 'logo'          => !empty($s->logo_kiri) ? base_url($s->logo_kiri) : null,
+                'jenjang'       => $schoolProfile['jenjang_code'],
+                'network_preset' => $schoolProfile['network_preset'],
+                'terminology'   => $schoolProfile['terminology'],
+                'suggested_features' => $schoolProfile['suggested_features'],
             ],
             'tenant' => [
                 'code'     => defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default',

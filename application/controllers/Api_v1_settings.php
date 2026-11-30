@@ -66,4 +66,12 @@ class Api_v1_settings extends CI_Controller
             return $this->settings_service->onboardingStatus();
         }, 'Status penyiapan sekolah dimuat.');
     }
+
+    public function featurePreset()
+    {
+        $this->requirePostPermission('settings', 'manage');
+        $this->respond(function () {
+            return $this->settings_service->saveFeaturePreset($this->getJsonInput());
+        }, 'Preset fitur jenjang diterapkan.');
+    }
 }

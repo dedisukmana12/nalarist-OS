@@ -12,6 +12,7 @@ import { useToast } from '../../components/ui/Toast'
 import { ApiRowError, buildPagination, FormActions, FormField, invalidateMaster, MasterControls, selectClass, useDebounced, useMasterList } from './MasterShared'
 import type { GuruDetail, GuruRow, JabatanRow } from './types'
 import { positionLabels } from './types'
+import SmartImportPanel from './SmartImportPanel'
 
 const GuruSchema = z.object({
   nama_guru: z.string().trim().min(2, 'Nama guru minimal 2 karakter'), nip: z.string().trim().min(1, 'NIP wajib diisi'),
@@ -49,7 +50,7 @@ export default function TeacherTab({ canManage }: { canManage: boolean }) {
     { key: 'status', header: 'Status', render: (row: GuruRow) => <Badge tone={['1', 'aktif'].includes(String(row.status_aktif).toLowerCase()) ? 'success' : 'neutral'}>{row.status_pegawai || 'Guru'}</Badge> },
     ...(canManage ? [{ key: 'aksi', header: 'Aksi', render: (row: GuruRow) => <div className="flex justify-end gap-1.5"><Button size="sm" variant="outline" onClick={() => setAssignmentsFor(row)}><BriefcaseBusiness size={12} /> Tugas</Button><Button size="sm" variant="outline" onClick={() => { setEditing(row); setDialogOpen(true) }} aria-label="Edit guru"><Pencil size={12} /></Button><Button size="sm" variant="danger" disabled={row.jabatan_ids.length > 0} onClick={() => setDeleting(row)} aria-label="Hapus guru"><Trash2 size={12} /></Button></div> }] : []),
   ]
-  return <Card>
+  return <div className="space-y-4"><SmartImportPanel entity="guru" canManage={canManage} /><Card>
     <div className="flex items-center justify-between border-b border-[var(--border)] p-3"><div><div className="text-sm font-bold">Dewan Guru</div><div className="text-xs text-[var(--muted)]">Profil, foto, dan agregasi tugas/jabatan aktif</div></div>{canManage && <Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true) }}><Plus size={14} /> Tambah Guru</Button>}</div>
     <MasterControls search={search} onSearch={(value) => { setSearch(value); setPage(1) }} perPage={perPage} onPerPage={(value) => { setPerPage(value); setPage(1) }} onRefresh={() => list.refetch()} loading={list.isFetching} />
     <DataTable<GuruRow> rows={list.data?.data.items ?? []} columns={columns} getRowKey={(row) => row.id_guru} loading={list.isLoading} emptyTitle="Belum ada data guru" pagination={buildPagination(list.data?.meta, page, setPage, list.isFetching)} />
@@ -57,7 +58,7 @@ export default function TeacherTab({ canManage }: { canManage: boolean }) {
     <GuruDialog open={dialogOpen} onClose={() => { setDialogOpen(false); setEditing(null) }} guruId={editing?.id_guru ?? 0} />
     <ConfirmDialog open={Boolean(deleting)} onClose={() => setDeleting(null)} onConfirm={() => deleting && remove.mutate(deleting)} title="Hapus Profil Guru?" description="Hapus seluruh tugas/jabatan guru terlebih dahulu. Akun login tidak dihapus." confirmLabel="Hapus" loading={remove.isPending} />
     {assignmentsFor && <AssignmentDialog open onClose={() => setAssignmentsFor(null)} guru={assignmentsFor} />}
-  </Card>
+  </Card></div>
 }
 
 function GuruDialog({ open, onClose, guruId }: { open: boolean; onClose: () => void; guruId: number }) {

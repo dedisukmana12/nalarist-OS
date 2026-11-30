@@ -133,7 +133,7 @@ function AuthenticatedApp() {
         />
         <Route
           path="kesiswaan"
-          element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><KesiswaanPage /></Suspense>)}
+          element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><KesiswaanPage boot={data} /></Suspense>)}
         />
         <Route
           path="operasional"

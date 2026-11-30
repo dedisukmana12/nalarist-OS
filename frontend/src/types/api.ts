@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Terminology } from '../lib/terminology'
 
 export interface ApiMeta {
   tenant: string
@@ -82,7 +83,10 @@ export interface BootstrapData {
     jabatan: { id: number; ids: number[]; label: string; is_kepsek: boolean; is_waka: boolean; is_wali: boolean } | null
     permissions: UserPermissions
   }
-  school: { nama: string; nama_aplikasi: string; logo: string | null }
+  school: {
+    nama: string; nama_aplikasi: string; logo: string | null
+    jenjang: string; network_preset: string; terminology: Terminology; suggested_features: Record<string, boolean>
+  }
   tenant: { code: string; name: string; features: Record<string, boolean> }
   period: Period
   base_url: string

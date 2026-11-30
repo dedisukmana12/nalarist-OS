@@ -11,6 +11,14 @@ if (!function_exists('saas_features')) {
         $raw = defined('NOS_TENANT_FEATURES') ? NOS_TENANT_FEATURES : '{}';
         $arr = json_decode($raw, true);
         $parsed = is_array($arr) ? $arr : [];
+        if (function_exists('get_instance')) {
+            $CI =& get_instance();
+            if (isset($CI->db) && $CI->db->table_exists('school_feature_overrides')) {
+                foreach ($CI->db->get('school_feature_overrides')->result() as $row) {
+                    $parsed[$row->feature_key] = (bool)$row->enabled;
+                }
+            }
+        }
         return $parsed;
     }
 }

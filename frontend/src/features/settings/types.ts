@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import type { Terminology } from '../../lib/terminology'
 
 export interface SchoolProfile {
   id_setting: number
@@ -7,6 +8,11 @@ export interface SchoolProfile {
   nama_aplikasi: string
   jenjang: number
   jenjang_label: string
+  jenjang_code: string
+  network_preset: string
+  terminology: Terminology
+  feature_preset: Record<string, boolean>
+  suggested_features: Record<string, boolean>
   naungan: string
   npsn: string
   nss: string
@@ -29,6 +35,8 @@ export interface SchoolProfile {
   kop_url: string | null
   stempel_url: string | null
   jenjang_options: string[]
+  jenjang_code_options: Record<string, string>
+  network_preset_options: Record<string, string>
   naungan_options: string[]
 }
 
@@ -62,6 +70,8 @@ export const SchoolProfileSchema = z.object({
   sekolah: z.string().trim().min(1, 'Nama sekolah wajib diisi').max(50, 'Maksimal 50 karakter'),
   nama_aplikasi: z.string().trim().min(1, 'Nama aplikasi wajib diisi').max(100, 'Maksimal 100 karakter'),
   jenjang_label: z.string().min(1, 'Pilih jenjang'),
+  jenjang_code: z.string().min(1, 'Pilih kode jenjang'),
+  network_preset: z.string().min(1, 'Pilih preset jaringan'),
   naungan: z.string().min(1, 'Pilih naungan'),
   npsn: z.string().max(10, 'Maksimal 10 karakter').optional().or(z.literal('')),
   nss: z.string().max(20, 'Maksimal 20 karakter').optional().or(z.literal('')),

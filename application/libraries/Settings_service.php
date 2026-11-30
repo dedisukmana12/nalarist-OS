@@ -1,6 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/Portal_exception.php';
+require_once __DIR__ . '/School_terminology.php';
 
 /** School identity settings and five-step onboarding evaluation. */
 class Settings_service
@@ -38,8 +39,24 @@ class Settings_service
             `tanggal_rapor` DATE NULL,
             `kop_surat` LONGTEXT NULL,
             `stempel` LONGTEXT NULL,
+            `jenjang_code` VARCHAR(10) NULL,
+            `network_preset` VARCHAR(20) NULL,
             PRIMARY KEY (`id_setting`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $this->ensureMetaColumn('jenjang_code', 'VARCHAR(10) NULL');
+        $this->ensureMetaColumn('network_preset', 'VARCHAR(20) NULL');
+        $this->ci->db->query("CREATE TABLE IF NOT EXISTS `school_feature_overrides` (
+            `feature_key` VARCHAR(50) NOT NULL,
+            `enabled` TINYINT(1) NOT NULL DEFAULT 1,
+            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`feature_key`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+
+    protected function ensureMetaColumn(string $column, string $definition): void
+    {
+        $exists = $this->ci->db->query('SHOW COLUMNS FROM school_settings_meta LIKE ?', [$column])->row();
+        if (!$exists) $this->ci->db->query("ALTER TABLE school_settings_meta ADD COLUMN `{$column}` {$definition}");
     }
 
     protected function settingRow(): object
@@ -61,6 +78,8 @@ class Settings_service
             'tanggal_rapor' => null,
             'kop_surat' => null,
             'stempel' => null,
+            'jenjang_code' => null,
+            'network_preset' => null,
         ];
     }
 
@@ -68,6 +87,10 @@ class Settings_service
     {
         $row = $this->settingRow();
         $meta = $this->metaRow((int)$row->id_setting);
+        $jenjangCode = $this->resolveJenjangCode($row, $meta);
+        $networkPreset = School_terminology::normalizeNetwork($meta->network_preset ?? 'umum');
+        $terminology = School_terminology::labels($jenjangCode, $networkPreset);
+        $featurePreset = School_terminology::featurePreset($jenjangCode, $networkPreset);
         return [
             'id_setting' => (int)$row->id_setting,
             'kode_sekolah' => (string)($row->kode_sekolah ?? ''),
@@ -75,6 +98,11 @@ class Settings_service
             'nama_aplikasi' => (string)($row->nama_aplikasi ?? 'NOS'),
             'jenjang' => (int)($row->jenjang ?? 0),
             'jenjang_label' => (string)($meta->jenjang_label ?? $row->jenjang_label ?? ''),
+            'jenjang_code' => $jenjangCode,
+            'network_preset' => $networkPreset,
+            'terminology' => $terminology,
+            'feature_preset' => $featurePreset,
+            'suggested_features' => $featurePreset,
             'naungan' => (string)($meta->naungan ?? $row->naungan ?? ''),
             'npsn' => (string)($row->npsn ?? ''),
             'nss' => (string)($row->nss ?? ''),
@@ -97,6 +125,8 @@ class Settings_service
             'kop_url' => $this->fileUrl($meta->kop_surat ?? null),
             'stempel_url' => $this->fileUrl($meta->stempel ?? null),
             'jenjang_options' => array_keys($this->jenjang),
+            'jenjang_code_options' => School_terminology::jenjangOptions(),
+            'network_preset_options' => School_terminology::networkOptions(),
             'naungan_options' => $this->naungan,
         ];
     }
@@ -106,6 +136,12 @@ class Settings_service
         $row = $this->settingRow();
         $metaBefore = $this->metaRow((int)$row->id_setting);
         $jenjangLabel = $this->security->enumValue($input['jenjang_label'] ?? '', array_keys($this->jenjang), 'Jenjang');
+        $jenjangCodeInput = strtolower(trim((string)($input['jenjang_code'] ?? '')));
+        if ($jenjangCodeInput !== '' && !array_key_exists($jenjangCodeInput, School_terminology::jenjangOptions())) throw new Portal_exception('Jenjang tidak valid.');
+        $jenjangCode = School_terminology::normalizeJenjang($jenjangCodeInput !== '' ? $jenjangCodeInput : $jenjangLabel);
+        $networkInput = strtolower(trim((string)($input['network_preset'] ?? '')));
+        if ($networkInput !== '' && !array_key_exists($networkInput, School_terminology::networkOptions())) throw new Portal_exception('Preset jaringan tidak valid.');
+        $networkPreset = School_terminology::normalizeNetwork($networkInput !== '' ? $networkInput : 'umum');
         $naungan = $this->security->enumValue($input['naungan'] ?? '', $this->naungan, 'Naungan');
         $email = trim((string)($input['email'] ?? ''));
         if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) throw new Portal_exception('Email sekolah tidak valid.');
@@ -124,7 +160,7 @@ class Settings_service
             'kode_sekolah' => $this->security->optionalText($input['kode_sekolah'] ?? '', 10),
             'sekolah' => $this->security->text($input['sekolah'] ?? '', 'Nama sekolah', 50),
             'nama_aplikasi' => $this->security->text($input['nama_aplikasi'] ?? 'NOS', 'Nama aplikasi', 100),
-            'jenjang' => $this->jenjang[$jenjangLabel],
+            'jenjang' => $this->legacyJenjangId($jenjangCode, $jenjangLabel),
             'npsn' => $this->security->optionalText($input['npsn'] ?? '', 10),
             'nss' => $this->security->optionalText($input['nss'] ?? '', 20),
             'alamat' => $this->security->optionalText($input['alamat'] ?? '', 2000),
@@ -141,6 +177,8 @@ class Settings_service
         ];
         $metaPayload = [
             'jenjang_label' => $jenjangLabel,
+            'jenjang_code' => $jenjangCode,
+            'network_preset' => $networkPreset,
             'naungan' => $naungan,
             'kabupaten' => $this->security->optionalText($input['kabupaten'] ?? '', 100),
             'kota_rapor' => $this->security->optionalText($input['kota_rapor'] ?? '', 100),
@@ -184,6 +222,58 @@ class Settings_service
             $this->removeStoredFile($oldPath);
         }
         return $this->profile();
+    }
+
+    public function schoolProfile(): array
+    {
+        return $this->profile();
+    }
+
+    public function effectiveFeatures(array $base): array
+    {
+        if (!$this->ci->db->table_exists('school_feature_overrides')) return $base;
+        foreach ($this->ci->db->get('school_feature_overrides')->result() as $row) {
+            $base[$row->feature_key] = (bool)$row->enabled;
+        }
+        return $base;
+    }
+
+    public function saveFeaturePreset(array $input): array
+    {
+        $profile = $this->profile();
+        $jenjangInput = strtolower(trim((string)($input['jenjang_code'] ?? $profile['jenjang_code'])));
+        $networkInput = strtolower(trim((string)($input['network_preset'] ?? $profile['network_preset'])));
+        if (!array_key_exists($jenjangInput, School_terminology::jenjangOptions())) throw new Portal_exception('Jenjang tidak valid.');
+        if (!array_key_exists($networkInput, School_terminology::networkOptions())) throw new Portal_exception('Preset jaringan tidak valid.');
+        $jenjang = $jenjangInput;
+        $network = $networkInput;
+        $preset = School_terminology::featurePreset($jenjang, $network);
+        $packageFeatures = defined('NOS_TENANT_FEATURES') ? json_decode(NOS_TENANT_FEATURES, true) : [];
+        $packageFeatures = is_array($packageFeatures) ? $packageFeatures : [];
+        $this->ci->db->trans_begin();
+        foreach ($preset as $key => $enabled) {
+            $effective = $enabled && !array_key_exists($key, $packageFeatures);
+            if (array_key_exists($key, $packageFeatures)) $effective = $enabled && !empty($packageFeatures[$key]);
+            $this->ci->db->replace('school_feature_overrides', ['feature_key' => $key, 'enabled' => $effective ? 1 : 0]);
+        }
+        if ($this->ci->db->trans_status() === false) { $this->ci->db->trans_rollback(); throw new Portal_exception('Preset fitur gagal disimpan.', 500, 'SAVE_FAILED'); }
+        $this->ci->db->trans_commit();
+        return ['jenjang_code' => $jenjang, 'network_preset' => $network, 'preset' => $preset, 'features' => $this->effectiveFeatures($packageFeatures)];
+    }
+
+    protected function resolveJenjangCode(object $row, object $meta): string
+    {
+        if (!empty($meta->jenjang_code)) return School_terminology::normalizeJenjang($meta->jenjang_code);
+        if (!empty($meta->jenjang_label) || !empty($row->jenjang_label ?? '')) return School_terminology::normalizeJenjang($meta->jenjang_label ?? $row->jenjang_label);
+        $legacy = [1 => 'paud', 2 => 'sd', 3 => 'smp', 4 => 'sma', 5 => 'smk', 6 => 'bimbel'];
+        return $legacy[(int)($row->jenjang ?? 0)] ?? 'sd';
+    }
+
+    protected function legacyJenjangId(string $code, string $label): int
+    {
+        if (isset($this->jenjang[$label])) return $this->jenjang[$label];
+        $map = ['paud' => 1, 'sd' => 2, 'mi' => 2, 'smp' => 3, 'mts' => 3, 'sma' => 4, 'ma' => 4, 'smk' => 5, 'bimbel' => 6];
+        return $map[$code] ?? 2;
     }
 
     public function onboardingStatus(): array

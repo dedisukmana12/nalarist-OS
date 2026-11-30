@@ -132,6 +132,18 @@ $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
 $route['api/v1/settings/profile'] = 'api_v1_settings/profile';
 $route['api/v1/settings/profile/save'] = 'api_v1_settings/saveProfile';
 $route['api/v1/settings/onboarding-status'] = 'api_v1_settings/onboardingStatus';
+$route['api/v1/settings/feature-preset'] = 'api_v1_settings/featurePreset';
+
+// Modern Web REST API v1 — Batch 14: Multi-Jenjang Academic Features
+$route['api/v1/rapor/narasi'] = 'api_v1_batch14/narasiList';
+$route['api/v1/rapor/narasi/detail'] = 'api_v1_batch14/narasiDetail';
+$route['api/v1/rapor/narasi/save'] = 'api_v1_batch14/narasiSave';
+$route['api/v1/rapor/narasi/delete'] = 'api_v1_batch14/narasiDelete';
+$route['api/v1/rapor/narasi/print'] = 'api_v1_batch14/narasiPrint';
+$route['api/v1/kesiswaan/pkl'] = 'api_v1_batch14/pklOverview';
+$route['api/v1/kesiswaan/pkl/save'] = 'api_v1_batch14/pklSave';
+$route['api/v1/kesiswaan/pkl/delete'] = 'api_v1_batch14/pklDelete';
+$route['api/v1/kurikulum/supervisi-package'] = 'api_v1_batch14/supervisionPackage';
 $route['api/v1/eksekutif/summary'] = 'api_v1/eksekutif_summary';
 $route['api/v1/eksekutif/intervensi'] = 'api_v1/eksekutif_save_intervensi';
 $route['api/v1/eksekutif/intervensi/status'] = 'api_v1/eksekutif_update_intervensi';
@@ -562,6 +574,12 @@ $route['api/v1/kesiswaan/jurnal/save'] = 'api_v1/kesiswaan_save_jurnal';
 $route['api/v1/kesiswaan/jurnal/delete'] = 'api_v1/kesiswaan_delete_jurnal';
 $route['api/v1/kesiswaan/tppk/save'] = 'api_v1/kesiswaan_save_tppk';
 $route['api/v1/kesiswaan/tppk/delete'] = 'api_v1/kesiswaan_delete_tppk';
+
+// Modern Web REST API v1 — Batch 14: Smart Import Dapodik/EMIS
+$route['api/v1/master/import/preview'] = 'api_v1_master/smartImportPreview';
+$route['api/v1/master/import/run'] = 'api_v1_master/smartImportRun';
+$route['api/v1/master/import/template'] = 'api_v1_master/importTemplate';
+$route['api/v1/master/guru/import'] = 'api_v1_master/guruImport';
 
 // Modern Web REST API v1 — Batch 2: Academic Master Data (Modular Controller)
 $route['api/v1/master/stats'] = 'api_v1_master/stats';

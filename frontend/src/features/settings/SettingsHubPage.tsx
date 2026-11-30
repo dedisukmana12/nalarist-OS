@@ -13,10 +13,11 @@ import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, CardHeader, Input, PageHeader, Select, Skeleton, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { availableNavigation } from '../../app/navigation'
+import { featurePresetFor, terminologyFor } from '../../lib/terminology'
 import { SchoolProfileSchema, type OnboardingStatus, type SchoolProfileForm, type SchoolProfile } from './types'
 
 const emptyProfile: SchoolProfileForm = {
-  kode_sekolah: '', sekolah: '', nama_aplikasi: 'NOS', jenjang_label: '', naungan: '',
+  kode_sekolah: '', sekolah: '', nama_aplikasi: 'NOS', jenjang_label: '', jenjang_code: '', network_preset: 'umum', naungan: '',
   npsn: '', nss: '', alamat: '', desa: '', kecamatan: '', kabupaten: '', kota: '',
   provinsi: '', kode_pos: '', telp: '', email: '', web: '', kepsek: '', nip: '',
   kota_rapor: '', tanggal_rapor: '',
@@ -53,7 +54,7 @@ export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
     const profile = profileQuery.data
     form.reset({
       kode_sekolah: profile.kode_sekolah, sekolah: profile.sekolah, nama_aplikasi: profile.nama_aplikasi,
-      jenjang_label: profile.jenjang_label, naungan: profile.naungan, npsn: profile.npsn, nss: profile.nss,
+      jenjang_label: profile.jenjang_label, jenjang_code: profile.jenjang_code, network_preset: profile.network_preset, naungan: profile.naungan, npsn: profile.npsn, nss: profile.nss,
       alamat: profile.alamat, desa: profile.desa, kecamatan: profile.kecamatan, kabupaten: profile.kabupaten,
       kota: profile.kota, provinsi: profile.provinsi, kode_pos: profile.kode_pos, telp: profile.telp,
       email: profile.email, web: profile.web, kepsek: profile.kepsek, nip: profile.nip,
@@ -85,6 +86,13 @@ export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
   })
 
   const shortcuts = useMemo(() => availableNavigation(boot), [boot])
+  const presetPreview = featurePresetFor(form.watch('jenjang_code') || profileQuery.data?.jenjang_code || 'sd', form.watch('network_preset') || profileQuery.data?.network_preset || 'umum')
+  const terminologyPreview = terminologyFor(form.watch('jenjang_code') || profileQuery.data?.jenjang_code || 'sd', form.watch('network_preset') || profileQuery.data?.network_preset || 'umum')
+  const applyPreset = useMutation({
+    mutationFn: () => apiFetch('/settings/feature-preset', { method: 'POST', body: { jenjang_code: form.getValues('jenjang_code'), network_preset: form.getValues('network_preset') } }),
+    onSuccess: async () => { toast('Preset fitur jenjang diterapkan.', 'success'); await Promise.all([qc.invalidateQueries({ queryKey: ['bootstrap'] }), qc.invalidateQueries({ queryKey: ['settings-profile'] })]) },
+    onError: (error: Error) => toast(error.message, 'error'),
+  })
   const selectTab = (next: TabKey) => setSearchParams(next === 'profile' ? {} : { tab: next })
 
   return (
@@ -108,12 +116,25 @@ export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
         ) : (
           <form className="space-y-4" onSubmit={form.handleSubmit((values) => saveMutation.mutate(values))} noValidate>
             <Card>
+              <CardHeader className="flex items-center gap-2"><Layers3 size={15} /> Profil Jenjang &amp; Preset Jaringan</CardHeader>
+              <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
+                <Field label="Jenjang" required error={form.formState.errors.jenjang_code?.message}><Select {...form.register('jenjang_code')}>{Object.entries(profileQuery.data.jenjang_code_options).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</Select></Field>
+                <Field label="Preset jaringan" required error={form.formState.errors.network_preset?.message}><Select {...form.register('network_preset')}>{Object.entries(profileQuery.data.network_preset_options).map(([code, label]) => <option key={code} value={code}>{label}</option>)}</Select></Field>
+                <Field label="Kategori akademik legacy" required error={form.formState.errors.jenjang_label?.message}><Select {...form.register('jenjang_label')}>{profileQuery.data.jenjang_options.map((option) => <option key={option} value={option}>{option}</option>)}</Select></Field>
+              </div>
+              <div className="border-t border-[var(--border)] p-4">
+                <div className="flex flex-wrap items-center gap-2 text-xs"><Badge tone="info">{terminologyPreview.jenjang_label}</Badge><Badge tone="neutral">{terminologyPreview.network_label}</Badge><span className="text-[var(--muted)]">{terminologyPreview.student_organization} • {terminologyPreview.orientation} • {terminologyPreview.report_export}</span></div>
+                <div className="mt-3 flex flex-wrap gap-1.5">{Object.entries(presetPreview).map(([key, enabled]) => <Badge key={key} tone={enabled ? 'success' : 'neutral'}>{key.replace(/_/g, ' ')}: {enabled ? 'aktif' : 'nonaktif'}</Badge>)}</div>
+                <div className="mt-3 flex justify-end"><Button type="button" variant="outline" onClick={() => applyPreset.mutate()} disabled={applyPreset.isPending}><Sparkles size={14} /> Terapkan Preset Fitur</Button></div>
+              </div>
+            </Card>
+
+            <Card>
               <CardHeader className="flex items-center gap-2"><Building2 size={15} /> Identitas Sekolah</CardHeader>
               <div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-3">
                 <Field label="Nama sekolah" required error={form.formState.errors.sekolah?.message} className="sm:col-span-2"><Input {...form.register('sekolah')} maxLength={50} /></Field>
                 <Field label="Nama aplikasi" required error={form.formState.errors.nama_aplikasi?.message}><Input {...form.register('nama_aplikasi')} maxLength={100} /></Field>
                 <Field label="Kode sekolah" error={form.formState.errors.kode_sekolah?.message}><Input {...form.register('kode_sekolah')} maxLength={10} /></Field>
-                <Field label="Jenjang" required error={form.formState.errors.jenjang_label?.message}><Select {...form.register('jenjang_label')}><option value="">Pilih jenjang</option>{profileQuery.data.jenjang_options.map((option) => <option key={option} value={option}>{option}</option>)}</Select></Field>
                 <Field label="Naungan" required error={form.formState.errors.naungan?.message}><Select {...form.register('naungan')}><option value="">Pilih naungan</option>{profileQuery.data.naungan_options.map((option) => <option key={option} value={option}>{option}</option>)}</Select></Field>
                 <Field label="NPSN" error={form.formState.errors.npsn?.message}><Input {...form.register('npsn')} maxLength={10} inputMode="numeric" /></Field>
                 <Field label="NSS" error={form.formState.errors.nss?.message}><Input {...form.register('nss')} maxLength={20} inputMode="numeric" /></Field>

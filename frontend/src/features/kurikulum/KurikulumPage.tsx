@@ -27,14 +27,14 @@ export default function KurikulumPage({ boot }: { boot: BootstrapData }) {
   const data = query.data
   const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode; allowed: boolean }> = [
     { id: 'ringkasan', label: 'Ringkasan', icon: <LayoutDashboard size={14} />, allowed: true },
-    { id: 'dokumen', label: 'Dokumen KURMA/KSP', icon: <BookOpenCheck size={14} />, allowed: true },
+    { id: 'dokumen', label: boot.school.terminology.curriculum_document, icon: <BookOpenCheck size={14} />, allowed: true },
     { id: 'struktur', label: 'Struktur & Kokurikuler', icon: <Layers3 size={14} />, allowed: true },
     { id: 'kalender', label: 'Kalender & Evaluasi', icon: <CalendarDays size={14} />, allowed: true },
     { id: 'cp', label: 'Bank CP', icon: <BookMarked size={14} />, allowed: true },
     { id: 'perangkat', label: 'Perangkat Ajar', icon: <FileCheck2 size={14} />, allowed: canTeach },
     { id: 'proker', label: 'Program Kerja', icon: <ClipboardList size={14} />, allowed: canManage },
     { id: 'beban', label: 'Beban Kerja & SK', icon: <BarChart3 size={14} />, allowed: canManage },
-    { id: 'supervisi', label: 'Supervisi & MGMP', icon: <UsersRound size={14} />, allowed: canTeach },
+    { id: 'supervisi', label: `Supervisi & ${boot.school.terminology.supervision}`, icon: <UsersRound size={14} />, allowed: canTeach },
     { id: 'pleno', label: 'Pleno & Laporan', icon: <FileText size={14} />, allowed: canManage },
   ]
   const refresh = () => { qc.invalidateQueries({ queryKey: ['kurikulum-overview'] }); toast('Data kurikulum dimuat ulang.', 'success') }
@@ -43,7 +43,7 @@ export default function KurikulumPage({ boot }: { boot: BootstrapData }) {
   return <div className="space-y-6">
     <PageHeader
       title={<span className="flex items-center gap-2"><BookOpen size={21} className="text-teal-nos" /> Kurikulum &amp; Perangkat Ajar</span>}
-      description={<span>{data.dokumen.judul} ({data.dokumen.mode_naungan.toUpperCase()}) • {boot.school.nama}</span>}
+      description={<span>{boot.school.terminology.curriculum_document} ({data.dokumen.mode_naungan.toUpperCase()}) • {boot.school.nama}</span>}
       actions={<><Badge tone={canManage ? 'success' : 'info'}>{canManage ? 'Mode pengelola' : 'Mode guru'}</Badge><Button size="sm" variant="outline" onClick={() => download('/kurikulum/export-docx')}><Download size={13} /> Ekspor DOCX</Button><Button size="sm" variant="outline" onClick={refresh} disabled={query.isFetching}><RefreshCw size={13} /> Muat Ulang</Button></>}
     />
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

@@ -31,8 +31,8 @@ export default function DataMasterPage({ boot }: { boot: BootstrapData }) {
     { id: 'mapel', label: 'Mata Pelajaran', icon: <BookMarked size={14} /> },
     { id: 'ekstra', label: 'Ekstrakurikuler', icon: <Trophy size={14} /> },
     { id: 'kelas', label: 'Kelas / Rombel', icon: <GraduationCap size={14} /> },
-    { id: 'guru', label: 'Guru', icon: <UserCheck size={14} />, sensitive: true },
-    { id: 'siswa', label: 'Siswa', icon: <Users size={14} />, sensitive: true },
+    { id: 'guru', label: boot.school.terminology.educator, icon: <UserCheck size={14} />, sensitive: true },
+    { id: 'siswa', label: boot.school.terminology.student, icon: <Users size={14} />, sensitive: true },
     { id: 'buku-induk', label: 'Buku Induk', icon: <Database size={14} />, sensitive: true },
   ]
   const visibleTabs = tabs.filter((item) => !item.sensitive || canViewSensitive)
@@ -51,9 +51,9 @@ export default function DataMasterPage({ boot }: { boot: BootstrapData }) {
     />
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {[
-        { label: 'Total Peserta Didik', value: stats?.total_siswa },
-        { label: 'Total Pendidik', value: stats?.total_guru },
-        { label: 'Kelas / Rombel Aktif', value: stats?.total_kelas },
+        { label: `Total ${boot.school.terminology.student}`, value: stats?.total_siswa },
+        { label: `Total ${boot.school.terminology.educator}`, value: stats?.total_guru },
+        { label: `${boot.school.terminology.class} Aktif`, value: stats?.total_kelas },
         { label: 'Mata Pelajaran', value: stats?.total_mapel },
       ].map((item) => <Card key={item.label} className="p-4"><div className="text-xs font-semibold text-[var(--muted)]">{item.label}</div><div className="mt-1 text-2xl font-extrabold">{(item.value ?? 0).toLocaleString('id-ID')}</div></Card>)}
     </div>
