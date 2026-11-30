@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/Ai_exception.php';
 require_once __DIR__ . '/Ai_authorization.php';
+require_once __DIR__ . '/Nos_ai_branding.php';
 
 /** Tenant AI settings, BYOK key masking, quota and usage monitoring. */
 class Ai_settings_service
@@ -35,17 +36,30 @@ class Ai_settings_service
         $this->auth->assertManager($user);
         $config = $this->ci->ai_client->getActiveConfig();
         $managed = isset($this->ci->saas_ai) ? $this->ci->saas_ai->isManagedMode() : false;
+        $usageLogs = isset($this->ci->saas_ai) ? $this->ci->saas_ai->getUsageLogs(50) : [];
+        $publicUsageLogs = array_map(static function ($row) {
+            return [
+                'id' => (int)$row->id,
+                'provider' => Nos_ai_branding::providerLabel($row->provider),
+                'model' => Nos_ai_branding::modelLabel($row->provider, $row->model),
+                'credits_used' => (int)$row->credits_used,
+                'ym' => (string)$row->ym,
+                'created_at' => (string)$row->created_at,
+            ];
+        }, $usageLogs);
         return [
-            'provider' => $config['provider'],
-            'api_url' => $config['api_url'],
-            'model' => $config['model'],
+            'engine_label' => Nos_ai_branding::engineLabel(),
+            'provider' => Nos_ai_branding::publicProvider($config['provider']),
+            'provider_label' => Nos_ai_branding::providerLabel($config['provider']),
+            'api_url' => $managed ? '' : $config['api_url'],
+            'model' => Nos_ai_branding::modelLabel($config['provider'], $config['model']),
             'timeout' => $config['timeout'],
             'mode' => $managed ? 'managed' : 'byok',
             'has_api_key' => !MantaAiClient::isPlaceholderKey($config['api_key']),
-            'masked_api_key' => MantaAiClient::maskApiKey($config['api_key']),
-            'presets' => MantaAiClient::getProviderPresets(),
+            'masked_api_key' => $managed ? '' : MantaAiClient::maskApiKey($config['api_key']),
+            'presets' => Nos_ai_branding::presets(),
             'quota' => isset($this->ci->saas_ai) ? $this->ci->saas_ai->getQuotaSummary() : null,
-            'usage_logs' => isset($this->ci->saas_ai) ? $this->ci->saas_ai->getUsageLogs(50) : [],
+            'usage_logs' => $publicUsageLogs,
         ];
     }
 
@@ -56,7 +70,10 @@ class Ai_settings_service
             throw new Ai_exception('Mode Managed AI aktif. Konfigurasi provider dikelola oleh NOS SaaS.', 403, 'FORBIDDEN');
         }
         $presets = MantaAiClient::getProviderPresets();
-        $provider = trim((string)($input['ai_provider'] ?? 'mantahost'));
+        $provider = Nos_ai_branding::internalProvider($input['ai_provider'] ?? 'openai');
+        if ($provider === 'mantahost') {
+            throw new Ai_exception('NOS Managed AI Cloud hanya tersedia pada mode Managed. Pilih provider BYOK atau gunakan Custom OpenAI-Compatible.');
+        }
         if (!isset($presets[$provider])) $provider = 'custom';
         $apiUrl = trim((string)($input['ai_api_url'] ?? ''));
         $model = trim((string)($input['ai_model'] ?? ''));
@@ -83,7 +100,11 @@ class Ai_settings_service
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
         return [
-            'provider' => $provider, 'model' => $model, 'has_api_key' => !MantaAiClient::isPlaceholderKey($finalKey),
+            'engine_label' => Nos_ai_branding::engineLabel(),
+            'provider' => Nos_ai_branding::publicProvider($provider),
+            'provider_label' => Nos_ai_branding::providerLabel($provider),
+            'model' => Nos_ai_branding::modelLabel($provider, $model),
+            'has_api_key' => !MantaAiClient::isPlaceholderKey($finalKey),
             'masked_api_key' => MantaAiClient::maskApiKey($finalKey),
         ];
     }
@@ -92,24 +113,34 @@ class Ai_settings_service
     {
         $this->auth->assertManager($user);
         $current = $this->ci->ai_client->getActiveConfig();
+        $provider = Nos_ai_branding::internalProvider($input['ai_provider'] ?? $current['provider']);
         $key = trim((string)($input['ai_api_key'] ?? ''));
-        return $this->ci->ai_client->testConnection([
-            'provider' => $input['ai_provider'] ?? $current['provider'],
+        $result = $this->ci->ai_client->testConnection([
+            'provider' => $provider,
             'api_url' => ($input['ai_api_url'] ?? '') !== '' ? $input['ai_api_url'] : $current['api_url'],
             'api_key' => $key !== '' ? $key : $current['api_key'],
             'model' => ($input['ai_model'] ?? '') !== '' ? $input['ai_model'] : $current['model'],
         ]);
+        $result['model'] = Nos_ai_branding::modelLabel($provider, $result['model'] ?? ($input['ai_model'] ?? $current['model']));
+        return $result;
     }
 
     public function fetchModels($user, array $input): array
     {
         $this->auth->assertManager($user);
         $current = $this->ci->ai_client->getActiveConfig();
+        $provider = Nos_ai_branding::internalProvider($input['ai_provider'] ?? $current['provider']);
         $key = trim((string)($input['ai_api_key'] ?? ''));
-        return ['models' => $this->ci->ai_client->fetchAvailableModels([
-            'provider' => $input['ai_provider'] ?? $current['provider'],
+        $models = $this->ci->ai_client->fetchAvailableModels([
+            'provider' => $provider,
             'api_url' => ($input['ai_api_url'] ?? '') !== '' ? $input['ai_api_url'] : $current['api_url'],
             'api_key' => $key !== '' ? $key : $current['api_key'],
-        ])];
+        ]);
+        if (Nos_ai_branding::isManagedProvider($provider)) {
+            $models = array_values(array_unique(array_map(static function ($model) {
+                return Nos_ai_branding::modelLabel('nos_managed', $model);
+            }, $models)));
+        }
+        return ['engine_label' => Nos_ai_branding::engineLabel(), 'models' => $models];
     }
 }

@@ -127,6 +127,11 @@ $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
+
+// Modern Web REST API v1 — Batch 13: School Settings & Onboarding (Admin/Kepsek)
+$route['api/v1/settings/profile'] = 'api_v1_settings/profile';
+$route['api/v1/settings/profile/save'] = 'api_v1_settings/saveProfile';
+$route['api/v1/settings/onboarding-status'] = 'api_v1_settings/onboardingStatus';
 $route['api/v1/eksekutif/summary'] = 'api_v1/eksekutif_summary';
 $route['api/v1/eksekutif/intervensi'] = 'api_v1/eksekutif_save_intervensi';
 $route['api/v1/eksekutif/intervensi/status'] = 'api_v1/eksekutif_update_intervensi';

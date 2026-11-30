@@ -104,36 +104,30 @@ runTest("3. POST /api/device/register (FCM Token Registration)", function() use 
     return ['ok' => true, 'detail' => $res['json']['message']];
 });
 
-// 4. Siswa Dashboard
-runTest("4. GET /api/siswa/dashboard/4 (Mode 1 Harian)", function() use ($baseUrl) {
+// 4. Legacy Siswa Dashboard is retired in favor of the authenticated modern portal.
+runTest("4. GET /api/siswa/dashboard/4 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/siswa/dashboard/4");
-    if ($res['code'] !== 200) return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    if (empty($res['json']['data']['nama']) || !isset($res['json']['data']['presensi_hari_ini'])) {
-        return ['ok' => false, 'error' => "Dashboard data incomplete"];
-    }
-    return ['ok' => true, 'detail' => "Class: " . $res['json']['data']['kelas']];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy student dashboard disabled'];
 });
 
-// 5. Siswa Ujian CBT
-runTest("5. GET /api/siswa/ujian/4 (Mode 2 Kiosk Trigger)", function() use ($baseUrl) {
+// 5. Legacy Siswa CBT trigger is retired; modern CBT resolves identity server-side.
+runTest("5. GET /api/siswa/ujian/4 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/siswa/ujian/4");
-    if ($res['code'] !== 200) return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    if (!isset($res['json']['count'])) return ['ok' => false, 'error' => "Invalid count format"];
-    return ['ok' => true, 'detail' => "Found " . $res['json']['count'] . " exams"];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy student exam trigger disabled'];
 });
 
-// 6. Log Kiosk Pelanggaran
-runTest("6. POST /api/siswa/log_kiosk (Anti-Cheat Logger)", function() use ($baseUrl) {
+// 6. Legacy kiosk logger accepted client identities and is retired.
+runTest("6. POST /api/siswa/log_kiosk retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/siswa/log_kiosk", 'POST', [
         'id_siswa'  => 4,
         'id_jadwal' => 17,
         'event'     => 'kiosk_exit_attempt',
         'detail'    => 'Uji coba penekanan tombol home pada mode kiosk'
     ]);
-    if ($res['code'] !== 200 || empty($res['json']['status'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => $res['json']['message']];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy kiosk logger disabled'];
 });
 
 // 7. Guru Scan Gerbang
@@ -182,44 +176,36 @@ runTest("10. GET /api/guru/jadwal/1 (Teaching Timetable)", function() use ($base
     return ['ok' => true, 'detail' => "Total schedules: " . $res['json']['count']];
 });
 
-// 11. Orang Tua Anak List
-runTest("11. GET /api/orangtua/anak/1 (Parent Children List)", function() use ($baseUrl) {
+// 11. Legacy parent child list is retired; modern parent APIs resolve parent_siswa server-side.
+runTest("11. GET /api/orangtua/anak/1 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/orangtua/anak/1");
-    if ($res['code'] !== 200 || !isset($res['json']['data'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => "Children count: " . $res['json']['count']];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy parent children endpoint disabled'];
 });
 
-// 12. Orang Tua Kehadiran Anak
-runTest("12. GET /api/orangtua/kehadiran/4 (Child Attendance Log)", function() use ($baseUrl) {
+// 12. Legacy parent attendance accepted a client child id and is retired.
+runTest("12. GET /api/orangtua/kehadiran/4 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/orangtua/kehadiran/4");
-    if ($res['code'] !== 200 || !isset($res['json']['data'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => "Attendance logs verified"];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy parent attendance endpoint disabled'];
 });
 
-// 13. Orang Tua Nilai Anak
-runTest("13. GET /api/orangtua/nilai/4 (Child CBT & Rapor)", function() use ($baseUrl) {
+// 13. Legacy parent grades accepted a client child id and is retired.
+runTest("13. GET /api/orangtua/nilai/4 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/orangtua/nilai/4");
-    if ($res['code'] !== 200 || !isset($res['json']['data'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => "Grades retrieved"];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy parent grades endpoint disabled'];
 });
 
-// 14. Orang Tua Keuangan Anak
-runTest("14. GET /api/orangtua/keuangan/4 (Child Tuition & Bills)", function() use ($baseUrl) {
+// 14. Legacy parent finance accepted a client child id and is retired.
+runTest("14. GET /api/orangtua/keuangan/4 retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/orangtua/keuangan/4");
-    if ($res['code'] !== 200 || !isset($res['json']['data'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => "Tuition verified"];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy parent finance endpoint disabled'];
 });
 
-// 15. Orang Tua Izin
-runTest("15. POST /api/orangtua/izin (Parent Sick/Permission Request)", function() use ($baseUrl) {
+// 15. Legacy parent leave accepted a client child id and is retired.
+runTest("15. POST /api/orangtua/izin retired -> 410", function() use ($baseUrl) {
     $res = httpReq("$baseUrl/api/orangtua/izin", 'POST', [
         'id_siswa'    => 4,
         'jenis'       => 'izin',
@@ -227,10 +213,8 @@ runTest("15. POST /api/orangtua/izin (Parent Sick/Permission Request)", function
         'tgl_mulai'   => date('Y-m-d'),
         'tgl_selesai' => date('Y-m-d')
     ]);
-    if ($res['code'] !== 200 || empty($res['json']['status'])) {
-        return ['ok' => false, 'error' => "HTTP {$res['code']}"];
-    }
-    return ['ok' => true, 'detail' => $res['json']['message']];
+    if ($res['code'] !== 410 || ($res['json']['code'] ?? '') !== 'LEGACY_ENDPOINT_DISABLED') return ['ok' => false, 'error' => "HTTP {$res['code']}"];
+    return ['ok' => true, 'detail' => 'Legacy parent leave endpoint disabled'];
 });
 
 // 16. Web Portal Core Sanity

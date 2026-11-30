@@ -39,6 +39,7 @@ class Api_v1_policy
         'webprofile' => 'wakamad',
         'siswa' => null,
         'orangtua' => null,
+        'settings' => null,
         'users' => null,
     ];
 
@@ -65,6 +66,7 @@ class Api_v1_policy
         'webprofile' => ['view', 'manage'],
         'siswa' => ['view', 'manage'],
         'orangtua' => ['view', 'manage'],
+        'settings' => ['view', 'manage'],
         'users' => ['view', 'manage'],
     ];
 
@@ -334,6 +336,9 @@ class Api_v1_policy
 
             case 'orangtua':
                 return $context['role'] === 'orangtua';
+
+            case 'settings':
+                return $isAdmin || $this->hasJabatan($jabatanIds, [1]);
 
             case 'users':
                 return $isAdmin;

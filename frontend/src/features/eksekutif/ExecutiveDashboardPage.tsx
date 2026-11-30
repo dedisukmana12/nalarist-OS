@@ -11,6 +11,7 @@ import {
   IntervensiFormSchema, type BootstrapData, type EwsItem, type ExecutiveSummary, type IntervensiForm, type IntervensiItem, type RiskLevel,
 } from '../../types/api'
 import { Badge, Button, Card, CardHeader, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
+import OnboardingBanner from '../settings/OnboardingBanner'
 
 const riskTone = (l: RiskLevel) => (l === 'kritis' ? 'danger' : l === 'sedang' ? 'warning' : 'info') as 'danger' | 'warning' | 'info'
 
@@ -107,6 +108,8 @@ export default function ExecutiveDashboardPage({ boot }: { boot: BootstrapData }
           </Button>
         </div>
       </div>
+
+      <OnboardingBanner boot={boot} />
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <Kpi label="Peserta Didik" value={k.total_siswa.toLocaleString('id-ID')} />

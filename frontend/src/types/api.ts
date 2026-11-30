@@ -63,6 +63,7 @@ export interface UserPermissions {
   ai_studio: ModulePermission
   operasional: ModulePermission & { surat_view: boolean; surat_manage: boolean; diagnostik: boolean; tahfidz: boolean; uks_manage: boolean; kantin_manage: boolean; akreditasi: boolean }
   webprofile: ModulePermission
+  settings: ModulePermission
   siswa: ModulePermission
   orangtua: ModulePermission
   users: ModulePermission

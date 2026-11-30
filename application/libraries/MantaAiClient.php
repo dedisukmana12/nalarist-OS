@@ -1,10 +1,11 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/Nos_ai_branding.php';
 
 /**
  * MantaAiClient
  * Client AI Multi-Provider (OpenAI Chat Completions Compatible) untuk NOS CBT.
- * Mendukung MantaHost AI, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek,
+ * Mendukung NOS Managed AI Cloud, OpenAI, Google Gemini, OpenRouter, Groq, DeepSeek,
  * serta endpoint Custom/Self-Hosted (Ollama, LM Studio, vLLM, dll.) tanpa Composer.
  */
 class MantaAiClient
@@ -21,7 +22,7 @@ class MantaAiClient
         $this->ci =& get_instance();
         $this->ci->config->load('ai_config', TRUE, TRUE);
 
-        $this->provider = $this->ci->config->item('ai_provider', 'ai_config') ?: 'mantahost';
+        $this->provider = Nos_ai_branding::internalProvider($this->ci->config->item('ai_provider', 'ai_config') ?: 'mantahost');
 
         $this->apiUrl = $this->ci->config->item('mantahost_api_url', 'ai_config')
             ?: 'https://api.mantahost.com/api/v1/ai/v1/chat/completions';
@@ -40,7 +41,7 @@ class MantaAiClient
             if ($this->ci->saas_ai->isManagedMode()) {
                 $central = $this->ci->saas_ai->getCentralAiConfig();
                 if ($central && (int)$central->is_active === 1) {
-                    $this->provider = $central->provider ?: $this->provider;
+                    $this->provider = Nos_ai_branding::internalProvider($central->provider ?: $this->provider);
                     $this->apiUrl   = $central->api_url ?: $this->apiUrl;
                     $this->apiKey   = (string)($central->api_key ?? '');
                     $this->model    = $central->model ?: $this->model;
@@ -53,7 +54,7 @@ class MantaAiClient
             $tenantCode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default';
             $tenantSettings = $this->ci->db->get_where('ai_settings', ['tenant_code' => $tenantCode])->row();
             if ($tenantSettings && (!isset($this->ci->saas_ai) || !$this->ci->saas_ai->isManagedMode())) {
-                $this->provider = $tenantSettings->provider ?: $this->provider;
+                $this->provider = Nos_ai_branding::internalProvider($tenantSettings->provider ?: $this->provider);
                 $this->apiUrl   = $tenantSettings->api_url ?: $this->apiUrl;
                 $this->apiKey   = (string)($tenantSettings->api_key ?? '');
                 $this->model    = $tenantSettings->model ?: $this->model;
@@ -191,7 +192,7 @@ class MantaAiClient
      */
     public function testConnection(?array $override = null): array
     {
-        $provider = $override['provider'] ?? $this->provider;
+        $provider = Nos_ai_branding::internalProvider($override['provider'] ?? $this->provider);
         $apiUrl   = trim((string)($override['api_url'] ?? $this->apiUrl));
         $apiKey   = isset($override['api_key']) ? trim((string)$override['api_key']) : $this->apiKey;
         $model    = trim((string)($override['model'] ?? $this->model));
@@ -375,7 +376,7 @@ class MantaAiClient
      */
     public function fetchAvailableModels(?array $override = null): array
     {
-        $provider = $override['provider'] ?? $this->provider;
+        $provider = Nos_ai_branding::internalProvider($override['provider'] ?? $this->provider);
         $apiUrl   = trim((string)($override['api_url'] ?? $this->apiUrl));
         $apiKey   = isset($override['api_key']) ? trim((string)$override['api_key']) : $this->apiKey;
         if ($this->managedMode()) {
@@ -417,7 +418,7 @@ class MantaAiClient
         curl_close($ch);
 
         if ($curlErr) {
-            throw new Exception("Gagal menghubungi endpoint /models: " . $curlErr);
+            throw new Exception("Gagal menghubungi endpoint /models: " . Nos_ai_branding::sanitizeText($curlErr));
         }
         if ($httpCode < 200 || $httpCode >= 300) {
             throw new Exception("Provider tidak mendukung pengambilan daftar model otomatis (HTTP {$httpCode}). Silakan ketik nama model secara manual.");
@@ -717,7 +718,7 @@ class MantaAiClient
         curl_close($ch);
 
         if ($curlErr) {
-            throw new Exception("Gagal menghubungi server AI (cURL error): " . $curlErr);
+            throw new Exception("Gagal menghubungi server AI (cURL error): " . Nos_ai_branding::sanitizeText($curlErr));
         }
 
         // Jika HTTP 400 dan allowFallback aktif, coba kirim ulang tanpa 'response_format'
@@ -736,7 +737,7 @@ class MantaAiClient
             } elseif (!empty($response)) {
                 $msg .= ": " . substr(strip_tags($response), 0, 300);
             }
-            throw new Exception($msg);
+            throw new Exception(Nos_ai_branding::sanitizeText($msg));
         }
 
         return (string)$response;

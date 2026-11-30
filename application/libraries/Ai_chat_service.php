@@ -3,6 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/Ai_exception.php';
 require_once __DIR__ . '/Ai_authorization.php';
 require_once __DIR__ . '/AiDocxExporter.php';
+require_once __DIR__ . '/Nos_ai_branding.php';
 
 /** Role-scoped AI chat, KBA retrieval, session history and DOCX export. */
 class Ai_chat_service
@@ -19,6 +20,24 @@ class Ai_chat_service
     }
 
     protected function period(): array { return $this->auth->period(); }
+
+    protected function sessionPayload($session)
+    {
+        if (!$session) return $session;
+        $payload = (array)$session;
+        $config = $this->ci->ai_client->getActiveConfig();
+        $payload['model'] = Nos_ai_branding::modelLabel($config['provider'], $payload['model'] ?? '');
+        return $payload;
+    }
+
+    protected function messagePayload($message)
+    {
+        if (!$message) return $message;
+        $payload = (array)$message;
+        $config = $this->ci->ai_client->getActiveConfig();
+        $payload['model'] = Nos_ai_branding::modelLabel($config['provider'], $payload['model'] ?? '');
+        return $payload;
+    }
 
     protected function defaultScope(): string
     {
@@ -76,9 +95,11 @@ class Ai_chat_service
         $this->auth->assertCanUse($user);
         $config = $this->ci->ai_client->getActiveConfig();
         return [
-            'sessions' => $this->ci->aichat->getSessionsByUser((int)$user->id, 60, $archived),
+            'engine_label' => Nos_ai_branding::engineLabel(),
+            'provider' => Nos_ai_branding::publicProvider($config['provider']),
+            'sessions' => array_map([$this, 'sessionPayload'], $this->ci->aichat->getSessionsByUser((int)$user->id, 60, $archived)),
             'archived' => $archived,
-            'model' => $config['model'],
+            'model' => Nos_ai_branding::modelLabel($config['provider'], $config['model']),
             'ai_configured' => $config['provider'] === 'custom' || !MantaAiClient::isPlaceholderKey($config['api_key']),
         ];
     }
@@ -87,7 +108,7 @@ class Ai_chat_service
     {
         $this->auth->assertCanUse($user);
         $session = $this->auth->session($user, $sessionId);
-        return ['session' => $session, 'messages' => $this->ci->aichat->getMessages($sessionId)];
+        return ['session' => $this->sessionPayload($session), 'messages' => array_map([$this, 'messagePayload'], $this->ci->aichat->getMessages($sessionId))];
     }
 
     public function sessionAction($user, array $input): array
@@ -105,7 +126,7 @@ class Ai_chat_service
             $skill = $this->resolveSkill($skillCode, $scope);
             $title = $this->autoTitle((string)($input['title'] ?? 'Percakapan Baru'));
             $id = $this->ci->aichat->createSession((int)$user->id, $this->auth->globalManager($user) ? 'admin' : 'guru', $title, $skill->skill_code ?? 'asisten_umum', $this->ci->ai_client->getActiveConfig()['model'], $scope);
-            return ['session' => $this->ci->aichat->getSession($id, (int)$user->id)];
+            return ['session' => $this->sessionPayload($this->ci->aichat->getSession($id, (int)$user->id))];
         }
         $this->auth->session($user, $sessionId);
         if ($action === 'rename') {
@@ -118,7 +139,7 @@ class Ai_chat_service
             $this->ci->aichat->deleteSession($sessionId, (int)$user->id);
             return ['deleted' => true];
         } else throw new Ai_exception('Aksi sesi tidak valid.');
-        return ['session' => $this->ci->aichat->getSession($sessionId, (int)$user->id)];
+        return ['session' => $this->sessionPayload($this->ci->aichat->getSession($sessionId, (int)$user->id))];
     }
 
     public function send($user, array $input): array
@@ -188,7 +209,7 @@ class Ai_chat_service
         $assistantMessageId = $this->ci->aichat->addMessage($sessionId, 'assistant', $reply, $result['model'] ?? null, $result['latency_ms'] ?? null, $rag['sources']);
         $this->ci->aichat->touchSession($sessionId, $result['model'] ?? null);
         return [
-            'session' => $this->ci->aichat->getSession($sessionId, (int)$user->id),
+            'session' => $this->sessionPayload($this->ci->aichat->getSession($sessionId, (int)$user->id)),
             'reply' => $reply, 'content' => $reply, 'assistant_message_id' => $assistantMessageId,
             'cited_sources' => $rag['sources'],
             'attachment' => $attachment ? ['filename' => $attachment['filename'], 'size_label' => $attachment['size_label'], 'char_count' => $attachment['char_count'], 'truncated' => $attachment['truncated']] : null,

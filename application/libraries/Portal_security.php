@@ -101,6 +101,7 @@ class Portal_security
         if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0775, true) && !is_dir($absoluteDir)) {
             throw new Portal_exception('Folder penyimpanan berkas tidak tersedia.', 500, 'UPLOAD_FAILED');
         }
+        @chmod($absoluteDir, 0775);
         $name = bin2hex(random_bytes(20)) . '.' . $extension;
         if (!@move_uploaded_file($tmp, $absoluteDir . '/' . $name)) {
             throw new Portal_exception('Berkas gagal disimpan.', 500, 'UPLOAD_FAILED');

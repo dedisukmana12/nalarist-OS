@@ -52,7 +52,7 @@ export interface AiStudioOverview {
   proyek_list: AiProyekItem[]
   media_list: AiMediaItem[]
   mapel_list: MapelOption[]
-  ai_provider: { label: string; model: string; configured: boolean }
+  ai_provider: { engine_label?: string; provider?: string; label: string; model: string; configured: boolean }
   quota?: AiQuota
 }
 
@@ -120,14 +120,16 @@ export interface AiKnowledgeChunk {
 }
 
 export interface AiSettings {
+  engine_label: string
   provider: string
+  provider_label: string
   api_url: string
   model: string
   timeout: number
   mode: 'managed' | 'byok'
   has_api_key: boolean
   masked_api_key: string
-  presets: Record<string, { label: string; default_model: string; models: string[]; requires_api_key: boolean }>
+  presets: Record<string, { label: string; url: string; default_model: string; models: string[]; requires_api_key: boolean; managed?: boolean; notes?: string }>
   quota: AiQuota | null
   usage_logs: Array<{ id: number; provider: string; model: string; credits_used: number; ym: string; created_at: string }>
 }
@@ -181,7 +183,7 @@ export type CopilotForm = z.infer<typeof CopilotSchema>
 
 export const AiSettingsSchema = z.object({
   ai_provider: z.string().min(1),
-  ai_api_url: z.string().url('URL harus valid'),
+  ai_api_url: z.string().refine((value) => value === '' || z.string().url().safeParse(value).success, 'URL harus valid'),
   ai_model: z.string().min(1, 'Model wajib diisi'),
   ai_api_key: z.string().optional(),
   ai_timeout: z.coerce.number().min(30).max(600),

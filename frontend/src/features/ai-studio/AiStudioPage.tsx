@@ -45,12 +45,13 @@ export default function AiStudioPage({ boot }: { boot: BootstrapData }) {
   return (
     <div className="space-y-6">
       <PageHeader
-        title={<span className="flex items-center gap-2"><Sparkles size={20} className="text-teal-nos" /> AI Suite & Role Co-Pilot</span>}
+        title={<span className="flex items-center gap-2"><Sparkles size={20} className="text-teal-nos" /> NOS AI Studio</span>}
         description={<span>Studio ajar, asisten guru, knowledge base, dan co-pilot publik dengan konteks zero-trust per role • {boot.school.nama}</span>}
         actions={<Button size="sm" variant="outline" onClick={() => { refetch(); toast('Data AI dimuat ulang.', 'info') }} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>}
       />
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-teal-500/30 bg-teal-500/5 px-4 py-3 text-xs">
-        <Badge tone={data.ai_provider.configured ? 'success' : 'warning'}>{data.ai_provider.label} • {data.ai_provider.configured ? 'Aktif' : 'Fallback Lokal'}</Badge>
+        <Badge tone="info">{data.ai_provider.engine_label ?? 'NOS AI Engine'}</Badge>
+        <Badge tone={data.ai_provider.configured ? 'success' : 'warning'}>{data.ai_provider.label} • {data.ai_provider.model} • {data.ai_provider.configured ? 'Aktif' : 'Fallback Lokal'}</Badge>
         <Badge tone="info">Pre-Retrieval Policy Aktif</Badge>
         <Badge tone="neutral">Tanpa Payroll / Keuangan Pribadi / BK Rahasia</Badge>
         {data.quota && <Badge tone="neutral">Kredit {data.quota.used}/{data.quota.limit}</Badge>}

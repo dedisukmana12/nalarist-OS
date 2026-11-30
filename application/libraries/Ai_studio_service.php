@@ -6,6 +6,7 @@ require_once __DIR__ . '/Ai_media_storage.php';
 require_once __DIR__ . '/AiBankSoalSaver.php';
 require_once __DIR__ . '/AiPptxExporter.php';
 require_once __DIR__ . '/AiDocxExporter.php';
+require_once __DIR__ . '/Nos_ai_branding.php';
 
 /** AI Studio project pipeline, media generation, publishing and CBT injection. */
 class Ai_studio_service
@@ -112,19 +113,12 @@ class Ai_studio_service
             ];
             $mapelQuery->where_in('id_mapel', $allowed);
         }
-        $config = $this->ci->ai_client->getActiveConfig();
-        $presets = MantaAiClient::getProviderPresets();
-        $label = $presets[$config['provider']]['label'] ?? ucfirst((string)$config['provider']);
         return [
             'stats' => $stats,
             'proyek_list' => $projects,
             'media_list' => $media,
             'mapel_list' => $mapelQuery->order_by('nama_mapel')->get()->result(),
-            'ai_provider' => [
-                'label' => $label,
-                'model' => $config['model'],
-                'configured' => $config['provider'] === 'custom' || !MantaAiClient::isPlaceholderKey($config['api_key']),
-            ],
+            'ai_provider' => $this->providerInfo(),
             'quota' => $this->quotaInfo(),
         ];
     }
@@ -132,10 +126,11 @@ class Ai_studio_service
     protected function providerInfo(): array
     {
         $config = $this->ci->ai_client->getActiveConfig();
-        $presets = MantaAiClient::getProviderPresets();
         return [
-            'label' => $presets[$config['provider']]['label'] ?? ucfirst((string)$config['provider']),
-            'model' => $config['model'],
+            'engine_label' => Nos_ai_branding::engineLabel(),
+            'label' => Nos_ai_branding::providerLabel($config['provider']),
+            'provider' => Nos_ai_branding::publicProvider($config['provider']),
+            'model' => Nos_ai_branding::modelLabel($config['provider'], $config['model']),
             'configured' => $config['provider'] === 'custom' || !MantaAiClient::isPlaceholderKey($config['api_key']),
         ];
     }

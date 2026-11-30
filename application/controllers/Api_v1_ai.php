@@ -7,6 +7,7 @@ require_once __DIR__ . '/../libraries/Ai_studio_service.php';
 require_once __DIR__ . '/../libraries/Ai_chat_service.php';
 require_once __DIR__ . '/../libraries/Ai_settings_service.php';
 require_once __DIR__ . '/../libraries/Ai_copilot_service.php';
+require_once __DIR__ . '/../libraries/Nos_ai_branding.php';
 
 /** Modular AI Studio, chat, co-pilot and tenant settings API. */
 class Api_v1_ai extends CI_Controller
@@ -45,8 +46,8 @@ class Api_v1_ai extends CI_Controller
     }
     protected function respond(callable $callback, string $message = 'OK', int $code = 200): void
     {
-        try { $this->sendSuccess($callback(), $message, [], $code); }
-        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        try { $this->sendSuccess(Nos_ai_branding::project($callback()), $message, [], $code); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), Nos_ai_branding::sanitizeText($e->getMessage())); }
         catch (Throwable $e) { log_message('error', 'Api_v1_ai: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Permintaan AI gagal diproses.'); }
     }
     protected function positiveId($value, string $label): int
@@ -58,7 +59,7 @@ class Api_v1_ai extends CI_Controller
     protected function sendBinary(array $file): void
     {
         $this->output->set_status_header(200)->set_content_type($file['mime'])
-            ->set_header('Content-Disposition: attachment; filename="' . $file['filename'] . '"')
+            ->set_header('Content-Disposition: attachment; filename="' . Nos_ai_branding::sanitizeText($file['filename']) . '"')
             ->set_header('X-Content-Type-Options: nosniff')->set_header('Cache-Control: private, no-store')
             ->set_header('Content-Length: ' . strlen($file['bytes']))->set_output($file['bytes'])->_display();
         exit;
@@ -136,7 +137,7 @@ class Api_v1_ai extends CI_Controller
     {
         $user = $this->requireAuth(); $this->requireView();
         try { $this->sendBinary($this->ai_studio->bundle($user, $this->positiveId($this->input->get('id_proyek'), 'proyek'))); }
-        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), Nos_ai_branding::sanitizeText($e->getMessage())); }
         catch (Throwable $e) { log_message('error', 'AI bundle: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Arsip proyek gagal dibuat.'); }
     }
 
@@ -174,7 +175,7 @@ class Api_v1_ai extends CI_Controller
     {
         $user = $this->requireAuth(); $this->requireView();
         try { $this->sendBinary($this->ai_studio->downloadMedia($user, $this->positiveId($this->input->get('id_media'), 'media'))); }
-        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), Nos_ai_branding::sanitizeText($e->getMessage())); }
         catch (Throwable $e) { log_message('error', 'AI media download: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Media gagal diunduh.'); }
     }
 
@@ -212,7 +213,7 @@ class Api_v1_ai extends CI_Controller
     {
         $user = $this->requireAuth(); $this->requireView();
         try { $this->sendBinary($this->ai_chat->exportMessage($user, $this->positiveId($this->input->get('message_id'), 'pesan'))); }
-        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Ai_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), Nos_ai_branding::sanitizeText($e->getMessage())); }
         catch (Throwable $e) { log_message('error', 'AI chat export: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Dokumen gagal diekspor.'); }
     }
 
