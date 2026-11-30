@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bot, CheckCircle2, CreditCard, GraduationCap, MonitorCheck, ShieldCheck, Smartphone, Sparkles } from 'lucide-react'
 import { publicApiFetch } from '../../lib/api-client'
@@ -17,6 +17,7 @@ const pillars = [
 ]
 
 export default function SaasLandingPage() {
+  const [legal,setLegal]=useState<'privacy'|'terms'|'portability'|null>(null)
   const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<SaasLanding>('/public/saas/landing')).data })
   useEffect(() => { document.title = 'NOS — Platform Operasional Sekolah & Madrasah Terpadu' }, [])
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-80 w-full" /><Skeleton className="h-64 w-full" /></div>
@@ -36,6 +37,25 @@ export default function SaasLandingPage() {
       <section id="harga" className="scroll-mt-24"><div className="text-center"><p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan</p><h2 className="mt-2 text-3xl font-black">Sesuaikan dengan skala sekolah Anda.</h2><p className="mt-2 text-sm text-[var(--muted)]">Harga bulanan dan tahunan langsung dari paket NOS. Tanpa biaya tersembunyi.</p></div><div className="mt-8 grid gap-5 lg:grid-cols-3">{data.packages.map((item) => <Card key={item.id} className={`relative p-6 ${item.kode === 'pro' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>{item.kode === 'pro' && <Badge tone="success" className="absolute right-4 top-4">Best Seller</Badge>}<p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.max_siswa} siswa</p><h3 className="mt-2 text-xl font-black">{item.nama}</h3><p className="mt-4 text-3xl font-black">{formatRupiah(item.harga_bulanan)}<span className="text-xs font-semibold text-[var(--muted)]"> / bulan</span></p><p className="mt-1 text-xs text-[var(--muted)]">Tahunan {formatRupiah(item.harga_tahunan)}</p><ul className="mt-5 space-y-2 text-sm">{Object.entries(item.features).filter(([, enabled]) => enabled).map(([feature]) => <li key={feature} className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> {feature === 'akademik' ? 'Akademik & operasional' : feature === 'ai' ? 'Managed AI Guru' : feature === 'cbt' ? 'CBT & ExamBrowser' : feature === 'rapor' ? 'Rapor 8DPL' : feature === 'keuangan' ? 'Keuangan terpadu' : feature === 'wakamad' ? 'Kurikulum, Humas & CMS' : feature === 'presensi' ? 'Presensi & WhatsApp Center' : feature === 'orangtua' ? 'Portal orang tua' : feature === 'elearning' ? 'E-Learning & penjadwalan' : feature}</li>)}<li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> {item.ai_quota_monthly} kredit AI / bulan</li>{item.include_custom_domain === 1 && <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> Custom domain termasuk</li>}</ul><a href="#demo" className="mt-6 block"><Button variant={item.kode === 'pro' ? 'primary' : 'outline'} className="w-full">Pilih {item.nama}</Button></a></Card>)}</div></section>
 
       <section className="grid gap-5 lg:grid-cols-[1fr_420px]"><div className="space-y-4"><Card className="bg-slate-950 p-6 text-white"><h2 className="text-2xl font-black">Implementasi terarah, bukan sekadar instalasi.</h2><p className="mt-2 text-sm leading-7 text-white/65">Tim NOS membantu migrasi data, penyusunan role, pelatihan guru, dan evaluasi 30 hari pertama. Anda mendapatkan pendampingan agar sistem benar-benar digunakan.</p></Card><div className="grid gap-3 sm:grid-cols-2">{[['1', 'Assessment & simulasi'], ['2', 'Migrasi data aman'], ['3', 'Pelatihan peran'], ['4', 'Evaluasi & optimasi']].map(([number, title]) => <Card key={number} className="p-4"><span className="text-xs font-black text-teal-nos">LANGKAH {number}</span><p className="mt-1 font-bold">{title}</p></Card>)}</div></div><SaasLeadForm packages={data.packages} /></section>
+      <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm">
+        <div className="font-black">Kepatuhan, Privasi & Portabilitas Data</div>
+        <p className="mt-2 text-[var(--muted)]">NOS mengikuti prinsip UU PDP: data siswa tetap milik sekolah, minimisasi penggunaan, kontrol peran, dan hak ekspor arsip selama 30 hari setelah berhenti berlangganan.</p>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" className="text-teal-nos underline" onClick={()=>setLegal('privacy')}>Kebijakan Privasi UU PDP</button>
+          <button type="button" className="text-teal-nos underline" onClick={()=>setLegal('terms')}>Ketentuan Layanan & SLA</button>
+          <button type="button" className="text-teal-nos underline" onClick={()=>setLegal('portability')}>Jaminan Ekspor 30 Hari</button>
+        </div>
+      </section>
+      {legal&&<div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4" role="dialog" aria-modal="true">
+        <div className="max-h-[80vh] max-w-xl overflow-y-auto rounded-2xl bg-[var(--surface)] p-6">
+          <div className="flex items-center justify-between"><h3 className="text-lg font-black">{legal==='privacy'?'Kebijakan Privasi':legal==='terms'?'Ketentuan Layanan & SLA':'Portabilitas Data 30 Hari'}</h3><button onClick={()=>setLegal(null)}>Tutup</button></div>
+          <div className="mt-3 space-y-3 text-sm leading-7 text-[var(--muted)]">
+            {legal==='privacy'&&<><p>Data siswa, wali, guru, dan transaksi diproses hanya untuk layanan sekolah yang sah.</p><p>Sekolah adalah pengendali data; NOS bertindak sebagai pemroses dan tidak menjual data lintas pelanggan.</p><p>Hak pemilik data mencakup akses, koreksi, penghapusan sesuai retensi, dan pelaporan insiden.</p></>}
+            {legal==='terms'&&<><p>SLA Level 1 maksimal 1 jam, Level 2 maksimal 4 jam, dan Level 3 darurat CBT/server maksimal 15 menit.</p><p>Perubahan server besar dijadwalkan di luar jam KBM/CBT dan mewajibkan backup serta rollback.</p></>}
+            {legal==='portability'&&<><p>Jika berlangganan dihentikan, sekolah dapat meminta bundle ekspor JSON/CSV dalam 30 hari untuk portabilitas data akademik, keuangan, dan presensi.</p><p>Snapshot arsip dibuat sebelum reset atau penghapusan dan retensi arsip mengikuti kontrak.</p></>}
+          </div>
+        </div>
+      </div>}
     </div>
   )
 }

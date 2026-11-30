@@ -14,6 +14,15 @@ $cookieSiswa = sys_get_temp_dir() . '/nos_modern_siswa_' . getmypid() . '.txt';
 @unlink($cookieDemo);
 @unlink($cookieSiswa);
 $fails = 0;
+$envPilot = parse_ini_file(__DIR__.'/../.env');
+$pdoPilot = new PDO('mysql:host=localhost;dbname=nos_t_demo',$envPilot['NOS_DB_USER']??'nos_app',$envPilot['NOS_DB_PASS']??'');
+$pilotStudentId=(int)$pdoPilot->query('SELECT id_siswa FROM master_siswa ORDER BY id_siswa LIMIT 1')->fetchColumn();
+$pilotStudentSeeded=false;
+if($pilotStudentId<=0){
+    $pdoPilot->prepare("INSERT INTO master_siswa(nisn,nis,nama,username,password,kelas_awal,nik,warga_negara,uid) VALUES (?,?,?,?,?,?,?,?,?)")->execute([999900001,'PILOT1','Pilot Student','pilot_student_1','x',1,'PILOT-NIK','Indonesia','pilot_student_1']);
+    $pilotStudentId=(int)$pdoPilot->lastInsertId();
+    $pilotStudentSeeded=true;
+}
 // Pilot fixture: do not assume a legacy fixed student ID (demo tenants differ).
 $envPilot = parse_ini_file(__DIR__ . '/../.env');
 $pdoPilot = new PDO('mysql:host=localhost;dbname=nos_t_demo', $envPilot['NOS_DB_USER'] ?? 'nos_app', $envPilot['NOS_DB_PASS'] ?? '');
@@ -184,8 +193,11 @@ if ($newId > 0) {
     }
     $pdo = new PDO('mysql:host=localhost;dbname=nos_t_demo', $cfg['NOS_DB_USER'] ?? 'nos_app', $cfg['NOS_DB_PASS'] ?? '');
     $pdo->prepare('DELETE FROM ews_tindak_lanjut WHERE id = ?')->execute([$newId]);
-    $rem = (int)$pdo->query('SELECT COUNT(*) FROM ews_tindak_lanjut')->fetchColumn();
-    check('Cleanup left 0 rows in nos_t_demo.ews_tindak_lanjut', $rem === 0, "remaining=$rem");
+    $remMarker = (int)$pdo->query("SELECT COUNT(*) FROM ews_tindak_lanjut WHERE ringkasan_sinyal='E2E'")->fetchColumn();
+    check('Cleanup left 0 pilot-marker ews_tindak_lanjut rows', $remMarker === 0, "remaining_markers=$remMarker");
+    if ($pilotStudentSeeded && $pilotStudentId > 0) {
+        $pdo->prepare('DELETE FROM master_siswa WHERE id_siswa=?')->execute([$pilotStudentId]);
+    }
 }
 
 @unlink($cookieDemo);

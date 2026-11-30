@@ -4,6 +4,10 @@ require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
 require_once __DIR__ . '/../libraries/Saas_backoffice_service.php';
 require_once __DIR__ . '/../libraries/Saas_accounting_service.php';
 require_once __DIR__ . '/../libraries/Saas_legal_doc_service.php';
+require_once __DIR__ . '/../libraries/Demo_school_seeder_service.php';
+require_once __DIR__ . '/../libraries/Legacy_garuda_migrator_service.php';
+require_once __DIR__ . '/../libraries/Fcm_push_service.php';
+require_once __DIR__ . '/../libraries/Maintenance_automation_service.php';
 
 class Api_v1_saasowner extends CI_Controller
 {
@@ -17,6 +21,10 @@ class Api_v1_saasowner extends CI_Controller
         $this->load->library('Saas_backoffice_service',null,'saas_backoffice');
         $this->load->library('Saas_accounting_service',null,'saas_accounting');
         $this->load->library('Saas_legal_doc_service',null,'saas_legal');
+        $this->load->library('Demo_school_seeder_service',null,'demo_seeder');
+        $this->load->library('Legacy_garuda_migrator_service',null,'garuda_migrator');
+        $this->load->library('Fcm_push_service',null,'fcm_push');
+        $this->load->library('Maintenance_automation_service',null,'maintenance');
     }
 
     protected function requirePost(): void
@@ -96,4 +104,14 @@ class Api_v1_saasowner extends CI_Controller
     public function migrationRun(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->migrationRun($actor,$this->getJsonInput());},'Schema migration dijalankan.');}
     public function impactReport(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_backoffice->impactReport($actor,(int)$this->input->get('tenant_id'));},'Rapor dampak 1 tahun dibuat.');}
     public function suspendLifecycle(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->suspendLifecycle($actor,(int)($in['tenant_id']??0),(string)($in['action']??''));},'Lifecycle suspend tenant diperbarui.');}
+    public function demoReset(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->demo_seeder->reset($actor,(int)($in['tenant_id']??0));},'Data demo Sekolah Impian berhasil direset.',201);}
+    public function garudaPreview(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->garuda_migrator->preview($actor,$this->getJsonInput());},'Dry-run migrasi GarudaCBT siap.');}
+    public function garudaImport(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->garuda_migrator->import($actor,$this->getJsonInput());},'Data GarudaCBT berhasil diimpor secara transaksional.',201);}
+    public function maintenanceStatus(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->maintenance->status($actor);},'Status maintenance dimuat.');}
+    public function maintenanceBackup(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->maintenance->backupRun($actor,$this->getJsonInput());},'Snapshot backup terisolasi dibuat.',201);}
+    public function maintenanceCleanup(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->maintenance->cleanup($actor,$this->getJsonInput());},'Pembersihan sampah otomatis selesai.');}
+    public function maintenanceDomainCache(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){$domain=(string)$this->input->get('domain');return$this->maintenance->resolveTenant($domain);},'Cache resolusi tenant dimuat.');}
+    public function maintenanceDbclearRequest(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->dbclearRequest($actor,(int)($in['tenant_id']??0));},'Snapshot dan token konfirmasi dbclear dibuat.',201);}
+    public function maintenanceDbclearExecute(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->dbclearExecute($actor,(int)($in['tenant_id']??0),(string)($in['confirm_token']??''));},'Dbclear dijaga dan dihentikan oleh guard.');}
+    public function maintenanceArchive(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->exportArchive($actor,(int)($in['tenant_id']??0));},'Arsip portabilitas data dibuat.',201);}
 }

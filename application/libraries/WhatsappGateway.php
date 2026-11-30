@@ -15,6 +15,9 @@ class WhatsappGateway
     public function __construct()
     {
         $this->CI =& get_instance();
+        if ($this->CI->db->table_exists('wa_outbox') && !$this->CI->db->field_exists('priority', 'wa_outbox')) {
+            $this->CI->db->query("ALTER TABLE wa_outbox ADD COLUMN priority TINYINT(1) NOT NULL DEFAULT 2 AFTER jadwal_kirim");
+        }
     }
 
     public function getConfig()
@@ -131,13 +134,13 @@ class WhatsappGateway
     {
         $payload = json_encode(['tenant' => $this->currentTenant(), 'to' => $phone, 'message' => $message], JSON_UNESCAPED_UNICODE);
         $ch = curl_init($this->bridgeBaseUrl($cfg) . '/send');
+        $headers=['Content-Type: application/json'];
+        $secret=trim((string)(getenv('NOS_WA_BRIDGE_SECRET')?:($cfg->bridge_secret ?? '')));
+        if($secret!=='' )$headers[]='X-Bridge-Secret: '.$secret;
         curl_setopt_array($ch, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_HTTPHEADER     => [
-                'Content-Type: application/json',
-                'X-Bridge-Secret: ' . ($cfg->bridge_secret ?? ''),
-            ],
+            CURLOPT_HTTPHEADER     => $headers,
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT        => 10,
@@ -215,7 +218,8 @@ class WhatsappGateway
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 5,
             CURLOPT_TIMEOUT        => 12,
-            CURLOPT_SSL_VERIFYPEER => false,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
         ]);
         $raw  = curl_exec($ch);
         $err  = curl_error($ch);
@@ -237,6 +241,24 @@ class WhatsappGateway
     /**
      * Process a batch of due messages from wa_outbox.
      */
+    public function expandSpintax(string $text): string
+    {
+        $text=(string)preg_replace_callback('/\{([^{}]+)\}/', static function($m){
+            $choices=array_values(array_filter(array_map('trim',explode('|',$m[1],-1))));if(!$choices)return'';return$choices[random_int(0,count($choices)-1)];
+        },$text);
+        for($i=0;$i<3;$i++){$next=$this->expandSpintaxOnePass($text);if($next===$text)break;$text=$next;}
+        return$text;
+    }
+    protected function expandSpintaxOnePass(string$text):string
+    {
+        return(preg_replace_callback('/\{([^{}]+)\}/',static function($m){$choices=array_values(array_filter(array_map('trim',explode('|',$m[1]))));return$choices?($choices[random_int(0,count($choices)-1)]):'';},$text)??$text);
+    }
+    protected function jitterDelay():void
+    {
+        $testMode=getenv('NOS_WA_TEST_MODE')==='1'||PHP_SAPI==='cli';
+        if($testMode)return;
+        $min=defined('NOS_WA_JITTER_MIN')?(int)constant('NOS_WA_JITTER_MIN'):3;$max=defined('NOS_WA_JITTER_MAX')?(int)constant('NOS_WA_JITTER_MAX'):8;$max=max($min,$max);usleep(random_int($min*1000000,$max*1000000));
+    }
     public function processOutboxBatch($limit = 5, $ignoreScheduleTime = false)
     {
         $cfg     = $this->getConfig();
@@ -247,14 +269,19 @@ class WhatsappGateway
         if (!$ignoreScheduleTime) {
             $this->CI->db->where('jadwal_kirim <=', date('Y-m-d H:i:s'));
         }
-        $rows = $this->CI->db->order_by('jadwal_kirim', 'ASC')->order_by('id', 'ASC')->limit((int)$limit)->get('wa_outbox')->result();
+        if (!$this->CI->db->field_exists('priority','wa_outbox')) {
+            $this->CI->db->query("ALTER TABLE wa_outbox ADD COLUMN priority TINYINT(1) NOT NULL DEFAULT 2 AFTER jadwal_kirim");
+        }
+        $rows = $this->CI->db->order_by('priority','ASC')->order_by('jadwal_kirim','ASC')->order_by('id','ASC')->limit((int)$limit)->get('wa_outbox')->result();
 
         $summary = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0];
         foreach ($rows as $r) {
             $summary['processed']++;
             $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', ['status' => 'diproses']);
 
-            $res = $this->sendDirect($r->tujuan, $r->pesan, $cfg);
+            $message=$this->expandSpintax((string)$r->pesan);
+            $this->jitterDelay();
+            $res = $this->sendDirect($r->tujuan, $message, $cfg);
             if (!empty($res['skip'])) {
                 $summary['skipped']++;
                 $this->CI->db->where('id', (int)$r->id)->update('wa_outbox', [
