@@ -37,6 +37,8 @@ class Api_v1_policy
         'ai_studio' => 'ai',
         'operasional' => 'akademik',
         'webprofile' => 'wakamad',
+        'siswa' => null,
+        'orangtua' => null,
         'users' => null,
     ];
 
@@ -61,6 +63,8 @@ class Api_v1_policy
         'ai_studio' => ['view', 'manage'],
         'operasional' => ['view', 'manage', 'surat_view', 'surat_manage', 'diagnostik', 'tahfidz', 'uks_manage', 'kantin_manage', 'akreditasi'],
         'webprofile' => ['view', 'manage'],
+        'siswa' => ['view', 'manage'],
+        'orangtua' => ['view', 'manage'],
         'users' => ['view', 'manage'],
     ];
 
@@ -324,6 +328,12 @@ class Api_v1_policy
 
             case 'webprofile':
                 return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
+
+            case 'siswa':
+                return $context['role'] === 'siswa' && $ability === 'view';
+
+            case 'orangtua':
+                return $context['role'] === 'orangtua';
 
             case 'users':
                 return $isAdmin;

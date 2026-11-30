@@ -16,6 +16,8 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
     try { localStorage.setItem('nos.theme', next ? 'dark' : 'light') } catch { /* ignore */ }
   }
 
+  if (boot.user.role === 'siswa' || boot.user.role === 'orangtua') return <Outlet />
+
   const item = 'flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold transition'
   const inactiveItem = 'text-slate-700 dark:text-slate-200 hover:bg-black/5 dark:hover:bg-white/10'
 

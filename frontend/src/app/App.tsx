@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api-client'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
-import { canAccessModule, modulePaths } from '../lib/permissions'
+import { canAccessModule, defaultModuleForBoot, modulePaths } from '../lib/permissions'
 import AppShell from './AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import ExecutiveDashboardPage from '../features/eksekutif/ExecutiveDashboardPage'
@@ -28,6 +28,8 @@ const KesiswaanPage = lazy(() => import('../features/kesiswaan/KesiswaanPage'))
 const OperasionalPage = lazy(() => import('../features/operasional/OperasionalPage'))
 const WebprofilePage = lazy(() => import('../features/webprofile/WebprofilePage'))
 const PublicApp = lazy(() => import('../features/public/PublicApp'))
+const SiswaPortal = lazy(() => import('../features/siswa/SiswaPortal'))
+const OrangtuaPortal = lazy(() => import('../features/orangtua/OrangtuaPortal'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -56,11 +58,7 @@ function AuthenticatedApp() {
   const guarded = (module: PermissionModule, node: ReactNode, ability: keyof ModulePermission = 'view') => (
     <ProtectedRoute boot={data} module={module} ability={ability}>{node}</ProtectedRoute>
   )
-  const landingOrder: PermissionModule[] = [
-    'eksekutif', 'ai_studio', 'presensi', 'sdm', 'elearning', 'keuangan', 'keuangan_institusi', 'kurikulum', 'master',
-    'cbt', 'rapor', 'bk', 'kesiswaan', 'perpustakaan', 'sarpras', 'humas', 'operasional', 'webprofile', 'users',
-  ]
-  const landingModule = landingOrder.find((module) => canAccessModule(data, module) || (module === 'keuangan' && canAccessModule(data, module, 'kas_kelas')))
+  const landingModule = defaultModuleForBoot(data)
 
   return (
     <Routes>
@@ -144,6 +142,9 @@ function AuthenticatedApp() {
           path="webprofile"
           element={guarded('webprofile', <Suspense fallback={<PageFallback />}><WebprofilePage /></Suspense>)}
         />
+        <Route path="siswa/ujian/:idJadwal" element={guarded('siswa', <Suspense fallback={<PageFallback />}><SiswaPortal boot={data} /></Suspense>)} />
+        <Route path="siswa/*" element={guarded('siswa', <Suspense fallback={<PageFallback />}><SiswaPortal boot={data} /></Suspense>)} />
+        <Route path="orangtua/*" element={guarded('orangtua', <Suspense fallback={<PageFallback />}><OrangtuaPortal boot={data} /></Suspense>)} />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>

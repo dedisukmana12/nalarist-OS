@@ -98,6 +98,7 @@ class Cbt_pelaksanaan_service
                 'sesi_id' => $sessionId ?: null, 'nama_sesi' => $placement->nama_sesi ?? null, 'status' => $state,
                 'mulai' => $duration->mulai ?? ($log && (int)$log->log_type === 1 ? $log->log_time : null), 'selesai' => $duration->selesai ?? null,
                 'lama_ujian' => $duration->lama_ujian ?? null, 'tambahan_waktu_menit' => (int)($duration->tambahan_waktu_menit ?? 0),
+                'proktor_locked' => $duration ? (int)$duration->proktor_locked === 1 : false,
                 'paket_total' => (int)($package->total ?? 0), 'terjawab' => (int)($package->answered ?? 0),
                 'skor' => $score ? round($this->scoreTotal($score), 2) : null, 'log_terakhir' => $log,
             ];
@@ -145,7 +146,7 @@ class Cbt_pelaksanaan_service
     public function proktorAction($user, array $input): array
     {
         $scheduleId = $this->positiveInt($input['id_jadwal'] ?? 0, 'Jadwal'); $studentId = $this->positiveInt($input['id_siswa'] ?? 0, 'Siswa'); $action = (string)($input['aksi'] ?? ''); $reason = trim((string)($input['alasan'] ?? ''));
-        if (!in_array($action, ['reset_login', 'tambah_waktu', 'force_selesai', 'ulang_ujian'], true)) throw new Cbt_exception('Aksi proktor tidak valid.');
+        if (!in_array($action, ['reset_login', 'tambah_waktu', 'force_selesai', 'ulang_ujian', 'lock', 'unlock'], true)) throw new Cbt_exception('Aksi proktor tidak valid.');
         if (strlen($reason) < 3) throw new Cbt_exception('Alasan aksi proktor wajib diisi.');
         $schedule = $this->auth->schedule($scheduleId); $this->assertParticipantAccess($user, $schedule, $studentId); $this->auth->assertProktor($user, $scheduleId);
         $eligible = array_filter($this->service->eligibleStudents($scheduleId), static function ($row) use ($studentId) { return (int)$row->id_siswa === $studentId; });
@@ -154,8 +155,11 @@ class Cbt_pelaksanaan_service
         return $this->transactional(function () use ($user, $scheduleId, $studentId, $action, $reason, $minutes) {
             $this->scheduleLocked($scheduleId); $duration = $this->ensureDurationLocked($scheduleId, $studentId); $now = date('Y-m-d H:i:s'); $logType = 3;
             if ($action === 'reset_login') {
-                $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['status' => 0, 'mulai' => null, 'selesai' => null, 'lama_ujian' => null, 'reset' => 1, 'tambahan_waktu_menit' => 0]), 'Reset login gagal.');
+                $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['status' => 0, 'mulai' => null, 'selesai' => null, 'lama_ujian' => null, 'reset' => 1, 'tambahan_waktu_menit' => 0, 'proktor_locked' => 0, 'exam_browser_verified' => 0]), 'Reset login gagal.');
                 $this->ci->db->where('id_jadwal', $scheduleId)->where('id_siswa', $studentId)->delete('cbt_nilai');
+            } elseif ($action === 'lock' || $action === 'unlock') {
+                if ((int)$duration->status === 2) throw new Cbt_exception('Ujian sudah selesai.', 409, 'INVALID_STATE');
+                $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['proktor_locked' => $action === 'lock' ? 1 : 0]), 'Status kunci proktor gagal diperbarui.');
             } elseif ($action === 'tambah_waktu') {
                 if ((int)$duration->status !== 1) throw new Cbt_exception('Tambahan waktu hanya untuk siswa yang sedang mengerjakan.', 409, 'INVALID_STATE');
                 $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['tambahan_waktu_menit' => (int)$duration->tambahan_waktu_menit + $minutes]), 'Tambahan waktu gagal.'); $logType = 4;
@@ -169,7 +173,7 @@ class Cbt_pelaksanaan_service
                 if ((int)$duration->status !== 2) throw new Cbt_exception('Ulang ujian hanya untuk siswa yang sudah selesai.', 409, 'INVALID_STATE');
                 $this->ci->db->where('id_jadwal', $scheduleId)->where('id_siswa', $studentId)->delete('cbt_soal_siswa');
                 $this->ci->db->where('id_jadwal', $scheduleId)->where('id_siswa', $studentId)->delete('cbt_nilai');
-                $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['status' => 0, 'mulai' => null, 'selesai' => null, 'lama_ujian' => null, 'reset' => 3, 'tambahan_waktu_menit' => 0]), 'Ulang ujian gagal.'); $logType = 5;
+                $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['status' => 0, 'mulai' => null, 'selesai' => null, 'lama_ujian' => null, 'reset' => 3, 'tambahan_waktu_menit' => 0, 'proktor_locked' => 0, 'exam_browser_verified' => 0]), 'Ulang ujian gagal.'); $logType = 5;
             }
             $this->writeLog($scheduleId, $studentId, $logType, 'Aksi proktor API: ' . $action . ' — ' . $reason, $action === 'reset_login' ? 1 : 0, $action === 'force_selesai' ? $now : null);
             $this->assertDb((bool)$this->ci->db->insert('cbt_proktor_audit', ['id_jadwal' => $scheduleId, 'id_siswa' => $studentId, 'aksi' => $action, 'alasan' => substr($reason, 0, 255), 'detail_json' => json_encode(['menit' => $minutes]), 'created_by' => (int)$user->id]), 'Audit proktor gagal disimpan.');

@@ -64,12 +64,13 @@ $route['api/login'] = 'api/login';
 // Device Token Registration (FCM)
 $route['api/device/register'] = 'api/device_register';
 
-// Siswa Endpoints
-$route['api/siswa/dashboard'] = 'api/siswa_dashboard';
-$route['api/siswa/dashboard/(:any)'] = 'api/siswa_dashboard/$1';
-$route['api/siswa/ujian'] = 'api/siswa_ujian';
-$route['api/siswa/ujian/(:any)'] = 'api/siswa_ujian/$1';
-$route['api/siswa/log_kiosk'] = 'api/log_kiosk';
+// Legacy student/parent mobile APIs accepted client-supplied identities and are retired.
+$route['api/siswa/dashboard'] = 'api_v1_siswa/legacyBlocked';
+$route['api/siswa/dashboard/(:any)'] = 'api_v1_siswa/legacyBlocked';
+$route['api/siswa/ujian'] = 'api_v1_siswa/legacyBlocked';
+$route['api/siswa/ujian/(:any)'] = 'api_v1_siswa/legacyBlocked';
+$route['api/siswa/log_kiosk'] = 'api_v1_siswa/legacyBlocked';
+$route['api/siswa/(:any)'] = 'api_v1_siswa/legacyBlocked';
 
 // Guru Endpoints
 $route['api/guru/scan_gerbang'] = 'api/guru_scan_gerbang';
@@ -79,13 +80,20 @@ $route['api/guru/radar_kbm/(:any)'] = 'api/guru_radar_kbm/$1';
 $route['api/guru/jadwal'] = 'api/guru_jadwal';
 $route['api/guru/jadwal/(:any)'] = 'api/guru_jadwal/$1';
 
-// Orang Tua Endpoints
-$route['api/orangtua/anak'] = 'api/orangtua_anak';
-$route['api/orangtua/anak/(:any)'] = 'api/orangtua_anak/$1';
-$route['api/orangtua/kehadiran/(:any)'] = 'api/orangtua_kehadiran/$1';
-$route['api/orangtua/nilai/(:any)'] = 'api/orangtua_nilai/$1';
-$route['api/orangtua/keuangan/(:any)'] = 'api/orangtua_keuangan/$1';
-$route['api/orangtua/izin'] = 'api/orangtua_izin';
+// Legacy parent mobile APIs are replaced by parent_siswa-scoped modular endpoints.
+$route['api/orangtua/anak'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/anak/(:any)'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/kehadiran/(:any)'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/nilai/(:any)'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/keuangan/(:any)'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/izin'] = 'api_v1_orangtua/legacyBlocked';
+$route['api/orangtua/(:any)'] = 'api_v1_orangtua/legacyBlocked';
+
+// Legacy AdminLTE module URLs now redirect to the React portals without changing legacy files.
+$route['siswa'] = 'appspa/siswaRedirect';
+$route['siswa/(:any)'] = 'appspa/siswaRedirect/$1';
+$route['orangtua'] = 'appspa/orangtuaRedirect';
+$route['orangtua/(:any)'] = 'appspa/orangtuaRedirect/$1';
 
 // Modern React SPA Routes (/app/*)
 $route['app'] = 'appspa/index';
@@ -242,6 +250,45 @@ $route['api/v1/public/alumni/forum/like'] = 'api_v1_public/alumniLikePost';
 $route['api/v1/public/surat/verifikasi/(:any)'] = 'api_v1_public/suratVerification/$1';
 $route['api/v1/public/saas/landing'] = 'api_v1_saas_public/landing';
 $route['api/v1/public/saas/leads'] = 'api_v1_saas_public/submitLead';
+
+// Modern Web REST API v1 — Batch 12: Student & Parent Portals
+$route['api/v1/siswa/dashboard'] = 'api_v1_siswa/dashboard';
+$route['api/v1/siswa/schedule'] = 'api_v1_siswa/schedule';
+$route['api/v1/siswa/materials'] = 'api_v1_siswa/materials';
+$route['api/v1/siswa/materials/detail'] = 'api_v1_siswa/materialDetail';
+$route['api/v1/siswa/materials/read'] = 'api_v1_siswa/materialRead';
+$route['api/v1/siswa/tasks'] = 'api_v1_siswa/tasks';
+$route['api/v1/siswa/tasks/submit'] = 'api_v1_siswa/taskSubmit';
+$route['api/v1/siswa/attendance'] = 'api_v1_siswa/attendance';
+$route['api/v1/siswa/notes'] = 'api_v1_siswa/notes';
+$route['api/v1/siswa/portfolio'] = 'api_v1_siswa/portfolio';
+$route['api/v1/siswa/announcements'] = 'api_v1_siswa/announcements';
+$route['api/v1/siswa/cbt/schedules'] = 'api_v1_siswa/cbtSchedules';
+$route['api/v1/siswa/cbt/start'] = 'api_v1_siswa/cbtStart';
+$route['api/v1/siswa/cbt/package'] = 'api_v1_siswa/cbtPackage';
+$route['api/v1/siswa/cbt/autosave'] = 'api_v1_siswa/cbtAutosave';
+$route['api/v1/siswa/cbt/violation'] = 'api_v1_siswa/cbtViolation';
+$route['api/v1/siswa/cbt/finish'] = 'api_v1_siswa/cbtFinish';
+$route['api/v1/siswa/cbt/results'] = 'api_v1_siswa/cbtResults';
+
+$route['api/v1/orangtua/children'] = 'api_v1_orangtua/children';
+$route['api/v1/orangtua/dashboard'] = 'api_v1_orangtua/dashboard';
+$route['api/v1/orangtua/attendance'] = 'api_v1_orangtua/attendance';
+$route['api/v1/orangtua/attendance/leave'] = 'api_v1_orangtua/leave';
+$route['api/v1/orangtua/academic'] = 'api_v1_orangtua/academic';
+$route['api/v1/orangtua/exams'] = 'api_v1_orangtua/exams';
+$route['api/v1/orangtua/finance'] = 'api_v1_orangtua/finance';
+$route['api/v1/orangtua/finance/payment'] = 'api_v1_orangtua/payment';
+$route['api/v1/orangtua/finance/receipt'] = 'api_v1_orangtua/receipt';
+$route['api/v1/orangtua/discipline'] = 'api_v1_orangtua/discipline';
+$route['api/v1/orangtua/announcements'] = 'api_v1_orangtua/announcements';
+$route['api/v1/orangtua/services'] = 'api_v1_orangtua/services';
+$route['api/v1/orangtua/services/ai'] = 'api_v1_orangtua/aiSend';
+$route['api/v1/orangtua/services/escalate'] = 'api_v1_orangtua/escalate';
+$route['api/v1/orangtua/services/threads'] = 'api_v1_orangtua/threads';
+$route['api/v1/orangtua/services/thread'] = 'api_v1_orangtua/thread';
+$route['api/v1/orangtua/services/reply'] = 'api_v1_orangtua/reply';
+$route['api/v1/orangtua/services/blast-read'] = 'api_v1_orangtua/blastRead';
 
 // Modern Web REST API v1 — Batch 3: Presensi, KBM & WhatsApp Center
 $route['api/v1/presensi/overview'] = 'api_v1_presensi/overview';

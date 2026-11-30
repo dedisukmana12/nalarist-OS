@@ -40,6 +40,9 @@ class Cbt_service
     protected function ensureSchema(): void
     {
         $this->ensureColumn('cbt_durasi_siswa', 'tambahan_waktu_menit', 'INT NOT NULL DEFAULT 0');
+        $this->ensureColumn('cbt_jadwal', 'exam_browser_required', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('cbt_durasi_siswa', 'proktor_locked', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('cbt_durasi_siswa', 'exam_browser_verified', 'TINYINT(1) NOT NULL DEFAULT 0');
         $indexes = [
             ['cbt_soal_siswa', 'idx_cbt_paket_jadwal_siswa', '`id_jadwal`,`id_siswa`'],
             ['cbt_soal_siswa', 'idx_cbt_paket_bank_soal', '`id_bank`,`id_soal`'],
@@ -655,7 +658,7 @@ class Cbt_service
             $old = $this->auth->schedule($id); $used = $this->ci->db->from('log_ujian')->where('id_jadwal', $id)->count_all_results();
             if ($used > 0 && ((int)$old->id_bank !== $bankId || (int)$old->acak_soal !== (int)(!empty($input['acak_soal'])))) throw new Cbt_exception('Struktur jadwal yang sudah berjalan tidak dapat diubah.', 409, 'IN_USE');
         }
-        $payload = ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_bank' => $bankId, 'id_jenis' => $typeId, 'tgl_mulai' => $start, 'tgl_selesai' => $end, 'durasi_ujian' => $duration, 'pengawas' => (string)($input['pengawas'] ?? ''), 'acak_soal' => !empty($input['acak_soal']) ? 1 : 0, 'acak_opsi' => !empty($input['acak_opsi']) ? 1 : 0, 'hasil_tampil' => !empty($input['hasil_tampil']) ? 1 : 0, 'token' => !empty($input['token']) ? 1 : 0, 'status' => !empty($input['status']) ? 1 : 0, 'ulang' => !empty($input['ulang']) ? 1 : 0, 'reset_login' => !empty($input['reset_login']) ? 1 : 0, 'rekap' => !empty($input['rekap']) ? 1 : 0, 'jam_ke' => max(0, (int)($input['jam_ke'] ?? 0)), 'jarak' => max(0, (int)($input['jarak'] ?? 0))];
+        $payload = ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_bank' => $bankId, 'id_jenis' => $typeId, 'tgl_mulai' => $start, 'tgl_selesai' => $end, 'durasi_ujian' => $duration, 'pengawas' => (string)($input['pengawas'] ?? ''), 'acak_soal' => !empty($input['acak_soal']) ? 1 : 0, 'acak_opsi' => !empty($input['acak_opsi']) ? 1 : 0, 'hasil_tampil' => !empty($input['hasil_tampil']) ? 1 : 0, 'token' => !empty($input['token']) ? 1 : 0, 'status' => !empty($input['status']) ? 1 : 0, 'ulang' => !empty($input['ulang']) ? 1 : 0, 'reset_login' => !empty($input['reset_login']) ? 1 : 0, 'rekap' => !empty($input['rekap']) ? 1 : 0, 'jam_ke' => max(0, (int)($input['jam_ke'] ?? 0)), 'jarak' => max(0, (int)($input['jarak'] ?? 0)), 'exam_browser_required' => !empty($input['exam_browser_required']) ? 1 : 0];
         return $this->transactional(function () use ($id, $payload) {
             if ($id > 0) $this->assertDb((bool)$this->ci->db->where('id_jadwal', $id)->update('cbt_jadwal', $payload), 'Jadwal gagal diperbarui.');
             else { $this->assertDb((bool)$this->ci->db->insert('cbt_jadwal', $payload), 'Jadwal gagal disimpan.'); $id = (int)$this->ci->db->insert_id(); }

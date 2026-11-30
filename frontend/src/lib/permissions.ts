@@ -20,6 +20,8 @@ export const moduleFeatures: Record<PermissionModule, string | null> = {
   ai_studio: 'ai',
   operasional: 'akademik',
   webprofile: 'wakamad',
+  siswa: null,
+  orangtua: null,
   users: null,
 }
 
@@ -43,6 +45,8 @@ export const modulePaths: Record<PermissionModule, string> = {
   ai_studio: '/ai-studio',
   operasional: '/operasional',
   webprofile: '/webprofile',
+  siswa: '/siswa',
+  orangtua: '/orangtua',
   users: '/users',
 }
 
@@ -55,4 +59,14 @@ export function canAccessModule(
   const feature = moduleFeatures[module]
   const featureEnabled = feature === null || boot.tenant.features[feature] !== false
   return Boolean(permission?.[ability] && featureEnabled)
+}
+
+export function defaultModuleForBoot(boot: BootstrapData): PermissionModule | null {
+  if (boot.user.role === 'siswa' && canAccessModule(boot, 'siswa')) return 'siswa'
+  if (boot.user.role === 'orangtua' && canAccessModule(boot, 'orangtua')) return 'orangtua'
+  const order: PermissionModule[] = [
+    'eksekutif', 'ai_studio', 'presensi', 'sdm', 'elearning', 'keuangan', 'keuangan_institusi', 'kurikulum', 'master',
+    'cbt', 'rapor', 'bk', 'kesiswaan', 'perpustakaan', 'sarpras', 'humas', 'operasional', 'webprofile', 'users',
+  ]
+  return order.find((module) => canAccessModule(boot, module) || (module === 'keuangan' && canAccessModule(boot, module, 'kas_kelas'))) ?? null
 }

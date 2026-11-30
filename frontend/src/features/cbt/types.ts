@@ -44,7 +44,7 @@ export interface CbtQuestion {
 export interface CbtSchedule {
   id_jadwal: number; id_tp: number | string; id_smt: number | string; id_bank: number; id_jenis: number
   tgl_mulai: string; tgl_selesai: string; durasi_ujian: number; status: number; acak_soal: number; acak_opsi: number
-  hasil_tampil: number; token: number; ulang: number; reset_login: number; rekap: number; jam_ke: number; jarak: number
+  hasil_tampil: number; token: number; ulang: number; reset_login: number; rekap: number; jam_ke: number; jarak: number; exam_browser_required: number
   bank_kode: string | null; bank_nama: string | null; bank_guru_id: number | null; nama_mapel: string | null; nama_jenis: string | null
 }
 export interface CbtPackageProgress {
@@ -55,7 +55,7 @@ export type CbtLiveState = 'belum_mulai' | 'mengerjakan' | 'selesai' | 'pelangga
 export interface CbtLiveRow {
   id_siswa: number; nis: string; nama_siswa: string; nama_kelas: string | null; nomor_peserta: string | null
   ruang_id: number | null; nama_ruang: string | null; sesi_id: number | null; nama_sesi: string | null
-  status: CbtLiveState; mulai: string | null; selesai: string | null; lama_ujian: string | null; tambahan_waktu_menit: number
+  status: CbtLiveState; mulai: string | null; selesai: string | null; lama_ujian: string | null; tambahan_waktu_menit: number; proktor_locked: boolean
   paket_total: number; terjawab: number; skor: number | null
 }
 export interface CbtParticipantItem {

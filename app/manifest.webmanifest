@@ -1,0 +1,14 @@
+{
+  "name": "NOS Portal Orang Tua",
+  "short_name": "NOS Ortu",
+  "description": "Portal orang tua NOS untuk akademik, kehadiran, pembayaran, dan layanan sekolah.",
+  "start_url": "/app/orangtua",
+  "scope": "/app/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#0f766e",
+  "lang": "id",
+  "icons": [
+    { "src": "/app/nos-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
-import { canAccessModule, modulePaths } from '../lib/permissions'
+import { canAccessModule, defaultModuleForBoot, modulePaths } from '../lib/permissions'
 import { Button, Card } from '../components/ui/ui'
 
 export function ProtectedRoute({ boot, module, ability = 'view', children }: {
@@ -14,7 +14,8 @@ export function ProtectedRoute({ boot, module, ability = 'view', children }: {
   const navigate = useNavigate()
   if (canAccessModule(boot, module, ability)) return <>{children}</>
 
-  const fallbackModule = (Object.keys(modulePaths) as PermissionModule[]).find((candidate) => canAccessModule(boot, candidate) || (candidate === 'keuangan' && canAccessModule(boot, candidate, 'kas_kelas')))
+  const fallbackModule = defaultModuleForBoot(boot)
+  const personalPortal = boot.user.role === 'siswa' || boot.user.role === 'orangtua'
 
   return (
     <Card className="mx-auto mt-8 max-w-lg p-6 text-center">
@@ -29,9 +30,11 @@ export function ProtectedRoute({ boot, module, ability = 'view', children }: {
             Kembali ke Menu yang Diizinkan
           </Button>
         )}
-        <Button type="button" variant="outline" onClick={() => { window.location.href = '/dashboard' }}>
-          Tampilan Klasik
-        </Button>
+        {!personalPortal && (
+          <Button type="button" variant="outline" onClick={() => { window.location.href = '/dashboard' }}>
+            Tampilan Klasik
+          </Button>
+        )}
       </div>
     </Card>
   )

@@ -31,6 +31,16 @@ class Appspa extends CI_Controller
         echo file_get_contents($file);
     }
 
+    public function siswaRedirect($path = '')
+    {
+        redirect('app/siswa' . ($path !== '' ? '/' . ltrim((string)$path, '/') : ''));
+    }
+
+    public function orangtuaRedirect($path = '')
+    {
+        redirect('app/orangtua' . ($path !== '' ? '/' . ltrim((string)$path, '/') : ''));
+    }
+
     public function publicRedirect($target = 'portal', $parameter = '')
     {
         $routes = [

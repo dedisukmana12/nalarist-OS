@@ -9,9 +9,9 @@ import type { CbtBank, CbtOptions, CbtPackageProgress, CbtSchedule } from './typ
 
 type ScheduleForm = {
   id?: number; id_bank: string; id_jenis: string; tgl_mulai: string; tgl_selesai: string; durasi_ujian: number; jam_ke: number; jarak: number
-  acak_soal: boolean; acak_opsi: boolean; hasil_tampil: boolean; token: boolean; ulang: boolean; reset_login: boolean; status: boolean
+  acak_soal: boolean; acak_opsi: boolean; hasil_tampil: boolean; token: boolean; ulang: boolean; reset_login: boolean; status: boolean; exam_browser_required: boolean
 }
-const emptySchedule: ScheduleForm = { id_bank: '', id_jenis: '', tgl_mulai: '', tgl_selesai: '', durasi_ujian: 90, jam_ke: 0, jarak: 0, acak_soal: true, acak_opsi: true, hasil_tampil: false, token: true, ulang: false, reset_login: true, status: true }
+const emptySchedule: ScheduleForm = { id_bank: '', id_jenis: '', tgl_mulai: '', tgl_selesai: '', durasi_ujian: 90, jam_ke: 0, jarak: 0, acak_soal: true, acak_opsi: true, hasil_tampil: false, token: true, ulang: false, reset_login: true, status: true, exam_browser_required: false }
 const localInput = (value: string) => value.includes('T') ? value.slice(0, 16) : value.replace(' ', 'T').slice(0, 16)
 const apiDate = (value: string) => value.replace('T', ' ')
 
@@ -40,7 +40,7 @@ export function ScheduleTab({ boot, options, banks, onNotice }: { boot: Bootstra
     mutationFn: () => apiFetch<{ id: number }>('/cbt/schedules/save', { method: 'POST', body: {
       ...form, id_bank: Number(form.id_bank), id_jenis: Number(form.id_jenis), tgl_mulai: apiDate(form.tgl_mulai), tgl_selesai: apiDate(form.tgl_selesai),
       acak_soal: form.acak_soal ? 1 : 0, acak_opsi: form.acak_opsi ? 1 : 0, hasil_tampil: form.hasil_tampil ? 1 : 0, token: form.token ? 1 : 0,
-      ulang: form.ulang ? 1 : 0, reset_login: form.reset_login ? 1 : 0, status: form.status ? 1 : 0,
+      ulang: form.ulang ? 1 : 0, reset_login: form.reset_login ? 1 : 0, status: form.status ? 1 : 0, exam_browser_required: form.exam_browser_required ? 1 : 0,
     } }),
     onSuccess: (response) => { invalidate(); setSelectedId(response.data.id); setDialog(false); onNotice('Jadwal ujian berhasil disimpan.') },
   })
@@ -56,7 +56,7 @@ export function ScheduleTab({ boot, options, banks, onNotice }: { boot: Bootstra
     setForm(schedule ? {
       id: schedule.id_jadwal, id_bank: String(schedule.id_bank), id_jenis: String(schedule.id_jenis), tgl_mulai: localInput(schedule.tgl_mulai), tgl_selesai: localInput(schedule.tgl_selesai),
       durasi_ujian: schedule.durasi_ujian, jam_ke: schedule.jam_ke, jarak: schedule.jarak, acak_soal: Boolean(schedule.acak_soal), acak_opsi: Boolean(schedule.acak_opsi),
-      hasil_tampil: Boolean(schedule.hasil_tampil), token: Boolean(schedule.token), ulang: Boolean(schedule.ulang), reset_login: Boolean(schedule.reset_login), status: Boolean(schedule.status),
+      hasil_tampil: Boolean(schedule.hasil_tampil), token: Boolean(schedule.token), ulang: Boolean(schedule.ulang), reset_login: Boolean(schedule.reset_login), status: Boolean(schedule.status), exam_browser_required: Boolean(schedule.exam_browser_required),
     } : { ...emptySchedule })
     setDialog(true)
   }
@@ -130,7 +130,7 @@ export function ScheduleTab({ boot, options, banks, onNotice }: { boot: Bootstra
           <label className="text-xs font-semibold">Durasi Ujian (menit)<Input className="mt-1" type="number" min={1} value={form.durasi_ujian} onChange={(event) => setForm({ ...form, durasi_ujian: Number(event.target.value) })} /></label>
           <label className="text-xs font-semibold">Jam Ke<Input className="mt-1" type="number" min={0} value={form.jam_ke} onChange={(event) => setForm({ ...form, jam_ke: Number(event.target.value) })} /></label>
           <label className="text-xs font-semibold">Jarak Antar Sesi (menit)<Input className="mt-1" type="number" min={0} value={form.jarak} onChange={(event) => setForm({ ...form, jarak: Number(event.target.value) })} /></label>
-          <div className="grid grid-cols-2 gap-2 md:col-span-2">{([['acak_soal', 'Acak soal'], ['acak_opsi', 'Acak opsi'], ['token', 'Wajib token'], ['reset_login', 'Izinkan reset login'], ['ulang', 'Izinkan ulang ujian'], ['hasil_tampil', 'Tampilkan hasil'], ['status', 'Jadwal aktif']] as const).map(([key, label]) => <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.checked })} /> {label}</label>)}</div>
+          <div className="grid grid-cols-2 gap-2 md:col-span-2">{([['acak_soal', 'Acak soal'], ['acak_opsi', 'Acak opsi'], ['token', 'Wajib token'], ['reset_login', 'Izinkan reset login'], ['ulang', 'Izinkan ulang ujian'], ['hasil_tampil', 'Tampilkan hasil'], ['status', 'Jadwal aktif'], ['exam_browser_required', 'Wajib ExamBrowser']] as const).map(([key, label]) => <label key={key} className="flex items-center gap-2 text-sm"><input type="checkbox" checked={form[key]} onChange={(event) => setForm({ ...form, [key]: event.target.checked })} /> {label}</label>)}</div>
         </div>
         {save.error && <div className="mt-3 text-sm font-semibold text-red-600">{(save.error as Error).message}</div>}
         <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={() => setDialog(false)}>Batal</Button><Button onClick={() => save.mutate()} disabled={save.isPending || !form.id_bank || !form.id_jenis || !form.tgl_mulai || !form.tgl_selesai}><Save size={14} /> Simpan Jadwal</Button></div>
