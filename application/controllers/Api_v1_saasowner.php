@@ -1,0 +1,99 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Saas_backoffice_service.php';
+require_once __DIR__ . '/../libraries/Saas_accounting_service.php';
+require_once __DIR__ . '/../libraries/Saas_legal_doc_service.php';
+
+class Api_v1_saasowner extends CI_Controller
+{
+    use Api_v1_controller_trait;
+    protected $jsonBody=null;
+    protected $authUser=null;
+
+    public function __construct()
+    {
+        parent::__construct();
+        $this->load->library('Saas_backoffice_service',null,'saas_backoffice');
+        $this->load->library('Saas_accounting_service',null,'saas_accounting');
+        $this->load->library('Saas_legal_doc_service',null,'saas_legal');
+    }
+
+    protected function requirePost(): void
+    {
+        if($this->input->method()!=='post')$this->sendError(405,'METHOD_NOT_ALLOWED','Gunakan metode POST.');
+    }
+
+    protected function actor(): object
+    {
+        $id=(int)$this->session->userdata('nos_saas_owner_id');
+        $role=(string)$this->session->userdata('nos_saas_owner_role');
+        $nama=(string)$this->session->userdata('nos_saas_owner_nama');
+        if($id<=0)throw new RuntimeException('UNAUTHENTICATED');
+        return (object)['id'=>$id,'role'=>$role!==''?$role:'owner','nama'=>$nama!==''?$nama:'SaaS Internal'];
+    }
+
+    protected function respond(callable$c,string$message='OK',int$code=200): void
+    {
+        try{$this->sendSuccess($c(),$message,[],$code);}
+        catch(RuntimeException$e){
+            if($e->getMessage()==='UNAUTHENTICATED')$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');
+            if($e->getMessage()==='FORBIDDEN')$this->sendError(403,'FORBIDDEN','Role internal tidak diizinkan melakukan aksi ini.');
+            $this->sendError(422,'VALIDATION_ERROR',$e->getMessage());
+        }catch(Throwable$e){log_message('error','Api_v1_saasowner: '.$e->getMessage());$this->sendError(500,'INTERNAL_ERROR','Operasi backoffice SaaS gagal diproses.');}
+    }
+
+    public function login()
+    {
+        $this->requirePost();$in=$this->getJsonInput();
+        $user=$this->saas_backoffice->authenticate((string)($in['username']??''),(string)($in['password']??''));
+        if(!$user)$this->sendError(401,'UNAUTHENTICATED','Username atau password cockpit SaaS salah.');
+        $this->session->set_userdata(['nos_saas_owner_id'=>(int)$user->id,'nos_saas_owner_role'=>$user->role,'nos_saas_owner_nama'=>$user->nama]);
+        $this->sendSuccess(['id'=>(int)$user->id,'role'=>$user->role,'nama'=>$user->nama],'Login cockpit SaaS berhasil.');
+    }
+
+    public function bootstrap()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->respond(function()use($actor){return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$this->saas_backoffice->overview($actor)];},'Cockpit SaaS dimuat.');
+    }
+
+    public function leads(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->leads($actor,(int)$this->input->get('limit'))];},'Lead CRM dimuat.');}
+    public function leadSave(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveLead($actor,$this->getJsonInput());},'Lead CRM disimpan.',201);}
+    public function leadDetail(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_backoffice->leadDetail($actor,(int)$this->input->get('id'));},'Detail lead dimuat.');}
+    public function leadFollowup(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveLeadFollowup($actor,$this->getJsonInput());},'Timeline follow-up dicatat.',201);}
+
+    public function partners(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->partners($actor)];},'Mitra dimuat.');}
+    public function partnerSave(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->savePartner($actor,$this->getJsonInput());},'Mitra disimpan.',201);}
+    public function helpdesk(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->helpdesk($actor,(int)$this->input->get('limit'))];},'Helpdesk dimuat.');}
+    public function ticketSave(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveTicket($actor,$this->getJsonInput());},'Tiket SLA dibuat.',201);}
+
+    public function quotation(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->quotation($actor,$this->getJsonInput());},'Quotation dibuat.',201);}
+    public function invoice(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->invoice($actor,$this->getJsonInput());},'Invoice dibuat.',201);}
+    public function receipt(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->receipt($actor,$this->getJsonInput());},'Receipt dicatat dan invoice dilunasi.',201);}
+    public function partnerCommissions(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_accounting->partnerCommissions($actor)];},'Komisi mitra dimuat.');}
+    public function commissionPayout(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->payoutCommission($actor,(int)($in['id']??0));},'Komisi dicairkan.');}
+
+    public function travelRequest(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->travelRequest($actor,$this->getJsonInput());},'Kasbon dinas diajukan.',201);}
+    public function travelPay(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->travelPay($actor,(int)($in['id']??0));},'Kasbon dicairkan.');}
+    public function travelLpj(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->travelSubmit($actor,$this->getJsonInput());},'LPJ diterima.',201);}
+    public function travelSettlement(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->travelSettlement($actor,(int)($in['id']??0));},'Settlement kasbon diproses.');}
+    public function payroll(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->payroll($actor,$this->getJsonInput());},'Payroll diposting.',201);}
+
+    public function profitLoss(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_accounting->profitLoss($actor,(string)$this->input->get('ym'));},'Laba rugi dimuat.');}
+    public function balanceSheet(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_accounting->balanceSheet($actor,(string)$this->input->get('date'));},'Neraca dimuat.');}
+    public function tax(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_accounting->tax($actor,(string)$this->input->get('period'));},'Pajak UMKM dihitung.');}
+    public function journals(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_accounting->journals($actor,(int)$this->input->get('limit'))];},'Jurnal dimuat.');}
+
+    public function legalGenerate(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_legal->generate($actor,$this->getJsonInput());},'Dokumen legal dibuat.',201);}
+    public function legalList(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_legal->list($actor)];},'Dokumen legal dimuat.');}
+    public function legalDetail(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_legal->detail($actor,(int)$this->input->get('id'));},'Dokumen legal dimuat.');}
+    public function legalStatus(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_legal->status($actor,$this->getJsonInput());},'Status dokumen diperbarui.');}
+    public function legalArchive(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_legal->archive($actor,$this->getJsonInput());},'Arsip kontrak ditandai ditandatangani.');}
+    public function legalDocx(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$file=$this->saas_legal->docx($actor,(int)$this->input->get('id'));$this->output->set_status_header(200)->set_content_type($file['mime'])->set_header('Content-Disposition: attachment; filename="'.$file['filename'].'"')->set_header('X-Content-Type-Options: nosniff')->set_output($file['bytes'])->_display();exit;}
+
+    public function impersonate(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->impersonate($actor,(int)($in['tenant_id']??0),(string)($in['reason']??''));},'Sesi support tenant dibuat.');}
+    public function migrationRun(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->migrationRun($actor,$this->getJsonInput());},'Schema migration dijalankan.');}
+    public function impactReport(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_backoffice->impactReport($actor,(int)$this->input->get('tenant_id'));},'Rapor dampak 1 tahun dibuat.');}
+    public function suspendLifecycle(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->suspendLifecycle($actor,(int)($in['tenant_id']??0),(string)($in['action']??''));},'Lifecycle suspend tenant diperbarui.');}
+}

@@ -31,6 +31,7 @@ const SettingsHubPage = lazy(() => import('../features/settings/SettingsHubPage'
 const PublicApp = lazy(() => import('../features/public/PublicApp'))
 const SiswaPortal = lazy(() => import('../features/siswa/SiswaPortal'))
 const OrangtuaPortal = lazy(() => import('../features/orangtua/OrangtuaPortal'))
+const SaasOwnerPage = lazy(() => import('../features/saasowner/SaasOwnerPage'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -160,5 +161,6 @@ export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
   const isPublic = path === '/app/public' || path.startsWith('/app/public/')
   if (isPublic) return <Suspense fallback={<PageFallback />}><PublicApp /></Suspense>
+  if (path === '/app/saasowner' || path.startsWith('/app/saasowner/')) return <Suspense fallback={<PageFallback />}><SaasOwnerPage /></Suspense>
   return <AuthenticatedApp />
 }

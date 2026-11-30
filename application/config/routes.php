@@ -128,6 +128,42 @@ $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
 
+// Modern SaaS Owner Backoffice — separate 3-role internal session
+$route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
+$route['api/v1/saasowner/bootstrap'] = 'api_v1_saasowner/bootstrap';
+$route['api/v1/saasowner/leads'] = 'api_v1_saasowner/leads';
+$route['api/v1/saasowner/leads/save'] = 'api_v1_saasowner/leadSave';
+$route['api/v1/saasowner/leads/detail'] = 'api_v1_saasowner/leadDetail';
+$route['api/v1/saasowner/leads/followup'] = 'api_v1_saasowner/leadFollowup';
+$route['api/v1/saasowner/partners'] = 'api_v1_saasowner/partners';
+$route['api/v1/saasowner/partners/save'] = 'api_v1_saasowner/partnerSave';
+$route['api/v1/saasowner/helpdesk'] = 'api_v1_saasowner/helpdesk';
+$route['api/v1/saasowner/helpdesk/save'] = 'api_v1_saasowner/ticketSave';
+$route['api/v1/saasowner/quotation'] = 'api_v1_saasowner/quotation';
+$route['api/v1/saasowner/invoice'] = 'api_v1_saasowner/invoice';
+$route['api/v1/saasowner/receipt'] = 'api_v1_saasowner/receipt';
+$route['api/v1/saasowner/commissions'] = 'api_v1_saasowner/partnerCommissions';
+$route['api/v1/saasowner/commissions/payout'] = 'api_v1_saasowner/commissionPayout';
+$route['api/v1/saasowner/travel/request'] = 'api_v1_saasowner/travelRequest';
+$route['api/v1/saasowner/travel/pay'] = 'api_v1_saasowner/travelPay';
+$route['api/v1/saasowner/travel/lpj'] = 'api_v1_saasowner/travelLpj';
+$route['api/v1/saasowner/travel/settle'] = 'api_v1_saasowner/travelSettlement';
+$route['api/v1/saasowner/payroll'] = 'api_v1_saasowner/payroll';
+$route['api/v1/saasowner/reports/profit-loss'] = 'api_v1_saasowner/profitLoss';
+$route['api/v1/saasowner/reports/balance-sheet'] = 'api_v1_saasowner/balanceSheet';
+$route['api/v1/saasowner/reports/tax'] = 'api_v1_saasowner/tax';
+$route['api/v1/saasowner/journals'] = 'api_v1_saasowner/journals';
+$route['api/v1/saasowner/legal/generate'] = 'api_v1_saasowner/legalGenerate';
+$route['api/v1/saasowner/legal'] = 'api_v1_saasowner/legalList';
+$route['api/v1/saasowner/legal/detail'] = 'api_v1_saasowner/legalDetail';
+$route['api/v1/saasowner/legal/status'] = 'api_v1_saasowner/legalStatus';
+$route['api/v1/saasowner/legal/archive'] = 'api_v1_saasowner/legalArchive';
+$route['api/v1/saasowner/legal/docx'] = 'api_v1_saasowner/legalDocx';
+$route['api/v1/saasowner/impersonate'] = 'api_v1_saasowner/impersonate';
+$route['api/v1/saasowner/migration/run'] = 'api_v1_saasowner/migrationRun';
+$route['api/v1/saasowner/impact-report'] = 'api_v1_saasowner/impactReport';
+$route['api/v1/saasowner/suspend'] = 'api_v1_saasowner/suspendLifecycle';
+
 // Modern Web REST API v1 — Batch 13: School Settings & Onboarding (Admin/Kepsek)
 $route['api/v1/settings/profile'] = 'api_v1_settings/profile';
 $route['api/v1/settings/profile/save'] = 'api_v1_settings/saveProfile';
