@@ -15,8 +15,9 @@ import DepositTab from './DepositTab'
 import RekapTab from './RekapTab'
 import MasterTab from './MasterTab'
 import KasKelasTab from './KasKelasTab'
+import ByogTab from './ByogTab'
 
-type Tab = 'ringkasan' | 'kasir' | 'verifikasi' | 'transaksi' | 'tagihan' | 'tunggakan' | 'deposit' | 'rekap' | 'master' | 'kas-kelas'
+type Tab = 'ringkasan' | 'kasir' | 'verifikasi' | 'transaksi' | 'tagihan' | 'tunggakan' | 'deposit' | 'rekap' | 'master' | 'byog' | 'kas-kelas'
 export default function KeuanganPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient(); const { toast } = useToast()
   const permission = boot.user.permissions.keuangan
@@ -33,6 +34,7 @@ export default function KeuanganPage({ boot }: { boot: BootstrapData }) {
     { id: 'deposit', label: 'Saldo Deposit', icon: <Coins size={14} />, allowed: canStudent },
     { id: 'rekap', label: 'Rekap & Buku Kas', icon: <BookOpen size={14} />, allowed: canStudent },
     { id: 'master', label: 'Master & Kebijakan', icon: <Settings size={14} />, allowed: canStudent },
+    { id: 'byog', label: 'Gateway BYOG', icon: <Landmark size={14} />, allowed: canStudent },
     { id: 'kas-kelas', label: 'Kas Kelas', icon: <Wallet size={14} />, allowed: canKas },
   ]
   const refresh = () => { qc.invalidateQueries({ predicate: (query) => String(query.queryKey[0]).startsWith('keuangan') }); toast('Data keuangan dimuat ulang.', 'success') }
@@ -48,6 +50,7 @@ export default function KeuanganPage({ boot }: { boot: BootstrapData }) {
     {tab === 'deposit' && canStudent && <DepositTab />}
     {tab === 'rekap' && canStudent && <RekapTab />}
     {tab === 'master' && canStudent && <MasterTab />}
+    {tab === 'byog' && canStudent && <ByogTab />}
     {tab === 'kas-kelas' && canKas && <KasKelasTab canMutate={canKas} />}
   </div>
 }

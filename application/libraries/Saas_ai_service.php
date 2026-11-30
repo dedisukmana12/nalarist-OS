@@ -7,10 +7,12 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 class Saas_ai_service
 {
     private $master;
+    protected $ci;
 
     public function __construct()
     {
         $CI =& get_instance();
+        $this->ci = $CI;
         $host = defined('NOS_DB_HOST') ? NOS_DB_HOST : 'localhost';
         $user = defined('NOS_DB_USER') ? NOS_DB_USER : 'nos_app';
         $pass = defined('NOS_DB_PASS') ? NOS_DB_PASS : '';
@@ -195,5 +197,130 @@ class Saas_ai_service
             'SELECT id,tenant_id,kode_tenant,ym,provider,model,credits_used,created_at FROM saas_ai_usage_logs WHERE kode_tenant=? ORDER BY id DESC LIMIT ?',
             [$kode, $limit]
         )->result();
+    }
+
+    protected function ensureCreditTables(): void
+    {
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_topups (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            credits INT UNSIGNED NOT NULL,
+            expires_at DATETIME NOT NULL,
+            consumed INT UNSIGNED NOT NULL DEFAULT 0,
+            status ENUM('active','expired','depleted') NOT NULL DEFAULT 'active',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            KEY idx_tenant_expiry (tenant_id,expires_at,status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_daily_usage (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            usage_date DATE NOT NULL,
+            credits_used INT UNSIGNED NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            UNIQUE KEY uq_tenant_user_day (tenant_id,user_id,usage_date)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    public function actionCredits(string $action): int
+    {
+        return [
+            'text_chat_soal' => 1,
+            'image_illustration' => 4,
+            'lesson_presentation_video' => 10,
+            'generative_video_clip_5s_720p' => 20,
+        ][strtolower($action)] ?? 1;
+    }
+
+    public function reserveActionCredit(int $userId, string $action, int $credits = 0, string $tier = 'flash'): array
+    {
+        $this->ensureCreditTables();
+        $credits = $credits > 0 ? $credits : $this->actionCredits($action);
+        $kode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
+        $today = date('Y-m-d');
+        $ym = date('Y-m');
+
+        $dailyLimit = 0;
+        if (isset($this->ci->db) && $this->ci->db->table_exists('ai_settings')) {
+            $row = $this->ci->db->get_where('ai_settings',['tenant_code'=>$kode])->row();
+            if ($row && $this->ci->db->field_exists('daily_limit_per_user','ai_settings')) {
+                $dailyLimit = (int)$row->daily_limit_per_user;
+            }
+        }
+
+        $this->master->trans_begin();
+        try {
+            $tenant = $this->master->query(
+                'SELECT t.*, p.ai_quota_monthly FROM saas_tenants t LEFT JOIN saas_packages p ON p.id=t.package_id WHERE t.kode_tenant=? LIMIT 1 FOR UPDATE',
+                [$kode]
+            )->row();
+            if (!$tenant) throw new Exception('Tenant AI tidak ditemukan.',404);
+
+            $usedYm = $tenant->ai_quota_reset_ym === $ym ? (int)$tenant->ai_used_this_month : 0;
+            $starterLimit = (int)$tenant->ai_quota_monthly;
+            $starterRemaining = max(0,$starterLimit-$usedYm);
+
+            $topups = $this->master->query(
+                'SELECT * FROM saas_ai_topups WHERE tenant_id=? AND status="active" AND expires_at>? ORDER BY expires_at ASC,id ASC FOR UPDATE',
+                [(int)$tenant->id,date('Y-m-d H:i:s')]
+            )->result();
+            $topupRemaining = 0;
+            foreach ($topups as $top) $topupRemaining += max(0,(int)$top->credits-(int)$top->consumed);
+
+            if ($tenant->ai_mode !== 'byok' && ($starterRemaining+$topupRemaining)<$credits) {
+                throw new Exception("Pulsa/kuota NOS AI tidak cukup untuk aksi {$action}. Kredit tersedia: ".($starterRemaining+$topupRemaining).", dibutuhkan: {$credits}.",402);
+            }
+
+            $dailyRow = $this->master->query(
+                'SELECT * FROM saas_ai_daily_usage WHERE tenant_id=? AND user_id=? AND usage_date=? LIMIT 1 FOR UPDATE',
+                [(int)$tenant->id,$userId,$today]
+            )->row();
+            $dailyUsed = $dailyRow ? (int)$dailyRow->credits_used : 0;
+            if ($dailyLimit>0 && $dailyUsed+$credits>$dailyLimit) {
+                throw new Exception("Jatah harian kredit AI Anda sudah habis ({$dailyUsed}/{$dailyLimit} kredit). Silakan lanjutkan besok.",402);
+            }
+
+            $starterCharged=0;$topupCharged=0;
+            if ($tenant->ai_mode !== 'byok') {
+                $starterCharged=min($credits,$starterRemaining);
+                $need=$credits-$starterCharged;
+                foreach ($topups as $top) {
+                    if ($need<=0) break;
+                    $remaining=max(0,(int)$top->credits-(int)$top->consumed);
+                    $take=min($need,$remaining);
+                    if ($take>0) {
+                        $this->master->query('UPDATE saas_ai_topups SET consumed=consumed+?,status=IF(consumed+? >= credits,"depleted","active") WHERE id=?',
+                            [$take,$take,(int)$top->id]);
+                        $topupCharged += $take;
+                        $need -= $take;
+                    }
+                }
+                $this->master->query('UPDATE saas_tenants SET ai_used_this_month=?,ai_quota_reset_ym=? WHERE id=?',
+                    [$usedYm+$starterCharged,$ym,(int)$tenant->id]);
+            }
+
+            if ($dailyRow) {
+                $this->master->query('UPDATE saas_ai_daily_usage SET credits_used=credits_used+? WHERE id=?',[$credits,(int)$dailyRow->id]);
+            } else {
+                $this->master->insert('saas_ai_daily_usage',['tenant_id'=>(int)$tenant->id,'user_id'=>$userId,'usage_date'=>$today,'credits_used'=>$credits]);
+            }
+
+            $this->master->insert('saas_ai_usage_logs',[
+                'tenant_id'=>(int)$tenant->id,'kode_tenant'=>$kode,'ym'=>$ym,'provider'=>'nos_ai',
+                'model'=>substr($tier,0,120),'credits_used'=>$credits,
+            ]);
+            $reservationId=(int)$this->master->insert_id();
+            if (!$this->master->trans_status()) throw new Exception('Reservasi pulsa AI gagal.');
+            $this->master->trans_commit();
+            return [
+                'reservation_id'=>$reservationId,'deducted'=>$credits,'starter_charged'=>$starterCharged,
+                'topup_charged'=>$topupCharged,'used'=>$usedYm+$starterCharged,'daily_used'=>$dailyUsed+$credits,
+            ];
+        } catch (Throwable $e) {
+            $this->master->trans_rollback();
+            throw $e;
+        }
     }
 }

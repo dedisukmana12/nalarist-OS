@@ -8,6 +8,8 @@ require_once __DIR__ . '/../libraries/Ai_chat_service.php';
 require_once __DIR__ . '/../libraries/Ai_settings_service.php';
 require_once __DIR__ . '/../libraries/Ai_copilot_service.php';
 require_once __DIR__ . '/../libraries/Nos_ai_branding.php';
+require_once __DIR__ . '/../libraries/Ai_role_specialist_service.php';
+require_once __DIR__ . '/../libraries/Ai_video_material_service.php';
 
 /** Modular AI Studio, chat, co-pilot and tenant settings API. */
 class Api_v1_ai extends CI_Controller
@@ -34,6 +36,8 @@ class Api_v1_ai extends CI_Controller
         $this->load->library('Ai_chat_service', null, 'ai_chat');
         $this->load->library('Ai_settings_service', null, 'ai_settings');
         $this->load->library('Ai_copilot_service', null, 'ai_copilot');
+        $this->load->library('Ai_role_specialist_service', null, 'ai_specialist');
+        $this->load->library('Ai_video_material_service', null, 'ai_video');
         if (function_exists('saas_require_feature') && saas_has_feature('ai')) saas_require_feature('ai', 'AI');
         $this->requireFeature('ai', 'AI');
     }
@@ -245,5 +249,42 @@ class Api_v1_ai extends CI_Controller
     {
         $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
         $this->respond(function () use ($user) { return $this->ai_settings->fetchModels($user, $this->getJsonInput()); }, 'Daftar model AI dimuat.');
+    }
+
+    public function specialistRoles()
+    {
+        $user=$this->requireAuth();$this->requireView();
+        $this->respond(function()use($user){return $this->ai_specialist->roles($user);},'Topi jabatan AI berhasil dimuat.');
+    }
+
+    public function specialistGenerate()
+    {
+        $user=$this->requireAuth();$this->requireView();$this->requirePost();
+        $this->respond(function()use($user){return $this->ai_specialist->generate($user,$this->getJsonInput());},'Respons specialist AI berhasil dibuat.');
+    }
+
+    public function videoEnqueue()
+    {
+        $user=$this->requireAuth();$this->requireView();$this->requirePost();
+        $this->respond(function()use($user){return $this->ai_video->enqueue($user,$this->getJsonInput());},'Antrean video materi dibuat.',201);
+    }
+
+    public function videoJobs()
+    {
+        $user=$this->requireAuth();$this->requireView();
+        $this->respond(function()use($user){return ['items'=>$this->ai_video->listJobs($user)];},'Antrean video dimuat.');
+    }
+
+    public function videoPublish()
+    {
+        $user=$this->requireAuth();$this->requireView();$this->requirePost();
+        $in=$this->getJsonInput();
+        $this->respond(function()use($user,$in){return $this->ai_video->publish($user,(int)($in['job_id']??0),(int)($in['id_kelas']??0));},'Video dipublikasikan ke E-Learning.');
+    }
+
+    public function videoWorker()
+    {
+        $user=$this->requireAuth();$this->requireManage();$this->requirePost();
+        $this->respond(function(){return ['processed'=>$this->ai_video->processNext((int)($this->getJsonInput()['limit']??5))];},'Worker video diproses.');
     }
 }

@@ -29,6 +29,9 @@ class Ai_settings_service
             `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY (`tenant_code`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        if (!$this->ci->db->field_exists('daily_limit_per_user','ai_settings')) {
+            $this->ci->db->query("ALTER TABLE `ai_settings` ADD COLUMN `daily_limit_per_user` INT UNSIGNED NOT NULL DEFAULT 40");
+        }
     }
 
     public function settings($user): array
@@ -59,6 +62,7 @@ class Ai_settings_service
             'masked_api_key' => $managed ? '' : MantaAiClient::maskApiKey($config['api_key']),
             'presets' => Nos_ai_branding::presets(),
             'quota' => isset($this->ci->saas_ai) ? $this->ci->saas_ai->getQuotaSummary() : null,
+            'daily_limit_per_user' => (int)(($row=$this->ci->db->get_where('ai_settings',['tenant_code'=>defined('NOS_TENANT_CODE')?(string)NOS_TENANT_CODE:'default'])->row())?$row->daily_limit_per_user??40:40),
             'usage_logs' => $publicUsageLogs,
         ];
     }
@@ -89,6 +93,9 @@ class Ai_settings_service
         if ($provider !== 'custom' && MantaAiClient::isPlaceholderKey($finalKey)) throw new Ai_exception('API key wajib diisi untuk provider ini.');
         $timeout = (int)($input['ai_timeout'] ?? $current['timeout']);
         if ($timeout < 30 || $timeout > 600) $timeout = 180;
+        $dailyLimit=(int)($input['daily_limit_per_user']??40);
+        if($dailyLimit<0)$dailyLimit=0;
+        if($dailyLimit>1000)$dailyLimit=1000;
         $tenantCode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default';
         $this->ci->db->replace('ai_settings', [
             'tenant_code' => $tenantCode,
@@ -97,6 +104,7 @@ class Ai_settings_service
             'api_key' => $finalKey,
             'model' => $model,
             'timeout' => $timeout,
+            'daily_limit_per_user' => $dailyLimit,
             'updated_at' => date('Y-m-d H:i:s'),
         ]);
         return [

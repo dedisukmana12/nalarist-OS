@@ -218,6 +218,13 @@ class Orangtua_portal_service
         ];
     }
 
+    public function byogCheckout(array $ctx, array $input): array
+    {
+        $this->requireChild($ctx);
+        $this->ci->load->library('Keuangan_byog_service', null, 'keu_byog');
+        return $this->ci->keu_byog->checkout($ctx, $input);
+    }
+
     public function discipline(array $ctx): array
     {
         $child = $this->requireChild($ctx);

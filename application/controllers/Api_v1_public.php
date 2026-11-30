@@ -3,6 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
 require_once __DIR__ . '/../libraries/Public_exception.php';
 require_once __DIR__ . '/../libraries/Public_service.php';
+require_once __DIR__ . '/../libraries/Keuangan_byog_service.php';
 
 /** Unauthenticated tenant public API. CSRF remains enforced by CI3 for every write. */
 class Api_v1_public extends CI_Controller
@@ -14,6 +15,7 @@ class Api_v1_public extends CI_Controller
     {
         parent::__construct();
         $this->load->library('Public_service', null, 'public_service');
+        $this->load->library('Keuangan_byog_service', null, 'keu_byog');
     }
 
     protected function requirePost(): void
@@ -166,5 +168,24 @@ class Api_v1_public extends CI_Controller
     public function suratVerification($token = '')
     {
         $this->respond(function () use ($token) { return $this->public_service->verifySurat((string)$token); }, 'Verifikasi surat.');
+    }
+
+    public function paymentWebhook($provider = '')
+    {
+        $this->requirePost();
+        $in=$this->getJsonInput();
+        $headers=[];
+        foreach(['X-Signature','X-Callback-Signature','X-Midtrans-Signature'] as $name){
+            $value=$this->input->get_request_header($name,true);
+            if($value!=='')$headers['HTTP_'.strtoupper(str_replace('-','_',$name))]=$value;
+        }
+        try{
+            $this->sendSuccess($this->keu_byog->webhook(strtolower(trim((string)$provider)), $in, $headers),'Webhook pembayaran diproses.');
+        }catch(Keuangan_exception $e){
+            $this->sendError($e->httpStatus(),$e->errorCode(),$e->getMessage());
+        }catch(Throwable $e){
+            log_message('error','BYOG webhook: '.$e->getMessage());
+            $this->sendError(500,'SETTLEMENT_FAILED','Settlement pembayaran gagal diproses.');
+        }
     }
 }

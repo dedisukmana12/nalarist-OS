@@ -253,4 +253,55 @@ class Api_v1_siswa extends CI_Controller
     {
         $this->respond(function () { $ctx = $this->cbtContext(); return ['items' => $this->cbt_siswa->results((int)$ctx['student']->id_siswa)]; });
     }
+
+    public function cbtExplain()
+    {
+        $this->requirePost();
+        $this->respond(function () {
+            $ctx = $this->context();
+            $this->requirePermission('siswa','view');
+            $in = $this->getJsonInput();
+            $scheduleId = (int)($in['id_jadwal'] ?? 0);
+            $studentId = (int)$ctx['student']->id_siswa;
+            $classId = (int)($ctx['class']->id_kelas ?? 0);
+            $schedule = $this->db->get_where('cbt_jadwal',['id_jadwal'=>$scheduleId])->row();
+            if (!$schedule) $this->sendError(404,'NOT_FOUND','Jadwal CBT tidak ditemukan.');
+            $duration = $this->db->get_where('cbt_durasi_siswa',['id_jadwal'=>$scheduleId,'id_siswa'=>$studentId])->row();
+            if ((int)$schedule->hasil_tampil !== 1 || !$duration || (int)$duration->status !== 2) {
+                $this->sendError(403,'FORBIDDEN','Pembahasan AI hanya tersedia setelah ujian selesai dan hasil dapat ditampilkan.');
+            }
+            $itemId=(int)($in['id_soal']??$in['id_soal_siswa']??0);
+            $query=$this->db->select('ss.*,q.soal,q.opsi_a,q.opsi_b,q.opsi_c,q.opsi_d,q.opsi_e,q.jawaban')
+                ->from('cbt_soal_siswa ss')->join('cbt_soal q','q.id_soal=ss.id_soal','left')
+                ->where(['ss.id_jadwal'=>$scheduleId,'ss.id_siswa'=>$studentId]);
+            if($itemId>0)$query=$query->group_start()->where('ss.id_soal',$itemId)->or_where('ss.id_soal_siswa',$itemId)->group_end();
+            $row=$query->limit(1)->get()->row();
+            if (!$row) $this->sendError(404,'NOT_FOUND','Butir soal tidak ditemukan pada ujian siswa.');
+            $text='Pembahasan soal: '.mb_substr(trim(strip_tags((string)$row->soal)),0,3000);
+            $text.="\nJawaban siswa: ".trim((string)($row->jawaban_siswa??'-'));
+            $text.="\nBerikan pembahasan langkah demi langkah, tunjukkan rumus jika perlu (KaTeX), dan jelaskan jawaban benar secara edukatif.";
+            $this->load->library('Ai_chat_service',null,'ai_chat');
+            $this->load->library('Ai_authorization',null,'ai_auth');
+            $this->load->library('Saas_ai_service',null,'saas_ai');
+            $reservation=$this->saas_ai->reserveActionCredit($studentId,'text_chat_soal',1,'flash');
+            try{
+                $scope=$this->aiknowledgeengine?$this->aiknowledgeengine->detectDefaultScope($this->dashboard->getSetting()):'dinas';
+            }catch(Throwable $e){$scope='dinas';}
+            $rag=['sources'=>[],'context_block'=>''];
+            if(isset($this->aiknowledgeengine))$rag=$this->aiknowledgeengine->retrieve($text,$scope,null,3);
+            $reply=$this->ai_client->chat([
+                ['role'=>'system','content'=>'Anda tutor CBT yang aman. temperature=0.15. Gunakan KaTeX untuk rumus. Gunakan hanya konteks soal dan sumber relevan. '.$rag['context_block']],
+                ['role'=>'user','content'=>$text],
+            ],['temperature'=>0.15,'max_tokens'=>1800,'skip_credit_reservation'=>true]);
+            if(empty($reply['ok'])){
+                $this->saas_ai->refund_credit($reservation['reservation_id'],1);
+                $this->sendError(502,'AI_INFERENCE_FAILED','Pembahasan AI gagal diproses.');
+            }
+            return [
+                'id_jadwal'=>$scheduleId,'id_soal'=>$itemId,'status'=>'selesai','hasil_tampil'=>true,
+                'explanation'=>trim((string)($reply['content']??$reply['reply']??'')),
+                'sources'=>$rag['sources'],
+            ];
+        },'Pembahasan soal CBT berhasil dibuat.');
+    }
 }

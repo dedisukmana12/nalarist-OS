@@ -6,6 +6,7 @@ require_once __DIR__ . '/../libraries/Keuangan_authorization.php';
 require_once __DIR__ . '/../libraries/Keuangan_files.php';
 require_once __DIR__ . '/../libraries/Keuangan_notifications.php';
 require_once __DIR__ . '/../libraries/Keuangan_money_service.php';
+require_once __DIR__ . '/../libraries/Keuangan_byog_service.php';
 
 /** Modular Batch 6 student finance, deposits, reports and class-cash API. */
 class Api_v1_keuangan extends CI_Controller
@@ -25,6 +26,7 @@ class Api_v1_keuangan extends CI_Controller
         $this->load->library('Keuangan_files', null, 'keu_files');
         $this->load->library('Keuangan_notifications', null, 'keu_notifications');
         $this->load->library('Keuangan_money_service', null, 'keu_money');
+        $this->load->library('Keuangan_byog_service', null, 'keu_byog');
         if (function_exists('saas_require_feature') && saas_has_feature('keuangan')) saas_require_feature('keuangan', 'Keuangan');
         $this->requireFeature('keuangan', 'Keuangan');
     }
@@ -461,5 +463,17 @@ class Api_v1_keuangan extends CI_Controller
         } catch (Keuangan_exception $e) {
             $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage());
         }
+    }
+
+    public function byogConfig()
+    {
+        $user=$this->requireAuth();$this->requireStudentManage();
+        $this->respond(function()use($user){return $this->keu_byog->config($user);},'Konfigurasi BYOG berhasil dimuat.');
+    }
+
+    public function byogConfigSave()
+    {
+        $user=$this->requireAuth();$this->requireStudentManage();$this->requirePost();
+        $this->respond(function()use($user){return $this->keu_byog->saveConfig($user,$this->getJsonInput());},'Konfigurasi BYOG disimpan.');
     }
 }

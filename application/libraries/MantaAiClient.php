@@ -254,7 +254,7 @@ class MantaAiClient
     public function chat(array $messages, array $options = []): array
     {
         $reservation = null;
-        if (isset($this->ci->saas_ai)) {
+        if (isset($this->ci->saas_ai) && empty($options['skip_credit_reservation'])) {
             $chk = $this->ci->saas_ai->canUseAi();
             if (empty($chk['allowed'])) throw new Exception($chk['message'], 402);
             $model = $this->managedMode() ? $this->model : (string)($options['model'] ?? $this->model);

@@ -132,6 +132,7 @@ export interface AiSettings {
   presets: Record<string, { label: string; url: string; default_model: string; models: string[]; requires_api_key: boolean; managed?: boolean; notes?: string }>
   quota: AiQuota | null
   usage_logs: Array<{ id: number; provider: string; model: string; credits_used: number; ym: string; created_at: string }>
+  daily_limit_per_user: number
 }
 
 export interface AiCopilotResult { type: string; result: string; school: string }
@@ -187,5 +188,6 @@ export const AiSettingsSchema = z.object({
   ai_model: z.string().min(1, 'Model wajib diisi'),
   ai_api_key: z.string().optional(),
   ai_timeout: z.coerce.number().min(30).max(600),
+  daily_limit_per_user: z.coerce.number().min(0).max(1000),
 })
 export type AiSettingsForm = z.infer<typeof AiSettingsSchema>

@@ -93,6 +93,12 @@ class Api_v1_orangtua extends CI_Controller
         $this->respond(function () { $ctx = $this->context(); return $this->parent_portal->submitPayment($ctx, $this->getJsonInput()); }, 'Bukti pembayaran diterima dan menunggu verifikasi bendahara.', 201);
     }
 
+    public function byogCheckout()
+    {
+        $this->requirePost();
+        $this->respond(function () { $ctx = $this->context(); return $this->parent_portal->byogCheckout($ctx, $this->getJsonInput()); }, 'Checkout pembayaran instan dibuat.', 201);
+    }
+
     public function receipt()
     {
         $this->respond(function () {

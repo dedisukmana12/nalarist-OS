@@ -14,12 +14,12 @@ type UsageLog = AiSettings['usage_logs'][number]
 export default function SettingsTab() {
   const { toast } = useToast()
   const { data, isLoading, refetch } = useQuery({ queryKey: ['ai-settings'], queryFn: async () => (await apiFetch<AiSettings>('/ai/settings')).data })
-  const form = useForm<AiSettingsForm>({ resolver: zodResolver(AiSettingsSchema), defaultValues: { ai_provider: 'openai', ai_api_url: '', ai_model: '', ai_api_key: '', ai_timeout: 180 } })
+  const form = useForm<AiSettingsForm & { daily_limit_per_user: number }>({ resolver: zodResolver(AiSettingsSchema), defaultValues: { ai_provider: 'openai', ai_api_url: '', ai_model: '', ai_api_key: '', ai_timeout: 180, daily_limit_per_user: 40 } })
   const provider = form.watch('ai_provider')
   const selectedPreset = data?.presets[provider]
 
   useEffect(() => {
-    if (data) form.reset({ ai_provider: data.provider, ai_api_url: data.api_url, ai_model: data.model, ai_api_key: '', ai_timeout: data.timeout })
+    if (data) form.reset({ ai_provider: data.provider, ai_api_url: data.api_url, ai_model: data.model, ai_api_key: '', ai_timeout: data.timeout, daily_limit_per_user: data.daily_limit_per_user })
   }, [data, form])
 
   const saveMutation = useMutation({
@@ -90,6 +90,7 @@ export default function SettingsTab() {
             <div className="sm:col-span-2"><label className="mb-1 block text-xs font-semibold">Endpoint URL</label><Input {...form.register('ai_api_url')} disabled={managed} placeholder={managed ? 'Dikelola oleh NOS Managed AI Cloud' : 'https://…/chat/completions'} /></div>
             <div><label className="mb-1 block text-xs font-semibold">API Key</label><Input type="password" {...form.register('ai_api_key')} placeholder={managed ? 'Dikelola oleh NOS' : (data.masked_api_key || 'Masukkan key baru')} disabled={managed} autoComplete="new-password" /></div>
             <div><label className="mb-1 block text-xs font-semibold">Timeout (detik)</label><Input type="number" {...form.register('ai_timeout')} disabled={managed} /></div>
+            <div><label className="mb-1 block text-xs font-semibold">Batas Harian Kredit per Guru</label><Input type="number" {...form.register('daily_limit_per_user')} /></div>
           </div>
           {managed && <div className="flex items-start gap-2 rounded-xl border border-teal-500/25 bg-teal-500/5 p-3 text-xs text-[var(--muted)]"><CloudCog size={16} className="mt-0.5 shrink-0 text-teal-600" /><span>Provider, endpoint, model, dan kunci dikelola oleh <strong className="text-[var(--text)]">NOS Managed AI Cloud</strong>. Anda cukup memantau kuota dan penggunaan kredit.</span></div>}
           <div className="flex flex-wrap justify-end gap-2">

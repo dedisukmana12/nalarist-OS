@@ -11,8 +11,9 @@ import ChatTab from './ChatTab'
 import KnowledgeTab from './KnowledgeTab'
 import CopilotTab from './CopilotTab'
 import SettingsTab from './SettingsTab'
+import RoleVideoTab from './RoleVideoTab'
 
-type AiTab = 'studio' | 'chat' | 'knowledge' | 'copilot' | 'settings'
+type AiTab = 'studio' | 'chat' | 'knowledge' | 'copilot' | 'settings' | 'roles'
 
 export default function AiStudioPage({ boot }: { boot: BootstrapData }) {
   const [tab, setTab] = useState<AiTab>('studio')
@@ -37,6 +38,7 @@ export default function AiStudioPage({ boot }: { boot: BootstrapData }) {
   const tabs: Array<{ id: AiTab; label: string; icon: React.ReactNode; hidden?: boolean }> = [
     { id: 'studio', label: 'Studio & Media', icon: <Layers size={15} /> },
     { id: 'chat', label: 'Asisten Guru', icon: <MessageSquareText size={15} /> },
+    { id: 'roles', label: 'Spesialis & Video', icon: <WandSparkles size={15} /> },
     { id: 'knowledge', label: 'KBA Regulasi', icon: <LibraryBig size={15} /> },
     { id: 'copilot', label: 'Co-Pilot Publik', icon: <WandSparkles size={15} />, hidden: !canManage },
     { id: 'settings', label: 'Kuota & Pengaturan', icon: <Settings2 size={15} />, hidden: !canManage },
@@ -65,6 +67,7 @@ export default function AiStudioPage({ boot }: { boot: BootstrapData }) {
       </div>
       {tab === 'studio' && <StudioTab data={data} boot={boot} onChanged={() => { void refetch() }} />}
       {tab === 'chat' && <ChatTab />}
+      {tab === 'roles' && <RoleVideoTab mapelList={data.mapel_list} />}
       {tab === 'knowledge' && <KnowledgeTab canManage={canManage} />}
       {tab === 'copilot' && canManage && <CopilotTab />}
       {tab === 'settings' && canManage && <SettingsTab />}
