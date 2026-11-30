@@ -189,8 +189,11 @@ class Saas_backoffice_service
             $dbName=(string)$t->db_name;
             $last=null;
             if(preg_match('/^[a-zA-Z0-9_]+$/',$dbName)){
-                $row=$this->master->query("SELECT MAX(updated_at) last_at FROM `{$dbName}`.log")->row();
-                $last=$row?$row->last_at:null;
+                $q=$this->master->query("SELECT MAX(updated_at) last_at FROM `{$dbName}`.log");
+                if($q){
+                    $row=$q->row();
+                    $last=$row?$row->last_at:null;
+                }
             }
             if(!$last||strtotime($last)<strtotime('-14 days'))$sepi[]=['tenant_id'=>(int)$t->id,'kode_tenant'=>$t->kode_tenant,'nama_sekolah'=>$t->nama_sekolah,'last_activity'=>$last];
         }
