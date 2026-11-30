@@ -1,7 +1,7 @@
 # NOS MODERNIZATION — AGENT HANDOFF & OPERATIONAL INVARIANTS
 > **File ini dibuat khusus sebagai panduan wajib bagi AI Agent (Qoder IDE, Antigravity, Claude, Cursor, dll.) agar konsisten, tidak melanggar batasan sistem, dan tidak merusak arsitektur yang sudah berjalan.**
 >
-> **Terakhir diperbarui:** 2026-12-01 — disinkronkan dengan kondisi repo per commit `f290c92` (Batch 15).
+> **Terakhir diperbarui:** 2026-12-01 — disinkronkan dengan kondisi repo pasca-Batch 18, commit `6502624` dan lintasan regresi `34/34`.
 
 ---
 
@@ -127,8 +127,10 @@ Browser ─► Nginx ─┬─► /app/assets/*  (static, hasil build Vite di /v
 | 21a | `/app/siswa/*`, `/app/siswa/ujian/:idJadwal` | `siswa` (portal + ruang ujian CBT, HMAC ExamBrowser) | `/api/v1/siswa/*`, `/api/v1/safety/*` | `Api_v1_siswa`, `Api_v1_safety` |
 | 21b | `/app/orangtua/*` | `orangtua` (PWA orang tua) | `/api/v1/orangtua/*`, `/api/v1/safety/*` | `Api_v1_orangtua`, `Api_v1_safety` |
 | 22 | `/app/public/*` | `public` (portal sekolah, PPDB, alumni, verifikasi surat, landing SaaS) | `/api/v1/public/*` | `Api_v1_public`, `Api_v1_saas_public` |
+| 23 | `/app/saasowner` | `saasowner` (cockpit perusahaan 3 role, CRM, accounting, legal, maintenance) | `/api/v1/saasowner/*` | `Api_v1_saasowner` |
 
 - `features/portal/` berisi komponen bersama portal siswa/orang tua (`PortalUi`, `SafetyPanels`: SOS GPS, laporan TPPK, dll.).
+- `/app/saasowner` adalah cockpit operasional internal SaaS, standalone di luar layout global `AppShell.tsx` milik sekolah. Session/role internal `owner`, `accounting`, dan `staff_ops` disimpan terpisah dari sesi sekolah.
 - URL legacy `/siswa`, `/orangtua`, `/portal`, `/ppdb`, `/alumni`, `/landing`, dan `/persuratan/verifikasi/*` sudah di-redirect ke SPA lewat `routes.php` (`appspa/*Redirect`).
 - Endpoint bootstrap SPA: `GET /api/v1/bootstrap`.
 
