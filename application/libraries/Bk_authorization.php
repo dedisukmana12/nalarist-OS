@@ -36,9 +36,10 @@ class Bk_authorization
         };
 
         $isStaff = $inGroup('guru') || $inGroup('bk') || $inGroup('kesiswaan');
+        $isTppkTeam = $inGroup('tim_tppk');
         $jabatanIds = $this->resolveJabatanIds($user);
         $jabatanId = $jabatanIds ? $this->primaryJabatan($jabatanIds) : 0;
-        $isGuruBk = $inGroup('bk') || in_array(3, $jabatanIds, true);
+        $isGuruBk = $inGroup('bk') || $isTppkTeam || in_array(3, $jabatanIds, true);
         $isLeadership = count(array_intersect($jabatanIds, [1, 2])) > 0;
         $canAccess = $isAdmin || $isStaff || $isGuruBk || $isLeadership;
         $canReadConfidential = $isAdmin || $isGuruBk || $isLeadership;

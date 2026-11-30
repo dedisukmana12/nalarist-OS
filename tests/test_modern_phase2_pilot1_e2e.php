@@ -14,6 +14,10 @@ $cookieSiswa = sys_get_temp_dir() . '/nos_modern_siswa_' . getmypid() . '.txt';
 @unlink($cookieDemo);
 @unlink($cookieSiswa);
 $fails = 0;
+// Pilot fixture: do not assume a legacy fixed student ID (demo tenants differ).
+$envPilot = parse_ini_file(__DIR__ . '/../.env');
+$pdoPilot = new PDO('mysql:host=localhost;dbname=nos_t_demo', $envPilot['NOS_DB_USER'] ?? 'nos_app', $envPilot['NOS_DB_PASS'] ?? '');
+$pilotStudentId = (int)$pdoPilot->query('SELECT id_siswa FROM master_siswa ORDER BY id_siswa LIMIT 1')->fetchColumn();
 
 function reqHost(string $host, string $cookieFile, string $method, string $path, array $opts = []): array {
     $ch = curl_init("https://$host$path");
@@ -138,7 +142,7 @@ $j = json_decode($r['body'], true);
 check('GET /api/v1/eksekutif/summary 200', $r['code'] === 200 && isset($j['data']['kpis'], $j['data']['ews_radar'], $j['data']['intervensi_list']), "HTTP {$r['code']}");
 
 // 8. CSRF enforcement on POST and PUT
-$payload = ['id_siswa' => 4, 'level_risiko' => 'sedang', 'ringkasan_sinyal' => 'E2E', 'penanggung_jawab' => 'Tester', 'rencana_intervensi' => 'E2E intervensi test'];
+$payload = ['id_siswa' => $pilotStudentId > 0 ? $pilotStudentId : 0, 'level_risiko' => 'sedang', 'ringkasan_sinyal' => 'E2E', 'penanggung_jawab' => 'Tester', 'rencana_intervensi' => 'E2E intervensi test'];
 $r = req('POST', '/api/v1/eksekutif/intervensi', ['json' => $payload, 'headers' => ['X-CSRF-TOKEN: invalid-token']]);
 $j = json_decode($r['body'], true);
 check('POST without valid CSRF -> 403 CSRF_MISMATCH JSON', $r['code'] === 403 && ($j['code'] ?? '') === 'CSRF_MISMATCH', "HTTP {$r['code']}");

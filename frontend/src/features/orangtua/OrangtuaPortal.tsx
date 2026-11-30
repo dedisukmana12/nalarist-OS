@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, Download, Home, LogOut, Megaphone, MessageCircle, MonitorCheck, Moon, Sun as SunIcon, Wallet } from 'lucide-react'
+import { BookOpen, Download, Home, LogOut, Megaphone, MessageCircle, MonitorCheck, Moon, ShieldAlert, Sun as SunIcon, Wallet } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Card, CardHeader, EmptyState } from '../../components/ui/ui'
@@ -13,6 +13,7 @@ import { ParentExamsPage } from './ParentExams'
 import { ParentFinancePage } from './ParentFinance'
 import { ParentServicesPage } from './ParentServices'
 import type { ParentChild, ParentOverview } from './types'
+import { ParentSafetyPanel } from '../portal/SafetyPanels'
 
 const nav = [
   { key: '', label: 'Beranda', icon: Home },
@@ -21,6 +22,7 @@ const nav = [
   { key: 'keuangan', label: 'Keuangan', icon: Wallet },
   { key: 'layanan', label: 'NOS Care', icon: MessageCircle },
   { key: 'pengumuman', label: 'Info', icon: Megaphone },
+  { key: 'keselamatan', label: 'Keselamatan', icon: ShieldAlert },
 ] as const
 
 interface InstallPrompt extends Event { prompt: () => Promise<void>; userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }> }
@@ -62,11 +64,12 @@ export default function OrangtuaPortal({ boot }: { boot: BootstrapData }) {
           {section === 'ujian' && <ParentExamsPage childId={activeChild.id_siswa} />}
           {section === 'keuangan' && <ParentFinancePage childId={activeChild.id_siswa} />}
           {section === 'layanan' && <ParentServicesPage childId={activeChild.id_siswa} />}
+          {section === 'keselamatan' && <ParentSafetyPanel childId={activeChild.id_siswa} />}
           {section === 'pengumuman' && (announcements.isLoading ? <PortalLoading /> : announcements.error ? <PortalError message={(announcements.error as Error).message} /> : <Card><CardHeader className="flex items-center gap-2"><Megaphone size={16} /> Pengumuman Sekolah</CardHeader><div className="divide-y divide-[var(--border)]">{(announcements.data ?? []).map((item) => <div key={item.id_post} className="p-4"><div className="text-xs text-[var(--muted)]">{formatDate(item.tanggal)}</div><p className="mt-1 whitespace-pre-line text-sm">{item.text}</p></div>)}{(announcements.data?.length ?? 0) === 0 && <EmptyState title="Belum ada pengumuman" />}</div></Card>)}
-          {!['', 'akademik', 'ujian', 'keuangan', 'layanan', 'pengumuman'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/orangtua' + childSuffix)}>Kembali ke Beranda</button>} />}
+          {!['', 'akademik', 'ujian', 'keuangan', 'layanan', 'pengumuman', 'keselamatan'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/orangtua' + childSuffix)}>Kembali ke Beranda</button>} />}
         </main>
       </div>
-      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-6 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden">{nav.map((item) => { const Icon = item.icon; return <NavLink key={item.key} to={(item.key ? `/orangtua/${item.key}` : '/orangtua') + childSuffix} className={({ isActive }) => cn('flex flex-col items-center gap-1 py-2 text-[9px] font-bold', isActive ? 'text-teal-nos' : 'text-[var(--muted)]')}><Icon size={18} /> {item.label}</NavLink> })}</nav>
+      <nav className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-7 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden">{nav.map((item) => { const Icon = item.icon; return <NavLink key={item.key} to={(item.key ? `/orangtua/${item.key}` : '/orangtua') + childSuffix} className={({ isActive }) => cn('flex flex-col items-center gap-1 py-2 text-[8px] font-bold', isActive ? 'text-teal-nos' : 'text-[var(--muted)]')}><Icon size={18} /> {item.label}</NavLink> })}</nav>
     </div>
   )
 }

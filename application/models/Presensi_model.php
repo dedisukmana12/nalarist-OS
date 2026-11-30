@@ -16,6 +16,53 @@ class Presensi_model extends CI_Model
 
     public function ensureTables()
     {
+        $this->db->query("CREATE TABLE IF NOT EXISTS `safety_truancy_alerts` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id_siswa` INT NOT NULL, `id_kelas` INT NOT NULL, `id_mapel` INT NULL, `id_guru` INT NULL,
+            `jam_ke` TINYINT UNSIGNED NULL, `tanggal` DATE NOT NULL, `detected_at` DATETIME NOT NULL,
+            `status_kbm` VARCHAR(30) NOT NULL, `handling_status` ENUM('open','investigating','resolved') NOT NULL DEFAULT 'open',
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), KEY `idx_siswa_tanggal` (`id_siswa`,`tanggal`), KEY `idx_handling` (`handling_status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `missing_home_reports` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_siswa` INT NOT NULL,
+            `reported_by_user_id` INT UNSIGNED NOT NULL, `last_contact_at` DATETIME NULL, `note` TEXT NULL,
+            `status` ENUM('active','home','resolved') NOT NULL DEFAULT 'active',
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, `resolved_at` DATETIME NULL,
+            PRIMARY KEY (`id`), KEY `idx_siswa_status` (`id_siswa`,`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `safety_location_events` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_siswa` INT NOT NULL,
+            `event_type` ENUM('gate_in','gate_out','sos','ping_request','ping_response') NOT NULL,
+            `latitude` DECIMAL(10,7) NULL, `longitude` DECIMAL(10,7) NULL, `accuracy` DECIMAL(10,2) NULL,
+            `maps_url` VARCHAR(255) NULL, `source_ref_id` BIGINT UNSIGNED NULL,
+            `created_by_user_id` INT UNSIGNED NULL, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), KEY `idx_siswa_event` (`id_siswa`,`event_type`,`created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `safety_support_tickets` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_siswa` INT NOT NULL,
+            `ticket_type` VARCHAR(40) NOT NULL, `source_ref_id` BIGINT UNSIGNED NULL,
+            `assigned_to_user_id` INT UNSIGNED NULL, `status` ENUM('open','pending','resolved') NOT NULL DEFAULT 'open',
+            `note` TEXT NULL, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, `resolved_at` DATETIME NULL,
+            PRIMARY KEY (`id`), KEY `idx_siswa_status` (`id_siswa`,`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `safety_sos_events` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_siswa` INT NULL, `reported_by_user_id` INT UNSIGNED NOT NULL,
+            `source` ENUM('student','staff') NOT NULL, `latitude` DECIMAL(10,7) NULL, `longitude` DECIMAL(10,7) NULL,
+            `accuracy` DECIMAL(10,2) NULL, `maps_url` VARCHAR(255) NULL, `note` VARCHAR(255) NULL,
+            `status` ENUM('active','resolved','cancelled') NOT NULL DEFAULT 'active',
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, `resolved_at` DATETIME NULL,
+            PRIMARY KEY (`id`), KEY `idx_status_source` (`status`,`source`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `safety_tppk_reports` (
+            `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_tp` INT NULL,
+            `reporter_user_id` INT UNSIGNED NULL, `reporter_student_id` INT NULL,
+            `category` VARCHAR(30) NOT NULL, `summary` TEXT NOT NULL, `is_anonymous` TINYINT(1) NOT NULL DEFAULT 0,
+            `evidence_path` VARCHAR(255) NULL, `evidence_name` VARCHAR(255) NULL,
+            `status` ENUM('investigasi','pendampingan','selesai') NOT NULL DEFAULT 'investigasi',
+            `assigned_to_user_id` INT UNSIGNED NULL, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), KEY `idx_status_created` (`status`,`created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         $this->db->query("CREATE TABLE IF NOT EXISTS `presensi_config` (
             `hari_ke` TINYINT UNSIGNED NOT NULL,
             `nama_hari` VARCHAR(16) NOT NULL,
@@ -674,6 +721,36 @@ class Presensi_model extends CI_Model
             return ['status' => false, 'code' => 'not_found', 'message' => 'Kartu / data siswa tidak dikenali.'];
         }
 
+        $missing = $this->db->where(['id_siswa' => (int)$student->id_siswa, 'status' => 'active'])->order_by('id','DESC')->limit(1)->get('missing_home_reports')->row();
+        $holdAlert = null;
+        if ($missing) {
+            $holdAlert = [
+                'security_hold_alert' => true,
+                'message' => 'PERHATIAN KHUSUS: SISWA DILAPORKAN BELUM PULANG KE RUMAH — TAHAN DI POS PIKET & HUBUNGI GURU BK',
+                'report_id' => (int)$missing->id,
+            ];
+            $this->db->insert('safety_support_tickets', [
+                'id_siswa' => (int)$student->id_siswa, 'ticket_type' => 'missing_home_hold',
+                'source_ref_id' => (int)$missing->id, 'status' => 'open',
+                'note' => 'Siswa tiba di gerbang saat laporan belum pulang aktif.',
+            ]);
+            $parents = $this->db->select('u.phone,u.first_name,u.last_name')->from('parent_siswa ps')->join('users u','u.id=ps.user_id','inner')->where('ps.id_siswa',(int)$student->id_siswa)->get()->result();
+            foreach ($parents as $p) {
+                if (!empty($p->phone)) $this->db->insert('wa_outbox', [
+                    'tujuan'=>$p->phone,'nama_penerima'=>trim(($p->first_name??'').' '.($p->last_name??'')),
+                    'pesan'=>"Anak {$student->nama} baru saja tiba di gerbang sekolah dan sedang didampingi petugas piket & Guru BK.",
+                    'jenis'=>'hold_alert_prioritas','id_siswa'=>(int)$student->id_siswa,'ref_id'=>(int)$missing->id,'status'=>'antri',
+                    'jadwal_kirim'=>$now,
+                ]);
+            }
+        }
+
+        $this->db->insert('safety_location_events', [
+            'id_siswa' => (int)$student->id_siswa,
+            'event_type' => $jenis === 'pulang' ? 'gate_out' : 'gate_in',
+            'created_by_user_id' => !empty($in['petugas_user_id']) ? (int)$in['petugas_user_id'] : null,
+        ]);
+
         $dayCfg = $this->getDayConfig($tanggal);
         $cooldown = (int)$dayCfg->cooldown_menit;
         $existing = $this->db->where(['id_siswa' => $student->id_siswa, 'tanggal' => $tanggal, 'jenis' => $jenis])->order_by('id', 'DESC')->limit(1)->get('presensi_gerbang')->row();
@@ -689,6 +766,8 @@ class Presensi_model extends CI_Model
                     'status' => true, 'code' => 'duplicate', 'student' => $student, 'jenis' => $jenis,
                     'row_status' => $existing->status, 'waktu_hm' => date('H:i', strtotime($existing->waktu)),
                     'message' => 'Siswa sudah presensi ' . str_replace('_', ' ', $jenis) . ' pukul ' . date('H:i', strtotime($existing->waktu)) . ' WIB.',
+                    'security_hold_alert' => $missing ? true : false,
+                    'security_hold_message' => $holdAlert['message'] ?? null,
                 ];
             }
         }
@@ -738,6 +817,8 @@ class Presensi_model extends CI_Model
             'row_status' => $rowStatus, 'waktu_hm' => date('H:i', $ts), 'menit_telat' => $menitTelat,
             'disiplin_recorded' => $disiplinId ? true : false, 'wa_queued_count' => $queued,
             'message' => ($label[$rowStatus] ?? $rowStatus) . ' — ' . date('H:i', $ts) . ' WIB',
+            'security_hold_alert' => $missing ? true : false,
+            'security_hold_message' => $holdAlert['message'] ?? null,
         ];
     }
 
@@ -1451,6 +1532,41 @@ class Presensi_model extends CI_Model
                 'verifikasi_piket' => $verif,
                 'catatan'          => isset($catatanSiswa[$idSiswa]) ? trim((string)$catatanSiswa[$idSiswa]) : $cur->catatan,
             ]);
+
+            if (in_array($st, ['alfa','bolos'], true)) {
+                $gateEntry = $this->db->where(['id_siswa'=>$idSiswa,'tanggal'=>$jurnal->tanggal])
+                    ->where_in('jenis',['masuk','alfa_cutoff'])->order_by('id','DESC')->limit(1)->get('presensi_gerbang')->row();
+                if ($gateEntry) {
+                    $gateStatus = (string)$gateEntry->status;
+                    if (in_array($gateStatus,['tepat_waktu','terlambat','dispensasi','izin_sakit','izin_keluarga'],true)) {
+                        $exists = $this->db->get_where('safety_truancy_alerts',[
+                            'id_siswa'=>$idSiswa,'tanggal'=>$jurnal->tanggal,'id_kelas'=>(int)$jurnal->id_kelas,
+                            'id_mapel'=>(int)$jurnal->id_mapel,'jam_ke'=>(int)$jurnal->jam_ke,
+                       ])->row();
+                        if (!$exists) {
+                            $this->db->insert('safety_truancy_alerts',[
+                                'id_siswa'=>$idSiswa,'id_kelas'=>(int)$jurnal->id_kelas,
+                                'id_mapel'=>(int)$jurnal->id_mapel,'id_guru'=>(int)$jurnal->id_guru,
+                                'jam_ke'=>(int)$jurnal->jam_ke,'tanggal'=>$jurnal->tanggal,
+                                'detected_at'=>date('Y-m-d H:i:s'),'status_kbm'=>$st,
+                            ]);
+                            $student = $this->db->get_where('master_siswa',['id_siswa'=>$idSiswa])->row();
+                            $mapel = $this->db->get_where('master_mapel',['id_mapel'=>(int)$jurnal->id_mapel])->row();
+                            $message = "PERINGATAN BOLOS: {$student->nama} tercatat hadir/terlambat di gerbang, tetapi berstatus ".strtoupper($st)." pada jam ke-{$jurnal->jam_ke} ".($mapel->nama_mapel??'KBM')." pada ".$jurnal->tanggal.". Segera tindak lanjuti.";
+                            $parents = $this->db->select('u.phone,u.first_name,u.last_name')->from('parent_siswa ps')->join('users u','u.id=ps.user_id','inner')->where('ps.id_siswa',$idSiswa)->get()->result();
+                            foreach ($parents as $p) if (!empty($p->phone)) $this->db->insert('wa_outbox',[
+                                'tujuan'=>$p->phone,'nama_penerima'=>trim(($p->first_name??'').' '.($p->last_name??'')),
+                                'pesan'=>$message,'jenis'=>'bolos_double_gate_prioritas','id_siswa'=>$idSiswa,'status'=>'antri','jadwal_kirim'=>date('Y-m-d H:i:s'),
+                            ]);
+                            $officers = $this->db->select('u.phone,u.first_name,u.last_name')->from('users u')->join('users_groups ug','ug.user_id=u.id','inner')->join('groups g','g.id=ug.group_id','inner')->where_in('g.name',['kesiswaan','bk'])->where('u.active',1)->get()->result();
+                            foreach ($officers as $officer) if (!empty($officer->phone)) $this->db->insert('wa_outbox',[
+                                'tujuan'=>$officer->phone,'nama_penerima'=>trim(($officer->first_name??'').' '.($officer->last_name??'')),
+                                'pesan'=>$message,'jenis'=>'bolos_double_gate_prioritas','id_siswa'=>$idSiswa,'status'=>'antri','jadwal_kirim'=>date('Y-m-d H:i:s'),
+                            ]);
+                        }
+                    }
+                }
+            }
         }
 
         return [

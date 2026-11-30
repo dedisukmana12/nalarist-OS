@@ -335,6 +335,16 @@ $route['api/v1/presensi/wa/action'] = 'api_v1_presensi/waAction';
 $route['api/v1/presensi/wa/test'] = 'api_v1_presensi/waTest';
 $route['api/v1/presensi/wa/process'] = 'api_v1_presensi/waProcess';
 $route['api/v1/presensi/wa/retry'] = 'api_v1_presensi/waRetry';
+$route['api/v1/safety/monitor'] = 'api_v1_safety/monitor';
+$route['api/v1/safety/sos/student'] = 'api_v1_safety/studentSos';
+$route['api/v1/safety/sos/staff'] = 'api_v1_safety/staffSos';
+$route['api/v1/safety/locations'] = 'api_v1_safety/locations';
+$route['api/v1/safety/ping'] = 'api_v1_safety/ping';
+$route['api/v1/safety/ping/response'] = 'api_v1_safety/pingResponse';
+$route['api/v1/safety/missing-report'] = 'api_v1_safety/missingReport';
+$route['api/v1/safety/tppk/report'] = 'api_v1_safety/reportTppk';
+$route['api/v1/safety/tppk/list'] = 'api_v1_safety/tppkList';
+$route['api/v1/safety/tppk/update'] = 'api_v1_safety/tppkUpdate';
 
 // Modern Web REST API v1 — Batch 3: SDM & Presensi GTK
 $route['api/v1/sdm/overview'] = 'api_v1_sdm/overview';

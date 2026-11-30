@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Check, ClipboardCheck, QrCode, Radio, Search, X } from 'lucide-react'
+import { Check, ClipboardCheck, QrCode, Radio, Search, ShieldAlert, X } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, CardHeader, Input } from '../../components/ui/ui'
@@ -46,6 +46,7 @@ export default function RadarTab({ boot }: { boot: BootstrapData }) {
         {data.radar.cards.length === 0 ? <TabEmpty title="Tidak ada sesi KBM terjadwal" description="Radar akan menampilkan kelas saat jadwal dan check-in tersedia." /> : data.radar.cards.map((card) => <div key={card.id_kelas} className="rounded-xl border border-[var(--border)] p-3"><div className="flex items-center justify-between gap-2"><strong>{card.nama_kelas}</strong><Badge tone={card.state.includes('hadir') ? 'success' : card.state.includes('telat') ? 'warning' : 'danger'}>{card.label}</Badge></div><div className="mt-1 text-xs text-[var(--muted)]">{card.nama_mapel} • {card.nama_guru}</div><div className="text-xs text-[var(--muted)]">{card.jadwal_mulai}–{card.jadwal_selesai}</div></div>)}
       </div>
     </Card>
+    {(data.safety_truancy?.length ?? 0) > 0 && <Card className="border-amber-300 bg-amber-50 p-4 dark:border-amber-900 dark:bg-amber-950/30"><CardHeader className="flex items-center gap-2 text-amber-800 dark:text-amber-300"><ShieldAlert size={16} /> Peringatan Radar Bolos ({data.safety_truancy?.length})</CardHeader><div className="divide-y divide-amber-300/40">{data.safety_truancy?.map((row) => <div key={row.id} className="py-2 text-xs"><b>{row.nama}</b> • {row.nama_kelas || '-'} • Jam {row.jam_ke} • {row.nama_mapel || 'KBM'} • <Badge tone="warning">{row.status_kbm}</Badge><div className="mt-1 text-[var(--muted)]">{row.detected_at}</div></div>)}</div></Card>}
     {boot.user.permissions.presensi.manage && <>
       <Card><CardHeader className="flex items-center justify-between"><span className="flex items-center gap-2"><QrCode size={15} /> Log Gerbang</span><div className="relative w-56"><Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input className="pl-7" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Cari siswa…" /></div></CardHeader>
         <DataTable<GateLog> rows={logs} getRowKey={(row) => row.id} emptyTitle="Belum ada log gerbang" columns={[

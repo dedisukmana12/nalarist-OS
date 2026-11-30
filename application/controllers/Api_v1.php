@@ -1604,6 +1604,11 @@ class Api_v1 extends CI_Controller
 
         $this->sendSuccess([
             'period'        => $p,
+            'safety' => [
+                'sos' => $this->db->where('status','active')->order_by('id','DESC')->limit(100)->get('safety_sos_events')->result(),
+                'truancy' => $this->db->where('handling_status','open')->order_by('id','DESC')->limit(100)->get('safety_truancy_alerts')->result(),
+                'hold_tickets' => $this->db->where(['ticket_type'=>'missing_home_hold','status'=>'open'])->order_by('id','DESC')->limit(100)->get('safety_support_tickets')->result(),
+            ],
             'stats'         => $this->kesiswaan->getGlobalKesiswaanStats($idTp, $idSmt),
             'proker_stats'  => $this->kesiswaan->getProkerStats($idTp),
             'prestasi_list' => $this->kesiswaan->getPrestasiList($idTp),

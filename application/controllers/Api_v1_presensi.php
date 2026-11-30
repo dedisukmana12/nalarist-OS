@@ -128,6 +128,10 @@ class Api_v1_presensi extends CI_Controller
             'wa_stats' => $manage ? $this->presensi->getWaOutboxStats() : ['total' => 0, 'antri' => 0, 'terkirim' => 0, 'gagal' => 0, 'dilewati' => 0],
             'kelas_list' => $this->presensi->getActiveClassesWithTokensAndOfficers($p['id_tp'], $p['id_smt']),
             'can_manage' => $manage,
+            'safety_truancy' => $this->api_policy->can('presensi','manage') ? $this->db->select('a.*,ms.nama,ms.nis,mk.nama_kelas,mm.nama_mapel')
+                ->from('safety_truancy_alerts a')->join('master_siswa ms','ms.id_siswa=a.id_siswa','left')
+                ->join('master_kelas mk','mk.id_kelas=a.id_kelas','left')->join('master_mapel mm','mm.id_mapel=a.id_mapel','left')
+                ->where('a.tanggal',$today)->order_by('a.detected_at','DESC')->limit(100)->get()->result() : [],
         ], 'Data Presensi & Radar KBM berhasil dimuat.');
     }
 

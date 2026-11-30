@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { BarChart3, BookOpenCheck, CreditCard, QrCode, Radio, ScanLine, Settings2, MessageCircle } from 'lucide-react'
+import { BarChart3, BookOpenCheck, CreditCard, QrCode, Radio, ScanLine, Settings2, MessageCircle, ShieldAlert } from 'lucide-react'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, PageHeader } from '../../components/ui/ui'
 import RadarTab from './RadarTab'
@@ -9,8 +9,9 @@ import CardsTab from './CardsTab'
 import RekapTab from './RekapTab'
 import ConfigTab from './ConfigTab'
 import WaTab from './WaTab'
+import { StaffSafetyPanel } from '../portal/SafetyPanels'
 
-type Tab = 'radar' | 'gate' | 'kbm' | 'cards' | 'rekap' | 'config' | 'wa'
+type Tab = 'radar' | 'gate' | 'kbm' | 'cards' | 'rekap' | 'config' | 'wa' | 'safety'
 
 export default function PresensiPage({ boot }: { boot: BootstrapData }) {
   const [tab, setTab] = useState<Tab>('radar')
@@ -24,6 +25,7 @@ export default function PresensiPage({ boot }: { boot: BootstrapData }) {
     { id: 'rekap', label: 'Rekap & PKKM', icon: <BarChart3 size={14} />, allowed: manage },
     { id: 'config', label: 'Pengaturan', icon: <Settings2 size={14} />, allowed: manage },
     { id: 'wa', label: 'WhatsApp Center', icon: <MessageCircle size={14} />, allowed: manage },
+    { id: 'safety', label: 'Monitor Keselamatan', icon: <ShieldAlert size={14} />, allowed: manage },
   ]
   return <div className="space-y-6">
     <PageHeader title={<span className="flex items-center gap-2"><QrCode size={20} className="text-teal-nos" /> Presensi Terpadu</span>} description={`Gerbang, KBM, kartu QR, rekap, dan WhatsApp • ${boot.school.nama}`} actions={<Badge tone={manage ? 'success' : 'info'}>{manage ? 'Mode pengelola' : 'Mode guru'}</Badge>} />
@@ -35,5 +37,6 @@ export default function PresensiPage({ boot }: { boot: BootstrapData }) {
     {tab === 'rekap' && manage && <RekapTab />}
     {tab === 'config' && manage && <ConfigTab />}
     {tab === 'wa' && manage && <WaTab />}
+    {tab === 'safety' && manage && <StaffSafetyPanel />}
   </div>
 }

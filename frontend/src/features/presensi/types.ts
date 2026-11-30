@@ -14,6 +14,7 @@ export interface PresensiOverview {
   tanggal: string; jam_ke: number; gate_stats: Record<string, number>; recent_logs: GateLog[]
   radar: { counts: Record<string, number>; cards: RadarCard[] }; izin_ortu: IzinRow[]
   wa_stats: Record<string, number>; kelas_list: Array<{ id_kelas: number; nama_kelas: string }>; can_manage: boolean
+  safety_truancy?: Array<{ id: number; id_siswa: number; nama: string; nis: string; nama_kelas: string | null; nama_mapel: string | null; jam_ke: number; status_kbm: string; handling_status: string; detected_at: string }>
 }
 export interface GateData {
   tanggal: string; day_config: Record<string, unknown>; default_mode: string; stats: Record<string, number>
@@ -24,6 +25,7 @@ export interface GateData {
 export interface ScanResult {
   code: string; message: string; id_log?: number; row_status?: string; wa_queued_count?: number
   student?: { id_siswa: number; nama: string; nis: string; nama_kelas: string | null }
+  security_hold_alert?: boolean; security_hold_message?: string | null
 }
 export interface KbmSchedule {
   id_jadwal: number; id_kelas: number; nama_kelas: string; id_mapel: number; nama_mapel: string

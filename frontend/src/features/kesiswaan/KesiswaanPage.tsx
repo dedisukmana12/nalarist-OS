@@ -8,6 +8,7 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
 import PklTab from './PklTab'
+import { StaffSafetyPanel } from '../portal/SafetyPanels'
 
 type Resource = 'prestasi' | 'osim' | 'layanan' | 'proker' | 'matsama' | 'jurnal' | 'tppk'
 type FormValues = Record<string, string | number | null>
@@ -67,6 +68,7 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
   const [forms, setForms] = useState(defaultForms)
   const [deleteTarget, setDeleteTarget] = useState<{ resource: Resource; id: number; label: string } | null>(null)
   const [showPkl, setShowPkl] = useState(false)
+  const [showSafety, setShowSafety] = useState(false)
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['kesiswaan-overview'],
@@ -167,10 +169,12 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
     <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
       {tabs.map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon} {item.label} ({item.count})</Button>)}
       {terms.industry_internship && <Button size="sm" variant={showPkl ? 'primary' : 'outline'} onClick={() => setShowPkl((current) => !current)}><BriefcaseBusiness size={14} /> {terms.industry_internship}</Button>}
+      {data.can_view_sensitive && <Button size="sm" variant={showSafety ? 'primary' : 'outline'} onClick={() => setShowSafety((current) => !current)}><ShieldAlert size={14} /> Monitor Keselamatan</Button>}
       <div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data kesiswaan..." className="pl-8" /></div>
     </div>
 
     {showPkl && terms.industry_internship && <PklTab students={data.siswa_options} canManage={data.can_manage} />}
+    {showSafety && data.can_view_sensitive && <StaffSafetyPanel />}
 
     {tab === 'prestasi' && <DataTable<PrestasiItem> rows={filtered.prestasi as PrestasiItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada prestasi/lomba" emptyDescription="Catatan delegasi, pembinaan, dan capaian siswa." columns={[
       { key: 'siswa', header: 'Siswa Peserta', render: (row) => <div><div className="font-bold">{row.nama_siswa || `Siswa #${row.id_siswa}`}</div><div className="text-xs text-[var(--muted)]">NIS: {row.nis || '-'}</div></div> },

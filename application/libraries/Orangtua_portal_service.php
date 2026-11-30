@@ -51,6 +51,11 @@ class Orangtua_portal_service
         return [
             'children' => $this->childrenProjection($ctx['children']),
             'active_child' => $this->childProjection($child),
+            'safety_history' => $this->ci->db->select('a.*,mk.nama_kelas,mm.nama_mapel')
+                ->from('safety_truancy_alerts a')->join('master_kelas mk','mk.id_kelas=a.id_kelas','left')
+                ->join('master_mapel mm','mm.id_mapel=a.id_mapel','left')
+                ->where('a.id_siswa',(int)$child->id_siswa)->order_by('a.detected_at','DESC')->limit(50)->get()->result(),
+            'location_history' => $this->ci->db->where('id_siswa',(int)$child->id_siswa)->order_by('id','DESC')->limit(50)->get('safety_location_events')->result(),
             'stats' => $stats,
             'jadwal_hari_ini' => $this->ci->orangtua->getTodaySchedule((int)($child->id_kelas ?? 0), $ctx['period']['id_tp'], $ctx['period']['id_smt']),
             'kehadiran_hari_ini' => $this->ci->presensi->getChildTodayGateStatus((int)$child->id_siswa),
