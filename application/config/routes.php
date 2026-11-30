@@ -89,7 +89,33 @@ $route['api/orangtua/izin'] = 'api/orangtua_izin';
 
 // Modern React SPA Routes (/app/*)
 $route['app'] = 'appspa/index';
+$route['app/public'] = 'appspa/index';
+$route['app/public/(:any)'] = 'appspa/index';
 $route['app/(:any)'] = 'appspa/index';
+
+// Batch 11 public SPA shortcuts. Legacy URLs remain compatible through redirects.
+$route['portal/sitemap.xml'] = 'api_v1_public/sitemap';
+$route['portal'] = 'appspa/publicRedirect/portal';
+$route['portal/read/(:any)'] = 'appspa/publicRedirect/portalRead/$1';
+$route['ppdb'] = 'appspa/publicRedirect/ppdb';
+$route['ppdb/daftar'] = 'appspa/publicRedirect/ppdbDaftar';
+$route['ppdb/portal'] = 'appspa/publicRedirect/ppdbPortal';
+$route['alumni'] = 'appspa/publicRedirect/alumni';
+$route['persuratan/verifikasi/(:any)'] = 'appspa/publicRedirect/surat/$1';
+$route['landing'] = 'appspa/publicRedirect/landing';
+
+// Retire insecure legacy public write endpoints without touching legacy controllers.
+$route['ppdb/proses_daftar'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/login_portal'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/upload_berkas'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/upload_bukti_bayar'] = 'api_v1_public/legacyBlocked';
+$route['alumni/request_otp'] = 'api_v1_public/legacyBlocked';
+$route['alumni/verify_otp'] = 'api_v1_public/legacyBlocked';
+$route['alumni/post_forum'] = 'api_v1_public/legacyBlocked';
+$route['alumni/kirim_komentar'] = 'api_v1_public/legacyBlocked';
+$route['alumni/suka_post'] = 'api_v1_public/legacyBlocked';
+$route['alumni/submit_rsvp'] = 'api_v1_public/legacyBlocked';
+$route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
@@ -149,6 +175,73 @@ $route['api/v1/ai/knowledge/docs/toggle'] = 'api_v1_ai_knowledge/toggleDoc';
 $route['api/v1/ai/knowledge/docs/delete'] = 'api_v1_ai_knowledge/deleteDoc';
 $route['api/v1/ai/knowledge/search'] = 'api_v1_ai_knowledge/search';
 $route['api/v1/ai/knowledge/skills'] = 'api_v1_ai_knowledge/skills';
+
+// Modern Web REST API v1 — Batch 10: Operasional & CMS
+$route['api/v1/operasional/overview'] = 'api_v1_operasional/overview';
+$route['api/v1/operasional/surat'] = 'api_v1_operasional/suratOverview';
+$route['api/v1/operasional/surat/next-nomor'] = 'api_v1_operasional/nextNomor';
+$route['api/v1/operasional/surat/save'] = 'api_v1_operasional/saveSurat';
+$route['api/v1/operasional/surat/delete'] = 'api_v1_operasional/deleteSurat';
+$route['api/v1/operasional/surat/disposisi'] = 'api_v1_operasional/saveDisposisi';
+$route['api/v1/operasional/surat/disposisi/update'] = 'api_v1_operasional/updateDisposisi';
+$route['api/v1/operasional/surat/verifikasi/(:any)'] = 'api_v1_operasional/verifySurat/$1';
+$route['api/v1/operasional/diagnostik'] = 'api_v1_operasional/diagnostikOverview';
+$route['api/v1/operasional/diagnostik/save'] = 'api_v1_operasional/saveDiagnostik';
+$route['api/v1/operasional/diagnostik/program'] = 'api_v1_operasional/saveProgram';
+$route['api/v1/operasional/diagnostik/program/hasil'] = 'api_v1_operasional/updateHasil';
+$route['api/v1/operasional/diagnostik/program/delete'] = 'api_v1_operasional/deleteProgram';
+$route['api/v1/operasional/diagnostik/pull-remedial'] = 'api_v1_operasional/pullRemedial';
+$route['api/v1/operasional/tahfidz'] = 'api_v1_operasional/tahfidzOverview';
+$route['api/v1/operasional/tahfidz/setoran'] = 'api_v1_operasional/saveSetoran';
+$route['api/v1/operasional/tahfidz/setoran/delete'] = 'api_v1_operasional/deleteSetoran';
+$route['api/v1/operasional/tahfidz/pembiasaan'] = 'api_v1_operasional/savePembiasaan';
+$route['api/v1/operasional/tahfidz/pembiasaan/delete'] = 'api_v1_operasional/deletePembiasaan';
+$route['api/v1/operasional/uks'] = 'api_v1_operasional/uksOverview';
+$route['api/v1/operasional/uks/rekam'] = 'api_v1_operasional/saveRekam';
+$route['api/v1/operasional/uks/kunjungan'] = 'api_v1_operasional/saveKunjungan';
+$route['api/v1/operasional/uks/kunjungan/delete'] = 'api_v1_operasional/deleteKunjungan';
+$route['api/v1/operasional/kantin'] = 'api_v1_operasional/kantinOverview';
+$route['api/v1/operasional/kantin/produk'] = 'api_v1_operasional/saveProduk';
+$route['api/v1/operasional/kantin/produk/delete'] = 'api_v1_operasional/deleteProduk';
+$route['api/v1/operasional/kantin/topup'] = 'api_v1_operasional/topup';
+$route['api/v1/operasional/kantin/checkout'] = 'api_v1_operasional/checkout';
+$route['api/v1/operasional/akreditasi'] = 'api_v1_operasional/akreditasiOverview';
+$route['api/v1/operasional/akreditasi/bukti'] = 'api_v1_operasional/saveBukti';
+$route['api/v1/operasional/akreditasi/bukti/verifikasi'] = 'api_v1_operasional/verifikasiBukti';
+$route['api/v1/operasional/akreditasi/bukti/delete'] = 'api_v1_operasional/deleteBukti';
+
+$route['api/v1/webprofile/overview'] = 'api_v1_webprofile/overview';
+$route['api/v1/webprofile/config'] = 'api_v1_webprofile/saveConfig';
+$route['api/v1/webprofile/sections'] = 'api_v1_webprofile/saveSection';
+$route['api/v1/webprofile/sections/delete'] = 'api_v1_webprofile/deleteSection';
+$route['api/v1/webprofile/sections/items'] = 'api_v1_webprofile/saveSectionItem';
+$route['api/v1/webprofile/sections/items/delete'] = 'api_v1_webprofile/deleteSectionItem';
+$route['api/v1/webprofile/posts'] = 'api_v1_webprofile/savePost';
+$route['api/v1/webprofile/posts/delete'] = 'api_v1_webprofile/deletePost';
+$route['api/v1/webprofile/sitemap'] = 'api_v1_webprofile/sitemap';
+
+// Modern Public API v1 — Batch 11 (no Ion Auth; CI3 CSRF remains enabled for writes)
+$route['api/v1/public/portal'] = 'api_v1_public/portal';
+$route['api/v1/public/portal/post/(:any)'] = 'api_v1_public/portalPost/$1';
+$route['api/v1/public/sitemap'] = 'api_v1_public/sitemap';
+$route['api/v1/public/ppdb/overview'] = 'api_v1_public/ppdbOverview';
+$route['api/v1/public/ppdb/register'] = 'api_v1_public/ppdbRegister';
+$route['api/v1/public/ppdb/login'] = 'api_v1_public/ppdbLogin';
+$route['api/v1/public/ppdb/status'] = 'api_v1_public/ppdbStatus';
+$route['api/v1/public/ppdb/berkas'] = 'api_v1_public/ppdbUploadDocument';
+$route['api/v1/public/ppdb/bukti-bayar'] = 'api_v1_public/ppdbUploadPayment';
+$route['api/v1/public/ppdb/logout'] = 'api_v1_public/ppdbLogout';
+$route['api/v1/public/alumni/overview'] = 'api_v1_public/alumniOverview';
+$route['api/v1/public/alumni/request-otp'] = 'api_v1_public/alumniRequestOtp';
+$route['api/v1/public/alumni/verify-otp'] = 'api_v1_public/alumniVerifyOtp';
+$route['api/v1/public/alumni/logout'] = 'api_v1_public/alumniLogout';
+$route['api/v1/public/alumni/rsvp'] = 'api_v1_public/alumniRsvp';
+$route['api/v1/public/alumni/forum/post'] = 'api_v1_public/alumniCreatePost';
+$route['api/v1/public/alumni/forum/comment'] = 'api_v1_public/alumniCreateComment';
+$route['api/v1/public/alumni/forum/like'] = 'api_v1_public/alumniLikePost';
+$route['api/v1/public/surat/verifikasi/(:any)'] = 'api_v1_public/suratVerification/$1';
+$route['api/v1/public/saas/landing'] = 'api_v1_saas_public/landing';
+$route['api/v1/public/saas/leads'] = 'api_v1_saas_public/submitLead';
 
 // Modern Web REST API v1 — Batch 3: Presensi, KBM & WhatsApp Center
 $route['api/v1/presensi/overview'] = 'api_v1_presensi/overview';

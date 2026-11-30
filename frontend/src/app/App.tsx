@@ -25,10 +25,13 @@ const SarprasPage = lazy(() => import('../features/sarpras/SarprasPage'))
 const HumasPage = lazy(() => import('../features/humas/HumasPage'))
 const UsersPage = lazy(() => import('../features/users/UsersPage'))
 const KesiswaanPage = lazy(() => import('../features/kesiswaan/KesiswaanPage'))
+const OperasionalPage = lazy(() => import('../features/operasional/OperasionalPage'))
+const WebprofilePage = lazy(() => import('../features/webprofile/WebprofilePage'))
+const PublicApp = lazy(() => import('../features/public/PublicApp'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
-export default function App() {
+function AuthenticatedApp() {
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['bootstrap'],
     queryFn: async () => (await apiFetch<BootstrapData>('/bootstrap')).data,
@@ -55,7 +58,7 @@ export default function App() {
   )
   const landingOrder: PermissionModule[] = [
     'eksekutif', 'ai_studio', 'presensi', 'sdm', 'elearning', 'keuangan', 'keuangan_institusi', 'kurikulum', 'master',
-    'cbt', 'rapor', 'bk', 'kesiswaan', 'perpustakaan', 'sarpras', 'humas', 'users',
+    'cbt', 'rapor', 'bk', 'kesiswaan', 'perpustakaan', 'sarpras', 'humas', 'operasional', 'webprofile', 'users',
   ]
   const landingModule = landingOrder.find((module) => canAccessModule(data, module) || (module === 'keuangan' && canAccessModule(data, module, 'kas_kelas')))
 
@@ -133,8 +136,23 @@ export default function App() {
           path="kesiswaan"
           element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><KesiswaanPage /></Suspense>)}
         />
+        <Route
+          path="operasional"
+          element={guarded('operasional', <Suspense fallback={<PageFallback />}><OperasionalPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="webprofile"
+          element={guarded('webprofile', <Suspense fallback={<PageFallback />}><WebprofilePage /></Suspense>)}
+        />
         <Route path="*" element={<div className="p-6">Halaman tidak ditemukan.</div>} />
       </Route>
     </Routes>
   )
+}
+
+export default function App() {
+  const path = window.location.pathname.replace(/\/+$/, '')
+  const isPublic = path === '/app/public' || path.startsWith('/app/public/')
+  if (isPublic) return <Suspense fallback={<PageFallback />}><PublicApp /></Suspense>
+  return <AuthenticatedApp />
 }

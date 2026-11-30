@@ -35,6 +35,8 @@ class Api_v1_policy
         'sarpras' => 'wakamad',
         'humas' => 'wakamad',
         'ai_studio' => 'ai',
+        'operasional' => 'akademik',
+        'webprofile' => 'wakamad',
         'users' => null,
     ];
 
@@ -57,6 +59,8 @@ class Api_v1_policy
         'sarpras' => ['view', 'manage'],
         'humas' => ['view', 'manage'],
         'ai_studio' => ['view', 'manage'],
+        'operasional' => ['view', 'manage', 'surat_view', 'surat_manage', 'diagnostik', 'tahfidz', 'uks_manage', 'kantin_manage', 'akreditasi'],
+        'webprofile' => ['view', 'manage'],
         'users' => ['view', 'manage'],
     ];
 
@@ -307,6 +311,20 @@ class Api_v1_policy
                 if ($ability === 'manage') return $isAdmin || $leadership;
                 return $isAdmin || $leadership || $inGroup('guru');
 
+            case 'operasional':
+                if ($ability === 'manage') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
+                if ($ability === 'surat_manage') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
+                if ($ability === 'surat_view') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]) || $inGroup('guru');
+                if ($ability === 'diagnostik') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [5]);
+                if ($ability === 'tahfidz') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [4, 5]);
+                if ($ability === 'uks_manage') return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $this->hasJabatan($jabatanIds, [6]);
+                if ($ability === 'kantin_manage') return $isAdmin || $inGroup('bendahara') || $this->hasJabatan($jabatanIds, [6]);
+                if ($ability === 'akreditasi') return $isAdmin || $leadership || $inGroup('kesiswaan') || $this->hasJabatan($jabatanIds, [6]);
+                return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]) || $inGroup('guru') || $inGroup('kesiswaan') || $inGroup('bk') || $inGroup('bendahara');
+
+            case 'webprofile':
+                return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
+
             case 'users':
                 return $isAdmin;
         }
@@ -350,6 +368,9 @@ class Api_v1_policy
         $permissions['keuangan']['kas_kelas'] = $this->can('keuangan', 'kas_kelas', $user);
         $permissions['keuangan_institusi']['input'] = $this->can('keuangan_institusi', 'input', $user);
         $permissions['keuangan_institusi']['approve'] = $this->can('keuangan_institusi', 'approve', $user);
+        foreach (['surat_view', 'surat_manage', 'diagnostik', 'tahfidz', 'uks_manage', 'kantin_manage', 'akreditasi'] as $ability) {
+            $permissions['operasional'][$ability] = $this->can('operasional', $ability, $user);
+        }
         $bk = $this->ci->bk_auth->forUser($user);
         $bkFeatureAllowed = $permissions['bk']['view'];
         $permissions['bk']['read_confidential'] = $bkFeatureAllowed && !empty($bk['can_read_confidential']);

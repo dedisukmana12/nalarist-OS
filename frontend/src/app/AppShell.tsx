@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
-import { LayoutDashboard, Sparkles, QrCode, Wallet, Landmark, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Trophy, Users, Home, Moon, Sun, Menu, ExternalLink, X, CalendarRange } from 'lucide-react'
+import { LayoutDashboard, Sparkles, QrCode, Wallet, Landmark, BookOpen, Database, MonitorCheck, Award, HeartHandshake, Library, Building2, Handshake, Trophy, Users, Home, Moon, Sun, Menu, ExternalLink, X, CalendarRange, FileText, Globe2 } from 'lucide-react'
 import type { BootstrapData } from '../types/api'
 import { canAccessModule } from '../lib/permissions'
 import { cn } from '../lib/utils'
@@ -175,6 +175,24 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
               className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
             >
               <Handshake size={16} /> Humas &amp; Kemitraan
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'operasional') && (
+            <NavLink
+              to="operasional"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <FileText size={16} /> Operasional Sekolah
+            </NavLink>
+          )}
+          {canAccessModule(boot, 'webprofile') && (
+            <NavLink
+              to="webprofile"
+              onClick={() => { if (window.innerWidth < 768) setOpen(false) }}
+              className={({ isActive }) => cn(item, isActive ? 'bg-teal-nos text-white' : inactiveItem)}
+            >
+              <Globe2 size={16} /> Website Profil CMS
             </NavLink>
           )}
           {canAccessModule(boot, 'users') && (

@@ -1,0 +1,29 @@
+import { useForm } from 'react-hook-form'
+import { zodResolver } from '@hookform/resolvers/zod'
+import { useMutation } from '@tanstack/react-query'
+import { MessageSquare, Send, ThumbsUp } from 'lucide-react'
+import { publicApiFetch } from '../../lib/api-client'
+import { Badge, Button, Card, Input, Select, Textarea } from '../../components/ui/ui'
+import { useToast } from '../../components/ui/Toast'
+import { formatDate, Honeypot } from './PublicUi'
+import { ForumCommentSchema, ForumPostSchema, type AlumniForumPost, type AlumniProfile, type ForumCommentForm, type ForumPostForm } from './types'
+
+function CommentForm({ postId, onSuccess }: { postId: number; onSuccess: () => void }) {
+  const { toast } = useToast()
+  const form = useForm<ForumCommentForm>({ resolver: zodResolver(ForumCommentSchema), defaultValues: { website: '', id_post: postId, isi_komentar: '' } })
+  const submit = useMutation({ mutationFn: (values: ForumCommentForm) => publicApiFetch('/public/alumni/forum/comment', { method: 'POST', body: values }), onSuccess: () => { toast('Komentar diterima dan menunggu moderasi.', 'success'); form.reset(); onSuccess() }, onError: (e: Error) => toast(e.message, 'error') })
+  return <form className="mt-3 flex gap-2" onSubmit={form.handleSubmit((values) => submit.mutate(values))}><Honeypot register={form.register} /><Input placeholder="Tulis komentar…" {...form.register('isi_komentar')} /><Button type="submit" size="sm" disabled={submit.isPending}><Send size={13} /></Button></form>
+}
+
+export default function AlumniForum({ posts, profile, onChanged }: { posts: AlumniForumPost[]; profile: AlumniProfile | null; onChanged: () => void }) {
+  const { toast } = useToast()
+  const form = useForm<ForumPostForm>({ resolver: zodResolver(ForumPostSchema), defaultValues: { website: '', judul: '', isi_konten: '', kategori: 'kabar_alumni', link_lampiran_gdrive: '' } })
+  const create = useMutation({ mutationFn: (values: ForumPostForm) => publicApiFetch('/public/alumni/forum/post', { method: 'POST', body: values }), onSuccess: () => { toast('Postingan diterima dan menunggu moderasi.', 'success'); form.reset() }, onError: (e: Error) => toast(e.message, 'error') })
+  const like = useMutation({ mutationFn: (id: number) => publicApiFetch<{ total_suka: number }>('/public/alumni/forum/like', { method: 'POST', body: { id_post: id } }), onSuccess: () => onChanged(), onError: (e: Error) => toast(e.message, 'error') })
+  return (
+    <div className="grid gap-5 lg:grid-cols-[380px_1fr]">
+      <Card className="h-fit p-5"><h2 className="font-black">Bagikan Kabar</h2><p className="mt-1 text-xs text-[var(--muted)]">Postingan dan komentar dimoderasi oleh pengurus.</p>{profile ? <form className="mt-4 space-y-3" onSubmit={form.handleSubmit((values) => create.mutate(values))}><Honeypot register={form.register} /><label className="block"><span className="mb-1 block text-xs font-bold text-[var(--muted)]">Kategori</span><Select {...form.register('kategori')}><option value="kabar_alumni">Kabar Alumni</option><option value="loker_karir">Loker / Karir</option><option value="diskusi_santai">Diskusi Santai</option><option value="baksos_donasi">Baksos / Donasi</option></Select></label><label className="block"><span className="mb-1 block text-xs font-bold text-[var(--muted)]">Judul</span><Input {...form.register('judul')} /></label><label className="block"><span className="mb-1 block text-xs font-bold text-[var(--muted)]">Isi postingan</span><Textarea rows={5} {...form.register('isi_konten')} /></label><label className="block"><span className="mb-1 block text-xs font-bold text-[var(--muted)]">Tautan lampiran (opsional)</span><Input {...form.register('link_lampiran_gdrive')} /></label><Button type="submit" className="w-full" disabled={create.isPending}><Send size={14} /> {create.isPending ? 'Mengirim…' : 'Kirim Postingan'}</Button></form> : <p className="mt-4 rounded-lg bg-black/[0.03] p-3 text-xs leading-5 text-[var(--muted)]">Masuk melalui OTP alumni untuk membuat postingan atau komentar.</p>}</Card>
+      <div className="space-y-4">{posts.length === 0 && <Card><p className="p-6 text-sm text-[var(--muted)]">Belum ada postingan yang diterbitkan.</p></Card>}{posts.map((post) => <Card key={post.id} className="p-5"><div className="flex items-start justify-between gap-3"><div><p className="text-sm font-bold">{post.nama_penulis} <span className="font-normal text-[var(--muted)]">• Angkatan {post.tahun_angkatan}</span></p><p className="mt-1 text-xs text-[var(--muted)]">{formatDate(post.created_at)}</p></div><Badge tone="info">{post.kategori.replace(/_/g, ' ')}</Badge></div><h3 className="mt-4 text-lg font-black">{post.judul}</h3><p className="mt-2 whitespace-pre-line text-sm leading-6 text-[var(--muted)]">{post.isi_konten}</p>{post.link_lampiran && <a href={post.link_lampiran} target="_blank" rel="noreferrer" className="mt-2 inline-block text-xs font-bold text-teal-nos">Lihat lampiran</a>}<div className="mt-4 flex items-center gap-3 border-t border-[var(--border)] pt-3"><Button size="sm" variant="outline" onClick={() => like.mutate(post.id)} disabled={!profile || like.isPending}><ThumbsUp size={13} /> {post.total_suka}</Button><span className="inline-flex items-center gap-1 text-xs text-[var(--muted)]"><MessageSquare size={13} /> {post.komentar.length} komentar</span></div><div className="mt-3 space-y-2">{post.komentar.map((comment) => <div key={comment.id} className="rounded-lg bg-black/[0.025] p-3 text-xs dark:bg-white/[0.03]"><p className="font-bold">{comment.nama_komentator} <span className="font-normal text-[var(--muted)]">• {comment.tahun_angkatan}</span></p><p className="mt-1 leading-5 text-[var(--muted)]">{comment.isi_komentar}</p></div>)}{profile && <CommentForm postId={post.id} onSuccess={onChanged} />}</div></Card>)}</div>
+    </div>
+  )
+}

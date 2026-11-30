@@ -19,7 +19,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<ApiSuccess<T>> {
+export async function apiFetch<T>(path: string, init: { method?: string; body?: unknown; redirectOnUnauthorized?: boolean } = {}): Promise<ApiSuccess<T>> {
   const method = init.method ?? 'GET'
   const headers: Record<string, string> = { Accept: 'application/json' }
   if (method !== 'GET') {
@@ -37,7 +37,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
 
   if (json && 'meta' in json && json.meta?.csrf_token) csrfToken = json.meta.csrf_token
 
-  if (res.status === 401) {
+  if (res.status === 401 && init.redirectOnUnauthorized !== false) {
     window.location.href = '/auth'
     throw new ApiError(401, 'UNAUTHENTICATED', 'Sesi login telah berakhir.')
   }
@@ -46,6 +46,14 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
     throw new ApiError(res.status, f?.code ?? 'HTTP_ERROR', f?.message ?? 'Terjadi kesalahan pada server.', f?.errors)
   }
   return json as ApiSuccess<T>
+}
+
+export async function publicApiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<ApiSuccess<T>> {
+  return apiFetch<T>(path, { ...init, redirectOnUnauthorized: false })
+}
+
+export async function publicApiUpload<T>(path: string, formData: FormData): Promise<ApiSuccess<T>> {
+  return apiUpload<T>(path, formData, 'POST', false)
 }
 
 export async function apiDownload(path: string, fallbackFilename = 'download'): Promise<void> {
@@ -72,7 +80,7 @@ export async function apiDownload(path: string, fallbackFilename = 'download'): 
   URL.revokeObjectURL(url)
 }
 
-export async function apiUpload<T>(path: string, formData: FormData, method = 'POST'): Promise<ApiSuccess<T>> {
+export async function apiUpload<T>(path: string, formData: FormData, method = 'POST', redirectOnUnauthorized = true): Promise<ApiSuccess<T>> {
   const normalizedMethod = method.toUpperCase()
   const headers: Record<string, string> = {
     Accept: 'application/json',
@@ -91,7 +99,7 @@ export async function apiUpload<T>(path: string, formData: FormData, method = 'P
 
   if (json && 'meta' in json && json.meta?.csrf_token) csrfToken = json.meta.csrf_token
 
-  if (res.status === 401) {
+  if (res.status === 401 && redirectOnUnauthorized) {
     window.location.href = '/auth'
     throw new ApiError(401, 'UNAUTHENTICATED', 'Sesi login telah berakhir.')
   }

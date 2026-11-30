@@ -18,6 +18,8 @@ export const moduleFeatures: Record<PermissionModule, string | null> = {
   sarpras: 'wakamad',
   humas: 'wakamad',
   ai_studio: 'ai',
+  operasional: 'akademik',
+  webprofile: 'wakamad',
   users: null,
 }
 
@@ -39,6 +41,8 @@ export const modulePaths: Record<PermissionModule, string> = {
   sarpras: '/sarpras',
   humas: '/humas',
   ai_studio: '/ai-studio',
+  operasional: '/operasional',
+  webprofile: '/webprofile',
   users: '/users',
 }
 

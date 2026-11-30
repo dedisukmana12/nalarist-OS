@@ -14,7 +14,9 @@ class Appspa extends CI_Controller
 
     public function index()
     {
-        if (!$this->ion_auth->logged_in()) {
+        $requestPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
+        $isPublic = strpos($requestPath, 'app/public') !== false;
+        if (!$isPublic && !$this->ion_auth->logged_in()) {
             redirect('auth');
             return;
         }
@@ -27,5 +29,27 @@ class Appspa extends CI_Controller
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store, no-cache, must-revalidate');
         echo file_get_contents($file);
+    }
+
+    public function publicRedirect($target = 'portal', $parameter = '')
+    {
+        $routes = [
+            'portal' => 'portal',
+            'ppdb' => 'ppdb',
+            'ppdbDaftar' => 'ppdb?mode=daftar',
+            'ppdbPortal' => 'ppdb?mode=portal',
+            'alumni' => 'alumni',
+            'landing' => 'landing',
+        ];
+        if ($target === 'portalRead') {
+            redirect('app/public/portal/read/' . rawurlencode((string)$parameter));
+            return;
+        }
+        if ($target === 'surat') {
+            redirect('app/public/surat/' . rawurlencode((string)$parameter));
+            return;
+        }
+        $path = $routes[$target] ?? 'portal';
+        redirect('app/public/' . $path);
     }
 }

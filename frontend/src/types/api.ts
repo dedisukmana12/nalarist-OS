@@ -34,6 +34,13 @@ export interface ModulePermission {
   kas_kelas?: boolean
   input?: boolean
   approve?: boolean
+  surat_view?: boolean
+  surat_manage?: boolean
+  diagnostik?: boolean
+  tahfidz?: boolean
+  uks_manage?: boolean
+  kantin_manage?: boolean
+  akreditasi?: boolean
 }
 
 export interface UserPermissions {
@@ -54,6 +61,8 @@ export interface UserPermissions {
   sarpras: ModulePermission
   humas: ModulePermission
   ai_studio: ModulePermission
+  operasional: ModulePermission & { surat_view: boolean; surat_manage: boolean; diagnostik: boolean; tahfidz: boolean; uks_manage: boolean; kantin_manage: boolean; akreditasi: boolean }
+  webprofile: ModulePermission
   users: ModulePermission
   bk_access: boolean
   bk_confidential_read: boolean
