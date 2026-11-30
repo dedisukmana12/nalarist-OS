@@ -15,8 +15,11 @@ class Appspa extends CI_Controller
     public function index()
     {
         $requestPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
-        $isPublic = strpos($requestPath, 'app/public') !== false;
-        if (!$isPublic && !$this->ion_auth->logged_in()) {
+        $isPublicOrOwner = strpos($requestPath, 'app/public') !== false
+            || strpos($requestPath, 'app/saasowner') !== false
+            || $requestPath === 'saasowner';
+        // Allow /app/public, /app/saasowner, and /saasowner without login check
+        if (!$isPublicOrOwner && !$this->ion_auth->logged_in()) {
             redirect('auth');
             return;
         }
@@ -29,6 +32,22 @@ class Appspa extends CI_Controller
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store, no-cache, must-revalidate');
         echo file_get_contents($file);
+    }
+
+    public function platformRoot()
+    {
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host);
+        if ($host === 'nalarist-os.duckdns.org' || $host === 'www.nalarist-os.duckdns.org') {
+            redirect('app/public/landing');
+            return;
+        }
+        redirect('auth');
+    }
+
+    public function saasownerRedirect($path = '')
+    {
+        redirect('app/saasowner' . ($path !== '' ? '/' . ltrim((string)$path, '/') : ''));
     }
 
     public function siswaRedirect($path = '')

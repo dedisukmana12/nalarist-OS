@@ -53,7 +53,11 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //$route['404_override'] = '';
 //$route['translate_uri_dashes'] = FALSE;
 
-$route['default_controller'] = 'auth'; //'install';
+$__nos_host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
+$route['default_controller'] = ($__nos_host === 'nalarist-os.duckdns.org' || $__nos_host === 'www.nalarist-os.duckdns.org') ? 'appspa/platformRoot' : 'auth';
+
+// SaaS Owner domain-aware routing
+$route[''] = 'appspa/platformRoot';
 $route['login'] = 'Auth/index';
 $route['logout'] = 'Auth/logout';
 
@@ -96,10 +100,14 @@ $route['orangtua'] = 'appspa/orangtuaRedirect';
 $route['orangtua/(:any)'] = 'appspa/orangtuaRedirect/$1';
 
 // Modern React SPA Routes (/app/*)
+$route['saasowner'] = 'appspa/saasownerRedirect';
+$route['saasowner/(.+)'] = 'appspa/saasownerRedirect/$1';
 $route['app'] = 'appspa/index';
 $route['app/public'] = 'appspa/index';
-$route['app/public/(:any)'] = 'appspa/index';
-$route['app/(:any)'] = 'appspa/index';
+$route['app/public/(.+)'] = 'appspa/index';
+$route['app/saasowner'] = 'appspa/index';
+$route['app/saasowner/(.+)'] = 'appspa/index';
+$route['app/(.+)'] = 'appspa/index';
 
 // Batch 11 public SPA shortcuts. Legacy URLs remain compatible through redirects.
 $route['portal/sitemap.xml'] = 'api_v1_public/sitemap';

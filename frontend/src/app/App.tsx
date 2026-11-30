@@ -160,7 +160,8 @@ function AuthenticatedApp() {
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
   const isPublic = path === '/app/public' || path.startsWith('/app/public/')
+  const isSaasOwner = path === '/app/saasowner' || path.startsWith('/app/saasowner/')
   if (isPublic) return <Suspense fallback={<PageFallback />}><PublicApp /></Suspense>
-  if (path === '/app/saasowner' || path.startsWith('/app/saasowner/')) return <Suspense fallback={<PageFallback />}><SaasOwnerPage /></Suspense>
+  if (isSaasOwner) return <Suspense fallback={<PageFallback />}><SaasOwnerPage /></Suspense>
   return <AuthenticatedApp />
 }
