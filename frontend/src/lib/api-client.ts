@@ -35,6 +35,7 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
   let json: ApiSuccess<T> | ApiFailure | null = null
   try { json = await res.json() } catch { /* non-JSON */ }
 
+  // Always extract CSRF token from response, even on error
   if (json && 'meta' in json && json.meta?.csrf_token) csrfToken = json.meta.csrf_token
 
   if (res.status === 401 && init.redirectOnUnauthorized !== false) {
@@ -49,7 +50,16 @@ export async function apiFetch<T>(path: string, init: { method?: string; body?: 
 }
 
 export async function publicApiFetch<T>(path: string, init: { method?: string; body?: unknown } = {}): Promise<ApiSuccess<T>> {
-  return apiFetch<T>(path, { ...init, redirectOnUnauthorized: false })
+  // For public endpoints, pass redirectOnUnauthorized: false to prevent redirects on 401
+  try {
+    return await apiFetch<T>(path, { ...init, redirectOnUnauthorized: false })
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 401) {
+      // Even on 401, don't redirect - just re-throw so caller handles it
+      throw err
+    }
+    throw err
+  }
 }
 
 export async function publicApiUpload<T>(path: string, formData: FormData): Promise<ApiSuccess<T>> {

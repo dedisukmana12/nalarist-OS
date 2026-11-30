@@ -191,7 +191,8 @@ $config['csrf_expire'] = 9000;
 $config['csrf_regenerate'] = FALSE;
 $config['csrf_exclude_uris'] = array(
     'api',
-    'api/v1/public/payment-webhook/(.*)',
+    'api/v1/public/(.*)',
+    'api/v1/saasowner/login', // SaaS owner login — no school session yet, so CSRF will fail
     'api/(?!v1/)(.*)' // legacy Android API (Bearer); /api/v1/* (web session) MUST keep CSRF
 );
 
