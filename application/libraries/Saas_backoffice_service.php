@@ -93,6 +93,12 @@ class Saas_backoffice_service
             no_wa VARCHAR(30) NULL,
             setup_split_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
             recurring_percent DECIMAL(5,2) NOT NULL DEFAULT 0,
+            setup_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+            recurring_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+            tier_rates_json TEXT NULL,
+            payout_delay_days SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            payout_mode ENUM('direct','saved') NOT NULL DEFAULT 'direct',
+            saving_goal_label VARCHAR(120) NULL,
             active TINYINT(1) NOT NULL DEFAULT 1,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(id), UNIQUE KEY uq_partner_code(code)
@@ -106,12 +112,53 @@ class Saas_backoffice_service
             base_amount DECIMAL(14,2) NOT NULL,
             percent DECIMAL(5,2) NOT NULL,
             commission_amount DECIMAL(14,2) NOT NULL,
-            status ENUM('held','ready_to_payout','paid','cancelled') NOT NULL DEFAULT 'held',
+            status ENUM('held','waiting_clearance','saved_balance','ready_to_payout','paid','cancelled') NOT NULL DEFAULT 'held',
             payout_reference VARCHAR(80) NULL,
             paid_at DATETIME NULL,
+            invoice_paid_at DATETIME NULL,
+            eligible_payout_at DATETIME NULL,
+            school_tier VARCHAR(24) NOT NULL DEFAULT 'default',
+            package_name VARCHAR(120) NULL,
+            paid_out_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(id), KEY idx_partner_status(partner_id,status), KEY idx_invoice(invoice_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$this->master->field_exists('setup_rate', 'saas_partners')) {
+            $this->master->query('ALTER TABLE saas_partners ADD COLUMN setup_rate DECIMAL(5,2) NOT NULL DEFAULT 0 AFTER recurring_percent');
+            $this->master->query('UPDATE saas_partners SET setup_rate = setup_split_percent');
+        }
+        if (!$this->master->field_exists('recurring_rate', 'saas_partners')) {
+            $this->master->query('ALTER TABLE saas_partners ADD COLUMN recurring_rate DECIMAL(5,2) NOT NULL DEFAULT 0 AFTER setup_rate');
+            $this->master->query('UPDATE saas_partners SET recurring_rate = recurring_percent');
+        }
+        if (!$this->master->field_exists('tier_rates_json', 'saas_partners')) {
+            $this->master->query('ALTER TABLE saas_partners ADD COLUMN tier_rates_json TEXT NULL AFTER recurring_rate');
+        }
+        if (!$this->master->field_exists('payout_delay_days', 'saas_partners')) {
+            $this->master->query('ALTER TABLE saas_partners ADD COLUMN payout_delay_days SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER tier_rates_json');
+        }
+        if (!$this->master->field_exists('payout_mode', 'saas_partners')) {
+            $this->master->query("ALTER TABLE saas_partners ADD COLUMN payout_mode ENUM('direct','saved') NOT NULL DEFAULT 'direct' AFTER payout_delay_days");
+        }
+        if (!$this->master->field_exists('saving_goal_label', 'saas_partners')) {
+            $this->master->query('ALTER TABLE saas_partners ADD COLUMN saving_goal_label VARCHAR(120) NULL AFTER payout_mode');
+        }
+        foreach ([
+            'invoice_paid_at' => 'DATETIME NULL AFTER paid_at',
+            'eligible_payout_at' => 'DATETIME NULL AFTER invoice_paid_at',
+            'school_tier' => "VARCHAR(24) NOT NULL DEFAULT 'default' AFTER eligible_payout_at",
+            'package_name' => 'VARCHAR(120) NULL AFTER school_tier',
+            'paid_out_amount' => 'DECIMAL(14,2) NOT NULL DEFAULT 0 AFTER package_name',
+        ] as $field => $definition) {
+            if (!$this->master->field_exists($field, 'saas_partner_commissions')) {
+                $this->master->query("ALTER TABLE saas_partner_commissions ADD COLUMN {$field} {$definition}");
+            }
+        }
+        $commissionStatus = $this->master->query("SHOW COLUMNS FROM saas_partner_commissions LIKE 'status'")->row();
+        if ($commissionStatus && (strpos((string)$commissionStatus->Type, "'waiting_clearance'") === false || strpos((string)$commissionStatus->Type, "'saved_balance'") === false)) {
+            $this->master->query("ALTER TABLE saas_partner_commissions MODIFY status ENUM('held','waiting_clearance','saved_balance','ready_to_payout','paid','cancelled') NOT NULL DEFAULT 'held'");
+        }
+        $this->master->query("UPDATE saas_partner_commissions SET paid_out_amount = commission_amount WHERE status = 'paid' AND paid_out_amount = 0");
 
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_helpdesk_tickets (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -334,15 +381,69 @@ class Saas_backoffice_service
     public function savePartner(object $actor,array $input): array
     {
         $this->assertRole($actor,['owner','accounting','staff_ops']);
-        $code=strtoupper(preg_replace('/[^A-Za-z0-9]/','-',trim((string)($input['code']??''))));
-        $type=strtolower(trim((string)($input['partner_type']??'referral')));
-        if(!in_array($type,['referral','implementator','association'],true))throw new RuntimeException('Tipe mitra tidak valid.');
-        $payload=['code'=>$code,'nama'=>mb_substr(trim((string)($input['nama']??'')),0,160),'partner_type'=>$type,'contact_name'=>mb_substr(trim((string)($input['contact_name']??'')),0,120),'no_wa'=>mb_substr(trim((string)($input['no_wa']??'')),0,30),'setup_split_percent'=>max(0,min(100,(float)($input['setup_split_percent']??0))),'recurring_percent'=>max(0,min(100,(float)($input['recurring_percent']??0))),'active'=>!empty($input['active'])?1:1];
-        if($code===''||$payload['nama']==='')throw new RuntimeException('Kode dan nama mitra wajib diisi.');
         $id=(int)($input['id']??0);
+        $existing=$id>0?$this->master->get_where('saas_partners',['id'=>$id])->row():null;
+        if($id>0&&!$existing)throw new RuntimeException('Mitra tidak ditemukan.');
+        $code=strtoupper(preg_replace('/[^A-Za-z0-9]/','-',trim((string)($input['code']??($existing->code??'')))));
+        $type=strtolower(trim((string)($input['partner_type']??($existing->partner_type??'referral'))));
+        if(!in_array($type,['referral','implementator','association'],true))throw new RuntimeException('Tipe mitra tidak valid.');
+        $setupRate=(float)($input['setup_rate']??$input['setup_split_percent']??$existing->setup_rate??$existing->setup_split_percent??0);
+        $recurringRate=(float)($input['recurring_rate']??$input['recurring_percent']??$existing->recurring_rate??$existing->recurring_percent??0);
+        if($setupRate<0||$setupRate>100||$recurringRate<0||$recurringRate>100)throw new RuntimeException('Persentase komisi harus antara 0 dan 100.');
+        $tierRates=$this->normalizeTierRates($input['tier_rates_json']??($existing->tier_rates_json??'{}'));
+        $delay=(int)($input['payout_delay_days']??$existing->payout_delay_days??0);
+        if($delay<0||$delay>3650)throw new RuntimeException('Jeda pencairan harus antara 0 dan 3650 hari.');
+        $payoutMode=(string)($input['payout_mode']??$existing->payout_mode??'direct');
+        if(!in_array($payoutMode,['direct','saved'],true))throw new RuntimeException('Mode dompet mitra tidak valid.');
+        $savingGoal=mb_substr(trim((string)($input['saving_goal_label']??$existing->saving_goal_label??'')),0,120);
+        if($payoutMode==='saved'&&$savingGoal==='')throw new RuntimeException('Label target tabungan wajib diisi untuk mode Ditabung.');
+        $name=mb_substr(trim((string)($input['nama']??($existing->nama??''))),0,160);
+        $payload=[
+            'code'=>$code,
+            'nama'=>$name,
+            'partner_type'=>$type,
+            'contact_name'=>mb_substr(trim((string)($input['contact_name']??($existing->contact_name??''))),0,120),
+            'no_wa'=>mb_substr(trim((string)($input['no_wa']??($existing->no_wa??''))),0,30),
+            'setup_split_percent'=>$setupRate,
+            'recurring_percent'=>$recurringRate,
+            'setup_rate'=>$setupRate,
+            'recurring_rate'=>$recurringRate,
+            'tier_rates_json'=>$tierRates,
+            'payout_delay_days'=>$delay,
+            'payout_mode'=>$payoutMode,
+            'saving_goal_label'=>$savingGoal?:null,
+            'active'=>array_key_exists('active',$input)?(!empty($input['active'])?1:0):((int)($existing->active??1)),
+        ];
+        if($code===''||$name==='')throw new RuntimeException('Kode dan nama mitra wajib diisi.');
         if($id>0)$this->master->where('id',$id)->update('saas_partners',$payload);else{$this->master->insert('saas_partners',$payload);$id=(int)$this->master->insert_id();}
         $this->audit($actor,'partner_save','partner',(string)$id,'');
         return['id'=>$id];
+    }
+
+    protected function normalizeTierRates($value): string
+    {
+        $rates=is_array($value)?$value:json_decode((string)$value,true);
+        if(!is_array($rates))throw new RuntimeException('Tarif per jenjang harus berupa JSON object yang valid.');
+        $allowed=['paud','sd','smp','sma','smk','bimbel','default'];
+        $normalized=[];
+        foreach($rates as$tier=>$rate){
+            $tier=strtolower((string)$tier);
+            if(!in_array($tier,$allowed,true))throw new RuntimeException('Kunci tarif jenjang tidak dikenal: '.$tier);
+            if(is_array($rate)){
+                $entry=[];
+                foreach(['setup_rate','recurring_rate']as$key){
+                    if(!array_key_exists($key,$rate))continue;
+                    if(!is_numeric($rate[$key])||(float)$rate[$key]<0||(float)$rate[$key]>100)throw new RuntimeException('Tarif jenjang harus antara 0 dan 100.');
+                    $entry[$key]=round((float)$rate[$key],2);
+                }
+                if(!$entry)throw new RuntimeException('Tarif jenjang harus memiliki setup_rate atau recurring_rate.');
+                $normalized[$tier]=$entry;
+            }else{
+                if(!is_numeric($rate)||(float)$rate<0||(float)$rate>100)throw new RuntimeException('Tarif jenjang harus antara 0 dan 100.');
+                $normalized[$tier]=round((float)$rate,2);
+            }
+        }
+        return json_encode($normalized,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
     }
 
     public function helpdesk(object $actor,int $limit=100): array
@@ -490,13 +591,33 @@ class Saas_backoffice_service
     {
         $this->assertRole($actor,['owner','accounting']);
         return $this->master
-            ->select('c.*, t.nama_sekolah, t.kode_tenant, p.nama AS partner_name, p.partner_type, p.code AS referral_code')
+            ->select('c.*, t.nama_sekolah, t.kode_tenant, p.nama AS partner_name, p.partner_type, p.code AS referral_code, i.paid_at AS invoice_paid_at')
             ->from('saas_partner_commissions c')
             ->join('saas_tenants t','t.id = c.tenant_id','left')
             ->join('saas_partners p','p.id = c.partner_id','inner')
+            ->join('saas_invoices_b2b i','i.id = c.invoice_id','left')
             ->order_by('c.id','DESC')
             ->limit(max(1,min(500,$limit)))
             ->get()->result();
+    }
+
+    public function commissionDashboard(object $actor): array
+    {
+        $this->assertRole($actor,['owner','accounting']);
+        $this->master->query("UPDATE saas_partner_commissions SET status = 'ready_to_payout' WHERE status = 'waiting_clearance' AND eligible_payout_at IS NOT NULL AND eligible_payout_at <= NOW()");
+        $wallets=$this->master->query("
+            SELECT p.id AS partner_id,p.nama,p.code,p.partner_type,p.payout_mode,p.saving_goal_label,p.payout_delay_days,
+                COUNT(DISTINCT CASE WHEN c.status <> 'cancelled' THEN c.tenant_id END) AS school_count,
+                COALESCE(SUM(CASE WHEN c.status = 'saved_balance' THEN GREATEST(c.commission_amount - c.paid_out_amount,0) ELSE 0 END),0) AS saved_balance,
+                COALESCE(SUM(CASE WHEN c.status = 'ready_to_payout' THEN GREATEST(c.commission_amount - c.paid_out_amount,0) ELSE 0 END),0) AS ready_balance,
+                COALESCE(SUM(CASE WHEN c.status = 'waiting_clearance' THEN GREATEST(c.commission_amount - c.paid_out_amount,0) ELSE 0 END),0) AS waiting_balance,
+                COALESCE(SUM(COALESCE(c.paid_out_amount,0)),0) AS paid_total
+            FROM saas_partners p
+            LEFT JOIN saas_partner_commissions c ON c.partner_id = p.id
+            GROUP BY p.id,p.nama,p.code,p.partner_type,p.payout_mode,p.saving_goal_label,p.payout_delay_days
+            ORDER BY p.id DESC
+        ")->result();
+        return ['items'=>$this->commissions($actor),'wallets'=>$wallets];
     }
 
     public function impersonate(object $actor,int $tenantId,string $reason): array

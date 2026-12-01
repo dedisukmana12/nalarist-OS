@@ -161,6 +161,7 @@ $route['api/v1/saasowner/invoice'] = 'api_v1_saasowner/invoice';
 $route['api/v1/saasowner/receipt'] = 'api_v1_saasowner/receipt';
 $route['api/v1/saasowner/commissions'] = 'api_v1_saasowner/partnerCommissions';
 $route['api/v1/saasowner/commissions/payout'] = 'api_v1_saasowner/commissionPayout';
+$route['api/v1/saasowner/commissions/payout-partner'] = 'api_v1_saasowner/commissionPartnerPayout';
 $route['api/v1/saasowner/travel/request'] = 'api_v1_saasowner/travelRequest';
 $route['api/v1/saasowner/travel/pay'] = 'api_v1_saasowner/travelPay';
 $route['api/v1/saasowner/travel/lpj'] = 'api_v1_saasowner/travelLpj';

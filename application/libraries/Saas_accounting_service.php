@@ -223,10 +223,11 @@ class Saas_accounting_service
             $number='RCT-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
             $this->master->insert('saas_receipts',['invoice_id'=>$invoiceId,'receipt_number'=>$number,'received_amount'=>$amount,'payment_method'=>mb_substr((string)($input['payment_method']??'bank'),0,40),'payment_reference'=>mb_substr((string)($input['payment_reference']??''),0,120),'received_at'=>date('Y-m-d H:i:s'),'received_by'=>(int)$actor->id]);
             $receiptId=(int)$this->master->insert_id();
-            $this->master->where('id',$invoiceId)->update('saas_invoices_b2b',['status'=>'paid','paid_at'=>date('Y-m-d H:i:s'),'paid_amount'=>$amount,'payment_reference'=>mb_substr((string)($input['payment_reference']??''),0,120)]);
+            $paidAt=date('Y-m-d H:i:s');
+            $this->master->where('id',$invoiceId)->update('saas_invoices_b2b',['status'=>'paid','paid_at'=>$paidAt,'paid_amount'=>$amount,'payment_reference'=>mb_substr((string)($input['payment_reference']??''),0,120)]);
             $this->postJournal($actor,'INV-PAID-'.$invoiceId,date('Y-m-d'),'Pelunasan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,[['coa_code'=>'1001','debit'=>$amount],['coa_code'=>'1101','credit'=>$amount]]);
             $this->postJournal($actor,'INV-REV-'.$invoiceId,date('Y-m-d'),'Pengakuan pendapatan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,$this->revenueLines($invoice));
-            $this->createPartnerCommissions($invoice);
+            $this->createPartnerCommissions((object)array_merge((array)$invoice,['paid_at'=>$paidAt,'paid_amount'=>$amount]));
             $this->master->insert('saas_owner_audit_logs',[
                 'actor_id'=>(int)$actor->id,
                 'actor_role'=>(string)$actor->role,
@@ -256,15 +257,120 @@ class Saas_accounting_service
 
     protected function createPartnerCommissions(object $invoice): void
     {
-        $partnerId=(int)$invoice->partner_id;if(!$partnerId)return;
+        $tenantId=(int)($invoice->tenant_id??0);
+        $tenant=$tenantId>0?$this->master->get_where('saas_tenants',['id'=>$tenantId])->row():null;
+        $partnerId=(int)($invoice->partner_id??0);
+        if(!$partnerId&&$tenant){
+            $tenantData=(array)$tenant;
+            foreach(['partner_id','referral_partner_id','saas_partner_id']as$key){
+                if(!empty($tenantData[$key])){$partnerId=(int)$tenantData[$key];break;}
+            }
+            if(!$partnerId){
+                foreach(['referral_code','partner_code','ref_code']as$key){
+                    $code=trim((string)($tenantData[$key]??''));
+                    if($code!==''){$matched=$this->master->get_where('saas_partners',['code'=>$code])->row();if($matched){$partnerId=(int)$matched->id;break;}}
+                }
+            }
+        }
+        if(!$partnerId)return;
+        if($this->master->where('invoice_id',(int)$invoice->id)->where('partner_id',$partnerId)->count_all_results('saas_partner_commissions')>0)return;
         $partner=$this->master->get_where('saas_partners',['id'=>$partnerId,'active'=>1])->row();if(!$partner)return;
+        $context=$this->commissionSchoolContext($tenant,$invoice);
+        $setupRate=(float)($partner->setup_rate??$partner->setup_split_percent??0);
+        $recurringRate=(float)($partner->recurring_rate??$partner->recurring_percent??0);
+        $tierRates=json_decode((string)($partner->tier_rates_json??'{}'),true);
+        if(!is_array($tierRates))throw new RuntimeException('Konfigurasi tarif jenjang mitra tidak valid.');
+        $tierRate=$tierRates[$context['tier']]??$tierRates['default']??null;
+        if(is_array($tierRate)){
+            $setupRate=(float)($tierRate['setup_rate']??$setupRate);
+            $recurringRate=(float)($tierRate['recurring_rate']??$recurringRate);
+        }elseif($tierRate!==null){
+            $setupRate=$recurringRate=(float)$tierRate;
+        }
+        if($setupRate<0||$setupRate>100||$recurringRate<0||$recurringRate>100)throw new RuntimeException('Tarif komisi mitra di luar rentang 0-100.');
+        $paidAmount=max(0,(float)($invoice->paid_amount??$invoice->total_amount??0));
+        $setupBase=max(0,(float)($invoice->setup_amount??0));
+        $recurringBase=max(0,(float)($invoice->subscription_amount??0))+max(0,(float)($invoice->ai_topup_amount??0));
+        $baseTotal=$setupBase+$recurringBase;
+        if($baseTotal<=0&&$paidAmount>0){$recurringBase=$paidAmount;$baseTotal=$paidAmount;}
+        if($baseTotal>0&&$paidAmount>0&&abs($baseTotal-$paidAmount)>0.01){
+            $scale=$paidAmount/$baseTotal;
+            $setupBase=round($setupBase*$scale,2);
+            $recurringBase=round($paidAmount-$setupBase,2);
+        }
         $commissionRows=[];
-        if((float)$invoice->setup_amount>0)$commissionRows[]=['type'=>'setup','base'=>(float)$invoice->setup_amount,'percent'=>(float)$partner->setup_split_percent];
-        if((float)$invoice->subscription_amount>0)$commissionRows[]=['type'=>'recurring','base'=>(float)$invoice->subscription_amount,'percent'=>(float)$partner->recurring_percent];
+        if($setupBase>0&&$setupRate>0)$commissionRows[]=['type'=>'setup','base'=>$setupBase,'percent'=>$setupRate];
+        if($recurringBase>0&&$recurringRate>0)$commissionRows[]=['type'=>'recurring','base'=>$recurringBase,'percent'=>$recurringRate];
+        $delay=max(0,(int)($partner->payout_delay_days??0));
+        $paidAt=(string)($invoice->paid_at??date('Y-m-d H:i:s'));
+        $paidTimestamp=strtotime($paidAt);
+        if($paidTimestamp===false)$paidTimestamp=time();
+        $eligibleAt=date('Y-m-d H:i:s',$paidTimestamp+($delay*86400));
+        $payoutMode=(string)($partner->payout_mode??'direct');
+        $status=$payoutMode==='saved'?'saved_balance':($eligibleAt>date('Y-m-d H:i:s')?'waiting_clearance':'ready_to_payout');
         foreach($commissionRows as$c){
             $amount=round($c['base']*$c['percent']/100,2);
-            $this->master->insert('saas_partner_commissions',['partner_id'=>$partnerId,'tenant_id'=>(int)$invoice->tenant_id,'invoice_id'=>(int)$invoice->id,'commission_type'=>$c['type'],'base_amount'=>$c['base'],'percent'=>$c['percent'],'commission_amount'=>$amount,'status'=>'ready_to_payout']);
+            if($amount<=0)continue;
+            if(!$this->master->insert('saas_partner_commissions',[
+                'partner_id'=>$partnerId,
+                'tenant_id'=>$tenantId?:null,
+                'invoice_id'=>(int)$invoice->id,
+                'commission_type'=>$c['type'],
+                'base_amount'=>$c['base'],
+                'percent'=>$c['percent'],
+                'commission_amount'=>$amount,
+                'status'=>$status,
+                'invoice_paid_at'=>$paidAt,
+                'eligible_payout_at'=>$eligibleAt,
+                'school_tier'=>$context['tier'],
+                'package_name'=>$context['package_name']?:null,
+                'paid_out_amount'=>0,
+            ]))throw new RuntimeException('Komisi mitra gagal dicatat.');
         }
+    }
+
+    protected function commissionSchoolContext(?object $tenant,object $invoice): array
+    {
+        $tenantData=$tenant?(array)$tenant:[];
+        $tierValue='';
+        foreach(['jenjang','school_level','education_level','tier']as$key){
+            if(trim((string)($tenantData[$key]??''))!==''){$tierValue=(string)$tenantData[$key];break;}
+        }
+        $packageName='';
+        foreach(['package_name','nama_paket','paket','plan_name','plan']as$key){
+            if(trim((string)($tenantData[$key]??''))!==''){$packageName=trim((string)$tenantData[$key]);break;}
+        }
+        $packageId=0;
+        foreach(['package_id','paket_id','saas_package_id']as$key){
+            if(!empty($tenantData[$key])){$packageId=(int)$tenantData[$key];break;}
+        }
+        if($packageName===''&&$packageId>0){
+            foreach(['saas_packages','saas_plans']as$table){
+                if(!$this->master->table_exists($table))continue;
+                $fields=$this->master->list_fields($table);
+                $nameColumn=null;
+                foreach(['nama','name','package_name','nama_paket','code','kode']as$candidate){
+                    if(in_array($candidate,$fields,true)){$nameColumn=$candidate;break;}
+                }
+                if(!$nameColumn||!in_array('id',$fields,true))continue;
+                $package=$this->master->where('id',$packageId)->get($table)->row();
+                if($package){$packageName=trim((string)($package->{$nameColumn}??''));break;}
+            }
+        }
+        $tier=$this->normalizeCommissionTier($tierValue?:$packageName);
+        return['tier'=>$tier,'package_name'=>mb_substr($packageName,0,120)];
+    }
+
+    protected function normalizeCommissionTier(string $value): string
+    {
+        $normalized=strtolower(trim($value));
+        foreach(['paud','bimbel','smk','sma','smp','sd']as$tier){
+            if(preg_match('/(^|[^a-z])'.preg_quote($tier,'/').'([^a-z]|$)/',$normalized))return$tier;
+        }
+        if(preg_match('/\bmi\b/',$normalized)||strpos($normalized,'madrasah ibtidaiyah')!==false)return'sd';
+        if(preg_match('/\bmts\b/',$normalized))return'smp';
+        if(preg_match('/\bma\b/',$normalized)||strpos($normalized,'aliyah')!==false)return'sma';
+        return'default';
     }
 
     public function travelSubmit(object $actor,array $input): array
@@ -398,18 +504,65 @@ class Saas_accounting_service
     public function payoutCommission(object $actor,int $id): array
     {
         $this->assertAccounting($actor);
+        $row=$this->master->get_where('saas_partner_commissions',['id'=>$id])->row();
+        if(!$row)throw new RuntimeException('Komisi tidak ditemukan.');
+        if($row->status==='paid')return['id'=>$id,'status'=>'paid','idempotent'=>true];
+        if($row->status!=='ready_to_payout')throw new RuntimeException('Komisi belum siap cair.');
+        return$this->payoutPartnerCommissions($actor,(int)$row->partner_id,(float)$row->commission_amount,false,$id);
+    }
+
+    public function payoutPartnerCommissions(object $actor,int $partnerId,?float $requestedAmount=null,bool $includeSaved=false,?int $commissionId=null): array
+    {
+        $this->assertAccounting($actor);
+        if($partnerId<=0)throw new RuntimeException('Mitra wajib dipilih.');
+        $partner=$this->master->get_where('saas_partners',['id'=>$partnerId])->row();
+        if(!$partner)throw new RuntimeException('Mitra tidak ditemukan.');
         $this->master->trans_begin();
         try{
-            $row=$this->master->query('SELECT * FROM saas_partner_commissions WHERE id=? LIMIT 1 FOR UPDATE',[$id])->row();if(!$row)throw new RuntimeException('Komisi tidak ditemukan.');
-            $invoice=$this->master->get_where('saas_invoices_b2b',['id'=>(int)$row->invoice_id,'status'=>'paid'])->row();if(!$invoice&&$row->status==='ready_to_payout')throw new RuntimeException('Invoice induk belum lunas.');
-            if($row->status==='paid'){$this->master->trans_commit();return['id'=>$id,'status'=>'paid','idempotent'=>true];}
-            if($row->status!=='ready_to_payout')throw new RuntimeException('Komisi belum siap cair.');
-            $this->master->where('id',$id)->update('saas_partner_commissions',['status'=>'paid','paid_at'=>date('Y-m-d H:i:s'),'payout_reference'=>'PAY-COM-'.$id]);
-            if(!$this->master->trans_status())throw new RuntimeException('Pencairan komisi gagal.');
-            $this->master->trans_commit();
+            $this->master->query("UPDATE saas_partner_commissions SET status = 'ready_to_payout' WHERE partner_id = ? AND status = 'waiting_clearance' AND eligible_payout_at IS NOT NULL AND eligible_payout_at <= NOW()",[$partnerId]);
+            $statuses=$includeSaved?"'ready_to_payout','saved_balance'":"'ready_to_payout'";
+            $commissionFilter=$commissionId!==null?' AND id = ?':'';
+            $params=$commissionId!==null?[$partnerId,$commissionId]:[$partnerId];
+            $rows=$this->master->query("SELECT * FROM saas_partner_commissions WHERE partner_id = ? AND status IN ({$statuses}){$commissionFilter} ORDER BY eligible_payout_at ASC,id ASC FOR UPDATE",$params)->result();
+            $available=0.0;
+            foreach($rows as$row)$available+=max(0,round((float)$row->commission_amount-(float)$row->paid_out_amount,2));
+            $available=round($available,2);
+            $amount=$requestedAmount!==null&&$requestedAmount>0?round($requestedAmount,2):$available;
+            if($amount<=0||$available<=0)throw new RuntimeException('Belum ada saldo komisi yang dapat dicairkan.');
+            if($amount-$available>0.001)throw new RuntimeException('Nominal pencairan melebihi saldo yang tersedia.');
+            $remaining=$amount;
+            $allocations=[];
+            foreach($rows as$row){
+                if($remaining<=0)break;
+                $commissionAmount=round((float)$row->commission_amount,2);
+                $paidOut=round((float)$row->paid_out_amount,2);
+                $outstanding=max(0,round($commissionAmount-$paidOut,2));
+                if($outstanding<=0)continue;
+                $slice=min($outstanding,$remaining);
+                $newPaidOut=round($paidOut+$slice,2);
+                $remaining=round($remaining-$slice,2);
+                $allocations[]=['row'=>$row,'paid_out'=>$newPaidOut,'status'=>$newPaidOut+0.001>=$commissionAmount?'paid':(string)$row->status];
+            }
+            if($remaining>0.001)throw new RuntimeException('Saldo berubah saat pencairan. Muat ulang sebelum mencoba kembali.');
+            $reference='PAY-COM-'.$partnerId.'-'.date('YmdHis').'-'.strtoupper(bin2hex(random_bytes(3)));
+            $paidAt=date('Y-m-d H:i:s');
+            foreach($allocations as$allocation){
+                $row=$allocation['row'];
+                $this->master->where('id',(int)$row->id)->where('partner_id',$partnerId)->update('saas_partner_commissions',[
+                    'paid_out_amount'=>$allocation['paid_out'],
+                    'status'=>$allocation['status'],
+                    'paid_at'=>$paidAt,
+                    'payout_reference'=>$reference,
+                ]);
+                if($this->master->affected_rows()!==1)throw new RuntimeException('Saldo komisi berubah; muat ulang sebelum mencairkan.');
+            }
+            $journal=$this->postJournal($actor,$reference,date('Y-m-d'),'Pencairan komisi mitra '.$partner->nama,'commission',(string)$partnerId,[
+                ['coa_code'=>'5003','debit'=>$amount,'memo'=>'Komisi '.$partner->nama],
+                ['coa_code'=>'1001','credit'=>$amount,'memo'=>'Transfer komisi '.$partner->nama],
+            ]);
+            if(!$this->master->trans_status()||!$this->master->trans_commit())throw new RuntimeException('Pencairan komisi gagal dicatat secara seimbang.');
         }catch(Throwable$e){$this->master->trans_rollback();throw $e;}
-        $this->postJournal($actor,'COMMISSION-'.$id,date('Y-m-d'),'Pencairan komisi mitra/asosiasi '.$id,'commission',(string)$id,[['coa_code'=>'5003','debit'=>(float)$row->commission_amount],['coa_code'=>'1001','credit'=>(float)$row->commission_amount]]);
-        $this->backoffice->audit($actor,'partner_commission_paid','commission',(string)$id,'',['amount'=>(float)$row->commission_amount]);
-        return['id'=>$id,'status'=>'paid','amount'=>(float)$row->commission_amount];
+        $this->backoffice->audit($actor,'partner_commission_payout','partner',(string)$partnerId,'',['amount'=>$amount,'reference'=>$reference,'journal_id'=>$journal['id'],'include_saved'=>$includeSaved,'rows'=>count($allocations)]);
+        return['partner_id'=>$partnerId,'status'=>'paid','amount'=>$amount,'reference'=>$reference,'journal_id'=>$journal['id'],'commission_rows'=>count($allocations)];
     }
 }

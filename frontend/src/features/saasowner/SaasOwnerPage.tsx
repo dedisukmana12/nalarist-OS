@@ -10,6 +10,10 @@ interface Actor {id:number;role:Role;nama:string}
 interface TenantSummary {id:number;kode_tenant:string;nama_sekolah:string;status:string;primary_domain:string|null}
 interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};tenants:TenantSummary[];churn_risk:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;last_activity:string|null}>;sop:Array<{sop_code:string;title:string;checklist_json:string}>}}
 interface TenantOptions {packages:Array<{id:number;nama:string;harga_bulanan:number}>;base_domain:string;wildcard_tls_ready:boolean}
+interface Partner {id:number;code:string;nama:string;partner_type:string;contact_name?:string|null;no_wa?:string|null;setup_rate:number;recurring_rate:number;tier_rates_json:string|null;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string|null;active:number}
+interface PartnerCommission {id:number;partner_id:number;nama_sekolah:string|null;kode_tenant:string|null;partner_name:string;partner_type:string;referral_code:string;commission_type:string;base_amount:number;percent:number;commission_amount:number;status:string;school_tier:string;package_name:string|null;invoice_paid_at:string|null;eligible_payout_at:string|null;paid_out_amount:number}
+interface PartnerWallet {partner_id:number;nama:string;code:string;partner_type:string;payout_mode:'direct'|'saved';saving_goal_label:string|null;payout_delay_days:number;school_count:number;saved_balance:number;ready_balance:number;waiting_balance:number;paid_total:number}
+interface PartnerSettingsInput {id:number;setup_rate:number;recurring_rate:number;tier_rates_json:string;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string}
 
 export default function SaasOwnerPage(){
   const qc=useQueryClient()
@@ -53,7 +57,7 @@ export default function SaasOwnerPage(){
     {tab==='helpdesk'&&<HelpdeskPanel/>}
     {tab==='mitra'&&<MitraPanel canAccounting={canAccounting}/>}
     {tab==='keuangan'&&<KeuanganPanel role={actor.role}/>}
-    {tab==='legal'&&<LegalPanel/>}
+    {tab==='legal'&&<LegalPanel tenants={boot.data.overview.tenants}/>}
     {tab==='teknis'&&actor.role==='owner'&&<TeknisPanel tenants={boot.data.overview.tenants}/>}
       </div>
     </main>
@@ -284,44 +288,135 @@ function HelpdeskPanel(){
 }
 
 function MitraPanel({canAccounting}:{canAccounting:boolean}){
-  const qc=useQueryClient();const partners=useQuery({queryKey:['saasowner-partners'],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/partners')).data.items})
-  const commissions=useQuery({queryKey:['saasowner-commissions'],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/commissions')).data.items,enabled:canAccounting})
-  const [nama,setNama]=useState('');const[code,setCode]=useState('');const[type,setType]=useState('implementator')
-  const save=useMutation({mutationFn:()=>apiFetch('/saasowner/partners/save',{method:'POST',body:{nama,code,partner_type:type,setup_split_percent:65,recurring_percent:15}}),onSuccess:()=>{setNama('');setCode('');void qc.invalidateQueries({queryKey:['saasowner-partners']})}})
-  const payout=useMutation({
-    mutationFn:(id:number)=>apiFetch('/saasowner/commissions/payout',{method:'POST',body:{id}}),
-    onSuccess:()=>void qc.invalidateQueries({queryKey:['saasowner-commissions']}),
+  const qc=useQueryClient()
+  const partners=useQuery({queryKey:['saasowner-partners'],queryFn:async()=> (await apiFetch<{items:Partner[]}>('/saasowner/partners')).data.items})
+  const commissions=useQuery({queryKey:['saasowner-commissions'],queryFn:async()=> (await apiFetch<{items:PartnerCommission[];wallets:PartnerWallet[]}>('/saasowner/commissions')).data,enabled:canAccounting})
+  const [nama,setNama]=useState('')
+  const [code,setCode]=useState('')
+  const [type,setType]=useState('implementator')
+  const [setupRate,setSetupRate]=useState('0')
+  const [recurringRate,setRecurringRate]=useState('0')
+  const [tierRatesJson,setTierRatesJson]=useState('{}')
+  const [payoutDelayDays,setPayoutDelayDays]=useState('0')
+  const [payoutMode,setPayoutMode]=useState<'direct'|'saved'>('direct')
+  const [savingGoalLabel,setSavingGoalLabel]=useState('')
+  const [payoutAmounts,setPayoutAmounts]=useState<Record<number,string>>({})
+  const [includeSaved,setIncludeSaved]=useState<Record<number,boolean>>({})
+  const save=useMutation({
+    mutationFn:()=>apiFetch('/saasowner/partners/save',{method:'POST',body:{nama,code,partner_type:type,setup_rate:Number(setupRate),recurring_rate:Number(recurringRate),tier_rates_json:tierRatesJson,payout_delay_days:Number(payoutDelayDays),payout_mode:payoutMode,saving_goal_label:savingGoalLabel}}),
+    onSuccess:()=>{setNama('');setCode('');void qc.invalidateQueries({queryKey:['saasowner-partners']})},
   })
-  return <div className="grid gap-4 lg:grid-cols-2">
+  const saveWallet=useMutation({
+    mutationFn:(input:PartnerSettingsInput)=>apiFetch('/saasowner/partners/save',{method:'POST',body:input}),
+    onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-partners']});void qc.invalidateQueries({queryKey:['saasowner-commissions']})},
+  })
+  const payout=useMutation({
+    mutationFn:(input:{partner_id:number;amount:number|null;include_saved:boolean})=>apiFetch('/saasowner/commissions/payout-partner',{method:'POST',body:input}),
+    onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-commissions']});void qc.invalidateQueries({queryKey:['saasowner-partners']})},
+  })
+  const walletById=new Map((commissions.data?.wallets??[]).map(wallet=>[wallet.partner_id,wallet]))
+  const commissionItems=commissions.data?.items??[]
+  const formError=save.error||partners.error
+  const anyActionError=saveWallet.error||payout.error
+  return <div className="space-y-4">
     <Card className="border-slate-800 bg-slate-900 p-4">
-      <CardHeader>Mitra Baru</CardHeader>
-      <div className="mt-3 space-y-2">
+      <CardHeader>Mitra & Pengaturan Komisi Dinamis</CardHeader>
+      <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         <Input value={nama} onChange={e=>setNama(e.target.value)} placeholder="Nama mitra/asosiasi"/>
-        <Input value={code} onChange={e=>setCode(e.target.value)} placeholder="Kode referral"/>
+        <Input value={code} onChange={e=>setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g,''))} placeholder="Kode referral"/>
         <Select className={ownerSelectClass} value={type} onChange={e=>setType(e.target.value)}><option value="referral">Marketing Freelance / Referral</option><option value="implementator">Mitra Implementator</option><option value="association">Jaringan / Asosiasi</option></Select>
-        <Button disabled={!nama||!code||save.isPending} onClick={()=>save.mutate()}>Simpan Mitra</Button>
+        <Input type="number" min="0" max="100" step="0.01" value={setupRate} onChange={e=>setSetupRate(e.target.value)} placeholder="Komisi setup (%)"/>
+        <Input type="number" min="0" max="100" step="0.01" value={recurringRate} onChange={e=>setRecurringRate(e.target.value)} placeholder="Komisi recurring (%)"/>
+        <Input type="number" min="0" max="3650" value={payoutDelayDays} onChange={e=>setPayoutDelayDays(e.target.value)} placeholder="Jeda pencairan (hari)"/>
+        <Select className={ownerSelectClass} value={payoutMode} onChange={e=>setPayoutMode(e.target.value as 'direct'|'saved')}><option value="direct">Ambil Langsung / Sesuai Jadwal</option><option value="saved">Ditabung</option></Select>
+        <Input value={savingGoalLabel} onChange={e=>setSavingGoalLabel(e.target.value)} placeholder="Label tabungan (mis. Paket Lebaran)"/>
+        <label className="text-xs text-slate-400 sm:col-span-2 lg:col-span-4">Tarif opsional per jenjang/paket (JSON): paud, sd, smp, sma, smk, bimbel, default. Contoh: {'{"sd":{"setup_rate":12,"recurring_rate":6}}'}</label>
+        <Textarea className="sm:col-span-2 lg:col-span-4" rows={2} value={tierRatesJson} onChange={e=>setTierRatesJson(e.target.value)} placeholder='{"sd": 12, "sma": {"setup_rate": 15, "recurring_rate": 7}}'/>
+        <div className="sm:col-span-2 lg:col-span-4"><Button disabled={!nama.trim()||!code.trim()||save.isPending||Number(setupRate)<0||Number(setupRate)>100||Number(recurringRate)<0||Number(recurringRate)>100||Number(payoutDelayDays)<0||Number(payoutDelayDays)>3650||(payoutMode==='saved'&&!savingGoalLabel.trim())} onClick={()=>save.mutate()}>{save.isPending?'Menyimpan…':'Simpan Mitra & Tarif'}</Button></div>
       </div>
-      <div className="mt-4 space-y-2">{(partners.data??[]).map(p=><div key={String(p.id)} className="rounded-lg border border-slate-800 p-3 text-sm"><div className="font-semibold">{String(p.nama)}</div><div className="mt-1 text-xs text-slate-400">Kode referral: {String(p.code)} • {partnerTypeLabel(p.partner_type)}</div></div>)}</div>
+      {formError&&<p role="alert" className="mt-2 text-xs text-red-300">{(formError as Error).message}</p>}
+      {partners.isLoading&&<p className="mt-3 text-xs text-slate-400">Memuat mitra…</p>}
     </Card>
-    <Card className="border-slate-800 bg-slate-900 p-4">
-      <CardHeader>Komisi & Mitra</CardHeader>
-      {payout.error&&<p role="alert" className="mt-2 text-xs text-red-300">{(payout.error as Error).message}</p>}
-      {commissions.error&&<p role="alert" className="mt-2 text-xs text-red-300">{(commissions.error as Error).message}</p>}
-      <div className="mt-3 max-h-[42rem] space-y-2 overflow-y-auto pr-1">
-        {(commissions.data??[]).map(c=>{const tenantCode=String(c.kode_tenant??'');return <div key={String(c.id)} className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-sm">
-          <div className="flex flex-wrap items-start justify-between gap-2"><div className="font-semibold">{String(c.nama_sekolah||'Tenant belum ditautkan')} {tenantCode&&<span className="text-xs text-slate-400">({tenantCode})</span>}</div><Badge tone={c.status==='paid'?'success':c.status==='ready_to_payout'?'warning':'neutral'}>{String(c.status)}</Badge></div>
-          <div className="mt-2 grid gap-1 text-xs text-slate-300 sm:grid-cols-2">
-            <span>Mitra: {String(c.partner_name||'—')}</span><span>Kategori: {partnerTypeLabel(c.partner_type)}</span>
-            <span>Kode referral: {String(c.referral_code||'—')}</span><span>Jenis: {String(c.commission_type||'—')}</span>
+    {commissions.error&&<p role="alert" className="text-sm text-red-300">{(commissions.error as Error).message}</p>}
+    {anyActionError&&<p role="alert" className="text-sm text-red-300">{(anyActionError as Error).message}</p>}
+    {(partners.data??[]).map(partner=>{
+      const wallet=walletById.get(partner.id)
+      const rows=commissionItems.filter(item=>item.partner_id===partner.id)
+      const canWithdraw=canAccounting&&!!wallet&&(Number(wallet.ready_balance)>0||(includeSaved[partner.id]&&Number(wallet.saved_balance)>0))
+      const referralUrl=`${window.location.origin}/app/public/landing?ref=${encodeURIComponent(partner.code)}`
+      return <Card key={partner.id} className="border-slate-800 bg-slate-900 p-4">
+        <div className="grid gap-4 lg:grid-cols-[minmax(240px,.8fr)_minmax(0,1.5fr)]">
+          <div className="space-y-3">
+            <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-bold">{partner.nama}</h3><div className="mt-1 text-xs text-slate-400">{partner.code} • {partnerTypeLabel(partner.partner_type)}</div></div><Badge tone={partner.active?'success':'neutral'}>{partner.active?'Aktif':'Nonaktif'}</Badge></div>
+            <PartnerSettingsEditor partner={partner} saving={saveWallet.isPending} onSave={input=>saveWallet.mutate(input)}/>
+            <details className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+              <summary className="cursor-pointer text-sm font-semibold">Portal Affiliator (Preview/Tautan Mitra)</summary>
+              <div className="mt-3 space-y-2 text-xs text-slate-300">
+                <div>Kode referral: <strong className="text-white">{partner.code}</strong></div>
+                <a className="break-all text-teal-300 underline" href={referralUrl} target="_blank" rel="noreferrer">{referralUrl}</a>
+                <div>{wallet?.school_count??0} sekolah tercatat • saldo tabungan {formatRupiah(wallet?.saved_balance)} • siap tarik {formatRupiah(wallet?.ready_balance)}</div>
+                <ul className="list-disc space-y-1 pl-5">{rows.map(row=><li key={row.id}>{row.nama_sekolah||'Sekolah'} {row.kode_tenant?`(${row.kode_tenant})`:''} • {row.school_tier} • {row.package_name||'Paket —'} • {formatRupiah(row.commission_amount)}</li>)}{rows.length===0&&<li>Belum ada sekolah yang tercatat melalui referral ini.</li>}</ul>
+              </div>
+            </details>
           </div>
-          <div className="mt-2 flex flex-wrap items-center justify-between gap-2"><strong className="text-base text-emerald-300">{formatRupiah(c.commission_amount)}</strong>
-            {canAccounting&&c.status==='ready_to_payout'&&<Button size="sm" disabled={payout.isPending} onClick={()=>payout.mutate(Number(c.id))}>Cairkan</Button>}
+          <div className="space-y-3">
+            {canAccounting&&<div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+              <WalletMetric label="Jumlah Sekolah" value={String(wallet?.school_count??0)}/>
+              <WalletMetric label={partner.saving_goal_label||'Saldo Tabungan'} value={formatRupiah(wallet?.saved_balance)}/>
+              <WalletMetric label="Saldo Siap Tarik" value={formatRupiah(wallet?.ready_balance)}/>
+              <WalletMetric label="Menunggu Jadwal" value={formatRupiah(wallet?.waiting_balance)}/>
+              <WalletMetric label="Sudah Ditransfer" value={formatRupiah(wallet?.paid_total)}/>
+              <WalletMetric label="Mode & Jeda" value={`${partner.payout_mode==='saved'?'Ditabung':'Langsung'} • ${partner.payout_delay_days} hari`}/>
+            </div>}
+            {canAccounting&&<div className="flex flex-wrap items-end gap-2 rounded-lg border border-slate-800 bg-slate-950 p-3">
+              <label className="min-w-40 flex-1 text-xs text-slate-400">Nominal (kosong = seluruh saldo terpilih)<Input className="mt-1" type="number" min="0.01" step="0.01" value={payoutAmounts[partner.id]??''} onChange={e=>setPayoutAmounts(current=>({...current,[partner.id]:e.target.value}))} placeholder="Nominal pencairan"/></label>
+              <label className="flex items-center gap-2 pb-2 text-xs text-slate-300"><input type="checkbox" checked={includeSaved[partner.id]??false} onChange={e=>setIncludeSaved(current=>({...current,[partner.id]:e.target.checked}))}/> Sertakan saldo tabungan</label>
+              <Button size="sm" disabled={!canWithdraw||payout.isPending} onClick={()=>payout.mutate({partner_id:partner.id,amount:payoutAmounts[partner.id]?Number(payoutAmounts[partner.id]):null,include_saved:includeSaved[partner.id]??false})}>{payout.isPending?'Memproses…':'Cairkan Komisi'}</Button>
+            </div>}
+            {canAccounting&&<div className="max-h-64 space-y-2 overflow-y-auto pr-1">
+              {rows.map(row=><div key={row.id} className="rounded-lg border border-slate-800 bg-slate-950 p-3 text-xs">
+                <div className="flex flex-wrap items-start justify-between gap-2"><strong>{row.nama_sekolah||'Sekolah belum ditautkan'} {row.kode_tenant?`(${row.kode_tenant})`:''}</strong><Badge tone={row.status==='paid'?'success':row.status==='ready_to_payout'?'warning':row.status==='waiting_clearance'?'info':'neutral'}>{row.status.replace(/_/g,' ')}</Badge></div>
+                <div className="mt-1 grid gap-1 text-slate-400 sm:grid-cols-2"><span>Jenjang: {row.school_tier}</span><span>Paket: {row.package_name||'—'}</span><span>Komisi {row.commission_type}: {row.percent}% dari {formatRupiah(row.base_amount)}</span><span>Lunas: {formatDate(row.invoice_paid_at)}</span><span>Layak cair: {formatDate(row.eligible_payout_at)}</span><span>Telah ditransfer: {formatRupiah(row.paid_out_amount)}</span></div>
+                <div className="mt-1 font-bold text-emerald-300">Komisi: {formatRupiah(row.commission_amount)}</div>
+              </div>)}
+              {rows.length===0&&<p className="py-3 text-center text-xs text-slate-500">Belum ada rincian komisi.</p>}
+            </div>}
           </div>
-        </div>})}
-        {canAccounting&&(commissions.data??[]).length===0&&<p className="py-6 text-center text-sm text-slate-400">Belum ada komisi.</p>}
-      </div>
-    </Card>
+        </div>
+      </Card>
+    })}
+    {!partners.isLoading&&(partners.data??[]).length===0&&<Card className="border-slate-800 bg-slate-900 p-6 text-center text-sm text-slate-400">Belum ada mitra.</Card>}
   </div>
+}
+
+function PartnerSettingsEditor({partner,saving,onSave}:{partner:Partner;saving:boolean;onSave:(input:PartnerSettingsInput)=>void}){
+  const [mode,setMode]=useState<'direct'|'saved'>(partner.payout_mode||'direct')
+  const [label,setLabel]=useState(partner.saving_goal_label||'')
+  const [setupRate,setSetupRate]=useState(String(partner.setup_rate??0))
+  const [recurringRate,setRecurringRate]=useState(String(partner.recurring_rate??0))
+  const [tierRatesJson,setTierRatesJson]=useState(partner.tier_rates_json||'{}')
+  const [delay,setDelay]=useState(String(partner.payout_delay_days??0))
+  useEffect(()=>{setMode(partner.payout_mode||'direct');setLabel(partner.saving_goal_label||'');setSetupRate(String(partner.setup_rate??0));setRecurringRate(String(partner.recurring_rate??0));setTierRatesJson(partner.tier_rates_json||'{}');setDelay(String(partner.payout_delay_days??0))},[partner.id,partner.payout_mode,partner.saving_goal_label,partner.setup_rate,partner.recurring_rate,partner.tier_rates_json,partner.payout_delay_days])
+  const setup=Number(setupRate)
+  const recurring=Number(recurringRate)
+  const payoutDelay=Number(delay)
+  const invalid=!Number.isFinite(setup)||setup<0||setup>100||!Number.isFinite(recurring)||recurring<0||recurring>100||!Number.isInteger(payoutDelay)||payoutDelay<0||payoutDelay>3650||(mode==='saved'&&!label.trim())
+  return <details className="rounded-lg border border-slate-800 p-3">
+    <summary className="cursor-pointer text-xs font-semibold text-slate-300">Ubah Tarif Komisi & Mode Dompet</summary>
+    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      <label className="text-[11px] text-slate-400">Komisi setup (%)<Input className="mt-1" type="number" min="0" max="100" step="0.01" value={setupRate} onChange={e=>setSetupRate(e.target.value)}/></label>
+      <label className="text-[11px] text-slate-400">Komisi recurring (%)<Input className="mt-1" type="number" min="0" max="100" step="0.01" value={recurringRate} onChange={e=>setRecurringRate(e.target.value)}/></label>
+      <label className="text-[11px] text-slate-400">Jeda pencairan (hari)<Input className="mt-1" type="number" min="0" max="3650" value={delay} onChange={e=>setDelay(e.target.value)}/></label>
+      <Select className={ownerSelectClass} value={mode} onChange={e=>setMode(e.target.value as 'direct'|'saved')}><option value="direct">Ambil Langsung / Sesuai Jadwal</option><option value="saved">Ditabung</option></Select>
+      {mode==='saved'&&<Input value={label} onChange={e=>setLabel(e.target.value)} placeholder="Label target tabungan"/>}
+      <label className="text-[11px] text-slate-400 sm:col-span-2">Tarif per jenjang (JSON)<Textarea className="mt-1" rows={2} value={tierRatesJson} onChange={e=>setTierRatesJson(e.target.value)} placeholder='{"sd": 12, "sma": {"setup_rate": 15, "recurring_rate": 7}}'/></label>
+      <Button size="sm" variant="outline" className="sm:col-span-2" disabled={saving||invalid||(mode===partner.payout_mode&&label===(partner.saving_goal_label||'')&&setup===Number(partner.setup_rate)&&recurring===Number(partner.recurring_rate)&&tierRatesJson===(partner.tier_rates_json||'{}')&&payoutDelay===Number(partner.payout_delay_days))} onClick={()=>onSave({id:partner.id,setup_rate:setup,recurring_rate:recurring,tier_rates_json:tierRatesJson,payout_delay_days:payoutDelay,payout_mode:mode,saving_goal_label:label.trim()})}>Simpan Tarif & Dompet</Button>
+    </div>
+  </details>
+}
+
+function WalletMetric({label,value}:{label:string;value:string}){
+  return <div className="rounded-lg border border-slate-800 bg-slate-950 p-2.5"><div className="text-[10px] uppercase tracking-wide text-slate-500">{label}</div><div className="mt-1 text-sm font-bold text-slate-100">{value}</div></div>
 }
 
 function KeuanganPanel({role}:{role:Role}){
@@ -377,15 +472,20 @@ function KeuanganPanel({role}:{role:Role}){
   </div>
 }
 
-function LegalPanel(){
+function LegalPanel({tenants}:{tenants:TenantSummary[]}){
   const qc=useQueryClient()
   const [type,setType]=useState('pks_spk')
   const [tenantId,setTenantId]=useState('')
   const [partnerId,setPartnerId]=useState('')
   const [schoolName,setSchoolName]=useState('')
   const [partnerName,setPartnerName]=useState('')
+  const partners=useQuery({queryKey:['saasowner-legal-partners'],queryFn:async()=> (await apiFetch<{items:Partner[]}>('/saasowner/partners')).data.items})
   const [search,setSearch]=useState('')
   const [status,setStatus]=useState('')
+  const schoolDoc=['pks_spk','domain_sch_id','bast'].includes(type)
+  const partnerDoc=['partner_agreement','mou_moa'].includes(type)
+  const selectedTenant=tenants.find(item=>String(item.id)===tenantId)
+  const selectedPartner=partners.data?.find(item=>String(item.id)===partnerId)
   const params=new URLSearchParams()
   if(search.trim())params.set('q',search.trim())
   if(status)params.set('status',status)
@@ -395,7 +495,13 @@ function LegalPanel(){
     queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>(`/saasowner/legal${queryString?`?${queryString}`:''}`)).data.items,
   })
   const generate=useMutation({
-    mutationFn:()=>apiFetch('/saasowner/legal/generate',{method:'POST',body:{doc_type:type,tenant_id:Number(tenantId)||0,partner_id:Number(partnerId)||0,school_name:schoolName||'Sekolah Mitra',partner_name:partnerName||'Mitra NOS'}}),
+    mutationFn:()=>apiFetch('/saasowner/legal/generate',{method:'POST',body:{
+      doc_type:type,
+      tenant_id:schoolDoc&&tenantId!=='other'?Number(tenantId)||0:0,
+      partner_id:partnerDoc&&partnerId!=='other'?Number(partnerId)||0:0,
+      school_name:schoolDoc?(tenantId==='other'?schoolName:selectedTenant?.nama_sekolah||''):'',
+      partner_name:partnerDoc?(partnerId==='other'?partnerName:selectedPartner?.nama||''):'',
+    }}),
     onSuccess:()=>void qc.invalidateQueries({queryKey:['saasowner-legal']}),
   })
   const download=useMutation({mutationFn:(id:string)=>apiDownload(`/saasowner/legal/docx?id=${encodeURIComponent(id)}`)})
@@ -407,14 +513,14 @@ function LegalPanel(){
     <Card className="border-slate-800 bg-slate-900 p-4">
       <CardHeader>Generator 5 Dokumen Legal</CardHeader>
       <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <Select className={ownerSelectClass} value={type} onChange={e=>setType(e.target.value)}><option value="pks_spk">PKS/SPK</option><option value="mou_moa">MoU/MoA Aliansi</option><option value="partner_agreement">Kontrak Mitra</option><option value="domain_sch_id">Kuasa .sch.id</option><option value="bast">BAST Pelatihan</option></Select>
-        <Input value={tenantId} onChange={e=>setTenantId(e.target.value)} inputMode="numeric" placeholder="ID tenant sekolah (opsional)"/>
-        <Input value={partnerId} onChange={e=>setPartnerId(e.target.value)} inputMode="numeric" placeholder="ID mitra (opsional)"/>
-        <Input value={schoolName} onChange={e=>setSchoolName(e.target.value)} placeholder="Nama sekolah bila tanpa ID tenant"/>
-        <Input value={partnerName} onChange={e=>setPartnerName(e.target.value)} placeholder="Nama mitra bila tanpa ID mitra"/>
-        <Button onClick={()=>generate.mutate()} disabled={generate.isPending}>Generate DOCX</Button>
+        <Select className={ownerSelectClass} value={type} onChange={e=>{setType(e.target.value);setTenantId('');setPartnerId('');setSchoolName('');setPartnerName('')}}><option value="pks_spk">PKS/SPK</option><option value="mou_moa">MoU/MoA Aliansi</option><option value="partner_agreement">Kontrak Mitra</option><option value="domain_sch_id">Kuasa .sch.id</option><option value="bast">BAST Pelatihan</option></Select>
+        {schoolDoc&&<Select className={ownerSelectClass} value={tenantId} onChange={e=>setTenantId(e.target.value)}><option value="">Pilih sekolah tenant</option>{tenants.map(item=><option key={item.id} value={item.id}>{item.nama_sekolah} • {item.kode_tenant}</option>)}<option value="other">Lainnya (isi manual)</option></Select>}
+        {schoolDoc&&tenantId==='other'&&<Input value={schoolName} onChange={e=>setSchoolName(e.target.value)} placeholder="Nama sekolah lainnya"/>}
+        {partnerDoc&&<Select className={ownerSelectClass} value={partnerId} onChange={e=>setPartnerId(e.target.value)}><option value="">Pilih mitra / asosiasi</option>{(partners.data??[]).map(item=><option key={item.id} value={item.id}>{item.nama} • {partnerTypeLabel(item.partner_type)}</option>)}<option value="other">Lainnya (isi manual)</option></Select>}
+        {partnerDoc&&partnerId==='other'&&<Input value={partnerName} onChange={e=>setPartnerName(e.target.value)} placeholder="Nama mitra / asosiasi lainnya"/>}
+        <Button onClick={()=>generate.mutate()} disabled={generate.isPending||(schoolDoc&&(!tenantId||(tenantId==='other'&&!schoolName.trim())))||(partnerDoc&&(!partnerId||(partnerId==='other'&&!partnerName.trim())))}>Generate DOCX</Button>
       </div>
-      {(generate.error||download.error)&&<p role="alert" className="mt-2 text-xs text-red-300">{((generate.error||download.error) as Error).message}</p>}
+      {(generate.error||download.error||partners.error)&&<p role="alert" className="mt-2 text-xs text-red-300">{((generate.error||download.error||partners.error) as Error).message}</p>}
     </Card>
     <Card className="border-slate-800 bg-slate-900 p-4">
       <CardHeader>Dokumen Legal</CardHeader>
