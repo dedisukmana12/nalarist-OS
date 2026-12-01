@@ -90,7 +90,29 @@ class Saas_legal_doc_service
     public function list(object $actor): array
     {
         $this->backoffice->assertRole($actor,['owner','accounting']);
-        return $this->master->order_by('id','DESC')->limit(300)->get('saas_legal_documents')->result();
+        $query=$this->master
+            ->select('d.*, t.nama_sekolah AS tenant_school, t.kode_tenant, p.nama AS partner_name')
+            ->from('saas_legal_documents d')
+            ->join('saas_tenants t','t.id = d.tenant_id','left')
+            ->join('saas_partners p','p.id = d.partner_id','left');
+        $search=trim((string)$this->ci->input->get('q'));
+        $status=trim((string)$this->ci->input->get('status'));
+        if($search!==''){
+            $query->group_start()
+                ->like('d.title',$search)
+                ->or_like('t.nama_sekolah',$search)
+                ->or_like('t.kode_tenant',$search)
+                ->or_like('p.nama',$search)
+                ->group_end();
+        }
+        if(in_array($status,['draft','sent','signed'],true))$query->where('d.status',$status);
+        $documents=$query->order_by('d.id','DESC')->limit(50)->get()->result();
+        foreach($documents as$document){
+            $parties=(array)json_decode((string)$document->parties_json,true);
+            $document->target_school=(string)($document->tenant_school?:($parties['school']??''));
+            $document->target_partner=(string)($document->partner_name?:($parties['partner']??''));
+        }
+        return$documents;
     }
 
     public function detail(object $actor,int $id): array

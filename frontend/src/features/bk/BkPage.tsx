@@ -266,7 +266,7 @@ export default function BkPage({ boot }: { boot: BootstrapData }) {
     />}
 
     {canWrite && <Dialog open={formOpen} onClose={() => setFormOpen(false)} title="Catatan Konseling Baru">
-      <form onSubmit={submitCatatan} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+      <form onSubmit={submitCatatan} className="space-y-3 pr-1">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-semibold"><span>Siswa</span><select required className={fieldClass} value={form.id_siswa} onChange={(event) => updateForm('id_siswa', event.target.value)}><option value="">Pilih siswa</option>{data.siswa_options.map((student) => <option key={student.id_siswa} value={student.id_siswa}>{student.nama} — {student.nis}{student.nama_kelas ? ` (${student.nama_kelas})` : ''}</option>)}</select></label>
           <label className="space-y-1 text-xs font-semibold"><span>Tanggal Konseling</span><Input required type="date" value={form.tanggal_konseling} onChange={(event) => updateForm('tanggal_konseling', event.target.value)} /></label>
@@ -287,7 +287,7 @@ export default function BkPage({ boot }: { boot: BootstrapData }) {
     </Dialog>}
 
     {canWrite && <Dialog open={prestasiOpen} onClose={() => setPrestasiOpen(false)} title={editPrestasiId ? 'Edit Prestasi Siswa' : 'Tambah Prestasi Siswa'}>
-      <form onSubmit={prestasiForm.handleSubmit((values) => savePrestasiMut.mutate({ values, id: editPrestasiId }))} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+      <form onSubmit={prestasiForm.handleSubmit((values) => savePrestasiMut.mutate({ values, id: editPrestasiId }))} className="space-y-3 pr-1">
         <div className="grid gap-3 sm:grid-cols-2">
           <label className="space-y-1 text-xs font-semibold"><span>Siswa</span><select className={fieldClass} {...prestasiForm.register('id_siswa', { valueAsNumber: true })}><option value={0}>Pilih siswa</option>{data.siswa_options.map((student) => <option key={student.id_siswa} value={student.id_siswa}>{student.nama} — {student.nis}</option>)}</select>{prestasiForm.formState.errors.id_siswa && <p className="text-xs text-red-600">{prestasiForm.formState.errors.id_siswa.message}</p>}</label>
           <label className="space-y-1 text-xs font-semibold"><span>Kategori Prestasi</span><select className={fieldClass} {...prestasiForm.register('id_kategori', { valueAsNumber: true, onChange: (event) => { const kategori = data.kategori_prestasi.find((item) => item.id === Number(event.target.value)); if (kategori) prestasiForm.setValue('poin_prestasi', kategori.poin_penghargaan, { shouldValidate: true }) } })}><option value={0}>Tanpa kategori</option>{data.kategori_prestasi.map((item) => <option key={item.id} value={item.id}>{item.nama_kategori} ({item.poin_penghargaan} poin)</option>)}</select></label>

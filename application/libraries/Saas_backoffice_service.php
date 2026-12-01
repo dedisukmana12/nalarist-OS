@@ -116,17 +116,38 @@ class Saas_backoffice_service
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_helpdesk_tickets (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             tenant_id INT UNSIGNED NULL,
+            nama_sekolah VARCHAR(160) NULL,
+            jenjang VARCHAR(40) NULL,
             requester_name VARCHAR(120) NULL,
             subject VARCHAR(255) NOT NULL,
             description TEXT NULL,
             level TINYINT(1) NOT NULL,
             sla_minutes INT UNSIGNED NOT NULL,
             priority ENUM('low','normal','high','critical') NOT NULL DEFAULT 'normal',
-            status ENUM('open','triage','assigned','resolved','closed') NOT NULL DEFAULT 'open',
+            status ENUM('open','triage','assigned','in_progress','resolved','closed') NOT NULL DEFAULT 'open',
             assignee_id INT UNSIGNED NULL,
             resolved_at DATETIME NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(id), KEY idx_tenant_status(tenant_id,status), KEY idx_level_status(level,status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$this->master->field_exists('nama_sekolah', 'saas_helpdesk_tickets')) {
+            $this->master->query('ALTER TABLE saas_helpdesk_tickets ADD COLUMN nama_sekolah VARCHAR(160) NULL AFTER tenant_id');
+        }
+        if (!$this->master->field_exists('jenjang', 'saas_helpdesk_tickets')) {
+            $this->master->query('ALTER TABLE saas_helpdesk_tickets ADD COLUMN jenjang VARCHAR(40) NULL AFTER nama_sekolah');
+        }
+        $statusColumn = $this->master->query("SHOW COLUMNS FROM saas_helpdesk_tickets LIKE 'status'")->row();
+        if ($statusColumn && strpos((string)$statusColumn->Type, "'in_progress'") === false) {
+            $this->master->query("ALTER TABLE saas_helpdesk_tickets MODIFY status ENUM('open','triage','assigned','in_progress','resolved','closed') NOT NULL DEFAULT 'open'");
+        }
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_helpdesk_messages (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            ticket_id BIGINT UNSIGNED NOT NULL,
+            sender_type ENUM('school','support') NOT NULL,
+            sender_name VARCHAR(120) NOT NULL,
+            message TEXT NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id), KEY idx_ticket_created(ticket_id,created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_sop_checklists (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -210,7 +231,7 @@ class Saas_backoffice_service
 
     public function overview(object $actor): array
     {
-        $tenants=$this->master->order_by('id','DESC')->get('saas_tenants')->result();
+        $tenants=$this->tenantsWithPrimaryDomain();
         $active=count(array_filter($tenants,fn($r)=>$r->status==='active'));
         $grace=count(array_filter($tenants,fn($r)=>$r->status==='grace_period'));
         $readonly=count(array_filter($tenants,fn($r)=>$r->status==='suspended'||$r->status==='soft_readonly'));
@@ -225,9 +246,32 @@ class Saas_backoffice_service
                     $last=$row?$row->last_at:null;
                 }
             }
-            if(!$last||strtotime($last)<strtotime('-14 days'))$sepi[]=['tenant_id'=>(int)$t->id,'kode_tenant'=>$t->kode_tenant,'nama_sekolah'=>$t->nama_sekolah,'last_activity'=>$last];
+            if(!$last||strtotime($last)<strtotime('-14 days'))$sepi[]=['tenant_id'=>(int)$t->id,'kode_tenant'=>$t->kode_tenant,'nama_sekolah'=>$t->nama_sekolah,'primary_domain'=>$t->primary_domain,'last_activity'=>$last];
         }
-        return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result()];
+        return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result()];
+    }
+
+    protected function tenantsWithPrimaryDomain(): array
+    {
+        if(!$this->master->table_exists('saas_domains'))throw new RuntimeException('Tabel domain tenant tidak tersedia.');
+        $fields=$this->master->list_fields('saas_domains');
+        $pick=function(array$candidates)use($fields):?string{
+            foreach($candidates as$candidate)if(in_array($candidate,$fields,true))return$candidate;
+            return null;
+        };
+        $domainColumn=$pick(['domain','hostname','domain_name','fqdn']);
+        $primaryColumn=$pick(['is_primary','is_primary_domain','primary']);
+        $activeColumn=$pick(['status','is_active','active','is_verified','verified']);
+        if(!$domainColumn||!$primaryColumn||!$activeColumn||!in_array('tenant_id',$fields,true)){
+            throw new RuntimeException('Skema saas_domains tidak memiliki kolom domain aktif dan primary yang diperlukan.');
+        }
+        $isStatusColumn=$activeColumn==='status';
+        $domainColumn=$this->master->protect_identifiers($domainColumn);
+        $primaryColumn=$this->master->protect_identifiers($primaryColumn);
+        $activeColumn=$this->master->protect_identifiers($activeColumn);
+        $activeCondition=$isStatusColumn?"d.{$activeColumn} = 'active'":"d.{$activeColumn} = 1";
+        $query="SELECT t.*, (SELECT d.{$domainColumn} FROM saas_domains d WHERE d.tenant_id = t.id AND d.{$primaryColumn} = 1 AND {$activeCondition} ORDER BY d.id DESC LIMIT 1) AS primary_domain FROM saas_tenants t ORDER BY t.id DESC";
+        return$this->master->query($query)->result();
     }
 
     public function leads(object $actor,int $limit=100): array
@@ -303,15 +347,93 @@ class Saas_backoffice_service
 
     public function helpdesk(object $actor,int $limit=100): array
     {
+        $this->assertRole($actor,['owner','staff_ops']);
         $level=$this->ci->input->get('level');
-        $q=$this->master->order_by('id','DESC')->limit(max(1,min(500,$limit)));
-        if($level!==null)$q=$q->where('level',(int)$level);
-        return $q->get('saas_helpdesk_tickets')->result();
+        $tenantId=(int)$this->ci->input->get('tenant_id');
+        $school=trim((string)$this->ci->input->get('school'));
+        $q=$this->master->select('t.*, COALESCE(NULLIF(t.nama_sekolah, \'\'), s.nama_sekolah) AS display_school, s.kode_tenant')
+            ->from('saas_helpdesk_tickets t')
+            ->join('saas_tenants s','s.id = t.tenant_id','left');
+        if($level!==null)$q->where('t.level',(int)$level);
+        if($tenantId>0)$q->where('t.tenant_id',$tenantId);
+        if($school!==''){
+            $q->group_start()->like('s.nama_sekolah',$school)->or_like('t.nama_sekolah',$school)->or_like('s.kode_tenant',$school)->group_end();
+        }
+        return $q->order_by('t.id','DESC')->limit(max(1,min(500,$limit)))->get()->result();
+    }
+
+    public function tenantHelpdeskTickets(int $tenantId,int $limit=100): array
+    {
+        if($tenantId<=0)throw new RuntimeException('Konteks tenant tidak tersedia.');
+        return $this->master->where('tenant_id',$tenantId)->order_by('id','DESC')
+            ->limit(max(1,min(200,$limit)))->get('saas_helpdesk_tickets')->result();
+    }
+
+    public function tenantHelpdeskMessages(int $tenantId,int $ticketId): array
+    {
+        if($tenantId<=0||$ticketId<=0)throw new RuntimeException('Tiket support tidak valid.');
+        $ticket=$this->master->get_where('saas_helpdesk_tickets',['id'=>$ticketId,'tenant_id'=>$tenantId])->row();
+        if(!$ticket)throw new RuntimeException('Tiket support tidak ditemukan.');
+        return $this->master->where('ticket_id',$ticketId)->order_by('id','ASC')->get('saas_helpdesk_messages')->result();
+    }
+
+    public function sendTenantHelpdeskMessage(int $tenantId,int $ticketId,string $senderName,string $message): array
+    {
+        if($tenantId<=0||$ticketId<=0)throw new RuntimeException('Tiket support tidak valid.');
+        $ticket=$this->master->get_where('saas_helpdesk_tickets',['id'=>$ticketId,'tenant_id'=>$tenantId])->row();
+        if(!$ticket)throw new RuntimeException('Tiket support tidak ditemukan.');
+        $message=mb_substr(trim($message),0,8000);
+        if($message==='')throw new RuntimeException('Pesan tidak boleh kosong.');
+        if(!$this->master->insert('saas_helpdesk_messages',[
+            'ticket_id'=>$ticketId,
+            'sender_type'=>'school',
+            'sender_name'=>mb_substr(trim($senderName)?:'Admin/Operator Sekolah',0,120),
+            'message'=>$message,
+        ]))throw new RuntimeException('Pesan sekolah gagal dikirim.');
+        return['id'=>(int)$this->master->insert_id(),'ticket_id'=>$ticketId];
+    }
+
+    public function helpdeskMessages(object $actor,int $ticketId): array
+    {
+        $this->assertRole($actor,['owner','staff_ops']);
+        if($ticketId<=0||!$this->master->get_where('saas_helpdesk_tickets',['id'=>$ticketId])->row())throw new RuntimeException('Tiket helpdesk tidak ditemukan.');
+        return $this->master->where('ticket_id',$ticketId)->order_by('id','ASC')->get('saas_helpdesk_messages')->result();
+    }
+
+    public function sendSupportMessage(object $actor,int $ticketId,string $message): array
+    {
+        $this->assertRole($actor,['owner','staff_ops']);
+        if($ticketId<=0||!$this->master->get_where('saas_helpdesk_tickets',['id'=>$ticketId])->row())throw new RuntimeException('Tiket helpdesk tidak ditemukan.');
+        $message=mb_substr(trim($message),0,8000);
+        if($message==='')throw new RuntimeException('Pesan tidak boleh kosong.');
+        if(!$this->master->insert('saas_helpdesk_messages',[
+            'ticket_id'=>$ticketId,
+            'sender_type'=>'support',
+            'sender_name'=>mb_substr(trim((string)$actor->nama),0,120),
+            'message'=>$message,
+        ]))throw new RuntimeException('Balasan Support gagal dikirim.');
+        $id=(int)$this->master->insert_id();
+        $this->audit($actor,'helpdesk_message_send','ticket',(string)$ticketId,'',['message_id'=>$id]);
+        return['id'=>$id,'ticket_id'=>$ticketId];
     }
 
     public function saveTicket(object $actor,array $input): array
     {
         $this->assertRole($actor,['owner','accounting','staff_ops']);
+        $id=(int)($input['id']??0);
+        if($id>0){
+            $ticket=$this->master->get_where('saas_helpdesk_tickets',['id'=>$id])->row();
+            if(!$ticket)throw new RuntimeException('Tiket helpdesk tidak ditemukan.');
+            $status=(string)($input['status']??'');
+            $next=['open'=>'in_progress','in_progress'=>'resolved'];
+            if(!isset($next[(string)$ticket->status])||$next[(string)$ticket->status]!==$status)throw new RuntimeException('Perubahan status tiket tidak valid.');
+            $payload=['status'=>$status];
+            if($status==='resolved')$payload['resolved_at']=date('Y-m-d H:i:s');
+            $this->master->where('id',$id)->update('saas_helpdesk_tickets',$payload);
+            if($this->master->affected_rows()!==1)throw new RuntimeException('Status tiket berubah; muat ulang sebelum memperbarui.');
+            $this->audit($actor,'helpdesk_ticket_status','ticket',(string)$id,'',['status'=>$status]);
+            return['id'=>$id,'status'=>$status];
+        }
         $level=(int)($input['level']??1);if(!in_array($level,[1,2,3],true))throw new RuntimeException('Level SLA 1-3 wajib dipilih.');
         $sla=[1=>60,2=>240,3=>15][$level];
         $payload=['tenant_id'=>(int)($input['tenant_id']??0)?:null,'requester_name'=>mb_substr(trim((string)($input['requester_name']??'')),0,120),'subject'=>mb_substr(trim((string)($input['subject']??'')),0,255),'description'=>mb_substr(trim((string)($input['description']??'')),0,8000),'level'=>$level,'sla_minutes'=>$sla,'priority'=>in_array(($input['priority']??'normal'),['low','normal','high','critical'],true)?$input['priority']:'normal','status'=>'open'];
@@ -319,6 +441,62 @@ class Saas_backoffice_service
         $this->master->insert('saas_helpdesk_tickets',$payload);$id=(int)$this->master->insert_id();
         $this->audit($actor,'helpdesk_ticket_create','ticket',(string)$id,'');
         return['id'=>$id,'sla_minutes'=>$sla];
+    }
+
+    public function createTenantTicket(int $tenantId,string $school,string $jenjang,string $requester,array $input): array
+    {
+        if($tenantId<=0)throw new RuntimeException('Konteks tenant tidak tersedia.');
+        $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId])->row();
+        if(!$tenant)throw new RuntimeException('Tenant sekolah tidak ditemukan.');
+        $subject=mb_substr(trim((string)($input['subject']??'')),0,255);
+        $description=mb_substr(trim((string)($input['description']??'')),0,8000);
+        $level=(int)($input['level']??1);
+        if($subject==='')throw new RuntimeException('Subjek tiket wajib diisi.');
+        if(!in_array($level,[1,2,3],true))throw new RuntimeException('Level SLA 1-3 wajib dipilih.');
+        $sla=[1=>60,2=>240,3=>15][$level];
+        $payload=[
+            'tenant_id'=>$tenantId,
+            'nama_sekolah'=>mb_substr(trim($school)?:((string)$tenant->nama_sekolah),0,160),
+            'jenjang'=>mb_substr(trim($jenjang),0,40),
+            'requester_name'=>mb_substr(trim($requester),0,120),
+            'subject'=>$subject,
+            'description'=>$description,
+            'level'=>$level,
+            'sla_minutes'=>$sla,
+            'priority'=>[1=>'normal',2=>'high',3=>'critical'][$level],
+            'status'=>'open',
+        ];
+        $this->master->trans_begin();
+        if(!$this->master->insert('saas_helpdesk_tickets',$payload)){
+            $this->master->trans_rollback();
+            throw new RuntimeException('Tiket Support IT gagal dibuat.');
+        }
+        $id=(int)$this->master->insert_id();
+        if(!$this->master->insert('saas_helpdesk_messages',[
+            'ticket_id'=>$id,
+            'sender_type'=>'school',
+            'sender_name'=>mb_substr(trim($requester)?:'Admin/Operator Sekolah',0,120),
+            'message'=>mb_substr(trim($description)?:$subject,0,8000),
+        ])||!$this->master->trans_status()){
+            $this->master->trans_rollback();
+            throw new RuntimeException('Percakapan Support IT gagal disimpan.');
+        }
+        $this->master->trans_commit();
+        $this->audit(null,'helpdesk_ticket_create','ticket',(string)$id,'',['tenant_id'=>$tenantId,'level'=>$level]);
+        return['id'=>$id,'sla_minutes'=>$sla,'status'=>'open'];
+    }
+
+    public function commissions(object $actor,int $limit=200): array
+    {
+        $this->assertRole($actor,['owner','accounting']);
+        return $this->master
+            ->select('c.*, t.nama_sekolah, t.kode_tenant, p.nama AS partner_name, p.partner_type, p.code AS referral_code')
+            ->from('saas_partner_commissions c')
+            ->join('saas_tenants t','t.id = c.tenant_id','left')
+            ->join('saas_partners p','p.id = c.partner_id','inner')
+            ->order_by('c.id','DESC')
+            ->limit(max(1,min(500,$limit)))
+            ->get()->result();
     }
 
     public function impersonate(object $actor,int $tenantId,string $reason): array

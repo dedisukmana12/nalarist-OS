@@ -171,6 +171,12 @@ class Api_v1_master extends CI_Controller
         foreach ($items as $item) {
             $key = $this->idKeys[$resource];
             $item->$key = (int)$item->$key;
+            if (in_array($resource, ['tp', 'smt', 'jurusan', 'mapel'], true) && isset($item->active)) {
+                $item->active = (int)$item->active;
+            }
+            if (in_array($resource, ['jurusan', 'mapel'], true) && isset($item->status)) {
+                $item->status = (int)$item->status;
+            }
         }
         $messages = ['tp' => 'Tahun pelajaran', 'smt' => 'Semester', 'jurusan' => 'Jurusan', 'mapel' => 'Mata pelajaran', 'ekstra' => 'Ekstrakurikuler'];
         $this->sendSuccess(['items' => $items], $messages[$resource] . ' berhasil dimuat.', $this->paginationMeta($pag, $total));
@@ -285,6 +291,11 @@ class Api_v1_master extends CI_Controller
         $this->db->trans_begin();
         $this->db->update($this->tables[$resource], ['active' => 0]);
         $this->db->where($key, $id)->update($this->tables[$resource], ['active' => 1]);
+        $activeRow = $this->db->get_where($this->tables[$resource], [$key => $id])->row();
+        if (!$activeRow || (int)$activeRow->active !== 1) {
+            $this->db->trans_rollback();
+            $this->sendError(500, 'SAVE_FAILED', 'Periode aktif gagal diperbarui.');
+        }
         if ($this->db->trans_status() === FALSE) {
             $this->db->trans_rollback();
             $this->sendError(500, 'SAVE_FAILED', 'Periode aktif gagal diperbarui.');

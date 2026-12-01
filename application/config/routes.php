@@ -154,6 +154,8 @@ $route['api/v1/saasowner/partners'] = 'api_v1_saasowner/partners';
 $route['api/v1/saasowner/partners/save'] = 'api_v1_saasowner/partnerSave';
 $route['api/v1/saasowner/helpdesk'] = 'api_v1_saasowner/helpdesk';
 $route['api/v1/saasowner/helpdesk/save'] = 'api_v1_saasowner/ticketSave';
+$route['api/v1/saasowner/helpdesk/messages'] = 'api_v1_saasowner/helpdeskMessages';
+$route['api/v1/saasowner/helpdesk/message'] = 'api_v1_saasowner/helpdeskMessage';
 $route['api/v1/saasowner/quotation'] = 'api_v1_saasowner/quotation';
 $route['api/v1/saasowner/invoice'] = 'api_v1_saasowner/invoice';
 $route['api/v1/saasowner/receipt'] = 'api_v1_saasowner/receipt';
@@ -194,6 +196,10 @@ $route['api/v1/settings/profile'] = 'api_v1_settings/profile';
 $route['api/v1/settings/profile/save'] = 'api_v1_settings/saveProfile';
 $route['api/v1/settings/onboarding-status'] = 'api_v1_settings/onboardingStatus';
 $route['api/v1/settings/feature-preset'] = 'api_v1_settings/featurePreset';
+$route['api/v1/settings/support-ticket'] = 'api_v1_settings/supportTicket';
+$route['api/v1/settings/support-tickets'] = 'api_v1_settings/supportTickets';
+$route['api/v1/settings/support/messages'] = 'api_v1_settings/supportMessages';
+$route['api/v1/settings/support/message'] = 'api_v1_settings/supportMessage';
 
 // Modern Web REST API v1 — Batch 14: Multi-Jenjang Academic Features
 $route['api/v1/rapor/narasi'] = 'api_v1_batch14/narasiList';

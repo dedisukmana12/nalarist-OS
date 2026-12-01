@@ -12,7 +12,7 @@ import type { PeriodSmt, PeriodTp } from './types'
 
 type PeriodRow = PeriodTp | PeriodSmt
 type Segment = 'tp' | 'smt'
-type Confirm = { type: 'active' | 'delete'; row: PeriodRow } | null
+type Confirm = { type: 'active' | 'delete'; segment: Segment; row: PeriodRow } | null
 
 export default function AcademicTab({ canManage }: { canManage: boolean }) {
   const qc = useQueryClient()
@@ -29,11 +29,12 @@ export default function AcademicTab({ canManage }: { canManage: boolean }) {
   const rows = list.data?.data.items ?? []
 
   const action = useMutation({
-    mutationFn: ({ type, row }: NonNullable<Confirm>) => {
-      const key = segment === 'tp' ? 'id_tp' : 'id_smt'
-      return apiFetch(type === 'active' ? `/master/${segment}/set-active` : `/master/${segment}/delete`, { method: 'POST', body: { [key]: segment === 'tp' ? (row as PeriodTp).id_tp : (row as PeriodSmt).id_smt } })
+    mutationFn: ({ type, row, segment: targetSegment }: NonNullable<Confirm>) => {
+      const key = targetSegment === 'tp' ? 'id_tp' : 'id_smt'
+      const id = targetSegment === 'tp' ? (row as PeriodTp).id_tp : (row as PeriodSmt).id_smt
+      return apiFetch(type === 'active' ? `/master/${targetSegment}/set-active` : `/master/${targetSegment}/delete`, { method: 'POST', body: { [key]: id } })
     },
-    onSuccess: (response, variables) => { invalidateMaster(qc); toast(response.message, 'success'); setConfirm(null); if (variables.type === 'active') window.location.reload() },
+    onSuccess: (response) => { invalidateMaster(qc); toast(response.message, 'success'); setConfirm(null) },
     onError: (error: Error) => toast(error.message, 'error'),
   })
 
@@ -41,11 +42,11 @@ export default function AcademicTab({ canManage }: { canManage: boolean }) {
   function switchSegment(next: Segment) { setSegment(next); setPage(1); setSearch('') }
   const columns = [
     { key: 'nama', header: segment === 'tp' ? 'Tahun Pelajaran' : 'Semester', render: (row: PeriodRow) => <div><div className="font-bold">{segment === 'tp' ? (row as PeriodTp).tahun : `${(row as PeriodSmt).smt} — ${(row as PeriodSmt).nama_smt}`}</div><div className="text-xs text-[var(--muted)]">ID {segment === 'tp' ? (row as PeriodTp).id_tp : (row as PeriodSmt).id_smt}</div></div> },
-    { key: 'status', header: 'Status', render: (row: PeriodRow) => row.active === 1 ? <Badge tone="success">Aktif</Badge> : <Badge tone="neutral">Tidak aktif</Badge> },
+    { key: 'status', header: 'Status', render: (row: PeriodRow) => Number(row.active) === 1 ? <Badge tone="success">Aktif</Badge> : <Badge tone="neutral">Tidak aktif</Badge> },
     ...(canManage ? [{ key: 'aksi', header: 'Aksi', render: (row: PeriodRow) => <div className="flex justify-end gap-1.5">
-      {row.active !== 1 && <Button size="sm" variant="outline" onClick={() => setConfirm({ type: 'active', row })}><CalendarCheck size={12} /> Jadikan Aktif</Button>}
+      {Number(row.active) !== 1 && <Button size="sm" variant="outline" onClick={() => setConfirm({ type: 'active', segment, row })}><CalendarCheck size={12} /> Jadikan Aktif</Button>}
       <Button size="sm" variant="outline" onClick={() => openDialog(row)} aria-label="Edit periode"><Pencil size={12} /></Button>
-      <Button size="sm" variant="danger" disabled={row.active === 1} onClick={() => setConfirm({ type: 'delete', row })} aria-label="Hapus periode"><Trash2 size={12} /></Button>
+      <Button size="sm" variant="danger" disabled={Number(row.active) === 1} onClick={() => setConfirm({ type: 'delete', segment, row })} aria-label="Hapus periode"><Trash2 size={12} /></Button>
     </div> }] : []),
   ]
 

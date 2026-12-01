@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import '../../index.css'
 
 type BtnVariant = 'primary' | 'outline' | 'danger' | 'ghost' | 'success'
 const btnStyles: Record<BtnVariant, string> = {

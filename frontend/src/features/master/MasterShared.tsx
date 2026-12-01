@@ -36,6 +36,7 @@ export function invalidateMaster(qc: ReturnType<typeof useQueryClient>) {
   qc.invalidateQueries({ queryKey: ['master-refs'] })
   qc.invalidateQueries({ queryKey: ['master-detail'] })
   qc.invalidateQueries({ queryKey: ['master-class-members'] })
+  qc.invalidateQueries({ queryKey: ['bootstrap'] })
 }
 
 export function MasterControls({ search, onSearch, perPage, onPerPage, onRefresh, loading, children }: {

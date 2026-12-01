@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   ArrowRight, BookOpen, Building2, CheckCircle2, ChevronRight, CircleDot, Clock3,
-  Command, FileBadge, Grid3X3, ImageOff, Keyboard, Layers3, RefreshCw, Rocket,
+  Command, FileBadge, Grid3X3, ImageOff, Keyboard, Layers3, LifeBuoy, MessageCircle, RefreshCw, Rocket, Send,
   Save, School, Settings2, ShieldCheck, Sparkles, UploadCloud, UserRound, Users,
 } from 'lucide-react'
 import { apiFetch, apiUpload } from '../../lib/api-client'
@@ -28,6 +28,7 @@ const tabs = [
   { key: 'profile', label: 'Profil & Identitas', icon: School },
   { key: 'setup', label: 'Setup Wizard 5 Langkah', icon: Rocket },
   { key: 'shortcuts', label: 'Shortcut & Panduan', icon: Grid3X3 },
+  { key: 'support', label: 'Chat Support IT Nalarist', icon: LifeBuoy },
 ] as const
 
 type TabKey = typeof tabs[number]['key']
@@ -181,8 +182,129 @@ export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
       )}
 
       {tab === 'shortcuts' && <ShortcutsGuide boot={boot} items={shortcuts} />}
+
+      {tab === 'support' && <SupportChatPanel requesterName={boot.user.nama} />}
     </div>
   )
+}
+
+interface TenantHelpdeskTicket { id: number; subject: string; status: string; level: number; sla_minutes: number; created_at: string }
+interface HelpdeskMessage { id: number; ticket_id: number; sender_type: 'school' | 'support'; sender_name: string; message: string; created_at: string }
+
+function SupportChatPanel({ requesterName }: { requesterName: string }) {
+  const { toast } = useToast()
+  const [selectedTicketId, setSelectedTicketId] = useState<number | null>(null)
+  const [subject, setSubject] = useState('')
+  const [description, setDescription] = useState('')
+  const [level, setLevel] = useState('1')
+  const [reply, setReply] = useState('')
+  const tickets = useQuery({
+    queryKey: ['settings-support-tickets'],
+    queryFn: async () => (await apiFetch<{ items: TenantHelpdeskTicket[] }>('/settings/support-tickets')).data.items,
+    refetchInterval: 8000,
+  })
+  useEffect(() => {
+    if (tickets.isFetching) return
+    if (!selectedTicketId && tickets.data?.length) setSelectedTicketId(tickets.data[0].id)
+    if (selectedTicketId && tickets.data && !tickets.data.some((ticket) => ticket.id === selectedTicketId)) {
+      setSelectedTicketId(tickets.data[0]?.id ?? null)
+    }
+  }, [selectedTicketId, tickets.data, tickets.isFetching])
+  const messages = useQuery({
+    queryKey: ['settings-support-messages', selectedTicketId],
+    queryFn: async () => (await apiFetch<{ items: HelpdeskMessage[] }>(`/settings/support/messages?ticket_id=${selectedTicketId}`)).data.items,
+    enabled: selectedTicketId !== null,
+    refetchInterval: selectedTicketId !== null ? 4000 : false,
+  })
+  const createTicket = useMutation({
+    mutationFn: () => apiFetch<{ id: number; sla_minutes: number }>('/settings/support-ticket', {
+      method: 'POST',
+      body: { subject, description, level: Number(level) },
+    }),
+    onSuccess: async (response) => {
+      setSubject('')
+      setDescription('')
+      toast(`Tiket #${response.data.id} terkirim. Target SLA ${response.data.sla_minutes} menit.`, 'success')
+      await tickets.refetch()
+      setSelectedTicketId(response.data.id)
+    },
+    onError: (error: Error) => toast(error.message, 'error'),
+  })
+  const sendReply = useMutation({
+    mutationFn: () => apiFetch('/settings/support/message', {
+      method: 'POST',
+      body: { ticket_id: selectedTicketId, message: reply },
+    }),
+    onSuccess: async () => {
+      setReply('')
+      await messages.refetch()
+    },
+    onError: (error: Error) => toast(error.message, 'error'),
+  })
+  const activeTicket = tickets.data?.find((ticket) => ticket.id === selectedTicketId)
+  return (
+    <div className="grid gap-4 xl:grid-cols-[320px_minmax(0,1fr)_340px]">
+      <Card className="p-4">
+        <CardHeader className="flex items-center gap-2"><LifeBuoy size={16} /> Percakapan Support IT</CardHeader>
+        <p className="mt-1 text-xs text-[var(--muted)]">Sekolah dan akun {requesterName} otomatis dicatat pada tiket. Percakapan hanya menampilkan tiket tenant ini.</p>
+        {tickets.error && <p role="alert" className="mt-3 text-xs text-red-600">{(tickets.error as Error).message}</p>}
+        <div className="mt-3 max-h-[28rem] space-y-2 overflow-y-auto">
+          {(tickets.data ?? []).map((ticket) => (
+            <button type="button" key={ticket.id} onClick={() => setSelectedTicketId(ticket.id)} className={`w-full rounded-xl border p-3 text-left ${selectedTicketId === ticket.id ? 'border-teal-500 bg-teal-500/10' : 'border-[var(--border)] hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'}`}>
+              <span className="block text-xs font-bold">{ticket.subject}</span>
+              <span className="mt-1 block text-[10px] text-[var(--muted)]">Level {ticket.level} • {ticket.status.replace('_', ' ')}</span>
+            </button>
+          ))}
+          {!tickets.isLoading && (tickets.data ?? []).length === 0 && <p className="py-4 text-center text-xs text-[var(--muted)]">Belum ada tiket. Mulai percakapan baru.</p>}
+        </div>
+      </Card>
+
+      <Card className="flex min-h-[32rem] flex-col p-4">
+        <CardHeader className="flex items-center gap-2"><MessageCircle size={16} />{activeTicket?.subject ?? 'Pilih percakapan'}</CardHeader>
+        {activeTicket && <div className="text-[10px] text-[var(--muted)]">SLA Level {activeTicket.level} • {activeTicket.sla_minutes} menit • {activeTicket.status.replace('_', ' ')}</div>}
+        {messages.error && <p role="alert" className="mt-2 text-xs text-red-600">{(messages.error as Error).message}</p>}
+        <div className="mt-3 flex-1 space-y-2 overflow-y-auto rounded-xl bg-black/[0.025] p-3 dark:bg-white/[0.03]">
+          {(messages.data ?? []).map((item) => {
+            const fromSupport = item.sender_type === 'support'
+            return <div key={item.id} className={`flex ${fromSupport ? 'justify-start' : 'justify-end'}`}>
+              <div className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs ${fromSupport ? 'bg-[var(--surface)]' : 'bg-teal-600 text-white'}`}>
+                <div className={`mb-1 text-[10px] font-bold ${fromSupport ? 'text-teal-700 dark:text-teal-300' : 'text-white/75'}`}>{item.sender_name} • {formatChatTime(item.created_at)}</div>
+                <p className="whitespace-pre-wrap">{item.message}</p>
+              </div>
+            </div>
+          })}
+          {selectedTicketId && !messages.isLoading && (messages.data ?? []).length === 0 && <p className="text-center text-xs text-[var(--muted)]">Belum ada pesan.</p>}
+          {!selectedTicketId && <p className="text-center text-xs text-[var(--muted)]">Pilih tiket atau buat percakapan baru.</p>}
+        </div>
+        <div className="mt-3 flex gap-2">
+          <Input value={reply} onChange={(event) => setReply(event.target.value)} maxLength={8000} disabled={!selectedTicketId} placeholder="Tulis balasan ke Support…" onKeyDown={(event) => { if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); if (reply.trim() && !sendReply.isPending) sendReply.mutate() } }} />
+          <Button aria-label="Kirim balasan" disabled={!selectedTicketId || !reply.trim() || sendReply.isPending} onClick={() => sendReply.mutate()}><Send size={14} /></Button>
+        </div>
+      </Card>
+
+      <Card className="p-4">
+        <CardHeader>Buat Tiket Baru</CardHeader>
+        <div className="mt-3 space-y-3">
+          <Field label="Prioritas SLA">
+            <Select value={level} onChange={(event) => setLevel(event.target.value)}>
+              <option value="1">Level 1 — Maks. 1 jam</option>
+              <option value="2">Level 2 — Maks. 4 jam</option>
+              <option value="3">Level 3 — Maks. 15 menit (kritis)</option>
+            </Select>
+          </Field>
+          <Field label="Subjek kendala" required><Input value={subject} onChange={(event) => setSubject(event.target.value)} maxLength={255} placeholder="Contoh: Gagal menyimpan jadwal" /></Field>
+          <Field label="Deskripsi"><Textarea rows={5} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={8000} placeholder="Tuliskan langkah dan pesan error." /></Field>
+          {createTicket.error && <p role="alert" className="text-xs text-red-600">{(createTicket.error as Error).message}</p>}
+          <Button className="w-full" disabled={!subject.trim() || createTicket.isPending} onClick={() => createTicket.mutate()}><LifeBuoy size={14} />{createTicket.isPending ? 'Mengirim…' : 'Kirim Tiket Support IT'}</Button>
+        </div>
+      </Card>
+    </div>
+  )
+}
+
+function formatChatTime(value: string): string {
+  const date = new Date(value.replace(' ', 'T'))
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleString('id-ID', { dateStyle: 'short', timeStyle: 'short' })
 }
 
 function Field({ label, required, error, className, children }: { label: string; required?: boolean; error?: string; className?: string; children: React.ReactNode }) {

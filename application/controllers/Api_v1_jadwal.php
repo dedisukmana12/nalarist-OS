@@ -94,18 +94,29 @@ class Api_v1_jadwal extends CI_Controller
         $in = $this->getJsonInput(); $p = $this->periode();
         $id = (int)($in['id_jadwal'] ?? 0); $classId = (int)($in['id_kelas'] ?? 0); $mapelId = (int)($in['id_mapel'] ?? 0);
         $day = (int)($in['id_hari'] ?? 0); $slot = (int)($in['jam_ke'] ?? 0);
+        if ($classId <= 0 || $mapelId <= 0 || $day < 1 || $day > 7 || $slot < 1 || $slot > 12) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Kelas, mata pelajaran, hari, atau jam tidak valid.');
+        }
         if (!$this->db->where(['id_kelas' => $classId, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->count_all_results('master_kelas')) $this->sendError(422, 'VALIDATION_ERROR', 'Kelas tidak valid.');
         if (!$this->db->where('id_mapel', $mapelId)->count_all_results('master_mapel')) $this->sendError(422, 'VALIDATION_ERROR', 'Mapel tidak valid.');
         $check = $this->el_jadwal->validateSlot($p['id_tp'], $p['id_smt'], $classId, $day, $slot, $mapelId, $id);
         if (empty($check['ok'])) $this->sendError(409, 'SCHEDULE_CONFLICT', $check['message']);
+        if ($id > 0 && !$this->db->where(['id_jadwal' => $id, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->count_all_results('kelas_jadwal_mapel')) {
+            $this->sendError(404, 'NOT_FOUND', 'Jadwal tidak ditemukan.');
+        }
         $payload = ['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_kelas' => $classId, 'id_hari' => $day, 'jam_ke' => $slot, 'id_mapel' => $mapelId];
+        $this->db->trans_begin();
         if ($id > 0) {
-            if (!$this->db->where(['id_jadwal' => $id, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->count_all_results('kelas_jadwal_mapel')) $this->sendError(404, 'NOT_FOUND', 'Jadwal tidak ditemukan.');
-            $this->db->where('id_jadwal', $id)->update('kelas_jadwal_mapel', $payload);
+            $saved = $this->db->where('id_jadwal', $id)->update('kelas_jadwal_mapel', $payload);
         } else {
             $max = (int)$this->db->query('SELECT COALESCE(MAX(id_jadwal),0) AS m FROM kelas_jadwal_mapel')->row()->m;
-            $payload['id_jadwal'] = $max + 1; $this->db->insert('kelas_jadwal_mapel', $payload); $id = $payload['id_jadwal'];
+            $payload['id_jadwal'] = $max + 1; $saved = $this->db->insert('kelas_jadwal_mapel', $payload); $id = $payload['id_jadwal'];
         }
+        if ($saved === FALSE || $this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            $this->sendError(500, 'SAVE_FAILED', 'Slot jadwal gagal disimpan.');
+        }
+        $this->db->trans_commit();
         $this->sendSuccess(['id_jadwal' => $id], 'Slot jadwal berhasil disimpan.', [], $id > 0 && empty($in['id_jadwal']) ? 201 : 200);
     }
 

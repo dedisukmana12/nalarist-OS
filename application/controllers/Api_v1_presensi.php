@@ -252,16 +252,17 @@ class Api_v1_presensi extends CI_Controller
         $override = $this->canOverride($user);
         $guru = $override ? null : $this->currentGuru($user);
         $idGuru = $guru ? (int)$guru->id_guru : null;
-        $this->db->select('j.*, mk.nama_kelas, mm.nama_mapel, mg.nama_guru')->from('presensi_kbm_jurnal j')
+        $journalQuery = $this->db->select('j.*, mk.nama_kelas, mm.nama_mapel, mg.nama_guru')->from('presensi_kbm_jurnal j')
             ->join('master_kelas mk', 'mk.id_kelas = j.id_kelas', 'left')->join('master_mapel mm', 'mm.id_mapel = j.id_mapel', 'left')
             ->join('master_guru mg', 'mg.id_guru = j.id_guru', 'left')->where('j.tanggal', $tanggal);
-        if ($idGuru) $this->db->where('j.id_guru', $idGuru);
+        if ($idGuru) $journalQuery->where('j.id_guru', $idGuru);
+        $todayJournals = $journalQuery->order_by('j.jam_ke', 'DESC')->get()->result();
         $this->sendSuccess([
             'tanggal' => $tanggal,
             'slots' => $this->presensi->getClassKbmTimeSlots($p['id_tp'], $p['id_smt']),
             'kelas_list' => $this->presensi->getActiveClassesWithTokensAndOfficers($p['id_tp'], $p['id_smt']),
             'schedules' => $this->presensi->getSchedulesForDay($p['id_tp'], $p['id_smt'], $hari, null, $idGuru),
-            'today_jurnals' => $this->db->order_by('j.jam_ke', 'DESC')->get()->result(),
+            'today_jurnals' => $todayJournals,
             'can_override' => $override,
         ], 'Konteks check-in & jurnal KBM berhasil dimuat.');
     }
