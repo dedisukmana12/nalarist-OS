@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Award, CalendarDays, Clock, UserRoundCog, Users } from 'lucide-react'
+import { Award, CalendarDays, Clock, Printer, UserRoundCog, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, PageHeader } from '../../components/ui/ui'
@@ -9,10 +9,11 @@ import PresensiTab from './PresensiTab'
 import CutiTab from './CutiTab'
 import SubstitusiTab from './SubstitusiTab'
 import PkgTab from './PkgTab'
+import RekapTab from './RekapTab'
 import { SdmEmpty, SdmError } from './SdmShared'
 import type { SdmOverview } from './types'
 
-type Tab = 'presensi' | 'pegawai' | 'cuti' | 'substitusi' | 'pkg'
+type Tab = 'presensi' | 'pegawai' | 'cuti' | 'substitusi' | 'pkg' | 'rekap'
 
 export default function SdmPage({ boot }: { boot: BootstrapData }) {
   const manage = boot.user.permissions.sdm.manage
@@ -24,6 +25,7 @@ export default function SdmPage({ boot }: { boot: BootstrapData }) {
     { id: 'cuti', label: 'Izin & Cuti', icon: <CalendarDays size={14} />, allowed: true },
     { id: 'substitusi', label: 'Substitusi & Piket', icon: <UserRoundCog size={14} />, allowed: true },
     { id: 'pkg', label: 'PKG & Diklat', icon: <Award size={14} />, allowed: true },
+    { id: 'rekap', label: 'Rekap SDM', icon: <Printer size={14} />, allowed: manage },
   ]
   const stats = query.data?.stats
   return <div className="space-y-6">
@@ -39,6 +41,7 @@ export default function SdmPage({ boot }: { boot: BootstrapData }) {
       {tab === 'cuti' && <CutiTab />}
       {tab === 'substitusi' && <SubstitusiTab />}
       {tab === 'pkg' && <PkgTab />}
+      {tab === 'rekap' && manage && <RekapTab />}
     </>}
   </div>
 }

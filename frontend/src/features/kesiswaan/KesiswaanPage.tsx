@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookOpenCheck, BriefcaseBusiness, ClipboardCheck, Flag, HeartPulse, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldAlert, Trash2, Trophy, Users } from 'lucide-react'
+import { BookOpenCheck, BriefcaseBusiness, ClipboardCheck, Flag, HeartPulse, LockKeyhole, Pencil, Plus, Printer, RefreshCw, Search, ShieldAlert, Trash2, Trophy, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
+import { printTables } from '../../lib/print'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -94,6 +95,47 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
     onError: (err: Error) => toast(err.message, 'error'),
   })
 
+  async function printProker() {
+    try {
+      const { data: result } = await apiFetch<{ items: ProkerItem[]; stats: { total: number; selesai: number; avg_persen: number } }>('/kesiswaan/print/proker')
+      if (!printTables('Program Kerja Kesiswaan', [
+        { headers: ['Siklus', 'Program', 'Bidang', 'Indikator', 'Target', 'PIC', 'Status', 'Realisasi'], rows: result.items.map((row) => [row.siklus, row.nama_program, row.bidang, row.indikator_mutu, row.target_waktu, row.pic_nama, row.status, `${row.realisasi_persen}%`]) },
+      ], `${result.stats.total} program • ${result.stats.selesai} selesai • Rata-rata ${result.stats.avg_persen}%`)) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
+  async function printOsim() {
+    try {
+      const { data: result } = await apiFetch<{ items: OsimItem[]; ekstra: EkstraOption[] }>('/kesiswaan/print/osim')
+      if (!printTables(`Surat Keputusan Pengurus ${terms.student_organization}`, [
+        { title: 'Susunan Pengurus', headers: ['Jabatan', 'Nama Siswa', 'NIS', 'Status'], rows: result.items.map((row) => [row.jabatan_sekbid, row.nama_siswa, row.nis, row.status]) },
+        { title: 'Ekstrakurikuler', headers: ['Nama', 'Kode'], rows: result.ekstra.map((row) => [row.nama_ekstra, row.kode_ekstra]) },
+      ])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
+  async function printMutasi(id: number) {
+    try {
+      const { data: result } = await apiFetch<{ item: LayananItem & { nama_siswa: string; nis: string; tempat_lahir: string; tanggal_lahir: string; jenis_kelamin: string; alamat: string } }>(`/kesiswaan/print/mutasi?id=${id}`)
+      const row = result.item
+      if (!printTables('Surat Keterangan Mutasi Siswa', [{
+        headers: ['Data', 'Keterangan'],
+        rows: [['Nama', row.nama_siswa], ['NIS', row.nis], ['Tempat, tanggal lahir', `${row.tempat_lahir || '-'}, ${row.tanggal_lahir || '-'}`], ['Jenis kelamin', row.jenis_kelamin], ['Jenis mutasi', row.jenis_layanan], ['Tanggal', row.tanggal], ['Tujuan / keterangan', row.nominal_atau_tujuan], ['Nomor surat', row.nomor_surat], ['Alamat', row.alamat]],
+      }])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
+  async function printLaporan() {
+    try {
+      const { data: result } = await apiFetch<{ stats: Record<string, number>; proker_stats: { total: number; selesai: number; avg_persen: number }; prestasi: PrestasiItem[]; kegiatan_osim: OsimItem[] }>('/kesiswaan/print/laporan')
+      if (!printTables('Laporan Kesiswaan', [
+        { title: 'Ringkasan', headers: ['Indikator', 'Jumlah'], rows: [...Object.entries(result.stats), ['Jumlah program kerja', result.proker_stats.total], ['Program kerja selesai', result.proker_stats.selesai], ['Rata-rata realisasi', `${result.proker_stats.avg_persen}%`]] },
+        { title: 'Prestasi', headers: ['Siswa', 'Kompetisi', 'Tingkat', 'Peringkat', 'Tanggal'], rows: result.prestasi.map((row) => [row.nama_siswa, row.nama_lomba, row.tingkat, row.peringkat, row.tanggal]) },
+        { title: 'Kegiatan Organisasi Siswa', headers: ['Kegiatan', 'Tanggal', 'Status'], rows: result.kegiatan_osim.map((row) => [row.nama_kegiatan, row.tanggal, row.status]) },
+      ])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
   const term = q.trim().toLowerCase()
   const filtered = useMemo(() => {
     if (!data) return {} as Record<Resource, Row[]>
@@ -140,7 +182,10 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
   </div> : null
   function actionColumns<T extends Row>(resource: Resource): Array<DataTableColumn<T>> {
     if (!canWrite(resource)) return []
-    return [{ key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_lomba ?? row.nama_kegiatan ?? row.judul_keterangan ?? row.nama_program ?? row.materi ?? row.materi_latihan ?? row.kode_kasus ?? row.id)) }]
+    return [
+      ...(resource === 'layanan' ? [{ key: 'cetak_mutasi', header: 'Cetak', render: (row: T) => ['mutasi_masuk', 'mutasi_keluar'].includes(String(row.jenis_layanan)) ? <Button size="sm" variant="outline" onClick={() => printMutasi(row.id)}><Printer size={13} /> Mutasi</Button> : null }] : []),
+      { key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_lomba ?? row.nama_kegiatan ?? row.judul_keterangan ?? row.nama_program ?? row.materi ?? row.materi_latihan ?? row.kode_kasus ?? row.id)) },
+    ]
   }
   const statCards = [
     { label: 'Talenta & Prestasi (OMI)', value: data.stats.prestasi_total.toLocaleString('id-ID'), hint: `${data.stats.prestasi_juara} raihan juara • KSM & MYRES`, icon: Trophy, tone: 'text-slate-900 dark:text-white' },
@@ -161,6 +206,7 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
   return <div className="space-y-6">
     <PageHeader title={<span className="flex items-center gap-2"><Trophy size={22} className="text-teal-nos" /> Kesiswaan, Talenta &amp; {terms.student_organization}</span>} description={`Program kerja, prestasi, ${terms.student_organization}, layanan siswa, ${terms.orientation}, jurnal ekskul, dan TPPK.`} actions={<>
       <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
+      {data.can_manage && <><Button size="sm" variant="outline" onClick={printLaporan}><Printer size={13} /> Cetak Laporan</Button>{tab === 'proker' && <Button size="sm" variant="outline" onClick={printProker}><Printer size={13} /> Cetak Proker</Button>}{tab === 'osim' && <Button size="sm" variant="outline" onClick={printOsim}><Printer size={13} /> Cetak SK {terms.student_organization}</Button>}</>}
       {canWrite(tab) && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {labels[tab]}</Button>}
     </>} />
 

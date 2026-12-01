@@ -71,7 +71,7 @@ export interface SupervisiItem {
   supervisor_nama: string; tanggal: string; tahap: 'pra_observasi' | 'observasi_kelas' | 'pasca_observasi'
   skor_perencanaan: number; skor_deep_learning: number; skor_kbc: number; skor_asesmen: number
   nilai_akhir: string; predikat: string | null; catatan_pembinaan: string | null; tindak_lanjut: string | null; status: 'terjadwal' | 'selesai'
-  nama_guru: string | null; nama_mapel: string | null
+  nama_guru: string | null; nama_mapel: string | null; nip?: string | null
 }
 
 export interface MgmpLog {

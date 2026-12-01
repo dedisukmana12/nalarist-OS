@@ -1232,6 +1232,16 @@ class Api_v1 extends CI_Controller
         $this->sendSuccess($row, 'Program kerja sarpras berhasil disimpan.', [], !empty($in['id']) ? 200 : 201);
     }
 
+    public function sarpras_delete_proker()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('sarpras_proker', $id, (int)$this->periode()['id_tp'], 'Program kerja sarpras');
+        $this->sarpras->deleteProker($id);
+        $this->sendSuccess(['id' => $id], 'Program kerja sarpras berhasil dihapus.');
+    }
+
     public function sarpras_save_inventaris()
     {
         if ($this->input->method() !== 'post') {
@@ -1320,6 +1330,46 @@ class Api_v1 extends CI_Controller
         $savedId = $this->sarpras->savePemeliharaan(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('sarpras_pemeliharaan', ['id' => $savedId])->row();
         $this->sendSuccess($row, 'Tiket pemeliharaan berhasil disimpan.', [], !empty($in['id']) ? 200 : 201);
+    }
+
+    public function sarpras_delete_pemeliharaan()
+    {
+        $this->requirePostPermission('sarpras', 'manage');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('sarpras_pemeliharaan', $id, (int)$this->periode()['id_tp'], 'Tiket pemeliharaan');
+        $this->sarpras->deletePemeliharaan($id);
+        $this->sendSuccess(['id' => $id], 'Tiket pemeliharaan berhasil dihapus.');
+    }
+
+    public function sarpras_print_kir()
+    {
+        $this->requirePermission('sarpras', 'view');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $this->sendSuccess(['items' => $this->sarpras->getInventarisList()], 'Data cetak KIR berhasil dimuat.');
+    }
+
+    public function sarpras_print_ba_hapus()
+    {
+        $this->requirePermission('sarpras', 'view');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $id = (int)$this->input->get('id');
+        $row = $this->findPeriodRecord('sarpras_usulan', $id, (int)$this->periode()['id_tp'], 'Usulan sarpras');
+        if (($row->jenis ?? '') !== 'penghapusan') $this->sendError(404, 'NOT_FOUND', 'Usulan penghapusan tidak ditemukan.');
+        $this->sendSuccess(['item' => $row], 'Berita acara penghapusan berhasil dimuat.');
+    }
+
+    public function sarpras_print_laporan()
+    {
+        $this->requirePermission('sarpras', 'view');
+        $this->load->model('Sarpras_model', 'sarpras');
+        $idTp = (int)$this->periode()['id_tp'];
+        $this->sendSuccess([
+            'stats' => $this->sarpras->getGlobalStats($idTp),
+            'proker_stats' => $this->sarpras->getProkerStats($idTp),
+            'inventaris' => $this->sarpras->getInventarisList(),
+            'usulan' => $this->sarpras->getUsulanList($idTp),
+        ], 'Data laporan sarpras berhasil dimuat.');
     }
 
     public function sarpras_save_peminjaman()
@@ -1495,6 +1545,16 @@ class Api_v1 extends CI_Controller
         $this->sendSuccess($row, 'Catatan buku tamu / PPID berhasil disimpan.', [], 201);
     }
 
+    public function humas_delete_tamu()
+    {
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('humas_tamu_ppid', $id, (int)$this->periode()['id_tp'], 'Catatan tamu/PPID');
+        $this->humas->deleteTamuPpid($id);
+        $this->sendSuccess(['id' => $id], 'Catatan tamu/PPID berhasil dihapus.');
+    }
+
     public function humas_save_komite()
     {
         if ($this->input->method() !== 'post') {
@@ -1518,6 +1578,16 @@ class Api_v1 extends CI_Controller
         $savedId = $this->humas->saveKomite(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('humas_komite', ['id' => $savedId])->row();
         $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], 201);
+    }
+
+    public function humas_delete_komite()
+    {
+        $this->requirePostPermission('humas', 'manage');
+        $this->load->model('Humas_model', 'humas');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        $this->findPeriodRecord('humas_komite', $id, (int)$this->periode()['id_tp'], 'Data komite');
+        $this->humas->deleteKomite($id);
+        $this->sendSuccess(['id' => $id], 'Data komite berhasil dihapus.');
     }
 
     public function humas_save_proker()
@@ -1625,6 +1695,54 @@ class Api_v1 extends CI_Controller
             'can_manage'    => $this->canManageKesiswaan(),
             'can_view_sensitive' => $canViewSensitive,
         ], 'Data Kesiswaan berhasil dimuat.');
+    }
+
+    public function kesiswaan_print_proker()
+    {
+        $this->requirePermission('kesiswaan', 'view');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $idTp = (int)$this->periode()['id_tp'];
+        $this->sendSuccess([
+            'items' => $this->kesiswaan->getProkerList($idTp),
+            'stats' => $this->kesiswaan->getProkerStats($idTp),
+        ], 'Data cetak program kerja kesiswaan berhasil dimuat.');
+    }
+
+    public function kesiswaan_print_osim()
+    {
+        $this->requirePermission('kesiswaan', 'view');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $idTp = (int)$this->periode()['id_tp'];
+        $items = $this->kesiswaan->getOsimList($idTp, 'pengurus');
+        $ekstra = $this->db->table_exists('master_ekstra')
+            ? $this->db->select('id_ekstra, nama_ekstra, kode_ekstra')->order_by('nama_ekstra', 'ASC')->get('master_ekstra')->result()
+            : [];
+        $this->sendSuccess(['items' => $items, 'ekstra' => $ekstra], 'Data cetak SK OSIM berhasil dimuat.');
+    }
+
+    public function kesiswaan_print_mutasi()
+    {
+        $this->requirePermission('kesiswaan', 'view');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $id = (int)$this->input->get('id');
+        $row = $this->kesiswaan->getLayananById($id);
+        if (!$row || (int)$row->id_tp !== (int)$this->periode()['id_tp'] || !in_array($row->jenis_layanan, ['mutasi_masuk', 'mutasi_keluar'], true)) {
+            $this->sendError(404, 'NOT_FOUND', 'Data mutasi tidak ditemukan pada periode aktif.');
+        }
+        $this->sendSuccess(['item' => $row], 'Data cetak mutasi berhasil dimuat.');
+    }
+
+    public function kesiswaan_print_laporan()
+    {
+        $this->requirePermission('kesiswaan', 'view');
+        $this->load->model('Kesiswaan_model', 'kesiswaan');
+        $p = $this->periode();
+        $this->sendSuccess([
+            'stats' => $this->kesiswaan->getGlobalKesiswaanStats((int)$p['id_tp'], (int)$p['id_smt']),
+            'proker_stats' => $this->kesiswaan->getProkerStats((int)$p['id_tp']),
+            'prestasi' => $this->kesiswaan->getPrestasiList((int)$p['id_tp']),
+            'kegiatan_osim' => $this->kesiswaan->getOsimList((int)$p['id_tp'], 'kegiatan'),
+        ], 'Data laporan kesiswaan berhasil dimuat.');
     }
 
     public function kesiswaan_save_prestasi()

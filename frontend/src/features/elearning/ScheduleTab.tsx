@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CalendarClock, CalendarRange, Plus, Pencil, Trash2 } from 'lucide-react'
+import { CalendarClock, CalendarRange, Plus, Pencil, Printer, Trash2 } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
+import { printTables } from '../../lib/print'
 import { Badge, Button, Card, CardHeader, EmptyState } from '../../components/ui/ui'
 import { DataTable } from '../../components/ui/DataTable'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -41,6 +42,29 @@ export default function ScheduleTab({ data }: { data: JadwalOverview }) {
   const currentKbm = kbmQuery.data?.items.find((row) => row.id_kelas === classId)
   const classMap = new Map(data.classes.map((item) => [item.id_kelas, item.nama_kelas]))
 
+  async function printInduk() {
+    try {
+      const { data: result } = await apiFetch<JadwalOverview>('/jadwal/print-induk')
+      const days = (result.config.hari_aktif || '1,2,3,4,5,6').split(',').map(Number).filter((day) => day >= 1 && day <= 7)
+      const sections = result.classes.map((kelas) => {
+        const classRows = result.schedules.filter((row) => row.id_kelas === kelas.id_kelas)
+        const max = Math.min(12, Math.max(result.config.jml_jam_hari || 8, ...classRows.map((row) => row.jam_ke), 1))
+        return {
+          title: kelas.nama_kelas,
+          headers: ['Jam', ...days.map((day) => dayNames[day])],
+          rows: Array.from({ length: max }, (_, index) => {
+            const slot = index + 1
+            return [`Jam ${slot}`, ...days.map((day) => {
+              const row = classRows.find((item) => item.id_hari === day && item.jam_ke === slot)
+              return row ? [row.nama_mapel || 'Mapel', row.nama_guru || ''].filter(Boolean).join(' • ') : '—'
+            })]
+          }),
+        }
+      })
+      if (!printTables('Jadwal Induk KBM Sekolah', sections, `Tahun Pelajaran ${result.period.tahun || '-'} • Semester ${result.period.semester || '-'}`)) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
   return <div className="space-y-4">
     <QueryError error={kbmQuery.error} />
     <QueryError error={availabilityQuery.error} />
@@ -49,6 +73,7 @@ export default function ScheduleTab({ data }: { data: JadwalOverview }) {
         <span className="flex items-center gap-2"><CalendarClock size={16} /> Matriks Jadwal Pelajaran</span>
         <div className="flex flex-wrap items-center gap-2">
           <FormField label="Kelas" className="min-w-44"><select value={classId} onChange={(event) => setClassId(Number(event.target.value))} className={selectClass}>{data.classes.map((item) => <option key={item.id_kelas} value={item.id_kelas}>{item.nama_kelas}</option>)}</select></FormField>
+          {data.can_manage && <Button size="sm" variant="outline" onClick={printInduk}><Printer size={13} /> Cetak Jadwal Induk</Button>}
           {data.can_manage && <Button size="sm" onClick={() => setSlotDialog({ open: true, day: 1, slot: 1 })}><Plus size={13} /> Tambah Slot</Button>}
         </div>
       </CardHeader>

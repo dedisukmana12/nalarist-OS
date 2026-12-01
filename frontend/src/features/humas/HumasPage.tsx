@@ -98,11 +98,11 @@ export default function HumasPage() {
   if (isLoading) return <div className="space-y-4"><div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24" />)}</div><Skeleton className="h-80" /></div>
   if (isError || !data) return <Card className="mx-auto mt-10 max-w-md p-6 text-center"><div className="mb-1 font-bold text-rose-600">Gagal memuat data Humas & Kemitraan</div><p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p><Button onClick={() => refetch()}>Coba Lagi</Button></Card>
 
-  const canDelete = (resource: Resource) => resource === 'kemitraan' || resource === 'proker' || resource === 'publikasi'
+  const canDelete = (resource: Resource) => ['kemitraan', 'tamu', 'komite', 'proker', 'publikasi'].includes(resource)
   const actions = (resource: Resource, row: Row, title: string) => data.can_manage ? <div className="flex justify-end gap-1.5"><Button size="sm" variant="outline" onClick={() => openForm(resource, row)}><Pencil size={13} /> Edit</Button>{canDelete(resource) && <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ resource, id: row.id, label: title })}><Trash2 size={13} /> Hapus</Button>}</div> : null
   function actionColumns<T extends Row>(resource: Resource): Array<DataTableColumn<T>> {
     if (!data?.can_manage) return []
-    return [{ key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_mitra ?? row.nama_program ?? row.judul_konten ?? row.id)) }]
+    return [{ key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_mitra ?? row.nama_tamu_pemohon ?? row.nama_atau_agenda ?? row.nama_program ?? row.judul_konten ?? row.id)) }]
   }
   const statCards = [
     { label: 'Kemitraan & MoU Aktif', value: data.stats.mou_aktif.toLocaleString('id-ID'), hint: `Dari ${data.stats.mou_total} instansi mitra terdaftar`, icon: Handshake, tone: 'text-slate-900 dark:text-white' },

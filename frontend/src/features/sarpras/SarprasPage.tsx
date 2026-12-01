@@ -1,7 +1,8 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, CalendarClock, ClipboardCheck, PackagePlus, Pencil, Plus, RefreshCw, Search, Trash2, Wallet, Wrench } from 'lucide-react'
+import { Building2, CalendarClock, ClipboardCheck, PackagePlus, Pencil, Plus, Printer, RefreshCw, Search, Trash2, Wallet, Wrench } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
+import { printTables } from '../../lib/print'
 import { formatRupiah } from '../../lib/utils'
 import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -69,6 +70,38 @@ export default function SarprasPage() {
     onError: (err: Error) => toast(err.message, 'error'),
   })
 
+  async function printKir() {
+    try {
+      const { data: result } = await apiFetch<{ items: InventarisItem[] }>('/sarpras/print/kir')
+      if (!printTables('Kartu Inventaris Ruangan (KIR)', [{
+        headers: ['Kode', 'Barang', 'Kategori', 'Lokasi', 'Jumlah', 'Tahun', 'Sumber Dana', 'Nilai', 'Kondisi'],
+        rows: result.items.map((row) => [row.kode_barang, row.nama_barang, row.kategori, row.lokasi_ruang, `${row.jumlah} ${row.satuan}`, row.tahun_perolehan, row.sumber_dana, row.nilai_perolehan, row.kondisi]),
+      }])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
+  async function printBaHapus(id: number) {
+    try {
+      const { data: result } = await apiFetch<{ item: UsulanItem }>(`/sarpras/print/ba-hapus?id=${id}`)
+      const row = result.item
+      if (!printTables('Berita Acara Penghapusan Aset', [{
+        headers: ['Data', 'Keterangan'],
+        rows: [['Nomor dokumen', row.nomor_dokumen], ['Tanggal', row.tanggal], ['Nama aset', row.nama_item], ['Jumlah', row.jumlah], ['Alasan / spesifikasi', row.spesifikasi_alasan], ['Estimasi nilai', row.estimasi_nilai], ['Status', row.status]],
+      }])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
+  async function printLaporan() {
+    try {
+      const { data: result } = await apiFetch<{ stats: Record<string, number>; proker_stats: { total: number; selesai: number; avg_persen: number }; inventaris: InventarisItem[]; usulan: UsulanItem[] }>('/sarpras/print/laporan')
+      if (!printTables('Laporan Sarana dan Prasarana', [
+        { title: 'Ringkasan', headers: ['Indikator', 'Jumlah'], rows: [...Object.entries(result.stats), ['Jumlah program kerja', result.proker_stats.total], ['Program kerja selesai', result.proker_stats.selesai], ['Rata-rata realisasi', `${result.proker_stats.avg_persen}%`]] },
+        { title: 'Inventaris', headers: ['Kode', 'Barang', 'Lokasi', 'Jumlah', 'Kondisi', 'Nilai'], rows: result.inventaris.map((row) => [row.kode_barang, row.nama_barang, row.lokasi_ruang, row.jumlah, row.kondisi, row.nilai_perolehan]) },
+        { title: 'Usulan Pengadaan / Penghapusan', headers: ['Jenis', 'Item', 'Jumlah', 'Tanggal', 'Status'], rows: result.usulan.map((row) => [row.jenis, row.nama_item, row.jumlah, row.tanggal, row.status]) },
+      ])) toast('Izinkan pop-up untuk membuka tampilan cetak.', 'error')
+    } catch (error) { toast((error as Error).message, 'error') }
+  }
+
   const term = q.trim().toLowerCase()
   const filtered = useMemo(() => {
     if (!data) return {} as Record<Resource, Row[]>
@@ -99,7 +132,7 @@ export default function SarprasPage() {
   if (isLoading) return <div className="space-y-4"><div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24" />)}</div><Skeleton className="h-80" /></div>
   if (isError || !data) return <Card className="mx-auto mt-10 max-w-md p-6 text-center"><div className="mb-1 font-bold text-rose-600">Gagal memuat data Sarana & Prasarana</div><p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p><Button onClick={() => refetch()}>Coba Lagi</Button></Card>
 
-  const canDelete = (resource: Resource) => resource === 'inventaris' || resource === 'peminjaman' || resource === 'usulan'
+  const canDelete = (_resource: Resource) => true
   const actions = (resource: Resource, row: Row, title: string) => data.can_manage ? <div className="flex justify-end gap-1.5"><Button size="sm" variant="outline" onClick={() => openForm(resource, row)}><Pencil size={13} /> Edit</Button>{canDelete(resource) && <Button size="sm" variant="danger" onClick={() => setDeleteTarget({ resource, id: row.id, label: title })}><Trash2 size={13} /> Hapus</Button>}</div> : null
   function actionColumns<T extends Row>(resource: Resource): Array<DataTableColumn<T>> {
     if (!data?.can_manage) return []
@@ -122,6 +155,8 @@ export default function SarprasPage() {
   return <div className="space-y-6">
     <PageHeader title={<span className="flex items-center gap-2"><Building2 size={22} className="text-teal-nos" /> Sarana & Prasarana</span>} description="Inventaris KIR/BMN, pemeliharaan 7K, peminjaman fasilitas, pengadaan, dan penghapusan aset." actions={<>
       <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
+      <Button size="sm" variant="outline" onClick={printKir}><Printer size={13} /> Cetak KIR</Button>
+      <Button size="sm" variant="outline" onClick={printLaporan}><Printer size={13} /> Cetak Laporan</Button>
       {data.can_manage && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {resourceLabels[tab]}</Button>}
     </>} />
     <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
@@ -142,6 +177,7 @@ export default function SarprasPage() {
       { key: 'pelapor', header: 'Pelapor', render: (row) => row.pelapor || 'Tim Sarpras' },
       { key: 'biaya', header: 'Biaya', render: (row) => formatRupiah(Number(row.biaya || 0)) },
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'selesai' ? 'success' : row.status === 'diproses' ? 'info' : 'warning'}>{row.status.toUpperCase()}</Badge> },
+      ...actionColumns<PemeliharaanItem>('pemeliharaan'),
     ]} />}
     {tab === 'peminjaman' && <DataTable<PeminjamanItem> rows={filtered.peminjaman as PeminjamanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada peminjaman fasilitas" emptyDescription="Booking ruang, lab, aula, dan alat pembelajaran." columns={[
       { key: 'tanggal', header: 'Tanggal', render: (row) => <div className="text-xs"><div className="font-semibold">{row.tanggal_pinjam}</div><div className="text-[var(--muted)]">s.d. {row.tanggal_kembali || '-'}</div></div> },
@@ -156,6 +192,7 @@ export default function SarprasPage() {
       { key: 'dokumen', header: 'Dokumen / Tanggal', render: (row) => <div className="text-xs"><div className="font-mono">{row.nomor_dokumen || '-'}</div><div className="text-[var(--muted)]">{row.tanggal}</div></div> },
       { key: 'nilai', header: 'Jumlah / Estimasi', render: (row) => <div><div>{row.jumlah} unit</div><div className="text-xs text-[var(--muted)]">{formatRupiah(Number(row.estimasi_nilai || 0))}</div></div> },
       { key: 'status', header: 'Prioritas / Status', render: (row) => <div><Badge tone={row.prioritas === 'tinggi' ? 'danger' : row.prioritas === 'sedang' ? 'warning' : 'neutral'}>{row.prioritas.toUpperCase()}</Badge><div className="mt-1 text-xs text-[var(--muted)]">{row.status.toUpperCase()}</div></div> },
+      ...(data.can_manage ? [{ key: 'cetak_ba', header: 'Cetak', render: (row: UsulanItem) => row.jenis === 'penghapusan' ? <Button size="sm" variant="outline" onClick={() => printBaHapus(row.id)}><Printer size={13} /> BA Hapus</Button> : null }] : []),
       ...actionColumns<UsulanItem>('usulan'),
     ]} />}
     {tab === 'proker' && <DataTable<ProkerItem> rows={filtered.proker as ProkerItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada program kerja sarpras" emptyDescription="Program kerja dan RKAM Wakil Kepala Sarpras." columns={[
@@ -164,6 +201,7 @@ export default function SarprasPage() {
       { key: 'target', header: 'Target', render: (row) => row.target_waktu || '-' },
       { key: 'realisasi', header: 'Realisasi', render: (row) => `${row.realisasi_persen}%` },
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'selesai' ? 'success' : row.status === 'berjalan' ? 'info' : 'warning'}>{row.status.toUpperCase()}</Badge> },
+      ...actionColumns<ProkerItem>('proker'),
     ]} />}
 
     {activeResource && <Dialog open onClose={() => setActiveResource(null)} title={`${editId ? 'Edit' : 'Tambah'} ${resourceLabels[activeResource]}`}>

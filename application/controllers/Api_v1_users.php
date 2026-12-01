@@ -627,6 +627,53 @@ class Api_v1_users extends CI_Controller
         ]);
     }
 
+    protected function alumniCsvCell($value): string
+    {
+        $text = (string)$value;
+        return preg_match('/^[=+\-@\t\r]/', $text) ? "'" . $text : $text;
+    }
+
+    public function alumniExport()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        $this->requireAdmin();
+        $search = trim((string)$this->input->get('search', true));
+        $tahun = trim((string)$this->input->get('tahun_lulus', true));
+        $verification = trim((string)$this->input->get('verification', true));
+        $status = trim((string)$this->input->get('status', true));
+
+        $this->db->from('alumni_profil a')->join('master_siswa s', 's.id_siswa = a.id_siswa', 'left');
+        if ($search !== '') $this->db->group_start()->like('a.nama_lengkap', $search)->or_like('a.no_hp', $search)->or_like('a.instansi_kampus', $search)->or_like('a.kota_domisili', $search)->group_end();
+        if ($tahun !== '') $this->db->where('a.tahun_lulus', $tahun);
+        if (in_array($verification, ['0', '1'], true)) $this->db->where('a.is_verified', (int)$verification);
+        if ($status === 'active') $this->db->where('a.is_active', 1);
+        elseif ($status === 'inactive') $this->db->where('a.is_active', 0);
+        $rows = $this->db->select('a.nama_lengkap, a.no_hp, a.tahun_lulus, a.status_kegiatan, a.instansi_kampus, a.kota_domisili, a.is_verified, a.is_active')
+            ->order_by('a.nama_lengkap', 'ASC')->get()->result();
+
+        $stream = fopen('php://temp', 'w+');
+        if (!$stream) $this->sendError(500, 'EXPORT_FAILED', 'Gagal menyiapkan file ekspor alumni.');
+        fwrite($stream, "\xEF\xBB\xBF");
+        fputcsv($stream, ['No', 'Nama Lengkap', 'Nomor WhatsApp', 'Tahun Lulus/Angkatan', 'Status Kegiatan', 'Instansi/Kampus/Kantor', 'Kota Domisili', 'Status Verifikasi', 'Status Akun']);
+        foreach ($rows as $index => $row) {
+            fputcsv($stream, array_map([$this, 'alumniCsvCell'], [
+                $index + 1, $row->nama_lengkap, $row->no_hp, $row->tahun_lulus, ucfirst($row->status_kegiatan ?? 'kuliah'),
+                $row->instansi_kampus ?? '-', $row->kota_domisili ?? '-',
+                (int)$row->is_verified === 1 ? 'Verified (Centang Biru)' : 'Belum Diverifikasi',
+                (int)($row->is_active ?? 1) === 1 ? 'Aktif' : 'Ditangguhkan (Suspended)',
+            ]));
+        }
+        rewind($stream);
+        $content = stream_get_contents($stream);
+        fclose($stream);
+        $this->output->set_content_type('text/csv', 'utf-8')
+            ->set_header('Content-Disposition: attachment; filename="Direktori_Alumni_' . date('Ymd_His') . '.csv"')
+            ->set_header('X-Content-Type-Options: nosniff')
+            ->set_header('Cache-Control: private, no-store')
+            ->set_output($content)->_display();
+        exit;
+    }
+
     public function alumniSave()
     {
         $this->requirePostPermission('users', 'manage');

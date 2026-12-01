@@ -100,7 +100,7 @@ export default function ExecutiveDashboardPage({ boot }: { boot: BootstrapData }
           <p className="text-sm text-[var(--muted)]">Ringkasan mutu sekolah lintas bidang • {boot.school.nama}</p>
         </div>
         <div className="ml-auto flex flex-wrap items-center gap-2">
-          <a href="/rapormerdeka" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Rapor Merdeka</a>
+          <Link to="/app/rapor" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Rapor Merdeka</Link>
           {boot.user.permissions.keuangan_institusi.view && <Link to="/keuangan-institusi" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">RKAS/BKU</Link>}
           <a href="/app/sdm" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">SDM GTK</a>
           <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>

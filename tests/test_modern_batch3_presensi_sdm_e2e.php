@@ -200,13 +200,22 @@ $pegawaiOther = (int)$pdo->query("SELECT id FROM sdm_pegawai_profil WHERE id_gur
 $r = apiB3('admin', 'POST', '/sdm/pegawai/save', ['jenis_ptk' => 'tendik', 'nama_lengkap' => $marker . ' Tendik', 'nip' => substr($marker, 0, 20), 'status_kepegawaian' => 'PTY', 'status_aktif' => 1]);
 $tendik = (int)($r['json']['data']['id'] ?? 0); if ($tendik) $created['pegawai'][] = $tendik;
 checkB3('Management creates employee profile -> 201', $r['code'] === 201 && $tendik > 0);
-$r = apiB3('admin', 'POST', '/sdm/presensi/save', ['tanggal' => $today, 'rows' => [['id_pegawai' => $tendik, 'status' => 'hadir', 'jam_masuk' => '06:45:00', 'jam_pulang' => '14:00:00']]]);
-checkB3('Management saves daily GTK attendance', $r['code'] === 200 && (int)$pdo->query("SELECT COUNT(*) FROM sdm_presensi_harian WHERE id_pegawai=$tendik AND tanggal='$today'")->fetchColumn() === 1);
+$r = apiB3('admin', 'POST', '/sdm/presensi/save', ['tanggal' => $today, 'rows' => [
+    ['id_pegawai' => $tendik, 'status' => 'hadir', 'jam_masuk' => '06:45:00', 'jam_pulang' => '14:00:00'],
+    ['id_pegawai' => $pegawaiOther, 'status' => 'izin', 'jam_masuk' => null, 'jam_pulang' => null],
+]]);
+checkB3('Management saves daily GTK attendance', $r['code'] === 200 && (int)$pdo->query("SELECT COUNT(*) FROM sdm_presensi_harian WHERE id_pegawai IN ($tendik,$pegawaiOther) AND tanggal='$today'")->fetchColumn() === 2);
+$managerOverview = apiB3('admin', 'GET', '/sdm/overview?tanggal=' . $today);
+$managerMap = $managerOverview['json']['data']['presensi_map'] ?? [];
+checkB3('SDM managers retain full daily attendance map', $managerOverview['code'] === 200 && isset($managerMap[(string)$tendik], $managerMap[(string)$pegawaiOther]));
 loginB3('guru', $guruIdentity, $guruPassword);
 $r = apiB3('guru', 'POST', '/sdm/checkin', ['mode' => 'masuk', 'id_pegawai' => $pegawaiOther]);
 $ownAttendance = (int)$pdo->query("SELECT COUNT(*) FROM sdm_presensi_harian WHERE id_pegawai=$pegawaiGuru AND tanggal='$today'")->fetchColumn();
 $otherAttendance = (int)$pdo->query("SELECT COUNT(*) FROM sdm_presensi_harian WHERE id_pegawai=$pegawaiOther AND tanggal='$today'")->fetchColumn();
-checkB3('Ordinary employee check-in is forced to own profile', $r['code'] === 200 && $ownAttendance === 1 && $otherAttendance === 0, "HTTP {$r['code']} " . ($r['json']['message'] ?? '') . " own=$ownAttendance other=$otherAttendance peg=$pegawaiGuru");
+checkB3('Ordinary employee check-in is forced to own profile', $r['code'] === 200 && $ownAttendance === 1 && $otherAttendance === 1, "HTTP {$r['code']} " . ($r['json']['message'] ?? '') . " own=$ownAttendance other=$otherAttendance peg=$pegawaiGuru");
+$ownOverview = apiB3('guru', 'GET', '/sdm/overview?tanggal=' . $today);
+$ownMap = $ownOverview['json']['data']['presensi_map'] ?? [];
+checkB3('Ordinary employee overview contains only own attendance', $ownOverview['code'] === 200 && count($ownMap) === 1 && (int)(reset($ownMap)['id_pegawai'] ?? 0) === $pegawaiGuru, 'rows=' . count($ownMap));
 $r = apiB3('guru', 'POST', '/sdm/cuti/save', ['id_pegawai' => $pegawaiOther, 'jenis' => 'izin', 'tanggal_mulai' => $today, 'tanggal_selesai' => $today, 'alasan' => $marker . ' leave']);
 $cutiId = (int)($r['json']['data']['id'] ?? 0); if ($cutiId) $created['cuti'][] = $cutiId;
 $cutiOwner = (int)$pdo->query("SELECT id_pegawai FROM sdm_izin_cuti WHERE id=$cutiId")->fetchColumn();

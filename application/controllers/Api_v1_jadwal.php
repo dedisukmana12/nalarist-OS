@@ -65,6 +65,22 @@ class Api_v1_jadwal extends CI_Controller
         ], 'Data jadwal pelajaran berhasil dimuat.');
     }
 
+    public function printInduk()
+    {
+        $user = $this->requireAuth();
+        if (!$this->canManage($user)) $this->sendError(403, 'FORBIDDEN', 'Cetak jadwal induk hanya tersedia bagi pengelola jadwal.');
+        $p = $this->periode();
+        $classes = $this->db->select('id_kelas, nama_kelas, kode_kelas, level_id')
+            ->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])
+            ->order_by('nama_kelas')->get('master_kelas')->result();
+        $this->sendSuccess([
+            'period' => $p,
+            'config' => $this->generator->getJadwalConfig($p['id_tp'], $p['id_smt']),
+            'classes' => $classes,
+            'schedules' => $this->scheduleRows($p['id_tp'], $p['id_smt']),
+        ], 'Data cetak jadwal induk berhasil dimuat.');
+    }
+
     public function schedules()
     {
         $user = $this->requireAuth(); $this->requirePermission('jadwal', 'view');

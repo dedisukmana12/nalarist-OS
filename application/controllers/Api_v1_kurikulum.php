@@ -612,6 +612,20 @@ class Api_v1_kurikulum extends CI_Controller
         $this->sendSuccess(['items' => $this->kurikulum->getSupervisiList($p['id_tp'], $p['id_smt'], trim((string)$this->input->get('status', true)) ?: null), 'stats' => $this->kurikulum->getSupervisiStats($p['id_tp'], $p['id_smt'])], 'Supervisi akademik berhasil dimuat.');
     }
 
+    public function supervisiPrint()
+    {
+        $this->requireManage(); $p = $this->periode();
+        $id = (int)$this->input->get('id');
+        $this->periodRow('kurikulum_supervisi', $id, $p, 'Supervisi');
+        $items = $this->kurikulum->getSupervisiList($p['id_tp'], $p['id_smt']);
+        foreach ($items as $item) {
+            if ((int)$item->id === $id) {
+                $this->sendSuccess(['item' => $item], 'Data cetak supervisi berhasil dimuat.');
+            }
+        }
+        $this->sendError(404, 'NOT_FOUND', 'Data supervisi tidak ditemukan pada periode aktif.');
+    }
+
     public function supervisiSave()
     {
         $this->requirePostPermission('kurikulum', 'manage'); $p = $this->periode(); $in = $this->getJsonInput(); $id = (int)($in['id'] ?? 0);
@@ -683,6 +697,15 @@ class Api_v1_kurikulum extends CI_Controller
     {
         $this->requireManage(); $p = $this->periode();
         $this->sendSuccess(['items' => $this->kurikulum->getPlenoList($p['id_tp'], trim((string)$this->input->get('jenis', true)) ?: null), 'stats' => $this->kurikulum->getAsesmenLiveSummary($p['id_tp'], $p['id_smt'])], 'Asesmen dan pleno berhasil dimuat.');
+    }
+
+    public function plenoPrint()
+    {
+        $this->requireManage(); $p = $this->periode();
+        $id = (int)$this->input->get('id');
+        $this->periodRow('kurikulum_pleno', $id, $p, 'Pleno');
+        $item = $this->kurikulum->getPlenoById($id);
+        $this->sendSuccess(['item' => $item], 'Data cetak berita acara pleno berhasil dimuat.');
     }
 
     public function plenoSave()

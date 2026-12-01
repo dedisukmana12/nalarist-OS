@@ -76,13 +76,19 @@ class Api_v1_sdm extends CI_Controller
         $cuti = array_values(array_filter($this->sdm->getIzinCutiList(200), static function ($row) use ($manage, $own) { return $manage || ($own && (int)$row->id_pegawai === (int)$own->id); }));
         $substitusi = array_values(array_filter($this->sdm->getSubstitusiList(200), static function ($row) use ($manage, $own) { return $manage || !$own || (int)$row->id_guru_pengganti === (int)$own->id_guru || (int)$row->id_guru_berhalangan === (int)$own->id_guru; }));
         $pkg = array_values(array_filter($this->sdm->getPkgDiklatList(200), static function ($row) use ($manage, $own) { return $manage || ($own && (int)$row->id_pegawai === (int)$own->id); }));
+        $presensiMap = $this->sdm->getPresensiByDate($tanggal);
+        if (!$manage) {
+            $presensiMap = $own ? array_filter($presensiMap, static function ($row) use ($own) {
+                return (int)$row->id_pegawai === (int)$own->id;
+            }) : [];
+        }
         $this->sendSuccess([
             'tanggal' => $tanggal,
             'stats' => $this->sdm->getStats($tanggal),
             'can_manage' => $manage,
             'my_pegawai' => $own,
             'pegawai' => $pegawai,
-            'presensi_map' => $this->sdm->getPresensiByDate($tanggal),
+            'presensi_map' => $presensiMap,
             'cuti' => $cuti,
             'substitusi' => $substitusi,
             'pkg' => $pkg,
