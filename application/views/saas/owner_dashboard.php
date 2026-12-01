@@ -45,10 +45,6 @@ $csrfHash = $this->security->get_csrf_hash();
                     </div>
                     <div class="form-group"><label class="small font-weight-bold">Subdomain Akses *</label><input type="text" name="subdomain" class="form-control form-control-sm" placeholder="sman1.<?= html_escape($base_domain) ?>" required></div>
                     <div class="form-row">
-                        <div class="col-8 form-group"><label class="small font-weight-bold">Custom Domain (Opsional)</label><input type="text" name="custom_domain" class="form-control form-control-sm" placeholder="portal.sman1.sch.id"></div>
-                        <div class="col-4 form-group"><label class="small font-weight-bold">Harga Domain</label><input type="number" name="domain_price_sell" class="form-control form-control-sm" value="450000"></div>
-                    </div>
-                    <div class="form-row">
                         <div class="col-6 form-group">
                             <label class="small font-weight-bold">Paket TDW</label>
                             <select name="package_id" class="form-control form-control-sm">
@@ -64,8 +60,8 @@ $csrfHash = $this->security->get_csrf_hash();
                     </div>
                     <div class="form-row">
                         <div class="col-4 form-group"><label class="small font-weight-bold">Expired</label><input type="date" name="expired_at" class="form-control form-control-sm" value="<?= date('Y-m-d', strtotime('+30 days')) ?>"></div>
-                        <div class="col-4 form-group"><label class="small font-weight-bold">Admin User</label><input type="text" name="admin_username" class="form-control form-control-sm" value="admin"></div>
-                        <div class="col-4 form-group"><label class="small font-weight-bold">Admin Pass</label><input type="text" name="admin_password" class="form-control form-control-sm" value="admin123"></div>
+                        <div class="col-4 form-group"><label class="small font-weight-bold">Admin User</label><input type="text" name="admin_username" class="form-control form-control-sm" required></div>
+                        <div class="col-4 form-group"><label class="small font-weight-bold">Password Awal</label><input type="password" name="admin_password" class="form-control form-control-sm" minlength="12" required></div>
                     </div>
                     <button type="submit" class="btn btn-sm btn-primary btn-block font-weight-bold"><i class="fas fa-plus-circle mr-1"></i> Buat Database &amp; Aktifkan Sekolah</button>
                 </form>

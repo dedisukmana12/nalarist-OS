@@ -19,9 +19,11 @@ Panduan untuk memastikan semua deployment steps completed dengan benar.
 
 ### Testing
 - [ ] Domain routing test: `GET / on nalarist-os.duckdns.org` → 302 to landing
-- [ ] SaaS Owner access: `GET /app/saasowner` → 200 (no auth required)
+- [ ] SaaS Owner access: `GET /app/saasowner` on `owner.nalarist-os.duckdns.org` → 200 (login required for APIs)
 - [ ] Public routes: `GET /app/public/landing` → 200
 - [ ] School domain: `GET / on nos.mabojongjati.duckdns.org` → 200 (normal flow)
+- [ ] Unknown Host returns 404; tenant registry/database outage fails closed with 503
+- [ ] SaaS Owner API requests on non-owner domains return 404
 - [ ] Assets load: JavaScript bundles respond with 200 OK
 
 ### Database
@@ -29,13 +31,25 @@ Panduan untuk memastikan semua deployment steps completed dengan benar.
 - [ ] Backups created before deployment
 - [ ] Multi-tenant isolation verified
 - [ ] No hardcoded school_id in queries
+- [ ] Tenant template clone verified, including all foreign keys and reference data
 
 ### Infrastructure
 - [ ] Nginx config valid: `nginx -t` passes
 - [ ] SSL certificates valid (not expired)
+- [ ] Wildcard DNS and TLS cover the configured tenant base domain
+- [ ] Set `NOS_TENANT_WILDCARD_READY=true` only after DNS resolution, strict HTTPS certificate coverage, and automatic renewal have been verified
 - [ ] PHP-FPM running and responsive
 - [ ] Database connections working
+- [ ] Provisioning database account has only the required tenant-create privileges
 - [ ] File permissions correct on /app folder
+
+### Security & Finance Launch Gate
+- [ ] Move the framework encryption key to protected environment configuration and plan compatibility/rotation before changing it
+- [ ] Enforce and test MFA for every SaaS Owner account
+- [ ] Verify owner account recovery, inactive-account revocation, session expiry, and login throttling
+- [ ] Reconcile invoice, receipt, journal, commission, and balance-sheet flows before using reports as company books
+- [ ] Verify tax treatment with the company's accountant; do not use the current estimate as a filing calculation
+- [ ] Perform and restore-test backups; a successful backup job alone is insufficient
 
 ## Deployment Steps
 
@@ -64,12 +78,22 @@ sudo systemctl restart nginx
 # Landing page loads
 curl -k -H "Host: nalarist-os.duckdns.org" https://localhost/app/public/landing
 
-# SaaS owner accessible
-curl -k -H "Host: nalarist-os.duckdns.org" https://localhost/app/saasowner
+# SaaS owner shell loads; login and API must use owner host
+curl -k -H "Host: owner.nalarist-os.duckdns.org" https://localhost/app/saasowner
 
 # Assets load
 curl -k -H "Host: nalarist-os.duckdns.org" https://localhost/app/assets/index-*.js
 ```
+
+### Tenant Provisioning Gate
+- [ ] Provision only a disposable test tenant in a non-production environment first
+- [ ] Confirm primary domain resolves and serves the new tenant database
+- [ ] Confirm cloned schema has the same foreign-key count as the template
+- [ ] Sign in with the generated admin credentials, then change the password
+- [ ] Confirm the tenant upload directory is writable by PHP-FPM
+- [ ] Confirm audit log entry and backup/restore procedure before provisioning customers
+- [ ] Do not retry a failed provision until its database and upload directory are checked
+- [ ] Share initial admin credentials only through a separate secure channel
 
 ### 5. Monitoring
 ```bash

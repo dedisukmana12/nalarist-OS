@@ -162,6 +162,36 @@ class Saas_backoffice_service
         return $user;
     }
 
+    public function ownerActor(int $id): ?object
+    {
+        if($id<=0)return null;
+        $user=$this->master->get_where('saas_owner_users',['id'=>$id,'active'=>1])->row();
+        return $user?(object)['id'=>(int)$user->id,'role'=>(string)$user->role,'nama'=>(string)$user->nama]:null;
+    }
+
+    public function checkOwnerLoginRateLimit(string $username,string $ip): string
+    {
+        $this->ci->load->library('Public_security',null,'saas_owner_login_security');
+        $this->ci->saas_owner_login_security->ensureRateTable($this->master,'saas_public_rate_limit');
+        $key=hash('sha256','saas_owner_login|'.strtolower(trim($username)).'|'.$ip);
+        $cutoff=date('Y-m-d H:i:s',time()-900);
+        $attempts=(int)$this->master->where('rate_key',$key)->where('created_at >=',$cutoff)->count_all_results('saas_public_rate_limit');
+        if($attempts>=5)throw new Public_exception('Terlalu banyak percobaan masuk. Coba kembali dalam 15 menit.',429,'RATE_LIMITED');
+        return$key;
+    }
+
+    public function recordOwnerLoginFailure(string $key): void
+    {
+        if(!$this->master->insert('saas_public_rate_limit',['rate_key'=>$key,'scope'=>'saas_owner_login'])){
+            throw new RuntimeException('Percobaan login gagal dicatat.');
+        }
+    }
+
+    public function clearOwnerLoginFailures(string $key): void
+    {
+        $this->master->where('rate_key',$key)->delete('saas_public_rate_limit');
+    }
+
     public function assertRole(object $actor,array $allowed): void
     {
         $role=strtolower((string)$actor->role);

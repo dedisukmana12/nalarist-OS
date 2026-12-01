@@ -201,26 +201,45 @@ class Saas_accounting_service
     public function receipt(object $actor,array $input): array
     {
         $this->assertAccounting($actor);
-        $invoiceId=(int)($input['invoice_id']??0);$amount=max(0,(float)($input['amount']??0));
+        $invoiceId=(int)($input['invoice_id']??0);$amount=round(max(0,(float)($input['amount']??0)),2);
         if($invoiceId<=0||$amount<=0)throw new RuntimeException('Invoice dan nominal wajib valid.');
         $this->master->trans_begin();
         try{
             $invoice=$this->master->query('SELECT * FROM saas_invoices_b2b WHERE id=? LIMIT 1 FOR UPDATE',[$invoiceId])->row();
             if(!$invoice)throw new RuntimeException('Invoice tidak ditemukan.');
-            if($invoice->status==='paid'){$this->master->trans_commit();return['id'=>(int)$invoice->id,'status'=>'paid','idempotent'=>true];}
-            if($amount<(float)$invoice->total_amount)throw new RuntimeException('Nominal pelunasan kurang dari total invoice.');
-            $existing=$this->master->get_where('saas_receipts',['invoice_id'=>$invoiceId])->row();if($existing){$this->master->trans_commit();return['id'=>(int)$existing->id,'status'=>'paid','idempotent'=>true];}
+            if($invoice->status==='paid'){
+                $paidReceipt=$this->master->get_where('saas_receipts',['invoice_id'=>$invoiceId])->row();
+                if(!$paidReceipt)throw new RuntimeException('Invoice ditandai lunas tanpa receipt. Rekonsiliasi diperlukan sebelum retry.');
+                $paidJournal=$this->master->get_where('saas_journals',['journal_ref'=>'INV-PAID-'.$invoiceId])->row();
+                $revenueJournal=$this->master->get_where('saas_journals',['journal_ref'=>'INV-REV-'.$invoiceId])->row();
+                if(!$paidJournal||!$revenueJournal)throw new RuntimeException('Invoice lunas memiliki pencatatan jurnal yang belum lengkap. Rekonsiliasi diperlukan sebelum retry.');
+                if(!$this->master->trans_commit())throw new RuntimeException('Pemeriksaan idempotensi receipt gagal.');
+                return['id'=>(int)$paidReceipt->id,'status'=>'paid','idempotent'=>true];
+            }
+            $invoiceTotal=round((float)$invoice->total_amount,2);
+            if(abs(round($amount,2)-$invoiceTotal)>0.001)throw new RuntimeException('Saat ini receipt hanya mendukung pelunasan tepat sesuai total invoice; cicilan dan kelebihan bayar belum didukung.');
+            $existing=$this->master->get_where('saas_receipts',['invoice_id'=>$invoiceId])->row();
+            if($existing)throw new RuntimeException('Receipt sudah ada tetapi invoice belum lunas. Rekonsiliasi diperlukan sebelum retry.');
             $number='RCT-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
             $this->master->insert('saas_receipts',['invoice_id'=>$invoiceId,'receipt_number'=>$number,'received_amount'=>$amount,'payment_method'=>mb_substr((string)($input['payment_method']??'bank'),0,40),'payment_reference'=>mb_substr((string)($input['payment_reference']??''),0,120),'received_at'=>date('Y-m-d H:i:s'),'received_by'=>(int)$actor->id]);
             $receiptId=(int)$this->master->insert_id();
             $this->master->where('id',$invoiceId)->update('saas_invoices_b2b',['status'=>'paid','paid_at'=>date('Y-m-d H:i:s'),'paid_amount'=>$amount,'payment_reference'=>mb_substr((string)($input['payment_reference']??''),0,120)]);
+            $this->postJournal($actor,'INV-PAID-'.$invoiceId,date('Y-m-d'),'Pelunasan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,[['coa_code'=>'1001','debit'=>$amount],['coa_code'=>'1101','credit'=>$amount]]);
+            $this->postJournal($actor,'INV-REV-'.$invoiceId,date('Y-m-d'),'Pengakuan pendapatan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,$this->revenueLines($invoice));
+            $this->createPartnerCommissions($invoice);
+            $this->master->insert('saas_owner_audit_logs',[
+                'actor_id'=>(int)$actor->id,
+                'actor_role'=>(string)$actor->role,
+                'action'=>'invoice_paid',
+                'target_type'=>'invoice',
+                'target_id'=>(string)$invoiceId,
+                'reason'=>'',
+                'ip_address'=>isset($_SERVER['REMOTE_ADDR'])?(string)$_SERVER['REMOTE_ADDR']:null,
+                'details_json'=>json_encode(['receipt_id'=>$receiptId,'amount'=>$amount],JSON_UNESCAPED_UNICODE),
+            ]);
             if(!$this->master->trans_status())throw new RuntimeException('Pelunasan invoice gagal.');
-            $this->master->trans_commit();
+            if(!$this->master->trans_commit())throw new RuntimeException('Commit pelunasan invoice gagal.');
         }catch(Throwable$e){$this->master->trans_rollback();throw $e;}
-        $this->postJournal($actor,'INV-PAID-'.$invoiceId,date('Y-m-d'),'Pelunasan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,[['coa_code'=>'1001','debit'=>$amount],['coa_code'=>'1101','credit'=>$amount]]);
-        $this->postJournal($actor,'INV-REV-'.$invoiceId,date('Y-m-d'),'Pengakuan pendapatan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,$this->revenueLines($invoice));
-        $this->createPartnerCommissions($invoice);
-        $this->backoffice->audit($actor,'invoice_paid','invoice',(string)$invoiceId,'',['receipt_id'=>$receiptId,'amount'=>$amount]);
         return['id'=>$receiptId,'receipt_number'=>$number,'status'=>'paid','amount'=>$amount];
     }
 

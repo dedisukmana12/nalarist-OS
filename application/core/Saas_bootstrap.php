@@ -33,6 +33,7 @@
 
     $host = isset($_SERVER['HTTP_HOST']) ? strtolower(trim(explode(':', $_SERVER['HTTP_HOST'])[0])) : '';
     $isOwnerHost = defined('NOS_OWNER_DOMAIN') && $host !== '' && $host === strtolower(NOS_OWNER_DOMAIN);
+    $platformHosts = ['nalarist-os.duckdns.org', 'www.nalarist-os.duckdns.org'];
 
     $tenantCode   = 'mabojongjati';
     $tenantDb     = $defaultDb;
@@ -45,30 +46,61 @@
         $tenantCode = 'owner';
         $tenantDb   = $masterDb;
         $tenantName = 'NOS SaaS Owner';
+    } elseif (in_array($host, $platformHosts, true)) {
+        $tenantCode = 'platform';
+        $tenantDb   = $masterDb;
+        $tenantName = 'Nalarist OS Platform';
+    } elseif ($saasOn && PHP_SAPI !== 'cli' && !function_exists('mysqli_connect')) {
+        http_response_code(503);
+        echo 'Layanan tenant sementara tidak tersedia.';
+        exit;
     } elseif ($saasOn && $host !== '' && PHP_SAPI !== 'cli' && function_exists('mysqli_connect')) {
         $mysqli = @mysqli_connect($dbHost, $dbUser, $dbPass, $masterDb);
-        if ($mysqli) {
-            $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json
-                FROM saas_domains d
-                JOIN saas_tenants t ON t.id = d.tenant_id
-                JOIN saas_packages p ON p.id = t.package_id
-                WHERE d.domain = ? LIMIT 1");
-            if ($stmt) {
-                mysqli_stmt_bind_param($stmt, 's', $host);
-                mysqli_stmt_execute($stmt);
-                mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat);
-                if (mysqli_stmt_fetch($stmt)) {
-                    $tenantCode   = $cKode;
-                    $tenantName   = $cNama;
-                    $tenantDb     = $cDb;
-                    $tenantStatus = $cStatus;
-                    $featuresJson = $cFeat ?: $featuresJson;
-                    $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
-                }
-                mysqli_stmt_close($stmt);
-            }
-            mysqli_close($mysqli);
+        if (!$mysqli) {
+            http_response_code(503);
+            echo 'Layanan tenant sementara tidak tersedia.';
+            exit;
         }
+        $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json
+            FROM saas_domains d
+            JOIN saas_tenants t ON t.id = d.tenant_id
+            JOIN saas_packages p ON p.id = t.package_id
+            WHERE d.domain = ? LIMIT 1");
+        if (!$stmt) {
+            mysqli_close($mysqli);
+            http_response_code(503);
+            echo 'Layanan tenant sementara tidak tersedia.';
+            exit;
+        }
+        mysqli_stmt_bind_param($stmt, 's', $host);
+        if (!mysqli_stmt_execute($stmt)) {
+            mysqli_stmt_close($stmt);
+            mysqli_close($mysqli);
+            http_response_code(503);
+            echo 'Layanan tenant sementara tidak tersedia.';
+            exit;
+        }
+        mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat);
+        if (mysqli_stmt_fetch($stmt)) {
+            $tenantCode   = $cKode;
+            $tenantName   = $cNama;
+            $tenantDb     = $cDb;
+            $tenantStatus = $cStatus;
+            $featuresJson = $cFeat ?: $featuresJson;
+            $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
+        } else {
+            mysqli_stmt_close($stmt);
+            mysqli_close($mysqli);
+            http_response_code(404);
+            echo 'Domain sekolah belum terdaftar.';
+            exit;
+        }
+        mysqli_stmt_close($stmt);
+        mysqli_close($mysqli);
+    } elseif ($saasOn && PHP_SAPI !== 'cli') {
+        http_response_code(404);
+        echo 'Domain layanan tidak dikenal.';
+        exit;
     }
 
     if (!defined('NOS_IS_OWNER'))       define('NOS_IS_OWNER', $isOwnerHost);

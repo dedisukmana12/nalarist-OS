@@ -52,6 +52,11 @@ Multi-tenant Database
    - Production school instance
    - Full feature set
 
+5. **New tenant subdomains**
+   - Target base domain: `nalarist-os.duckdns.org`
+   - New tenant provisioning stays disabled until wildcard DNS and wildcard TLS are verified (`NOS_TENANT_WILDCARD_READY=true`)
+   - Reserve `owner` and `www` labels for platform services
+
 ## Routing Philosophy
 
 - **Domain-aware**: Host detection determines default controller

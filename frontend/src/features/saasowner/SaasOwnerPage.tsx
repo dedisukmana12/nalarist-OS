@@ -7,6 +7,7 @@ import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../
 type Role='owner'|'accounting'|'staff_ops'
 interface Actor {id:number;role:Role;nama:string}
 interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};churn_risk:Array<{kode_tenant:string;nama_sekolah:string;last_activity:string|null}>;sop:Array<{sop_code:string;title:string;checklist_json:string}>}}
+interface TenantOptions {packages:Array<{id:number;nama:string;harga_bulanan:number}>;base_domain:string;wildcard_tls_ready:boolean}
 
 export default function SaasOwnerPage(){
   const qc=useQueryClient()
@@ -28,6 +29,7 @@ export default function SaasOwnerPage(){
   const canOps=actor.role==='owner'||actor.role==='staff_ops'
   const tabs=[
     {id:'ringkasan',label:'Ringkasan',icon:<Building2 size={14}/>,allowed:true},
+    {id:'tenant',label:'Onboarding Tenant',icon:<Building2 size={14}/>,allowed:actor.role==='owner'},
     {id:'crm',label:'CRM & Funneling',icon:<Users size={14}/>,allowed:canOps||actor.role==='accounting'},
     {id:'helpdesk',label:'Helpdesk SLA',icon:<LifeBuoy size={14}/>,allowed:canOps},
     {id:'mitra',label:'Mitra & Komisi',icon:<HeartHandshake size={14}/>,allowed:canAccounting||canOps},
@@ -44,6 +46,7 @@ export default function SaasOwnerPage(){
         </header>
     <div className="flex flex-wrap gap-2">{tabs.filter(t=>t.allowed).map(t=><Button key={t.id} size="sm" variant={tab===t.id?'primary':'outline'} onClick={()=>setTab(t.id)}>{t.icon}{t.label}</Button>)}</div>
     {tab==='ringkasan'&&<Ringkasan data={boot.data.overview}/>}
+    {tab==='tenant'&&actor.role==='owner'&&<TenantPanel/>}
     {tab==='crm'&&<CrmPanel/>}
     {tab==='helpdesk'&&<HelpdeskPanel/>}
     {tab==='mitra'&&<MitraPanel canAccounting={canAccounting}/>}
@@ -53,6 +56,55 @@ export default function SaasOwnerPage(){
       </div>
     </main>
   )
+}
+
+function TenantPanel(){
+  const qc=useQueryClient()
+  const [school,setSchool]=useState('')
+  const [code,setCode]=useState('')
+  const [subdomain,setSubdomain]=useState('')
+  const [adminUsername,setAdminUsername]=useState('')
+  const [adminPassword,setAdminPassword]=useState('')
+  const [packageId,setPackageId]=useState('')
+  const options=useQuery({queryKey:['saasowner-tenant-options'],queryFn:async()=> (await apiFetch<TenantOptions>('/saasowner/tenant/options')).data})
+  const provision=useMutation({
+    mutationFn:()=>apiFetch<{tenant_id:number;domain:string;db_name:string;ssl_status:string}>('/saasowner/tenant/provision',{method:'POST',body:{nama_sekolah:school,kode_tenant:code,subdomain,admin_username:adminUsername,admin_password:adminPassword,package_id:Number(packageId)}}),
+    onSuccess:()=>{setAdminPassword('');void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})},
+  })
+  const baseDomain=options.data?.base_domain??''
+  return <div className="grid gap-4 lg:grid-cols-[420px_1fr]">
+    <Card className="border-slate-800 bg-slate-900 p-4">
+      <CardHeader>Provision Sekolah Baru</CardHeader>
+      <p className="mt-2 text-xs leading-5 text-slate-400">Membuat database tenant terisolasi, menyalin skema dari template, menyiapkan akun admin, lalu mendaftarkan subdomain. Saat ini hanya mendukung subdomain platform; custom domain memerlukan verifikasi DNS terpisah.</p>
+      {!options.data?.wildcard_tls_ready&&<div className="mt-3 rounded-lg border border-amber-700 bg-amber-950 p-3 text-sm text-amber-200">Provisioning dikunci sampai wildcard DNS dan TLS diverifikasi. Konfigurasi domain saat ini: {baseDomain||'belum diatur'}.</div>}
+      <div className="mt-4 space-y-3">
+        <Input value={school} onChange={e=>setSchool(e.target.value)} maxLength={160} placeholder="Nama sekolah"/>
+        <Input value={code} onChange={e=>setCode(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,''))} maxLength={40} placeholder="Kode tenant, contoh: sman1cijati"/>
+        <div><Input value={subdomain} onChange={e=>setSubdomain(e.target.value.toLowerCase())} placeholder="Subdomain, contoh: sman1cijati"/><div className="mt-1 text-xs text-slate-500">{subdomain||'subdomain'}.{baseDomain}</div></div>
+        <Select value={packageId} onChange={e=>setPackageId(e.target.value)} disabled={options.isLoading||!options.data?.packages.length}>
+          <option value="">Pilih paket</option>
+          {(options.data?.packages??[]).map(p=><option key={p.id} value={p.id}>{p.nama} • Rp {p.harga_bulanan.toLocaleString('id-ID')}/bulan</option>)}
+        </Select>
+        <Input value={adminUsername} onChange={e=>setAdminUsername(e.target.value)} autoComplete="off" placeholder="Username admin sekolah"/>
+        <Input type="password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} autoComplete="new-password" minLength={12} placeholder="Password awal (minimal 12 karakter)"/>
+        <p className="text-xs leading-5 text-amber-300">Tenant dibuat sebagai trial. Bagikan password melalui kanal terpisah dan minta admin menggantinya saat pertama masuk.</p>
+        {options.error&&<div className="text-sm text-red-300">{(options.error as Error).message}</div>}
+        {provision.error&&<div className="text-sm text-red-300">{(provision.error as Error).message}</div>}
+        {provision.data&&<div className="rounded-lg border border-amber-700 bg-amber-950 p-3 text-sm text-amber-200">{provision.data.message}<div className="mt-1 font-mono text-xs">{provision.data.data.domain} • {provision.data.data.db_name} • TLS: {provision.data.data.ssl_status}</div></div>}
+        <Button className="w-full" disabled={!options.data?.wildcard_tls_ready||provision.isPending||!school.trim()||!code||!subdomain||!packageId||!adminUsername||adminPassword.length<12||!baseDomain} onClick={()=>provision.mutate()}>{provision.isPending?'Menyiapkan tenant…':'Provision Tenant Trial'}</Button>
+      </div>
+    </Card>
+    <Card className="border-slate-800 bg-slate-900 p-4">
+      <CardHeader>Prasyarat & Batasan</CardHeader>
+      <ul className="mt-3 list-disc space-y-2 pl-5 text-sm text-slate-300">
+        <li>DNS wildcard dan TLS wildcard untuk domain platform harus sudah aktif.</li>
+        <li>Database service account harus punya hak membuat database dan tabel tenant.</li>
+        <li>Tenant baru memakai skema database template yang dikonfigurasi untuk instalasi.</li>
+        <li>Setelah provisioning, lakukan login uji, onboarding sekolah, dan verifikasi backup sebelum data nyata dimasukkan.</li>
+        <li>Custom domain tidak diaktifkan otomatis karena kepemilikan DNS dan sertifikat belum diverifikasi oleh alur ini.</li>
+      </ul>
+    </Card>
+  </div>
 }
 
 function Ringkasan({data}:{data:Bootstrap['overview']}){
@@ -130,7 +182,7 @@ function KeuanganPanel({role}:{role:Role}){
   const receipt=useMutation({mutationFn:()=>apiFetch('/saasowner/receipt',{method:'POST',body:{invoice_id:Number(invoice),amount:Number(amount),payment_method:'bank'}}),onSuccess:r=>setJournalResult(r.message)})
   const reportPnl=useQuery({queryKey:['saasowner-pnl'],queryFn:async()=> (await apiFetch<Record<string,unknown>>('/saasowner/reports/profit-loss')).data,enabled:role==='owner'||role==='accounting'})
   const reportTax=useQuery({queryKey:['saasowner-tax'],queryFn:async()=> (await apiFetch<Record<string,unknown>>('/saasowner/reports/tax')).data,enabled:role==='owner'||role==='accounting'})
-  return <div className="grid gap-4 lg:grid-cols-2"><Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Kasbon / LPJ Dinas</CardHeader><div className="mt-3 space-y-2"><Input value={employee} onChange={e=>setEmployee(e.target.value)} placeholder="Nama karyawan"/><Input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Uang muka"/><Button onClick={()=>travel.mutate()}>Ajukan Kasbon</Button>{role!=='staff_ops'&&<><Input value={invoice} onChange={e=>setInvoice(e.target.value)} placeholder="ID Invoice"/><Button variant="outline" onClick={()=>receipt.mutate()}>Pelunasan Invoice</Button></>}{journalResult&&<div className="text-xs text-emerald-400">{journalResult}</div>}</div></Card>{role!=='staff_ops'&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Laba Rugi & Pajak UMKM</CardHeader><div className="mt-3 space-y-2 text-sm"><div>Laba bersih: Rp {String(reportPnl.data?.net_profit??0)}</div><div>Pajak 0,5%: Rp {String(reportTax.data?.tax_amount??0)}</div></div></Card>}</div>
+  return <div className="grid gap-4 lg:grid-cols-2"><Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Kasbon / LPJ Dinas</CardHeader><div className="mt-3 space-y-2"><Input value={employee} onChange={e=>setEmployee(e.target.value)} placeholder="Nama karyawan"/><Input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Uang muka"/><Button onClick={()=>travel.mutate()}>Ajukan Kasbon</Button>{role!=='staff_ops'&&<><Input value={invoice} onChange={e=>setInvoice(e.target.value)} placeholder="ID Invoice"/><Button variant="outline" onClick={()=>receipt.mutate()}>Pelunasan Invoice</Button></>}{journalResult&&<div className="text-xs text-emerald-400">{journalResult}</div>}</div></Card>{role!=='staff_ops'&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Laba Rugi & Estimasi Pajak</CardHeader><div className="mt-3 space-y-2 text-sm"><div>Laba bersih: Rp {String(reportPnl.data?.net_profit??0)}</div><div>Estimasi pajak 0,5%: Rp {String(reportTax.data?.tax_amount??0)}</div><p className="text-xs text-amber-300">Angka pajak ini estimasi internal, bukan perhitungan untuk pelaporan resmi.</p></div></Card>}</div>
 }
 
 function LegalPanel(){

@@ -88,18 +88,45 @@ class Saasowner_model extends CI_Model
         ];
     }
 
-    public function provisionTenant(array $in)
+    public function provisionTenant(array $in, ?object $actor = null)
     {
-        $kode = preg_replace('/[^a-z0-9_]/', '', strtolower(trim((string)($in['kode_tenant'] ?? ''))));
+        $kode = strtolower(trim((string)($in['kode_tenant'] ?? '')));
         $nama = trim((string)($in['nama_sekolah'] ?? ''));
         $sub  = strtolower(trim((string)($in['subdomain'] ?? '')));
-        $cust = strtolower(trim((string)($in['custom_domain'] ?? '')));
         $pkgId = (int)($in['package_id'] ?? 2);
-        $status = in_array(($in['status'] ?? 'trial'), ['trial', 'active'], true) ? $in['status'] : 'trial';
         $exp = trim((string)($in['expired_at'] ?? '')) ?: date('Y-m-d', strtotime('+30 days'));
+        $adminUser = trim((string)($in['admin_username'] ?? ''));
+        $adminPass = (string)($in['admin_password'] ?? '');
+        $baseDomain = strtolower(trim((string)(defined('NOS_SAAS_BASE_DOMAIN') ? NOS_SAAS_BASE_DOMAIN : '')));
+        $wildcardTlsReady = defined('NOS_TENANT_WILDCARD_READY') && NOS_TENANT_WILDCARD_READY === 'true';
 
-        if ($kode === '' || $nama === '' || $sub === '') {
+        if (!preg_match('/^[a-z][a-z0-9_]{1,39}$/', $kode) || in_array($kode, ['owner', 'platform'], true) || $nama === '' || mb_strlen($nama) > 160) {
             return ['status' => false, 'message' => 'Kode tenant, nama sekolah, dan subdomain wajib diisi.'];
+        }
+        if (!$wildcardTlsReady) {
+            return ['status' => false, 'message' => 'Provisioning ditahan sampai DNS wildcard dan sertifikat TLS wildcard diuji dan dikonfirmasi siap.'];
+        }
+        if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $baseDomain)) {
+            return ['status' => false, 'message' => 'Domain dasar SaaS belum dikonfigurasi dengan benar.'];
+        }
+        if ($sub !== '' && strpos($sub, '.') === false) $sub .= '.' . $baseDomain;
+        $prefix = '.' . $baseDomain;
+        $label = substr($sub, -strlen($prefix)) === $prefix ? substr($sub, 0, -strlen($prefix)) : '';
+        if (!preg_match('/^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/', $label)) {
+            return ['status' => false, 'message' => 'Subdomain harus berupa satu label valid pada domain dasar SaaS.'];
+        }
+        if (in_array($label, ['owner', 'www'], true)) {
+            return ['status' => false, 'message' => 'Label subdomain tersebut dicadangkan untuk layanan platform.'];
+        }
+        if ($adminUser === '' || !preg_match('/^[a-zA-Z0-9._-]{3,32}$/', $adminUser) || strlen($adminPass) < 12 || strlen($adminPass) > 128) {
+            return ['status' => false, 'message' => 'Username admin harus 3–32 karakter dan password awal minimal 12 karakter.'];
+        }
+        if ($pkgId <= 0 || !$this->master->get_where('saas_packages', ['id' => $pkgId])->row()) {
+            return ['status' => false, 'message' => 'Paket SaaS yang dipilih tidak tersedia.'];
+        }
+        $expiry = DateTime::createFromFormat('!Y-m-d', $exp);
+        if (!$expiry || $expiry->format('Y-m-d') !== $exp) {
+            return ['status' => false, 'message' => 'Tanggal masa uji tidak valid.'];
         }
         if ($this->master->get_where('saas_tenants', ['kode_tenant' => $kode])->row()) {
             return ['status' => false, 'message' => "Kode tenant '{$kode}' sudah terdaftar."];
@@ -110,73 +137,177 @@ class Saasowner_model extends CI_Model
 
         $dbName = 'nos_t_' . $kode;
         $templateDb = defined('NOS_DEFAULT_DB') ? NOS_DEFAULT_DB : 'nos_staging';
-
-        // 1. Create tenant database & clone clean schema from template
-        $this->master->query("CREATE DATABASE IF NOT EXISTS `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
-        $tables = $this->master->query("SHOW TABLES FROM `{$templateDb}`")->result_array();
-        foreach ($tables as $row) {
-            $tbl = reset($row);
-            $this->master->query("CREATE TABLE IF NOT EXISTS `{$dbName}`.`{$tbl}` LIKE `{$templateDb}`.`{$tbl}`");
+        if (!preg_match('/^[a-zA-Z0-9_]+$/', $templateDb) || $templateDb === $dbName || $templateDb === (defined('NOS_MASTER_DB') ? NOS_MASTER_DB : 'nos_saas_master')) {
+            return ['status' => false, 'message' => 'Database template SaaS tidak valid.'];
         }
-
-        // 2. Seed essential reference tables (groups, setting, master_tp, master_smt, admin user)
-        foreach (['groups', 'master_tp', 'master_smt', 'level_guru'] as $refTbl) {
-            if ((int)$this->master->query("SELECT COUNT(*) c FROM `{$dbName}`.`{$refTbl}`")->row()->c === 0) {
-                $this->master->query("INSERT IGNORE INTO `{$dbName}`.`{$refTbl}` SELECT * FROM `{$templateDb}`.`{$refTbl}`");
+        $exists = $this->master->query('SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?', [$dbName])->row();
+        if ($exists) {
+            return ['status' => false, 'message' => 'Database tujuan sudah ada dan harus direkonsiliasi sebelum provisioning ulang.'];
+        }
+        $template = $this->master->query('SELECT SCHEMA_NAME FROM INFORMATION_SCHEMA.SCHEMATA WHERE SCHEMA_NAME = ?', [$templateDb])->row();
+        if (!$template) {
+            return ['status' => false, 'message' => 'Database template tenant tidak ditemukan.'];
+        }
+        $tables = $this->master->query("SHOW FULL TABLES FROM `{$templateDb}` WHERE Table_type = 'BASE TABLE'");
+        if (!$tables) throw new RuntimeException('Daftar tabel template tenant tidak dapat dibaca.');
+        $tableRows = $tables->result_array();
+        $tableNames = array_map(static function ($row) { return (string)reset($row); }, $tableRows);
+        foreach (['groups', 'master_tp', 'master_smt', 'level_guru', 'setting', 'users', 'users_groups'] as $requiredTable) {
+            if (!in_array($requiredTable, $tableNames, true)) {
+                return ['status' => false, 'message' => "Template tenant belum lengkap: tabel {$requiredTable} tidak ditemukan."];
             }
         }
-        $this->master->query("INSERT INTO `{$dbName}`.`setting` (id_setting, sekolah, nama_aplikasi, jenjang, satuan_pendidikan) VALUES (1, ?, 'NOS', 3, 2) ON DUPLICATE KEY UPDATE sekolah = VALUES(sekolah)", [$nama]);
 
-        $adminUser = trim((string)($in['admin_username'] ?? 'admin')) ?: 'admin';
-        $adminPass = (string)($in['admin_password'] ?? 'admin123') ?: 'admin123';
-        $hash      = password_hash($adminPass, PASSWORD_BCRYPT);
-        $this->master->query("INSERT IGNORE INTO `{$dbName}`.`users` (id, ip_address, username, password, email, created_on, active, first_name) VALUES (1, '127.0.0.1', ?, ?, ?, UNIX_TIMESTAMP(), 1, 'Administrator')", [$adminUser, $hash, $adminUser . '@' . $sub]);
-        $this->master->query("INSERT IGNORE INTO `{$dbName}`.`users_groups` (user_id, group_id) VALUES (1, 1)");
-
-        // 3. Register in nos_saas_master
-        $this->master->insert('saas_tenants', [
-            'kode_tenant'   => $kode,
-            'nama_sekolah'  => $nama,
-            'db_name'       => $dbName,
-            'package_id'    => $pkgId,
-            'status'        => $status,
-            'trial_ends_at' => $status === 'trial' ? $exp : null,
-            'expired_at'    => $exp,
-        ]);
-        $tenantId = (int)$this->master->insert_id();
-
-        $this->master->insert('saas_domains', [
-            'tenant_id'        => $tenantId,
-            'domain'           => $sub,
-            'is_primary'       => 1,
-            'is_custom_domain' => 0,
-            'ssl_status'       => 'active',
-        ]);
-
-        if ($cust !== '') {
-            $this->master->insert('saas_domains', [
-                'tenant_id'         => $tenantId,
-                'domain'            => $cust,
-                'is_primary'        => 0,
-                'is_custom_domain'  => 1,
-                'ssl_status'        => 'pending',
-                'domain_expires_at' => date('Y-m-d', strtotime('+1 year')),
-                'domain_price_sell' => (int)($in['domain_price_sell'] ?? 450000),
-            ]);
-        }
-
-        // 4. Create isolated upload folder
         $upDir = FCPATH . 'uploads/tenants/' . $kode;
-        if (!is_dir($upDir)) {
-            @mkdir($upDir, 0775, true);
+        if (file_exists($upDir)) return ['status' => false, 'message' => 'Folder tenant sudah ada dan harus direkonsiliasi sebelum provisioning ulang.'];
+
+        $databaseCreated = false;
+        $uploadDirCreated = false;
+        $transactionStarted = false;
+        try {
+            if (!$this->master->query("CREATE DATABASE `{$dbName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")) {
+                throw new RuntimeException('Database tenant tidak dapat dibuat.');
+            }
+            $databaseCreated = true;
+            foreach ($tableNames as $tableName) {
+                if (!preg_match('/^[a-zA-Z0-9_]+$/', $tableName) || !$this->master->query("CREATE TABLE `{$dbName}`.`{$tableName}` LIKE `{$templateDb}`.`{$tableName}`")) {
+                    throw new RuntimeException('Skema database tenant gagal disalin.');
+                }
+            }
+            $this->cloneForeignKeys($templateDb, $dbName, $tableNames);
+
+            foreach (['groups', 'master_tp', 'master_smt', 'level_guru'] as $refTbl) {
+                $count = $this->master->query("SELECT COUNT(*) c FROM `{$dbName}`.`{$refTbl}`")->row();
+                if (!$count) throw new RuntimeException("Tabel referensi {$refTbl} tidak dapat diperiksa.");
+                if ((int)$count->c === 0 && !$this->master->query("INSERT IGNORE INTO `{$dbName}`.`{$refTbl}` SELECT * FROM `{$templateDb}`.`{$refTbl}`")) {
+                    throw new RuntimeException("Data referensi {$refTbl} gagal disalin.");
+                }
+            }
+            if (!$this->master->query("INSERT INTO `{$dbName}`.`setting` (id_setting, sekolah, nama_aplikasi, jenjang, satuan_pendidikan) VALUES (1, ?, 'NOS', 3, 2) ON DUPLICATE KEY UPDATE sekolah = VALUES(sekolah)", [$nama])) {
+                throw new RuntimeException('Profil sekolah tenant gagal disiapkan.');
+            }
+            $hash = password_hash($adminPass, PASSWORD_DEFAULT);
+            if (!$this->master->query("INSERT INTO `{$dbName}`.`users` (id, ip_address, username, password, email, created_on, active, first_name) VALUES (1, '127.0.0.1', ?, ?, ?, UNIX_TIMESTAMP(), 1, 'Administrator')", [$adminUser, $hash, $adminUser . '@' . $sub])) {
+                throw new RuntimeException('Akun administrator tenant gagal dibuat.');
+            }
+            if (!$this->master->query("INSERT INTO `{$dbName}`.`users_groups` (user_id, group_id) VALUES (1, 1)")) {
+                throw new RuntimeException('Hak akses administrator tenant gagal dibuat.');
+            }
+
+            if (!mkdir($upDir, 0775, true)) throw new RuntimeException('Folder upload tenant tidak dapat dibuat.');
+            $uploadDirCreated = true;
+            $this->master->trans_begin();
+            $transactionStarted = true;
+            if (!$this->master->insert('saas_tenants', [
+                'kode_tenant' => $kode,
+                'nama_sekolah' => $nama,
+                'db_name' => $dbName,
+                'package_id' => $pkgId,
+                'status' => 'trial',
+                'trial_ends_at' => $exp,
+                'expired_at' => $exp,
+            ])) throw new RuntimeException('Data tenant gagal didaftarkan.');
+            $tenantId = (int)$this->master->insert_id();
+            if (!$this->master->insert('saas_domains', [
+                'tenant_id' => $tenantId,
+                'domain' => $sub,
+                'is_primary' => 1,
+                'is_custom_domain' => 0,
+                'ssl_status' => 'active',
+            ])) throw new RuntimeException('Domain tenant gagal didaftarkan.');
+            if ($actor && !$this->master->insert('saas_owner_audit_logs', [
+                'actor_id' => (int)$actor->id,
+                'actor_role' => (string)$actor->role,
+                'action' => 'tenant_provision',
+                'target_type' => 'tenant',
+                'target_id' => (string)$tenantId,
+                'reason' => 'Tenant baru diprovision melalui cockpit.',
+                'ip_address' => isset($_SERVER['REMOTE_ADDR']) ? (string)$_SERVER['REMOTE_ADDR'] : null,
+                'details_json' => json_encode(['kode_tenant' => $kode, 'domain' => $sub, 'db_name' => $dbName], JSON_UNESCAPED_UNICODE),
+            ])) throw new RuntimeException('Audit provisioning tenant gagal dicatat.');
+            if (!$this->master->trans_status()) throw new RuntimeException('Metadata tenant gagal disimpan.');
+            if (!$this->master->trans_commit()) throw new RuntimeException('Commit metadata tenant gagal.');
+            $transactionStarted = false;
+        } catch (Throwable $e) {
+            if ($transactionStarted) $this->master->trans_rollback();
+            $cleanupComplete = true;
+            if ($databaseCreated && !$this->master->query("DROP DATABASE `{$dbName}`")) $cleanupComplete = false;
+            if ($uploadDirCreated && is_dir($upDir) && !rmdir($upDir)) $cleanupComplete = false;
+            log_message('error', 'SaaS tenant provisioning failed: ' . $e->getMessage());
+            $message = $cleanupComplete
+                ? 'Provisioning gagal; resource yang dibuat telah dibersihkan. Periksa log server untuk detail.'
+                : 'Provisioning gagal dan pembersihan resource belum lengkap. Jangan mencoba ulang sebelum pemeriksaan manual.';
+            return ['status' => false, 'message' => $message];
         }
 
         return [
             'status'    => true,
             'tenant_id' => $tenantId,
             'db_name'   => $dbName,
-            'message'   => "Sekolah '{$nama}' berhasil di-provision! Database: {$dbName}, Domain: {$sub}, Admin: {$adminUser}.",
+            'domain'    => $sub,
+            'ssl_status' => 'active',
+            'message'   => "Sekolah '{$nama}' berhasil diprovision sebagai trial. Bagikan kredensial admin melalui kanal terpisah.",
         ];
+    }
+
+    private function cloneForeignKeys(string $templateDb, string $tenantDb, array $tableNames): void
+    {
+        $query = $this->master->query(
+            'SELECT k.TABLE_NAME,k.CONSTRAINT_NAME,k.COLUMN_NAME,k.REFERENCED_TABLE_NAME,k.REFERENCED_COLUMN_NAME,k.ORDINAL_POSITION,r.UPDATE_RULE,r.DELETE_RULE
+             FROM information_schema.KEY_COLUMN_USAGE k
+             JOIN information_schema.REFERENTIAL_CONSTRAINTS r
+               ON r.CONSTRAINT_SCHEMA=k.CONSTRAINT_SCHEMA AND r.CONSTRAINT_NAME=k.CONSTRAINT_NAME AND r.TABLE_NAME=k.TABLE_NAME
+             WHERE k.CONSTRAINT_SCHEMA=? AND k.REFERENCED_TABLE_NAME IS NOT NULL
+             ORDER BY k.TABLE_NAME,k.CONSTRAINT_NAME,k.ORDINAL_POSITION',
+            [$templateDb]
+        );
+        if (!$query) throw new RuntimeException('Foreign key template tenant tidak dapat dibaca.');
+        $constraints = [];
+        foreach ($query->result_array() as $row) {
+            $table = (string)$row['TABLE_NAME'];
+            $name = (string)$row['CONSTRAINT_NAME'];
+            $referencedTable = (string)$row['REFERENCED_TABLE_NAME'];
+            $key = $table . "\0" . $name;
+            if (!isset($constraints[$key])) {
+                $constraints[$key] = [
+                    'table' => $table,
+                    'name' => $name,
+                    'referenced_table' => $referencedTable,
+                    'update_rule' => strtoupper((string)$row['UPDATE_RULE']),
+                    'delete_rule' => strtoupper((string)$row['DELETE_RULE']),
+                    'columns' => [],
+                    'referenced_columns' => [],
+                ];
+            }
+            $constraints[$key]['columns'][] = (string)$row['COLUMN_NAME'];
+            $constraints[$key]['referenced_columns'][] = (string)$row['REFERENCED_COLUMN_NAME'];
+        }
+
+        $rules = ['CASCADE', 'RESTRICT', 'SET NULL', 'NO ACTION'];
+        foreach ($constraints as $constraint) {
+            if (!preg_match('/^[a-zA-Z0-9_]+$/', $constraint['table'])
+                || !preg_match('/^[a-zA-Z0-9_]+$/', $constraint['name'])
+                || !preg_match('/^[a-zA-Z0-9_]+$/', $constraint['referenced_table'])
+                || !in_array($constraint['table'], $tableNames, true)
+                || !in_array($constraint['referenced_table'], $tableNames, true)
+                || !in_array($constraint['update_rule'], $rules, true)
+                || !in_array($constraint['delete_rule'], $rules, true)) {
+                throw new RuntimeException('Definisi foreign key template tenant tidak valid.');
+            }
+            foreach (array_merge($constraint['columns'], $constraint['referenced_columns']) as $column) {
+                if (!preg_match('/^[a-zA-Z0-9_]+$/', $column)) {
+                    throw new RuntimeException('Kolom foreign key template tenant tidak valid.');
+                }
+            }
+            $columns = '`' . implode('`,`', $constraint['columns']) . '`';
+            $referencedColumns = '`' . implode('`,`', $constraint['referenced_columns']) . '`';
+            $sql = "ALTER TABLE `{$tenantDb}`.`{$constraint['table']}` ADD CONSTRAINT `{$constraint['name']}` "
+                . "FOREIGN KEY ({$columns}) REFERENCES `{$tenantDb}`.`{$constraint['referenced_table']}` ({$referencedColumns}) "
+                . "ON UPDATE {$constraint['update_rule']} ON DELETE {$constraint['delete_rule']}";
+            if (!$this->master->query($sql)) {
+                throw new RuntimeException('Foreign key tenant gagal disalin.');
+            }
+        }
     }
 
     public function updateTenant($id, array $in)

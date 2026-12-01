@@ -18,6 +18,10 @@ class Api_v1_saasowner extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+        if (!defined('NOS_IS_OWNER') || NOS_IS_OWNER !== true) {
+            $this->output->set_status_header(404)->set_content_type('application/json')->set_output('{"success":false,"code":"NOT_FOUND","message":"Endpoint tidak ditemukan."}')->_display();
+            exit;
+        }
         $this->load->library('Saas_backoffice_service',null,'saas_backoffice');
         $this->load->library('Saas_accounting_service',null,'saas_accounting');
         $this->load->library('Saas_legal_doc_service',null,'saas_legal');
@@ -35,10 +39,14 @@ class Api_v1_saasowner extends CI_Controller
     protected function actor(): object
     {
         $id=(int)$this->session->userdata('nos_saas_owner_id');
-        $role=(string)$this->session->userdata('nos_saas_owner_role');
-        $nama=(string)$this->session->userdata('nos_saas_owner_nama');
         if($id<=0)throw new RuntimeException('UNAUTHENTICATED');
-        return (object)['id'=>$id,'role'=>$role!==''?$role:'owner','nama'=>$nama!==''?$nama:'SaaS Internal'];
+        $actor=$this->saas_backoffice->ownerActor($id);
+        if(!$actor){
+            $this->session->unset_userdata(['nos_saas_owner_id','nos_saas_owner_role','nos_saas_owner_nama']);
+            throw new RuntimeException('UNAUTHENTICATED');
+        }
+        $this->session->set_userdata(['nos_saas_owner_role'=>$actor->role,'nos_saas_owner_nama'=>$actor->nama]);
+        return $actor;
     }
 
     protected function respond(callable$c,string$message='OK',int$code=200): void
@@ -54,10 +62,46 @@ class Api_v1_saasowner extends CI_Controller
     public function login()
     {
         $this->requirePost();$in=$this->getJsonInput();
-        $user=$this->saas_backoffice->authenticate((string)($in['username']??''),(string)($in['password']??''));
-        if(!$user)$this->sendError(401,'UNAUTHENTICATED','Username atau password cockpit SaaS salah.');
+        $username=(string)($in['username']??'');
+        try{$rateKey=$this->saas_backoffice->checkOwnerLoginRateLimit($username,(string)$this->input->ip_address());}
+        catch(Public_exception$e){$this->sendError($e->httpStatus(),$e->errorCode(),$e->getMessage());}
+        $user=$this->saas_backoffice->authenticate($username,(string)($in['password']??''));
+        if(!$user){
+            $this->saas_backoffice->recordOwnerLoginFailure($rateKey);
+            $this->sendError(401,'UNAUTHENTICATED','Username atau password cockpit SaaS salah.');
+        }
+        $this->saas_backoffice->clearOwnerLoginFailures($rateKey);
+        $this->session->sess_regenerate(true);
         $this->session->set_userdata(['nos_saas_owner_id'=>(int)$user->id,'nos_saas_owner_role'=>$user->role,'nos_saas_owner_nama'=>$user->nama]);
         $this->sendSuccess(['id'=>(int)$user->id,'role'=>$user->role,'nama'=>$user->nama],'Login cockpit SaaS berhasil.');
+    }
+
+    public function tenantOptions()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->respond(function()use($actor){
+            $this->saas_backoffice->assertRole($actor,['owner']);
+            $this->load->model('Saasowner_model','saasowner_model');
+            $packages=array_map(static function($p){return['id'=>(int)$p->id,'nama'=>(string)$p->nama,'harga_bulanan'=>(int)$p->harga_bulanan];},$this->saasowner_model->getPackages());
+            return[
+                'packages'=>$packages,
+                'base_domain'=>defined('NOS_SAAS_BASE_DOMAIN')?(string)NOS_SAAS_BASE_DOMAIN:'',
+                'wildcard_tls_ready'=>defined('NOS_TENANT_WILDCARD_READY')&&NOS_TENANT_WILDCARD_READY==='true',
+            ];
+        },'Opsi provisioning tenant dimuat.');
+    }
+
+    public function tenantProvision()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->requirePost();
+        $this->respond(function()use($actor){
+            $this->saas_backoffice->assertRole($actor,['owner']);
+            $this->load->model('Saasowner_model','saasowner_model');
+            $result=$this->saasowner_model->provisionTenant($this->getJsonInput(),$actor);
+            if(empty($result['status']))throw new RuntimeException((string)($result['message']??'Provisioning tenant gagal.'));
+            return$result;
+        },'Tenant baru berhasil diprovision.',201);
     }
 
     public function bootstrap()
