@@ -3,7 +3,7 @@ import { Navigate, Route, Routes } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { apiFetch } from '../lib/api-client'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
-import { canAccessModule, defaultModuleForBoot, modulePaths } from '../lib/permissions'
+import { canAccessModule } from './permissions'
 import AppShell from './AppShell'
 import { ProtectedRoute } from './ProtectedRoute'
 import ExecutiveDashboardPage from '../features/eksekutif/ExecutiveDashboardPage'
@@ -32,6 +32,7 @@ const PublicApp = lazy(() => import('../features/public/PublicApp'))
 const SiswaPortal = lazy(() => import('../features/siswa/SiswaPortal'))
 const OrangtuaPortal = lazy(() => import('../features/orangtua/OrangtuaPortal'))
 const SaasOwnerPage = lazy(() => import('../features/saasowner/SaasOwnerPage'))
+const HomeLauncherPage = lazy(() => import('../features/home/HomeLauncherPage'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -51,7 +52,6 @@ function AuthenticatedApp() {
         <p className="mb-4 text-sm text-[var(--muted)]">{(error as Error | null)?.message ?? 'Terjadi kesalahan.'}</p>
         <div className="flex justify-center gap-2">
           <button onClick={() => refetch()} className="cursor-pointer rounded-lg bg-teal-nos px-4 py-2 text-sm font-semibold text-white">Coba Lagi</button>
-          <a href="/dashboard" className="rounded-lg border border-[var(--border)] px-4 py-2 text-sm font-semibold">Tampilan Klasik</a>
         </div>
       </div>
     )
@@ -60,16 +60,16 @@ function AuthenticatedApp() {
   const guarded = (module: PermissionModule, node: ReactNode, ability: keyof ModulePermission = 'view') => (
     <ProtectedRoute boot={data} module={module} ability={ability}>{node}</ProtectedRoute>
   )
-  const landingModule = defaultModuleForBoot(data)
-
   return (
     <Routes>
       <Route element={<AppShell boot={data} />}>
         <Route
           index
-          element={landingModule
-            ? <Navigate to={modulePaths[landingModule]} replace />
-            : guarded('eksekutif', <ExecutiveDashboardPage boot={data} />)}
+          element={data.user.role === 'siswa'
+            ? <Navigate to="siswa" replace />
+            : data.user.role === 'orangtua'
+              ? <Navigate to="orangtua" replace />
+              : <Suspense fallback={<PageFallback />}><HomeLauncherPage boot={data} /></Suspense>}
         />
         <Route path="eksekutif" element={guarded('eksekutif', <ExecutiveDashboardPage boot={data} />)} />
         <Route

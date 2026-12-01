@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
 import { FileText, Brain, BookOpen, Stethoscope, ShieldCheck } from 'lucide-react'
 import type { BootstrapData } from '../../types/api'
-import { PageHeader } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import SuratTab from './SuratTab'
 import DiagnostikTab from './DiagnostikTab'
 import TahfidzTab from './TahfidzTab'
@@ -12,21 +13,23 @@ type Tab = 'surat' | 'diagnostik' | 'tahfidz' | 'layanan' | 'akreditasi'
 
 export default function OperasionalPage({ boot }: { boot: BootstrapData }) {
   const p = boot.user.permissions.operasional
-  const [tab, setTab] = useState<Tab>('surat')
-  const tabs: Array<{ id: Tab; label: string; icon: React.ReactNode; show: boolean }> = [
-    { id: 'surat', label: 'E-Surat & Disposisi', icon: <FileText size={15} />, show: p.surat_view },
-    { id: 'diagnostik', label: 'Diagnostik & Remedial', icon: <Brain size={15} />, show: p.diagnostik },
-    { id: 'tahfidz', label: 'Tahfidz & Karakter', icon: <BookOpen size={15} />, show: p.tahfidz },
-    { id: 'layanan', label: 'UKS & Kantin', icon: <Stethoscope size={15} />, show: p.uks_manage || p.kantin_manage },
-    { id: 'akreditasi', label: 'Akreditasi', icon: <ShieldCheck size={15} />, show: p.akreditasi },
+  const [searchParams] = useSearchParams()
+  const tabs: Array<{ id: Tab; label: string; icon: LucideIcon; show: boolean }> = [
+    { id: 'surat', label: 'E-Surat & Disposisi', icon: FileText, show: p.surat_view },
+    { id: 'diagnostik', label: 'Diagnostik & Remedial', icon: Brain, show: p.diagnostik },
+    { id: 'tahfidz', label: 'Tahfidz & Karakter', icon: BookOpen, show: p.tahfidz },
+    { id: 'layanan', label: 'UKS & Kantin', icon: Stethoscope, show: p.uks_manage || p.kantin_manage },
+    { id: 'akreditasi', label: 'Akreditasi', icon: ShieldCheck, show: p.akreditasi },
   ]
-  const active = tabs.find((item) => item.id === tab && item.show) ? tab : tabs.find((item) => item.show)?.id
+  const requestedTab = searchParams.get('tab')
+  const active = tabs.find((item) => item.id === requestedTab && item.show)?.id ?? null
+  const items = tabs.filter((item) => item.show).map((item) => ({
+    id: item.id, label: item.label, description: `Kelola ${item.label.toLowerCase()} sekolah.`,
+    icon: item.icon, content: null,
+  }))
   return (
     <div className="space-y-5">
-      <PageHeader title="Operasional Sekolah" description="E-Surat, diagnostik/remedial, tahfidz, UKS/kantin, dan akreditasi dalam satu ruang kerja." />
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">
-        {tabs.filter((item) => item.show).map((item) => <button key={item.id} onClick={() => setTab(item.id)} className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold ${active === item.id ? 'bg-teal-nos text-white' : 'border border-[var(--border)]'}`}>{item.icon}{item.label}</button>)}
-      </div>
+      <ModuleHub title="Operasional Sekolah" description="E-Surat, diagnostik/remedial, tahfidz, UKS/kantin, dan akreditasi dalam satu ruang kerja." items={items} />
       {active === 'surat' && <SuratTab canManage={p.surat_manage} />}
       {active === 'diagnostik' && <DiagnostikTab />}
       {active === 'tahfidz' && <TahfidzTab />}

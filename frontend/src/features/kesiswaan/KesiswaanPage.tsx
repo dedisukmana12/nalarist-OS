@@ -1,10 +1,12 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { BookOpenCheck, BriefcaseBusiness, ClipboardCheck, Flag, HeartPulse, LockKeyhole, Pencil, Plus, Printer, RefreshCw, Search, ShieldAlert, Trash2, Trophy, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { printTables } from '../../lib/print'
 import type { BootstrapData } from '../../types/api'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
@@ -62,14 +64,12 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
   const { toast } = useToast()
   const terms = boot.school.terminology
   const labels = { ...resourceLabels, osim: `${terms.student_organization} & Kegiatan`, matsama: terms.orientation }
-  const [tab, setTab] = useState<Resource>('prestasi')
+  const [searchParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [activeResource, setActiveResource] = useState<Resource | null>(null)
   const [editId, setEditId] = useState(0)
   const [forms, setForms] = useState(defaultForms)
   const [deleteTarget, setDeleteTarget] = useState<{ resource: Resource; id: number; label: string } | null>(null)
-  const [showPkl, setShowPkl] = useState(false)
-  const [showSafety, setShowSafety] = useState(false)
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['kesiswaan-overview'],
@@ -187,37 +187,44 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
       { key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_lomba ?? row.nama_kegiatan ?? row.judul_keterangan ?? row.nama_program ?? row.materi ?? row.materi_latihan ?? row.kode_kasus ?? row.id)) },
     ]
   }
-  const statCards = [
-    { label: 'Talenta & Prestasi (OMI)', value: data.stats.prestasi_total.toLocaleString('id-ID'), hint: `${data.stats.prestasi_juara} raihan juara • KSM & MYRES`, icon: Trophy, tone: 'text-slate-900 dark:text-white' },
-    { label: `${terms.student_organization} & Ekstrakurikuler`, value: (data.stats.osim_pengurus + data.stats.osim_kegiatan).toLocaleString('id-ID'), hint: `${data.stats.ekstra_total} ekskul • ${data.stats.jurnal_ekskul} jurnal latihan`, icon: Flag, tone: 'text-teal-nos' },
-    { label: 'PIP, Beasiswa & UKS', value: (data.stats.pip_total + data.stats.uks_total + data.stats.mutasi_total).toLocaleString('id-ID'), hint: `${data.stats.pip_total} PIP/Beasiswa • ${data.stats.uks_total} layanan UKS`, icon: HeartPulse, tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Program Kerja Kesiswaan', value: `${data.proker_stats.avg_persen}%`, hint: `${data.proker_stats.selesai} dari ${data.proker_stats.total} proker tuntas`, icon: ClipboardCheck, tone: 'text-amber-600 dark:text-amber-400' },
+  const tabs: Array<{ id: Resource; label: string; icon: typeof Trophy; count: number }> = [
+    { id: 'prestasi', label: 'Talenta & Prestasi', icon: Trophy, count: data.prestasi_list.length },
+    { id: 'osim', label: `${terms.student_organization} & Kegiatan`, icon: Flag, count: data.osim_list.length },
+    { id: 'layanan', label: 'Layanan Siswa', icon: HeartPulse, count: data.layanan_list.length },
+    { id: 'proker', label: 'Program Kerja', icon: ClipboardCheck, count: data.proker_list.length },
+    { id: 'jurnal', label: 'Jurnal Ekskul', icon: BookOpenCheck, count: data.jurnal_list.length },
+    { id: 'matsama', label: terms.orientation, icon: Users, count: data.matsama_list.length },
+    ...(data.can_view_sensitive ? [{ id: 'tppk' as Resource, label: 'Kasus TPPK', icon: ShieldAlert, count: data.tppk_list.length }] : []),
   ]
-  const tabs: Array<{ id: Resource; label: string; icon: ReactNode; count: number }> = [
-    { id: 'prestasi', label: 'Talenta & Prestasi', icon: <Trophy size={14} />, count: data.prestasi_list.length },
-    { id: 'osim', label: `${terms.student_organization} & Kegiatan`, icon: <Flag size={14} />, count: data.osim_list.length },
-    { id: 'layanan', label: 'Layanan Siswa', icon: <HeartPulse size={14} />, count: data.layanan_list.length },
-    { id: 'proker', label: 'Program Kerja', icon: <ClipboardCheck size={14} />, count: data.proker_list.length },
-    { id: 'jurnal', label: 'Jurnal Ekskul', icon: <BookOpenCheck size={14} />, count: data.jurnal_list.length },
-    { id: 'matsama', label: terms.orientation, icon: <Users size={14} />, count: data.matsama_list.length },
-    ...(data.can_view_sensitive ? [{ id: 'tppk' as Resource, label: 'TPPK', icon: <ShieldAlert size={14} />, count: data.tppk_list.length }] : []),
+  const moduleItems = [
+    ...tabs.map((item) => ({
+      id: item.id, label: item.label, description: `Kelola ${item.label.toLowerCase()} dan data terkait.`,
+      icon: item.icon, badge: item.count, content: null,
+    })),
+    ...(terms.industry_internship ? [{ id: 'pkl', label: terms.industry_internship, description: 'Pantau penempatan dan kegiatan praktik kerja lapangan.', icon: BriefcaseBusiness, content: null }] : []),
+    ...(data.can_view_sensitive ? [{ id: 'safety', label: 'Monitor Keselamatan', description: 'Tinjau laporan keselamatan yang dibatasi sesuai akses.', icon: ShieldAlert, content: null }] : []),
   ]
+  const requestedTab = searchParams.get('tab')
+  const tab = tabs.find((item) => item.id === requestedTab)?.id ?? null
+  const showPkl = requestedTab === 'pkl' && Boolean(terms.industry_internship)
+  const showSafety = requestedTab === 'safety' && data.can_view_sensitive
+  const selectedModule = moduleItems.some((item) => item.id === requestedTab)
+
+  const moduleActions = selectedModule ? <>
+    <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
+    {data.can_manage && <>
+      <Button size="sm" variant="outline" onClick={printLaporan}><Printer size={13} /> Cetak Laporan</Button>
+      {tab === 'proker' && <Button size="sm" variant="outline" onClick={printProker}><Printer size={13} /> Cetak Proker</Button>}
+      {tab === 'osim' && <Button size="sm" variant="outline" onClick={printOsim}><Printer size={13} /> Cetak SK {terms.student_organization}</Button>}
+    </>}
+    {tab && canWrite(tab) && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {labels[tab]}</Button>}
+  </> : undefined
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Trophy size={22} className="text-teal-nos" /> Kesiswaan, Talenta &amp; {terms.student_organization}</span>} description={`Program kerja, prestasi, ${terms.student_organization}, layanan siswa, ${terms.orientation}, jurnal ekskul, dan TPPK.`} actions={<>
-      <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
-      {data.can_manage && <><Button size="sm" variant="outline" onClick={printLaporan}><Printer size={13} /> Cetak Laporan</Button>{tab === 'proker' && <Button size="sm" variant="outline" onClick={printProker}><Printer size={13} /> Cetak Proker</Button>}{tab === 'osim' && <Button size="sm" variant="outline" onClick={printOsim}><Printer size={13} /> Cetak SK {terms.student_organization}</Button>}</>}
-      {canWrite(tab) && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {labels[tab]}</Button>}
-    </>} />
-
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
-
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
-      {tabs.map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon} {item.label} ({item.count})</Button>)}
-      {terms.industry_internship && <Button size="sm" variant={showPkl ? 'primary' : 'outline'} onClick={() => setShowPkl((current) => !current)}><BriefcaseBusiness size={14} /> {terms.industry_internship}</Button>}
-      {data.can_view_sensitive && <Button size="sm" variant={showSafety ? 'primary' : 'outline'} onClick={() => setShowSafety((current) => !current)}><ShieldAlert size={14} /> Monitor Keselamatan</Button>}
+    <ModuleHub title={`Kesiswaan, Talenta & ${terms.student_organization}`} description={`Program kerja, prestasi, ${terms.student_organization}, layanan siswa, ${terms.orientation}, jurnal ekskul, dan TPPK.`} items={moduleItems} actions={moduleActions} />
+    {selectedModule && <div className="flex flex-wrap items-center gap-2">
       <div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data kesiswaan..." className="pl-8" /></div>
-    </div>
+    </div>}
 
     {showPkl && terms.industry_internship && <PklTab students={data.siswa_options} canManage={data.can_manage} />}
     {showSafety && data.can_view_sensitive && <StaffSafetyPanel />}

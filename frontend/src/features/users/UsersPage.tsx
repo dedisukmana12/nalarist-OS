@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import type { LucideIcon } from 'lucide-react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Download, GraduationCap, KeyRound, Link2, Pencil, Plus, Power, RefreshCw, Search, ShieldCheck, Trash2, UserCheck, UserPlus, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn, type PaginationState } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
@@ -42,7 +45,10 @@ const tabLabels: Record<Tab, string> = { all: 'Semua / Staf & Admin', guru: 'Aku
 
 export default function UsersPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient(); const { toast } = useToast()
-  const [tab, setTab] = useState<Tab>('all')
+  const [searchParams] = useSearchParams()
+  const requestedTab = searchParams.get('tab')
+  const showWorkspace = Object.prototype.hasOwnProperty.call(tabLabels, requestedTab ?? '')
+  const tab: Tab = showWorkspace ? requestedTab as Tab : 'all'
   const [roleFilter, setRoleFilter] = useState('')
   const [statusFilter, setStatusFilter] = useState('')
   const [search, setSearch] = useState('')
@@ -66,6 +72,11 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
   const [credential, setCredential] = useState<{ username: string; password: string } | null>(null)
   const [generateResult, setGenerateResult] = useState<GenerateResult | null>(null)
   const [confirm, setConfirm] = useState<ConfirmAction | null>(null)
+
+  useEffect(() => {
+    setPage(1); setUnlinkedPage(1); setAlumniPage(1); setSearch(''); setUnlinkedSearch(''); setAlumniSearch('')
+    setStatusFilter(''); setClassFilter(0); setSelectedIds([]); setAlumniYear(''); setAlumniVerification(''); setAlumniStatus('')
+  }, [requestedTab])
 
   const effectiveRole = tab === 'guru' ? 'guru' : tab === 'siswa' ? 'siswa' : tab === 'orangtua' ? 'orangtua' : roleFilter
   const usersQ = useQuery({
@@ -144,10 +155,6 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
     onSuccess: (res) => { toast(res.message, 'success'); invalidateUsers(); setConfirm(null) }, onError: (err: Error) => toast(err.message, 'error'),
   })
 
-  function switchTab(next: Tab) {
-    setTab(next); setPage(1); setUnlinkedPage(1); setAlumniPage(1); setSearch(''); setUnlinkedSearch(''); setAlumniSearch('')
-    setStatusFilter(''); setClassFilter(0); setSelectedIds([]); setAlumniYear(''); setAlumniVerification(''); setAlumniStatus('')
-  }
   function openUserForm(user: UserRow | null) { setUserForm(user); setUserFormOpen(true) }
   function requestReset(user: UserRow) { setResetDialog(user); setNewPassword(''); setGenerateReset(false) }
   function runConfirm() {
@@ -185,17 +192,17 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
   if (loading) return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-80" /></div>
   if (error) return <Card className="mx-auto mt-10 max-w-md p-6 text-center"><div className="mb-1 font-bold text-rose-600">Gagal memuat manajemen akun</div><p className="mb-4 text-sm text-[var(--muted)]">{(error as Error).message}</p><Button onClick={() => tab === 'alumni' ? alumniQ.refetch() : usersQ.refetch()}>Coba Lagi</Button></Card>
 
-  const stats = tab === 'alumni' && alumniPayload ? [
-    { label: 'Total Alumni', value: alumniPayload.metrics.total_alumni, hint: `${alumniPayload.metrics.total_linked} tertaut ke siswa`, icon: GraduationCap },
-    { label: 'Verified Alumni', value: alumniPayload.metrics.total_verified, hint: 'Badge verifikasi aktif', icon: ShieldCheck },
-    { label: 'Akses Aktif', value: alumniPayload.metrics.total_active, hint: `${alumniPayload.metrics.total_blocked} ditangguhkan`, icon: UserCheck },
-    { label: 'Total Akun Sistem', value: usersPayload?.stats.total_users ?? 0, hint: `${usersPayload?.stats.active_users ?? 0} aktif`, icon: Users },
-  ] : usersPayload ? [
-    { label: 'Total Akun', value: usersPayload.stats.total_users, hint: `${usersPayload.stats.active_users} aktif • ${usersPayload.stats.inactive_users} nonaktif`, icon: Users },
-    { label: 'Admin & Staf', value: usersPayload.stats.by_role.admin + usersPayload.stats.by_role.guru_staff, hint: `${usersPayload.stats.by_role.admin} admin • ${usersPayload.stats.by_role.guru_staff} staf`, icon: ShieldCheck },
-    { label: 'Akun Siswa', value: usersPayload.stats.by_role.siswa, hint: 'Portal siswa dan CBT', icon: UserCheck },
-    { label: 'Akun Orang Tua', value: usersPayload.stats.by_role.orangtua, hint: 'Portal wali murid', icon: KeyRound },
-  ] : []
+  const moduleTabs: Array<{ id: Tab; label: string; description: string; icon: LucideIcon; badge?: number }> = [
+    { id: 'all', label: 'Semua / Staf & Admin', description: 'Kelola seluruh akun dan hak akses sistem.', icon: Users, badge: usersPayload?.stats.total_users },
+    { id: 'guru', label: 'Akun Guru', description: 'Kelola akun guru dan tautkan profil yang belum terhubung.', icon: GraduationCap, badge: usersPayload?.stats.by_role.guru_staff },
+    { id: 'siswa', label: 'Akun Siswa', description: 'Kelola akun portal siswa dan CBT.', icon: UserCheck, badge: usersPayload?.stats.by_role.siswa },
+    { id: 'orangtua', label: 'Akun Orang Tua', description: 'Kelola akun wali murid dan relasi anak.', icon: KeyRound, badge: usersPayload?.stats.by_role.orangtua },
+    { id: 'alumni', label: 'Akun Alumni', description: 'Kelola profil, verifikasi, dan akses alumni.', icon: ShieldCheck, badge: usersPayload?.stats.alumni.total_alumni },
+  ]
+  const actions = showWorkspace ? <>
+    <Button size="sm" variant="outline" onClick={() => tab === 'alumni' ? alumniQ.refetch() : usersQ.refetch()} disabled={tab === 'alumni' ? alumniQ.isFetching : usersQ.isFetching}><RefreshCw size={13} /> Muat Ulang</Button>
+    {tab === 'orangtua' ? <Button size="sm" onClick={() => setParentDialog({ user: null })}><Plus size={14} /> Tambah Orang Tua</Button> : tab === 'alumni' ? <Button size="sm" onClick={() => setAlumniDialog({ item: null })}><Plus size={14} /> Tambah Alumni</Button> : <Button size="sm" onClick={() => openUserForm(null)}><Plus size={14} /> Buat Akun</Button>}
+  </> : undefined
 
   const userColumns: Array<DataTableColumn<UserRow>> = [
     { key: 'nama', header: 'Nama & Username', render: (user) => <div><div className="flex items-center gap-1.5 font-bold">{user.nama}{user.id === boot.user.id && <Badge tone="info">ANDA</Badge>}</div><div className="font-mono text-xs text-teal-700 dark:text-teal-300">@{user.username}</div></div> },
@@ -226,20 +233,15 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
   const alumniPagination: PaginationState = { page: alumniPage, totalPages: alumniQ.data?.meta.total_pages ?? 1, total: alumniQ.data?.meta.total, perPage: alumniQ.data?.meta.per_page, onPageChange: setAlumniPage, disabled: alumniQ.isFetching }
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Users size={22} className="text-teal-nos" /> Manajemen Akun & Hak Akses</span>} description="Kelola Admin, Guru, Siswa, Orang Tua, dan Alumni tanpa membuka menu user legacy." actions={<>
-      <Button size="sm" variant="outline" onClick={() => tab === 'alumni' ? alumniQ.refetch() : usersQ.refetch()} disabled={tab === 'alumni' ? alumniQ.isFetching : usersQ.isFetching}><RefreshCw size={13} /> Muat Ulang</Button>
-      {tab === 'orangtua' ? <Button size="sm" onClick={() => setParentDialog({ user: null })}><Plus size={14} /> Tambah Orang Tua</Button> : tab === 'alumni' ? <Button size="sm" onClick={() => setAlumniDialog({ item: null })}><Plus size={14} /> Tambah Alumni</Button> : <Button size="sm" onClick={() => openUserForm(null)}><Plus size={14} /> Buat Akun</Button>}
-    </>} />
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">{stats.map(({ label, value, hint, icon: Icon }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><Icon size={15} className="text-teal-nos" /></div><div className="mt-1 text-2xl font-extrabold">{value.toLocaleString('id-ID')}</div><div className="text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
-    <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">{(Object.keys(tabLabels) as Tab[]).map((key) => <Button key={key} size="sm" variant={tab === key ? 'primary' : 'outline'} onClick={() => switchTab(key)}>{tabLabels[key]}</Button>)}</div>
+    <ModuleHub title="Manajemen Akun & Hak Akses" description="Kelola Admin, Guru, Siswa, Orang Tua, dan Alumni tanpa membuka menu user legacy." items={moduleTabs.map((item) => ({ ...item, content: null }))} actions={actions} />
 
-    {tab !== 'alumni' && usersPayload && <>
+    {showWorkspace && tab !== 'alumni' && usersPayload && <>
       <div className="flex flex-wrap items-center gap-2"><div className="relative min-w-60 flex-1"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Cari username, nama, email..." /></div>{tab === 'all' && <select value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Role</option><option value="guru_staff">Guru & Staf</option>{usersPayload.groups.map((group) => <option key={group.id} value={group.name}>{group.name.toUpperCase()}</option>)}</select>}<select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
       {(tab === 'guru' || tab === 'siswa') && unlinkedQ.data && <Card className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="font-bold">{tab === 'guru' ? 'Guru' : 'Siswa'} Belum Punya Akun</div><div className="text-xs text-[var(--muted)]">Pilih profil lalu generate akun Ion Auth dengan password sementara.</div></div><Button size="sm" disabled={!selectedIds.length} onClick={() => setConfirm({ type: 'generate-bulk', profileType: tab, ids: selectedIds })}><UserPlus size={13} /> Generate {selectedIds.length ? `(${selectedIds.length})` : 'Massal'}</Button></div><div className="mt-3 flex flex-wrap gap-2"><Input className="max-w-sm" value={unlinkedSearch} onChange={(event) => { setUnlinkedSearch(event.target.value); setUnlinkedPage(1); setSelectedIds([]) }} placeholder={`Cari ${tab}...`} />{tab === 'siswa' && <select value={classFilter} onChange={(event) => { setClassFilter(Number(event.target.value)); setUnlinkedPage(1); setSelectedIds([]) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value={0}>Semua Kelas</option>{unlinkedQ.data.data.classes.map((kelas) => <option key={kelas.id_kelas} value={kelas.id_kelas}>{kelas.nama_kelas}</option>)}</select>}</div><div className="mt-3"><DataTable<UnlinkedItem> rows={unlinkedQ.data.data.items} getRowKey={(item) => item.profile_id} loading={unlinkedQ.isFetching} emptyTitle={`Semua ${tab} sudah memiliki akun`} columns={unlinkedColumns} pagination={unlinkedPagination} /></div></Card>}
       <DataTable<UserRow> rows={usersPayload.items} getRowKey={(user) => user.id} loading={usersQ.isFetching} emptyTitle="Tidak ada akun yang sesuai" columns={userColumns} pagination={userPagination} />
     </>}
 
-    {tab === 'alumni' && alumniPayload && <>
+    {showWorkspace && tab === 'alumni' && alumniPayload && <>
       <div className="flex flex-wrap items-center gap-2"><Input className="min-w-60 flex-1" value={alumniSearch} onChange={(event) => { setAlumniSearch(event.target.value); setAlumniPage(1) }} placeholder="Cari nama, HP, instansi, kota..." /><select value={alumniYear} onChange={(event) => { setAlumniYear(event.target.value); setAlumniPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Angkatan</option>{alumniPayload.angkatan.map((year) => <option key={year} value={year}>{year}</option>)}</select><select value={alumniVerification} onChange={(event) => { setAlumniVerification(event.target.value); setAlumniPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Verifikasi</option><option value="1">Verified</option><option value="0">Belum Verified</option></select><select value={alumniStatus} onChange={(event) => { setAlumniStatus(event.target.value); setAlumniPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Status</option><option value="active">Aktif</option><option value="inactive">Ditangguhkan</option></select><Button size="sm" variant="outline" onClick={() => { const params = new URLSearchParams({ search: alumniSearch, tahun_lulus: alumniYear, verification: alumniVerification, status: alumniStatus }); window.location.assign(`/api/v1/users/alumni/export?${params}`) }}><Download size={13} /> Ekspor CSV</Button></div>
       <DataTable<AlumniRow> rows={alumniPayload.items} getRowKey={(item) => item.id} loading={alumniQ.isFetching} emptyTitle="Belum ada profil alumni" columns={alumniColumns} pagination={alumniPagination} />
     </>}

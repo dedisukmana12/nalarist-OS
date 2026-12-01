@@ -1,9 +1,11 @@
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BarChart3, CalendarClock, FolderKanban, LayoutDashboard, MonitorCheck, RefreshCw, Settings2, ShieldCheck } from 'lucide-react'
+import { BarChart3, CalendarClock, FolderKanban, LayoutDashboard, RefreshCw, Settings2, ShieldCheck } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
-import { Button, Card, PageHeader, Skeleton } from '../../components/ui/ui'
+import { Button, Card, Skeleton } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import type { CbtBank, CbtOptions, CbtOverview, CbtSchedule } from './types'
 import { OverviewTab } from './OverviewTab'
 import { SetupTab } from './SetupTab'
@@ -16,7 +18,7 @@ type CbtTab = 'overview' | 'setup' | 'banks' | 'schedules' | 'execution' | 'resu
 
 export default function CbtPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient()
-  const [tab, setTab] = useState<CbtTab>('overview')
+  const [searchParams] = useSearchParams()
   const [notice, setNotice] = useState<string | null>(null)
   const overviewQuery = useQuery({ queryKey: ['cbt-overview'], queryFn: async () => apiFetch<CbtOverview>('/cbt/overview?page=1&per_page=20') })
   const optionsQuery = useQuery({ queryKey: ['cbt-options'], queryFn: async () => apiFetch<CbtOptions>('/cbt/options') })
@@ -31,6 +33,8 @@ export default function CbtPage({ boot }: { boot: BootstrapData }) {
     { key: 'execution', label: 'Pelaksanaan Live', icon: ShieldCheck, visible: permissions.proktor },
     { key: 'results', label: 'Hasil & Analisis', icon: BarChart3, visible: permissions.teach },
   ]
+  const requestedTab = searchParams.get('tab')
+  const tab = tabs.find((item) => item.key === requestedTab && item.visible)?.key ?? null
 
   if (overviewQuery.isLoading || optionsQuery.isLoading) {
     return <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
@@ -49,18 +53,24 @@ export default function CbtPage({ boot }: { boot: BootstrapData }) {
     qc.invalidateQueries({ queryKey: ['cbt-banks'] })
     qc.invalidateQueries({ queryKey: ['cbt-schedules'] })
   }
+  const items = tabs.filter((item) => item.visible).map((item) => ({
+    id: item.key,
+    label: item.label,
+    description: `Kelola ${item.label.toLowerCase()} CBT.`,
+    icon: item.icon,
+    badge: item.key === 'banks' ? banks.length : item.key === 'schedules' ? schedules.length : undefined,
+    content: null,
+  }))
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title={<span className="flex items-center gap-2"><MonitorCheck size={21} className="text-teal-nos" /> CBT Command Center</span>}
+      <ModuleHub
+        title="CBT Command Center"
         description={`Bank soal, jadwal, pelaksanaan, hasil, dan administrasi ujian • ${boot.school.nama}`}
-        actions={<Button size="sm" variant="outline" onClick={refreshAll} disabled={overviewQuery.isFetching}><RefreshCw size={14} className={overviewQuery.isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>}
+        items={items}
+        actions={tab ? <Button size="sm" variant="outline" onClick={refreshAll} disabled={overviewQuery.isFetching}><RefreshCw size={14} className={overviewQuery.isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button> : undefined}
       />
-      {notice && <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{notice}</div>}
-      <div className="flex flex-wrap gap-2 border-b border-[var(--border)] pb-3">
-        {tabs.filter((item) => item.visible).map((item) => { const Icon = item.icon; return <Button key={item.key} size="sm" variant={tab === item.key ? 'primary' : 'outline'} onClick={() => setTab(item.key)}><Icon size={14} /> {item.label}</Button> })}
-      </div>
+      {tab && notice && <div role="status" className="rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-4 py-2 text-sm font-semibold text-emerald-700 dark:text-emerald-300">{notice}</div>}
       {tab === 'overview' && <OverviewTab boot={boot} overview={overview} onNotice={setNotice} />}
       {tab === 'setup' && permissions.manage && <SetupTab boot={boot} options={options} schedules={schedules} onNotice={setNotice} />}
       {tab === 'banks' && permissions.teach && <BankTab boot={boot} options={options} onNotice={setNotice} />}

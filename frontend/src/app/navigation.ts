@@ -5,7 +5,7 @@ import {
   Sparkles, Trophy, Users, Wallet,
 } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
-import { canAccessModule } from '../lib/permissions'
+import { canAccessModule, tenantFeatureEnabled } from './permissions'
 
 export interface NavigationItem {
   module: PermissionModule
@@ -92,6 +92,22 @@ export function availableNavigation(boot: BootstrapData): AvailableNavigationIte
     .filter((item) => item.abilities
       ? item.abilities.some((ability) => canAccessModule(boot, item.module, ability))
       : canAccessModule(boot, item.module))
+    .filter((item) => {
+      const featureByModule: Record<string, string> = {
+        master: 'akademik',
+        elearning: 'elearning',
+        presensi: 'presensi',
+        kurikulum: 'akademik',
+        cbt: 'cbt',
+        rapor: 'rapor',
+        keuangan: 'keuangan',
+        keuangan_institusi: 'keuangan',
+        ai_studio: 'ai',
+        kesiswaan: 'osis',
+      }
+      const feature = featureByModule[item.module]
+      return !feature || tenantFeatureEnabled(boot, feature)
+    })
     .map((item) => ({ ...item, groupKey: group.key, groupLabel: group.label })))
 }
 

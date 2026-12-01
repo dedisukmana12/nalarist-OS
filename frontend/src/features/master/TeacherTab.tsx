@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BriefcaseBusiness, Pencil, Plus, Trash2 } from 'lucide-react'
+import { BriefcaseBusiness, Pencil, Plus, Trash2, Upload } from 'lucide-react'
 import { apiFetch, apiUpload } from '../../lib/api-client'
 import { Badge, Button, Card, Dialog, Input } from '../../components/ui/ui'
 import { DataTable } from '../../components/ui/DataTable'
@@ -36,6 +36,7 @@ export default function TeacherTab({ canManage }: { canManage: boolean }) {
   const debounced = useDebounced(search)
   const [page, setPage] = useState(1)
   const [perPage, setPerPage] = useState(20)
+  const [importOpen, setImportOpen] = useState(false)
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<GuruRow | null>(null)
   const [assignmentsFor, setAssignmentsFor] = useState<GuruRow | null>(null)
@@ -50,15 +51,15 @@ export default function TeacherTab({ canManage }: { canManage: boolean }) {
     { key: 'status', header: 'Status', render: (row: GuruRow) => <Badge tone={['1', 'aktif'].includes(String(row.status_aktif).toLowerCase()) ? 'success' : 'neutral'}>{row.status_pegawai || 'Guru'}</Badge> },
     ...(canManage ? [{ key: 'aksi', header: 'Aksi', render: (row: GuruRow) => <div className="flex justify-end gap-1.5"><Button size="sm" variant="outline" onClick={() => setAssignmentsFor(row)}><BriefcaseBusiness size={12} /> Tugas</Button><Button size="sm" variant="outline" onClick={() => { setEditing(row); setDialogOpen(true) }} aria-label="Edit guru"><Pencil size={12} /></Button><Button size="sm" variant="danger" disabled={row.jabatan_ids.length > 0} onClick={() => setDeleting(row)} aria-label="Hapus guru"><Trash2 size={12} /></Button></div> }] : []),
   ]
-  return <div className="space-y-4"><SmartImportPanel entity="guru" canManage={canManage} /><Card>
-    <div className="flex items-center justify-between border-b border-[var(--border)] p-3"><div><div className="text-sm font-bold">Dewan Guru</div><div className="text-xs text-[var(--muted)]">Profil, foto, dan agregasi tugas/jabatan aktif</div></div>{canManage && <Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true) }}><Plus size={14} /> Tambah Guru</Button>}</div>
+  return <div className="space-y-4"><Card>
+    <div className="flex items-center justify-between border-b border-[var(--border)] p-3"><div><div className="text-sm font-bold">Dewan Guru</div><div className="text-xs text-[var(--muted)]">Profil, foto, dan agregasi tugas/jabatan aktif</div></div><div className="flex flex-wrap items-center gap-2">{canManage && <><Button size="sm" variant="outline" onClick={() => setImportOpen(true)}><Upload size={13} /> Import Dapodik / EMIS</Button><Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true) }}><Plus size={14} /> Tambah Guru</Button></>}</div></div>
     <MasterControls search={search} onSearch={(value) => { setSearch(value); setPage(1) }} perPage={perPage} onPerPage={(value) => { setPerPage(value); setPage(1) }} onRefresh={() => list.refetch()} loading={list.isFetching} />
     <DataTable<GuruRow> rows={list.data?.data.items ?? []} columns={columns} getRowKey={(row) => row.id_guru} loading={list.isLoading} emptyTitle="Belum ada data guru" pagination={buildPagination(list.data?.meta, page, setPage, list.isFetching)} />
     {list.error && <div className="p-4 text-sm text-red-600">{(list.error as Error).message}</div>}
     <GuruDialog open={dialogOpen} onClose={() => { setDialogOpen(false); setEditing(null) }} guruId={editing?.id_guru ?? 0} />
     <ConfirmDialog open={Boolean(deleting)} onClose={() => setDeleting(null)} onConfirm={() => deleting && remove.mutate(deleting)} title="Hapus Profil Guru?" description="Hapus seluruh tugas/jabatan guru terlebih dahulu. Akun login tidak dihapus." confirmLabel="Hapus" loading={remove.isPending} />
     {assignmentsFor && <AssignmentDialog open onClose={() => setAssignmentsFor(null)} guru={assignmentsFor} />}
-  </Card></div>
+  </Card><Dialog open={importOpen} onClose={() => setImportOpen(false)} wide title="Import Dapodik / EMIS — Guru"><SmartImportPanel entity="guru" canManage={canManage} /></Dialog></div>
 }
 
 function GuruDialog({ open, onClose, guruId }: { open: boolean; onClose: () => void; guruId: number }) {

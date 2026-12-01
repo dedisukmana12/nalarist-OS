@@ -1,12 +1,14 @@
 import { useMemo, useState, type FormEvent } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
-import { AlertTriangle, Award, Bot, ClipboardList, HeartHandshake, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldAlert, Trash2 } from 'lucide-react'
+import { Award, Bot, ClipboardList, LockKeyhole, Pencil, Plus, RefreshCw, Search, ShieldAlert, Trash2 } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
@@ -106,7 +108,7 @@ const sanctionTone = (status: string): BadgeTone => status === 'SP3' ? 'danger' 
 export default function BkPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient()
   const { toast } = useToast()
-  const [tab, setTab] = useState<'konseling' | 'prestasi' | 'kedisiplinan'>('konseling')
+  const [searchParams] = useSearchParams()
   const [q, setQ] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [form, setForm] = useState<CatatanForm>(emptyCatatan)
@@ -205,38 +207,25 @@ export default function BkPage({ boot }: { boot: BootstrapData }) {
   }
 
   const aiAvailable = boot.tenant.features.ai !== false && data.permissions.ai_available
-  const cards = [
-    { title: 'Total Catatan Konseling', value: data.stats.total_konseling, hint: `${data.stats.total_tuntas} kasus tuntas`, icon: ClipboardList },
-    { title: 'Kasus Aktif', value: data.stats.kasus_aktif, hint: 'Perlu tindak lanjut', icon: HeartHandshake },
-    { title: 'Urgensi Tinggi', value: data.stats.urgensi_tinggi, hint: 'Memerlukan perhatian mendesak', icon: AlertTriangle },
-    { title: 'Poin Pelanggaran', value: data.stats.total_poin_pelanggaran, hint: `${data.stats.total_poin_prestasi} poin prestasi`, icon: ShieldAlert },
+  const tabItems = [
+    { id: 'konseling', label: 'Catatan Konseling', description: 'Pantau layanan dan tindak lanjut konseling.', icon: ClipboardList, badge: data.catatan_konseling.length },
+    { id: 'prestasi', label: 'Prestasi Siswa', description: 'Kelola capaian akademik, seni, olahraga, dan lainnya.', icon: Award, badge: data.prestasi_list.length },
+    { id: 'kedisiplinan', label: 'Rekap Kedisiplinan', description: 'Lihat ringkasan pelanggaran, prestasi, dan status siswa.', icon: ShieldAlert, badge: data.rekap_kedisiplinan.length },
   ]
+  const requestedTab = searchParams.get('tab')
+  const tab = tabItems.find((item) => item.id === requestedTab)?.id ?? null
+  const actions = tab ? <>
+    <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
+    {aiAvailable && <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}><Bot size={14} /> AI Advisor</Button>}
+    {canWrite && <Button size="sm" onClick={() => { setForm(emptyCatatan()); setFormOpen(true) }}><Plus size={14} /> Catatan Baru</Button>}
+    {!canWrite && <Badge tone="neutral">Akses baca</Badge>}
+  </> : undefined
 
   return <div className="space-y-6">
-    <PageHeader
-      title={<span className="flex items-center gap-2"><HeartHandshake size={21} className="text-teal-nos" /> Bimbingan Konseling</span>}
-      description={`Konseling, prestasi siswa, dan rekap kedisiplinan • ${boot.school.nama}`}
-      actions={<>
-        <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
-        {aiAvailable && <Button size="sm" variant="outline" onClick={() => setAiOpen(true)}><Bot size={14} /> AI Advisor</Button>}
-        {canWrite && <Button size="sm" onClick={() => { setForm(emptyCatatan()); setFormOpen(true) }}><Plus size={14} /> Catatan Baru</Button>}
-        {!canWrite && <Badge tone="neutral">Akses baca</Badge>}
-      </>}
-    />
-
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      {cards.map(({ title, value, hint, icon: Icon }) => <Card key={title} className="p-4">
-        <div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{title}</span><Icon size={16} className="text-teal-nos" /></div>
-        <div className="mt-1 text-2xl font-extrabold">{value}</div><div className="mt-0.5 text-xs text-[var(--muted)]">{hint}</div>
-      </Card>)}
-    </div>
-
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
-      <Button size="sm" variant={tab === 'konseling' ? 'primary' : 'outline'} onClick={() => setTab('konseling')}><ClipboardList size={14} /> Catatan Konseling ({data.catatan_konseling.length})</Button>
-      <Button size="sm" variant={tab === 'prestasi' ? 'primary' : 'outline'} onClick={() => setTab('prestasi')}><Award size={14} /> Prestasi Siswa ({data.prestasi_list.length})</Button>
-      <Button size="sm" variant={tab === 'kedisiplinan' ? 'primary' : 'outline'} onClick={() => setTab('kedisiplinan')}><ShieldAlert size={14} /> Rekap Kedisiplinan ({data.rekap_kedisiplinan.length})</Button>
+    <ModuleHub title="Bimbingan Konseling" description={`Konseling, prestasi siswa, dan rekap kedisiplinan • ${boot.school.nama}`} items={tabItems.map((item) => ({ ...item, content: null }))} actions={actions} />
+    {tab && <div className="flex flex-wrap items-center gap-2">
       <div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input className="pl-8" placeholder="Cari siswa, NIS, atau topik…" value={q} onChange={(event) => setQ(event.target.value)} /></div>
-    </div>
+    </div>}
 
     {tab === 'konseling' && <DataTable<KonselingItem>
       rows={filteredKonseling} getRowKey={(row) => row.id} emptyTitle="Belum ada catatan konseling" emptyDescription="Tidak ada catatan yang sesuai dengan pencarian."

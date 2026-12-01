@@ -10,7 +10,8 @@ import {
 } from 'lucide-react'
 import { apiFetch, apiUpload } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
-import { Badge, Button, Card, CardHeader, Input, PageHeader, Select, Skeleton, Textarea } from '../../components/ui/ui'
+import { Badge, Button, Card, CardHeader, Input, Select, Skeleton, Textarea } from '../../components/ui/ui'
+import ModuleHub from '../../components/ui/ModuleHub'
 import { useToast } from '../../components/ui/Toast'
 import { availableNavigation } from '../../app/navigation'
 import { featurePresetFor, terminologyFor } from '../../lib/terminology'
@@ -34,9 +35,9 @@ type TabKey = typeof tabs[number]['key']
 export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient()
   const { toast } = useToast()
-  const [searchParams, setSearchParams] = useSearchParams()
+  const [searchParams] = useSearchParams()
   const requestedTab = searchParams.get('tab')
-  const tab: TabKey = tabs.some((item) => item.key === requestedTab) ? requestedTab as TabKey : 'profile'
+  const tab: TabKey | null = tabs.some((item) => item.key === requestedTab) ? requestedTab as TabKey : null
   const [files, setFiles] = useState<{ logo?: File; kop?: File; stempel?: File }>({})
 
   const profileQuery = useQuery({
@@ -93,22 +94,14 @@ export default function SettingsHubPage({ boot }: { boot: BootstrapData }) {
     onSuccess: async () => { toast('Preset fitur jenjang diterapkan.', 'success'); await Promise.all([qc.invalidateQueries({ queryKey: ['bootstrap'] }), qc.invalidateQueries({ queryKey: ['settings-profile'] })]) },
     onError: (error: Error) => toast(error.message, 'error'),
   })
-  const selectTab = (next: TabKey) => setSearchParams(next === 'profile' ? {} : { tab: next })
-
   return (
     <div className="space-y-5">
-      <PageHeader
+      <ModuleHub
         title="Pengaturan Sekolah"
         description="Pusat identitas, kop surat, kesiapan operasional, dan pintasan aplikasi NOS."
-        actions={<Badge tone="info"><ShieldCheck size={12} className="mr-1" /> Admin / Kepala Sekolah</Badge>}
+        items={tabs.map((item) => ({ id: item.key, label: item.label, description: `Buka ${item.label.toLowerCase()}.`, icon: item.icon, content: null }))}
+        actions={tab ? <Badge tone="info"><ShieldCheck size={12} className="mr-1" /> Admin / Kepala Sekolah</Badge> : undefined}
       />
-
-      <div role="tablist" aria-label="Tab pengaturan" className="flex gap-1 overflow-x-auto rounded-xl border border-[var(--border)] bg-[var(--surface)] p-1">
-        {tabs.map((item) => {
-          const Icon = item.icon
-          return <button key={item.key} type="button" role="tab" aria-selected={tab === item.key} onClick={() => selectTab(item.key)} className={`inline-flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-xs font-bold transition ${tab === item.key ? 'bg-teal-nos text-white' : 'text-[var(--muted)] hover:bg-black/5 dark:hover:bg-white/10'}`}><Icon size={14} />{item.label}</button>
-        })}
-      </div>
 
       {tab === 'profile' && (
         profileQuery.isLoading ? <SettingsSkeleton /> : profileQuery.error || !profileQuery.data ? (
