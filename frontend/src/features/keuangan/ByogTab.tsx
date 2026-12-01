@@ -17,6 +17,7 @@ export default function ByogTab(){
   if(query.isLoading)return <div className="text-sm text-[var(--muted)]">Memuat konfigurasi gateway…</div>;
   const data=query.data;
   return <Card className="p-4"><CardHeader className="flex items-center gap-2"><KeyRound size={16}/> BYOG Payment Gateway</CardHeader>
+    <p className="mt-2 text-xs text-amber-700 dark:text-amber-300">Konfigurasi dapat disimpan, tetapi checkout QRIS/VA dinonaktifkan sampai adapter provider resmi tersedia.</p>
     <div className="mt-4 grid gap-3 sm:grid-cols-2">
       <label className="text-xs font-bold">Provider<Select className="mt-1" value={provider} onChange={(e)=>setProvider(e.target.value)}><option value="midtrans">Midtrans</option><option value="xendit">Xendit</option><option value="duitku">Duitku</option><option value="tripay">Tripay</option><option value="custom">Custom</option></Select></label>
       <label className="text-xs font-bold">Merchant Code<Input className="mt-1" value={merchant} onChange={(e)=>setMerchant(e.target.value)} /></label>
@@ -25,7 +26,7 @@ export default function ByogTab(){
       <label className="text-xs font-bold">Biaya Admin<Select className="mt-1" value={feeMode} onChange={(e)=>setFeeMode(e.target.value)}><option value="surcharge_parent">Ditanggung orang tua</option><option value="absorb_school">Ditanggung sekolah</option></Select></label>
       <label className="text-xs font-bold">QRIS Fee (%)<Input type="number" min="0" max="10" step="0.001" className="mt-1" value={qris} onChange={(e)=>setQris(Number(e.target.value))}/></label>
       <label className="text-xs font-bold">VA Fee Flat (Rp)<Input type="number" min="0" max="100000" className="mt-1" value={va} onChange={(e)=>setVa(Number(e.target.value))}/></label>
-      <div className="flex items-end"><Badge tone={data?.configured?'success':'warning'}>{data?.configured?'Gateway aktif':'Belum dikonfigurasi'}</Badge></div>
+      <div className="flex items-end"><Badge tone="warning">{data?.configured?'Konfigurasi tersimpan — checkout belum tersedia':'Belum dikonfigurasi'}</Badge></div>
     </div>
     <Button className="mt-4" disabled={save.isPending} onClick={()=>save.mutate()}><Save size={14}/> Simpan Konfigurasi BYOG</Button>
   </Card>

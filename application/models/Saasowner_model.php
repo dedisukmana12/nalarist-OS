@@ -88,6 +88,27 @@ class Saasowner_model extends CI_Model
         ];
     }
 
+    public function wildcardTlsReady(): bool
+    {
+        if (!defined('NOS_TENANT_WILDCARD_READY') || NOS_TENANT_WILDCARD_READY !== 'true' || !function_exists('curl_init')) return false;
+        $baseDomain = strtolower(trim((string)(defined('NOS_SAAS_BASE_DOMAIN') ? NOS_SAAS_BASE_DOMAIN : '')));
+        if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $baseDomain)) return false;
+        $probe = 'tls-check-' . bin2hex(random_bytes(5)) . '.' . $baseDomain;
+        $curl = curl_init('https://' . $probe . '/');
+        curl_setopt_array($curl, [
+            CURLOPT_NOBODY => true,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 6,
+            CURLOPT_SSL_VERIFYPEER => true,
+            CURLOPT_SSL_VERIFYHOST => 2,
+        ]);
+        $response = curl_exec($curl);
+        $verified = $response !== false;
+        curl_close($curl);
+        return $verified;
+    }
+
     public function provisionTenant(array $in, ?object $actor = null)
     {
         $kode = strtolower(trim((string)($in['kode_tenant'] ?? '')));
@@ -98,16 +119,15 @@ class Saasowner_model extends CI_Model
         $adminUser = trim((string)($in['admin_username'] ?? ''));
         $adminPass = (string)($in['admin_password'] ?? '');
         $baseDomain = strtolower(trim((string)(defined('NOS_SAAS_BASE_DOMAIN') ? NOS_SAAS_BASE_DOMAIN : '')));
-        $wildcardTlsReady = defined('NOS_TENANT_WILDCARD_READY') && NOS_TENANT_WILDCARD_READY === 'true';
 
         if (!preg_match('/^[a-z][a-z0-9_]{1,39}$/', $kode) || in_array($kode, ['owner', 'platform'], true) || $nama === '' || mb_strlen($nama) > 160) {
             return ['status' => false, 'message' => 'Kode tenant, nama sekolah, dan subdomain wajib diisi.'];
         }
-        if (!$wildcardTlsReady) {
-            return ['status' => false, 'message' => 'Provisioning ditahan sampai DNS wildcard dan sertifikat TLS wildcard diuji dan dikonfirmasi siap.'];
-        }
         if (!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,63}$/', $baseDomain)) {
             return ['status' => false, 'message' => 'Domain dasar SaaS belum dikonfigurasi dengan benar.'];
+        }
+        if (!$this->wildcardTlsReady()) {
+            return ['status' => false, 'message' => 'Provisioning ditahan: DNS wildcard atau sertifikat TLS wildcard belum lolos verifikasi langsung.'];
         }
         if ($sub !== '' && strpos($sub, '.') === false) $sub .= '.' . $baseDomain;
         $prefix = '.' . $baseDomain;
@@ -246,7 +266,7 @@ class Saasowner_model extends CI_Model
             'db_name'   => $dbName,
             'domain'    => $sub,
             'ssl_status' => 'active',
-            'message'   => "Sekolah '{$nama}' berhasil diprovision sebagai trial. Bagikan kredensial admin melalui kanal terpisah.",
+            'message'   => "Sekolah '{$nama}' berhasil diprovision sebagai trial setelah verifikasi DNS dan TLS wildcard langsung. Bagikan kredensial admin melalui kanal terpisah.",
         ];
     }
 

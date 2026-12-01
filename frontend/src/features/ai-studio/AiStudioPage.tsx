@@ -67,7 +67,7 @@ export default function AiStudioPage({ boot }: { boot: BootstrapData }) {
       </div>
       {tab === 'studio' && <StudioTab data={data} boot={boot} onChanged={() => { void refetch() }} />}
       {tab === 'chat' && <ChatTab />}
-      {tab === 'roles' && <RoleVideoTab mapelList={data.mapel_list} />}
+      {tab === 'roles' && <RoleVideoTab mapelList={data.mapel_list} canManage={canManage} />}
       {tab === 'knowledge' && <KnowledgeTab canManage={canManage} />}
       {tab === 'copilot' && canManage && <CopilotTab />}
       {tab === 'settings' && canManage && <SettingsTab />}

@@ -244,7 +244,7 @@ class WhatsappGateway
     public function expandSpintax(string $text): string
     {
         $text=(string)preg_replace_callback('/\{([^{}]+)\}/', static function($m){
-            $choices=array_values(array_filter(array_map('trim',explode('|',$m[1],-1))));if(!$choices)return'';return$choices[random_int(0,count($choices)-1)];
+            $choices=array_values(array_filter(array_map('trim',explode('|',$m[1]))));if(!$choices)return'';return$choices[random_int(0,count($choices)-1)];
         },$text);
         for($i=0;$i<3;$i++){$next=$this->expandSpintaxOnePass($text);if($next===$text)break;$text=$next;}
         return$text;
@@ -255,9 +255,12 @@ class WhatsappGateway
     }
     protected function jitterDelay():void
     {
-        $testMode=getenv('NOS_WA_TEST_MODE')==='1'||PHP_SAPI==='cli';
+        $testMode=getenv('NOS_WA_TEST_MODE')==='1';
         if($testMode)return;
-        $min=defined('NOS_WA_JITTER_MIN')?(int)constant('NOS_WA_JITTER_MIN'):3;$max=defined('NOS_WA_JITTER_MAX')?(int)constant('NOS_WA_JITTER_MAX'):8;$max=max($min,$max);usleep(random_int($min*1000000,$max*1000000));
+        $min=defined('NOS_WA_JITTER_MIN')?(int)constant('NOS_WA_JITTER_MIN'):3;
+        $max=defined('NOS_WA_JITTER_MAX')?(int)constant('NOS_WA_JITTER_MAX'):8;
+        $min=max(0,min(60,$min));$max=max($min,min(60,$max));
+        if($max>0)usleep(random_int($min*1000000,$max*1000000));
     }
     public function processOutboxBatch($limit = 5, $ignoreScheduleTime = false)
     {

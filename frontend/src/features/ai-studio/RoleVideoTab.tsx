@@ -5,7 +5,7 @@ import { apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 
-export default function RoleVideoTab({ mapelList }: { mapelList: Array<{ id_mapel: number; nama_mapel: string | null }> }) {
+export default function RoleVideoTab({ mapelList, canManage }: { mapelList: Array<{ id_mapel: number; nama_mapel: string | null }>; canManage: boolean }) {
   const qc=useQueryClient();const{toast}=useToast();
   const roles=useQuery({queryKey:['ai-specialist-roles'],queryFn:async()=> (await apiFetch<{roles:string[];active_role:string|null}>('/ai/specialist/roles')).data});
   const jobs=useQuery({queryKey:['ai-video-jobs'],queryFn:async()=> (await apiFetch<{items:Array<{id:number;title:string;status:string;package_path:string|null;mp4_path:string|null}>}>('/ai/video/jobs')).data.items});
@@ -27,10 +27,11 @@ export default function RoleVideoTab({ mapelList }: { mapelList: Array<{ id_mape
       <Button disabled={specialist.isPending||!prompt.trim()} onClick={()=>specialist.mutate()}>{specialist.isPending?'Memproses…':'Buat Output Spesialis'}</Button>
       {answer&&<div className="rounded-xl border border-[var(--border)] p-3 text-sm whitespace-pre-wrap">{answer}</div>}</div>
     </Card>
-    <Card className="p-4"><CardHeader className="flex items-center justify-between"><span className="flex items-center gap-2"><Video size={16}/> Video Materi Queue</span><Button size="sm" variant="outline" onClick={()=>worker.mutate()}><RefreshCw size={13}/> Jalankan Worker</Button></CardHeader>
+    <Card className="p-4"><CardHeader className="flex items-center justify-between"><span className="flex items-center gap-2"><Video size={16}/> Video Materi Queue</span>{canManage&&<Button size="sm" variant="outline" disabled={worker.isPending} onClick={()=>worker.mutate()}><RefreshCw size={13}/> Jalankan Worker</Button>}</CardHeader>
       <div className="mt-3 space-y-3"><Input value={title} onChange={(e)=>setTitle(e.target.value)} placeholder="Judul materi"/>
       <Select value={mapel} onChange={(e)=>setMapel(e.target.value)}><option value="">Pilih mata pelajaran</option>{mapelList.map((m)=><option key={m.id_mapel} value={m.id_mapel}>{m.nama_mapel||'Mapel '+m.id_mapel}</option>)}</Select>
-      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={generative} onChange={(e)=>setGenerative(e.target.checked)}/> Klip visual AI 5 detik / 720p (20 kredit)</label>
+      <label className="flex items-center gap-2 text-xs"><input type="checkbox" checked={generative} onChange={(e)=>setGenerative(e.target.checked)}/> Klip visual ilustratif 5 detik / 720p (20 kredit)</label>
+      {generative&&<p className="text-xs text-[var(--muted)]">Paket ini memakai storyboard dan title-card; belum menghasilkan video generatif.</p>}
       <Button disabled={video.isPending||!title.trim()||!mapel} onClick={()=>video.mutate()}>{video.isPending?'Mengantrekan…':'Buat Paket Video 10 Kredit'}</Button>
       <div className="space-y-2">{(jobs.data??[]).map((job)=><div key={job.id} className="flex items-center justify-between rounded-lg border border-[var(--border)] p-2 text-xs"><span className="truncate pr-2">{job.title}</span><Badge tone={job.status==='ready'||job.status==='published'?'success':job.status==='failed'?'danger':'warning'}>{job.status}</Badge></div>)}</div></div>
     </Card>

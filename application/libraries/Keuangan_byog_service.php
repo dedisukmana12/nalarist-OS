@@ -113,28 +113,15 @@ class Keuangan_byog_service
         if($principal<=0)throw new Keuangan_exception('Tagihan tidak memiliki sisa pembayaran.');
         $config=$this->ci->db->where('active',1)->order_by('id','DESC')->limit(1)->get('keu_byog_config')->row();
         if(!$config)throw new Keuangan_exception('Gateway pembayaran sekolah belum dikonfigurasi.',503,'BYOG_NOT_CONFIGURED');
-        $fee=$method==='qris'?round($principal*((float)$config->qris_fee_percent/100),2):(float)$config->va_fee_flat;
-        $total=$config->admin_fee_mode==='surcharge_parent'?round($principal+$fee,2):round($principal,2);
-        $reference='NOS-'.$config->provider.'-'.date('ymdHis').'-'.strtoupper(bin2hex(random_bytes(6)));
-        $payload=[
-            'provider'=>$config->provider,'method'=>$method,'reference'=>$reference,'merchant_code'=>$config->merchant_code,
-            'principal'=>$principal,'fee'=>$fee,'total'=>$total,'currency'=>'IDR','expires_in'=>'30 minutes',
-            'qris_payload'=>$method==='qris'?('000201010211BYOG'.$reference):null,
-            'va_number'=>$method==='va'?('888'.$config->merchant_code.$studentId):null,
-        ];
-        $this->ci->db->insert('keu_byog_checkout',[
-            'payment_reference'=>$reference,'id_siswa'=>$studentId,'tagihan_id'=>$tagihanId,
-            'user_id'=>(int)$ctx['user']->id,'provider'=>$config->provider,'method'=>$method,
-            'principal'=>$principal,'fee'=>$fee,'total'=>$total,'payload_json'=>json_encode($payload,JSON_UNESCAPED_UNICODE),
-        ]);
-        return ['checkout_id'=>(int)$this->ci->db->insert_id(),'payment_reference'=>$reference,'checkout'=>$payload,
-            'principal'=>$principal,'fee'=>$fee,'total'=>$total,'school_receives'=>$principal];
+        throw new Keuangan_exception('Checkout BYOG dinonaktifkan sampai adapter gateway resmi menghasilkan QRIS/VA yang valid.',503,'BYOG_PROVIDER_UNAVAILABLE');
     }
 
     public function webhook(string $provider,array $input,array $headers): array
     {
+        if($provider!=='custom')throw new Keuangan_exception('Webhook provider ini belum memiliki adapter verifikasi resmi.',503,'BYOG_PROVIDER_UNAVAILABLE');
         $config=$this->ci->db->where(['provider'=>$provider,'active'=>1])->limit(1)->get('keu_byog_config')->row();
         if(!$config)throw new Keuangan_exception('Konfigurasi provider tenant tidak ditemukan.',404,'NOT_FOUND');
+        if(trim((string)$config->callback_secret)==='')throw new Keuangan_exception('Callback secret gateway belum dikonfigurasi.',503,'BYOG_NOT_CONFIGURED');
         $raw=file_get_contents('php://input');
         $signature='';
         foreach(['HTTP_X_SIGNATURE','HTTP_X_CALLBACK_SIGNATURE','HTTP_X_MIDTRANS_SIGNATURE'] as $h){
@@ -147,16 +134,21 @@ class Keuangan_byog_service
         $reference=trim((string)($input['payment_reference']??$input['reference']??$input['order_id']??''));
         $eventId=trim((string)($input['event_id']??$input['transaction_id']??('evt-'.hash('sha256',$raw))));
         if($reference==='')throw new Keuangan_exception('Referensi pembayaran wajib ada.');
-        return $this->ci->db->trans_begin()? $this->settle($provider,$reference,$eventId,$input) : $this->settle($provider,$reference,$eventId,$input);
+        return $this->settle($provider,$reference,$eventId,$input);
     }
 
     protected function settle(string $provider,string $reference,string $eventId,array $input): array
     {
         $db =& $this->ci->db;
-        $db->trans_begin();
+        if(!$db->trans_begin())throw new Keuangan_exception('Transaksi settlement tidak dapat dimulai.',500,'SETTLEMENT_FAILED');
         try{
             $checkout=$db->query('SELECT * FROM keu_byog_checkout WHERE payment_reference=? LIMIT 1 FOR UPDATE',[$reference])->row();
             if(!$checkout)throw new Keuangan_exception('Pembayaran tidak ditemukan.',404,'NOT_FOUND');
+            if((string)$checkout->provider!==$provider)throw new Keuangan_exception('Provider webhook tidak cocok dengan checkout.',403,'PROVIDER_MISMATCH');
+            $eventStatus=strtolower(trim((string)($input['status']??$input['payment_status']??$input['transaction_status']??'')));
+            if(!in_array($eventStatus,['paid','success','settlement','capture'],true))throw new Keuangan_exception('Status webhook belum menunjukkan pembayaran berhasil.',409,'PAYMENT_NOT_PAID');
+            $eventAmount=$input['amount']??$input['total']??$input['gross_amount']??$input['paid_amount']??$input['total_amount']??null;
+            if(!is_numeric($eventAmount)||!is_finite((float)$eventAmount)||round((float)$eventAmount,2)!==round((float)$checkout->total,2))throw new Keuangan_exception('Nominal webhook tidak sesuai checkout.',409,'AMOUNT_MISMATCH');
             $existingTx=$db->get_where('keu_transaksi',['gateway_ref'=>$reference,'status'=>'sah'])->row();
             if(!$existingTx)$existingTx=$db->get_where('keu_transaksi',['batch_ref'=>$reference,'status'=>'sah'])->row();
             if($existingTx){
@@ -201,7 +193,7 @@ class Keuangan_byog_service
             if($parent&&$parent->phone)$db->insert('wa_outbox',['tujuan'=>$parent->phone,'nama_penerima'=>trim(($parent->first_name??'').' '.($parent->last_name??'')),
                 'pesan'=>'Pembayaran SPP otomatis lunas. No. kwitansi '.$no.'.','jenis'=>'pembayaran_lunas_gateway','id_siswa'=>(int)$checkout->id_siswa,
                 'ref_id'=>$txId,'status'=>'antri','jadwal_kirim'=>date('Y-m-d H:i:s')]);
-            $db->trans_commit();
+            if(!$db->trans_commit())throw new RuntimeException('Commit settlement gagal.');
             return ['id'=>(int)$checkout->id,'status'=>'paid','idempotent'=>false,'transaction_id'=>$txId,'no_kwitansi'=>$no];
         }catch(Throwable $e){
             $db->trans_rollback();

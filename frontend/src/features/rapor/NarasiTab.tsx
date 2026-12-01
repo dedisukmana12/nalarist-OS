@@ -26,13 +26,16 @@ export default function NarasiTab() {
   const options = useQuery({ queryKey: ['rapor-options'], queryFn: async () => (await apiFetch<RaporOptions>('/rapor/options')).data })
   const reset = () => { setEditing(null); setStudentId(0); setStatus('draft'); setTanggal(new Date().toISOString().slice(0, 10)); setRefleksi(''); setCatatan(''); setItems(emptyItems()); setFiles([]) }
   const openForm = async (row?: NarasiRow) => {
-    reset(); setOpen(true)
-    if (!row) return
-    setEditing(row); setStudentId(row.id_siswa); setStatus(row.status); setTanggal(row.tanggal ?? ''); setRefleksi(row.refleksi_ortu ?? '')
-    const detail = await apiFetch<NarasiDetail>(`/rapor/narasi/detail?id=${row.id}`).catch(() => null)
-    if (detail) {
+    reset()
+    if (!row) { setOpen(true); return }
+    try {
+      const detail = await apiFetch<NarasiDetail>(`/rapor/narasi/detail?id=${row.id}`)
+      setEditing(row); setStudentId(row.id_siswa); setStatus(row.status); setTanggal(row.tanggal ?? ''); setRefleksi(row.refleksi_ortu ?? '')
       setCatatan(detail.data.report.catatan_guru ?? '')
       setItems(domains.map(([domain]) => { const found = detail.data.items.find((item) => item.domain === domain); return { domain, status: found?.status ?? 'mulai', deskripsi: found?.deskripsi ?? '' } }))
+      setOpen(true)
+    } catch (error) {
+      toast((error as Error).message, 'error')
     }
   }
   const save = useMutation({

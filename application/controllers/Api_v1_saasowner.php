@@ -86,7 +86,7 @@ class Api_v1_saasowner extends CI_Controller
             return[
                 'packages'=>$packages,
                 'base_domain'=>defined('NOS_SAAS_BASE_DOMAIN')?(string)NOS_SAAS_BASE_DOMAIN:'',
-                'wildcard_tls_ready'=>defined('NOS_TENANT_WILDCARD_READY')&&NOS_TENANT_WILDCARD_READY==='true',
+                'wildcard_tls_ready'=>$this->saasowner_model->wildcardTlsReady(),
             ];
         },'Opsi provisioning tenant dimuat.');
     }

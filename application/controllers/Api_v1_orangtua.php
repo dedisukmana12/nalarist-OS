@@ -27,6 +27,7 @@ class Api_v1_orangtua extends CI_Controller
     {
         try { $this->sendSuccess($callback(), $message, [], $code); }
         catch (Portal_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
+        catch (Keuangan_exception $e) { $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage()); }
         catch (Throwable $e) { log_message('error', 'Api_v1_orangtua: ' . $e->getMessage()); $this->sendError(500, 'INTERNAL_ERROR', 'Permintaan portal orang tua gagal diproses.'); }
     }
 

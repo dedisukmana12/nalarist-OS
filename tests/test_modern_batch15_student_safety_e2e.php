@@ -103,7 +103,7 @@ $monitor=apiB15('bk','GET','/safety/monitor');
 checkB15('BK monitor exposes active SOS and safety alerts',($monitor['code']===200)&&isset($monitor['json']['data']['sos']),$monitor['body']);
 $ping=apiB15('parent','POST','/safety/ping?id_siswa='.$studentI,['latitude'=>-6.25,'longitude'=>106.7]);
 checkB15('Parent ping location creates event',($ping['code']===200||$ping['code']===201),$ping['body']);
-$pingReply=apiB15('student','POST','/safety/ping/response',['latitude'=>-6.251,'longitude'=>106.701,'accuracy'=>20]);
+$pingReply=apiB15('student','POST','/safety/ping/response',['ping_id'=>(int)($ping['json']['data']['ping_id']??0),'latitude'=>-6.251,'longitude'=>106.701,'accuracy'=>20]);
 checkB15('Student ping response creates GPS event',($pingReply['code']===200||$pingReply['code']===201),$pingReply['body']);
 
 checkB15('Safety tables created aditively',in_array(true,[ $pdo->query("SHOW TABLES LIKE 'safety_truancy_alerts'")->rowCount()>0,$pdo->query("SHOW TABLES LIKE 'missing_home_reports'")->rowCount()>0,$pdo->query("SHOW TABLES LIKE 'safety_location_events'")->rowCount()>0,$pdo->query("SHOW TABLES LIKE 'safety_tppk_reports'")->rowCount()>0],true));

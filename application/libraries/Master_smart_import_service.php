@@ -104,7 +104,7 @@ class Master_smart_import_service
 
     public function prepareFile(array $file, string $entity, string $source, array $mapping = []): array
     {
-        [$rows, $headers] = $this->readFile($file, $entity);
+        [$rows, $headers, $headerIndex] = $this->readFile($file, $entity);
         $mapping = $mapping ?: $this->suggestMapping($headers, $entity, $source);
         if ($source === 'custom' && !$mapping) throw new InvalidArgumentException('Custom column mapper wajib diisi.');
         $records = [];
@@ -114,7 +114,7 @@ class Master_smart_import_service
             foreach ($mapping as $field => $header) {
                 if ($header !== '' && array_key_exists($header, $raw)) $mapped[$field] = $raw[$header];
             }
-            $records[] = ['row' => $index + 2, 'raw' => $raw, 'values' => $this->normalizeRecord($entity, $mapped), 'warnings' => $this->warnings($mapped)];
+            $records[] = ['row' => $index + $headerIndex + 2, 'raw' => $raw, 'values' => $this->normalizeRecord($entity, $mapped), 'warnings' => $this->warnings($mapped)];
         }
         return ['entity' => $entity, 'source' => $source, 'mapping' => $mapping, 'records' => $records];
     }

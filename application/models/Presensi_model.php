@@ -36,9 +36,13 @@ class Presensi_model extends CI_Model
             `event_type` ENUM('gate_in','gate_out','sos','ping_request','ping_response') NOT NULL,
             `latitude` DECIMAL(10,7) NULL, `longitude` DECIMAL(10,7) NULL, `accuracy` DECIMAL(10,2) NULL,
             `maps_url` VARCHAR(255) NULL, `source_ref_id` BIGINT UNSIGNED NULL,
-            `created_by_user_id` INT UNSIGNED NULL, `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `created_by_user_id` INT UNSIGNED NULL, `responded_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (`id`), KEY `idx_siswa_event` (`id_siswa`,`event_type`,`created_at`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$this->db->field_exists('responded_at', 'safety_location_events')) {
+            $this->db->query('ALTER TABLE safety_location_events ADD COLUMN responded_at DATETIME NULL AFTER created_by_user_id');
+        }
         $this->db->query("CREATE TABLE IF NOT EXISTS `safety_support_tickets` (
             `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, `id_siswa` INT NOT NULL,
             `ticket_type` VARCHAR(40) NOT NULL, `source_ref_id` BIGINT UNSIGNED NULL,

@@ -135,11 +135,24 @@ class Api_v1_safety extends CI_Controller
         if ($ctx['role'] !== 'orangtua') $this->sendError(403,'FORBIDDEN','Ping lokasi hanya untuk orang tua.');
         $studentId = (int)$this->input->get('id_siswa');
         if (!$this->student_safety->childLinked($user, $studentId)) $this->sendError(403,'FORBIDDEN','Anak tidak terhubung pada akun Anda.');
-        $input = $this->getJsonInput();
         $this->respond(function () use ($studentId, $user) {
             $loc = $this->student_safety->recordLocation($studentId,'ping_request',['accuracy'=>null],(int)$user->id);
             return ['ping_id'=>$loc['id'],'status'=>'requested'];
         }, 'Permintaan lokasi aman dikirim.', 201);
+    }
+
+    public function pingPending()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405,'METHOD_NOT_ALLOWED','Gunakan metode GET.');
+        $user = $this->requireAuth();
+        $ctx = $this->api_policy->forUser($user);
+        if ($ctx['role'] !== 'siswa') $this->sendError(403,'FORBIDDEN','Daftar permintaan ping hanya untuk akun siswa.');
+        $student = $this->student_safety->studentForUser($user);
+        if (!$student) $this->sendError(403,'STUDENT_NOT_LINKED','Akun belum terhubung ke data siswa.');
+        $this->respond(function () use ($student) {
+            $request = $this->student_safety->pendingPing((int)$student->id_siswa);
+            return ['ping_id'=>$request?(int)$request->id:null,'requested_at'=>$request?$request->created_at:null];
+        }, 'Status permintaan lokasi dimuat.');
     }
 
     public function pingResponse()
@@ -149,9 +162,9 @@ class Api_v1_safety extends CI_Controller
         if ($ctx['role'] !== 'siswa') $this->sendError(403,'FORBIDDEN','Respons ping hanya untuk siswa.');
         $student = $this->student_safety->studentForUser($user);
         if (!$student) $this->sendError(403,'STUDENT_NOT_LINKED','Akun belum terhubung ke data siswa.');
-        $this->respond(function () use ($student, $user) {
-            $loc = $this->student_safety->recordLocation((int)$student->id_siswa,'ping_response',$this->getJsonInput(),(int)$user->id);
-            return ['status'=>'responded','maps_url'=>$loc['maps_url']];
+        $input = $this->getJsonInput();
+        $this->respond(function () use ($student, $user, $input) {
+            return $this->student_safety->respondToPing((int)$student->id_siswa,(int)($input['ping_id']??0),$input,(int)$user->id);
         }, 'Lokasi aman siswa dikirim.', 201);
     }
 

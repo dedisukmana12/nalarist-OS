@@ -22,6 +22,11 @@ export function StudentSafetyPanel() {
   const { toast } = useToast()
   const qc = useQueryClient()
   const [confirmSos, setConfirmSos] = useState(false)
+  const pendingPing = useQuery({
+    queryKey: ['safety-ping-pending'],
+    queryFn: async () => (await apiFetch<{ ping_id: number | null; requested_at: string | null }>('/safety/ping/pending')).data,
+    refetchInterval: 30000,
+  })
   const sos = useMutation({
     mutationFn: async (note: string) => { const gps = await getGps(); return apiFetch<{ id: number; maps_url: string }>('/safety/sos/student', { method: 'POST', body: { ...gps, note } }) },
     onSuccess: (res) => { setConfirmSos(false); toast(res.message, 'success'); qc.invalidateQueries() },
@@ -33,8 +38,13 @@ export function StudentSafetyPanel() {
     onError: (err: Error) => toast(err.message, 'error'),
   })
   const pingResponse = useMutation({
-    mutationFn: async () => { const gps = await getGps(); return apiFetch('/safety/ping/response', { method: 'POST', body: gps }) },
-    onSuccess: (res) => toast(res.message, 'success'),
+    mutationFn: async () => {
+      const pingId = pendingPing.data?.ping_id
+      if (!pingId) throw new Error('Tidak ada permintaan lokasi aktif dari orang tua.')
+      const gps = await getGps()
+      return apiFetch('/safety/ping/response', { method: 'POST', body: { ...gps, ping_id: pingId } })
+    },
+    onSuccess: (res) => { toast(res.message, 'success'); void qc.invalidateQueries({ queryKey: ['safety-ping-pending'] }) },
     onError: (err: Error) => toast(err.message, 'error'),
   })
   function report(event: FormEvent<HTMLFormElement>) {
@@ -47,7 +57,7 @@ export function StudentSafetyPanel() {
       <div className="flex items-start gap-3"><Siren className="mt-0.5 text-red-600" /><div className="flex-1"><div className="font-extrabold text-red-700 dark:text-red-300">SOS Darurat</div><p className="mt-1 text-xs text-[var(--muted)]">Konfirmasi singkat diperlukan. Lokasi GPS akan dikirim ke orang tua dan piket.</p>
       {!confirmSos ? <Button className="mt-3" variant="danger" onClick={() => setConfirmSos(true)}>Aktifkan SOS</Button> : <div className="mt-3 flex gap-2"><Button variant="danger" disabled={sos.isPending} onClick={() => sos.mutate('Darurat siswa')}>{sos.isPending ? 'Mengirim...' : 'YA, KIRIM SOS SEKARANG'}</Button><Button variant="outline" onClick={() => setConfirmSos(false)}>Batal</Button></div>}</div></div>
     </Card>
-    <Card className="p-4"><CardHeader className="flex items-center gap-2"><LocateFixed size={16} /> Tanggapan Permintaan Lokasi</CardHeader><p className="mb-3 text-xs text-[var(--muted)]">Kirim lokasi aman hanya saat diminta orang tua.</p><Button variant="outline" disabled={pingResponse.isPending} onClick={() => pingResponse.mutate()}><LocateFixed size={15} /> Kirim Lokasi Aman</Button></Card>
+    <Card className="p-4"><CardHeader className="flex items-center gap-2"><LocateFixed size={16} /> Tanggapan Permintaan Lokasi</CardHeader><p className="mb-3 text-xs text-[var(--muted)]">Kirim lokasi aman hanya saat diminta orang tua.</p>{pendingPing.error&&<p className="mb-3 text-xs text-red-600">{(pendingPing.error as Error).message}</p>}<Button variant="outline" disabled={pingResponse.isPending||pendingPing.isLoading||!pendingPing.data?.ping_id} onClick={() => pingResponse.mutate()}><LocateFixed size={15} /> {pendingPing.data?.ping_id?'Kirim Lokasi Aman':'Tidak Ada Permintaan Aktif'}</Button></Card>
     <Card className="p-4"><CardHeader className="flex items-center gap-2"><ShieldAlert size={16} /> Laporkan Perundungan / Kekerasan</CardHeader>
       <form onSubmit={report} className="mt-3 grid gap-3">
         <label className="text-xs font-bold">Kategori<select name="category" className={inputClass}><option value="perundungan">Perundungan</option><option value="fisik">Kekerasan fisik</option><option value="verbal">Verbal</option><option value="digital">Digital</option><option value="seksual">Seksual</option><option value="intoleransi">Intoleransi</option><option value="ancaman">Ancaman</option></select></label>

@@ -446,6 +446,13 @@ class Public_service
                 $this->ci->db->query("ALTER TABLE `$table` ADD `status` ENUM('pending','approved','rejected') NOT NULL DEFAULT 'approved' AFTER `id`");
             }
         }
+        $this->ci->db->query("CREATE TABLE IF NOT EXISTS alumni_forum_likes (
+            id_post INT UNSIGNED NOT NULL,
+            id_alumni INT UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id_post,id_alumni),
+            KEY idx_alumni_forum_likes_alumni (id_alumni)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     }
 
     protected function alumniProfileProjection($row, bool $own = false): array
@@ -707,13 +714,26 @@ class Public_service
 
     public function alumniLikePost(array $input): array
     {
-        $this->requireAlumniSession();
+        $profile = $this->requireAlumniSession();
+        $this->ensureAlumniSchema();
         $postId = $this->sec->intValue($input['id_post'] ?? 0, 'Postingan', 1);
         $post = $this->ci->db->get_where('alumni_forum_post', ['id' => $postId, 'status' => 'approved'])->row();
         if (!$post) throw new Public_exception('Postingan tidak ditemukan.', 404, 'NOT_FOUND');
-        $this->ci->db->set('total_suka', 'total_suka+1', false)->where('id', $postId)->update('alumni_forum_post');
-        $total = (int)$this->ci->db->select('total_suka')->where('id', $postId)->get('alumni_forum_post')->row()->total_suka;
-        return ['total_suka' => $total];
+        $db =& $this->ci->db;
+        if (!$db->trans_begin()) throw new Public_exception('Transaksi like tidak dapat dimulai.', 500, 'LIKE_FAILED');
+        try {
+            if (!$db->query('INSERT IGNORE INTO alumni_forum_likes (id_post,id_alumni) VALUES (?,?)', [$postId,(int)$profile->id])) {
+                throw new Public_exception('Like postingan gagal disimpan.', 500, 'LIKE_FAILED');
+            }
+            $isNewLike = $db->affected_rows() === 1;
+            if ($isNewLike) $db->set('total_suka', 'total_suka+1', false)->where('id', $postId)->update('alumni_forum_post');
+            $total = (int)$db->select('total_suka')->where('id', $postId)->get('alumni_forum_post')->row()->total_suka;
+            if (!$db->trans_status() || !$db->trans_commit()) throw new Public_exception('Like postingan gagal disimpan.', 500, 'LIKE_FAILED');
+            return ['total_suka' => $total, 'idempotent' => !$isNewLike];
+        } catch (Throwable $e) {
+            $db->trans_rollback();
+            throw $e;
+        }
     }
 
     public function verifySurat(string $token): array

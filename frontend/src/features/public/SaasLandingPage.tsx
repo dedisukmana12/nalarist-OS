@@ -61,13 +61,13 @@ export default function SaasLandingPage() {
               <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-5 backdrop-blur-sm">
                 <div className="flex items-center justify-between border-b border-white/10 pb-4">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.18em] text-white/50">NOS Command Center</p>
-                    <p className="mt-1 font-bold">Ringkasan sekolah hari ini</p>
+                    <p className="text-xs uppercase tracking-[0.18em] text-white/50">Pratinjau Command Center</p>
+                    <p className="mt-1 font-bold">Contoh tampilan dashboard</p>
                   </div>
-                  <Badge tone="success">Live</Badge>
+                  <Badge tone="info">Simulasi</Badge>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-3">
-                  {[['Siswa aktif', '1.248'], ['Kehadiran', '96,4%'], ['Tagihan terkumpul', '92%'], ['AI terpakai', '318 kredit']].map(([label, value]) => (
+                  {[['Siswa aktif', '—'], ['Kehadiran', '—'], ['Tagihan terkumpul', '—'], ['AI terpakai', '—']].map(([label, value]) => (
                     <div key={label} className="rounded-xl bg-white/[0.06] p-4">
                       <p className="text-[11px] uppercase tracking-wide text-white/50">{label}</p>
                       <p className="mt-2 text-2xl font-black">{value}</p>
@@ -75,7 +75,7 @@ export default function SaasLandingPage() {
                   ))}
                 </div>
                 <div className="mt-4 rounded-xl bg-emerald-400/10 p-4 text-xs leading-6 text-emerald-200">
-                  <CheckCircle2 size={15} className="mr-1 inline" /> Semua modul menggunakan database tenant terisolasi dan kontrol akses berbasis peran.
+                  <CheckCircle2 size={15} className="mr-1 inline" /> Data operasional hanya ditampilkan setelah sekolah masuk ke tenant masing-masing.
                 </div>
               </div>
             </div>

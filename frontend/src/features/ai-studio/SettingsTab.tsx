@@ -23,7 +23,7 @@ export default function SettingsTab() {
   }, [data, form])
 
   const saveMutation = useMutation({
-    mutationFn: (values: AiSettingsForm) => apiFetch('/ai/settings/save', { method: 'POST', body: values }),
+    mutationFn: (values: Partial<AiSettingsForm> & { daily_limit_per_user: number }) => apiFetch('/ai/settings/save', { method: 'POST', body: values }),
     onSuccess: () => { toast('Pengaturan AI disimpan.', 'success'); form.resetField('ai_api_key'); void refetch() },
     onError: (error: Error) => toast(error.message, 'error'),
   })
@@ -65,7 +65,7 @@ export default function SettingsTab() {
 
       <Card>
         <CardHeader className="flex items-center gap-2"><CloudCog size={15} /> Konfigurasi Provider</CardHeader>
-        <form className="space-y-4 p-4" onSubmit={form.handleSubmit((values) => saveMutation.mutate(values))}>
+        <form className="space-y-4 p-4" onSubmit={form.handleSubmit((values) => saveMutation.mutate(managed ? { daily_limit_per_user: form.getValues('daily_limit_per_user') } : { ...values, daily_limit_per_user: form.getValues('daily_limit_per_user') }))}>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
               <label className="mb-1 block text-xs font-semibold">Provider</label>
@@ -96,7 +96,7 @@ export default function SettingsTab() {
           <div className="flex flex-wrap justify-end gap-2">
             <Button type="button" variant="outline" onClick={() => modelsMutation.mutate()} disabled={managed || modelsMutation.isPending}><ListTree size={14} /> Ambil Model</Button>
             <Button type="button" variant="outline" onClick={() => testMutation.mutate()} disabled={testMutation.isPending}><PlugZap size={14} /> Tes Koneksi</Button>
-            <Button type="submit" disabled={managed || saveMutation.isPending}><Save size={14} /> Simpan</Button>
+            <Button type="submit" disabled={saveMutation.isPending}><Save size={14} /> Simpan</Button>
           </div>
         </form>
       </Card>

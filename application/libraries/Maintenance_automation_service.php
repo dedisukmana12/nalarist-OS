@@ -46,29 +46,127 @@ class Maintenance_automation_service
         $this->assertOwner($actor);
         $jobs=$this->master->order_by('id','DESC')->limit(30)->get('saas_maintenance_jobs')->result();
         $tenantCount=(int)$this->master->count_all('saas_tenants');
-        return['running_hour'=>'02:00','tenant_count'=>$tenantCount,'retention'=>['daily'=>7,'weekly'=>4,'monthly'=>3],'jobs'=>$jobs,'r2_configured'=>defined('NOS_R2_ENABLED')&&constant('NOS_R2_ENABLED')];
+        return[
+            'running_hour'=>'02:00','tenant_count'=>$tenantCount,
+            'retention'=>['daily'=>7,'weekly'=>4,'monthly'=>3],'retention_applied'=>false,
+            'restore_verified'=>false,'jobs'=>$jobs,
+            'r2_configured'=>defined('NOS_R2_ENABLED')&&constant('NOS_R2_ENABLED'),
+            'r2_backup_enabled'=>false,
+        ];
     }
     public function backupRun($actor,array$input=[]):array
     {
         $this->assertOwner($actor);
         $tenantId=(int)($input['tenant_id']??0);
-        $tenants=$tenantId?[$this->master->get_where('saas_tenants',['id'=>$tenantId])->row()]:$this->master->get('saas_tenants')->result();
-        $dir=FCPATH.'storage/maintenance/'.date('Y-m-d');if(!is_dir($dir)&&!@mkdir($dir,0775,true)&&!is_dir($dir))throw new RuntimeException('Folder backup tidak tersedia.');
-        $report=[];
+        if($tenantId>0){
+            $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId])->row();
+            if(!$tenant)throw new RuntimeException('Tenant tidak ditemukan.');
+            $tenants=[$tenant];
+        }else $tenants=$this->master->get('saas_tenants')->result();
+        $dir=FCPATH.'storage/maintenance/'.date('Y-m-d');if(!is_dir($dir)&&!@mkdir($dir,0700,true)&&!is_dir($dir))throw new RuntimeException('Folder backup tidak tersedia.');
+        if(!is_writable($dir)||!@chmod($dir,0700))throw new RuntimeException('Folder backup tidak aman atau tidak dapat ditulis.');
+        $report=[];$failures=[];
         foreach(array_filter($tenants)as$t){
-            $dbName=(string)$t->db_name;if(!preg_match('/^[a-zA-Z0-9_]+$/',$dbName))continue;
-            $manifest=['tenant_id'=>(int)$t->id,'kode_tenant'=>$t->kode_tenant,'db_name'=>$dbName,'mode'=>'--single-transaction','created_at'=>date('Y-m-d H:i:s'),'snapshot'=>null,'retention'=>['7_daily','4_weekly','3_monthly']];
-            $name=$t->kode_tenant.'-'.date('Ymd-His').'-manifest.json';$snapshot=$dir.'/'.$name;$manifest['snapshot']=$snapshot;
-            file_put_contents($snapshot,json_encode($manifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));@chmod($snapshot,0600);
-            $this->master->insert('saas_maintenance_jobs',['tenant_id'=>(int)$t->id,'job_type'=>'tenant_backup','status'=>'ok','manifest_json'=>json_encode($manifest),'started_at'=>date('Y-m-d H:i:s'),'completed_at'=>date('Y-m-d H:i:s')]);
-            $report[]=$manifest;
+            try{
+                $report[]=$this->runBackup((int)$t->id,'tenant_backup',(string)$t->db_name,(string)$t->kode_tenant,$dir);
+            }catch(Throwable$e){$failures[]=(string)$t->kode_tenant.': '.$e->getMessage();}
         }
         $masterName=defined('NOS_MASTER_DB')?NOS_MASTER_DB:'nos_saas_master';
-        $masterManifest=['db_name'=>$masterName,'mode'=>'--single-transaction','created_at'=>date('Y-m-d H:i:s'),'retention'=>['7_daily','4_weekly','3_monthly']];
-        $masterFile=$dir.'/nos-saas-master-'.date('Ymd-His').'-manifest.json';file_put_contents($masterFile,json_encode($masterManifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));@chmod($masterFile,0600);
-        $this->master->insert('saas_maintenance_jobs',['tenant_id'=>null,'job_type'=>'master_backup','status'=>'ok','manifest_json'=>json_encode($masterManifest),'started_at'=>date('Y-m-d H:i:s'),'completed_at'=>date('Y-m-d H:i:s')]);
+        try{$masterManifest=$this->runBackup(null,'master_backup',(string)$masterName,'nos-saas-master',$dir);}
+        catch(Throwable$e){$masterManifest=null;$failures[]='master: '.$e->getMessage();}
+        if($failures)throw new RuntimeException('Backup gagal: '.implode('; ',$failures));
         $this->enqueueOwnerMorningReport(count($report));
-        return['report'=>$report,'master_manifest'=>$masterManifest,'r2_secret_masked'=>'********','retention'=>['daily'=>7,'weekly'=>4,'monthly'=>3]];
+        return[
+            'report'=>$report,'master_manifest'=>$masterManifest,
+            'retention'=>['daily'=>7,'weekly'=>4,'monthly'=>3],'retention_applied'=>false,
+            'restore_verified'=>false,'r2_uploaded'=>false,
+        ];
+    }
+    protected function runBackup(?int$tenantId,string$jobType,string$dbName,string$label,string$dir):array
+    {
+        $started=date('Y-m-d H:i:s');
+        if(!$this->master->insert('saas_maintenance_jobs',['tenant_id'=>$tenantId,'job_type'=>$jobType,'status'=>'running','started_at'=>$started])){
+            throw new RuntimeException('Catatan job backup gagal dibuat.');
+        }
+        $jobId=(int)$this->master->insert_id();
+        try{
+            $safeLabel=preg_replace('/[^A-Za-z0-9_-]/','_',$label)?:'database';
+            $dumpPath=$this->dumpDatabase($dbName,$dir,$safeLabel);
+            $size=filesize($dumpPath);$sha256=hash_file('sha256',$dumpPath);
+            if(!is_file($dumpPath)||$size===false||$size<=0||$sha256===false)throw new RuntimeException('Ukuran atau checksum dump tidak dapat diverifikasi.');
+            $manifest=[
+                'tenant_id'=>$tenantId,'db_name'=>$dbName,'created_at'=>date('Y-m-d H:i:s'),
+                'snapshot'=>str_replace(FCPATH,'',$dumpPath),'mode'=>'mysqldump --single-transaction',
+                'snapshot_verified'=>true,'size_bytes'=>(int)$size,'sha256'=>$sha256,
+                'storage'=>'local_only','retention_applied'=>false,'restore_verified'=>false,'r2_uploaded'=>false,
+            ];
+            $manifestPath=$dumpPath.'.manifest.json';
+            $json=json_encode($manifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
+            if($json===false||file_put_contents($manifestPath,$json,LOCK_EX)===false)throw new RuntimeException('Manifest backup gagal ditulis.');
+            if(!@chmod($manifestPath,0600)){@unlink($manifestPath);throw new RuntimeException('Izin file manifest backup gagal diamankan.');}
+            $updated=$this->master->where('id',$jobId)->update('saas_maintenance_jobs',[
+                'status'=>'ok','manifest_json'=>$json,'completed_at'=>date('Y-m-d H:i:s'),
+            ]);
+            if(!$updated)throw new RuntimeException('Status job backup gagal diperbarui.');
+            return$manifest;
+        }catch(Throwable$e){
+            $this->master->where('id',$jobId)->update('saas_maintenance_jobs',[
+                'status'=>'failed','error_text'=>mb_substr($e->getMessage(),0,4000),'completed_at'=>date('Y-m-d H:i:s'),
+            ]);
+            throw$e;
+        }
+    }
+    protected function dumpDatabase(string$dbName,string$dir,string$label):string
+    {
+        if(!preg_match('/^[A-Za-z0-9_]+$/',$dbName))throw new RuntimeException('Nama database backup tidak valid.');
+        if(!function_exists('proc_open'))throw new RuntimeException('proc_open tidak tersedia; backup mysqldump tidak dapat dijalankan.');
+        $binary=null;
+        foreach(array_filter(array_merge(['/usr/bin/mysqldump','/usr/local/bin/mysqldump','/usr/bin/mariadb-dump','/usr/local/bin/mariadb-dump'],array_map(
+            static fn($path)=>rtrim($path,'/').'/mysqldump',
+            explode(PATH_SEPARATOR,(string)getenv('PATH'))
+        )))as$candidate)if(is_executable($candidate)){$binary=$candidate;break;}
+        if(!$binary)throw new RuntimeException('mysqldump/mariadb-dump tidak ditemukan; tidak ada backup yang dibuat.');
+        $host=defined('NOS_DB_HOST')?NOS_DB_HOST:'localhost';
+        $user=defined('NOS_DB_USER')?NOS_DB_USER:'nos_app';
+        $pass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';
+        $port=defined('NOS_DB_PORT')?(int)NOS_DB_PORT:3306;
+        $escape=static function($value):string{
+            return'"'.str_replace(["\\","\"","\n","\r"],["\\\\","\\\"","\\n","\\r"],(string)$value).'"';
+        };
+        $credentialFile=tempnam(sys_get_temp_dir(),'nos-db-');
+        if($credentialFile===false)throw new RuntimeException('File kredensial sementara backup gagal dibuat.');
+        @chmod($credentialFile,0600);
+        $credentials="[client]\nhost=".$escape($host)."\nuser=".$escape($user)."\npassword=".$escape($pass)."\nport=".$port."\n";
+        if(file_put_contents($credentialFile,$credentials,LOCK_EX)===false){@unlink($credentialFile);throw new RuntimeException('Kredensial sementara backup gagal ditulis.');}
+        $stamp=date('Ymd-His').'-'.bin2hex(random_bytes(4));
+        $path=$dir.'/'.$label.'-'.$stamp.'.sql';$tempPath=$path.'.tmp';
+        $output=fopen($tempPath,'wb');
+        if($output===false){@unlink($credentialFile);throw new RuntimeException('File dump backup gagal dibuat.');}
+        if(!@chmod($tempPath,0600)){fclose($output);@unlink($tempPath);@unlink($credentialFile);throw new RuntimeException('Izin file dump backup gagal diamankan.');}
+        $pipes=[];
+        try{
+            $process=proc_open([$binary,'--defaults-extra-file='.$credentialFile,'--single-transaction','--routines','--triggers','--quick','--skip-lock-tables','--databases',$dbName],[
+                0=>['pipe','r'],1=>$output,2=>['pipe','w'],
+            ],$pipes,null,null,['bypass_shell'=>true]);
+            if(!is_resource($process))throw new RuntimeException('Proses mysqldump gagal dimulai.');
+            fclose($pipes[0]);
+            $stderr=stream_get_contents($pipes[2]);
+            fclose($pipes[2]);
+            $exitCode=proc_close($process);
+            fclose($output);
+            if($exitCode!==0)throw new RuntimeException('mysqldump gagal'.($stderr?': '.trim($stderr):'.'));
+            if(!is_file($tempPath)||filesize($tempPath)<=0)throw new RuntimeException('Dump database kosong.');
+            if(!rename($tempPath,$path))throw new RuntimeException('File dump tidak dapat dipindahkan ke lokasi final.');
+            if(!@chmod($path,0600)){@unlink($path);throw new RuntimeException('Izin file dump final gagal diamankan.');}
+            return$path;
+        }catch(Throwable$e){
+            if(is_resource($output))fclose($output);
+            if(isset($process)&&is_resource($process))proc_close($process);
+            if(is_file($tempPath))@unlink($tempPath);
+            throw$e;
+        }finally{
+            @unlink($credentialFile);
+        }
     }
     protected function enqueueOwnerMorningReport(int$count):void
     {
@@ -109,8 +207,8 @@ class Maintenance_automation_service
     protected function createSnapshot(object$tenant):string
     {
         $dir=FCPATH.'storage/dbclear/'.date('Y-m-d');if(!is_dir($dir)&&!@mkdir($dir,0700,true)&&!is_dir($dir))throw new RuntimeException('Folder snapshot tidak tersedia.');
-        $path=$dir.'/'.$tenant->kode_tenant.'-pre-clear-'.date('YmdHis').'.manifest.json';
-        file_put_contents($path,json_encode(['tenant_id'=>(int)$tenant->id,'kode_tenant'=>$tenant->kode_tenant,'db_name'=>$tenant->db_name,'mode'=>'--single-transaction','created_at'=>date('Y-m-d H:i:s')],JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE));@chmod($path,0600);return$path;
+        $label=preg_replace('/[^A-Za-z0-9_-]/','_',(string)$tenant->kode_tenant)?:'tenant';
+        return$this->dumpDatabase((string)$tenant->db_name,$dir,$label.'-pre-clear');
     }
     public function dbclearExecute($actor,int$tenantId,string$confirmToken):array
     {

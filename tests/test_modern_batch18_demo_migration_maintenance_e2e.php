@@ -4,13 +4,15 @@
  */
 $domain=getenv('NOS_TEST_HOST')?:'demo.nos.mabojongjati.duckdns.org';
 $env=parse_ini_file(__DIR__.'/../.env');
+$ownerDomain=trim((string)(getenv('NOS_OWNER_DOMAIN')?:($env['NOS_OWNER_DOMAIN']??'owner.nos.mabojongjati.duckdns.org')));
 $master=new PDO('mysql:host=localhost;dbname=nos_saas_master',$env['NOS_DB_USER']??'nos_app',$env['NOS_DB_PASS']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $demo=new PDO('mysql:host=localhost;dbname=nos_t_demo',$env['NOS_DB_USER']??'nos_app',$env['NOS_DB_PASS']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
 $fails=0;$cookies=[];$tokens=[];$created=[];
 function reqB18($role,$method,$path,$body=null){
- global$domain,$cookies,$tokens;if(!isset($cookies[$role]))$cookies[$role]=sys_get_temp_dir().'/nos_b18_'.$role.'_'.getmypid().'.txt';
+ global$domain,$ownerDomain,$cookies,$tokens;if(!isset($cookies[$role]))$cookies[$role]=sys_get_temp_dir().'/nos_b18_'.$role.'_'.getmypid().'.txt';
+ $requestDomain=str_starts_with($path,'/api/v1/saasowner/')||in_array($path,['/auth','/auth/cek_login'],true)?$ownerDomain:$domain;
  $headers=['Accept: application/json'];if($body!==null&&isset($tokens[$role])&&$tokens[$role])$headers[]='X-CSRF-TOKEN: '.$tokens[$role];
- $ch=curl_init('https://'.$domain.$path);$opt=[CURLOPT_RESOLVE=>[$domain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HEADER=>true,CURLOPT_COOKIEJAR=>$cookies[$role],CURLOPT_COOKIEFILE=>$cookies[$role],CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_TIMEOUT=>120];
+ $ch=curl_init('https://'.$requestDomain.$path);$opt=[CURLOPT_RESOLVE=>[$requestDomain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HEADER=>true,CURLOPT_COOKIEJAR=>$cookies[$role],CURLOPT_COOKIEFILE=>$cookies[$role],CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_TIMEOUT=>120];
  if($body!==null){$opt[CURLOPT_POSTFIELDS]=json_encode($body);$headers[]='Content-Type: application/json';}$opt[CURLOPT_HTTPHEADER]=$headers;curl_setopt_array($ch,$opt);$res=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$hs=(int)curl_getinfo($ch,CURLINFO_HEADER_SIZE);curl_close($ch);$text=substr((string)$res,$hs);$json=json_decode($text,true);if(isset($json['meta']['csrf_token']))$tokens[$role]=$json['meta']['csrf_token'];return['code'=>$code,'json'=>$json,'body'=>$text];
 }
 function apiB18($role,$method,$path,$body=null){return reqB18($role,$method,'/api/v1'.$path,$body);}
@@ -22,12 +24,12 @@ function seedOwnerB18($master,$suffix,$role='owner'){
 function loginOwnerB18($role,$identity,$password,$domain){
  global$cookies,$tokens; $cookies[$role]=sys_get_temp_dir().'/nos_b18_'.$role.'_'.getmypid().'.txt';$tokens[$role]='';
  $a=reqB18($role,'GET','/auth');preg_match('/name="csrf_token"\s+value="([^"]+)"/',$a['body'],$m);$tokens[$role]=$m[1]??'';
- $ch=curl_init('https://'.$domain.'/auth/cek_login');curl_setopt_array($ch,[CURLOPT_RESOLVE=>[$domain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_COOKIEJAR=>$cookies[$role],CURLOPT_COOKIEFILE=>$cookies[$role],CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>http_build_query(['identity'=>$identity,'password'=>$password,'csrf_token'=>$tokens[$role]])]);curl_exec($ch);curl_close($ch);
  return apiB18($role,'POST','/saasowner/login',['username'=>$identity,'password'=>$password]);
 }
 $cleanup=function()use(&$created,&$cookies,$master,$demo){
  foreach($created['users']??[]as$id)$master->prepare('DELETE FROM saas_owner_users WHERE id=?')->execute([$id]);
  $master->exec("DELETE FROM saas_owner_audit_logs WHERE details_json LIKE '%B18%' OR reason LIKE '%B18%' ");
+ foreach($created['backup_files']??[]as$path)if(is_file($path))@unlink($path);
  $demo->exec("UPDATE master_tp SET active=0");
  $demo->exec("UPDATE master_tp SET active=1 WHERE id_tp=7");
  $demo->exec("UPDATE master_smt SET active=0");
@@ -96,7 +98,12 @@ checkB18('Mobile guard rejects expired/foreign token',in_array($guard['code'],[4
 $status=apiB18('owner','GET','/saasowner/maintenance/status');
 checkB18('Maintenance owner status available',$status['code']===200,$status['body']);
 $backup=apiB18('owner','POST','/saasowner/maintenance/backup',['tenant_id'=>$demoTenant]);
-checkB18('Per-tenant backup manifest created',($backup['code']===200||$backup['code']===201)&&isset($backup['json']['data']['report']),$backup['body']);
+$backupManifest=$backup['json']['data']['report'][0]??null;
+$snapshotPath=is_array($backupManifest)?(string)($backupManifest['snapshot']??''):'';
+$backupPath=$snapshotPath!==''?dirname(__DIR__).'/'.ltrim($snapshotPath,'/'):'';
+if($backupPath!==''){$created['backup_files'][]=$backupPath;$created['backup_files'][]=$backupPath.'.manifest.json';}
+$dumpVerified=$backupManifest&&preg_match('/\.sql$/',$snapshotPath)===1&&($backupManifest['snapshot_verified']??false)===true&&(int)($backupManifest['size_bytes']??0)>0&&preg_match('/^[a-f0-9]{64}$/i',(string)($backupManifest['sha256']??''))===1;
+checkB18('Per-tenant backup contains a verified SQL dump',in_array($backup['code'],[200,201],true)&&$dumpVerified,$backup['body']);
 $cleanup=apiB18('owner','POST','/saasowner/maintenance/cleanup',['older_than_days'=>14]);
 checkB18('Maintenance cleanup log >14d executed',($cleanup['code']===200)&&isset($cleanup['json']['data']['cutoff']),$cleanup['body']);
 $dbreq=apiB18('owner','POST','/saasowner/maintenance/dbclear/request',['tenant_id'=>$demoTenant]);

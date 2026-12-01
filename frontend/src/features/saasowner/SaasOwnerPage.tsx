@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, FileText, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, ShieldCheck, Users } from 'lucide-react'
-import { apiFetch } from '../../lib/api-client'
+import { Building2, Download, FileText, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, ShieldCheck, Users } from 'lucide-react'
+import { apiDownload, apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
 
 type Role='owner'|'accounting'|'staff_ops'
@@ -76,7 +76,7 @@ function TenantPanel(){
     <Card className="border-slate-800 bg-slate-900 p-4">
       <CardHeader>Provision Sekolah Baru</CardHeader>
       <p className="mt-2 text-xs leading-5 text-slate-400">Membuat database tenant terisolasi, menyalin skema dari template, menyiapkan akun admin, lalu mendaftarkan subdomain. Saat ini hanya mendukung subdomain platform; custom domain memerlukan verifikasi DNS terpisah.</p>
-      {!options.data?.wildcard_tls_ready&&<div className="mt-3 rounded-lg border border-amber-700 bg-amber-950 p-3 text-sm text-amber-200">Provisioning dikunci sampai wildcard DNS dan TLS diverifikasi. Konfigurasi domain saat ini: {baseDomain||'belum diatur'}.</div>}
+      {!options.data?.wildcard_tls_ready&&<div className="mt-3 rounded-lg border border-amber-700 bg-amber-950 p-3 text-sm text-amber-200">Provisioning dikunci sampai DNS wildcard terselesaikan dan sertifikat TLS wildcard lolos pemeriksaan langsung. Domain: {baseDomain||'belum diatur'}.</div>}
       <div className="mt-4 space-y-3">
         <Input value={school} onChange={e=>setSchool(e.target.value)} maxLength={160} placeholder="Nama sekolah"/>
         <Input value={code} onChange={e=>setCode(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,''))} maxLength={40} placeholder="Kode tenant, contoh: sman1cijati"/>
@@ -177,19 +177,64 @@ function MitraPanel({canAccounting}:{canAccounting:boolean}){
 }
 
 function KeuanganPanel({role}:{role:Role}){
-  const [employee,setEmployee]=useState('');const[amount,setAmount]=useState('1500000');const[invoice,setInvoice]=useState('');const[journalResult,setJournalResult]=useState('')
-  const travel=useMutation({mutationFn:()=>apiFetch('/saasowner/travel/request',{method:'POST',body:{employee_name:employee||'Internal',purpose:'Perjalanan dinas 3 hari',advance_amount:Number(amount)}}),onSuccess:r=>setJournalResult(r.message)})
-  const receipt=useMutation({mutationFn:()=>apiFetch('/saasowner/receipt',{method:'POST',body:{invoice_id:Number(invoice),amount:Number(amount),payment_method:'bank'}}),onSuccess:r=>setJournalResult(r.message)})
+  const [tenantId,setTenantId]=useState('');const[leadId,setLeadId]=useState('');const[quoteId,setQuoteId]=useState('')
+  const [setup,setSetup]=useState('');const[subscription,setSubscription]=useState('');const[aiTopup,setAiTopup]=useState('')
+  const [invoice,setInvoice]=useState('');const[receiptAmount,setReceiptAmount]=useState('');const[advanceAmount,setAdvanceAmount]=useState('1500000');const[grossSalary,setGrossSalary]=useState('');const[employeeId,setEmployeeId]=useState('');const[employeeName,setEmployeeName]=useState('');const[ym,setYm]=useState(new Date().toISOString().slice(0,7));const[deduction,setDeduction]=useState('0')
+  const [purpose,setPurpose]=useState('');const[advanceId,setAdvanceId]=useState('');const[lpjAmount,setLpjAmount]=useState('')
+  const [journalResult,setJournalResult]=useState('')
+  const accounting=role!=='staff_ops'
+  const quotation=useMutation({mutationFn:()=>apiFetch<{id:number}>('/saasowner/quotation',{method:'POST',body:{tenant_id:Number(tenantId)||0,lead_id:Number(leadId)||0,setup_amount:Number(setup)||0,subscription_amount:Number(subscription)||0,ai_topup_amount:Number(aiTopup)||0}}),onSuccess:r=>{setQuoteId(String(r.data.id));setJournalResult(r.message)}})
+  const invoiceCreate=useMutation({mutationFn:()=>apiFetch<{id:number}>('/saasowner/invoice',{method:'POST',body:{quotation_id:Number(quoteId)||0,tenant_id:Number(tenantId)||0,lead_id:Number(leadId)||0,setup_amount:Number(setup)||0,subscription_amount:Number(subscription)||0,ai_topup_amount:Number(aiTopup)||0}}),onSuccess:r=>{setInvoice(String(r.data.id));setJournalResult(r.message)}})
+  const receipt=useMutation({mutationFn:()=>apiFetch('/saasowner/receipt',{method:'POST',body:{invoice_id:Number(invoice),amount:Number(receiptAmount),payment_method:'bank'}}),onSuccess:r=>setJournalResult(r.message)})
+  const travel=useMutation({mutationFn:()=>apiFetch('/saasowner/travel/request',{method:'POST',body:{purpose,advance_amount:Number(advanceAmount)}}),onSuccess:r=>setJournalResult(r.message)})
+  const lpj=useMutation({mutationFn:()=>apiFetch('/saasowner/travel/lpj',{method:'POST',body:{id:Number(advanceId),lpj_amount:Number(lpjAmount),lpj_items:[]}}),onSuccess:r=>setJournalResult(r.message)})
+  const travelPay=useMutation({mutationFn:()=>apiFetch('/saasowner/travel/pay',{method:'POST',body:{id:Number(advanceId)}}),onSuccess:r=>setJournalResult(r.message)})
+  const travelSettlement=useMutation({mutationFn:()=>apiFetch('/saasowner/travel/settle',{method:'POST',body:{id:Number(advanceId)}}),onSuccess:r=>setJournalResult(r.message)})
+  const payroll=useMutation({mutationFn:()=>apiFetch('/saasowner/payroll',{method:'POST',body:{employee_id:Number(employeeId),employee_name:employeeName,ym,gross_salary:Number(grossSalary),deduction:Number(deduction)}}),onSuccess:r=>setJournalResult(r.message)})
   const reportPnl=useQuery({queryKey:['saasowner-pnl'],queryFn:async()=> (await apiFetch<Record<string,unknown>>('/saasowner/reports/profit-loss')).data,enabled:role==='owner'||role==='accounting'})
   const reportTax=useQuery({queryKey:['saasowner-tax'],queryFn:async()=> (await apiFetch<Record<string,unknown>>('/saasowner/reports/tax')).data,enabled:role==='owner'||role==='accounting'})
-  return <div className="grid gap-4 lg:grid-cols-2"><Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Kasbon / LPJ Dinas</CardHeader><div className="mt-3 space-y-2"><Input value={employee} onChange={e=>setEmployee(e.target.value)} placeholder="Nama karyawan"/><Input type="number" value={amount} onChange={e=>setAmount(e.target.value)} placeholder="Uang muka"/><Button onClick={()=>travel.mutate()}>Ajukan Kasbon</Button>{role!=='staff_ops'&&<><Input value={invoice} onChange={e=>setInvoice(e.target.value)} placeholder="ID Invoice"/><Button variant="outline" onClick={()=>receipt.mutate()}>Pelunasan Invoice</Button></>}{journalResult&&<div className="text-xs text-emerald-400">{journalResult}</div>}</div></Card>{role!=='staff_ops'&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Laba Rugi & Estimasi Pajak</CardHeader><div className="mt-3 space-y-2 text-sm"><div>Laba bersih: Rp {String(reportPnl.data?.net_profit??0)}</div><div>Estimasi pajak 0,5%: Rp {String(reportTax.data?.tax_amount??0)}</div><p className="text-xs text-amber-300">Angka pajak ini estimasi internal, bukan perhitungan untuk pelaporan resmi.</p></div></Card>}</div>
+  return <div className="grid gap-4 lg:grid-cols-2">
+    {accounting&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Quotation & Invoice SaaS</CardHeader><div className="mt-3 space-y-2">
+      <Input value={tenantId} onChange={e=>setTenantId(e.target.value)} placeholder="Tenant ID (opsional)"/>
+      <Input value={leadId} onChange={e=>setLeadId(e.target.value)} placeholder="Lead ID (opsional)"/>
+      <Input type="number" min="0" value={setup} onChange={e=>setSetup(e.target.value)} placeholder="Biaya setup"/>
+      <Input type="number" min="0" value={subscription} onChange={e=>setSubscription(e.target.value)} placeholder="Biaya langganan"/>
+      <Input type="number" min="0" value={aiTopup} onChange={e=>setAiTopup(e.target.value)} placeholder="Top-up kredit AI"/>
+      <div className="flex flex-wrap gap-2"><Button disabled={quotation.isPending} onClick={()=>quotation.mutate()}>Buat Quotation</Button><Input className="max-w-36" value={quoteId} onChange={e=>setQuoteId(e.target.value)} placeholder="Quotation ID"/><Button variant="outline" disabled={invoiceCreate.isPending} onClick={()=>invoiceCreate.mutate()}>Buat Invoice</Button></div>
+      {(quotation.error||invoiceCreate.error)&&<p className="text-xs text-red-300">{(quotation.error as Error|null)?.message||(invoiceCreate.error as Error|null)?.message}</p>}
+      <div className="flex gap-2"><Input value={invoice} onChange={e=>setInvoice(e.target.value)} placeholder="Invoice ID untuk receipt"/><Input type="number" min="0" value={receiptAmount} onChange={e=>setReceiptAmount(e.target.value)} placeholder="Nominal pelunasan"/></div>
+      <Button variant="outline" disabled={!invoice||Number(receiptAmount)<=0||receipt.isPending} onClick={()=>receipt.mutate()}>Catat Pelunasan Invoice</Button>
+      {receipt.error&&<p className="text-xs text-red-300">{(receipt.error as Error).message}</p>}
+    </div></Card>}
+    <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Kasbon / LPJ Dinas</CardHeader><div className="mt-3 space-y-2">
+      <Input value={purpose} onChange={e=>setPurpose(e.target.value)} placeholder="Tujuan perjalanan dinas"/>
+      <Input type="number" min="1" value={advanceAmount} onChange={e=>setAdvanceAmount(e.target.value)} placeholder="Uang muka"/>
+      <Button disabled={!purpose.trim()||Number(advanceAmount)<=0||travel.isPending} onClick={()=>travel.mutate()}>Ajukan Kasbon</Button>
+      <Input value={advanceId} onChange={e=>setAdvanceId(e.target.value)} placeholder="ID Kasbon untuk LPJ / settlement"/>
+      <Input type="number" min="0" value={lpjAmount} onChange={e=>setLpjAmount(e.target.value)} placeholder="Total realisasi LPJ"/>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={!advanceId||lpjAmount===''||lpj.isPending} onClick={()=>lpj.mutate()}>Kirim LPJ</Button>{accounting&&<><Button variant="outline" disabled={!advanceId||travelPay.isPending} onClick={()=>travelPay.mutate()}>Cairkan Kasbon</Button><Button variant="outline" disabled={!advanceId||travelSettlement.isPending} onClick={()=>travelSettlement.mutate()}>Settlement LPJ</Button></>}</div>
+      {(travel.error||lpj.error||travelPay.error||travelSettlement.error)&&<p className="text-xs text-red-300">{((travel.error||lpj.error||travelPay.error||travelSettlement.error) as Error).message}</p>}
+      {journalResult&&<div className="text-xs text-emerald-400">{journalResult}</div>}
+    </div></Card>
+    {accounting&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Payroll Internal</CardHeader><div className="mt-3 space-y-2">
+      <Input value={employeeId} onChange={e=>setEmployeeId(e.target.value)} placeholder="ID karyawan"/>
+      <Input value={employeeName} onChange={e=>setEmployeeName(e.target.value)} placeholder="Nama karyawan"/>
+      <Input type="month" value={ym} onChange={e=>setYm(e.target.value)}/>
+      <Input type="number" min="0" value={grossSalary} onChange={e=>setGrossSalary(e.target.value)} placeholder="Gaji bruto"/>
+      <Input type="number" min="0" value={deduction} onChange={e=>setDeduction(e.target.value)} placeholder="Potongan"/>
+      <Button disabled={!employeeId||!employeeName.trim()||Number(grossSalary)<=0||payroll.isPending} onClick={()=>payroll.mutate()}>Posting Payroll</Button>
+      {payroll.error&&<p className="text-xs text-red-300">{(payroll.error as Error).message}</p>}
+    </div></Card>}
+    {accounting&&<Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Laba Rugi & Estimasi Pajak</CardHeader><div className="mt-3 space-y-2 text-sm"><div>Laba bersih: Rp {String(reportPnl.data?.net_profit??0)}</div><div>Estimasi pajak 0,5%: Rp {String(reportTax.data?.tax_amount??0)}</div><p className="text-xs text-amber-300">Angka pajak ini estimasi internal, bukan perhitungan untuk pelaporan resmi.</p></div></Card>}
+  </div>
 }
 
 function LegalPanel(){
   const qc=useQueryClient();const docs=useQuery({queryKey:['saasowner-legal'],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/legal')).data.items})
   const [type,setType]=useState('pks_spk')
   const generate=useMutation({mutationFn:()=>apiFetch('/saasowner/legal/generate',{method:'POST',body:{doc_type:type,school_name:'Sekolah Mitra',partner_name:'Mitra NOS'}}),onSuccess:()=>void qc.invalidateQueries({queryKey:['saasowner-legal']})})
-  return <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Generator 5 Dokumen Legal</CardHeader><div className="mt-3 flex flex-wrap gap-2"><Select value={type} onChange={e=>setType(e.target.value)}><option value="pks_spk">PKS/SPK</option><option value="mou_moa">MoU/MoA Aliansi</option><option value="partner_agreement">Kontrak Mitra</option><option value="domain_sch_id">Kuasa .sch.id</option><option value="bast">BAST Pelatihan</option></Select><Button onClick={()=>generate.mutate()} disabled={generate.isPending}>Generate DOCX</Button></div><div className="mt-4 space-y-2">{(docs.data??[]).map(d=><div key={String(d.id)} className="flex items-center justify-between rounded-lg border border-slate-800 p-3 text-sm"><span>{String(d.title)}</span><Badge tone="info">{String(d.status)}</Badge></div>)}</div></Card>
+  const download=useMutation({mutationFn:(id:string)=>apiDownload(`/saasowner/legal/docx?id=${encodeURIComponent(id)}`)})
+  return <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Generator 5 Dokumen Legal</CardHeader><div className="mt-3 flex flex-wrap gap-2"><Select value={type} onChange={e=>setType(e.target.value)}><option value="pks_spk">PKS/SPK</option><option value="mou_moa">MoU/MoA Aliansi</option><option value="partner_agreement">Kontrak Mitra</option><option value="domain_sch_id">Kuasa .sch.id</option><option value="bast">BAST Pelatihan</option></Select><Button onClick={()=>generate.mutate()} disabled={generate.isPending}>Generate DOCX</Button></div>{(generate.error||download.error)&&<p className="mt-2 text-xs text-red-300">{((generate.error||download.error) as Error).message}</p>}<div className="mt-4 space-y-2">{(docs.data??[]).map(d=><div key={String(d.id)} className="flex items-center justify-between rounded-lg border border-slate-800 p-3 text-sm"><span>{String(d.title)}</span><div className="flex items-center gap-2"><Badge tone="info">{String(d.status)}</Badge><Button size="sm" variant="outline" disabled={download.isPending} onClick={()=>download.mutate(String(d.id))}><Download size={12}/> DOCX</Button></div></div>)}</div></Card>
 }
 
 function TeknisPanel(){

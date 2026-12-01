@@ -12,7 +12,7 @@ $startedAt = date('Y-m-d H:i:s');
 $fails = 0;
 $cookies = [];
 $tokens = [];
-$created = ['wave' => [], 'path' => [], 'participant' => [], 'files' => [], 'alumni' => [], 'otp' => [], 'reunion' => [], 'rsvp' => [], 'post' => [], 'comment' => [], 'webpost' => [], 'surat' => [], 'lead' => [], 'upload' => []];
+$created = ['wave' => [], 'path' => [], 'participant' => [], 'files' => [], 'alumni' => [], 'otp' => [], 'reunion' => [], 'rsvp' => [], 'post' => [], 'like_post' => [], 'comment' => [], 'webpost' => [], 'surat' => [], 'lead' => [], 'upload' => []];
 
 function requestB11(string $role, string $method, string $path, ?array $body = null, array $files = [], bool $csrf = true): array
 {
@@ -65,6 +65,7 @@ function checkB11(string $name, bool $ok, string $detail = ''): void
 $cleanup = static function () use (&$created, &$cookies, $pdo, $master, $startedAt): void {
     foreach ($created['upload'] as $file) if (is_file($file)) @unlink($file);
     foreach ($created['comment'] as $id) $pdo->prepare('DELETE FROM alumni_forum_komentar WHERE id=?')->execute([$id]);
+    foreach ($created['like_post'] as $id) $pdo->prepare('DELETE FROM alumni_forum_likes WHERE id_post=?')->execute([$id]);
     foreach ($created['post'] as $id) $pdo->prepare('DELETE FROM alumni_forum_post WHERE id=?')->execute([$id]);
     foreach ($created['rsvp'] as $id) $pdo->prepare('DELETE FROM alumni_reuni_rsvp WHERE id=?')->execute([$id]);
     foreach ($created['reunion'] as $id) $pdo->prepare('DELETE FROM alumni_reuni WHERE id=?')->execute([$id]);
@@ -192,6 +193,13 @@ $forumPost = apiB11('alumni', 'POST', '/public/alumni/forum/post', ['website' =>
 $forumPostId = (int)($forumPost['json']['data']['id'] ?? 0); if ($forumPostId > 0) $created['post'][] = $forumPostId;
 $forumRow = $forumPostId > 0 ? $pdo->query("SELECT status,isi_konten FROM alumni_forum_post WHERE id=$forumPostId")->fetch(PDO::FETCH_ASSOC) : false;
 checkB11('Alumni forum post is sanitized and pending moderation', $forumPost['code'] === 201 && $forumRow && $forumRow['status'] === 'pending' && stripos($forumRow['isi_konten'], '<script') === false);
+$pdo->prepare('UPDATE alumni_forum_post SET status=? WHERE id=?')->execute(['approved', $forumPostId]);
+$firstLike = apiB11('alumni', 'POST', '/public/alumni/forum/like', ['id_post' => $forumPostId]);
+$secondLike = apiB11('alumni', 'POST', '/public/alumni/forum/like', ['id_post' => $forumPostId]);
+$created['like_post'][] = $forumPostId;
+$likeTotal = (int)$pdo->query("SELECT total_suka FROM alumni_forum_post WHERE id=$forumPostId")->fetchColumn();
+checkB11('Alumni forum accepts first like', $firstLike['code'] === 200 && ($firstLike['json']['data']['total_suka'] ?? 0) === 1);
+checkB11('Repeated like from same alumni does not increment counter', $secondLike['code'] === 200 && ($secondLike['json']['data']['idempotent'] ?? false) === true && $likeTotal === 1);
 $approvedPostId = (int)$pdo->query('SELECT id FROM alumni_forum_post WHERE status="approved" ORDER BY id DESC LIMIT 1')->fetchColumn();
 $comment = apiB11('alumni', 'POST', '/public/alumni/forum/comment', ['website' => '', 'id_post' => $approvedPostId, 'isi_komentar' => $marker . ' Komentar']);
 $commentId = (int)($comment['json']['data']['id'] ?? 0); if ($commentId > 0) $created['comment'][] = $commentId;

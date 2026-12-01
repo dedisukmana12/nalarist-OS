@@ -271,7 +271,9 @@ class Saas_accounting_service
     {
         $this->backoffice->assertRole($actor,['owner','accounting','staff_ops']);
         $id=(int)($input['id']??0);if(!$id)throw new RuntimeException('Kasbon tidak ditemukan.');
-        $this->master->query('SELECT * FROM saas_travel_advances WHERE id=? LIMIT 1 FOR UPDATE',[$id])->row();
+        $advance=$this->master->query('SELECT * FROM saas_travel_advances WHERE id=? LIMIT 1 FOR UPDATE',[$id])->row();
+        if(!$advance)throw new RuntimeException('Kasbon tidak ditemukan.');
+        if(($actor->role??'')==='staff_ops'&&(int)$advance->employee_id!==(int)$actor->id)throw new RuntimeException('FORBIDDEN');
         $lpj=max(0,(float)($input['lpj_amount']??0));$lpjJson=json_encode($input['lpj_items']??[],JSON_UNESCAPED_UNICODE);
         $this->master->where('id',$id)->update('saas_travel_advances',['lpj_amount'=>$lpj,'lpj_json'=>$lpjJson,'lpj_proof_path'=>mb_substr((string)($input['lpj_proof_path']??''),0,255),'status'=>'lpj_submitted']);
         $this->backoffice->audit($actor,'travel_lpj_submit','travel',(string)$id,'',['lpj_amount'=>$lpj]);
@@ -281,7 +283,7 @@ class Saas_accounting_service
     public function travelRequest(object $actor,array $input): array
     {
         $this->backoffice->assertRole($actor,['owner','accounting','staff_ops']);
-        $employeeId=(int)($input['employee_id']??$actor->id);$amount=max(0,(float)($input['advance_amount']??0));$purpose=trim((string)($input['purpose']??''));
+        $employeeId=(int)$actor->id;$amount=max(0,(float)($input['advance_amount']??0));$purpose=trim((string)($input['purpose']??''));
         if($amount<=0||$purpose==='')throw new RuntimeException('Jumlah dan tujuan dinas wajib diisi.');
         $this->master->insert('saas_travel_advances',['employee_id'=>$employeeId,'employee_name'=>mb_substr((string)$actor->nama,0,120),'purpose'=>mb_substr($purpose,0,255),'advance_amount'=>$amount,'status'=>'submitted']);
         $id=(int)$this->master->insert_id();$this->backoffice->audit($actor,'travel_advance_request','travel',(string)$id,'',['amount'=>$amount]);

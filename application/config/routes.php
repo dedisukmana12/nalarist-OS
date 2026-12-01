@@ -410,6 +410,7 @@ $route['api/v1/safety/sos/student'] = 'api_v1_safety/studentSos';
 $route['api/v1/safety/sos/staff'] = 'api_v1_safety/staffSos';
 $route['api/v1/safety/locations'] = 'api_v1_safety/locations';
 $route['api/v1/safety/ping'] = 'api_v1_safety/ping';
+$route['api/v1/safety/ping/pending'] = 'api_v1_safety/pingPending';
 $route['api/v1/safety/ping/response'] = 'api_v1_safety/pingResponse';
 $route['api/v1/safety/missing-report'] = 'api_v1_safety/missingReport';
 $route['api/v1/safety/tppk/report'] = 'api_v1_safety/reportTppk';

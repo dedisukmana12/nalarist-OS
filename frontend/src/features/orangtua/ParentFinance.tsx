@@ -15,8 +15,6 @@ export function ParentFinancePage({ childId }: { childId: number }) {
   const [methodId, setMethodId] = useState('')
   const [note, setNote] = useState('')
   const [file, setFile] = useState<File | null>(null)
-  const [instantMethod, setInstantMethod] = useState<'qris'|'va'>('qris')
-  const [instantCheckout, setInstantCheckout] = useState<{payment_reference:string;total:number;fee:number;school_receives:number;checkout:Record<string,unknown>}|null>(null)
   const [receipt, setReceipt] = useState<ParentReceipt | null>(null)
   const suffix = `?child=${childId}`
   const finance = useQuery({ queryKey: ['parent-finance', childId], queryFn: async () => (await apiFetch<ParentFinance>('/orangtua/finance' + suffix)).data })
@@ -24,11 +22,6 @@ export function ParentFinancePage({ childId }: { childId: number }) {
     mutationFn: () => { const form = new FormData(); form.append('child', String(childId)); form.append('metode_id', methodId); form.append('catatan', note); selected.forEach((id) => form.append('tagihan_ids[]', String(id))); if (file) form.append('bukti_file', file); return apiUpload('/orangtua/finance/payment', form) },
     onSuccess: () => { toast('Bukti pembayaran diterima. Menunggu verifikasi bendahara.', 'success'); setPayOpen(false); setSelected([]); setFile(null); setNote(''); void qc.invalidateQueries({ queryKey: ['parent-finance', childId] }); void qc.invalidateQueries({ queryKey: ['parent-overview', childId] }) },
     onError: (error: Error) => toast(error.message, 'error'),
-  })
-  const instant=useMutation({
-    mutationFn:(body:{tagihan_id:number;method:'qris'|'va'})=>apiFetch<typeof instantCheckout>('/orangtua/finance/byog/checkout',{method:'POST',body:{child:childId,...body}}),
-    onSuccess:(res)=>{setInstantCheckout(res.data);toast(res.message,'success')},
-    onError:(error:Error)=>toast(error.message,'error'),
   })
   const openReceipt = async (id: number) => { try { const response = await apiFetch<ParentReceipt>(`/orangtua/finance/receipt?id=${id}${suffix}`); setReceipt(response.data) } catch (error) { toast((error as Error).message, 'error') } }
   if (finance.isLoading) return <PortalLoading />
@@ -47,7 +40,7 @@ export function ParentFinancePage({ childId }: { childId: number }) {
         <div className="space-y-4">
           <div className="rounded-xl bg-teal-nos/10 p-3 text-sm"><div className="text-xs text-[var(--muted)]">Total tagihan dipilih</div><div className="text-xl font-extrabold text-teal-nos">{formatRupiah(selectedTotal)}</div></div>
           <Card className="p-3"><CardHeader>1. Transfer Manual & Upload Bukti</CardHeader><div className="mt-3 space-y-3"><label className="block text-xs font-semibold">Metode Pembayaran<Select className="mt-1" value={methodId} onChange={(event) => setMethodId(event.target.value)}><option value="">Pilih metode</option>{data.metode.map((method) => <option key={method.id} value={method.id}>{method.nama}</option>)}</Select></label><label className="block text-xs font-semibold">Bukti Transfer / QRIS<Input className="mt-1" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp" onChange={(event) => setFile(event.target.files?.[0] ?? null)} /></label><label className="block text-xs font-semibold">Catatan<Textarea className="mt-1" value={note} onChange={(event) => setNote(event.target.value)} placeholder="Nama pengirim, bank, atau keterangan tambahan." /></label>{payment.error && <div className="text-xs font-semibold text-red-600">{(payment.error as Error).message}</div>}<Button className="w-full" onClick={() => payment.mutate()} disabled={payment.isPending || !methodId || !file || selected.length === 0}><Upload size={14} /> {payment.isPending ? 'Mengunggah…' : 'Kirim Bukti — Biaya Rp 0'}</Button></div></Card>
-          <Card className="p-3"><CardHeader>2. Bayar Instan BYOG Sekolah</CardHeader><div className="mt-3 space-y-3"><div className="grid grid-cols-2 gap-2"><Button size="sm" variant={instantMethod==='qris'?'primary':'outline'} onClick={()=>setInstantMethod('qris')}>QRIS</Button><Button size="sm" variant={instantMethod==='va'?'primary':'outline'} onClick={()=>setInstantMethod('va')}>Virtual Account</Button></div><Button className="w-full" variant="outline" disabled={instant.isPending||selected.length!==1} onClick={()=>instant.mutate({tagihan_id:selected[0],method:instantMethod})}>{instant.isPending?'Membuat checkout…':'Buat Pembayaran Instan'}</Button>{instantCheckout&&<div className="rounded-xl border border-emerald-300 bg-emerald-50 p-3 text-xs dark:bg-emerald-950/30"><div className="font-bold">Referensi: {instantCheckout.payment_reference}</div><div>Pokok: {formatRupiah(instantCheckout.school_receives)}</div><div>Biaya layanan: {formatRupiah(instantCheckout.fee)}</div><div className="mt-1 font-extrabold">Total bayar: {formatRupiah(instantCheckout.total)}</div></div>}</div></Card>
+          <Card className="p-3"><CardHeader>Bayar Instan QRIS / Virtual Account</CardHeader><p className="mt-3 text-xs text-[var(--muted)]">Checkout instan belum tersedia karena adapter pembayaran resmi belum terhubung. Gunakan transfer manual dan unggah bukti pembayaran pada formulir di atas.</p></Card>
           <div className="flex justify-end"><Button variant="outline" onClick={() => setPayOpen(false)}>Tutup</Button></div>
         </div>
       </Dialog>

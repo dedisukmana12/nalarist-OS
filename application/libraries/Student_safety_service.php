@@ -43,9 +43,13 @@ class Student_safety_service
             event_type ENUM('gate_in','gate_out','sos','ping_request','ping_response') NOT NULL,
             latitude DECIMAL(10,7) NULL, longitude DECIMAL(10,7) NULL, accuracy DECIMAL(10,2) NULL,
             maps_url VARCHAR(255) NULL, source_ref_id BIGINT UNSIGNED NULL,
-            created_by_user_id INT UNSIGNED NULL, created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            created_by_user_id INT UNSIGNED NULL, responded_at DATETIME NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id), KEY idx_siswa_event (id_siswa,event_type,created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$db->field_exists('responded_at', 'safety_location_events')) {
+            $db->query('ALTER TABLE safety_location_events ADD COLUMN responded_at DATETIME NULL AFTER created_by_user_id');
+        }
         $db->query("CREATE TABLE IF NOT EXISTS safety_support_tickets (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT, id_siswa INT NOT NULL,
             ticket_type VARCHAR(40) NOT NULL, source_ref_id BIGINT UNSIGNED NULL,
@@ -144,6 +148,41 @@ class Student_safety_service
     public function locationHistory(int $studentId, int $limit = 100): array
     {
         return $this->ci->db->where('id_siswa', $studentId)->order_by('id', 'DESC')->limit($limit)->get('safety_location_events')->result();
+    }
+
+    public function pendingPing(int $studentId): ?object
+    {
+        return $this->ci->db->query(
+            "SELECT id, created_at FROM safety_location_events
+             WHERE id_siswa = ? AND event_type = 'ping_request'
+               AND responded_at IS NULL AND created_at >= DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+             ORDER BY id DESC LIMIT 1",
+            [$studentId]
+        )->row();
+    }
+
+    public function respondToPing(int $studentId, int $pingId, array $input, int $userId): array
+    {
+        if ($pingId <= 0) throw new Portal_exception('ID permintaan lokasi tidak valid.');
+        $db =& $this->ci->db;
+        if (!$db->trans_begin()) throw new Portal_exception('Transaksi respons lokasi gagal dimulai.', 500, 'PING_FAILED');
+        try {
+            $request = $db->query(
+                "SELECT id FROM safety_location_events
+                 WHERE id = ? AND id_siswa = ? AND event_type = 'ping_request'
+                   AND responded_at IS NULL AND created_at >= DATE_SUB(NOW(), INTERVAL 30 MINUTE)
+                 LIMIT 1 FOR UPDATE",
+                [$pingId, $studentId]
+            )->row();
+            if (!$request) throw new Portal_exception('Permintaan lokasi tidak ditemukan, kedaluwarsa, atau sudah dijawab.', 409, 'PING_NOT_PENDING');
+            $location = $this->recordLocation($studentId, 'ping_response', $input, $userId, $pingId);
+            $db->where('id', $pingId)->update('safety_location_events', ['responded_at' => date('Y-m-d H:i:s')]);
+            if (!$db->trans_status() || !$db->trans_commit()) throw new Portal_exception('Respons lokasi gagal disimpan.', 500, 'PING_FAILED');
+            return ['ping_id' => $pingId, 'status' => 'responded', 'maps_url' => $location['maps_url']];
+        } catch (Throwable $e) {
+            $db->trans_rollback();
+            throw $e;
+        }
     }
 
     public function enqueueWa(string $phone, string $name, string $message, string $kind, int $studentId, $refId = null): void

@@ -39,7 +39,7 @@ class Saas_legal_doc_service
 
     public function generate(object $actor,array $input): array
     {
-        $this->backoffice->assertRole($actor,['owner','accounting','staff_ops']);
+        $this->backoffice->assertRole($actor,['owner','accounting']);
         $type=(string)($input['doc_type']??'');
         $allowed=['pks_spk','mou_moa','partner_agreement','domain_sch_id','bast'];
         if(!in_array($type,$allowed,true))throw new RuntimeException('Jenis dokumen legal tidak valid.');
@@ -89,18 +89,20 @@ class Saas_legal_doc_service
 
     public function list(object $actor): array
     {
+        $this->backoffice->assertRole($actor,['owner','accounting']);
         return $this->master->order_by('id','DESC')->limit(300)->get('saas_legal_documents')->result();
     }
 
     public function detail(object $actor,int $id): array
     {
+        $this->backoffice->assertRole($actor,['owner','accounting']);
         $row=$this->master->get_where('saas_legal_documents',['id'=>$id])->row();if(!$row)throw new RuntimeException('Dokumen tidak ditemukan.');
         return['document'=>$row,'print_html'=>(string)$row->content_html];
     }
 
     public function status(object $actor,array $input): array
     {
-        $this->backoffice->assertRole($actor,['owner','accounting','staff_ops']);
+        $this->backoffice->assertRole($actor,['owner','accounting']);
         $id=(int)($input['id']??0);$status=(string)($input['status']??'');
         if(!in_array($status,['draft','sent','signed'],true))throw new RuntimeException('Status dokumen tidak valid.');
         $row=$this->master->get_where('saas_legal_documents',['id'=>$id])->row();if(!$row)throw new RuntimeException('Dokumen tidak ditemukan.');
@@ -121,6 +123,7 @@ class Saas_legal_doc_service
 
     public function docx(object $actor,int $id): array
     {
+        $this->backoffice->assertRole($actor,['owner','accounting']);
         $row=$this->master->get_where('saas_legal_documents',['id'=>$id])->row();if(!$row)throw new RuntimeException('Dokumen tidak ditemukan.');
         $path=(string)$row->docx_path;if($path===''||!is_file(FCPATH.$path))throw new RuntimeException('File DOCX tidak tersedia.');
         return['bytes'=>(string)file_get_contents(FCPATH.$path),'filename'=>basename($path),'mime'=>'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];

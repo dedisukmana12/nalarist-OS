@@ -17,6 +17,13 @@ function reqB16($role,$method,$path,$body=null,$files=[]){
     $opt[CURLOPT_HTTPHEADER]=$headers;curl_setopt_array($ch,$opt);$res=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$hs=(int)curl_getinfo($ch,CURLINFO_HEADER_SIZE);curl_close($ch);$text=substr((string)$res,$hs);$json=json_decode($text,true);if(isset($json['meta']['csrf_token']))$tokens[$role]=$json['meta']['csrf_token'];return['code'=>$code,'json'=>$json,'body'=>$text];
 }
 function apiB16($role,$method,$path,$body=null,$files=[]){return reqB16($role,$method,'/api/v1'.$path,$body,$files);}
+function webhookB16($provider,$raw,$secret){
+    global$domain;
+    $ch=curl_init('https://'.$domain.'/api/v1/public/payment-webhook/'.$provider);
+    curl_setopt_array($ch,[CURLOPT_RESOLVE=>[$domain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$raw,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/json','X-Signature: '.hash_hmac('sha256',$raw,$secret)]]);
+    $body=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
+    return['code'=>$code,'body'=>(string)$body,'json'=>json_decode((string)$body,true)];
+}
 function checkB16($name,$ok,$detail=''){global$fails;echo($ok?'  [PASS] ':'  [FAIL] ').$name.($detail?' — '.$detail:'')."\n";if(!$ok)$fails++;}
 function loginB16($role,$identity,$password){
     global$domain,$cookies,$tokens;
@@ -91,21 +98,30 @@ $item=$pdo->query("SELECT id FROM keu_pos_item WHERE aktif=1 LIMIT 1")->fetchCol
 if(!$item){$pdo->prepare("INSERT INTO keu_pos_item(kode,nama,jenis_periode,sifat_tagihan,nominal_default,aktif) VALUES(?,?,?,?,?,1)")->execute(['B16','B16 SPP','bulanan','wajib',100000]);$item=(int)$pdo->lastInsertId();}
 $pdo->prepare("INSERT INTO keu_tagihan(kode_tagihan,id_siswa,id_kelas,id_tp,id_smt,item_id,periode_key,periode_label,nominal_awal,potongan,nominal_netto,total_terbayar,jatuh_tempo,status,catatan) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")->execute(['B16'.bin2hex(random_bytes(3)), $sid,$cid,$tp,$smt,(int)$item,'B16-M2026','B16 Test',100000,0,100000,0,date('Y-m-d',time()+86400*30),'belum_bayar','Batch16']);$bill=(int)$pdo->lastInsertId();$created['bills'][]=$bill;
 $checkout=apiB16('ortu','POST','/orangtua/finance/byog/checkout',['child'=>$sid,'tagihan_id'=>$bill,'method'=>'qris']);
-checkB16('Parent checkout calculates principal and surcharge',($checkout['code']===200||$checkout['code']===201)&&($checkout['json']['data']['school_receives']??0)==100000&&($checkout['json']['data']['fee']??0)>0,$checkout['body']);
-$ref=$checkout['json']['data']['payment_reference']??'';
+checkB16('Synthetic BYOG checkout is disabled until a real adapter exists',$checkout['code']===503&&($checkout['json']['code']??'')==='BYOG_PROVIDER_UNAVAILABLE',$checkout['body']);
+$syntheticCount=(int)$pdo->query("SELECT COUNT(*) FROM keu_byog_checkout WHERE tagihan_id=".$bill)->fetchColumn();
+checkB16('Disabled checkout creates no payable QR/VA record',$syntheticCount===0,'rows='.$syntheticCount);
+$byogCustom=apiB16('bendahara','POST','/keuangan/byog/config/save',['provider'=>'custom','merchant_code'=>'B16-MERCHANT','api_key'=>'abcdefghijklmnop','callback_secret'=>'secret-b16-long','admin_fee_mode'=>'surcharge_parent','qris_fee_percent'=>0.7,'va_fee_flat'=>5000]);
+checkB16('Custom signed webhook configuration can be saved',($byogCustom['code']===200||$byogCustom['code']===201),$byogCustom['body']);
 $configRow=$pdo->query("SELECT callback_secret FROM keu_byog_config WHERE active=1 LIMIT 1")->fetchColumn();
-$raw='{"payment_reference":"'.$ref.'","event_id":"B16-EVENT-1","status":"paid"}';
-$sig=hash_hmac('sha256',$raw,(string)$configRow);
-$ch=curl_init('https://'.$domain.'/api/v1/public/payment-webhook/midtrans');curl_setopt_array($ch,[CURLOPT_RESOLVE=>[$domain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$raw,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/json','X-Signature: '.$sig]]);
-$wh=curl_exec($ch);$whCode=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);$whJson=json_decode((string)$wh,true);
-checkB16('BYOG HMAC webhook settles bill to sah',($whCode===200)&&(($whJson['data']['status']??null)==='paid'),(string)$wh);
+$principal=100000;$fee=700;$total=$principal+$fee;$ref='NOS-B16-'.strtoupper(bin2hex(random_bytes(5)));
+$pdo->prepare('INSERT INTO keu_byog_checkout(payment_reference,id_siswa,tagihan_id,user_id,provider,method,principal,fee,total,status) VALUES(?,?,?,?,?,?,?,?,?,?)')->execute([$ref,$sid,$bill,$ortuU,'custom','qris',$principal,$fee,$total,'pending']);
+$badAmountRaw=json_encode(['payment_reference'=>$ref,'event_id'=>'B16-AMOUNT-MISMATCH','status'=>'paid','amount'=>$total-1]);
+$badAmount=webhookB16('custom',$badAmountRaw,(string)$configRow);
+checkB16('Webhook rejects amount mismatch',$badAmount['code']===409&&($badAmount['json']['code']??'')==='AMOUNT_MISMATCH',$badAmount['body']);
+$notPaidRaw=json_encode(['payment_reference'=>$ref,'event_id'=>'B16-NOT-PAID','status'=>'pending','amount'=>$total]);
+$notPaid=webhookB16('custom',$notPaidRaw,(string)$configRow);
+checkB16('Webhook rejects non-paid event',$notPaid['code']===409&&($notPaid['json']['code']??'')==='PAYMENT_NOT_PAID',$notPaid['body']);
+$raw=json_encode(['payment_reference'=>$ref,'event_id'=>'B16-EVENT-1','status'=>'paid','amount'=>$total]);
+$wh=webhookB16('custom',$raw,(string)$configRow);$whJson=$wh['json'];
+checkB16('Verified custom webhook settles bill to sah',$wh['code']===200&&(($whJson['data']['status']??null)==='paid'),$wh['body']);
 $txId=(int)($whJson['data']['transaction_id']??0);
 $paidCount=(int)$pdo->query("SELECT COUNT(*) FROM keu_transaksi WHERE (gateway_ref=".$pdo->quote($ref)." OR batch_ref=".$pdo->quote($ref).") AND status='sah'")->fetchColumn();
-checkB16('Webhook creates paid invoice transaction',$txId>0&&($whJson['data']['status']??null)==='paid','tx_id='.$txId);
-$retryRaw=$raw;$retrySig=hash_hmac('sha256',$retryRaw,(string)$configRow);
-$ch=curl_init('https://'.$domain.'/api/v1/public/payment-webhook/midtrans');curl_setopt_array($ch,[CURLOPT_RESOLVE=>[$domain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_POST=>true,CURLOPT_POSTFIELDS=>$retryRaw,CURLOPT_HTTPHEADER=>['Accept: application/json','Content-Type: application/json','X-Signature: '.$retrySig]]);$retry=curl_exec($ch);$retryCode=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);curl_close($ch);
-$retryJson=json_decode((string)$retry,true);
+checkB16('Webhook creates exactly one paid invoice transaction',$txId>0&&$paidCount===1,'tx_id='.$txId.' count='.$paidCount);
+$retry=webhookB16('custom',$raw,(string)$configRow);$retryJson=$retry['json'];
 $retryIdempotent=(bool)($retryJson['data']['idempotent']??false);
-checkB16('BYOG webhook is idempotent on repeat',$retryCode===200&&($retryIdempotent||($retryJson['data']['status']??null)==='paid'),' '.(string)$retry);
+checkB16('BYOG webhook is idempotent on repeat',$retry['code']===200&&($retryIdempotent||($retryJson['data']['status']??null)==='paid'),$retry['body']);
+$unsupportedProvider=webhookB16('midtrans',$raw,(string)$configRow);
+checkB16('Unsupported provider webhook fails closed',$unsupportedProvider['code']===503&&($unsupportedProvider['json']['code']??'')==='BYOG_PROVIDER_UNAVAILABLE',$unsupportedProvider['body']);
 
 echo"\nBatch 16 failures: $fails\n";exit($fails>0?1:0);

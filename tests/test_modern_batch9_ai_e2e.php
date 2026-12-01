@@ -259,8 +259,15 @@ checkB9('Umum KBA scope never returns Dinas/Kemenag chunks', $umumSearch['code']
 $settings = apiB9('admin', 'GET', '/ai/settings');
 checkB9('Admin can read quota and masked AI settings', $settings['code'] === 200 && isset($settings['json']['data']['quota'], $settings['json']['data']['masked_api_key']));
 $configHashBefore = hash_file('sha256', __DIR__ . '/../application/config/ai_config.php');
-$managedSave = apiB9('admin', 'POST', '/ai/settings/save', ['ai_provider' => 'custom', 'ai_api_url' => 'http://attacker.invalid', 'ai_model' => 'evil', 'ai_timeout' => 180]);
+$managedSave = apiB9('admin', 'POST', '/ai/settings/save', ['ai_provider' => 'custom', 'ai_api_url' => 'http://attacker.invalid', 'ai_api_key' => 'attacker-key', 'ai_model' => 'evil', 'ai_timeout' => 180]);
 checkB9('Managed tenant cannot overwrite shared AI configuration', $managedSave['code'] === 403 && hash_file('sha256', __DIR__ . '/../application/config/ai_config.php') === $configHashBefore);
+$dailyLimitBefore = (int)($settings['json']['data']['daily_limit_per_user'] ?? 40);
+$dailyLimitTest = $dailyLimitBefore === 37 ? 38 : 37;
+$managedLimitSave = apiB9('admin', 'POST', '/ai/settings/save', ['daily_limit_per_user' => $dailyLimitTest]);
+$managedLimitSettings = apiB9('admin', 'GET', '/ai/settings');
+checkB9('Managed tenant can update only its daily limit', $managedLimitSave['code'] === 200 && $managedLimitSettings['code'] === 200 && (int)($managedLimitSettings['json']['data']['daily_limit_per_user'] ?? -1) === $dailyLimitTest);
+$managedLimitRestore = apiB9('admin', 'POST', '/ai/settings/save', ['daily_limit_per_user' => $dailyLimitBefore]);
+checkB9('Managed tenant daily limit restored after test', $managedLimitRestore['code'] === 200);
 foreach (['siswa', 'ortu'] as $role) {
     foreach ([['GET', '/ai/studio/overview', null], ['GET', '/ai/context', null], ['POST', '/ai/studio/proyek', $projectInput], ['POST', '/ai/chat/send', ['message' => 'forbidden']], ['GET', '/ai/settings', null], ['GET', '/ai/knowledge/docs', null]] as [$method, $path, $body]) {
         checkB9("$role denied $method $path -> 403", apiB9($role, $method, $path, $body)['code'] === 403);

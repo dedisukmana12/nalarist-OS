@@ -70,8 +70,41 @@ class Ai_settings_service
     public function saveSettings($user, array $input): array
     {
         $this->auth->assertManager($user);
+        $dailyLimit=(int)($input['daily_limit_per_user']??40);
+        if($dailyLimit<0)$dailyLimit=0;
+        if($dailyLimit>1000)$dailyLimit=1000;
+        $tenantCode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default';
         if (isset($this->ci->saas_ai) && $this->ci->saas_ai->isManagedMode()) {
-            throw new Ai_exception('Mode Managed AI aktif. Konfigurasi provider dikelola oleh NOS SaaS.', 403, 'FORBIDDEN');
+            if(array_diff(array_keys($input),['daily_limit_per_user'])||!array_key_exists('daily_limit_per_user',$input)){
+                throw new Ai_exception('Konfigurasi AI bersama tidak dapat diubah pada mode Managed.',403);
+            }
+            $existing=$this->ci->db->get_where('ai_settings',['tenant_code'=>$tenantCode])->row();
+            if($existing){
+                $this->ci->db->where('tenant_code',$tenantCode)->update('ai_settings',[
+                    'daily_limit_per_user'=>$dailyLimit,
+                    'updated_at'=>date('Y-m-d H:i:s'),
+                ]);
+            }else{
+                $this->ci->db->insert('ai_settings',[
+                    'tenant_code'=>$tenantCode,
+                    'provider'=>'mantahost',
+                    'api_url'=>'',
+                    'api_key'=>null,
+                    'model'=>'',
+                    'timeout'=>180,
+                    'daily_limit_per_user'=>$dailyLimit,
+                ]);
+            }
+            $config=$this->ci->ai_client->getActiveConfig();
+            return [
+                'engine_label'=>Nos_ai_branding::engineLabel(),
+                'provider'=>Nos_ai_branding::publicProvider($config['provider']),
+                'provider_label'=>Nos_ai_branding::providerLabel($config['provider']),
+                'model'=>Nos_ai_branding::modelLabel($config['provider'],$config['model']),
+                'has_api_key'=>!MantaAiClient::isPlaceholderKey($config['api_key']),
+                'masked_api_key'=>'',
+                'daily_limit_per_user'=>$dailyLimit,
+            ];
         }
         $presets = MantaAiClient::getProviderPresets();
         $provider = Nos_ai_branding::internalProvider($input['ai_provider'] ?? 'openai');
@@ -96,7 +129,6 @@ class Ai_settings_service
         $dailyLimit=(int)($input['daily_limit_per_user']??40);
         if($dailyLimit<0)$dailyLimit=0;
         if($dailyLimit>1000)$dailyLimit=1000;
-        $tenantCode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default';
         $this->ci->db->replace('ai_settings', [
             'tenant_code' => $tenantCode,
             'provider' => $provider,
