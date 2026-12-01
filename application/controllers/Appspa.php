@@ -38,6 +38,11 @@ class Appspa extends CI_Controller
     {
         $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
         $host = preg_replace('/:\d+$/', '', $host);
+        $ownerDomain = defined('NOS_OWNER_DOMAIN') ? strtolower((string)NOS_OWNER_DOMAIN) : '';
+        if ($ownerDomain !== '' && $host === $ownerDomain) {
+            redirect('app/saasowner');
+            return;
+        }
         if ($host === 'nalarist-os.duckdns.org' || $host === 'www.nalarist-os.duckdns.org') {
             redirect('app/public/landing');
             return;

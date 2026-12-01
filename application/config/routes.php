@@ -54,7 +54,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 //$route['translate_uri_dashes'] = FALSE;
 
 $__nos_host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
-$route['default_controller'] = ($__nos_host === 'nalarist-os.duckdns.org' || $__nos_host === 'www.nalarist-os.duckdns.org') ? 'appspa/platformRoot' : 'auth';
+$__nos_owner_domain = defined('NOS_OWNER_DOMAIN') ? strtolower((string)NOS_OWNER_DOMAIN) : '';
+$route['default_controller'] = ($__nos_host === 'nalarist-os.duckdns.org' || $__nos_host === 'www.nalarist-os.duckdns.org')
+    ? 'appspa/platformRoot'
+    : (($__nos_owner_domain !== '' && $__nos_host === $__nos_owner_domain) ? 'appspa/saasownerRedirect' : 'auth');
 
 // SaaS Owner domain-aware routing
 $route[''] = 'appspa/platformRoot';
@@ -137,8 +140,6 @@ $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
 $route['api/v1/mobile/device/register'] = 'api_v1_mobile/register';
 $route['api/v1/mobile/device/guard'] = 'api_v1_mobile/guard';
-$route['api/v1/mobile/device/register'] = 'api_v1_mobile/register';
-$route['api/v1/mobile/device/guard'] = 'api_v1_mobile/guard';
 
 // Modern SaaS Owner Backoffice — separate 3-role internal session
 $route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
@@ -175,16 +176,6 @@ $route['api/v1/saasowner/impersonate'] = 'api_v1_saasowner/impersonate';
 $route['api/v1/saasowner/migration/run'] = 'api_v1_saasowner/migrationRun';
 $route['api/v1/saasowner/impact-report'] = 'api_v1_saasowner/impactReport';
 $route['api/v1/saasowner/suspend'] = 'api_v1_saasowner/suspendLifecycle';
-$route['api/v1/saasowner/demo/reset'] = 'api_v1_saasowner/demoReset';
-$route['api/v1/saasowner/migration/garuda-preview'] = 'api_v1_saasowner/garudaPreview';
-$route['api/v1/saasowner/migration/garuda-import'] = 'api_v1_saasowner/garudaImport';
-$route['api/v1/saasowner/maintenance/status'] = 'api_v1_saasowner/maintenanceStatus';
-$route['api/v1/saasowner/maintenance/backup'] = 'api_v1_saasowner/maintenanceBackup';
-$route['api/v1/saasowner/maintenance/cleanup'] = 'api_v1_saasowner/maintenanceCleanup';
-$route['api/v1/saasowner/maintenance/cache'] = 'api_v1_saasowner/maintenanceDomainCache';
-$route['api/v1/saasowner/maintenance/dbclear/request'] = 'api_v1_saasowner/maintenanceDbclearRequest';
-$route['api/v1/saasowner/maintenance/dbclear/execute'] = 'api_v1_saasowner/maintenanceDbclearExecute';
-$route['api/v1/saasowner/maintenance/archive'] = 'api_v1_saasowner/maintenanceArchive';
 $route['api/v1/saasowner/demo/reset'] = 'api_v1_saasowner/demoReset';
 $route['api/v1/saasowner/migration/garuda-preview'] = 'api_v1_saasowner/garudaPreview';
 $route['api/v1/saasowner/migration/garuda-import'] = 'api_v1_saasowner/garudaImport';

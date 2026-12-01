@@ -31,19 +31,23 @@ Multi-tenant Database
   └─ nos_{kode_sekolah}  → School-specific (students, classes, grades)
 ```
 
-## Three Domains
+## Application Domains
 
 1. **nalarist-os.duckdns.org** (SaaS Platform)
    - Landing page (public)
-   - SaaS Owner Cockpit (3-role internal)
+   - Landing links to the owner cockpit on `owner.nalarist-os.duckdns.org`
    - No school-specific branding
 
-2. **demo.nalarist-os.duckdns.org** (Demo School)
-   - Fully functional school tenant
+2. **owner.nalarist-os.duckdns.org** (SaaS Owner)
+   - SaaS Owner Cockpit (3-role internal)
+   - Resolves to `nos_saas_master` via `NOS_OWNER_DOMAIN`
+
+3. **demo.nos.mabojongjati.duckdns.org** (Demo School)
+   - Fully functional demo tenant (`nos_t_demo`)
    - For prospects and training
    - Isolated from production
 
-3. **nos.mabojongjati.duckdns.org** (Pilot School)
+4. **nos.mabojongjati.duckdns.org** (Pilot School)
    - MA Bojongjati (actual school tenant)
    - Production school instance
    - Full feature set

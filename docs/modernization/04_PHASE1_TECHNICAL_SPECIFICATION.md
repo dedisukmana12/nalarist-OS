@@ -15,7 +15,7 @@
   2. `demo.nos.mabojongjati.duckdns.org` (Tenant 3: `demo` $\rightarrow$ `nos_t_demo`, Primary)
   3. `127.0.0.1` & `localhost` (Tenant 1: digunakan untuk local loopback / CLI / E2E test harness)
   4. `mabojongjati.duckdns.org` (Terdaftar di tabel, namun pada Nginx vhost diarahkan ke `/var/www/garuda-cbt`)
-- **Env Domain (`OBSERVED`):** `NOS_OWNER_DOMAIN=owner.nos.mabojongjati.duckdns.org`
+- **Current owner domain:** `NOS_OWNER_DOMAIN=owner.nalarist-os.duckdns.org` (configured in the active `.env`; TLS certificate must include this hostname).
 - **TLS Certificate (`OBSERVED` via `openssl s_client` pada `127.0.0.1:443`):**
   - **Subject:** `CN = nos.mabojongjati.duckdns.org` (Let's Encrypt `CN = YE2`, valid s/d `Feb 24 2027`).
   - **Subject Alternative Names (SANs):** `DNS:demo.nos.mabojongjati.duckdns.org`, `DNS:nos.mabojongjati.duckdns.org`.

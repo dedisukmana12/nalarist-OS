@@ -33,8 +33,8 @@ export default function SaasLandingPage() {
           <nav className="flex gap-6 items-center text-sm">
             <a href="#fitur" className="hover:text-teal-nos transition">Fitur</a>
             <a href="#harga" className="hover:text-teal-nos transition">Harga</a>
-            <a href="https://demo.nalarist-os.duckdns.org" className="rounded-lg border border-teal-nos/50 px-4 py-2 hover:bg-teal-nos/10 transition">Demo Sekolah</a>
-            <a href="/app/saasowner" className="rounded-lg bg-teal-nos px-4 py-2 font-semibold hover:bg-emerald-nos transition">Backoffice</a>
+            <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="rounded-lg border border-teal-nos/50 px-4 py-2 hover:bg-teal-nos/10 transition">Demo Sekolah</a>
+            <a href="https://owner.nalarist-os.duckdns.org/app/saasowner" className="rounded-lg bg-teal-nos px-4 py-2 font-semibold hover:bg-emerald-nos transition">Backoffice</a>
           </nav>
         </div>
       </header>
@@ -50,7 +50,7 @@ export default function SaasLandingPage() {
                 <p className="mt-5 max-w-2xl text-base leading-8 text-white/70">Dari akademik, keuangan, operasional, hingga website publik dan AI guru. NOS membantu sekolah dan madrasah bertumbuh dengan data yang rapi, aman, dan saling terhubung.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a href="#demo" className="inline-flex items-center gap-2 rounded-xl bg-teal-nos px-5 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-nos">Minta Demo Gratis <ArrowRight size={16} /></a>
-                  <a href="https://demo.nalarist-os.duckdns.org" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Demo Sekolah Live</a>
+                  <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Demo Sekolah Live</a>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-6 text-xs text-white/60">
                   <span><strong className="text-white">{data.stats.modules}+</strong> modul terintegrasi</span>
