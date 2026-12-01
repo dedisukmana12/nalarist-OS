@@ -88,10 +88,10 @@ export default function SaasLandingPage() {
             </div>
             <div className="mt-7 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {pillars.map(({ icon: Icon, title, text }) => (
-                <Card key={title} className="p-5">
+                <Card key={title} className="border-slate-800 bg-slate-900/70 p-5 text-white">
                   <span className="grid h-11 w-11 place-items-center rounded-xl bg-teal-nos/10 text-teal-nos"><Icon size={22} /></span>
-                  <h3 className="mt-4 text-lg font-black">{title}</h3>
-                  <p className="mt-2 text-sm leading-6 text-[var(--muted)]">{text}</p>
+                  <h3 className="mt-4 text-lg font-black text-white">{title}</h3>
+                  <p className="mt-2 text-sm leading-6 text-white/65">{text}</p>
                 </Card>
               ))}
             </div>
@@ -101,17 +101,17 @@ export default function SaasLandingPage() {
             <div className="text-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan</p>
               <h2 className="mt-2 text-3xl font-black">Sesuaikan dengan skala sekolah Anda.</h2>
-              <p className="mt-2 text-sm text-[var(--muted)]">Harga bulanan dan tahunan langsung dari paket NOS. Tanpa biaya tersembunyi.</p>
+              <p className="mt-2 text-sm text-white/65">Harga bulanan dan tahunan langsung dari paket NOS. Tanpa biaya tersembunyi.</p>
             </div>
             <div className="mt-8 grid gap-5 lg:grid-cols-3">
               {data.packages.map((item) => (
-                <Card key={item.id} className={`relative p-6 ${item.kode === 'pro' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>
+                <Card key={item.id} className={`relative border-slate-800 bg-slate-900/70 p-6 text-white ${item.kode === 'pro' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>
                   {item.kode === 'pro' && <Badge tone="success" className="absolute right-4 top-4">Best Seller</Badge>}
                   <p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.max_siswa} siswa</p>
-                  <h3 className="mt-2 text-xl font-black">{item.nama}</h3>
-                  <p className="mt-4 text-3xl font-black">{formatRupiah(item.harga_bulanan)}<span className="text-xs font-semibold text-[var(--muted)]"> / bulan</span></p>
-                  <p className="mt-1 text-xs text-[var(--muted)]">Tahunan {formatRupiah(item.harga_tahunan)}</p>
-                  <ul className="mt-5 space-y-2 text-sm">
+                  <h3 className="mt-2 text-xl font-black text-white">{item.nama}</h3>
+                  <p className="mt-4 text-3xl font-black text-white">{formatRupiah(item.harga_bulanan)}<span className="text-xs font-semibold text-white/60"> / bulan</span></p>
+                  <p className="mt-1 text-xs text-white/60">Tahunan {formatRupiah(item.harga_tahunan)}</p>
+                  <ul className="mt-5 space-y-2 text-sm text-white/85">
                     {Object.entries(item.features).filter(([, enabled]) => enabled).map(([feature]) => (
                       <li key={feature} className="flex items-center gap-2">
                         <CheckCircle2 size={14} className="text-teal-nos" />
@@ -121,7 +121,7 @@ export default function SaasLandingPage() {
                     <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> {item.ai_quota_monthly} kredit AI / bulan</li>
                     {item.include_custom_domain === 1 && <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> Custom domain termasuk</li>}
                   </ul>
-                  <a href="#demo" className="mt-6 block"><Button variant={item.kode === 'pro' ? 'primary' : 'outline'} className="w-full">Pilih {item.nama}</Button></a>
+                  <a href="#demo" className="mt-6 block"><Button variant={item.kode === 'pro' ? 'primary' : 'outline'} className={`w-full ${item.kode === 'pro' ? '' : 'border-white/25 text-white hover:bg-white/10'}`}>Pilih {item.nama}</Button></a>
                 </Card>
               ))}
             </div>
@@ -135,9 +135,9 @@ export default function SaasLandingPage() {
               </Card>
               <div className="grid gap-3 sm:grid-cols-2">
                 {[['1', 'Assessment & simulasi'], ['2', 'Migrasi data aman'], ['3', 'Pelatihan peran'], ['4', 'Evaluasi & optimasi']].map(([number, title]) => (
-                  <Card key={number} className="p-4">
+                  <Card key={number} className="border-slate-800 bg-slate-900/70 p-4 text-white">
                     <span className="text-xs font-black text-teal-nos">LANGKAH {number}</span>
-                    <p className="mt-1 font-bold">{title}</p>
+                    <p className="mt-1 font-bold text-white">{title}</p>
                   </Card>
                 ))}
               </div>
@@ -145,9 +145,9 @@ export default function SaasLandingPage() {
             <SaasLeadForm packages={data.packages} />
           </section>
 
-          <section className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5 text-sm">
+          <section className="rounded-2xl border border-slate-800 bg-slate-900/70 p-5 text-sm text-white">
             <div className="font-black">Kepatuhan, Privasi & Portabilitas Data</div>
-            <p className="mt-2 text-[var(--muted)]">NOS mengikuti prinsip UU PDP: data siswa tetap milik sekolah, minimisasi penggunaan, kontrol peran, dan hak ekspor arsip selama 30 hari setelah berhenti berlangganan.</p>
+            <p className="mt-2 text-white/65">NOS mengikuti prinsip UU PDP: data siswa tetap milik sekolah, minimisasi penggunaan, kontrol peran, dan hak ekspor arsip selama 30 hari setelah berhenti berlangganan.</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button type="button" className="text-teal-nos underline" onClick={() => setLegal('privacy')}>Kebijakan Privasi UU PDP</button>
               <button type="button" className="text-teal-nos underline" onClick={() => setLegal('terms')}>Ketentuan Layanan & SLA</button>
@@ -157,14 +157,14 @@ export default function SaasLandingPage() {
 
           {legal && (
             <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4" role="dialog" aria-modal="true">
-              <div className="max-h-[80vh] max-w-xl overflow-y-auto rounded-2xl bg-[var(--surface)] p-6">
+              <div className="max-h-[80vh] max-w-xl overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-6 text-white">
                 <div className="flex items-center justify-between">
                   <h3 className="text-lg font-black">
                     {legal === 'privacy' ? 'Kebijakan Privasi' : legal === 'terms' ? 'Ketentuan Layanan & SLA' : 'Portabilitas Data 30 Hari'}
                   </h3>
                   <button onClick={() => setLegal(null)}>Tutup</button>
                 </div>
-                <div className="mt-3 space-y-3 text-sm leading-7 text-[var(--muted)]">
+                <div className="mt-3 space-y-3 text-sm leading-7 text-white/70">
                   {legal === 'privacy' && (
                     <>
                       <p>Data siswa, wali, guru, dan transaksi diproses hanya untuk layanan sekolah yang sah.</p>
