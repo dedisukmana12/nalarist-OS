@@ -116,8 +116,35 @@
 
     if (!$isOwnerHost && PHP_SAPI !== 'cli' && in_array($tenantStatus, ['suspended', 'expired'], true)) {
         http_response_code(503);
-        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layanan Ditangguhkan</title><style>body{font-family:Arial,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}.box{max-width:460px;background:#fff;border-radius:12px;padding:28px;text-align:center;box-shadow:0 10px 25px rgba(15,23,42,.08)}.b{display:inline-block;background:#fee2e2;color:#991b1b;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:12px}</style></head><body><div class="box"><div class="b">LANGGANAN ' . strtoupper($tenantStatus) . '</div><h2>Portal ' . htmlspecialchars($tenantName, ENT_QUOTES, 'UTF-8') . ' Sedang Ditangguhkan</h2><p style="color:#475569;font-size:14px;line-height:1.6">Masa aktif langganan SaaS sekolah Anda telah berakhir. Silakan hubungi tim SaaS Owner untuk perpanjangan layanan.</p></div></body></html>';
+        $message = $tenantStatus === 'expired'
+            ? 'Masa aktif langganan SaaS sekolah Anda telah berakhir.'
+            : 'Akses operasional sekolah ditangguhkan sampai pembayaran langganan dilunasi.';
+        echo '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Layanan Ditangguhkan</title><style>body{font-family:Arial,sans-serif;background:#f1f5f9;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;padding:16px}.box{max-width:460px;background:#fff;border-radius:12px;padding:28px;text-align:center;box-shadow:0 10px 25px rgba(15,23,42,.08)}.b{display:inline-block;background:#fee2e2;color:#991b1b;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:700;margin-bottom:12px}</style></head><body><div class="box"><div class="b">LANGGANAN ' . strtoupper($tenantStatus) . '</div><h2>Portal ' . htmlspecialchars($tenantName, ENT_QUOTES, 'UTF-8') . ' Sedang Ditangguhkan</h2><p style="color:#475569;font-size:14px;line-height:1.6">' . htmlspecialchars($message, ENT_QUOTES, 'UTF-8') . ' Silakan hubungi tim SaaS Owner.</p></div></body></html>';
         exit;
+    }
+
+    if (!$isOwnerHost && PHP_SAPI !== 'cli' && $tenantStatus === 'soft_readonly') {
+        $requestPath = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
+        $requestPath = rtrim(strtolower($requestPath), '/');
+        $requestMethod = strtoupper((string)($_SERVER['REQUEST_METHOD'] ?? 'GET'));
+        $isWrite = in_array($requestMethod, ['POST', 'PUT', 'PATCH', 'DELETE'], true);
+        $isLoginOrLogout = (bool)preg_match('~(?:^|/)(?:auth/)?(?:login|logout|cek_login)$~', $requestPath);
+
+        if ($isWrite && !$isLoginOrLogout) {
+            http_response_code(403);
+            if (strpos($requestPath, '/api/') === 0) {
+                header('Content-Type: application/json; charset=utf-8');
+                header('Cache-Control: no-store');
+                echo json_encode([
+                    'success' => false,
+                    'code' => 'TENANT_READONLY',
+                    'message' => 'Tenant sedang dalam mode baca-saja; operasi tulis ditolak.',
+                ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            } else {
+                echo 'Tenant sedang dalam mode baca-saja. Operasi tulis ditolak.';
+            }
+            exit;
+        }
     }
 
     // Ensure isolated session directory exists

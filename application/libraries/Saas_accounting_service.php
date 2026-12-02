@@ -83,6 +83,17 @@ class Saas_accounting_service
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(id), UNIQUE KEY uq_invoice_number(invoice_number), KEY idx_tenant_status(tenant_id,status), KEY idx_partner(partner_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        foreach(['saas_quotations','saas_invoices_b2b']as$table){
+            foreach([
+                'package_code'=>'VARCHAR(32) NULL',
+                'student_capacity'=>'INT UNSIGNED NULL',
+                'student_count'=>'INT UNSIGNED NULL',
+                'ai_quota_monthly'=>'SMALLINT UNSIGNED NULL',
+                'full_features'=>'TINYINT(1) NOT NULL DEFAULT 1',
+            ]as$field=>$definition){
+                if(!$this->master->field_exists($field,$table))$this->master->query("ALTER TABLE {$table} ADD COLUMN {$field} {$definition}");
+            }
+        }
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_receipts (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             invoice_id BIGINT UNSIGNED NOT NULL,
@@ -152,6 +163,22 @@ class Saas_accounting_service
         $this->backoffice->assertRole($actor,['owner','accounting']);
     }
 
+    protected function standardPackagePricing(array $package,string $termin,int $studentCount): array
+    {
+        $studentCount=$studentCount>0?$studentCount:(int)$package['max_siswa'];
+        if($studentCount<(int)$package['min_siswa']||($package['code']!=='unggulan'&&$studentCount>(int)$package['max_siswa']))throw new RuntimeException('Jumlah siswa tidak sesuai kapasitas paket yang dipilih.');
+        $extraBlocks=$studentCount>1200?(int)ceil(($studentCount-1200)/500):0;
+        $monthly=(int)$package['harga_bulanan']+($extraBlocks*350000);
+        $annual=(int)$package['harga_tahunan']+($extraBlocks*3500000);
+        $subscription=$termin==='annual'?$annual:($monthly*($termin==='monthly'?1:6));
+        return[
+            'setup_amount'=>$studentCount<=150?1500000:2500000,
+            'subscription_amount'=>$subscription,
+            'student_count'=>$studentCount,
+            'student_capacity'=>(int)$package['max_siswa']+($extraBlocks*500),
+        ];
+    }
+
     protected function postJournal(object $actor,string $ref,string $date,string $description,string $sourceType,string $sourceId,array $lines): array
     {
         $debit=0.0;$credit=0.0;
@@ -180,9 +207,20 @@ class Saas_accounting_service
         $number='QT-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
         $termin=in_array(($input['termin']??'monthly'),['monthly','semester_bos','annual','bridge_spk_bos'],true)?$input['termin']:'monthly';
         $setup=max(0,(float)($input['setup_amount']??0));$subscription=max(0,(float)($input['subscription_amount']??0));$ai=max(0,(float)($input['ai_topup_amount']??0));
-        $this->master->insert('saas_quotations',['tenant_id'=>(int)($input['tenant_id']??0)?:null,'lead_id'=>(int)($input['lead_id']??0)?:null,'quotation_number'=>$number,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'partner_id'=>(int)($input['partner_id']??0)?:null,'status'=>'draft','valid_until'=>($input['valid_until']??null)?date('Y-m-d',strtotime((string)$input['valid_until'])):date('Y-m-d',strtotime('+14 days'))]);
+        $packageCode=strtolower(trim((string)($input['package_code']??'')));
+        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
+        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak termasuk 4 paket resmi.');
+        $students=0;
+        if($package){
+            $pricing=$this->standardPackagePricing($package,$termin,(int)($input['student_count']??0));
+            $setup=(float)$pricing['setup_amount'];
+            $subscription=(float)$pricing['subscription_amount'];
+            $students=(int)$pricing['student_count'];
+        }
+        $payload=['tenant_id'=>(int)($input['tenant_id']??0)?:null,'lead_id'=>(int)($input['lead_id']??0)?:null,'quotation_number'=>$number,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'partner_id'=>(int)($input['partner_id']??0)?:null,'package_code'=>$package['code']??null,'student_capacity'=>$package?$pricing['student_capacity']:null,'student_count'=>$students?:null,'ai_quota_monthly'=>$package['ai_quota_monthly']??null,'full_features'=>1,'status'=>'draft','valid_until'=>($input['valid_until']??null)?date('Y-m-d',strtotime((string)$input['valid_until'])):date('Y-m-d',strtotime('+14 days'))];
+        if(!$this->master->insert('saas_quotations',$payload))throw new RuntimeException('Quotation gagal disimpan.');
         $id=(int)$this->master->insert_id();$this->backoffice->audit($actor,'quotation_create','quotation',(string)$id,'');
-        return['id'=>$id,'quotation_number'=>$number,'total'=>$setup+$subscription+$ai];
+        return['id'=>$id,'quotation_number'=>$number,'package'=>$package,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'student_count'=>$students,'ai_topup_amount'=>$ai,'total'=>$setup+$subscription+$ai];
     }
 
     public function invoice(object $actor,array $input): array
@@ -191,11 +229,21 @@ class Saas_accounting_service
         $qid=(int)($input['quotation_id']??0);$quote=$qid?$this->master->get_where('saas_quotations',['id'=>$qid])->row():null;
         $termin=in_array(($input['termin']??($quote->termin??'monthly')),['monthly','semester_bos','annual','bridge_spk_bos'],true)?($input['termin']??$quote->termin):'monthly';
         $setup=max(0,(float)($input['setup_amount']??($quote->setup_amount??0)));$subscription=max(0,(float)($input['subscription_amount']??($quote->subscription_amount??0)));$ai=max(0,(float)($input['ai_topup_amount']??($quote->ai_topup_amount??0)));
+        $packageCode=strtolower(trim((string)(($quote&&$quote->package_code)?$quote->package_code:($input['package_code']??''))));
+        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
+        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak termasuk 4 paket resmi.');
+        $students=0;
+        if($package){
+            $pricing=$this->standardPackagePricing($package,$termin,(int)($input['student_count']??($quote->student_count??0)));
+            $setup=(float)$pricing['setup_amount'];
+            $subscription=(float)$pricing['subscription_amount'];
+            $students=(int)$pricing['student_count'];
+        }
         $number='INV-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));$total=$setup+$subscription+$ai;
         $status=$termin==='bridge_spk_bos'?'bridge_spk_bos':'unpaid';
-        $this->master->insert('saas_invoices_b2b',['tenant_id'=>(int)($input['tenant_id']??($quote->tenant_id??0))?:null,'lead_id'=>(int)($input['lead_id']??($quote->lead_id??0))?:null,'quotation_id'=>$qid?:null,'partner_id'=>(int)($input['partner_id']??($quote->partner_id??0))?:null,'invoice_number'=>$number,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'total_amount'=>$total,'status'=>$status,'due_date'=>($input['due_date']??null)?date('Y-m-d',strtotime((string)$input['due_date'])):date('Y-m-d',strtotime('+14 days'))]);
+        if(!$this->master->insert('saas_invoices_b2b',['tenant_id'=>(int)($input['tenant_id']??($quote->tenant_id??0))?:null,'lead_id'=>(int)($input['lead_id']??($quote->lead_id??0))?:null,'quotation_id'=>$qid?:null,'partner_id'=>(int)($input['partner_id']??($quote->partner_id??0))?:null,'package_code'=>$package['code']??null,'student_capacity'=>$package?$pricing['student_capacity']:null,'student_count'=>$students?:null,'ai_quota_monthly'=>$package['ai_quota_monthly']??null,'full_features'=>1,'invoice_number'=>$number,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'total_amount'=>$total,'status'=>$status,'due_date'=>($input['due_date']??null)?date('Y-m-d',strtotime((string)$input['due_date'])):date('Y-m-d',strtotime('+14 days'))]))throw new RuntimeException('Invoice gagal disimpan.');
         $id=(int)$this->master->insert_id();if($quote)$this->master->where('id',$qid)->update('saas_quotations',['status'=>'converted']);$this->backoffice->audit($actor,'invoice_create','invoice',(string)$id,'');
-        return['id'=>$id,'invoice_number'=>$number,'status'=>$status,'total'=>$total];
+        return['id'=>$id,'invoice_number'=>$number,'status'=>$status,'package'=>$package,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'total'=>$total];
     }
 
     public function receipt(object $actor,array $input): array
@@ -280,7 +328,7 @@ class Saas_accounting_service
         $recurringRate=(float)($partner->recurring_rate??$partner->recurring_percent??0);
         $tierRates=json_decode((string)($partner->tier_rates_json??'{}'),true);
         if(!is_array($tierRates))throw new RuntimeException('Konfigurasi tarif jenjang mitra tidak valid.');
-        $tierRate=$tierRates[$context['tier']]??$tierRates['default']??null;
+        $tierRate=$tierRates[$context['package_code']]??$tierRates[$context['tier']]??$tierRates['default']??null;
         if(is_array($tierRate)){
             $setupRate=(float)($tierRate['setup_rate']??$setupRate);
             $recurringRate=(float)($tierRate['recurring_rate']??$recurringRate);
@@ -337,6 +385,10 @@ class Saas_accounting_service
             if(trim((string)($tenantData[$key]??''))!==''){$tierValue=(string)$tenantData[$key];break;}
         }
         $packageName='';
+        $packageCode=strtolower(trim((string)($invoice->package_code??'')));
+        if($packageCode===''&&$tenant){
+            foreach(['package_code','plan_code','paket_kode']as$key)if(trim((string)($tenantData[$key]??''))!==''){$packageCode=strtolower(trim((string)$tenantData[$key]));break;}
+        }
         foreach(['package_name','nama_paket','paket','plan_name','plan']as$key){
             if(trim((string)($tenantData[$key]??''))!==''){$packageName=trim((string)$tenantData[$key]);break;}
         }
@@ -357,13 +409,19 @@ class Saas_accounting_service
                 if($package){$packageName=trim((string)($package->{$nameColumn}??''));break;}
             }
         }
+        $official=$this->backoffice->standardPackage($packageCode)??$this->backoffice->standardPackageForLabel($packageName);
+        if($official){
+            $packageCode=$official['code'];
+            $packageName=$official['nama'];
+        }
         $tier=$this->normalizeCommissionTier($tierValue?:$packageName);
-        return['tier'=>$tier,'package_name'=>mb_substr($packageName,0,120)];
+        return['tier'=>$tier,'package_code'=>$packageCode,'package_name'=>mb_substr($packageName,0,120)];
     }
 
     protected function normalizeCommissionTier(string $value): string
     {
         $normalized=strtolower(trim($value));
+        foreach(['rintisan','tumbuh','maju','unggulan']as$packageCode)if(preg_match('/(^|[^a-z])'.preg_quote($packageCode,'/').'([^a-z]|$)/',$normalized))return$packageCode;
         foreach(['paud','bimbel','smk','sma','smp','sd']as$tier){
             if(preg_match('/(^|[^a-z])'.preg_quote($tier,'/').'([^a-z]|$)/',$normalized))return$tier;
         }
@@ -379,7 +437,8 @@ class Saas_accounting_service
         $id=(int)($input['id']??0);if(!$id)throw new RuntimeException('Kasbon tidak ditemukan.');
         $advance=$this->master->query('SELECT * FROM saas_travel_advances WHERE id=? LIMIT 1 FOR UPDATE',[$id])->row();
         if(!$advance)throw new RuntimeException('Kasbon tidak ditemukan.');
-        if(($actor->role??'')==='staff_ops'&&(int)$advance->employee_id!==(int)$actor->id)throw new RuntimeException('FORBIDDEN');
+        if(strtolower((string)($actor->role??''))==='staff_ops'&&(int)$advance->employee_id!==(int)$actor->id)throw new RuntimeException('FORBIDDEN');
+        if(!in_array((string)$advance->status,['paid','lpj_submitted'],true))throw new RuntimeException('LPJ hanya dapat disubmit untuk kasbon yang sudah dicairkan.');
         $lpj=max(0,(float)($input['lpj_amount']??0));$lpjJson=json_encode($input['lpj_items']??[],JSON_UNESCAPED_UNICODE);
         $this->master->where('id',$id)->update('saas_travel_advances',['lpj_amount'=>$lpj,'lpj_json'=>$lpjJson,'lpj_proof_path'=>mb_substr((string)($input['lpj_proof_path']??''),0,255),'status'=>'lpj_submitted']);
         $this->backoffice->audit($actor,'travel_lpj_submit','travel',(string)$id,'',['lpj_amount'=>$lpj]);

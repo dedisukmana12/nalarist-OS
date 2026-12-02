@@ -126,7 +126,7 @@ $is_https_req = (isset($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS'
     || (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && strtolower((string)$_SERVER['HTTP_X_FORWARDED_PROTO']) === 'https')
     || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
 $config['cookie_secure']	= $is_https_req;
-$config['cookie_httponly'] 	= FALSE;
+$config['cookie_httponly'] = TRUE;
 
 /*
 |--------------------------------------------------------------------------

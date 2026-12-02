@@ -29,6 +29,75 @@ class Api_v1_saasowner extends CI_Controller
         $this->load->library('Legacy_garuda_migrator_service',null,'garuda_migrator');
         $this->load->library('Fcm_push_service',null,'fcm_push');
         $this->load->library('Maintenance_automation_service',null,'maintenance');
+        $this->authorizeEndpointRole();
+    }
+
+    protected function authorizeEndpointRole(): void
+    {
+        $method=(string)$this->router->fetch_method();
+        if(in_array($method,['login','forgotPasswordRequest','forgotPasswordReset'],true))return;
+
+        $roles=[
+            'bootstrap'=>['owner','accounting','staff_ops'],
+            'tenantOptions'=>['owner'],
+            'tenantProvision'=>['owner'],
+            'ownerWhatsappUsers'=>['owner'],
+            'ownerWhatsappSave'=>['owner'],
+            'leads'=>['owner','staff_ops'],
+            'leadSave'=>['owner','staff_ops'],
+            'leadDetail'=>['owner','staff_ops'],
+            'leadFollowup'=>['owner','staff_ops'],
+            'partners'=>['owner','accounting'],
+            'partnerSave'=>['owner','accounting'],
+            'helpdesk'=>['owner','staff_ops'],
+            'ticketSave'=>['owner','staff_ops'],
+            'helpdeskMessages'=>['owner','staff_ops'],
+            'helpdeskMessage'=>['owner','staff_ops'],
+            'quotation'=>['owner','accounting'],
+            'invoice'=>['owner','accounting'],
+            'receipt'=>['owner','accounting'],
+            'partnerCommissions'=>['owner','accounting'],
+            'commissionPayout'=>['owner','accounting'],
+            'commissionPartnerPayout'=>['owner','accounting'],
+            'travelRequest'=>['owner','accounting','staff_ops'],
+            'travelPay'=>['owner','accounting'],
+            'travelLpj'=>['owner','accounting','staff_ops'],
+            'travelSettlement'=>['owner','accounting'],
+            'payroll'=>['owner','accounting'],
+            'profitLoss'=>['owner','accounting'],
+            'balanceSheet'=>['owner','accounting'],
+            'tax'=>['owner','accounting'],
+            'journals'=>['owner','accounting'],
+            'legalGenerate'=>['owner','accounting'],
+            'legalList'=>['owner','accounting'],
+            'legalDetail'=>['owner','accounting'],
+            'legalStatus'=>['owner','accounting'],
+            'legalArchive'=>['owner','accounting'],
+            'legalDocx'=>['owner','accounting'],
+            'impersonate'=>['owner'],
+            'migrationRun'=>['owner'],
+            'impactReport'=>['owner','staff_ops'],
+            'suspendLifecycle'=>['owner'],
+            'demoReset'=>['owner'],
+            'garudaPreview'=>['owner'],
+            'garudaImport'=>['owner'],
+            'maintenanceStatus'=>['owner'],
+            'maintenanceBackup'=>['owner'],
+            'maintenanceCleanup'=>['owner'],
+            'maintenanceDomainCache'=>['owner'],
+            'maintenanceDbclearRequest'=>['owner'],
+            'maintenanceDbclearExecute'=>['owner'],
+            'maintenanceArchive'=>['owner'],
+        ];
+
+        try {
+            $actor=$this->actor();
+            $this->saas_backoffice->assertRole($actor,$roles[$method]??['owner']);
+        } catch(RuntimeException$e) {
+            if($e->getMessage()==='UNAUTHENTICATED')$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');
+            if($e->getMessage()==='FORBIDDEN')$this->sendError(403,'FORBIDDEN','Role internal tidak diizinkan melakukan aksi ini.');
+            throw$e;
+        }
     }
 
     protected function requirePost(): void
@@ -109,7 +178,16 @@ class Api_v1_saasowner extends CI_Controller
         $this->respond(function()use($actor){
             $this->saas_backoffice->assertRole($actor,['owner']);
             $this->load->model('Saasowner_model','saasowner_model');
-            $packages=array_map(static function($p){return['id'=>(int)$p->id,'nama'=>(string)$p->nama,'harga_bulanan'=>(int)$p->harga_bulanan];},$this->saasowner_model->getPackages());
+            $sourcePackages=$this->saasowner_model->getPackages();
+            $packages=[];
+            foreach($sourcePackages as$p){
+                $row=(array)$p;
+                $label=implode(' ',array_filter([(string)($row['kode']??''),(string)($row['code']??''),(string)($row['kode_paket']??''),(string)($row['package_code']??''),(string)($row['slug']??''),(string)($row['nama']??''),(string)($row['name']??'')]));
+                $standard=$this->saas_backoffice->standardPackageForLabel($label,isset($row['harga_bulanan'])?(float)$row['harga_bulanan']:null);
+                if(!$standard)throw new RuntimeException('Paket tenant belum dipetakan ke salah satu dari 4 paket resmi.');
+                $packages[]=array_merge($standard,['id'=>(int)($row['id']??0)]);
+            }
+            if(count($packages)!==4)throw new RuntimeException('Provisioning memerlukan tepat 4 paket kapasitas resmi.');
             return[
                 'packages'=>$packages,
                 'base_domain'=>defined('NOS_SAAS_BASE_DOMAIN')?(string)NOS_SAAS_BASE_DOMAIN:'',

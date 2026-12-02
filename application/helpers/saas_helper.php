@@ -60,3 +60,38 @@ if (!function_exists('saas_check_student_quota')) {
         return (int)$currentCount < saas_max_siswa();
     }
 }
+
+if (!function_exists('saas_tenant_is_soft_readonly')) {
+    function saas_tenant_is_soft_readonly(): bool
+    {
+        return (!defined('NOS_IS_OWNER') || !NOS_IS_OWNER)
+            && defined('NOS_TENANT_STATUS')
+            && NOS_TENANT_STATUS === 'soft_readonly';
+    }
+}
+
+if (!function_exists('saas_grace_warning_payload')) {
+    function saas_grace_warning_payload($user): array
+    {
+        $status = defined('NOS_TENANT_STATUS') ? (string)NOS_TENANT_STATUS : '';
+        if (!in_array($status, ['grace_warning', 'grace_period'], true) || !is_object($user) || empty($user->id)) {
+            return ['show' => false];
+        }
+
+        $role = strtolower(trim((string)($user->role ?? '')));
+        $allowedGroups = ['admin', 'administrator', 'bendahara', 'kepsek', 'kepala_sekolah'];
+        if (in_array($role, $allowedGroups, true)) {
+            return ['show' => true, 'message' => 'Tagihan langganan perlu ditindaklanjuti.'];
+        }
+
+        $CI =& get_instance();
+        if (!isset($CI->ion_auth) || !method_exists($CI->ion_auth, 'in_group')) {
+            return ['show' => false];
+        }
+
+        $visible = $CI->ion_auth->in_group($allowedGroups, (int)$user->id);
+        return $visible
+            ? ['show' => true, 'message' => 'Tagihan langganan perlu ditindaklanjuti.']
+            : ['show' => false];
+    }
+}

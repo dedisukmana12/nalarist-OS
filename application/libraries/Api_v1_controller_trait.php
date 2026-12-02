@@ -1,5 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+if (!function_exists('saas_grace_warning_payload')) {
+    require_once APPPATH . 'helpers/saas_helper.php';
+}
 
 /**
  * Shared JSON API helpers for modular /api/v1 controllers.
@@ -33,6 +36,9 @@ trait Api_v1_controller_trait
             'tenant'      => defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default',
             'csrf_token'  => $this->security->get_csrf_hash(),
             'server_time' => date('Y-m-d H:i:s'),
+            'tenant_billing_warning' => function_exists('saas_grace_warning_payload')
+                ? saas_grace_warning_payload(isset($this->authUser) ? $this->authUser : null)
+                : ['show' => false],
         ], $extra);
     }
 
@@ -94,12 +100,33 @@ trait Api_v1_controller_trait
 
     protected function requirePostPermission(string $module, string $ability = 'manage')
     {
+        $this->enforceTenantWritePolicy();
         $user = $this->requireAuth();
         $this->requirePermission($module, $ability);
         if ($this->input->method() !== 'post') {
             $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
         }
         return $user;
+    }
+
+    protected function enforceTenantWritePolicy(): void
+    {
+        if (!function_exists('saas_tenant_is_soft_readonly') || !saas_tenant_is_soft_readonly()) {
+            return;
+        }
+
+        $method = strtoupper((string)$this->input->method());
+        if (!in_array($method, ['POST', 'PUT', 'PATCH', 'DELETE'], true)) {
+            return;
+        }
+
+        $path = (string)(parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH) ?: '/');
+        $path = rtrim(strtolower($path), '/');
+        if (preg_match('~(?:^|/)(?:auth/)?(?:login|logout|cek_login)$~', $path)) {
+            return;
+        }
+
+        $this->sendError(403, 'TENANT_READONLY', 'Tenant sedang dalam mode baca-saja; operasi tulis ditolak.');
     }
 
     protected function requireAdmin(): void

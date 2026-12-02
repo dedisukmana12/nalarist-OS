@@ -3,6 +3,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 class Saas_backoffice_service
 {
+    private const CRM_LEAD_STATUSES = ['lead_baru', 'dihubungi', 'jadwal_demo', 'trial', 'menunggu_bos', 'closing', 'batal'];
+
     protected $ci;
     protected $master;
 
@@ -220,7 +222,100 @@ class Saas_backoffice_service
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY(id), UNIQUE KEY uq_sop_code(sop_code)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->ensureTenantLifecycleStatusSchema();
+        $this->ensureLeadStatusSchema();
         $this->seedSop();
+    }
+
+    protected function ensureTenantLifecycleStatusSchema(): void
+    {
+        if (!$this->master->table_exists('saas_tenants')) {
+            return;
+        }
+
+        $column = $this->master->query("SHOW COLUMNS FROM saas_tenants LIKE 'status'")->row();
+        if (!$column) {
+            throw new RuntimeException('Kolom status pada saas_tenants tidak ditemukan.');
+        }
+
+        $type = strtolower((string)$column->Type);
+        if (strpos($type, 'enum(') !== 0) {
+            return;
+        }
+
+        $currentValues = str_getcsv(substr((string)$column->Type, 5, -1), ',', "'");
+        $requiredValues = ['trial', 'active', 'grace_warning', 'grace_period', 'soft_readonly', 'suspended', 'expired'];
+        $values = array_values(array_unique(array_merge($currentValues, $requiredValues)));
+        foreach ($values as $value) {
+            if (!preg_match('/^[a-z0-9_-]+$/', (string)$value)) {
+                throw new RuntimeException('Migrasi status tenant dihentikan karena nilai enum tidak valid.');
+            }
+        }
+        if (!array_diff($requiredValues, $currentValues)) {
+            return;
+        }
+
+        $enumValues = implode(',', array_map(function ($value) {
+            return $this->master->escape($value);
+        }, $values));
+        $nullability = strtoupper((string)$column->Null) === 'YES' ? 'NULL' : 'NOT NULL';
+        $default = $column->Default === null
+            ? (strtoupper((string)$column->Null) === 'YES' ? ' DEFAULT NULL' : '')
+            : ' DEFAULT ' . $this->master->escape((string)$column->Default);
+        if (!$this->master->query("ALTER TABLE saas_tenants MODIFY status ENUM({$enumValues}) {$nullability}{$default}")) {
+            $error = $this->master->error();
+            throw new RuntimeException('Migrasi enum status tenant gagal: ' . (string)($error['message'] ?? 'database error'));
+        }
+    }
+
+    protected function ensureLeadStatusSchema(): void
+    {
+        if (!$this->master->table_exists('saas_leads')) {
+            return;
+        }
+
+        $column = $this->master->query("SHOW COLUMNS FROM saas_leads LIKE 'status'")->row();
+        if (!$column) {
+            throw new RuntimeException('Kolom status pada saas_leads tidak ditemukan.');
+        }
+
+        $legacyStatuses = [
+            'baru' => 'lead_baru',
+            'demo' => 'jadwal_demo',
+            'closed_won' => 'closing',
+            'closed_lost' => 'batal',
+        ];
+        $existingStatuses = $this->master->query('SELECT DISTINCT status FROM saas_leads')->result();
+        foreach ($existingStatuses as $row) {
+            $status = (string)$row->status;
+            if (!in_array($status, self::CRM_LEAD_STATUSES, true) && !isset($legacyStatuses[$status])) {
+                throw new RuntimeException('Migrasi status CRM dihentikan karena ada status lead yang tidak dikenali: ' . $status);
+            }
+        }
+
+        $enumDefinition = "enum('" . implode("','", self::CRM_LEAD_STATUSES) . "')";
+        if (strtolower((string)$column->Type) === $enumDefinition) {
+            return;
+        }
+
+        if (!$this->master->query("ALTER TABLE saas_leads MODIFY status VARCHAR(32) NOT NULL DEFAULT 'lead_baru'")) {
+            $error = $this->master->error();
+            throw new RuntimeException('Migrasi kolom status CRM gagal: ' . (string)($error['message'] ?? 'database error'));
+        }
+        foreach ($legacyStatuses as $oldStatus => $newStatus) {
+            if (in_array($oldStatus, array_map(static function ($row) { return (string)$row->status; }, $existingStatuses), true)) {
+                if (!$this->master->where('status', $oldStatus)->update('saas_leads', ['status' => $newStatus])) {
+                    $error = $this->master->error();
+                    throw new RuntimeException('Pemetaan status CRM gagal: ' . (string)($error['message'] ?? 'database error'));
+                }
+            }
+        }
+
+        $enumValues = "'" . implode("','", self::CRM_LEAD_STATUSES) . "'";
+        if (!$this->master->query("ALTER TABLE saas_leads MODIFY status ENUM({$enumValues}) NOT NULL DEFAULT 'lead_baru'")) {
+            $error = $this->master->error();
+            throw new RuntimeException('Finalisasi enum status CRM gagal: ' . (string)($error['message'] ?? 'database error'));
+        }
     }
 
     protected function seedSop(): void
@@ -286,6 +381,44 @@ class Saas_backoffice_service
         return$user;
     }
 
+    protected function queueOwnerPasswordResetMessage(object $user,string $otp): void
+    {
+        $payload=[
+            'tujuan'=>(string)$user->normalized_whatsapp,
+            'nama_penerima'=>(string)$user->nama,
+            'pesan'=>'Kode reset password SaaS Cockpit Anda: '.$otp.'. Kode berlaku 10 menit dan jangan bagikan kepada siapa pun.',
+            'jenis'=>'saas_owner_password_reset',
+            'status'=>'antri',
+            'jadwal_kirim'=>date('Y-m-d H:i:s'),
+            'priority'=>1,
+        ];
+        $insert=function($database)use($payload):bool{
+            foreach(['tujuan','pesan','status','jadwal_kirim']as$required)if(!$database->field_exists($required,'wa_outbox'))return false;
+            $fields=$database->list_fields('wa_outbox');
+            $row=array_intersect_key($payload,array_flip($fields));
+            return(bool)$database->insert('wa_outbox',$row);
+        };
+        $queue=$this->ci->db;
+        if($queue->table_exists('wa_outbox')&&$queue->field_exists('tujuan','wa_outbox')){
+            if(!$insert($queue))throw new RuntimeException('Pesan WhatsApp gagal masuk antrean.');
+            return;
+        }
+
+        $tenants=$this->master->where('status','active')->order_by('id','ASC')->get('saas_tenants')->result();
+        $host=defined('NOS_DB_HOST')?NOS_DB_HOST:'localhost';
+        $dbUser=defined('NOS_DB_USER')?NOS_DB_USER:'nos_app';
+        $dbPass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';
+        foreach($tenants as$tenant){
+            $databaseName=(string)($tenant->db_name??'');
+            if(!preg_match('/^[a-zA-Z0-9_]+$/',$databaseName))continue;
+            $tenantDb=$this->ci->load->database(['dsn'=>'','hostname'=>$host,'username'=>$dbUser,'password'=>$dbPass,'database'=>$databaseName,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
+            if(!$tenantDb->table_exists('wa_outbox')||!$tenantDb->field_exists('tujuan','wa_outbox'))continue;
+            if(!$insert($tenantDb))throw new RuntimeException('Pesan WhatsApp gagal masuk antrean tenant aktif.');
+            return;
+        }
+        throw new RuntimeException('Antrean WhatsApp tidak tersedia pada koneksi aktif atau tenant aktif.');
+    }
+
     public function requestOwnerPasswordReset(string $username,string $whatsapp,string $ip): array
     {
         $username=trim($username);
@@ -294,8 +427,7 @@ class Saas_backoffice_service
         $normalized=$this->normalizeWhatsapp($whatsapp);
         if($normalized===null)throw new RuntimeException('Format nomor WhatsApp tidak valid.');
         $user=$this->findActiveOwnerByWhatsapp($username,$normalized);
-        $this->ci->load->library('WhatsappGateway',null,'saas_owner_wa_gateway');
-        if(!$this->ci->db->table_exists('wa_outbox'))throw new RuntimeException('Antrean WhatsApp belum tersedia.');
+        $user->normalized_whatsapp=$normalized;
 
         $otp=(string)random_int(100000,999999);
         $now=date('Y-m-d H:i:s');
@@ -308,15 +440,7 @@ class Saas_backoffice_service
                 'attempts'=>0,
                 'expires_at'=>date('Y-m-d H:i:s',time()+600),
             ]))throw new RuntimeException('Kode reset gagal disiapkan.');
-            if(!$this->ci->db->insert('wa_outbox',[
-                'tujuan'=>$normalized,
-                'nama_penerima'=>(string)$user->nama,
-                'pesan'=>'Kode reset password SaaS Cockpit Anda: '.$otp.'. Kode berlaku 10 menit dan jangan bagikan kepada siapa pun.',
-                'jenis'=>'saas_owner_password_reset',
-                'status'=>'antri',
-                'jadwal_kirim'=>$now,
-                'priority'=>1,
-            ]))throw new RuntimeException('Kode reset dibuat, tetapi pesan WhatsApp gagal masuk antrean.');
+            $this->queueOwnerPasswordResetMessage($user,$otp);
             if($this->master->trans_status()===false)throw new RuntimeException('Permintaan reset password gagal disimpan.');
             $this->master->trans_commit();
         }catch(Throwable$e){
@@ -445,10 +569,11 @@ class Saas_backoffice_service
 
     public function overview(object $actor): array
     {
+        $this->assertRole($actor,['owner','accounting','staff_ops']);
         $tenants=$this->tenantsWithPrimaryDomain();
         $active=count(array_filter($tenants,fn($r)=>$r->status==='active'));
-        $grace=count(array_filter($tenants,fn($r)=>$r->status==='grace_period'));
-        $readonly=count(array_filter($tenants,fn($r)=>$r->status==='suspended'||$r->status==='soft_readonly'));
+        $grace=count(array_filter($tenants,fn($r)=>in_array($r->status,['grace_warning','grace_period'],true)));
+        $readonly=count(array_filter($tenants,fn($r)=>in_array($r->status,['suspended','soft_readonly','expired'],true)));
         $sepi=[];
         foreach($tenants as$t){
             $dbName=(string)$t->db_name;
@@ -462,7 +587,36 @@ class Saas_backoffice_service
             }
             if(!$last||strtotime($last)<strtotime('-14 days'))$sepi[]=['tenant_id'=>(int)$t->id,'kode_tenant'=>$t->kode_tenant,'nama_sekolah'=>$t->nama_sekolah,'primary_domain'=>$t->primary_domain,'last_activity'=>$last];
         }
+        if (strtolower((string)$actor->role) === 'staff_ops') {
+            $tenants = array_map(static function ($tenant) {
+                return (object)array_intersect_key((array)$tenant, array_flip(['id', 'kode_tenant', 'nama_sekolah', 'status', 'primary_domain']));
+            }, $tenants);
+        }
         return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result()];
+    }
+
+    public function standardPackages(): array
+    {
+        return [
+            ['code'=>'rintisan','nama'=>'Paket Rintisan','min_siswa'=>1,'max_siswa'=>100,'harga_bulanan'=>250000,'harga_tahunan'=>2500000,'ai_quota_monthly'=>30,'setup_amount'=>1500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>false,'sch_id_bonus_annual'=>false],
+            ['code'=>'tumbuh','nama'=>'Paket Tumbuh','min_siswa'=>101,'max_siswa'=>300,'harga_bulanan'=>450000,'harga_tahunan'=>4500000,'ai_quota_monthly'=>60,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>false,'sch_id_bonus_annual'=>false],
+            ['code'=>'maju','nama'=>'Paket Maju','min_siswa'=>301,'max_siswa'=>600,'harga_bulanan'=>750000,'harga_tahunan'=>7500000,'ai_quota_monthly'=>150,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>true,'sch_id_bonus_annual'=>true],
+            ['code'=>'unggulan','nama'=>'Paket Unggulan','min_siswa'=>601,'max_siswa'=>1200,'harga_bulanan'=>1200000,'harga_tahunan'=>12000000,'ai_quota_monthly'=>300,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>true,'sch_id_bonus_annual'=>true],
+        ];
+    }
+
+    public function standardPackage(string $code): ?array
+    {
+        foreach($this->standardPackages()as$package)if($package['code']===strtolower(trim($code)))return$package;
+        return null;
+    }
+
+    public function standardPackageForLabel(string $label,?float $monthlyPrice=null): ?array
+    {
+        $normalized=strtolower(trim($label));
+        foreach($this->standardPackages()as$package)if(preg_match('/(^|[^a-z])'.preg_quote($package['code'],'/').'([^a-z]|$)/',$normalized))return$package;
+        if($monthlyPrice!==null)foreach($this->standardPackages()as$package)if(abs($monthlyPrice-(float)$package['harga_bulanan'])<0.01)return$package;
+        return null;
     }
 
     protected function tenantsWithPrimaryDomain(): array
@@ -490,15 +644,18 @@ class Saas_backoffice_service
 
     public function leads(object $actor,int $limit=100): array
     {
+        $this->assertRole($actor,['owner','staff_ops']);
         $limit=max(1,min(500,$limit));
         return $this->master->order_by('id','DESC')->limit($limit)->get('saas_leads')->result();
     }
 
     public function saveLead(object $actor,array $input): array
     {
-        $allowed=['owner','staff_ops','accounting'];$this->assertRole($actor,$allowed);
-        $status=in_array(($input['status']??'lead_baru'),['lead_baru','dihubungi','jadwal_demo','trial','menunggu_bos','closing','batal','baru','demo','closed_won','closed_lost'],true)?$input['status']:'lead_baru';
-        if(in_array($status,['baru','demo','closed_won','closed_lost'],true))$status=['baru'=>'lead_baru','demo'=>'jadwal_demo','closed_won'=>'closing','closed_lost'=>'batal'][$status];
+        $this->assertRole($actor,['owner','staff_ops']);
+        $status=trim((string)($input['status']??'lead_baru'));
+        $legacyStatuses=['baru'=>'lead_baru','demo'=>'jadwal_demo','closed_won'=>'closing','closed_lost'=>'batal'];
+        $status=$legacyStatuses[$status]??$status;
+        if(!in_array($status,self::CRM_LEAD_STATUSES,true))throw new RuntimeException('Status lead tidak termasuk pipeline CRM resmi.');
         $payload=[
             'nama_sekolah'=>mb_substr(trim((string)($input['nama_sekolah']??'')),0,160),
             'jenjang'=>mb_substr(trim((string)($input['jenjang']??'')),0,40),
@@ -512,6 +669,10 @@ class Saas_backoffice_service
             'status'=>$status,
             'catatan'=>mb_substr(trim((string)($input['catatan']??'')),0,4000),
         ];
+        if($payload['paket_minat']!==''){
+            $package=$this->standardPackage($payload['paket_minat']);
+            if(!$package)throw new RuntimeException('Paket minat harus menggunakan kode paket resmi.');
+        }
         if($payload['nama_sekolah']==='')throw new RuntimeException('Nama sekolah wajib diisi.');
         $id=(int)($input['id']??0);
         if($id>0)$this->master->where('id',$id)->update('saas_leads',$payload);else{$this->master->insert('saas_leads',$payload);$id=(int)$this->master->insert_id();}
@@ -521,6 +682,7 @@ class Saas_backoffice_service
 
     public function leadDetail(object $actor,int $leadId): array
     {
+        $this->assertRole($actor,['owner','staff_ops']);
         $lead=$this->master->get_where('saas_leads',['id'=>$leadId])->row();
         if(!$lead)throw new RuntimeException('Lead tidak ditemukan.');
         return[
@@ -533,7 +695,7 @@ class Saas_backoffice_service
 
     public function saveLeadFollowup(object $actor,array $input): array
     {
-        $this->assertRole($actor,['owner','staff_ops','accounting']);
+        $this->assertRole($actor,['owner','staff_ops']);
         $leadId=(int)($input['lead_id']??0);if(!$leadId)throw new RuntimeException('Lead wajib dipilih.');
         $this->master->insert('saas_crm_timeline',['lead_id'=>$leadId,'actor_id'=>(int)$actor->id,'event'=>mb_substr(trim((string)($input['event']??'follow_up')),0,80),'note'=>mb_substr(trim((string)($input['note']??'')),0,4000),'next_followup'=>($input['next_followup']??null)?date('Y-m-d H:i:s',strtotime((string)$input['next_followup'])):null]);
         $this->audit($actor,'crm_followup','lead',(string)$leadId,'');
@@ -542,12 +704,13 @@ class Saas_backoffice_service
 
     public function partners(object $actor): array
     {
+        $this->assertRole($actor,['owner','accounting']);
         return $this->master->order_by('id','DESC')->get('saas_partners')->result();
     }
 
     public function savePartner(object $actor,array $input): array
     {
-        $this->assertRole($actor,['owner','accounting','staff_ops']);
+        $this->assertRole($actor,['owner','accounting']);
         $id=(int)($input['id']??0);
         $existing=$id>0?$this->master->get_where('saas_partners',['id'=>$id])->row():null;
         if($id>0&&!$existing)throw new RuntimeException('Mitra tidak ditemukan.');
@@ -591,7 +754,7 @@ class Saas_backoffice_service
     {
         $rates=is_array($value)?$value:json_decode((string)$value,true);
         if(!is_array($rates))throw new RuntimeException('Tarif per jenjang harus berupa JSON object yang valid.');
-        $allowed=['paud','sd','smp','sma','smk','bimbel','default'];
+        $allowed=['rintisan','tumbuh','maju','unggulan','paud','sd','smp','sma','smk','bimbel','default'];
         $normalized=[];
         foreach($rates as$tier=>$rate){
             $tier=strtolower((string)$tier);
@@ -687,7 +850,7 @@ class Saas_backoffice_service
 
     public function saveTicket(object $actor,array $input): array
     {
-        $this->assertRole($actor,['owner','accounting','staff_ops']);
+        $this->assertRole($actor,['owner','staff_ops']);
         $id=(int)($input['id']??0);
         if($id>0){
             $ticket=$this->master->get_where('saas_helpdesk_tickets',['id'=>$id])->row();
@@ -817,6 +980,7 @@ class Saas_backoffice_service
 
     public function impactReport(object $actor,int $tenantId): array
     {
+        $this->assertRole($actor,['owner','staff_ops']);
         $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId])->row();
         if(!$tenant)throw new RuntimeException('Tenant tidak ditemukan.');
         $dbName=(string)$tenant->db_name;if(!preg_match('/^[a-zA-Z0-9_]+$/',$dbName))throw new RuntimeException('Nama database tenant tidak valid.');
@@ -833,10 +997,10 @@ class Saas_backoffice_service
 
     public function suspendLifecycle(object $actor,int $tenantId,string $action): array
     {
-        $this->assertRole($actor,['owner','accounting']);
+        $this->assertRole($actor,['owner']);
         $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId])->row();
         if(!$tenant)throw new RuntimeException('Tenant tidak ditemukan.');
-        $allowed=['grace_warning'=>'grace_period','soft_readonly'=>'suspended','active'=>'active'];
+        $allowed=['grace_warning'=>'grace_warning','soft_readonly'=>'soft_readonly','suspended'=>'suspended','active'=>'active'];
         if(!isset($allowed[$action]))throw new RuntimeException('Aksi suspend tidak valid.');
         $this->master->where('id',$tenantId)->update('saas_tenants',['status'=>$allowed[$action]]);
         $this->audit($actor,'tenant_suspend_lifecycle','tenant',(string)$tenantId,'',['stage'=>$action]);

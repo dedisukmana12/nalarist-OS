@@ -16,6 +16,13 @@ const pillars = [
   { icon: ShieldCheck, title: 'Multi-Tenant Aman', text: 'Isolasi database, object-level authorization, CSRF, dan audit untuk setiap sekolah.' },
 ]
 
+const officialPackages = [
+  { code: 'rintisan', name: 'Paket Rintisan', capacity: 's/d 100 siswa', monthly: 250000, annual: 2500000, ai: 30, examBrowser: false, schIdBonus: false },
+  { code: 'tumbuh', name: 'Paket Tumbuh', capacity: '101–300 siswa', monthly: 450000, annual: 4500000, ai: 60, examBrowser: false, schIdBonus: false },
+  { code: 'maju', name: 'Paket Maju', capacity: '301–600 siswa', monthly: 750000, annual: 7500000, ai: 150, examBrowser: true, schIdBonus: true },
+  { code: 'unggulan', name: 'Paket Unggulan', capacity: '601–1.200 siswa', monthly: 1200000, annual: 12000000, ai: 300, examBrowser: true, schIdBonus: true },
+]
+
 export default function SaasLandingPage() {
   const [legal, setLegal] = useState<'privacy' | 'terms' | 'portability' | null>(null)
   const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<SaasLanding>('/public/saas/landing')).data })
@@ -33,7 +40,7 @@ export default function SaasLandingPage() {
           <nav className="flex gap-6 items-center text-sm">
             <a href="#fitur" className="hover:text-teal-nos transition">Fitur</a>
             <a href="#harga" className="hover:text-teal-nos transition">Harga</a>
-            <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="rounded-lg border border-teal-nos/50 px-4 py-2 hover:bg-teal-nos/10 transition">Demo Sekolah</a>
+            <a href="https://demo.nalarist-os.duckdns.org/auth" className="rounded-lg border border-teal-nos/50 px-4 py-2 hover:bg-teal-nos/10 transition">Demo Sekolah</a>
             <a href="https://owner.nalarist-os.duckdns.org/app/saasowner" className="rounded-lg bg-teal-nos px-4 py-2 font-semibold hover:bg-emerald-nos transition">Backoffice</a>
           </nav>
         </div>
@@ -50,7 +57,7 @@ export default function SaasLandingPage() {
                 <p className="mt-5 max-w-2xl text-base leading-8 text-white/70">Dari akademik, keuangan, operasional, hingga website publik dan AI guru. NOS membantu sekolah dan madrasah bertumbuh dengan data yang rapi, aman, dan saling terhubung.</p>
                 <div className="mt-8 flex flex-wrap gap-3">
                   <a href="#demo" className="inline-flex items-center gap-2 rounded-xl bg-teal-nos px-5 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-nos">Minta Demo Gratis <ArrowRight size={16} /></a>
-                  <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Demo Sekolah Live</a>
+                  <a href="https://demo.nalarist-os.duckdns.org/auth" className="inline-flex items-center gap-2 rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Demo Sekolah Live</a>
                 </div>
                 <div className="mt-8 flex flex-wrap gap-6 text-xs text-white/60">
                   <span><strong className="text-white">{data.stats.modules}+</strong> modul terintegrasi</span>
@@ -101,29 +108,31 @@ export default function SaasLandingPage() {
             <div className="text-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan</p>
               <h2 className="mt-2 text-3xl font-black">Sesuaikan dengan skala sekolah Anda.</h2>
-              <p className="mt-2 text-sm text-white/65">Harga bulanan dan tahunan langsung dari paket NOS. Tanpa biaya tersembunyi.</p>
+              <p className="mt-2 text-sm text-white/65">Semua Paket Dapat Full Fitur Operasional Sekolah.</p>
             </div>
-            <div className="mt-8 grid gap-5 lg:grid-cols-3">
-              {data.packages.map((item) => (
-                <Card key={item.id} className={`relative border-slate-800 bg-slate-900/70 p-6 text-white ${item.kode === 'pro' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>
-                  {item.kode === 'pro' && <Badge tone="success" className="absolute right-4 top-4">Best Seller</Badge>}
-                  <p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.max_siswa} siswa</p>
-                  <h3 className="mt-2 text-xl font-black text-white">{item.nama}</h3>
-                  <p className="mt-4 text-3xl font-black text-white">{formatRupiah(item.harga_bulanan)}<span className="text-xs font-semibold text-white/60"> / bulan</span></p>
-                  <p className="mt-1 text-xs text-white/60">Tahunan {formatRupiah(item.harga_tahunan)}</p>
+            <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+              {officialPackages.map((item) => (
+                <Card key={item.code} className={`relative border-slate-800 bg-slate-900/70 p-6 text-white ${item.code === 'maju' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>
+                  {item.code === 'maju' && <Badge tone="success" className="absolute right-4 top-4">Rekomendasi</Badge>}
+                  <p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.capacity}</p>
+                  <h3 className="mt-2 text-xl font-black text-white">{item.name}</h3>
+                  <p className="mt-4 text-2xl font-black text-white">{formatRupiah(item.monthly)}<span className="text-xs font-semibold text-white/60"> / bln</span></p>
+                  <p className="mt-1 text-sm font-semibold text-white/80">{formatRupiah(item.annual)} / thn</p>
                   <ul className="mt-5 space-y-2 text-sm text-white/85">
-                    {Object.entries(item.features).filter(([, enabled]) => enabled).map(([feature]) => (
-                      <li key={feature} className="flex items-center gap-2">
-                        <CheckCircle2 size={14} className="text-teal-nos" />
-                        {feature === 'akademik' ? 'Akademik & operasional' : feature === 'ai' ? 'Managed AI Guru' : feature === 'cbt' ? 'CBT & ExamBrowser' : feature === 'rapor' ? 'Rapor 8DPL' : feature === 'keuangan' ? 'Keuangan terpadu' : feature === 'wakamad' ? 'Kurikulum, Humas & CMS' : feature === 'presensi' ? 'Presensi & WhatsApp Center' : feature === 'orangtua' ? 'Portal orang tua' : feature === 'elearning' ? 'E-Learning & penjadwalan' : feature}
-                      </li>
-                    ))}
-                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> {item.ai_quota_monthly} kredit AI / bulan</li>
-                    {item.include_custom_domain === 1 && <li className="flex items-center gap-2"><CheckCircle2 size={14} className="text-teal-nos" /> Custom domain termasuk</li>}
+                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Full fitur operasional</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>{item.ai} kredit AI / bulan</li>
+                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Subdomain gratis</li>
+                    {item.examBrowser&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>ExamBrowser resmi</li>}
+                    {item.schIdBonus&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Bonus .sch.id tahun ke-1 (paket tahunan)</li>}
                   </ul>
-                  <a href="#demo" className="mt-6 block"><Button variant={item.kode === 'pro' ? 'primary' : 'outline'} className={`w-full ${item.kode === 'pro' ? '' : 'border-white/25 text-white hover:bg-white/10'}`}>Pilih {item.nama}</Button></a>
+                  <a href="#demo" className="mt-6 block"><Button variant={item.code === 'maju' ? 'primary' : 'outline'} className={`w-full ${item.code === 'maju' ? '' : 'border-white/25 text-white hover:bg-white/10'}`}>Pilih {item.name.replace('Paket ','')}</Button></a>
                 </Card>
               ))}
+            </div>
+            <div className="mt-5 grid gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm leading-6 text-white/70 md:grid-cols-2">
+              <p>Sekolah &gt;1.200 siswa: tambahan Rp 350.000/bln per blok 500 siswa.</p>
+              <p>Setup &amp; Pelatihan 3 Hari On-the-Spot dibayar 1x di awal: Rp 1.500.000 s/d 150 siswa; Rp 2.500.000 untuk &gt;150 siswa.</p>
+              <p className="md:col-span-2">Mendukung termin Dana BOS / Semesteran, diskon Yayasan Multi-Unit, dan Top-Up Pulsa Kredit AI.</p>
             </div>
           </section>
 
