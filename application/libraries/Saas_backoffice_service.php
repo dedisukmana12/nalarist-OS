@@ -1128,8 +1128,8 @@ class Saas_backoffice_service
             if(is_array($features)){
                 foreach($features as$key=>$feature){
                     if(is_int($key)){
-                        if(is_string($feature)&&trim($feature)!=='')$featureList[]=trim($feature);
-                    }elseif($feature)$featureList[]=(string)$key;
+                        if(is_string($feature)&&trim($feature)!=='')$featureList[]=$this->humanizePackageFeature(trim($feature));
+                    }elseif($feature)$featureList[]=$this->humanizePackageFeature((string)$key);
                 }
             }
             $row['features']=$featureList;
@@ -1157,6 +1157,24 @@ class Saas_backoffice_service
         }
         unset($row);
         return$rows;
+    }
+
+    private function humanizePackageFeature(string $feature): string
+    {
+        $key=strtolower(trim($feature));
+        $key=str_replace([' ','-'], '_', $key);
+        $labels=[
+            'akademik'=>'Manajemen Akademik & Jadwal',
+            'elearning'=>'E-Learning & Materi Ajar',
+            'cbt'=>'Ujian Online (CBT)',
+            'rapor'=>'Rapor Digital',
+            'presensi'=>'Presensi Siswa & Guru',
+            'orangtua'=>'Portal Orang Tua',
+            'keuangan'=>'Keuangan & Tagihan SPP',
+            'ai'=>'Asisten AI Guru',
+            'custom_domain'=>'Domain Sekolah Sendiri (Custom Domain)',
+        ];
+        return$labels[$key]??$feature;
     }
 
     public function packageByCodeOrId($identifier,bool $activeOnly=false): ?array

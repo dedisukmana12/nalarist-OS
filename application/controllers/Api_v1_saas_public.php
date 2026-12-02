@@ -52,6 +52,18 @@ class Api_v1_saas_public extends CI_Controller
     public function submitLead()
     {
         $this->requirePost();
-        $this->respond(function () { return $this->saas_public_service->submitLead($this->getJsonInput()); }, 'Lead SaaS berhasil disimpan.', 201);
+        $input=$this->getJsonInput();
+        foreach([
+            'kabupaten_kota'=>'Belum diinformasikan',
+            'catatan'=>'',
+            'kebutuhan_utama'=>'Jadwalkan Demo Produk',
+            'rentang_siswa'=>'150 - 300 siswa',
+            'ref'=>'landing_page',
+            'website'=>'',
+        ]as$field=>$default){
+            if(!isset($input[$field])||trim((string)$input[$field])==='')$input[$field]=$default;
+        }
+        if(!array_key_exists('butuh_custom_domain',$input))$input['butuh_custom_domain']=false;
+        $this->respond(function () use ($input) { return $this->saas_public_service->submitLead($input); }, 'Lead SaaS berhasil disimpan.', 201);
     }
 }

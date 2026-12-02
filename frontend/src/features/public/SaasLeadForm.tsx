@@ -1,9 +1,10 @@
+import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
-import { Send } from 'lucide-react'
+import { MessageCircle, Send } from 'lucide-react'
 import { publicApiFetch } from '../../lib/api-client'
-import { Button, Card, Input, Select, Textarea } from '../../components/ui/ui'
+import { Button, Card, Input, Select } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { Honeypot } from './PublicUi'
 import { LeadSchema, type LeadForm } from './types'
@@ -20,31 +21,55 @@ export interface SaasLeadPackage {
 
 export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[] }) {
   const { toast } = useToast()
+  const [studentCount, setStudentCount] = useState('')
   const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: 'konsultasi', butuh_custom_domain: false, ref: 'landing_page' } })
-  const submit = useMutation({ mutationFn: (values: LeadForm) => publicApiFetch<{ id: number }>('/public/saas/leads', { method: 'POST', body: values }), onSuccess: () => { toast('Permintaan demo berhasil dikirim. Tim NOS akan menghubungi Anda.', 'success'); form.reset() }, onError: (e: Error) => toast(e.message, 'error') })
+  const submit = useMutation({ mutationFn: (values: LeadForm) => publicApiFetch<{ id: number }>('/public/saas/leads', { method: 'POST', body: values }), onSuccess: () => { toast('Permintaan demo berhasil dikirim. Tim Nalarist OS akan menghubungi Anda.', 'success'); form.reset(); setStudentCount('') }, onError: (e: Error) => toast(e.message, 'error') })
+  const contactName = form.watch('nama_pic')
+  const schoolName = form.watch('nama_sekolah')
+  const whatsappText = `Halo Nalarist OS, saya ${contactName || '[nama]'} dari ${schoolName || '[nama sekolah]'} ingin menjadwalkan demo.`
+  const whatsappUrl = `https://wa.me/6285175212285?text=${encodeURIComponent(whatsappText)}`
+  function updateStudentCount(value: string) {
+    setStudentCount(value)
+    const count = Number(value)
+    if (!Number.isFinite(count) || count < 1) return
+    const range = count < 150 ? '< 150 siswa'
+      : count <= 300 ? '150 - 300 siswa'
+        : count <= 600 ? '301 - 600 siswa'
+          : count <= 1000 ? '601 - 1.000 siswa' : '> 1.000 siswa'
+    form.setValue('rentang_siswa', range, { shouldValidate: true })
+  }
+  function submitValues(values: LeadForm) {
+    submit.mutate({
+      ...values,
+      kabupaten_kota: values.kabupaten_kota || 'Belum diinformasikan',
+      rentang_siswa: form.getValues('rentang_siswa'),
+      kebutuhan_utama: values.paket_minat === 'yayasan_multi_unit' ? 'Penawaran Yayasan / Multi-Unit' : 'Jadwalkan Demo Produk',
+      catatan: [values.catatan, studentCount ? `Perkiraan jumlah siswa: ${studentCount}` : ''].filter(Boolean).join('\n'),
+      butuh_custom_domain: values.butuh_custom_domain ?? false,
+      ref: values.ref || 'landing_page',
+    })
+  }
   return (
-    <Card id="demo" className="scroll-mt-24 border-slate-800 bg-slate-900/70 p-5 text-white sm:p-7">
-      <h2 className="text-2xl font-black text-white">Minta Demo / Coba Gratis</h2>
-      <p className="mt-1 text-sm text-white/65">Ceritakan kebutuhan sekolah Anda. Tim NOS membantu assessment dan simulasi implementasi.</p>
-      <form className="mt-5 grid gap-3 sm:grid-cols-2" onSubmit={form.handleSubmit((values) => submit.mutate(values))}>
+    <Card id="demo-form" className="scroll-mt-28 border-slate-800 bg-slate-900/70 p-5 text-white sm:p-7">
+      <h2 className="text-2xl font-black text-white">Jadwalkan Demo Gratis</h2>
+      <p className="mt-1 text-sm text-slate-300">Isi informasi singkat berikut agar tim Nalarist OS dapat menyiapkan demo yang sesuai kebutuhan sekolah Anda.</p>
+      <form className="mt-5 space-y-4" onSubmit={form.handleSubmit(submitValues)}>
         <Honeypot register={form.register} />
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Nama lengkap</span><Input className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_pic')} /></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Jabatan</span><Input className="border-slate-700 bg-slate-800 text-white" {...form.register('jabatan')} /></label>
-        <label className="sm:col-span-2"><span className="mb-1 block text-xs font-bold text-white/65">Sekolah / Yayasan</span><Input className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_sekolah')} /></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Jenjang</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('jenjang')}><option>SD / MI</option><option>SMP / MTs</option><option>SMA / MA</option><option>SMK</option><option>Yayasan / Multi-Unit</option></Select></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Kabupaten / Kota</span><Input className="border-slate-700 bg-slate-800 text-white" {...form.register('kabupaten_kota')} /></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Jumlah siswa</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('rentang_siswa')}><option>&lt; 150 siswa</option><option>150 - 300 siswa</option><option>301 - 600 siswa</option><option>601 - 1.000 siswa</option><option>&gt; 1.000 siswa</option></Select></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Nomor WhatsApp</span><Input type="tel" className="border-slate-700 bg-slate-800 text-white" {...form.register('no_wa')} /></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Paket minat</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi</option>{packages.map((item) => {
+        <fieldset><legend className="mb-1 block text-xs font-bold text-slate-200">Nama Lengkap & Jabatan</legend><div className="grid gap-3 sm:grid-cols-2"><Input required autoComplete="name" aria-label="Nama lengkap" placeholder="Bpk. Ahmad" className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_pic')} /><Input required aria-label="Jabatan" placeholder="Kepala Sekolah / Waka Kurikulum" className="border-slate-700 bg-slate-800 text-white" {...form.register('jabatan')} /></div></fieldset>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Nama Sekolah / Madrasah / Yayasan</span><Input required className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_sekolah')} /></label>
+        <fieldset><legend className="mb-1 block text-xs font-bold text-slate-200">Jenjang & Perkiraan Jumlah Siswa</legend><div className="grid gap-3 sm:grid-cols-2"><Select required aria-label="Jenjang" className="border-slate-700 bg-slate-800 text-white" {...form.register('jenjang')}><option>SD / MI</option><option>SMP / MTs</option><option>SMA / MA</option><option>SMK</option><option>Yayasan / Multi-Unit</option></Select><Input required type="number" min="1" inputMode="numeric" aria-label="Perkiraan jumlah siswa" placeholder="Contoh: 420 siswa" value={studentCount} onChange={event=>updateStudentCount(event.target.value)} className="border-slate-700 bg-slate-800 text-white" /></div></fieldset>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Nomor WhatsApp Aktif</span><Input required type="tel" autoComplete="tel" placeholder="08xx atau 628xx" className="border-slate-700 bg-slate-800 text-white" {...form.register('no_wa')} /></label>
+        <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Paket / Kebutuhan Utama yang Diminati</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi paket yang sesuai</option><option value="yayasan_multi_unit">Paket Yayasan / Multi-Unit (&gt;600 Siswa)</option>{packages.map(item => {
           const code=item.package_code||item.code||item.kode||''
           const name=item.package_name||item.name||item.nama||code
           return <option key={item.id} value={code}>{name}</option>
         })}</Select></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Kebutuhan utama</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('kebutuhan_utama')}><option>Jadwalkan Demo Produk</option><option>Konsultasi Implementasi & Migrasi</option><option>Permintaan Uji Coba (Trial)</option><option>Penawaran Yayasan / Multi-Unit</option><option>Kemitraan Regional / Reseller</option></Select></label>
-        <label className="sm:col-span-2"><span className="mb-1 block text-xs font-bold text-white/65">Catatan tambahan</span><Textarea className="border-slate-700 bg-slate-800 text-white" rows={3} {...form.register('catatan')} /></label>
-        <label className="flex items-center gap-2 text-xs font-semibold sm:col-span-2"><input className="accent-teal-nos" type="checkbox" {...form.register('butuh_custom_domain')} /> Saya membutuhkan custom domain sekolah.</label>
         <input type="hidden" {...form.register('ref')} />
-        <div className="sm:col-span-2"><Button type="submit" className="w-full" disabled={submit.isPending}><Send size={15} /> {submit.isPending ? 'Mengirim…' : 'Kirim Permintaan Demo'}</Button></div>
+        <div className="space-y-3">
+          <Button type="submit" className="w-full" disabled={submit.isPending}><Send size={15} /> {submit.isPending ? 'Mengirim…' : 'Jadwalkan Demo Gratis'}</Button>
+          <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-600 px-4 py-2.5 text-sm font-bold text-slate-100 transition hover:bg-white/10"><MessageCircle size={16}/> Tanya Langsung via WhatsApp</a>
+          <p className="text-center text-xs leading-5 text-slate-300">Tim kami merespons melalui WhatsApp pada jam kerja (Senin–Sabtu, 08.00–17.00 WIB).</p>
+        </div>
       </form>
     </Card>
   )
