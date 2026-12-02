@@ -205,6 +205,11 @@ class Perpustakaan_model extends CI_Model
         $terlambatHari = max(0, (int)((strtotime($tglKembali) - strtotime($sirkulasi->batas_kembali)) / 86400));
         $tarifDendaPerHari = 500;
         $totalDenda = $terlambatHari * $tarifDendaPerHari;
+        $buku = $this->db->query('SELECT id, stok_total, stok_tersedia FROM perpustakaan_buku WHERE id = ? LIMIT 1 FOR UPDATE', [(int)$sirkulasi->id_buku])->row();
+        if (!$buku) {
+            $this->db->trans_rollback();
+            return ['ok' => false, 'error' => 'Buku pada transaksi tidak ditemukan.'];
+        }
         $updated = $this->db->where('id', $sirkulasi->id)->update('perpustakaan_sirkulasi', [
             'tanggal_kembali' => $tglKembali,
             'kondisi_kembali' => $kondisi,
@@ -212,8 +217,15 @@ class Perpustakaan_model extends CI_Model
             'denda' => $totalDenda,
             'catatan' => $sirkulasi->catatan . " [Kembali: {$tglKembali}, Kondisi: {$kondisi}]",
         ]);
-        $stockUpdated = $updated && $this->db->where('id', $sirkulasi->id_buku)
-            ->set('stok_tersedia', 'stok_tersedia + 1', false)->update('perpustakaan_buku');
+        if ($kondisi === 'hilang') {
+            $stockUpdated = $updated && $this->db->where('id', $sirkulasi->id_buku)
+                ->set('stok_total', 'GREATEST(stok_tersedia, stok_total - 1)', false)
+                ->update('perpustakaan_buku');
+        } else {
+            $stockUpdated = $updated && $this->db->where('id', $sirkulasi->id_buku)
+                ->set('stok_tersedia', 'LEAST(stok_total, stok_tersedia + 1)', false)
+                ->update('perpustakaan_buku');
+        }
         if ($this->db->trans_status() === false || !$updated || !$stockUpdated) {
             $this->db->trans_rollback();
             return ['ok' => false, 'error' => 'Pengembalian gagal diproses.'];

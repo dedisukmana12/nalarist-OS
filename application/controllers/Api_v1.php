@@ -1107,7 +1107,7 @@ class Api_v1 extends CI_Controller
 
         $applyBukuFilter();
         $bukuList = $this->db
-            ->select('id, judul, pengarang, penerbit, tahun_terbit, isbn, barcode_buku, kategori, lokasi_rak, format_buku, stok_total, stok_tersedia, sumber_karya, is_active')
+            ->select('id, judul, pengarang, penerbit, tahun_terbit, isbn, barcode_buku, kategori, lokasi_rak, format_buku, stok_total, stok_tersedia, file_gdrive_url, cover_gdrive_url, sinopsis, sumber_karya, is_active')
             ->order_by('id', 'DESC')
             ->limit($pag['per_page'], $pag['offset'])
             ->get()->result();
@@ -1164,6 +1164,9 @@ class Api_v1 extends CI_Controller
         if ($stokTotal < 0 || $stokSedia < 0) {
             $errors['stok_total'] = ['Stok tidak boleh bernilai negatif.'];
         }
+        if ($stokSedia > $stokTotal) {
+            $errors['stok_tersedia'] = ['Stok tersedia tidak boleh melebihi stok total.'];
+        }
         if ($id > 0 && !$this->perpus->getBukuById($id)) {
             $this->sendError(404, 'NOT_FOUND', 'Buku tidak ditemukan.');
         }
@@ -1184,6 +1187,8 @@ class Api_v1 extends CI_Controller
             'format_buku'   => $format,
             'stok_total'    => $stokTotal,
             'stok_tersedia' => $stokSedia,
+            'file_gdrive_url' => trim((string)($in['file_gdrive_url'] ?? '')),
+            'cover_gdrive_url' => trim((string)($in['cover_gdrive_url'] ?? '')),
             'sinopsis'      => trim((string)($in['sinopsis'] ?? '')),
             'sumber_karya'  => trim((string)($in['sumber_karya'] ?? 'penerbit_luar')),
         ]);
@@ -1214,9 +1219,9 @@ class Api_v1 extends CI_Controller
             $this->sendError(404, 'NOT_FOUND', 'Buku tidak ditemukan.');
         }
 
-        $dipinjam = (int)$this->db->where(['id_buku' => $id, 'status' => 'dipinjam'])->count_all_results('perpustakaan_sirkulasi');
-        if ($dipinjam > 0) {
-            $this->sendError(422, 'VALIDATION_ERROR', 'Buku masih dalam status dipinjam dan tidak dapat dihapus.');
+        $hasHistory = (int)$this->db->where('id_buku', $id)->count_all_results('perpustakaan_sirkulasi');
+        if ($hasHistory > 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Buku memiliki riwayat sirkulasi atau denda dan tidak dapat dihapus. Nonaktifkan atau arsipkan buku agar riwayat tetap terjaga.');
         }
 
         $this->perpus->deleteBuku($id);
@@ -1426,6 +1431,18 @@ class Api_v1 extends CI_Controller
             $this->sendError(404, 'NOT_FOUND', 'Data inventaris tidak ditemukan.');
         }
 
+        $hasActiveMaintenance = $this->db->table_exists('sarpras_pemeliharaan')
+            && (int)$this->db->where('id_inventaris', $id)
+                ->where_not_in('status', ['selesai', 'dibatalkan', 'ditolak'])
+                ->count_all_results('sarpras_pemeliharaan') > 0;
+        $hasActiveBorrowing = $this->db->table_exists('sarpras_peminjaman')
+            && (int)$this->db->where('id_inventaris', $id)
+                ->where_not_in('status', ['dikembalikan', 'selesai', 'dibatalkan', 'ditolak'])
+                ->count_all_results('sarpras_peminjaman') > 0;
+        if ($hasActiveMaintenance || $hasActiveBorrowing) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Aset masih memiliki tiket pemeliharaan atau peminjaman aktif. Selesaikan atau batalkan transaksi terkait sebelum menghapus aset.');
+        }
+
         $this->sarpras->deleteInventaris($id);
         $this->sendSuccess(['id' => $id], 'Data inventaris berhasil dihapus.');
     }
@@ -1607,11 +1624,8 @@ class Api_v1 extends CI_Controller
                 'nama_mitra' => ['Nama mitra wajib diisi.'],
             ]);
         }
-        if ($id > 0 && !$this->db->get_where('humas_kemitraan', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Data kemitraan tidak ditemukan.');
-        }
-
         $p       = $this->periode();
+        if ($id > 0) $this->findPeriodRecord('humas_kemitraan', $id, (int)$p['id_tp'], 'Data kemitraan');
         $savedId = $this->humas->saveKemitraan(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('humas_kemitraan', ['id' => $savedId])->row();
         $this->sendSuccess(
@@ -1635,10 +1649,7 @@ class Api_v1 extends CI_Controller
 
         $in = $this->getJsonInput();
         $id = (int)($in['id'] ?? 0);
-        if ($id <= 0 || !$this->db->get_where('humas_kemitraan', ['id' => $id])->row()) {
-            $this->sendError(404, 'NOT_FOUND', 'Data kemitraan tidak ditemukan.');
-        }
-
+        $this->findPeriodRecord('humas_kemitraan', $id, (int)$this->periode()['id_tp'], 'Data kemitraan');
         $this->humas->deleteKemitraan($id);
         $this->sendSuccess(['id' => $id], 'Data kemitraan/MoU berhasil dihapus.');
     }
@@ -1662,10 +1673,12 @@ class Api_v1 extends CI_Controller
             ]);
         }
 
-        $p       = $this->periode();
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('humas_tamu_ppid', $id, (int)$p['id_tp'], 'Catatan tamu/PPID');
         $savedId = $this->humas->saveTamuPpid(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('humas_tamu_ppid', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Catatan buku tamu / PPID berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Catatan buku tamu / PPID berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 
     public function humas_delete_tamu()
@@ -1697,10 +1710,12 @@ class Api_v1 extends CI_Controller
             ]);
         }
 
-        $p       = $this->periode();
+        $p = $this->periode();
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->findPeriodRecord('humas_komite', $id, (int)$p['id_tp'], 'Data komite');
         $savedId = $this->humas->saveKomite(array_merge($in, ['id_tp' => (int)$p['id_tp']]));
         $row     = $this->db->get_where('humas_komite', ['id' => $savedId])->row();
-        $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], 201);
+        $this->sendSuccess($row, 'Data komite / aspirasi berhasil disimpan.', [], $id > 0 ? 200 : 201);
     }
 
     public function humas_delete_komite()

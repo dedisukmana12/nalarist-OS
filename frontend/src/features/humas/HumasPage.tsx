@@ -136,12 +136,14 @@ export default function HumasPage() {
       { key: 'nama', header: 'Nama Tamu / Pemohon', render: (row) => <div><div className="font-bold">{row.nama_tamu_pemohon}</div><div className="text-xs text-[var(--muted)]">{row.instansi || 'Umum'}</div></div> },
       { key: 'keperluan', header: 'Keperluan', render: (row) => <div><div>{row.keperluan_informasi}</div><div className="text-xs text-[var(--muted)]">Penerima: {row.penerima_petugas}</div></div> },
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'selesai' ? 'success' : 'warning'}>{row.status.toUpperCase()}</Badge> },
+      ...actionColumns<TamuItem>('tamu'),
     ]} />}
     {tab === 'komite' && <DataTable<KomiteItem> rows={filtered.komite as KomiteItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada komite atau aspirasi" emptyDescription="Notula rapat dan tindak lanjut aspirasi wali murid." columns={[
       { key: 'kategori', header: 'Kategori & Tanggal', render: (row) => <div className="text-xs"><Badge tone={row.jenis === 'aspirasi' ? 'warning' : row.jenis === 'rapat' ? 'info' : 'neutral'}>{row.jenis.toUpperCase()}</Badge><div className="mt-1 text-[var(--muted)]">{row.tanggal}</div></div> },
       { key: 'agenda', header: 'Nama / Agenda', render: (row) => <div><div className="font-bold">{row.nama_atau_agenda}</div><div className="text-xs text-[var(--muted)]">{row.jabatan_atau_pengirim || '-'}</div></div> },
       { key: 'uraian', header: 'Uraian & Tindak Lanjut', render: (row) => <div className="text-xs"><div>{row.uraian || '-'}</div>{row.tindak_lanjut && <div className="mt-1 font-medium text-teal-700 dark:text-teal-300">TL: {row.tindak_lanjut}</div>}</div> },
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'selesai' || row.status === 'aktif' ? 'success' : 'warning'}>{row.status.toUpperCase()}</Badge> },
+      ...actionColumns<KomiteItem>('komite'),
     ]} />}
     {tab === 'proker' && <DataTable<ProkerItem> rows={filtered.proker as ProkerItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada proker humas" emptyDescription="Program kerja Humas dan target publikasi." columns={[
       { key: 'siklus', header: 'Siklus', render: (row) => <Badge tone="info">{row.siklus.toUpperCase()}</Badge> },

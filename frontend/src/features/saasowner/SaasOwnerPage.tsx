@@ -53,9 +53,9 @@ export default function SaasOwnerPage(){
   const boot=useQuery({queryKey:['saasowner-bootstrap'],queryFn:async()=> (await apiFetch<Bootstrap>('/saasowner/bootstrap',{redirectOnUnauthorized:false})).data,enabled:logged,retry:false})
   const packageQuery=useQuery({queryKey:['saasowner-packages'],queryFn:async()=>{const result=await apiFetch<PackageResponse|SaasPackage[]>('/saasowner/packages');return Array.isArray(result.data)?result.data:result.data.items??result.data.packages??[]},enabled:logged&&boot.data?.actor.role==='owner'})
   const role=boot.data?.actor.role
-  const canSeeCrm=role==='owner'||role==='accounting'||role==='staff_ops'
+  const canSeeCrm=role==='owner'||role==='staff_ops'
   const canSeeHelpdesk=role==='owner'||role==='staff_ops'
-  const canSeePartners=canSeeCrm
+  const canSeePartners=role==='owner'||role==='accounting'
   const leadSummary=useQuery({queryKey:['saasowner-leads'],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/leads')).data.items,enabled:logged&&canSeeCrm})
   const helpdeskSummary=useQuery({queryKey:['saasowner-helpdesk',''],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/helpdesk')).data.items,enabled:logged&&canSeeHelpdesk})
   const partnerSummary=useQuery({queryKey:['saasowner-partners'],queryFn:async()=> (await apiFetch<{items:Partner[]}>('/saasowner/partners')).data.items,enabled:logged&&canSeePartners})
@@ -117,9 +117,9 @@ export default function SaasOwnerPage(){
     {id:'ringkasan',title:'Ringkasan & KPI Bisnis',description:'Pantau tenant, pendapatan berulang, kas masuk, kredit AI, dan risiko churn.',icon:BarChart3,badge:String(boot.data.overview.tenant_counts.active),allowed:true},
     {id:'packages',title:'Katalog Paket & Harga',description:'Kelola paket berlangganan, harga, kapasitas, kuota AI, dan fitur.',icon:Package,badge:String(packages.filter(item=>packageFlag(item.is_active)).length),allowed:actor.role==='owner'},
     {id:'tenant',title:'Onboarding & Daftar Tenant',description:'Provision sekolah baru dan kelola akses serta status tenant.',icon:Building2,badge:String(boot.data.overview.tenant_counts.total),allowed:actor.role==='owner'},
-    {id:'crm',title:'CRM & Funneling Prospek',description:'Catat prospek, minat paket, dan tindak lanjut penjualan.',icon:UserPlus,badge:leadSummary.isError?'!':String(leadSummary.data?.length??0),allowed:canOps||actor.role==='accounting'},
+    {id:'crm',title:'CRM & Funneling Prospek',description:'Catat prospek, minat paket, dan tindak lanjut penjualan.',icon:UserPlus,badge:leadSummary.isError?'!':String(leadSummary.data?.length??0),allowed:canSeeCrm},
     {id:'helpdesk',title:'Helpdesk SLA & Live Chat',description:'Tangani tiket tenant, percakapan, dan target layanan.',icon:LifeBuoy,badge:helpdeskSummary.isError?'!':String(activeTickets),allowed:canOps},
-    {id:'mitra',title:'Mitra, Affiliator & Komisi',description:'Kelola mitra referral, komisi, dompet direct atau tabungan, dan pencairan.',icon:Handshake,badge:partnerSummary.isError?'!':String(activePartnerCount),allowed:canAccounting||canOps},
+    {id:'mitra',title:'Mitra, Affiliator & Komisi',description:'Kelola mitra referral, komisi, dompet direct atau tabungan, dan pencairan.',icon:Handshake,badge:partnerSummary.isError?'!':String(activePartnerCount),allowed:canSeePartners},
     {id:'keuangan',title:'Keuangan, Billing & Kasbon',description:'Buat quotation, invoice, receipt, payroll, kasbon, dan laporan.',icon:CreditCard,badge:cashBadge,allowed:canAccounting||actor.role==='staff_ops'},
     {id:'legal',title:'Dokumen Legal & Kontrak',description:'Kelola dokumen kontrak dan status legal tenant.',icon:ScrollText,badge:String(boot.data.overview.tenants.length),allowed:canAccounting||actor.role==='owner'},
     {id:'audit',title:'Audit Log Keamanan',description:'Telusuri jejak aksi, perubahan, aktor, dan aktivitas keuangan.',icon:FileText,badge:String(boot.data.overview.audit_logs?.length??0),allowed:canAccounting},

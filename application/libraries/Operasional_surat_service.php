@@ -75,10 +75,19 @@ class Operasional_surat_service
         $tujuan = $this->text($input['pengirim_tujuan'] ?? '', 'Pengirim/tujuan');
         $jenis = ($input['jenis'] ?? 'keluar') === 'masuk' ? 'masuk' : 'keluar';
         $tanggal = !empty($input['tanggal_surat']) ? $input['tanggal_surat'] : date('Y-m-d');
+        $lampiranUrl = trim((string)($input['file_lampiran_url'] ?? ''));
+        if ($lampiranUrl !== '' && (mb_strlen($lampiranUrl) > 500
+            || !filter_var($lampiranUrl, FILTER_VALIDATE_URL)
+            || !preg_match('#^https?://#i', $lampiranUrl))) {
+            throw new Operasional_exception('URL lampiran harus berupa tautan http/https yang valid (maksimal 500 karakter).');
+        }
         $payload = array_merge($input, [
             'id' => $id, 'jenis' => $jenis, 'perihal' => $perihal, 'pengirim_tujuan' => $tujuan, 'tanggal_surat' => $tanggal,
+            'file_lampiran_url' => $lampiranUrl,
+            'isi_surat_html' => (string)($input['isi_surat_html'] ?? ''),
             'school_code' => $this->schoolCode(), 'created_by' => (int)$user->id,
         ]);
+        if ($id === 0 && $jenis === 'keluar') $payload['nomor_surat'] = '';
         if ($id > 0) {
             $existing = $this->ci->surat->getSuratById($id);
             if (!$existing) throw new Operasional_exception('Surat tidak ditemukan.', 404, 'NOT_FOUND');
@@ -118,7 +127,11 @@ class Operasional_surat_service
             throw new Operasional_exception('Anda hanya dapat memperbarui disposisi yang ditujukan kepada Anda.', 403, 'FORBIDDEN');
         }
         $status = (string)($input['status_tindak_lanjut'] ?? 'diproses');
-        $this->ci->surat->updateDisposisi($id, $status, (string)($input['catatan_pelaksana'] ?? ''));
+        if (!in_array($status, ['diproses', 'selesai', 'tertunda'], true)) {
+            throw new Operasional_exception('Status tindak lanjut disposisi tidak valid.');
+        }
+        $note = mb_substr(trim(strip_tags((string)($input['catatan_pelaksana'] ?? $input['catatan'] ?? ''))), 0, 4000);
+        $this->ci->surat->updateDisposisi($id, $status, $note);
         return ['id' => $id, 'status_tindak_lanjut' => $status];
     }
 

@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useSearchParams } from 'react-router-dom'
 import { BellRing, BookMarked, BookOpenCheck, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2 } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
-import { Badge, Button, Card, Dialog, Input, Skeleton } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, Pagination } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
@@ -13,6 +13,7 @@ interface BukuItem {
   id: number; judul: string; pengarang: string; penerbit: string; tahun_terbit: number
   isbn: string; barcode_buku: string; kategori: string; lokasi_rak: string
   format_buku: 'fisik' | 'digital' | 'hybrid'; stok_total: number; stok_tersedia: number
+  file_gdrive_url: string | null; cover_gdrive_url: string | null; sinopsis: string | null
   sumber_karya: string; is_active: number
 }
 interface SirkulasiItem {
@@ -39,6 +40,7 @@ const waTone: Record<WaOutboxItem['status'], 'success' | 'warning' | 'danger' | 
   terkirim: 'success', antri: 'warning', diproses: 'info', gagal: 'danger', dilewati_mode_off: 'neutral',
 }
 const fieldClass = 'w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm'
+const safeHttpUrl = (value: string | null | undefined) => value && /^https?:\/\//i.test(value) ? value : null
 
 export default function PerpustakaanPage() {
   const qc = useQueryClient()
@@ -61,6 +63,10 @@ export default function PerpustakaanPage() {
   const [formatBuku, setFormatBuku] = useState<BukuItem['format_buku']>('fisik')
   const [stokTotal, setStokTotal] = useState('5')
   const [stokTersedia, setStokTersedia] = useState('5')
+  const [isbn, setIsbn] = useState('')
+  const [fileGdriveUrl, setFileGdriveUrl] = useState('')
+  const [coverGdriveUrl, setCoverGdriveUrl] = useState('')
+  const [sinopsis, setSinopsis] = useState('')
   const [showPinjamDialog, setShowPinjamDialog] = useState(false)
   const [pinjamBarcode, setPinjamBarcode] = useState('')
   const [pinjamSiswaId, setPinjamSiswaId] = useState('')
@@ -88,6 +94,7 @@ export default function PerpustakaanPage() {
         id: editId, judul, pengarang, penerbit, tahun_terbit: Number(tahunTerbit) || new Date().getFullYear(),
         barcode_buku: barcodeBuku, kategori, lokasi_rak: lokasiRak, format_buku: formatBuku,
         stok_total: Number(stokTotal), stok_tersedia: Number(stokTersedia),
+        isbn, file_gdrive_url: fileGdriveUrl, cover_gdrive_url: coverGdriveUrl, sinopsis,
       },
     }),
     onSuccess: (res) => { toast(res.message, 'success'); setShowBukuDialog(false); invalidate() },
@@ -119,15 +126,20 @@ export default function PerpustakaanPage() {
 
   function openNewBuku() {
     setEditId(0); setJudul(''); setPengarang(''); setPenerbit(''); setTahunTerbit(String(new Date().getFullYear()))
-    setBarcodeBuku(''); setKategori('Umum'); setLokasiRak(''); setFormatBuku('fisik'); setStokTotal('5'); setStokTersedia('5'); setShowBukuDialog(true)
+    setBarcodeBuku(''); setKategori('Umum'); setLokasiRak(''); setFormatBuku('fisik'); setStokTotal('5'); setStokTersedia('5')
+    setIsbn(''); setFileGdriveUrl(''); setCoverGdriveUrl(''); setSinopsis(''); setShowBukuDialog(true)
   }
   function openEditBuku(item: BukuItem) {
     setEditId(item.id); setJudul(item.judul); setPengarang(item.pengarang); setPenerbit(item.penerbit || '')
     setTahunTerbit(String(item.tahun_terbit || new Date().getFullYear())); setBarcodeBuku(item.barcode_buku || '')
     setKategori(item.kategori || 'Umum'); setLokasiRak(item.lokasi_rak || ''); setFormatBuku(item.format_buku || 'fisik')
-    setStokTotal(String(item.stok_total ?? 1)); setStokTersedia(String(item.stok_tersedia ?? 0)); setShowBukuDialog(true)
+    setStokTotal(String(item.stok_total ?? 1)); setStokTersedia(String(item.stok_tersedia ?? 0))
+    setIsbn(item.isbn || ''); setFileGdriveUrl(item.file_gdrive_url || ''); setCoverGdriveUrl(item.cover_gdrive_url || '')
+    setSinopsis(item.sinopsis || ''); setShowBukuDialog(true)
   }
   function openReturn(item: SirkulasiItem) { setReturnTarget(item); setKondisiKembali('baik') }
+  const validStock = Number.isInteger(Number(stokTotal)) && Number.isInteger(Number(stokTersedia))
+    && Number(stokTotal) >= 0 && Number(stokTersedia) >= 0 && Number(stokTersedia) <= Number(stokTotal)
 
   if (isLoading) return <div className="space-y-4"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24" />)}</div><Skeleton className="h-80" /></div>
   if (isError || !payload) return <Card className="mx-auto mt-10 max-w-md p-6 text-center"><div className="mb-1 font-bold text-rose-600">Gagal memuat data E-Perpustakaan</div><p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p><Button onClick={() => refetch()}>Coba Lagi</Button></Card>
@@ -144,7 +156,7 @@ export default function PerpustakaanPage() {
     {tab === 'katalog' && <>
       <DataTable<BukuItem> rows={payload.buku_list} getRowKey={(row) => row.id} loading={isFetching} emptyTitle="Belum ada buku yang sesuai" emptyDescription="Ubah kata kunci atau tambahkan buku baru ke katalog." pagination={pagination} columns={[
         { key: 'barcode', header: 'Barcode', render: (row) => <span className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{row.barcode_buku}</span> },
-        { key: 'judul', header: 'Judul & Pengarang', render: (row) => <div><div className="font-bold">{row.judul}</div><div className="text-xs text-[var(--muted)]">{row.pengarang} {row.penerbit ? `• ${row.penerbit}` : ''} {row.tahun_terbit ? `(${row.tahun_terbit})` : ''}</div></div> },
+        { key: 'judul', header: 'Judul & Pengarang', render: (row) => <div><div className="font-bold">{row.judul}</div><div className="text-xs text-[var(--muted)]">{row.pengarang} {row.penerbit ? `• ${row.penerbit}` : ''} {row.tahun_terbit ? `(${row.tahun_terbit})` : ''}</div>{safeHttpUrl(row.file_gdrive_url) && <a href={safeHttpUrl(row.file_gdrive_url) ?? undefined} target="_blank" rel="noreferrer" className="mt-1 inline-block text-xs font-semibold text-teal-700 underline dark:text-teal-300">Buka E-Book</a>}</div> },
         { key: 'kategori', header: 'Kategori / Rak', render: (row) => <div className="text-xs"><div className="font-semibold">{row.kategori || 'Umum'}</div><div className="text-[var(--muted)]">Rak: {row.lokasi_rak || '-'}</div></div> },
         { key: 'format', header: 'Format', render: (row) => <Badge tone={formatTone[row.format_buku] || 'neutral'}>{row.format_buku.toUpperCase()}</Badge> },
         { key: 'stok', header: 'Stok', render: (row) => <div><span className="font-bold tabular-nums">{row.stok_tersedia}</span><span className="text-xs text-[var(--muted)]"> / {row.stok_total}</span></div> },
@@ -170,12 +182,15 @@ export default function PerpustakaanPage() {
     ]} />}
 
     <Dialog open={showBukuDialog} onClose={() => setShowBukuDialog(false)} title={editId > 0 ? 'Edit Katalog Buku' : 'Tambah Buku Baru'}>
-      <form onSubmit={(event: FormEvent) => { event.preventDefault(); saveBukuMut.mutate() }} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
+      <form onSubmit={(event: FormEvent) => { event.preventDefault(); if (!validStock) { toast('Stok tersedia harus berada di antara 0 dan stok total.', 'error'); return } saveBukuMut.mutate() }} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
         <label className="block space-y-1 text-xs font-medium"><span>Judul Buku *</span><Input required minLength={2} value={judul} onChange={(event) => setJudul(event.target.value)} /></label>
         <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium"><span>Pengarang *</span><Input required minLength={2} value={pengarang} onChange={(event) => setPengarang(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Penerbit</span><Input value={penerbit} onChange={(event) => setPenerbit(event.target.value)} /></label></div>
-        <div className="grid gap-3 sm:grid-cols-3"><label className="space-y-1 text-xs font-medium"><span>Barcode</span><Input value={barcodeBuku} onChange={(event) => setBarcodeBuku(event.target.value)} placeholder="Otomatis jika kosong" /></label><label className="space-y-1 text-xs font-medium"><span>Kategori</span><Input value={kategori} onChange={(event) => setKategori(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Lokasi Rak</span><Input value={lokasiRak} onChange={(event) => setLokasiRak(event.target.value)} /></label></div>
-        <div className="grid gap-3 sm:grid-cols-4"><label className="space-y-1 text-xs font-medium"><span>Format</span><select value={formatBuku} onChange={(event) => setFormatBuku(event.target.value as BukuItem['format_buku'])} className={fieldClass}><option value="fisik">Fisik</option><option value="digital">Digital</option><option value="hybrid">Hybrid</option></select></label><label className="space-y-1 text-xs font-medium"><span>Tahun</span><Input type="number" value={tahunTerbit} onChange={(event) => setTahunTerbit(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Stok Total</span><Input type="number" min={0} value={stokTotal} onChange={(event) => setStokTotal(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Stok Tersedia</span><Input type="number" min={0} value={stokTersedia} onChange={(event) => setStokTersedia(event.target.value)} /></label></div>
-        <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-3"><Button type="button" variant="outline" onClick={() => setShowBukuDialog(false)}>Batal</Button><Button type="submit" disabled={saveBukuMut.isPending}>{saveBukuMut.isPending ? 'Menyimpan…' : 'Simpan Buku'}</Button></div>
+        <div className="grid gap-3 sm:grid-cols-3"><label className="space-y-1 text-xs font-medium"><span>Barcode</span><Input value={barcodeBuku} onChange={(event) => setBarcodeBuku(event.target.value)} placeholder="Otomatis jika kosong" /></label><label className="space-y-1 text-xs font-medium"><span>ISBN</span><Input value={isbn} onChange={(event) => setIsbn(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Kategori</span><Input value={kategori} onChange={(event) => setKategori(event.target.value)} /></label></div>
+        <div className="grid gap-3 sm:grid-cols-4"><label className="space-y-1 text-xs font-medium"><span>Lokasi Rak</span><Input value={lokasiRak} onChange={(event) => setLokasiRak(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Format</span><select value={formatBuku} onChange={(event) => setFormatBuku(event.target.value as BukuItem['format_buku'])} className={fieldClass}><option value="fisik">Fisik</option><option value="digital">Digital</option><option value="hybrid">Hybrid</option></select></label><label className="space-y-1 text-xs font-medium"><span>Tahun</span><Input type="number" value={tahunTerbit} onChange={(event) => setTahunTerbit(event.target.value)} /></label><label className="space-y-1 text-xs font-medium"><span>Stok Total</span><Input type="number" min={0} value={stokTotal} onChange={(event) => setStokTotal(event.target.value)} /></label></div>
+        <div className="grid gap-3 sm:grid-cols-2"><label className="space-y-1 text-xs font-medium"><span>Stok Tersedia</span><Input type="number" min={0} max={Number(stokTotal)} value={stokTersedia} onChange={(event) => setStokTersedia(event.target.value)} />{!validStock && <span className="text-xs text-rose-600">Stok tersedia tidak boleh melebihi stok total.</span>}</label><label className="space-y-1 text-xs font-medium"><span>URL E-Book / Google Drive</span><Input type="url" value={fileGdriveUrl} onChange={(event) => setFileGdriveUrl(event.target.value)} placeholder="https://..." /></label></div>
+        <label className="block space-y-1 text-xs font-medium"><span>URL Cover</span><Input type="url" value={coverGdriveUrl} onChange={(event) => setCoverGdriveUrl(event.target.value)} placeholder="https://..." /></label>
+        <label className="block space-y-1 text-xs font-medium"><span>Sinopsis</span><Textarea rows={3} value={sinopsis} onChange={(event) => setSinopsis(event.target.value)} /></label>
+        <div className="flex justify-end gap-2 border-t border-[var(--border)] pt-3"><Button type="button" variant="outline" onClick={() => setShowBukuDialog(false)}>Batal</Button><Button type="submit" disabled={saveBukuMut.isPending || !validStock}>{saveBukuMut.isPending ? 'Menyimpan…' : 'Simpan Buku'}</Button></div>
       </form>
     </Dialog>
 
