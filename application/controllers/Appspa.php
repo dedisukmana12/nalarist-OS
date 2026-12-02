@@ -73,6 +73,57 @@ class Appspa extends CI_Controller
         redirect('app/orangtua' . ($path !== '' ? '/' . ltrim((string)$path, '/') : ''));
     }
 
+    public function legacyModuleRedirect($module = '')
+    {
+        if (!$this->ion_auth->logged_in()) {
+            redirect('auth');
+            return;
+        }
+
+        $inGroup = function (array $groups): bool {
+            foreach ($groups as $group) {
+                if ($this->ion_auth->in_group($group)) {
+                    return true;
+                }
+            }
+            return false;
+        };
+        $isAdminOrGuru = $inGroup(['admin', 'guru']);
+        if (!$isAdminOrGuru && $inGroup(['siswa'])) {
+            redirect('app/siswa');
+            return;
+        }
+        if (!$isAdminOrGuru && $inGroup(['orangtua'])) {
+            redirect('app/orangtua');
+            return;
+        }
+
+        $routes = [
+            '' => 'app',
+            'dashboard' => 'app',
+            'master' => 'app/master',
+            'sdm' => 'app/sdm',
+            'presensi' => 'app/presensi',
+            'elearning' => 'app/elearning',
+            'kurikulum' => 'app/kurikulum',
+            'cbt' => 'app/cbt',
+            'rapor' => 'app/rapor',
+            'keuangan' => 'app/keuangan',
+            'ai-studio' => 'app/ai-studio',
+            'bk' => 'app/bk',
+            'kesiswaan' => 'app/kesiswaan',
+            'perpustakaan' => 'app/perpustakaan',
+            'sarpras' => 'app/sarpras',
+            'humas' => 'app/humas',
+            'operasional' => 'app/operasional',
+            'webprofile' => 'app/webprofile',
+            'users' => 'app/users',
+            'pengaturan' => 'app/pengaturan',
+        ];
+        $module = strtolower(trim((string)$module));
+        redirect($routes[$module] ?? 'app');
+    }
+
     public function publicRedirect($target = 'portal', $parameter = '')
     {
         $routes = [

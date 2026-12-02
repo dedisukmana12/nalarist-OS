@@ -123,6 +123,35 @@ $route['alumni'] = 'appspa/publicRedirect/alumni';
 $route['persuratan/verifikasi/(:any)'] = 'appspa/publicRedirect/surat/$1';
 $route['landing'] = 'appspa/publicRedirect/landing';
 
+// Route legacy AdminLTE pages to their corresponding React SPA modules.
+$__nos_legacy_module_routes = [
+    'dashboard' => ['dashboard'],
+    'master' => ['datatp', 'datajurusan', 'datamapel', 'dataekstra', 'datakelas', 'dataguru', 'datasiswa', 'bukuinduk'],
+    'sdm' => ['sdm'],
+    'presensi' => ['presensi', 'absensi', 'walenter'],
+    'elearning' => ['elearning', 'kelasjadwal', 'kelasmateri', 'kelastugas', 'kelasnilai', 'kelascatatan', 'kelasabsensiharian', 'kelasabsensibulanan', 'kelasstatus'],
+    'kurikulum' => ['kurikulum', 'perangkatajar'],
+    'cbt' => ['cbtjenis', 'cbtruang', 'cbtsesi', 'cbtsesisiswa', 'cbtnomorpeserta', 'cbtbanksoal', 'cbtjadwal', 'cbtalokasi', 'cbtpengawas', 'cbttoken', 'cbtstatus', 'cbtcetak', 'cbtnilai', 'cbtanalisis', 'cbtrekap'],
+    'rapor' => ['rapor', 'cetakrapor'],
+    'keuangan' => ['keuangan', 'pembayaran'],
+    'ai-studio' => ['aistudio', 'aichat', 'aiknowledge', 'aigenerator'],
+    'bk' => ['bk'],
+    'kesiswaan' => ['kesiswaan'],
+    'perpustakaan' => ['perpustakaan'],
+    'sarpras' => ['sarpras'],
+    'humas' => ['humas'],
+    'operasional' => ['operasional', 'persuratan', 'tahfidz', 'uks', 'akreditasi'],
+    'webprofile' => ['webprofile'],
+    'users' => ['useradmin', 'userguru', 'usersiswa', 'users'],
+    'pengaturan' => ['settings', 'pengaturan', 'dbmanager', 'dbclear', 'update'],
+];
+foreach ($__nos_legacy_module_routes as $__module => $__controllers) {
+    foreach ($__controllers as $__controller) {
+        $route[$__controller] = 'appspa/legacyModuleRedirect/' . $__module;
+        $route[$__controller . '/(.+)'] = 'appspa/legacyModuleRedirect/' . $__module;
+    }
+}
+
 // Retire insecure legacy public write endpoints without touching legacy controllers.
 $route['ppdb/proses_daftar'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/login_portal'] = 'api_v1_public/legacyBlocked';
