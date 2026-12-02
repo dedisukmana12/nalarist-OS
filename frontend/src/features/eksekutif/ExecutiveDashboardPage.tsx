@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom'
 import { createColumnHelper, flexRender, getCoreRowModel, getFilteredRowModel, useReactTable } from '@tanstack/react-table'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { AlertTriangle, CheckCircle2, HeartPulse, RefreshCw, Search } from 'lucide-react'
+import { AlertTriangle, BarChart3, BookOpenCheck, CheckCircle2, HeartPulse, RefreshCw, Search, ShieldAlert } from 'lucide-react'
 import { apiFetch, ApiError } from '../../lib/api-client'
 import { formatRupiah } from '../../lib/utils'
 import {
@@ -12,18 +12,9 @@ import {
 } from '../../types/api'
 import { Badge, Button, Card, CardHeader, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
 import OnboardingBanner from '../settings/OnboardingBanner'
+import ModuleHub from '../../components/ui/ModuleHub'
 
 const riskTone = (l: RiskLevel) => (l === 'kritis' ? 'danger' : l === 'sedang' ? 'warning' : 'info') as 'danger' | 'warning' | 'info'
-
-function Kpi({ label, value, hint }: { label: string; value: React.ReactNode; hint?: string }) {
-  return (
-    <Card className="p-4">
-      <div className="text-xs font-semibold text-[var(--muted)]">{label}</div>
-      <div className="mt-1 text-2xl font-extrabold">{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-[var(--muted)]">{hint}</div>}
-    </Card>
-  )
-}
 
 const col = createColumnHelper<EwsItem>()
 
@@ -92,96 +83,60 @@ export default function ExecutiveDashboardPage({ boot }: { boot: BootstrapData }
     sedang: data.ews_radar.filter((r) => r.level_risiko === 'sedang').length,
     pantau: data.ews_radar.filter((r) => r.level_risiko === 'pantau').length,
   }
-  return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-start gap-3">
-        <div>
-          <h1 className="text-xl font-extrabold">Executive Dashboard & Radar EWS</h1>
-          <p className="text-sm text-[var(--muted)]">Ringkasan mutu sekolah lintas bidang • {boot.school.nama}</p>
-        </div>
-        <div className="ml-auto flex flex-wrap items-center gap-2">
-          <Link to="/app/rapor" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">Rapor Merdeka</Link>
-          {boot.user.permissions.keuangan_institusi.view && <Link to="/keuangan-institusi" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">RKAS/BKU</Link>}
-          <a href="/app/sdm" className="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold">SDM GTK</a>
-          <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}>
-            <RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang
-          </Button>
-        </div>
+  const radarWorkspace = <Card>
+    <CardHeader className="flex flex-wrap items-center gap-2">
+      <AlertTriangle size={15} className="text-red-500" /> Prioritas Intervensi
+      <div className="ml-auto flex flex-wrap items-center gap-1">
+        {(['semua', 'kritis', 'sedang', 'pantau'] as const).map((l) => <Button key={l} size="sm" className="capitalize" variant={level === l ? 'primary' : 'outline'} onClick={() => setLevel(l)}>{l} ({counts[l]})</Button>)}
       </div>
-
-      <OnboardingBanner boot={boot} />
-
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Kpi label="Peserta Didik" value={k.total_siswa.toLocaleString('id-ID')} />
-        <Kpi label="Kehadiran GTK Hari Ini" value={`${k.gtk_hadir_hari_ini} / ${k.total_guru + k.total_tendik}`} />
-        <Kpi label="Rata-rata Nilai Merdeka" value={Number(k.rata_nilai_rm).toFixed(1)} hint={`${k.projek_p5} projek P5 / 8DPL`} />
-        <Kpi label="Siswa di Radar EWS" value={data.ews_radar.length} />
-        <Kpi label="Saldo Kas Institusi" value={formatRupiah(k.saldo_institusi)} hint={`Serapan RKAS ${k.serapan_rkas}%`} />
-        <Kpi label="Remedial Berjalan" value={k.remedial_aktif} hint={`TP bimbingan: ${k.tp_perlu_bimbingan}`} />
-        <Kpi label="Kasus BK Aktif" value={k.bk_aktif} />
-        <Kpi label="Disposisi Surat Aktif" value={k.disposisi_aktif} />
-      </div>
-
-      <div className="grid gap-4 lg:grid-cols-5">
-        <Card className="lg:col-span-3">
-          <CardHeader className="flex flex-wrap items-center gap-2">
-            <AlertTriangle size={15} className="text-red-500" /> Early Warning System — Prioritas Intervensi
-            <div className="ml-auto flex items-center gap-1">
-              {(['semua', 'kritis', 'sedang', 'pantau'] as const).map((l) => (
-                <Button key={l} size="sm" className="capitalize" variant={level === l ? 'primary' : 'outline'} onClick={() => setLevel(l)}>{l} ({counts[l]})</Button>
-              ))}
-            </div>
-          </CardHeader>
-          <div className="relative p-3">
-            <Search size={14} className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
-            <Input className="pl-8" placeholder="Cari nama / NIS / kelas…" value={search} onChange={(e) => setSearch(e.target.value)} />
-          </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="text-left text-xs text-[var(--muted)]">
-                {table.getHeaderGroups().map((hg) => (
-                  <tr key={hg.id}>{hg.headers.map((h) => <th key={h.id} className="px-4 py-2">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}</tr>
-                ))}
-              </thead>
-              <tbody>
-                {table.getRowModel().rows.length === 0 ? (
-                  <tr><td colSpan={4} className="py-8 text-center text-[var(--muted)]"><CheckCircle2 className="mx-auto mb-1 text-emerald-500" /> Tidak ada siswa dengan sinyal risiko.</td></tr>
-                ) : table.getRowModel().rows.map((r) => (
-                  <tr key={r.id} className="border-t border-[var(--border)]">
-                    {r.getVisibleCells().map((c) => <td key={c.id} className="px-4 py-2.5">{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </Card>
-
-        <Card className="lg:col-span-2">
-          <CardHeader>Log Tindak Lanjut Intervensi</CardHeader>
-          <div className="divide-y divide-[var(--border)]">
-            {data.intervensi_list.length === 0 && <div className="p-6 text-center text-sm text-[var(--muted)]">Belum ada log tindak lanjut.</div>}
-            {data.intervensi_list.map((iv) => (
-              <div key={iv.id} className="flex items-start gap-3 p-3">
-                <div className="min-w-0 flex-1">
-                  <div className="text-sm font-bold">{iv.nama_siswa ?? '-'}</div>
-                  <div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]">
-                    <Badge tone={riskTone(iv.level_risiko)}>{iv.level_risiko.toUpperCase()}</Badge> {iv.penanggung_jawab}
-                  </div>
-                  {iv.ringkasan_sinyal && <div className="mt-1 text-[11px] text-[var(--muted)]">{iv.ringkasan_sinyal}</div>}
-                  <div className="mt-1 text-xs">{iv.rencana_intervensi}</div>
-                </div>
-                {iv.status === 'selesai'
-                  ? <Badge tone="success">Selesai</Badge>
-                  : <Button size="sm" variant="success" disabled={statusMut.isPending} onClick={() => statusMut.mutate({ id: iv.id, status: 'selesai' })}>Tuntas</Button>}
-              </div>
-            ))}
-          </div>
-        </Card>
-      </div>
-
-      <IntervensiDialog target={target} onClose={() => setTarget(null)} />
+    </CardHeader>
+    <div className="relative p-3">
+      <Search size={14} className="absolute left-5 top-1/2 -translate-y-1/2 text-[var(--muted)]" />
+      <Input className="pl-8" placeholder="Cari nama / NIS / kelas…" value={search} onChange={(e) => setSearch(e.target.value)} />
     </div>
-  )
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead className="text-left text-xs text-[var(--muted)]">{table.getHeaderGroups().map((hg) => <tr key={hg.id}>{hg.headers.map((h) => <th key={h.id} className="px-4 py-2">{flexRender(h.column.columnDef.header, h.getContext())}</th>)}</tr>)}</thead>
+        <tbody>
+          {table.getRowModel().rows.length === 0
+            ? <tr><td colSpan={4} className="py-8 text-center text-[var(--muted)]"><CheckCircle2 className="mx-auto mb-1 text-emerald-500" /> Tidak ada siswa dengan sinyal risiko.</td></tr>
+            : table.getRowModel().rows.map((r) => <tr key={r.id} className="border-t border-[var(--border)]">{r.getVisibleCells().map((c) => <td key={c.id} className="px-4 py-2.5">{flexRender(c.column.columnDef.cell, c.getContext())}</td>)}</tr>)}
+        </tbody>
+      </table>
+    </div>
+  </Card>
+  const interventionWorkspace = <Card>
+    <CardHeader>Log Tindak Lanjut Intervensi</CardHeader>
+    <div className="divide-y divide-[var(--border)]">
+      {data.intervensi_list.length === 0 && <div className="p-6 text-center text-sm text-[var(--muted)]">Belum ada log tindak lanjut.</div>}
+      {data.intervensi_list.map((iv) => <div key={iv.id} className="flex items-start gap-3 p-3">
+        <div className="min-w-0 flex-1"><div className="text-sm font-bold">{iv.nama_siswa ?? '-'}</div><div className="flex flex-wrap items-center gap-1.5 text-xs text-[var(--muted)]"><Badge tone={riskTone(iv.level_risiko)}>{iv.level_risiko.toUpperCase()}</Badge> {iv.penanggung_jawab}</div>{iv.ringkasan_sinyal && <div className="mt-1 text-[11px] text-[var(--muted)]">{iv.ringkasan_sinyal}</div>}<div className="mt-1 text-xs">{iv.rencana_intervensi}</div></div>
+        {iv.status === 'selesai' ? <Badge tone="success">Selesai</Badge> : <Button size="sm" variant="success" disabled={statusMut.isPending} onClick={() => statusMut.mutate({ id: iv.id, status: 'selesai' })}>Tuntas</Button>}
+      </div>)}
+    </div>
+  </Card>
+  const shortcutsWorkspace = <div className="space-y-4">
+    <Card><CardHeader>Indikator Utama Sekolah</CardHeader><div className="grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div><div className="text-xs text-[var(--muted)]">Peserta Didik</div><div className="mt-1 font-bold">{k.total_siswa.toLocaleString('id-ID')}</div></div>
+      <div><div className="text-xs text-[var(--muted)]">Kehadiran GTK Hari Ini</div><div className="mt-1 font-bold">{k.gtk_hadir_hari_ini} / {k.total_guru + k.total_tendik}</div></div>
+      <div><div className="text-xs text-[var(--muted)]">Rata-rata Nilai Merdeka</div><div className="mt-1 font-bold">{Number(k.rata_nilai_rm).toFixed(1)} <span className="text-xs font-normal text-[var(--muted)]">• {k.projek_p5} projek P5 / 8DPL</span></div></div>
+      <div><div className="text-xs text-[var(--muted)]">Radar EWS</div><div className="mt-1 font-bold">{data.ews_radar.length} siswa</div></div>
+      <div><div className="text-xs text-[var(--muted)]">Saldo Kas Institusi</div><div className="mt-1 font-bold">{formatRupiah(k.saldo_institusi)} <span className="text-xs font-normal text-[var(--muted)]">• Serapan RKAS {k.serapan_rkas}%</span></div></div>
+      <div><div className="text-xs text-[var(--muted)]">Remedial Berjalan</div><div className="mt-1 font-bold">{k.remedial_aktif} <span className="text-xs font-normal text-[var(--muted)]">• TP bimbingan {k.tp_perlu_bimbingan}</span></div></div>
+      <div><div className="text-xs text-[var(--muted)]">Kasus BK Aktif</div><div className="mt-1 font-bold">{k.bk_aktif}</div></div>
+      <div><div className="text-xs text-[var(--muted)]">Disposisi Surat Aktif</div><div className="mt-1 font-bold">{k.disposisi_aktif}</div></div>
+    </div></Card>
+    <Card><CardHeader>Pintasan Eksekutif</CardHeader><div className="flex flex-wrap gap-2 p-4"><Link to="/app/rapor" className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold"><BookOpenCheck size={15}/>Rapor Merdeka</Link>{boot.user.permissions.keuangan_institusi.view&&<Link to="/keuangan-institusi" className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold"><BarChart3 size={15}/>RKAS / BKU</Link>}<Link to="/app/sdm" className="inline-flex items-center gap-2 rounded-lg border border-[var(--border)] px-3 py-2 text-sm font-semibold"><ShieldAlert size={15}/>SDM GTK</Link></div></Card>
+  </div>
+  return <div className="space-y-5">
+    <OnboardingBanner boot={boot} />
+    <ModuleHub title="Executive Dashboard" description={`Ringkasan mutu sekolah lintas bidang • ${boot.school.nama}`} actions={<Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>} items={[
+      { id: 'radar', label: 'Radar Early Warning System (EWS)', description: 'Daftar siswa prioritas intervensi Kritis, Sedang, dan Pantau; catat tindak lanjut.', icon: ShieldAlert, badge: counts.kritis + counts.sedang, content: radarWorkspace },
+      { id: 'intervensi', label: 'Log Tindak Lanjut Intervensi', description: 'Riwayat penanganan siswa lintas Wali Kelas, BK, dan Kurikulum.', icon: HeartPulse, badge: data.intervensi_list.length, content: interventionWorkspace },
+      { id: 'mutu', label: 'Ringkasan Mutu & Pintasan Eksekutif', description: 'Ringkasan indikator utama sekolah dan pintasan ke modul eksekutif.', icon: BarChart3, content: shortcutsWorkspace },
+    ]} />
+    <IntervensiDialog target={target} onClose={() => setTarget(null)} />
+  </div>
 }
 
 function IntervensiDialog({ target, onClose }: { target: EwsItem | null; onClose: () => void }) {

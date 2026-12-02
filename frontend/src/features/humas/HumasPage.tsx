@@ -1,11 +1,13 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { ClipboardCheck, Handshake, MessageSquareHeart, Newspaper, Pencil, Plus, RefreshCw, Search, Trash2, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
+import ModuleHub from '../../components/ui/ModuleHub'
 
 type Resource = 'kemitraan' | 'tamu' | 'komite' | 'proker' | 'publikasi'
 type FormValues = Record<string, string | number | null>
@@ -48,7 +50,9 @@ function Select({ label, value, onChange, children }: { label: string; value: st
 export default function HumasPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
-  const [tab, setTab] = useState<Resource>('kemitraan')
+  const [searchParams] = useSearchParams()
+  const tabValue = searchParams.get('tab')
+  const tab: Resource | null = tabValue === 'mou' ? 'kemitraan' : tabValue === 'tamu' || tabValue === 'komite' || tabValue === 'proker' || tabValue === 'publikasi' ? tabValue : null
   const [q, setQ] = useState('')
   const [activeResource, setActiveResource] = useState<Resource | null>(null)
   const [editId, setEditId] = useState(0)
@@ -104,27 +108,21 @@ export default function HumasPage() {
     if (!data?.can_manage) return []
     return [{ key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_mitra ?? row.nama_tamu_pemohon ?? row.nama_atau_agenda ?? row.nama_program ?? row.judul_konten ?? row.id)) }]
   }
-  const statCards = [
-    { label: 'Kemitraan & MoU Aktif', value: data.stats.mou_aktif.toLocaleString('id-ID'), hint: `Dari ${data.stats.mou_total} instansi mitra terdaftar`, icon: Handshake, tone: 'text-slate-900 dark:text-white' },
-    { label: 'Buku Tamu & PPID', value: (data.stats.tamu_total + data.stats.ppid_total).toLocaleString('id-ID'), hint: `${data.stats.tamu_total} kunjungan • ${data.stats.ppid_total} PPID`, icon: Users, tone: 'text-teal-nos' },
-    { label: 'Komite & Aspirasi', value: (data.stats.komite_pengurus + data.stats.komite_rapat + data.stats.komite_aspirasi).toLocaleString('id-ID'), hint: `${data.stats.komite_aspirasi} aspirasi • ${data.stats.komite_rapat} rapat`, icon: MessageSquareHeart, tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Program Kerja Humas', value: `${data.proker_stats.avg_persen}%`, hint: `${data.proker_stats.selesai} dari ${data.proker_stats.total} proker tuntas`, icon: ClipboardCheck, tone: 'text-amber-600 dark:text-amber-400' },
-  ]
-  const tabs: Array<{ id: Resource; label: string; icon: ReactNode; count: number }> = [
-    { id: 'kemitraan', label: 'Kemitraan & MoU', icon: <Handshake size={14} />, count: data.kemitraan_list.length },
-    { id: 'tamu', label: 'Buku Tamu & PPID', icon: <Users size={14} />, count: data.tamu_ppid_list.length },
-    { id: 'komite', label: 'Komite & Aspirasi', icon: <MessageSquareHeart size={14} />, count: data.komite_list.length },
-    { id: 'proker', label: 'Proker Humas', icon: <ClipboardCheck size={14} />, count: data.proker_list.length },
-    { id: 'publikasi', label: 'Publikasi', icon: <Newspaper size={14} />, count: data.publikasi_list.length },
-  ]
+  const workspaceTools = (resource: Resource) => <div className="mb-4 flex flex-wrap items-center gap-2">
+    <div className="relative min-w-56 flex-1 sm:max-w-80"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data humas..." className="pl-8" /></div>
+    {data.can_manage && <Button size="sm" onClick={() => openForm(resource)}><Plus size={14} /> Tambah {resourceLabels[resource]}</Button>}
+  </div>
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Handshake size={22} className="text-teal-nos" /> Humas & Kemitraan</span>} description="Kemitraan MoU, PPID, komite, program kerja humas, dan publikasi." actions={<>
+    <ModuleHub title="Humas & Kemitraan" description="Kemitraan MoU, PPID, komite, program kerja humas, dan publikasi." actions={<>
       <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
-      {data.can_manage && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {resourceLabels[tab]}</Button>}
-    </>} />
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">{tabs.map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon} {item.label} ({item.count})</Button>)}<div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data humas..." className="pl-8" /></div></div>
+    </>} items={[
+      { id: 'mou', label: 'Kemitraan & MoU', description: 'Register kerja sama instansi dan mitra.', icon: Handshake, badge: data.stats.mou_aktif, content: workspaceTools('kemitraan') },
+      { id: 'tamu', label: 'Buku Tamu & PPID', description: 'Pencatatan kunjungan tamu dan layanan informasi publik.', icon: Users, badge: data.stats.tamu_total + data.stats.ppid_total, content: workspaceTools('tamu') },
+      { id: 'komite', label: 'Komite & Aspirasi', description: 'Rapat komite dan aspirasi warga sekolah.', icon: MessageSquareHeart, badge: data.stats.komite_aspirasi, content: workspaceTools('komite') },
+      { id: 'proker', label: 'Program Kerja Humas', description: 'Rencana dan realisasi program kehumasan.', icon: ClipboardCheck, badge: data.proker_stats.total, content: workspaceTools('proker') },
+      { id: 'publikasi', label: 'Publikasi & Media', description: 'Agenda rilis berita dan dokumentasi.', icon: Newspaper, badge: data.stats.pub_total, content: workspaceTools('publikasi') },
+    ]} />
 
     {tab === 'kemitraan' && <DataTable<KemitraanItem> rows={filtered.kemitraan as KemitraanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada kemitraan/MoU" emptyDescription="Register kerja sama instansi akan tampil di sini." columns={[
       { key: 'mitra', header: 'Instansi Mitra', render: (row) => <div><div className="font-bold">{row.nama_mitra}</div><div className="text-xs text-[var(--muted)]">{labelText(row.kategori)} {row.pic_mitra ? `• PIC: ${row.pic_mitra}` : ''}</div></div> },

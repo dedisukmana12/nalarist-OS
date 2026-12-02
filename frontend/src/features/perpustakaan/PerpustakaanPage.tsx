@@ -1,11 +1,13 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BellRing, BookMarked, BookOpenCheck, Library, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2 } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { BellRing, BookMarked, BookOpenCheck, Pencil, Plus, RefreshCw, RotateCcw, Search, Trash2 } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, Pagination } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
+import ModuleHub from '../../components/ui/ModuleHub'
 
 interface BukuItem {
   id: number; judul: string; pengarang: string; penerbit: string; tahun_terbit: number
@@ -41,7 +43,9 @@ const fieldClass = 'w-full rounded-lg border border-[var(--border)] bg-[var(--su
 export default function PerpustakaanPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
-  const [tab, setTab] = useState<'katalog' | 'sirkulasi' | 'wa'>('katalog')
+  const [searchParams] = useSearchParams()
+  const selectedTab = searchParams.get('tab')
+  const tab = selectedTab === 'catalog' ? 'katalog' : selectedTab === 'circulation' ? 'sirkulasi' : selectedTab === 'wa' ? 'wa' : null
   const [page, setPage] = useState(1)
   const [search, setSearch] = useState('')
   const [formatFilter, setFormatFilter] = useState('')
@@ -128,31 +132,16 @@ export default function PerpustakaanPage() {
   if (isLoading) return <div className="space-y-4"><div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">{[1, 2, 3, 4].map((item) => <Skeleton key={item} className="h-24" />)}</div><Skeleton className="h-80" /></div>
   if (isError || !payload) return <Card className="mx-auto mt-10 max-w-md p-6 text-center"><div className="mb-1 font-bold text-rose-600">Gagal memuat data E-Perpustakaan</div><p className="mb-4 text-sm text-[var(--muted)]">{(error as Error)?.message || 'Terjadi kesalahan pada server.'}</p><Button onClick={() => refetch()}>Coba Lagi</Button></Card>
 
-  const statCards = [
-    { label: 'Total Judul Buku', value: payload.stats.total_judul.toLocaleString('id-ID'), hint: `${payload.stats.total_karya_guru} karya guru internal`, icon: Library, tone: 'text-slate-900 dark:text-white' },
-    { label: 'Total Eksemplar Fisik', value: payload.stats.total_fisik.toLocaleString('id-ID'), hint: 'Stok buku cetak terdaftar', icon: BookMarked, tone: 'text-teal-nos' },
-    { label: 'Koleksi Digital / Hybrid', value: payload.stats.total_digital.toLocaleString('id-ID'), hint: 'E-book & referensi daring', icon: BookOpenCheck, tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Sedang Dipinjam', value: payload.stats.sedang_dipinjam.toLocaleString('id-ID'), hint: 'Transaksi sirkulasi aktif', icon: RotateCcw, tone: 'text-amber-600 dark:text-amber-400' },
-  ]
   const pagination = { page, totalPages: meta?.total_pages ?? 1, total: meta?.total, perPage: meta?.per_page, onPageChange: setPage, disabled: isFetching }
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Library size={22} className="text-teal-nos" /> E-Perpustakaan & Sirkulasi</span>} description="Katalog fisik/digital, peminjaman barcode, pengembalian, denda, dan antrean notifikasi WhatsApp." actions={<>
-      <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
-      {payload.can_manage && <><Button size="sm" variant="outline" onClick={() => setShowPinjamDialog(true)}><BookOpenCheck size={14} /> Catat Peminjaman</Button><Button size="sm" onClick={openNewBuku}><Plus size={14} /> Tambah Buku</Button></>}
-    </>} />
-
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
-
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">
-      <Button size="sm" variant={tab === 'katalog' ? 'primary' : 'outline'} onClick={() => setTab('katalog')}><BookMarked size={14} /> Katalog Buku ({meta?.total ?? payload.buku_list.length})</Button>
-      <Button size="sm" variant={tab === 'sirkulasi' ? 'primary' : 'outline'} onClick={() => setTab('sirkulasi')}><RotateCcw size={14} /> Riwayat Sirkulasi ({payload.sirkulasi_list.length})</Button>
-      {payload.can_manage && <Button size="sm" variant={tab === 'wa' ? 'primary' : 'outline'} onClick={() => setTab('wa')}><BellRing size={14} /> Antrean WA ({payload.wa_outbox_list.length})</Button>}
-      {tab === 'katalog' && <div className="relative ml-auto w-full sm:w-72"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Cari judul, pengarang, ISBN, atau barcode..." className="pl-8" /></div>}
-    </div>
+    <ModuleHub title="E-Perpustakaan & Sirkulasi" description="Katalog fisik/digital, peminjaman barcode, pengembalian, denda, dan antrean notifikasi WhatsApp." actions={<Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>} items={[
+      { id: 'catalog', label: 'Katalog Buku Fisik & Digital', description: 'Kelola koleksi buku, e-book, barcode, dan filter format.', icon: BookMarked, badge: meta?.total ?? payload.buku_list.length, content: <div className="mb-4 flex flex-wrap items-center gap-2"><div className="relative min-w-56 flex-1 sm:max-w-96"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Cari judul, pengarang, ISBN, atau barcode..." className="pl-8" /></div><label className="flex items-center gap-2 text-xs text-[var(--muted)]">Format<select value={formatFilter} onChange={(event) => { setFormatFilter(event.target.value); setPage(1) }} className={fieldClass}><option value="">Semua Format</option><option value="fisik">Fisik</option><option value="digital">Digital</option><option value="hybrid">Hybrid</option></select></label>{payload.can_manage && <Button size="sm" onClick={openNewBuku}><Plus size={14} /> Tambah Buku</Button>}</div> },
+      { id: 'circulation', label: 'Sirkulasi Peminjaman & Pengembalian', description: 'Catat peminjaman, pengembalian, dan denda buku.', icon: RotateCcw, badge: payload.stats.sedang_dipinjam, content: payload.can_manage ? <div className="mb-4"><Button size="sm" variant="outline" onClick={() => setShowPinjamDialog(true)}><BookOpenCheck size={14} /> Catat Peminjaman</Button></div> : null },
+      { id: 'wa', label: 'Antrean Notifikasi WA', description: 'Pengingat jatuh tempo dan keterlambatan buku.', icon: BellRing, badge: payload.wa_outbox_list.length, content: <p className="mb-4 text-sm text-[var(--muted)]">Status antrean pengingat peminjaman dan keterlambatan buku.</p> },
+    ]} />
 
     {tab === 'katalog' && <>
-      <div className="flex flex-wrap items-center justify-end gap-2"><span className="text-xs text-[var(--muted)]">Format</span><select value={formatFilter} onChange={(event) => { setFormatFilter(event.target.value); setPage(1) }} className={fieldClass}><option value="">Semua Format</option><option value="fisik">Fisik</option><option value="digital">Digital</option><option value="hybrid">Hybrid</option></select></div>
       <DataTable<BukuItem> rows={payload.buku_list} getRowKey={(row) => row.id} loading={isFetching} emptyTitle="Belum ada buku yang sesuai" emptyDescription="Ubah kata kunci atau tambahkan buku baru ke katalog." pagination={pagination} columns={[
         { key: 'barcode', header: 'Barcode', render: (row) => <span className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{row.barcode_buku}</span> },
         { key: 'judul', header: 'Judul & Pengarang', render: (row) => <div><div className="font-bold">{row.judul}</div><div className="text-xs text-[var(--muted)]">{row.pengarang} {row.penerbit ? `• ${row.penerbit}` : ''} {row.tahun_terbit ? `(${row.tahun_terbit})` : ''}</div></div> },

@@ -1,13 +1,15 @@
 import { useMemo, useState, type FormEvent, type ReactNode } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, CalendarClock, ClipboardCheck, PackagePlus, Pencil, Plus, Printer, RefreshCw, Search, Trash2, Wallet, Wrench } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { Building2, CalendarClock, ClipboardCheck, PackagePlus, Pencil, Plus, Printer, RefreshCw, Search, Trash2, Wrench } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { printTables } from '../../lib/print'
 import { formatRupiah } from '../../lib/utils'
-import { Badge, Button, Card, Dialog, Input, PageHeader, Skeleton, Textarea } from '../../components/ui/ui'
+import { Badge, Button, Card, Dialog, Input, Skeleton, Textarea } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
+import ModuleHub from '../../components/ui/ModuleHub'
 
 type Resource = 'inventaris' | 'pemeliharaan' | 'proker' | 'peminjaman' | 'usulan'
 type FormValues = Record<string, string | number | null>
@@ -50,7 +52,10 @@ function Select({ label, value, onChange, children }: { label: string; value: st
 export default function SarprasPage() {
   const qc = useQueryClient()
   const { toast } = useToast()
-  const [tab, setTab] = useState<Resource>('inventaris')
+  const [searchParams] = useSearchParams()
+  const selectedTab = searchParams.get('tab')
+  const tableTab: Resource | null = selectedTab === 'pengadaan' ? 'usulan'
+    : selectedTab === 'inventaris' || selectedTab === 'pemeliharaan' || selectedTab === 'peminjaman' || selectedTab === 'proker' ? selectedTab : null
   const [q, setQ] = useState('')
   const [activeResource, setActiveResource] = useState<Resource | null>(null)
   const [editId, setEditId] = useState(0)
@@ -138,31 +143,25 @@ export default function SarprasPage() {
     if (!data?.can_manage) return []
     return [{ key: 'aksi', header: 'Aksi', render: (row: T) => actions(resource, row, String(row.nama_barang ?? row.nama_program ?? row.nama_fasilitas ?? row.nama_item ?? row.id)) }]
   }
-  const statCards = [
-    { label: 'Total Aset Inventaris', value: data.stats.inv_total.toLocaleString('id-ID'), hint: `${data.stats.inv_baik} baik • ${data.stats.inv_ringan + data.stats.inv_berat} perlu perbaikan`, icon: Building2, tone: 'text-slate-900 dark:text-white' },
-    { label: 'Nilai Perolehan Aset', value: formatRupiah(data.stats.inv_nilai), hint: 'Akumulasi buku induk inventaris BMN', icon: Wallet, tone: 'text-teal-nos' },
-    { label: 'Pemeliharaan & 7K', value: data.stats.maint_total.toLocaleString('id-ID'), hint: `${data.stats.maint_selesai} tiket selesai ditangani`, icon: Wrench, tone: 'text-sky-600 dark:text-sky-400' },
-    { label: 'Peminjaman Aktif', value: data.stats.pinjam_aktif.toLocaleString('id-ID'), hint: `${data.stats.usulan_pengadaan} usulan pengadaan • ${data.stats.usulan_hapus} penghapusan`, icon: CalendarClock, tone: 'text-amber-600 dark:text-amber-400' },
-  ]
-  const tabs: Array<{ id: Resource; label: string; icon: ReactNode; count: number }> = [
-    { id: 'inventaris', label: 'Inventaris KIR', icon: <Building2 size={14} />, count: data.inventaris_list.length },
-    { id: 'pemeliharaan', label: 'Pemeliharaan & 7K', icon: <Wrench size={14} />, count: data.pemeliharaan_list.length },
-    { id: 'peminjaman', label: 'Peminjaman Fasilitas', icon: <CalendarClock size={14} />, count: data.peminjaman_list.length },
-    { id: 'usulan', label: 'Pengadaan / Penghapusan', icon: <PackagePlus size={14} />, count: data.usulan_list.length },
-    { id: 'proker', label: 'Program Kerja', icon: <ClipboardCheck size={14} />, count: data.proker_list.length },
-  ]
+  const workspaceTools = (resource: Resource) => <div className="mb-4 flex flex-wrap items-center gap-2">
+    <div className="relative min-w-56 flex-1 sm:max-w-80"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data sarpras..." className="pl-8" /></div>
+    {data.can_manage && <Button size="sm" onClick={() => openForm(resource)}><Plus size={14} /> Tambah {resourceLabels[resource]}</Button>}
+  </div>
 
   return <div className="space-y-6">
-    <PageHeader title={<span className="flex items-center gap-2"><Building2 size={22} className="text-teal-nos" /> Sarana & Prasarana</span>} description="Inventaris KIR/BMN, pemeliharaan 7K, peminjaman fasilitas, pengadaan, dan penghapusan aset." actions={<>
+    <ModuleHub title="Sarana & Prasarana" description="Inventaris KIR/BMN, pemeliharaan 7K, peminjaman fasilitas, pengadaan, dan penghapusan aset." actions={<>
       <Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>
       <Button size="sm" variant="outline" onClick={printKir}><Printer size={13} /> Cetak KIR</Button>
       <Button size="sm" variant="outline" onClick={printLaporan}><Printer size={13} /> Cetak Laporan</Button>
-      {data.can_manage && <Button size="sm" onClick={() => openForm(tab)}><Plus size={14} /> Tambah {resourceLabels[tab]}</Button>}
-    </>} />
-    <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">{statCards.map(({ label, value, hint, icon: Icon, tone }) => <Card key={label} className="p-4"><div className="flex items-center justify-between text-xs font-semibold text-[var(--muted)]"><span>{label}</span><span className="rounded-lg bg-teal-500/10 p-1.5 text-teal-nos"><Icon size={15} /></span></div><div className={`mt-2 text-2xl font-extrabold tabular-nums ${tone}`}>{value}</div><div className="mt-1 text-xs text-[var(--muted)]">{hint}</div></Card>)}</div>
-    <div className="flex flex-wrap items-center gap-2 border-b border-[var(--border)] pb-3">{tabs.map((item) => <Button key={item.id} size="sm" variant={tab === item.id ? 'primary' : 'outline'} onClick={() => setTab(item.id)}>{item.icon} {item.label} ({item.count})</Button>)}<div className="relative ml-auto w-full sm:w-64"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input value={q} onChange={(event) => setQ(event.target.value)} placeholder="Cari data sarpras..." className="pl-8" /></div></div>
+    </>} items={[
+      { id: 'inventaris', label: 'Inventaris KIR / BMN', description: 'Kelola aset inventaris dan kondisi fasilitas sekolah.', icon: Building2, badge: data.stats.inv_total, content: workspaceTools('inventaris') },
+      { id: 'pemeliharaan', label: 'Pemeliharaan & 7K', description: 'Tiket pemeliharaan fasilitas dan inspeksi 7K.', icon: Wrench, badge: data.stats.maint_total, content: workspaceTools('pemeliharaan') },
+      { id: 'peminjaman', label: 'Peminjaman Fasilitas', description: 'Jadwal dan persetujuan peminjaman ruang maupun fasilitas.', icon: CalendarClock, badge: data.stats.pinjam_aktif, content: workspaceTools('peminjaman') },
+      { id: 'pengadaan', label: 'Pengadaan & Penghapusan', description: 'Usulan pengadaan dan penghapusan aset sarpras.', icon: PackagePlus, badge: data.usulan_list.length, content: workspaceTools('usulan') },
+      { id: 'proker', label: 'Program Kerja Sarpras', description: 'Rencana kerja dan target sarana prasarana.', icon: ClipboardCheck, badge: data.proker_stats.total, content: workspaceTools('proker') },
+    ]} />
 
-    {tab === 'inventaris' && <DataTable<InventarisItem> rows={filtered.inventaris as InventarisItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada inventaris" emptyDescription="Aset fasilitas madrasah akan tampil di sini." columns={[
+    {tableTab === 'inventaris' && <DataTable<InventarisItem> rows={filtered.inventaris as InventarisItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada inventaris" emptyDescription="Aset fasilitas madrasah akan tampil di sini." columns={[
       { key: 'kode', header: 'Kode', render: (row) => <span className="font-mono text-xs font-semibold text-teal-700 dark:text-teal-300">{row.kode_barang}</span> },
       { key: 'nama', header: 'Nama Barang & Kategori', render: (row) => <div><div className="font-bold">{row.nama_barang}</div><div className="text-xs text-[var(--muted)]">{labelText(row.kategori)} • {row.sumber_dana} ({row.tahun_perolehan})</div></div> },
       { key: 'lokasi', header: 'Lokasi', render: (row) => row.lokasi_ruang },
@@ -171,7 +170,7 @@ export default function SarprasPage() {
       { key: 'kondisi', header: 'Kondisi', render: (row) => <Badge tone={kondisiTone[row.kondisi] || 'neutral'}>{labelText(row.kondisi).toUpperCase()}</Badge> },
       ...actionColumns<InventarisItem>('inventaris'),
     ]} />}
-    {tab === 'pemeliharaan' && <DataTable<PemeliharaanItem> rows={filtered.pemeliharaan as PemeliharaanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada tiket pemeliharaan" emptyDescription="Laporan kerusakan dan inspeksi 7K akan tampil di sini." columns={[
+    {tableTab === 'pemeliharaan' && <DataTable<PemeliharaanItem> rows={filtered.pemeliharaan as PemeliharaanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada tiket pemeliharaan" emptyDescription="Laporan kerusakan dan inspeksi 7K akan tampil di sini." columns={[
       { key: 'tanggal', header: 'Tanggal & Jenis', render: (row) => <div className="text-xs"><div className="font-semibold">{row.tanggal_lapor}</div><div className="text-[var(--muted)]">{labelText(row.jenis)}</div></div> },
       { key: 'uraian', header: 'Uraian', render: (row) => <div><div className="font-bold">{row.uraian}</div>{row.nama_barang && <div className="text-xs text-[var(--muted)]">Aset: {row.nama_barang} ({row.lokasi_ruang})</div>}</div> },
       { key: 'pelapor', header: 'Pelapor', render: (row) => row.pelapor || 'Tim Sarpras' },
@@ -179,14 +178,14 @@ export default function SarprasPage() {
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'selesai' ? 'success' : row.status === 'diproses' ? 'info' : 'warning'}>{row.status.toUpperCase()}</Badge> },
       ...actionColumns<PemeliharaanItem>('pemeliharaan'),
     ]} />}
-    {tab === 'peminjaman' && <DataTable<PeminjamanItem> rows={filtered.peminjaman as PeminjamanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada peminjaman fasilitas" emptyDescription="Booking ruang, lab, aula, dan alat pembelajaran." columns={[
+    {tableTab === 'peminjaman' && <DataTable<PeminjamanItem> rows={filtered.peminjaman as PeminjamanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada peminjaman fasilitas" emptyDescription="Booking ruang, lab, aula, dan alat pembelajaran." columns={[
       { key: 'tanggal', header: 'Tanggal', render: (row) => <div className="text-xs"><div className="font-semibold">{row.tanggal_pinjam}</div><div className="text-[var(--muted)]">s.d. {row.tanggal_kembali || '-'}</div></div> },
       { key: 'fasilitas', header: 'Fasilitas & Keperluan', render: (row) => <div><div className="font-bold">{row.nama_fasilitas}</div><div className="text-xs text-[var(--muted)]">{row.keperluan}</div></div> },
       { key: 'peminjam', header: 'Peminjam', render: (row) => <div><div className="font-semibold">{row.peminjam_nama}</div><div className="text-xs text-[var(--muted)]">Jumlah: {row.jumlah}</div></div> },
       { key: 'status', header: 'Status', render: (row) => <Badge tone={row.status === 'dikembalikan' ? 'success' : row.status === 'dipinjam' ? 'info' : 'warning'}>{row.status.toUpperCase()}</Badge> },
       ...actionColumns<PeminjamanItem>('peminjaman'),
     ]} />}
-    {tab === 'usulan' && <DataTable<UsulanItem> rows={filtered.usulan as UsulanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada usulan sarpras" emptyDescription="Usulan pengadaan RKAM dan penghapusan aset." columns={[
+    {tableTab === 'usulan' && <DataTable<UsulanItem> rows={filtered.usulan as UsulanItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada usulan sarpras" emptyDescription="Usulan pengadaan RKAM dan penghapusan aset." columns={[
       { key: 'jenis', header: 'Jenis', render: (row) => <Badge tone={row.jenis === 'penghapusan' ? 'danger' : 'info'}>{labelText(row.jenis).toUpperCase()}</Badge> },
       { key: 'item', header: 'Item & Spesifikasi', render: (row) => <div><div className="font-bold">{row.nama_item}</div><div className="text-xs text-[var(--muted)]">{row.spesifikasi_alasan}</div></div> },
       { key: 'dokumen', header: 'Dokumen / Tanggal', render: (row) => <div className="text-xs"><div className="font-mono">{row.nomor_dokumen || '-'}</div><div className="text-[var(--muted)]">{row.tanggal}</div></div> },
@@ -195,7 +194,7 @@ export default function SarprasPage() {
       ...(data.can_manage ? [{ key: 'cetak_ba', header: 'Cetak', render: (row: UsulanItem) => row.jenis === 'penghapusan' ? <Button size="sm" variant="outline" onClick={() => printBaHapus(row.id)}><Printer size={13} /> BA Hapus</Button> : null }] : []),
       ...actionColumns<UsulanItem>('usulan'),
     ]} />}
-    {tab === 'proker' && <DataTable<ProkerItem> rows={filtered.proker as ProkerItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada program kerja sarpras" emptyDescription="Program kerja dan RKAM Wakil Kepala Sarpras." columns={[
+    {tableTab === 'proker' && <DataTable<ProkerItem> rows={filtered.proker as ProkerItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada program kerja sarpras" emptyDescription="Program kerja dan RKAM Wakil Kepala Sarpras." columns={[
       { key: 'siklus', header: 'Siklus', render: (row) => <Badge tone="info">{row.siklus.toUpperCase()}</Badge> },
       { key: 'nama', header: 'Nama Program & Indikator', render: (row) => <div><div className="font-bold">{row.nama_program}</div><div className="text-xs text-[var(--muted)]">{row.indikator_mutu || row.bidang}</div></div> },
       { key: 'target', header: 'Target', render: (row) => row.target_waktu || '-' },
