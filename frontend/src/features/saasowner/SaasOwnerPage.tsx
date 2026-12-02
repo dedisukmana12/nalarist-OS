@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, Download, Eye, EyeOff, FileText, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, LogOut, MessageCircle, Search, ShieldCheck, Users } from 'lucide-react'
+import { Activity, BarChart3, Building2, CreditCard, Download, Eye, EyeOff, FileText, Handshake, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, LogOut, MessageCircle, Package, Search, ShieldCheck, ScrollText, UserPlus, Users, type LucideIcon } from 'lucide-react'
 import { apiDownload, apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
 
@@ -49,9 +49,16 @@ export default function SaasOwnerPage(){
   const [forgotNewPassword,setForgotNewPassword]=useState('')
   const [forgotShowPassword,setForgotShowPassword]=useState(false)
   const [forgotNotice,setForgotNotice]=useState('')
-  const [tab,setTab]=useState('ringkasan')
+  const [tab,setTab]=useState<string|null>(null)
   const boot=useQuery({queryKey:['saasowner-bootstrap'],queryFn:async()=> (await apiFetch<Bootstrap>('/saasowner/bootstrap',{redirectOnUnauthorized:false})).data,enabled:logged,retry:false})
   const packageQuery=useQuery({queryKey:['saasowner-packages'],queryFn:async()=>{const result=await apiFetch<PackageResponse|SaasPackage[]>('/saasowner/packages');return Array.isArray(result.data)?result.data:result.data.items??result.data.packages??[]},enabled:logged&&boot.data?.actor.role==='owner'})
+  const role=boot.data?.actor.role
+  const canSeeCrm=role==='owner'||role==='accounting'||role==='staff_ops'
+  const canSeeHelpdesk=role==='owner'||role==='staff_ops'
+  const canSeePartners=canSeeCrm
+  const leadSummary=useQuery({queryKey:['saasowner-leads'],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/leads')).data.items,enabled:logged&&canSeeCrm})
+  const helpdeskSummary=useQuery({queryKey:['saasowner-helpdesk',''],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/helpdesk')).data.items,enabled:logged&&canSeeHelpdesk})
+  const partnerSummary=useQuery({queryKey:['saasowner-partners'],queryFn:async()=> (await apiFetch<{items:Partner[]}>('/saasowner/partners')).data.items,enabled:logged&&canSeePartners})
   const login=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/login',{method:'POST',body:{username,password},redirectOnUnauthorized:false}),onSuccess:(r)=>{setLoginError('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})},onError:(err)=>{setLoginError((err as Error).message)}})
   const requestPasswordReset=useMutation({mutationFn:()=>apiFetch<{sent:boolean}>('/saasowner/forgot-password/request',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp},redirectOnUnauthorized:false}),onSuccess:r=>{setForgotStep(2);setForgotNotice(r.message)},onError:()=>setForgotNotice('')})
   const resetPassword=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/forgot-password/reset',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp,otp:forgotOtp,new_password:forgotNewPassword},redirectOnUnauthorized:false}),onSuccess:()=>{setForgotOpen(false);setForgotStep(1);setForgotNotice('');setForgotOtp('');setForgotNewPassword('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
@@ -101,18 +108,29 @@ export default function SaasOwnerPage(){
   const packages=packageQuery.data??boot.data.overview.packages??[]
   const canAccounting=actor.role==='owner'||actor.role==='accounting'
   const canOps=actor.role==='owner'||actor.role==='staff_ops'
-  const tabs=[
-    {id:'ringkasan',label:'Ringkasan',icon:<Building2 size={14}/>,allowed:true},
-    {id:'audit',label:'Audit Log',icon:<FileText size={14}/>,allowed:canAccounting},
-    {id:'tenant',label:'Onboarding Tenant',icon:<Building2 size={14}/>,allowed:actor.role==='owner'},
-    {id:'packages',label:'Katalog Paket & Harga',icon:<FileText size={14}/>,allowed:actor.role==='owner'},
-    {id:'crm',label:'CRM & Funneling',icon:<Users size={14}/>,allowed:canOps||actor.role==='accounting'},
-    {id:'helpdesk',label:'Helpdesk & Live Chat',icon:<LifeBuoy size={14}/>,allowed:canOps},
-    {id:'mitra',label:'Mitra & Komisi',icon:<HeartHandshake size={14}/>,allowed:canAccounting||canOps},
-    {id:'keuangan',label:'Keuangan & Kasbon',icon:<Landmark size={14}/>,allowed:canAccounting||actor.role==='staff_ops'},
-    {id:'legal',label:'Dokumen Legal',icon:<FileText size={14}/>,allowed:canAccounting||actor.role==='owner'},
-    {id:'teknis',label:'Cockpit Teknis',icon:<ShieldCheck size={14}/>,allowed:actor.role==='owner'},
+  const activeTickets=(helpdeskSummary.data??[]).filter(ticket=>ticket.status==='open'||ticket.status==='in_progress').length
+  const activePartnerCount=(partnerSummary.data??[]).filter(partner=>partner.active).length
+  const cashBadge=boot.data.overview.accounting_summary
+    ? new Intl.NumberFormat('id-ID',{notation:'compact',maximumFractionDigits:1}).format(boot.data.overview.accounting_summary.cash_collected_month)
+    : 'Kas'
+  const tabs:Array<{id:string;title:string;description:string;icon:LucideIcon;badge:string;allowed:boolean}>= [
+    {id:'ringkasan',title:'Ringkasan & KPI Bisnis',description:'Pantau tenant, pendapatan berulang, kas masuk, kredit AI, dan risiko churn.',icon:BarChart3,badge:String(boot.data.overview.tenant_counts.active),allowed:true},
+    {id:'packages',title:'Katalog Paket & Harga',description:'Kelola paket berlangganan, harga, kapasitas, kuota AI, dan fitur.',icon:Package,badge:String(packages.filter(item=>packageFlag(item.is_active)).length),allowed:actor.role==='owner'},
+    {id:'tenant',title:'Onboarding & Daftar Tenant',description:'Provision sekolah baru dan kelola akses serta status tenant.',icon:Building2,badge:String(boot.data.overview.tenant_counts.total),allowed:actor.role==='owner'},
+    {id:'crm',title:'CRM & Funneling Prospek',description:'Catat prospek, minat paket, dan tindak lanjut penjualan.',icon:UserPlus,badge:leadSummary.isError?'!':String(leadSummary.data?.length??0),allowed:canOps||actor.role==='accounting'},
+    {id:'helpdesk',title:'Helpdesk SLA & Live Chat',description:'Tangani tiket tenant, percakapan, dan target layanan.',icon:LifeBuoy,badge:helpdeskSummary.isError?'!':String(activeTickets),allowed:canOps},
+    {id:'mitra',title:'Mitra, Affiliator & Komisi',description:'Kelola mitra referral, komisi, dompet direct atau tabungan, dan pencairan.',icon:Handshake,badge:partnerSummary.isError?'!':String(activePartnerCount),allowed:canAccounting||canOps},
+    {id:'keuangan',title:'Keuangan, Billing & Kasbon',description:'Buat quotation, invoice, receipt, payroll, kasbon, dan laporan.',icon:CreditCard,badge:cashBadge,allowed:canAccounting||actor.role==='staff_ops'},
+    {id:'legal',title:'Dokumen Legal & Kontrak',description:'Kelola dokumen kontrak dan status legal tenant.',icon:ScrollText,badge:String(boot.data.overview.tenants.length),allowed:canAccounting||actor.role==='owner'},
+    {id:'audit',title:'Audit Log Keamanan',description:'Telusuri jejak aksi, perubahan, aktor, dan aktivitas keuangan.',icon:FileText,badge:String(boot.data.overview.audit_logs?.length??0),allowed:canAccounting},
+    {id:'teknis',title:'Cockpit Teknis & Kesehatan Server',description:'Pantau telemetri server, koneksi database, disk, WA Bridge, dan log error.',icon:Activity,badge:'LIVE',allowed:actor.role==='owner'},
   ]
+  const activeMenu=tabs.find(item=>item.id===tab&&item.allowed)
+  const summaryErrors=[
+    leadSummary.isError?`CRM: ${(leadSummary.error as Error).message}`:null,
+    helpdeskSummary.isError?`Helpdesk: ${(helpdeskSummary.error as Error).message}`:null,
+    partnerSummary.isError?`Mitra: ${(partnerSummary.error as Error).message}`:null,
+  ].filter((message):message is string=>message!==null)
   return (
     <main className="min-h-screen bg-slate-950 p-4 text-slate-100">
       <div className="mx-auto max-w-7xl space-y-5">
@@ -120,17 +138,36 @@ export default function SaasOwnerPage(){
           <div><div className="text-xl font-extrabold"><span className="text-teal-nos">Nalarist</span> OS Cockpit</div><div className="text-xs text-slate-400">SaaS Backoffice • {actor.nama} • {actor.role}</div></div>
           <div className="flex items-center gap-2"><Badge tone={actor.role==='owner'?'danger':actor.role==='accounting'?'info':'neutral'}>{actor.role}</Badge><Button size="sm" variant="outline" onClick={()=>window.location.assign('/logout')}><LogOut size={14}/> Keluar</Button></div>
         </header>
-    <div className="flex flex-wrap gap-2">{tabs.filter(t=>t.allowed).map(t=><Button key={t.id} size="sm" variant={tab===t.id?'primary':'outline'} onClick={()=>setTab(t.id)}>{t.icon}{t.label}</Button>)}</div>
-    {tab==='ringkasan'&&<Ringkasan data={boot.data.overview} role={actor.role}/>}
-    {tab==='audit'&&canAccounting&&<AuditLogPanel role={actor.role}/>}
-    {tab==='tenant'&&actor.role==='owner'&&<TenantPanel packages={packages}/>}
-    {tab==='packages'&&actor.role==='owner'&&<PackageCatalogPanel packages={packages} loading={packageQuery.isLoading} error={packageQuery.error as Error|null}/>}
-    {tab==='crm'&&<CrmPanel packages={packages}/>}
-    {tab==='helpdesk'&&<HelpdeskPanel/>}
-    {tab==='mitra'&&<MitraPanel canAccounting={canAccounting} packages={packages}/>}
-    {tab==='keuangan'&&<KeuanganPanel role={actor.role} packages={packages}/>}
-    {tab==='legal'&&<LegalPanel tenants={boot.data.overview.tenants}/>}
-    {tab==='teknis'&&actor.role==='owner'&&<TeknisPanel tenants={boot.data.overview.tenants}/>}
+        {!activeMenu?<section>
+          <div className="mb-5"><h1 className="text-2xl font-black tracking-tight">Menu Utama Cockpit</h1><p className="mt-1 text-sm text-slate-400">Pilih modul untuk membuka ruang kerja. Menu disesuaikan dengan akses role {actor.role}.</p></div>
+          {summaryErrors.length>0&&<div role="alert" className="mb-4 rounded-xl border border-amber-700/60 bg-amber-950/40 p-3 text-sm text-amber-200">Sebagian badge ringkasan tidak dapat dimuat: {summaryErrors.join(' • ')}</div>}
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+            {tabs.filter(item=>item.allowed).map(item=>{
+              const Icon=item.icon
+              return <button key={item.id} type="button" onClick={()=>setTab(item.id)} className="group relative flex min-h-48 cursor-pointer flex-col items-center rounded-2xl border border-slate-800 bg-slate-900 px-4 py-5 text-center shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-teal-500/40 hover:bg-slate-900/90 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500" aria-label={`Buka ${item.title}`}>
+                <span className="absolute right-3 top-3 min-w-8 rounded-full border border-slate-700 bg-slate-950 px-2 py-1 text-[11px] font-bold text-slate-200">{item.badge}</span>
+                <span className="mb-4 grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-teal-400/20 to-cyan-500/10 text-teal-300 ring-1 ring-teal-300/20 transition group-hover:scale-105"><Icon size={28} strokeWidth={1.8}/></span>
+                <span className="text-sm font-bold leading-snug">{item.title}</span>
+                <span className="mt-1 line-clamp-2 text-xs leading-relaxed text-slate-400">{item.description}</span>
+              </button>
+            })}
+          </div>
+        </section>:<section className="space-y-5">
+          <header className="flex flex-col gap-3 border-b border-slate-800 pb-4 sm:flex-row sm:items-center">
+            <Button size="sm" variant="outline" onClick={()=>setTab(null)} className="w-fit">← Kembali ke Menu Cockpit</Button>
+            <div className="min-w-0 flex-1 sm:border-l sm:border-slate-800 sm:pl-4"><h1 className="text-xl font-extrabold">{activeMenu.title}</h1><p className="mt-0.5 text-sm text-slate-400">{activeMenu.description}</p></div>
+          </header>
+          {tab==='ringkasan'&&<Ringkasan data={boot.data.overview} role={actor.role}/>}
+          {tab==='audit'&&canAccounting&&<AuditLogPanel role={actor.role}/>}
+          {tab==='tenant'&&actor.role==='owner'&&<TenantPanel packages={packages}/>}
+          {tab==='packages'&&actor.role==='owner'&&<PackageCatalogPanel packages={packages} loading={packageQuery.isLoading} error={packageQuery.error as Error|null}/>}
+          {tab==='crm'&&<CrmPanel packages={packages}/>}
+          {tab==='helpdesk'&&<HelpdeskPanel/>}
+          {tab==='mitra'&&<MitraPanel canAccounting={canAccounting} packages={packages}/>}
+          {tab==='keuangan'&&<KeuanganPanel role={actor.role} packages={packages}/>}
+          {tab==='legal'&&<LegalPanel tenants={boot.data.overview.tenants}/>}
+          {tab==='teknis'&&actor.role==='owner'&&<TeknisPanel tenants={boot.data.overview.tenants}/>}
+        </section>}
       </div>
     </main>
   )
