@@ -10,11 +10,13 @@ const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1, refetchOnWindowFocus: false, staleTime: 30_000 } },
 })
 
+const appPath = window.location.pathname === '/app' || window.location.pathname.startsWith('/app/')
+
 ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       <ToastProvider>
-        <BrowserRouter basename="/app">
+        <BrowserRouter basename={appPath ? '/app' : undefined}>
           <App />
         </BrowserRouter>
       </ToastProvider>

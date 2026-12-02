@@ -33,6 +33,7 @@ const SiswaPortal = lazy(() => import('../features/siswa/SiswaPortal'))
 const OrangtuaPortal = lazy(() => import('../features/orangtua/OrangtuaPortal'))
 const SaasOwnerPage = lazy(() => import('../features/saasowner/SaasOwnerPage'))
 const HomeLauncherPage = lazy(() => import('../features/home/HomeLauncherPage'))
+const SaasLandingPage = lazy(() => import('../features/public/SaasLandingPage'))
 
 const PageFallback = () => <div className="space-y-4"><Skeleton className="h-24" /><Skeleton className="h-64" /></div>
 
@@ -159,6 +160,8 @@ function AuthenticatedApp() {
 
 export default function App() {
   const path = window.location.pathname.replace(/\/+$/, '')
+  const isAppPath = path === '/app' || path.startsWith('/app/')
+  if (!isAppPath) return <Suspense fallback={<PageFallback />}><SaasLandingPage /></Suspense>
   const isPublic = path === '/app/public' || path.startsWith('/app/public/')
   const isSaasOwner = path === '/app/saasowner' || path.startsWith('/app/saasowner/')
   if (isPublic) return <Suspense fallback={<PageFallback />}><PublicApp /></Suspense>

@@ -23,14 +23,36 @@ class Appspa extends CI_Controller
             return;
         }
         $requestPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host);
+        $landingHosts = $this->landingHosts();
+        $isLandingRoot = $requestPath === '' && in_array($host, $landingHosts, true);
         $isPublicOrOwner = strpos($requestPath, 'app/public') !== false
             || strpos($requestPath, 'app/saasowner') !== false
-            || $requestPath === 'saasowner';
-        // Allow /app/public, /app/saasowner, and /saasowner without login check
+            || $requestPath === 'saasowner'
+            || $isLandingRoot;
+        // Public landing and public/owner application routes do not require school login.
         if (!$isPublicOrOwner && !$this->ion_auth->logged_in()) {
             redirect('auth');
             return;
         }
+        $this->serveSpaShell();
+    }
+
+    private function landingHosts(): array
+    {
+        $hosts = ['nalarist-os.duckdns.org', 'www.nalarist-os.duckdns.org'];
+        foreach (['NOS_LANDING_DOMAIN', 'NOS_PUBLIC_DOMAIN'] as $constant) {
+            if (!defined($constant)) continue;
+            $host = strtolower(trim((string)constant($constant)));
+            $host = preg_replace('/:\d+$/', '', $host);
+            if ($host !== '') $hosts[] = $host;
+        }
+        return array_values(array_unique($hosts));
+    }
+
+    private function serveSpaShell(): void
+    {
         $file = FCPATH . 'app/index.html';
         if (!is_file($file)) {
             http_response_code(503);
@@ -51,8 +73,8 @@ class Appspa extends CI_Controller
             redirect('app/saasowner');
             return;
         }
-        if ($host === 'nalarist-os.duckdns.org' || $host === 'www.nalarist-os.duckdns.org') {
-            redirect('app/public/landing');
+        if (in_array($host, $this->landingHosts(), true)) {
+            $this->serveSpaShell();
             return;
         }
         redirect('auth');
