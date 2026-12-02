@@ -37,23 +37,147 @@ class Saas_backoffice_service
     {
         $this->ensureMasterSchemaVersionTable();
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-        if ($version && (int)$version->version >= 2) return;
+        if ($version && (int)$version->version >= 3) return;
         $lockName='nos_saas_backoffice_schema';
         $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS backoffice tidak tersedia.');
         try{
             $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
             $currentVersion=(int)($version->version??0);
-            if($currentVersion>=2)return;
+            if($currentVersion>=3)return;
             if($currentVersion<1)$this->migrateMasterSchema();
             $this->migratePackagesSchema();
+            $this->ensureAuditAndAiCreditSchema();
             if(!$this->master->replace('saas_master_schema_versions', [
                 'component' => 'backoffice',
-                'version' => 2,
+                'version' => 3,
                 'applied_at' => date('Y-m-d H:i:s'),
             ]))throw new RuntimeException('Versi skema SaaS backoffice gagal dicatat.');
         }finally{
             $this->master->query('SELECT RELEASE_LOCK(?)',[$lockName]);
+        }
+    }
+
+    protected function ensureAuditAndAiCreditSchema(): void
+    {
+        foreach ([
+            'summary' => 'TEXT NULL AFTER reason',
+            'metadata_json' => 'LONGTEXT NULL AFTER details_json',
+        ] as $field => $definition) {
+            if (!$this->master->field_exists($field, 'saas_owner_audit_logs')
+                && !$this->master->query("ALTER TABLE saas_owner_audit_logs ADD COLUMN {$field} {$definition}")) {
+                throw new RuntimeException('Kolom audit log '.$field.' gagal ditambahkan.');
+            }
+        }
+        if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_credit_ledger (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            source_bucket ENUM('package_quota','topup_balance') NOT NULL,
+            entry_type ENUM('grant','consumption','refund','adjustment') NOT NULL,
+            credits_delta INT NOT NULL,
+            period_ym CHAR(7) NULL,
+            source_type VARCHAR(32) NOT NULL,
+            source_ref VARCHAR(120) NOT NULL,
+            description VARCHAR(255) NULL,
+            created_by INT UNSIGNED NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            UNIQUE KEY uq_ai_credit_source(tenant_id,source_bucket,entry_type,source_type,source_ref),
+            KEY idx_ai_credit_tenant_period(tenant_id,period_ym,source_bucket,id),
+            KEY idx_ai_credit_created(created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+            throw new RuntimeException('Ledger kredit AI gagal dibuat.');
+        }
+        if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_topups (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            credits INT UNSIGNED NOT NULL,
+            expires_at DATETIME NULL,
+            consumed INT UNSIGNED NOT NULL DEFAULT 0,
+            status ENUM('active','expired','depleted') NOT NULL DEFAULT 'active',
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            KEY idx_tenant_expiry (tenant_id,expires_at,status)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+            throw new RuntimeException('Tabel Top-Up AI gagal dibuat.');
+        }
+        $expiry = $this->master->query("SHOW COLUMNS FROM saas_ai_topups LIKE 'expires_at'")->row();
+        if ($expiry && stripos((string)$expiry->Null, 'YES') === false
+            && !$this->master->query('ALTER TABLE saas_ai_topups MODIFY expires_at DATETIME NULL DEFAULT NULL')) {
+            throw new RuntimeException('Masa berlaku Top-Up AI gagal dijadikan non-ekspirasi.');
+        }
+        if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_usage_logs (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            kode_tenant VARCHAR(80) NOT NULL,
+            ym CHAR(7) NOT NULL,
+            provider VARCHAR(40) NOT NULL,
+            model VARCHAR(120) NOT NULL,
+            credits_used INT UNSIGNED NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            KEY idx_tenant_ym(tenant_id,ym),
+            KEY idx_kode_tenant(kode_tenant)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+            throw new RuntimeException('Tabel penggunaan AI gagal dibuat.');
+        }
+        foreach ([
+            'package_credits_used' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER credits_used',
+            'topup_credits_used' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER package_credits_used',
+        ] as $field => $definition) {
+            if (!$this->master->field_exists($field, 'saas_ai_usage_logs')
+                && !$this->master->query("ALTER TABLE saas_ai_usage_logs ADD COLUMN {$field} {$definition}")) {
+                throw new RuntimeException('Kolom penggunaan AI '.$field.' gagal ditambahkan.');
+            }
+        }
+        if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_daily_usage (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            tenant_id INT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NOT NULL,
+            usage_date DATE NOT NULL,
+            credits_used INT UNSIGNED NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            UNIQUE KEY uq_tenant_user_day (tenant_id,user_id,usage_date)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+            throw new RuntimeException('Tabel kuota harian AI gagal dibuat.');
+        }
+
+        if ($this->master->table_exists('saas_ai_topups')) {
+            if (!$this->master->query("INSERT IGNORE INTO saas_ai_credit_ledger
+                (tenant_id,source_bucket,entry_type,credits_delta,source_type,source_ref,description,created_at)
+                SELECT tenant_id,'topup_balance','grant',credits,'legacy_topup',CONCAT('grant-',id),'Migrasi saldo pulsa AI lama',created_at
+                FROM saas_ai_topups WHERE credits>0")) {
+                throw new RuntimeException('Saldo Top-Up AI lama gagal dimigrasikan ke ledger.');
+            }
+            if (!$this->master->query("INSERT IGNORE INTO saas_ai_credit_ledger
+                (tenant_id,source_bucket,entry_type,credits_delta,source_type,source_ref,description,created_at)
+                SELECT tenant_id,'topup_balance','consumption',-consumed,'legacy_topup',CONCAT('used-',id),'Pemakaian Top-Up AI sebelum ledger',created_at
+                FROM saas_ai_topups WHERE consumed>0")) {
+                throw new RuntimeException('Pemakaian Top-Up AI lama gagal dimigrasikan ke ledger.');
+            }
+            if (!$this->master->query("UPDATE saas_ai_topups SET expires_at=NULL,status=IF(credits>consumed,'active','depleted')")) {
+                throw new RuntimeException('Saldo Top-Up AI lama gagal dipertahankan.');
+            }
+        }
+        if ($this->master->table_exists('saas_tenants') && $this->master->field_exists('ai_quota_bonus', 'saas_tenants')) {
+            if (!$this->master->query("INSERT IGNORE INTO saas_ai_credit_ledger
+                (tenant_id,source_bucket,entry_type,credits_delta,source_type,source_ref,description)
+                SELECT id,'topup_balance','grant',ai_quota_bonus,'legacy_bonus',CONCAT('tenant-',id),'Migrasi bonus AI lama'
+                FROM saas_tenants WHERE ai_quota_bonus>0")) {
+                throw new RuntimeException('Bonus kredit AI lama gagal dimigrasikan ke ledger.');
+            }
+        }
+        if ($this->master->table_exists('saas_tenants')
+            && $this->master->field_exists('ai_used_this_month', 'saas_tenants')
+            && $this->master->field_exists('ai_quota_reset_ym', 'saas_tenants')) {
+            $ym = date('Y-m');
+            if (!$this->master->query("INSERT IGNORE INTO saas_ai_credit_ledger
+                (tenant_id,source_bucket,entry_type,credits_delta,period_ym,source_type,source_ref,description)
+                SELECT id,'package_quota','consumption',-ai_used_this_month,?,'legacy_usage',CONCAT('month-',?),'Pemakaian paket AI sebelum ledger'
+                FROM saas_tenants WHERE ai_quota_reset_ym=? AND ai_used_this_month>0", [$ym, $ym, $ym])) {
+                throw new RuntimeException('Pemakaian paket AI lama gagal dimigrasikan ke ledger.');
+            }
         }
     }
 
@@ -752,12 +876,14 @@ class Saas_backoffice_service
 
     public function audit($actor,string $action,string $targetType='',string $targetId='',string $reason='',array $details=[]): void
     {
-        $this->master->insert('saas_owner_audit_logs',[
+        $metadata=json_encode($details,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
+        if(!$this->master->insert('saas_owner_audit_logs',[
             'actor_id'=>$actor?(int)$actor->id:null,'actor_role'=>$actor?(string)$actor->role:null,
             'action'=>$action,'target_type'=>$targetType,'target_id'=>$targetId,'reason'=>mb_substr($reason,0,4000),
+            'summary'=>mb_substr($reason!==''?$reason:str_replace('_',' ',$action),0,4000),
             'ip_address'=>isset($_SERVER['REMOTE_ADDR'])?(string)$_SERVER['REMOTE_ADDR']:null,
-            'details_json'=>json_encode($details,JSON_UNESCAPED_UNICODE),
-        ]);
+            'details_json'=>$metadata,'metadata_json'=>$metadata,
+        ]))throw new RuntimeException('Audit log gagal dicatat.');
     }
 
     public function overview(object $actor): array
@@ -785,7 +911,210 @@ class Saas_backoffice_service
                 return (object)array_intersect_key((array)$tenant, array_flip(['id', 'kode_tenant', 'nama_sekolah', 'status', 'primary_domain']));
             }, $tenants);
         }
-        return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result(),'packages'=>$this->listPackages(false)];
+        $role=strtolower((string)$actor->role);
+        $overview=['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result(),'packages'=>$this->listPackages(false)];
+        if(in_array($role,['owner','accounting'],true)){
+            $overview['ai_credits']=$this->aiCreditOverview();
+            $overview['audit_logs']=$this->auditLogs($actor,'','',20);
+        }else{
+            $overview['ai_credits']=[];
+            $overview['audit_logs']=[];
+        }
+        return$overview;
+    }
+
+    public function aiCreditOverview(?int $tenantId=null): array
+    {
+        $ym=date('Y-m');
+        $query=$this->master->select('t.id,t.kode_tenant,t.nama_sekolah,t.status,t.ai_used_this_month,p.ai_quota_monthly')
+            ->from('saas_tenants t')
+            ->join('saas_packages p','p.id=t.package_id','left')
+            ->where('t.status','active');
+        if($tenantId!==null)$query->where('t.id',$tenantId);
+        $tenants=$query->order_by('t.id','ASC')->get()->result_array();
+        if(!$tenants)return[];
+        $ids=array_map(static fn($tenant)=>(int)$tenant['id'],$tenants);
+        $ledgerRows=$this->master->where_in('tenant_id',$ids)->group_start()
+            ->where('source_bucket','topup_balance')
+            ->or_group_start()->where('source_bucket','package_quota')->where('period_ym',$ym)->group_end()
+            ->group_end()->order_by('id','DESC')->limit(5000)->get('saas_ai_credit_ledger')->result_array();
+        $balances=[];$history=[];
+        foreach($ledgerRows as$row){
+            $id=(int)$row['tenant_id'];
+            if(!isset($balances[$id]))$balances[$id]=['package_monthly'=>0,'package_remaining'=>0,'package_has_grant'=>false,'topup'=>0];
+            if($row['source_bucket']==='topup_balance')$balances[$id]['topup']+=(int)$row['credits_delta'];
+            else{
+                $delta=(int)$row['credits_delta'];
+                $balances[$id]['package_remaining']+=$delta;
+                if($row['entry_type']==='grant'){$balances[$id]['package_monthly']+=$delta;$balances[$id]['package_has_grant']=true;}
+            }
+            if(count($history[$id]??[])<10)$history[$id][]=[
+                'id'=>(int)$row['id'],'source_bucket'=>$row['source_bucket'],'entry_type'=>$row['entry_type'],
+                'credits_delta'=>(int)$row['credits_delta'],'period_ym'=>$row['period_ym'],
+                'source_type'=>$row['source_type'],'source_ref'=>$row['source_ref'],
+                'description'=>$row['description'],'created_at'=>$row['created_at'],
+            ];
+        }
+        $items=[];
+        foreach($tenants as$tenant){
+            $id=(int)$tenant['id'];$balance=$balances[$id]??['package_monthly'=>0,'package_remaining'=>0,'package_has_grant'=>false,'topup'=>0];
+            $monthly=$balance['package_has_grant']?max(0,(int)$balance['package_monthly']):(int)($tenant['ai_quota_monthly']??0);
+            $remaining=$balance['package_has_grant']?max(0,min($monthly,(int)$balance['package_remaining'])):max(0,$monthly-(int)($tenant['ai_used_this_month']??0));
+            $used=max(0,$monthly-$remaining);
+            $topup=max(0,(int)$balance['topup']);
+            $items[]=[
+                'tenant_id'=>$id,'kode_tenant'=>$tenant['kode_tenant'],'nama_sekolah'=>$tenant['nama_sekolah'],
+                'package_quota_monthly'=>$monthly,'package_quota_used'=>$used,
+                'package_quota_remaining'=>$remaining,'topup_balance'=>$topup,
+                'total_available_credits'=>$remaining+$topup,'ai_credit_ledger'=>$history[$id]??[],
+            ];
+        }
+        return$items;
+    }
+
+    public function grantAiTopupCredits(object $actor,int $tenantId,int $credits,string $sourceRef=''): array
+    {
+        $this->assertRole($actor,['owner','accounting']);
+        if($tenantId<=0||$credits<=0)throw new RuntimeException('Tenant dan jumlah kredit Top-Up wajib valid.');
+        $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId,'status'=>'active'])->row();
+        if(!$tenant)throw new RuntimeException('Tenant aktif tidak ditemukan.');
+        $sourceRef=trim($sourceRef);
+        if($sourceRef==='')$sourceRef='cockpit-'.bin2hex(random_bytes(12));
+        if(strlen($sourceRef)>120)throw new RuntimeException('Referensi Top-Up terlalu panjang.');
+        $this->master->trans_begin();
+        try{
+            if(!$this->master->insert('saas_ai_credit_ledger',[
+                'tenant_id'=>$tenantId,'source_bucket'=>'topup_balance','entry_type'=>'grant',
+                'credits_delta'=>$credits,'source_type'=>'cockpit_topup','source_ref'=>$sourceRef,
+                'description'=>'Top-Up kredit AI dari Cockpit','created_by'=>(int)$actor->id,
+            ]))throw new RuntimeException('Top-Up kredit AI gagal dicatat pada ledger.');
+            $this->audit($actor,'ai_credit_topup','tenant',(string)$tenantId,'Top-Up pulsa AI ditambahkan',['credits'=>$credits,'source_ref'=>$sourceRef]);
+            if(!$this->master->trans_status()||!$this->master->trans_commit())throw new RuntimeException('Transaksi Top-Up kredit AI gagal.');
+        }catch(Throwable$e){$this->master->trans_rollback();throw$e;}
+        $summary=$this->aiCreditOverview($tenantId);
+        return['tenant_id'=>$tenantId,'credits_added'=>$credits,'balance'=>$summary[0]??null];
+    }
+
+    public function auditLogs(object $actor,string $keyword='',string $category='',int $limit=100): array
+    {
+        $role=strtolower((string)$actor->role);
+        $this->assertRole($actor,['owner','accounting']);
+        $financialActions=[
+            'quotation_create','invoice_create','invoice_paid','partner_commission_payout',
+            'travel_lpj_submit','travel_advance_request','travel_advance_paid','travel_settlement',
+            'payroll_post','ai_credit_topup','ai_credit_consumption','ai_credit_refund',
+        ];
+        $query=$this->master->select('l.id,l.actor_id,COALESCE(u.nama,"System") actor_name,l.actor_role,l.action,l.target_type,l.target_id,COALESCE(NULLIF(l.summary,""),l.reason) summary,COALESCE(NULLIF(l.metadata_json,""),l.details_json) metadata_json,l.ip_address,l.created_at')
+            ->from('saas_owner_audit_logs l')
+            ->join('saas_owner_users u','u.id=l.actor_id','left');
+        if($role==='accounting')$query->where_in('l.action',$financialActions);
+        $category=strtolower(trim($category));
+        if($category==='financial')$query->where_in('l.action',$financialActions);
+        elseif($category==='tenant')$query->where('l.target_type','tenant');
+        elseif($category==='package')$query->where('l.target_type','saas_package');
+        elseif($category==='access')$query->like('l.action','impersonate');
+        elseif($category!==''&&$category!=='all')$query->where('l.action',$category);
+        $keyword=trim($keyword);
+        if($keyword!==''){
+            $query->group_start()->like('l.action',$keyword)->or_like('l.target_type',$keyword)
+                ->or_like('l.target_id',$keyword)->or_like('l.summary',$keyword)
+                ->or_like('l.reason',$keyword)->or_like('l.metadata_json',$keyword)
+                ->or_like('l.details_json',$keyword)->or_like('u.nama',$keyword)->group_end();
+        }
+        return$query->order_by('l.id','DESC')->limit(max(1,min(200,$limit)))->get()->result_array();
+    }
+
+    public function serverHealthTelemetry(object $actor): array
+    {
+        $this->assertRole($actor,['owner']);
+        $database=['status'=>'error','latency_ms'=>null,'active_tenant_count'=>0];
+        $started=microtime(true);
+        $probe=$this->master->query('SELECT 1 AS health_check');
+        $database['latency_ms']=round((microtime(true)-$started)*1000,2);
+        if($probe&&$probe->row())$database['status']='ok';
+        if($database['status']==='ok'&&$this->master->table_exists('saas_tenants')){
+            $database['active_tenant_count']=(int)$this->master->where('status','active')->count_all_results('saas_tenants');
+        }
+
+        $total=@disk_total_space('/');
+        $free=@disk_free_space('/');
+        $disk=['total_gb'=>0.0,'used_gb'=>0.0,'free_gb'=>0.0,'usage_percent'=>0.0];
+        if($total!==false&&$free!==false&&$total>0){
+            $used=max(0,$total-$free);
+            $disk=['total_gb'=>round($total/1073741824,2),'used_gb'=>round($used/1073741824,2),'free_gb'=>round($free/1073741824,2),'usage_percent'=>round(($used/$total)*100,2)];
+        }
+
+        $wa=$this->waBridgeTelemetry();
+        $errorLogs=$this->recentSanitizedErrorLogs();
+        return['database'=>$database,'disk'=>$disk,'wa_bridge'=>$wa,'error_logs'=>$errorLogs];
+    }
+
+    protected function waBridgeTelemetry(): array
+    {
+        $url=(string)(getenv('NOS_WA_BRIDGE_HEALTH_URL')?:getenv('WA_BRIDGE_HEALTH_URL')?:'');
+        $started=microtime(true);
+        $status='not_configured';
+        if($url!==''&&function_exists('curl_init')){
+            $parts=parse_url($url);
+            $host=strtolower((string)($parts['host']??''));
+            if(in_array($host,['localhost','127.0.0.1','::1'],true)){
+                $handle=curl_init($url);
+                curl_setopt_array($handle,[CURLOPT_RETURNTRANSFER=>true,CURLOPT_CONNECTTIMEOUT_MS=>500,CURLOPT_TIMEOUT_MS=>850,CURLOPT_NOSIGNAL=>1]);
+                curl_exec($handle);
+                $http=(int)curl_getinfo($handle,CURLINFO_HTTP_CODE);
+                $errno=curl_errno($handle);
+                curl_close($handle);
+                $status=$errno===0&&$http>=200&&$http<300?'connected':'unavailable';
+            }else $status='non_local_endpoint_rejected';
+        }elseif($url===''&&function_exists('fsockopen')){
+            $port=(int)(getenv('NOS_WA_BRIDGE_PORT')?:3000);
+            $port=$port>0&&$port<=65535?$port:3000;
+            $socket=@fsockopen('127.0.0.1',$port,$errno,$error,0.35);
+            if(is_resource($socket)){fclose($socket);$status='connected';}
+            else $status='unavailable';
+        }
+        $bridge=['status'=>$status,'latency_ms'=>round((microtime(true)-$started)*1000,2),'pending_count'=>0,'failed_count'=>0,'sent_today_count'=>0,'outbox_available'=>false];
+        if($this->master->table_exists('wa_outbox')){
+            $fields=$this->master->list_fields('wa_outbox');
+            if(in_array('status',$fields,true)){
+                $bridge['outbox_available']=true;
+                $bridge['pending_count']=(int)$this->master->where_in('status',['pending','queued','retrying'])->count_all_results('wa_outbox');
+                $bridge['failed_count']=(int)$this->master->where('status','failed')->count_all_results('wa_outbox');
+                $dateField=null;
+                foreach(['sent_at','updated_at','created_at']as$field)if(in_array($field,$fields,true)){$dateField=$field;break;}
+                if($dateField&&in_array('sent',$fields,true)){
+                    $this->master->where('status','sent')->where('DATE('.$this->master->protect_identifiers($dateField).')',date('Y-m-d'),false);
+                    $bridge['sent_today_count']=(int)$this->master->count_all_results('wa_outbox');
+                }
+            }
+        }
+        return$bridge;
+    }
+
+    protected function recentSanitizedErrorLogs(): array
+    {
+        $directory=defined('APPPATH')?APPPATH.'logs':__DIR__.'/../logs';
+        $files=glob(rtrim($directory,'/').'/log-*.php')?:[];
+        if(!$files)return[];
+        usort($files,static fn($a,$b)=>filemtime($b)<=>filemtime($a));
+        $path=$files[0];
+        $handle=@fopen($path,'rb');
+        if(!$handle)return[];
+        $size=@filesize($path);
+        if($size!==false&&$size>262144)fseek($handle,-262144,SEEK_END);
+        $content=stream_get_contents($handle);
+        fclose($handle);
+        if(!is_string($content))return[];
+        $lines=preg_split('/\r\n|\r|\n/',$content)?:[];
+        $errors=[];
+        foreach($lines as$line){
+            if(stripos($line,'ERROR')===false)continue;
+            $line=substr(trim($line),0,1000);
+            $line=preg_replace('/\b(password|passwd|secret|token|authorization|api[_-]?key|credential|otp|cookie)\b\s*[:=]\s*["\']?[^,\s;"\']+/i','$1=[REDACTED]',$line)??$line;
+            $line=preg_replace('/\bBearer\s+\S+/i','Bearer [REDACTED]',$line)??$line;
+            $errors[]=$line;
+        }
+        return array_slice($errors,-10);
     }
 
     public function listPackages(bool $activeOnly=false): array

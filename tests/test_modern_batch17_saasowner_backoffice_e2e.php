@@ -6,11 +6,41 @@ $domain=getenv('NOS_TEST_HOST')?:'demo.nos.mabojongjati.duckdns.org';
 $env=parse_ini_file(__DIR__.'/../.env');
 $ownerDomain=trim((string)(getenv('NOS_OWNER_DOMAIN')?:($env['NOS_OWNER_DOMAIN']??'owner.nos.mabojongjati.duckdns.org')));
 $master=new PDO('mysql:host=localhost;dbname=nos_saas_master',$env['NOS_DB_USER']??'nos_app',$env['NOS_DB_PASS']??'',[PDO::ATTR_ERRMODE=>PDO::ERRMODE_EXCEPTION]);
+class B17AiSqlResult
+{
+ private PDOStatement $statement;
+ public function __construct(PDOStatement $statement){$this->statement=$statement;}
+ public function row(){ $row=$this->statement->fetch(PDO::FETCH_OBJ);return$row?:null; }
+ public function result(){ return$this->statement->fetchAll(PDO::FETCH_OBJ); }
+}
+class B17AiSqlAdapter
+{
+ private PDO $pdo;private array $where=[];private bool $status=true;
+ public function __construct(PDO $pdo){$this->pdo=$pdo;}
+ public function query(string $sql,array $params=[]){
+  try{$statement=$this->pdo->prepare($sql);foreach(array_values($params)as$index=>$value)$statement->bindValue($index+1,$value,is_int($value)?PDO::PARAM_INT:($value===null?PDO::PARAM_NULL:PDO::PARAM_STR));$statement->execute();return new B17AiSqlResult($statement);}
+  catch(Throwable$e){$this->status=false;throw$e;}
+ }
+ public function table_exists(string $table):bool{return(bool)$this->query('SHOW TABLES LIKE ?',[$table])->row();}
+ public function field_exists(string $field,string $table):bool{return(bool)$this->query("SHOW COLUMNS FROM `{$table}` LIKE ?",[$field])->row();}
+ public function get_where(string $table,array $where){$clauses=[];$values=[];foreach($where as$key=>$value){$clauses[]="`{$key}`=?";$values[]=$value;}return$this->query('SELECT * FROM `'.$table.'` WHERE '.implode(' AND ',$clauses).' LIMIT 1',$values);}
+ public function insert(string $table,array $data):bool{$fields=array_keys($data);$columns=implode(',',array_map(static fn($field)=>"`{$field}`",$fields));$marks=implode(',',array_fill(0,count($fields),'?'));$this->query("INSERT INTO `{$table}` ({$columns}) VALUES ({$marks})",array_values($data));return true;}
+ public function insert_id():int{return(int)$this->pdo->lastInsertId();}
+ public function replace(string $table,array $data):bool{$fields=array_keys($data);$columns=implode(',',array_map(static fn($field)=>"`{$field}`",$fields));$marks=implode(',',array_fill(0,count($fields),'?'));$updates=implode(',',array_map(static fn($field)=>"`{$field}`=VALUES(`{$field}`)",array_slice($fields,1)));$this->query("INSERT INTO `{$table}` ({$columns}) VALUES ({$marks}) ON DUPLICATE KEY UPDATE {$updates}",array_values($data));return true;}
+ public function where(string $field,$value){$this->where[]=[$field,$value];return$this;}
+ public function update(string $table,array $data):bool{$sets=[];$values=[];foreach($data as$field=>$value){$sets[]="`{$field}`=?";$values[]=$value;}$where=[];foreach($this->where as[$field,$value]){$where[]="`{$field}`=?";$values[]=$value;}$this->query("UPDATE `{$table}` SET ".implode(', ',$sets).' WHERE '.implode(' AND ',$where),$values);$this->where=[];return true;}
+ public function trans_begin():bool{$this->status=true;return$this->pdo->beginTransaction();}
+ public function trans_status():bool{return$this->status;}
+ public function trans_commit():bool{return$this->pdo->commit();}
+ public function trans_rollback():bool{if($this->pdo->inTransaction())return$this->pdo->rollBack();return true;}
+}
+if(!defined('BASEPATH'))define('BASEPATH',__DIR__.'/../system/');
+require_once __DIR__.'/../application/libraries/Saas_ai_service.php';
 $domainColumns=$master->query('SHOW COLUMNS FROM saas_domains')->fetchAll(PDO::FETCH_COLUMN);
 $domainColumn=null;
 foreach(['domain','hostname','domain_name','fqdn']as$candidate)if(in_array($candidate,$domainColumns,true)){$domainColumn=$candidate;break;}
 if(!$domainColumn)throw new RuntimeException('Kolom domain tenant tidak ditemukan untuk NOS_TEST_HOST.');
-$tenantLookup=$master->prepare("SELECT t.id,t.status FROM saas_tenants t JOIN saas_domains d ON d.tenant_id=t.id WHERE d.`{$domainColumn}`=? LIMIT 1");
+$tenantLookup=$master->prepare("SELECT t.id,t.status,t.kode_tenant FROM saas_tenants t JOIN saas_domains d ON d.tenant_id=t.id WHERE d.`{$domainColumn}`=? LIMIT 1");
 $tenantLookup->execute([$domain]);
 $testTenant=$tenantLookup->fetch(PDO::FETCH_ASSOC);
 if(!$testTenant)throw new RuntimeException('NOS_TEST_HOST tidak terhubung ke tenant SaaS yang terdaftar.');
@@ -39,11 +69,25 @@ $cleanup=function()use(&$created,&$cookies,$master,$tenantPdo){
  if(array_key_exists('original_tenant_status',$created)&&$created['original_tenant_status']!==null){
   try{$master->prepare('UPDATE saas_tenants SET status=? WHERE id=?')->execute([$created['original_tenant_status'],$created['test_tenant_id']]);}catch(Throwable$e){}
  }
+ foreach($created['ai_reservation_ids']??[]as$reservationId){
+  try{$master->prepare("DELETE FROM saas_ai_credit_ledger WHERE tenant_id=? AND source_type IN ('ai_usage','ai_refund') AND source_ref=?")->execute([$created['test_tenant_id'],(string)$reservationId]);}catch(Throwable$e){}
+  try{$master->prepare('DELETE FROM saas_ai_usage_logs WHERE id=?')->execute([(int)$reservationId]);}catch(Throwable$e){}
+ }
+ if(isset($created['ai_credit_tenant_snapshot'])&&is_array($created['ai_credit_tenant_snapshot'])){
+  try{$master->prepare('UPDATE saas_tenants SET ai_used_this_month=?,ai_quota_reset_ym=? WHERE id=?')->execute([$created['ai_credit_tenant_snapshot']['ai_used_this_month'],$created['ai_credit_tenant_snapshot']['ai_quota_reset_ym'],$created['test_tenant_id']]);}catch(Throwable$e){}
+ }
  foreach($created['users']??[]as$id){
   try{$master->prepare('DELETE FROM saas_owner_audit_logs WHERE actor_id=?')->execute([(int)$id]);}catch(Throwable$e){}
   $master->prepare('DELETE FROM saas_owner_users WHERE id=?')->execute([$id]);
  }
  try{$master->exec("DELETE FROM saas_owner_audit_logs WHERE target_id LIKE 'B17%' OR details_json LIKE '%B17%' OR reason LIKE '%B17%'");}catch(Throwable$e){}
+ foreach($created['ai_credit_source_refs']??[]as$sourceRef){
+  try{$master->prepare("DELETE FROM saas_ai_credit_ledger WHERE source_type='cockpit_topup' AND source_ref=?")->execute([$sourceRef]);}catch(Throwable$e){}
+  try{$master->prepare("DELETE FROM saas_owner_audit_logs WHERE action='ai_credit_topup' AND metadata_json LIKE ?")->execute(['%'.$sourceRef.'%']);}catch(Throwable$e){}
+ }
+ foreach($created['ai_package_fixture_refs']??[]as$sourceRef){
+  try{$master->prepare("DELETE FROM saas_ai_credit_ledger WHERE source_type='b17_package_fixture' AND source_ref=?")->execute([$sourceRef]);}catch(Throwable$e){}
+ }
  if(!empty($created['package_id']))try{$master->prepare("DELETE FROM saas_owner_audit_logs WHERE target_type='saas_package' AND target_id=?")->execute([(string)$created['package_id']]);}catch(Throwable$e){}
  try{$master->exec("DELETE FROM saas_crm_timeline WHERE note LIKE '%B17%'");}catch(Throwable$e){}
  try{$master->exec("DELETE FROM saas_leads WHERE nama_sekolah LIKE 'B17%' OR nama_pic LIKE 'B17%'");}catch(Throwable$e){}
@@ -98,6 +142,16 @@ foreach([['owner',$ownerI,$ownerP],['accounting',$accI,$accP],['staff_ops',$opsI
  $login=apiB17($role,'POST','/saasowner/login',['username'=>$identity,'password'=>$password]);checkB17("$role cockpit login",($login['code']===200),$login['body']);
 }
 
+$health=apiB17('owner','GET','/saasowner/server-health');
+$healthData=$health['json']['data']??[];
+checkB17('Owner receives live server health telemetry',
+ $health['code']===200&&($healthData['database']['latency_ms']??null)!==null&&
+ ($healthData['disk']['total_gb']??0)>0&&isset($healthData['wa_bridge']['status'])&&
+ is_array($healthData['error_logs']??null),$health['body']);
+checkB17('Accounting is denied server health telemetry',apiB17('accounting','GET','/saasowner/server-health')['code']===403);
+checkB17('Staff is denied server health telemetry',apiB17('staff_ops','GET','/saasowner/server-health')['code']===403);
+checkB17('Staff is denied audit log viewer',apiB17('staff_ops','GET','/saasowner/audit-logs')['code']===403);
+
 $expectedLeadStatuses=['lead_baru','dihubungi','jadwal_demo','trial','menunggu_bos','closing','batal'];
 $leadStatusColumn=$master->query("SHOW COLUMNS FROM saas_leads LIKE 'status'")->fetch(PDO::FETCH_ASSOC);
 $leadStatusValues=$leadStatusColumn&&preg_match('/^enum\((.*)\)$/i',(string)$leadStatusColumn['Type'],$enumMatch)
@@ -136,6 +190,60 @@ checkB17('Accounting may post payroll',($pay['code']===200||$pay['code']===201),
 
 $lead=apiB17('staff_ops','POST','/saasowner/leads/save',['nama_sekolah'=>'B17 Sekolah Mitra','jenjang'=>'SMA','nama_pic'=>'B17 PIC','no_wa'=>'081234567890','status'=>'jadwal_demo']);
 checkB17('Staff creates CRM lead',($lead['code']===200||$lead['code']===201),$lead['body']);
+$aiCreditBaseline=apiB17('owner','GET','/saasowner/bootstrap');
+$baselineCreditRows=$aiCreditBaseline['json']['data']['overview']['ai_credits']??[];
+$baselineTenantCredit=array_values(array_filter($baselineCreditRows,static fn($row)=>(int)($row['tenant_id']??0)===$tenantId))[0]??[];
+$aiServiceReflection=new ReflectionClass(Saas_ai_service::class);
+$aiService=$aiServiceReflection->newInstanceWithoutConstructor();
+$aiMasterProperty=$aiServiceReflection->getProperty('master');$aiMasterProperty->setAccessible(true);$aiMasterProperty->setValue($aiService,new B17AiSqlAdapter($master));
+$ensureAiSchema=$aiServiceReflection->getMethod('ensureCreditTables');$ensureAiSchema->setAccessible(true);$ensureAiSchema->invoke($aiService);
+$quotaStatement=$master->prepare('SELECT COALESCE(p.ai_quota_monthly,0) package_quota,t.ai_used_this_month,t.ai_quota_reset_ym FROM saas_tenants t LEFT JOIN saas_packages p ON p.id=t.package_id WHERE t.id=?');
+$quotaStatement->execute([$tenantId]);$quotaRow=$quotaStatement->fetch(PDO::FETCH_ASSOC);
+$currentYm=date('Y-m');
+$packageLedger=$master->prepare("SELECT COALESCE(SUM(CASE WHEN entry_type='grant' THEN credits_delta ELSE 0 END),0) monthly_grant,COALESCE(SUM(credits_delta),0) balance,MAX(source_type='package_grant' AND source_ref=?) has_current_grant FROM saas_ai_credit_ledger WHERE tenant_id=? AND source_bucket='package_quota' AND period_ym=?");
+$packageLedger->execute([$currentYm,$tenantId,$currentYm]);$packageLedgerRow=$packageLedger->fetch(PDO::FETCH_ASSOC);
+$packageQuota=(int)($quotaRow['package_quota']??0);
+$packageUsed=(string)($quotaRow['ai_quota_reset_ym']??'')===$currentYm?(int)($quotaRow['ai_used_this_month']??0):0;
+$hasCurrentGrant=(int)($packageLedgerRow['has_current_grant']??0)>0;
+$packageRemaining=$hasCurrentGrant
+ ? max(0,min((int)$packageLedgerRow['monthly_grant'],(int)$packageLedgerRow['balance']))
+ : max(0,$packageQuota-$packageUsed);
+$desiredPackageRemaining=min(10,$packageQuota);
+$packageFixtureDelta=$desiredPackageRemaining-(int)($packageLedgerRow['balance']??0)-($hasCurrentGrant?0:$packageQuota);
+$packageFixtureRef='b17-ai-package-'.bin2hex(random_bytes(8));
+$created['ai_package_fixture_refs'][]=$packageFixtureRef;
+if($packageFixtureDelta!==0){
+ $master->prepare("INSERT INTO saas_ai_credit_ledger(tenant_id,source_bucket,entry_type,credits_delta,period_ym,source_type,source_ref,description) VALUES(?,'package_quota',?,?,?,'b17_package_fixture',?,'E2E fixture for package-first AI consumption')")
+  ->execute([$tenantId,$packageFixtureDelta>0?'grant':'adjustment',$packageFixtureDelta,$currentYm,$packageFixtureRef]);
+}
+$packageRemaining=$desiredPackageRemaining;
+$aiTopupCredits=max(37,$packageRemaining+2);
+$aiCreditSourceRef='b17-'.bin2hex(random_bytes(12));
+$created['ai_credit_source_refs'][]=$aiCreditSourceRef;
+$aiTopup=apiB17('accounting','POST','/saasowner/ai-credits/topup',['tenant_id'=>$tenantId,'credits'=>$aiTopupCredits,'source_ref'=>$aiCreditSourceRef]);
+$aiTopupLedger=$master->prepare("SELECT source_bucket,entry_type,credits_delta,period_ym FROM saas_ai_credit_ledger WHERE tenant_id=? AND source_type='cockpit_topup' AND source_ref=?");
+$aiTopupLedger->execute([$tenantId,$aiCreditSourceRef]);$aiTopupRow=$aiTopupLedger->fetch(PDO::FETCH_ASSOC);
+$tenantCreditSnapshot=$master->prepare('SELECT ai_used_this_month,ai_quota_reset_ym FROM saas_tenants WHERE id=?');$tenantCreditSnapshot->execute([$tenantId]);$created['ai_credit_tenant_snapshot']=$tenantCreditSnapshot->fetch(PDO::FETCH_ASSOC);
+$reserveMethod=$aiServiceReflection->getMethod('reserveLedgerCredits');$reserveMethod->setAccessible(true);
+$reservedCredits=$packageRemaining+1;
+$reservation=$reserveMethod->invoke($aiService,(string)$testTenant['kode_tenant'],'nos_ai','batch17-test',$reservedCredits,0,0);
+$reservationId=(int)$reservation['reservation_id'];$created['ai_reservation_ids'][]=$reservationId;
+$ledgerCharges=$master->prepare("SELECT source_bucket,credits_delta FROM saas_ai_credit_ledger WHERE tenant_id=? AND source_type='ai_usage' AND source_ref=?");
+$ledgerCharges->execute([$tenantId,(string)$reservationId]);$reservationCharges=$ledgerCharges->fetchAll(PDO::FETCH_KEY_PAIR);
+$packageCharge=(int)($reservationCharges['package_quota']??0);
+$topupCharge=(int)($reservationCharges['topup_balance']??0);
+$aiCreditAfter=apiB17('owner','GET','/saasowner/bootstrap');
+$afterCreditRows=$aiCreditAfter['json']['data']['overview']['ai_credits']??[];
+$afterTenantCredit=array_values(array_filter($afterCreditRows,static fn($row)=>(int)($row['tenant_id']??0)===$tenantId))[0]??[];
+checkB17('AI usage consumes package quota first, then non-expiring Top-Up balance through the canonical ledger',
+ $aiTopup['code']===200&&$aiTopupRow&&$aiTopupRow['source_bucket']==='topup_balance'&&
+ $aiTopupRow['entry_type']==='grant'&&(int)$aiTopupRow['credits_delta']===$aiTopupCredits&&
+ $aiTopupRow['period_ym']===null&&
+ $packageRemaining>0&&$packageCharge===-$packageRemaining&&$topupCharge===-1&&
+ (int)($afterTenantCredit['topup_balance']??0)===(int)($baselineTenantCredit['topup_balance']??0)+$aiTopupCredits-1&&
+ (int)($reservation['package_quota_remaining']??-1)===0&&
+ (int)($reservation['topup_balance']??-1)===(int)($baselineTenantCredit['topup_balance']??0)+$aiTopupCredits-1,
+ json_encode(['topup'=>$aiTopup['body'],'reservation'=>$reservation,'charges'=>$reservationCharges,'balances'=>$afterTenantCredit]));
 $packageCode='paket_custom_yayasan_test_'.getmypid();
 $created['package_code']=$packageCode;
 $packageCreate=apiB17('owner','POST','/saasowner/packages/save',[
@@ -154,6 +262,11 @@ $packageList=apiB17('owner','GET','/saasowner/packages');
 $packageRows=$packageList['json']['data']['items']??[];
 $customPackage=array_values(array_filter($packageRows,static fn($item)=>($item['package_code']??'')===$packageCode));
 checkB17('Custom package appears in backoffice catalog',$packageList['code']===200&&count($customPackage)===1,$packageList['body']);
+$ownerPackageAudit=apiB17('owner','GET','/saasowner/audit-logs?category=package');
+$ownerPackageAuditRows=$ownerPackageAudit['json']['data']['items']??[];
+checkB17('Owner audit viewer records package catalog mutations',
+ $ownerPackageAudit['code']===200&&count(array_filter($ownerPackageAuditRows,static fn($row)=>($row['action']??'')==='package_save'&&($row['target_id']??'')===(string)$packageId))>0,
+ $ownerPackageAudit['body']);
 $overview=apiB17('owner','GET','/saasowner/bootstrap');
 $overviewPackages=$overview['json']['data']['overview']['packages']??[];
 $overviewCustom=array_values(array_filter($overviewPackages,static fn($item)=>($item['package_code']??'')===$packageCode));
@@ -241,8 +354,29 @@ checkB17('Invoice retains dynamic package details',
  ($invoice['code']===201)&&($invoiceData['package']['code']??null)===$packageCode&&
  (int)($invoiceData['setup_amount']??0)===2250000&&(int)($invoiceData['subscription_amount']??0)===6500000,
  $invoice['body']);
+$kpiBeforeReceipt=apiB17('owner','GET','/saasowner/bootstrap');
+$kpiBefore=$kpiBeforeReceipt['json']['data']['overview']['accounting_summary']??[];
 $receipt=apiB17('accounting','POST','/saasowner/receipt',['invoice_id'=>$invoiceId,'amount'=>9250000,'payment_method'=>'bank','payment_reference'=>'B17-PAID']);
 checkB17('Paid invoice produces receipt and COA journals',($receipt['code']===200||$receipt['code']===201),$receipt['body']);
+$kpiAfterReceiptResponse=apiB17('accounting','GET','/saasowner/bootstrap');
+$kpiAfter=$kpiAfterReceiptResponse['json']['data']['overview']['accounting_summary']??[];
+$kpiBreakdownBefore=$kpiBefore['cash_breakdown']??[];
+$kpiBreakdownAfter=$kpiAfter['cash_breakdown']??[];
+checkB17('MRR and ARR exclude setup fee and AI top-up while cash collected includes actual receipt breakdown',
+ $kpiAfterReceiptResponse['code']===200&&
+ abs((float)($kpiAfter['mrr']??0)-(float)($kpiBefore['mrr']??0))<0.01&&
+ abs((float)($kpiAfter['arr']??0)-round((float)($kpiAfter['mrr']??0)*12,2))<0.01&&
+ abs(((float)($kpiAfter['cash_collected_total']??0)-(float)($kpiBefore['cash_collected_total']??0))-9250000)<0.01&&
+ abs(((float)($kpiBreakdownAfter['setup_fee']??0)-(float)($kpiBreakdownBefore['setup_fee']??0))-2250000)<0.01&&
+ abs(((float)($kpiBreakdownAfter['subscription']??0)-(float)($kpiBreakdownBefore['subscription']??0))-6500000)<0.01&&
+ abs(((float)($kpiBreakdownAfter['ai_topup']??0)-(float)($kpiBreakdownBefore['ai_topup']??0))-500000)<0.01,
+ $kpiAfterReceiptResponse['body']);
+$financialAudit=apiB17('accounting','GET','/saasowner/audit-logs?category=financial');
+$financialAuditRows=$financialAudit['json']['data']['items']??[];
+checkB17('Accounting audit viewer includes invoice and receipt actions only',
+ $financialAudit['code']===200&&count(array_filter($financialAuditRows,static fn($row)=>in_array(($row['action']??''),['invoice_create','invoice_paid'],true)))>0&&
+ count(array_filter($financialAuditRows,static fn($row)=>($row['action']??'')==='package_save'))===0,
+ $financialAudit['body']);
 $commissions=apiB17('accounting','GET','/saasowner/commissions');
 $directItems=array_values(array_filter($commissions['json']['data']['items']??[],static fn($item)=>(int)($item['partner_id']??0)===$partnerId&&(int)($item['invoice_id']??0)===$invoiceId));
 checkB17('Tier-specific direct commission is computed from custom package invoice',

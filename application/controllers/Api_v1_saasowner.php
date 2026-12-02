@@ -39,6 +39,9 @@ class Api_v1_saasowner extends CI_Controller
 
         $roles=[
             'bootstrap'=>['owner','accounting','staff_ops'],
+            'auditLogs'=>['owner','accounting'],
+            'serverHealth'=>['owner'],
+            'aiCreditTopup'=>['owner','accounting'],
             'packages'=>['owner'],
             'packageSave'=>['owner'],
             'packageToggle'=>['owner'],
@@ -209,8 +212,16 @@ class Api_v1_saasowner extends CI_Controller
         $this->respond(function()use($actor){
             $this->saas_backoffice->assertRole($actor,['owner']);
             $this->load->model('Saasowner_model','saasowner_model');
-            $result=$this->saasowner_model->provisionTenant($this->getJsonInput(),$actor);
+            $input=$this->getJsonInput();
+            $result=$this->saasowner_model->provisionTenant($input,$actor);
             if(empty($result['status']))throw new RuntimeException((string)($result['message']??'Provisioning tenant gagal.'));
+            $payload=is_array($result['data']??null)?$result['data']:$result;
+            $tenantId=(int)($payload['tenant_id']??0);
+            $this->saas_backoffice->audit($actor,'tenant_provision','tenant',$tenantId>0?(string)$tenantId:'unknown','Tenant baru diprovisikan',[
+                'kode_tenant'=>(string)($payload['kode_tenant']??$input['kode_tenant']??''),
+                'nama_sekolah'=>(string)($payload['nama_sekolah']??$input['nama_sekolah']??''),
+                'package_code'=>(string)($input['package_code']??''),
+            ]);
             return$result;
         },'Tenant baru berhasil diprovision.',201);
     }
@@ -218,7 +229,40 @@ class Api_v1_saasowner extends CI_Controller
     public function bootstrap()
     {
         try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
-        $this->respond(function()use($actor){return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$this->saas_backoffice->overview($actor)];},'Cockpit SaaS dimuat.');
+        $this->respond(function()use($actor){
+            $overview=$this->saas_backoffice->overview($actor);
+            if(in_array((string)$actor->role,['owner','accounting'],true))$overview['accounting_summary']=$this->saas_accounting->accountingSummary($actor);
+            return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$overview];
+        },'Cockpit SaaS dimuat.');
+    }
+
+    public function auditLogs()
+    {
+        $actor=$this->requireBackofficeRole(['owner','accounting']);
+        $this->respond(function()use($actor){
+            return['items'=>$this->saas_backoffice->auditLogs(
+                $actor,(string)$this->input->get('q'),(string)$this->input->get('category'),
+                (int)($this->input->get('limit')?:100)
+            )];
+        },'Audit log dimuat.');
+    }
+
+    public function serverHealth()
+    {
+        $actor=$this->requireBackofficeRole(['owner']);
+        $this->respond(function()use($actor){return$this->saas_backoffice->serverHealthTelemetry($actor);},'Telemetri kesehatan server dimuat.');
+    }
+
+    public function aiCreditTopup()
+    {
+        $actor=$this->requireBackofficeRole(['owner','accounting']);
+        $this->requirePost();
+        $this->respond(function()use($actor){
+            $input=$this->getJsonInput();
+            $credits=$input['credits']??null;
+            if(!is_numeric($credits)||floor((float)$credits)!==(float)$credits||(int)$credits<=0)throw new RuntimeException('Jumlah kredit Top-Up harus bilangan bulat positif.');
+            return$this->saas_backoffice->grantAiTopupCredits($actor,(int)($input['tenant_id']??0),(int)$credits,(string)($input['source_ref']??''));
+        },'Top-Up kredit AI ditambahkan.');
     }
 
     public function packages()

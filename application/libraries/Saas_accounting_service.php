@@ -326,16 +326,7 @@ class Saas_accounting_service
             $this->postJournal($actor,'INV-PAID-'.$invoiceId,date('Y-m-d'),'Pelunasan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,[['coa_code'=>'1001','debit'=>$amount],['coa_code'=>'1101','credit'=>$amount]]);
             $this->postJournal($actor,'INV-REV-'.$invoiceId,date('Y-m-d'),'Pengakuan pendapatan invoice '.$invoice->invoice_number,'invoice',(string)$invoiceId,$this->revenueLines($invoice));
             $this->createPartnerCommissions((object)array_merge((array)$invoice,['paid_at'=>$paidAt,'paid_amount'=>$amount]));
-            $this->master->insert('saas_owner_audit_logs',[
-                'actor_id'=>(int)$actor->id,
-                'actor_role'=>(string)$actor->role,
-                'action'=>'invoice_paid',
-                'target_type'=>'invoice',
-                'target_id'=>(string)$invoiceId,
-                'reason'=>'',
-                'ip_address'=>isset($_SERVER['REMOTE_ADDR'])?(string)$_SERVER['REMOTE_ADDR']:null,
-                'details_json'=>json_encode(['receipt_id'=>$receiptId,'amount'=>$amount],JSON_UNESCAPED_UNICODE),
-            ]);
+            $this->backoffice->audit($actor,'invoice_paid','invoice',(string)$invoiceId,'Invoice dilunasi dan kas diterima',['receipt_id'=>$receiptId,'amount'=>$amount,'receipt_number'=>$number]);
             if(!$this->master->trans_status())throw new RuntimeException('Pelunasan invoice gagal.');
             if(!$this->master->trans_commit())throw new RuntimeException('Commit pelunasan invoice gagal.');
         }catch(Throwable$e){$this->master->trans_rollback();throw $e;}
@@ -591,6 +582,86 @@ class Saas_accounting_service
         $rows=$this->master->select('SUM(total_amount) omzet')->from('saas_invoices_b2b')->where('status','paid')->where('paid_at LIKE',$ym.'%')->get()->row();
         $gross=round((float)($rows->omzet??0),2);$tax=round($gross*0.005,2);
         return['period'=>$ym,'gross_revenue'=>$gross,'tax_rate_percent'=>0.5,'tax_amount'=>$tax];
+    }
+
+    public function accountingSummary(object $actor): array
+    {
+        $this->assertAccounting($actor);
+        $monthlyRecurring=0.0;
+        if($this->master->table_exists('saas_tenants')){
+            $tenantFields=$this->master->list_fields('saas_tenants');
+            $recurringField=null;
+            foreach(['recurring_amount','subscription_amount','monthly_amount','monthly_price','recurring_price']as$field)if(in_array($field,$tenantFields,true)){$recurringField=$field;break;}
+            $cycleField=null;
+            foreach(['billing_cycle','billing_term','subscription_cycle','termin','plan_term']as$field)if(in_array($field,$tenantFields,true)){$cycleField=$field;break;}
+            $packageJoin='';
+            if($this->master->table_exists('saas_packages')&&in_array('package_id',$tenantFields,true)){
+                $packageJoin=" LEFT JOIN saas_packages p ON p.id=t.package_id AND p.is_active=1";
+            }elseif($this->master->table_exists('saas_packages')&&in_array('package_code',$tenantFields,true)){
+                $packageJoin=" LEFT JOIN saas_packages p ON p.package_code=t.package_code AND p.is_active=1";
+            }
+            if($packageJoin!==''){
+                $recurringSelect=$recurringField?'t.'.$this->master->protect_identifiers($recurringField):'0';
+                $cycleSelect=$cycleField?'t.'.$this->master->protect_identifiers($cycleField):"'monthly'";
+                $rows=$this->master->query("SELECT {$recurringSelect} recurring_amount,{$cycleSelect} billing_cycle,p.price_monthly,p.price_annual
+                    FROM saas_tenants t{$packageJoin} WHERE t.status='active'")->result_array();
+                foreach($rows as$row){
+                    $cycle=strtolower((string)($row['billing_cycle']??'monthly'));
+                    $annual=strpos($cycle,'annual')!==false||strpos($cycle,'year')!==false||strpos($cycle,'tahunan')!==false;
+                    $recurring=(float)($row['recurring_amount']??0);
+                    if($annual)$monthlyRecurring+=($recurring>0?$recurring:(float)($row['price_annual']??0))/12;
+                    else $monthlyRecurring+=$recurring>0?$recurring:(float)($row['price_monthly']??0);
+                }
+            }
+        }
+        $monthlyRecurring=round($monthlyRecurring,2);
+        $cashTotal=$cashMonth=0.0;
+        $breakdownTotal=['setup_fee'=>0.0,'subscription'=>0.0,'ai_topup'=>0.0,'other'=>0.0];
+        $breakdownMonth=$breakdownTotal;
+        if($this->master->table_exists('saas_receipts')&&$this->master->table_exists('saas_invoices_b2b')){
+            $rows=$this->master->query("SELECT r.received_amount,r.received_at,i.setup_amount,i.subscription_amount,i.ai_topup_amount
+                FROM saas_receipts r JOIN saas_invoices_b2b i ON i.id=r.invoice_id
+                WHERE i.status='paid'")->result_array();
+            $currentMonth=date('Y-m');
+            foreach($rows as$row){
+                $received=max(0,(float)$row['received_amount']);
+                $setup=min($received,max(0,(float)$row['setup_amount']));
+                $remaining=max(0,$received-$setup);
+                $subscription=min($remaining,max(0,(float)$row['subscription_amount']));
+                $remaining=max(0,$remaining-$subscription);
+                $topup=min($remaining,max(0,(float)$row['ai_topup_amount']));
+                $other=max(0,$remaining-$topup);
+                $components=['setup_fee'=>$setup,'subscription'=>$subscription,'ai_topup'=>$topup,'other'=>$other];
+                $cashTotal+=$received;
+                foreach($components as$key=>$value)$breakdownTotal[$key]+=$value;
+                if(substr((string)$row['received_at'],0,7)===$currentMonth){
+                    $cashMonth+=$received;
+                    foreach($components as$key=>$value)$breakdownMonth[$key]+=$value;
+                }
+            }
+        }elseif($this->master->table_exists('saas_invoices_b2b')){
+            $rows=$this->master->where('status','paid')->get('saas_invoices_b2b')->result_array();
+            foreach($rows as$row){
+                $received=max(0,(float)($row['paid_amount']??$row['total_amount']??0));
+                $components=['setup_fee'=>(float)$row['setup_amount'],'subscription'=>(float)$row['subscription_amount'],'ai_topup'=>(float)$row['ai_topup_amount']];
+                $components['other']=max(0,$received-array_sum($components));
+                $cashTotal+=$received;
+                foreach($components as$key=>$value)$breakdownTotal[$key]+=$value;
+                if(substr((string)($row['paid_at']??''),0,7)===date('Y-m')){
+                    $cashMonth+=$received;
+                    foreach($components as$key=>$value)$breakdownMonth[$key]+=$value;
+                }
+            }
+        }
+        foreach($breakdownTotal as&$value)$value=round($value,2);
+        unset($value);
+        foreach($breakdownMonth as&$value)$value=round($value,2);
+        unset($value);
+        return[
+            'mrr'=>$monthlyRecurring,'arr'=>round($monthlyRecurring*12,2),
+            'cash_collected_total'=>round($cashTotal,2),'cash_collected_month'=>round($cashMonth,2),
+            'cash_breakdown'=>$breakdownTotal,'cash_breakdown_month'=>$breakdownMonth,'ym'=>date('Y-m'),
+        ];
     }
 
     public function journals(object $actor,int $limit=100): array

@@ -9,6 +9,11 @@ const ownerSelectClass='border-slate-700 bg-slate-900 text-slate-100 [color-sche
 interface Actor {id:number;role:Role;nama:string}
 interface OwnerWhatsappUser {id:number;username:string;nama:string;role:Role;whatsapp:string}
 interface TenantSummary {id:number;kode_tenant:string;nama_sekolah:string;status:string;primary_domain:string|null}
+interface AiCreditLedgerEntry {id:number;source_bucket:'package_quota'|'topup_balance';entry_type:string;credits_delta:number;period_ym:string|null;description:string|null;created_at:string}
+interface AiCreditSummary {tenant_id:number;kode_tenant:string;nama_sekolah:string;package_quota_monthly:number;package_quota_used:number;package_quota_remaining:number;topup_balance:number;total_available_credits:number;ai_credit_ledger:AiCreditLedgerEntry[]}
+interface AuditLog {id:number;actor_id:number|null;actor_name:string;actor_role:string|null;action:string;target_type:string;target_id:string;summary:string;metadata_json:string;ip_address:string|null;created_at:string}
+interface AccountingSummary {mrr:number;arr:number;cash_collected_total:number;cash_collected_month:number;cash_breakdown:Record<string,number>;cash_breakdown_month:Record<string,number>;ym:string}
+interface ServerHealth {database:{status:string;latency_ms:number|null;active_tenant_count:number};disk:{total_gb:number;used_gb:number;free_gb:number;usage_percent:number};wa_bridge:{status:string;latency_ms:number;pending_count:number;failed_count:number;sent_today_count:number;outbox_available:boolean};error_logs:string[]}
 interface SaasPackage {
   id:number|string;package_code:string;package_name:string;tagline:string|null;target_segment:string|null
   price_monthly:number;price_annual:number;setup_fee:number;max_siswa:number;min_siswa?:number
@@ -22,7 +27,7 @@ interface PackageForm {
   include_custom_domain:boolean;include_exambrowser:boolean;features:string;badge_text:string
   is_highlighted:boolean;sort_order:string;is_active:boolean
 }
-interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};tenants:TenantSummary[];churn_risk:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;last_activity:string|null}>;sop:Array<{sop_code:string;title:string;checklist_json:string}>;packages?:SaasPackage[]}}
+interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};tenants:TenantSummary[];churn_risk:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;last_activity:string|null}>;sop:Array<{sop_code:string;title:string;checklist_json:string}>;packages?:SaasPackage[];accounting_summary?:AccountingSummary;ai_credits?:AiCreditSummary[];audit_logs?:AuditLog[]}}
 interface TenantOptions {base_domain:string;wildcard_tls_ready:boolean}
 interface Partner {id:number;code:string;nama:string;partner_type:string;contact_name?:string|null;no_wa?:string|null;setup_rate:number;recurring_rate:number;tier_rates_json:string|null;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string|null;active:number}
 interface PartnerCommission {id:number;partner_id:number;nama_sekolah:string|null;kode_tenant:string|null;partner_name:string;partner_type:string;referral_code:string;commission_type:string;base_amount:number;percent:number;commission_amount:number;status:string;school_tier:string;package_name:string|null;invoice_paid_at:string|null;eligible_payout_at:string|null;paid_out_amount:number}
@@ -98,6 +103,7 @@ export default function SaasOwnerPage(){
   const canOps=actor.role==='owner'||actor.role==='staff_ops'
   const tabs=[
     {id:'ringkasan',label:'Ringkasan',icon:<Building2 size={14}/>,allowed:true},
+    {id:'audit',label:'Audit Log',icon:<FileText size={14}/>,allowed:canAccounting},
     {id:'tenant',label:'Onboarding Tenant',icon:<Building2 size={14}/>,allowed:actor.role==='owner'},
     {id:'packages',label:'Katalog Paket & Harga',icon:<FileText size={14}/>,allowed:actor.role==='owner'},
     {id:'crm',label:'CRM & Funneling',icon:<Users size={14}/>,allowed:canOps||actor.role==='accounting'},
@@ -115,7 +121,8 @@ export default function SaasOwnerPage(){
           <div className="flex items-center gap-2"><Badge tone={actor.role==='owner'?'danger':actor.role==='accounting'?'info':'neutral'}>{actor.role}</Badge><Button size="sm" variant="outline" onClick={()=>window.location.assign('/logout')}><LogOut size={14}/> Keluar</Button></div>
         </header>
     <div className="flex flex-wrap gap-2">{tabs.filter(t=>t.allowed).map(t=><Button key={t.id} size="sm" variant={tab===t.id?'primary':'outline'} onClick={()=>setTab(t.id)}>{t.icon}{t.label}</Button>)}</div>
-    {tab==='ringkasan'&&<Ringkasan data={boot.data.overview} owner={actor.role==='owner'}/>}
+    {tab==='ringkasan'&&<Ringkasan data={boot.data.overview} role={actor.role}/>}
+    {tab==='audit'&&canAccounting&&<AuditLogPanel role={actor.role}/>}
     {tab==='tenant'&&actor.role==='owner'&&<TenantPanel packages={packages}/>}
     {tab==='packages'&&actor.role==='owner'&&<PackageCatalogPanel packages={packages} loading={packageQuery.isLoading} error={packageQuery.error as Error|null}/>}
     {tab==='crm'&&<CrmPanel packages={packages}/>}
@@ -189,29 +196,91 @@ function TenantPanel({packages}:{packages:SaasPackage[]}){
   </div>
 }
 
-function Ringkasan({data,owner}:{data:Bootstrap['overview'];owner:boolean}){
+function Ringkasan({data,role}:{data:Bootstrap['overview'];role:Role}){
   const activeTenants=data.tenants.filter(tenant=>tenant.status==='active')
+  const accounting=data.accounting_summary
+  const creditRows=data.ai_credits??[]
   return (
     <div className="grid gap-4 lg:grid-cols-4">
       {Object.entries(data.tenant_counts).map(([k,v])=>(
         <Card key={k} className="border-slate-800 bg-slate-900 p-4"><div className="text-xs text-slate-400">{k.replace(/_/g,' ')}</div><div className="mt-1 text-2xl font-extrabold">{v}</div></Card>
       ))}
+      {(role==='owner'||role==='accounting')&&accounting&&<>
+        <KpiCard label="MRR — Pendapatan Berulang Bulanan" value={formatRupiah(accounting.mrr)}/>
+        <KpiCard label="ARR — Pendapatan Berulang Tahunan" value={formatRupiah(accounting.arr)}/>
+        <KpiCard label="Cash Collected — Kas Masuk Riil" value={formatRupiah(accounting.cash_collected_total)} detail={`${accounting.ym}: ${formatRupiah(accounting.cash_collected_month)}`}/>
+        <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-4">
+          <CardHeader>Rincian Kas Masuk</CardHeader>
+          <div className="mt-3 grid gap-2 sm:grid-cols-4">{Object.entries(accounting.cash_breakdown).map(([key,value])=><WalletMetric key={key} label={cashBreakdownLabel(key)} value={formatRupiah(value)}/>)}</div>
+        </Card>
+      </>}
+      {(role==='owner'||role==='accounting')&&<AiCreditPanel rows={creditRows}/>}
       <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-4">
         <CardHeader>Sekolah Tenant Aktif ({activeTenants.length})</CardHeader>
         <div className="mt-3 divide-y divide-slate-800">
-          {activeTenants.map(tenant=><div key={tenant.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><div className="font-semibold">{tenant.nama_sekolah}</div><div className="mt-0.5 text-xs text-slate-400">{tenant.kode_tenant} • {tenant.primary_domain||'Belum ada domain utama aktif'}</div></div><TenantActions tenantId={tenant.id} primaryDomain={tenant.primary_domain} owner={owner} reason="Akses bantuan tenant dari Ringkasan SaaS Owner"/></div>)}
+          {activeTenants.map(tenant=><div key={tenant.id} className="flex flex-wrap items-center justify-between gap-3 py-3"><div><div className="font-semibold">{tenant.nama_sekolah}</div><div className="mt-0.5 text-xs text-slate-400">{tenant.kode_tenant} • {tenant.primary_domain||'Belum ada domain utama aktif'}</div></div><TenantActions tenantId={tenant.id} primaryDomain={tenant.primary_domain} owner={role==='owner'} reason="Akses bantuan tenant dari Ringkasan SaaS Owner"/></div>)}
           {activeTenants.length===0&&<div className="py-4 text-sm text-slate-400">Belum ada tenant aktif.</div>}
         </div>
       </Card>
       <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-4">
         <CardHeader>Early-Warning Churn &gt;14 Hari</CardHeader>
         <div className="divide-y divide-slate-800">
-          {data.churn_risk.map((r)=><div key={r.kode_tenant} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div>{r.nama_sekolah} • {r.kode_tenant} • {r.last_activity||'tidak ada aktivitas'}</div><TenantActions tenantId={r.tenant_id} primaryDomain={r.primary_domain} owner={owner} reason="Tindak lanjut EWS dari Ringkasan SaaS Owner"/></div>)}
+          {data.churn_risk.map((r)=><div key={r.kode_tenant} className="flex flex-wrap items-center justify-between gap-3 py-3 text-sm"><div>{r.nama_sekolah} • {r.kode_tenant} • {r.last_activity||'tidak ada aktivitas'}</div><TenantActions tenantId={r.tenant_id} primaryDomain={r.primary_domain} owner={role==='owner'} reason="Tindak lanjut EWS dari Ringkasan SaaS Owner"/></div>)}
           {data.churn_risk.length===0&&<div className="py-3 text-xs text-slate-400">Tidak ada tenant berisiko terdeteksi.</div>}
         </div>
       </Card>
     </div>
   )
+}
+
+function KpiCard({label,value,detail}:{label:string;value:string;detail?:string}){
+  return <Card className="border-slate-800 bg-slate-900 p-4"><div className="text-xs text-slate-400">{label}</div><div className="mt-2 text-xl font-extrabold">{value}</div>{detail&&<div className="mt-1 text-xs text-slate-500">{detail}</div>}</Card>
+}
+
+function AiCreditPanel({rows}:{rows:AiCreditSummary[]}){
+  const qc=useQueryClient()
+  const [tenantId,setTenantId]=useState('')
+  const [credits,setCredits]=useState('')
+  const topup=useMutation({mutationFn:()=>apiFetch('/saasowner/ai-credits/topup',{method:'POST',body:{tenant_id:Number(tenantId),credits:Number(credits)}}),onSuccess:()=>{setCredits('');void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
+  return <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-4">
+    <CardHeader>Kuota Paket & Saldo Top-Up AI</CardHeader>
+    <p className="mt-1 text-xs text-slate-400">Pemakaian menggunakan kuota paket bulanan terlebih dahulu, lalu saldo Top-Up yang tidak kedaluwarsa.</p>
+    {topup.error&&<p role="alert" className="mt-2 text-sm text-red-300">{(topup.error as Error).message}</p>}
+    <div className="mt-3 grid gap-3 md:grid-cols-[1fr_180px_auto]">
+      <Select className={ownerSelectClass} value={tenantId} onChange={event=>setTenantId(event.target.value)}><option value="">Pilih tenant aktif untuk Top-Up</option>{rows.map(row=><option key={row.tenant_id} value={row.tenant_id}>{row.nama_sekolah} • {row.kode_tenant}</option>)}</Select>
+      <Input type="number" min="1" step="1" value={credits} onChange={event=>setCredits(event.target.value)} placeholder="Jumlah kredit"/>
+      <Button size="sm" disabled={topup.isPending||!tenantId||!Number.isInteger(Number(credits))||Number(credits)<=0} onClick={()=>topup.mutate()}>{topup.isPending?'Menambahkan…':'Tambah Top-Up AI'}</Button>
+    </div>
+    <div className="mt-4 space-y-3">
+      {rows.map(row=><div key={row.tenant_id} className="rounded-lg border border-slate-800 bg-slate-950 p-3">
+        <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-semibold">{row.nama_sekolah} <span className="text-xs font-normal text-slate-400">• {row.kode_tenant}</span></div><div className="text-xs text-slate-300">Total tersedia: <b>{Number(row.total_available_credits).toLocaleString('id-ID')}</b></div></div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-4"><WalletMetric label="Kuota Paket Bulanan" value={Number(row.package_quota_monthly).toLocaleString('id-ID')}/><WalletMetric label="Kuota Terpakai" value={Number(row.package_quota_used).toLocaleString('id-ID')}/><WalletMetric label="Kuota Paket Tersisa" value={Number(row.package_quota_remaining).toLocaleString('id-ID')}/><WalletMetric label="Saldo Top-Up (non-ekspirasi)" value={Number(row.topup_balance).toLocaleString('id-ID')}/></div>
+        {!!row.ai_credit_ledger.length&&<div className="mt-3 space-y-1">{row.ai_credit_ledger.slice(0,5).map(entry=><div key={entry.id} className="flex flex-wrap justify-between gap-2 text-[11px] text-slate-400"><span>{entry.description||entry.entry_type} • {entry.source_bucket==='package_quota'?'Kuota paket':'Top-Up'}</span><span>{entry.credits_delta>0?'+':''}{entry.credits_delta} • {formatDate(entry.created_at)}</span></div>)}</div>}
+      </div>)}
+      {!rows.length&&<p className="text-sm text-slate-400">Belum ada tenant aktif untuk ditampilkan.</p>}
+    </div>
+  </Card>
+}
+
+function AuditLogPanel({role}:{role:Role}){
+  const [keyword,setKeyword]=useState('')
+  const [category,setCategory]=useState('all')
+  const logs=useQuery({queryKey:['saasowner-audit-logs',role,keyword,category],queryFn:async()=>{const params=new URLSearchParams({q:keyword,category,limit:'200'});return(await apiFetch<{items:AuditLog[]}>(`/saasowner/audit-logs?${params.toString()}`)).data.items}})
+  return <Card className="border-slate-800 bg-slate-900 p-4">
+    <CardHeader>Audit Log (`saas_owner_audit_logs`)</CardHeader>
+    <p className="mt-1 text-xs text-slate-400">{role==='accounting'?'Role Accounting hanya melihat aktivitas keuangan dan pencairan.':'Log mutasi Cockpit terbaru.'}</p>
+    <div className="mt-3 grid gap-2 sm:grid-cols-[1fr_220px]">
+      <Input value={keyword} onChange={event=>setKeyword(event.target.value)} placeholder="Cari aktor, aksi, target, atau ringkasan"/>
+      <Select className={ownerSelectClass} value={category} onChange={event=>setCategory(event.target.value)}><option value="all">Semua kategori</option><option value="financial">Keuangan</option><option value="tenant">Tenant</option><option value="package">Paket</option><option value="access">Akses / Impersonasi</option></Select>
+    </div>
+    {logs.error&&<p role="alert" className="mt-3 text-sm text-red-300">{(logs.error as Error).message}</p>}
+    <div className="mt-3 overflow-x-auto">
+      <table className="w-full min-w-[780px] text-left text-xs"><thead className="text-slate-400"><tr><th className="p-2">Waktu</th><th className="p-2">Aktor</th><th className="p-2">Role</th><th className="p-2">Aksi</th><th className="p-2">Target</th><th className="p-2">Ringkasan</th></tr></thead>
+        <tbody className="divide-y divide-slate-800">{(logs.data??[]).map(item=><tr key={item.id}><td className="whitespace-nowrap p-2">{formatDateTime(item.created_at)}</td><td className="p-2">{item.actor_name||'System'}</td><td className="p-2">{item.actor_role||'system'}</td><td className="p-2">{item.action}</td><td className="p-2">{item.target_type} • {item.target_id}</td><td className="max-w-sm p-2">{item.summary}</td></tr>)}</tbody>
+      </table>
+      {!logs.isLoading&&!logs.error&&(logs.data??[]).length===0&&<p className="py-6 text-center text-sm text-slate-400">Tidak ada log yang cocok.</p>}
+    </div>
+  </Card>
 }
 
 function emptyPackageForm():PackageForm{
@@ -756,6 +825,7 @@ function LegalPanel({tenants}:{tenants:TenantSummary[]}){
 function TeknisPanel({tenants}:{tenants:TenantSummary[]}){
   const qc=useQueryClient();
   const [tenant,setTenant]=useState('');const[reason,setReason]=useState('')
+  const health=useQuery({queryKey:['saasowner-server-health'],queryFn:async()=> (await apiFetch<ServerHealth>('/saasowner/server-health')).data,refetchInterval:30000})
   const migrate=useMutation({mutationFn:()=>apiFetch('/saasowner/migration/run',{method:'POST',body:{tenant_id:Number(tenant)||0,reason}})})
   const demo=useMutation({mutationFn:()=>apiFetch('/saasowner/demo/reset',{method:'POST',body:{tenant_id:Number(tenant)}}),onSuccess:()=>void qc.invalidateQueries()})
   const backup=useMutation({mutationFn:()=>apiFetch('/saasowner/maintenance/backup',{method:'POST',body:{tenant_id:Number(tenant)||0}})})
@@ -763,6 +833,24 @@ function TeknisPanel({tenants}:{tenants:TenantSummary[]}){
   return <div className="grid gap-4 lg:grid-cols-2">
     <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Cockpit Teknis</CardHeader><div className="mt-3 space-y-2"><Input value={tenant} onChange={e=>setTenant(e.target.value)} placeholder="Tenant ID"/><Textarea value={reason} onChange={e=>setReason(e.target.value)} placeholder="Alasan support / migrasi"/><Button disabled={!reason||migrate.isPending} onClick={()=>migrate.mutate()} variant="outline">Schema Migration Runner</Button><Button disabled={!tenant||demo.isPending} onClick={()=>demo.mutate()} variant="outline">Reset & Isi Data Demo Sekolah Impian</Button><Button disabled={backup.isPending} onClick={()=>backup.mutate()} variant="outline">Backup Terisolasi</Button><Button disabled={cleanup.isPending} onClick={()=>cleanup.mutate()} variant="outline">Cleanup Log & Sampah &gt;14 Hari</Button></div></Card>
     <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Graceful Suspend</CardHeader><SuspendControls/></Card>
+    <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-2">
+      <div className="flex flex-wrap items-center justify-between gap-2"><CardHeader>Kesehatan Server & Telemetri Aktual</CardHeader><Button size="sm" variant="outline" disabled={health.isFetching} onClick={()=>void health.refetch()}>{health.isFetching?'Memuat…':'Segarkan'}</Button></div>
+      {health.error&&<p role="alert" className="mt-3 text-sm text-red-300">{(health.error as Error).message}</p>}
+      {health.data&&<>
+        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
+          <WalletMetric label="MariaDB" value={`${health.data.database.status} • ${health.data.database.latency_ms??'—'} ms`}/>
+          <WalletMetric label="Tenant Aktif" value={Number(health.data.database.active_tenant_count).toLocaleString('id-ID')}/>
+          <WalletMetric label="WA Bridge" value={`${health.data.wa_bridge.status} • ${health.data.wa_bridge.latency_ms} ms`}/>
+          <WalletMetric label="Antrean WA (pending / gagal / terkirim hari ini)" value={`${health.data.wa_bridge.pending_count} / ${health.data.wa_bridge.failed_count} / ${health.data.wa_bridge.sent_today_count}`}/>
+        </div>
+        <div className="mt-3 rounded-lg border border-slate-800 bg-slate-950 p-3">
+          <div className="flex justify-between gap-2 text-xs"><span>Disk VPS</span><span>{health.data.disk.used_gb} / {health.data.disk.total_gb} GB • bebas {health.data.disk.free_gb} GB</span></div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800"><div className={`h-full ${health.data.disk.usage_percent>=90?'bg-red-500':health.data.disk.usage_percent>=75?'bg-amber-400':'bg-teal-400'}`} style={{width:`${Math.max(0,Math.min(100,health.data.disk.usage_percent))}%`}}/></div>
+          <div className="mt-1 text-right text-[11px] text-slate-400">{health.data.disk.usage_percent}% terpakai</div>
+        </div>
+        <div className="mt-3"><div className="text-xs font-semibold text-slate-300">Error Log Terbaru</div><div className="mt-2 max-h-48 space-y-1 overflow-y-auto rounded-lg bg-slate-950 p-3 font-mono text-[11px] text-amber-200">{health.data.error_logs.map((line,index)=><div key={`${index}-${line}`}>{line}</div>)}{health.data.error_logs.length===0&&<div className="text-slate-500">Tidak ada baris ERROR terbaru.</div>}</div></div>
+      </>}
+    </Card>
     <OwnerWhatsappPanel/>
     <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-2">
       <CardHeader>Tenant & Domain Utama Aktif</CardHeader>
@@ -813,7 +901,16 @@ function formatRupiah(value:unknown):string{
   return new Intl.NumberFormat('id-ID',{style:'currency',currency:'IDR',maximumFractionDigits:0}).format(Number.isFinite(amount)?amount:0)
 }
 
+function cashBreakdownLabel(key:string):string{
+  return ({setup_fee:'Biaya Setup',subscription:'Langganan',ai_topup:'Top-Up AI',other:'Lainnya'} as Record<string,string>)[key]??key
+}
+
 function formatDate(value:unknown):string{
   const date=new Date(String(value??''))
   return Number.isNaN(date.getTime())?'—':date.toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'})
+}
+
+function formatDateTime(value:unknown):string{
+  const date=new Date(String(value??''))
+  return Number.isNaN(date.getTime())?'—':date.toLocaleString('id-ID',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})
 }
