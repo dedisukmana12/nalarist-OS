@@ -38,14 +38,51 @@ class WhatsappGateway
         return defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
     }
 
+    private function bridgeSecret($cfg = null)
+    {
+        $secret = trim((string)(getenv('NOS_WA_BRIDGE_SECRET') ?: getenv('WA_BRIDGE_SECRET') ?: ($cfg->bridge_secret ?? '')));
+        if ($secret === '') {
+            static $dotenv = null;
+            if ($dotenv === null) {
+                $envPath = FCPATH . '.env';
+                $dotenv = is_file($envPath) ? parse_ini_file($envPath, false, INI_SCANNER_RAW) : [];
+                if (!is_array($dotenv)) $dotenv = [];
+            }
+            $secret = trim((string)($dotenv['NOS_WA_BRIDGE_SECRET'] ?? $dotenv['WA_BRIDGE_SECRET'] ?? ''));
+        }
+        if ($secret === '') throw new RuntimeException('Secret WA Bridge belum dikonfigurasi.');
+        return $secret;
+    }
+
+    private function bridgeHeaders($cfg = null, bool $json = false)
+    {
+        $headers = ['X-Bridge-Secret: ' . $this->bridgeSecret($cfg)];
+        if ($json) $headers[] = 'Content-Type: application/json';
+        return $headers;
+    }
+
     public function getBridgeStatus()
     {
-        $url = $this->bridgeBaseUrl() . '/status?tenant=' . urlencode($this->currentTenant());
+        $cfg = $this->getConfig();
+        $url = $this->bridgeBaseUrl($cfg) . '/status?tenant=' . urlencode($this->currentTenant());
+        try {
+            $headers = $this->bridgeHeaders($cfg);
+        } catch (RuntimeException $e) {
+            return [
+                'ok' => false,
+                'running' => false,
+                'state' => 'stopped',
+                'qr' => null,
+                'user' => null,
+                'last_error' => $e->getMessage(),
+            ];
+        }
         $ch  = curl_init($url);
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 2,
             CURLOPT_TIMEOUT        => 3,
+            CURLOPT_HTTPHEADER     => $headers,
         ]);
         $raw  = curl_exec($ch);
         $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
@@ -57,6 +94,16 @@ class WhatsappGateway
                 $json['running'] = true;
                 return $json;
             }
+        }
+        if ($code === 401) {
+            return [
+                'ok' => false,
+                'running' => false,
+                'state' => 'unauthorized',
+                'qr' => null,
+                'user' => null,
+                'last_error' => 'Secret WA Bridge tidak cocok.',
+            ];
         }
         return [
             'ok'         => false,
@@ -88,11 +135,12 @@ class WhatsappGateway
     {
         $this->ensureBridgeDaemonRunning();
         $endpoint = $action === 'logout' ? '/logout' : '/connect';
-        $ch = curl_init($this->bridgeBaseUrl() . $endpoint);
+        $cfg = $this->getConfig();
+        $ch = curl_init($this->bridgeBaseUrl($cfg) . $endpoint);
         curl_setopt_array($ch, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => json_encode(['tenant' => $this->currentTenant()]),
-            CURLOPT_HTTPHEADER     => ['Content-Type: application/json'],
+            CURLOPT_HTTPHEADER     => $this->bridgeHeaders($cfg, true),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_TIMEOUT        => 5,
         ]);
@@ -134,13 +182,10 @@ class WhatsappGateway
     {
         $payload = json_encode(['tenant' => $this->currentTenant(), 'to' => $phone, 'message' => $message], JSON_UNESCAPED_UNICODE);
         $ch = curl_init($this->bridgeBaseUrl($cfg) . '/send');
-        $headers=['Content-Type: application/json'];
-        $secret=trim((string)(getenv('NOS_WA_BRIDGE_SECRET')?:($cfg->bridge_secret ?? '')));
-        if($secret!=='' )$headers[]='X-Bridge-Secret: '.$secret;
         curl_setopt_array($ch, [
             CURLOPT_POST           => true,
             CURLOPT_POSTFIELDS     => $payload,
-            CURLOPT_HTTPHEADER     => $headers,
+            CURLOPT_HTTPHEADER     => $this->bridgeHeaders($cfg, true),
             CURLOPT_RETURNTRANSFER => true,
             CURLOPT_CONNECTTIMEOUT => 3,
             CURLOPT_TIMEOUT        => 10,

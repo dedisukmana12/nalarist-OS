@@ -17,11 +17,25 @@ class Api_v1 extends CI_Controller
     public function __construct()
     {
         parent::__construct();
+        $this->enforceImpersonationExpiry();
         $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Bk_authorization', null, 'bk_auth');
         $this->load->model('Bk_audit_model', 'bk_audit');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Settings_service', null, 'settings_service');
+    }
+
+    protected function enforceImpersonationExpiry(): void
+    {
+        $ownerId=(int)$this->session->userdata('nos_saas_impersonation_owner_id');
+        $expiresAt=(int)$this->session->userdata('nos_saas_impersonation_expires_at');
+        if($ownerId<=0||$expiresAt<=0||$expiresAt>time())return;
+        $this->ion_auth->logout();
+        $this->session->sess_destroy();
+        $this->output->set_status_header(401)->set_content_type('application/json')
+            ->set_output(json_encode(['success'=>false,'code'=>'IMPERSONATION_EXPIRED','message'=>'Sesi impersonasi telah berakhir.']))
+            ->_display();
+        exit;
     }
 
     // ------------------------------------------------------------------
@@ -53,6 +67,115 @@ class Api_v1 extends CI_Controller
     // ------------------------------------------------------------------
     // GET /api/v1/bootstrap
     // ------------------------------------------------------------------
+    public function impersonate_consume()
+    {
+        if($this->input->method()!=='get')$this->sendError(405,'METHOD_NOT_ALLOWED','Gunakan metode GET.');
+        $token=trim((string)$this->input->get('token'));
+        if($token===''||strlen($token)>4096)$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak valid.');
+        $parts=explode('.',$token);
+        if(count($parts)!==2)$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak valid.');
+
+        $secret=trim((string)(getenv('NOS_IMPERSONATION_HMAC_SECRET')?:$this->config->item('encryption_key')));
+        if(strlen($secret)<32)$this->sendError(503,'HANDOFF_UNAVAILABLE','Kunci HMAC impersonasi belum dikonfigurasi.');
+        $key=hash_hmac('sha256','saas-owner-impersonation-v1',$secret,true);
+        $signature=base64_decode(strtr($parts[1],'-_','+/').str_repeat('=',(4-strlen($parts[1])%4)%4),true);
+        $expected=hash_hmac('sha256',$parts[0],$key,true);
+        if($signature===false||!hash_equals($expected,$signature))$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak valid.');
+        $payloadJson=base64_decode(strtr($parts[0],'-_','+/').str_repeat('=',(4-strlen($parts[0])%4)%4),true);
+        $payload=$payloadJson===false?null:json_decode($payloadJson,true);
+        if(!is_array($payload)
+            ||(int)($payload['tenant_id']??0)<=0
+            ||(int)($payload['owner_id']??0)<=0
+            ||!preg_match('/^[a-f0-9]{32}$/',(string)($payload['jti']??''))
+            ||!preg_match('/^[A-Za-z0-9_]+$/',(string)($payload['db_name']??''))
+            ||!is_numeric($payload['iat']??null)
+            ||!is_numeric($payload['exp']??null)
+            ||(int)$payload['iat']>time()
+            ||(int)$payload['exp']<=time()
+            ||(int)$payload['exp']>(int)$payload['iat']+1800){
+            $this->sendError(401,'HANDOFF_EXPIRED','Token handoff tidak valid atau telah kedaluwarsa.');
+        }
+        if((string)$this->db->database!==(string)$payload['db_name'])$this->sendError(401,'HANDOFF_TENANT_MISMATCH','Token handoff bukan untuk tenant ini.');
+
+        $host=defined('NOS_DB_HOST')?NOS_DB_HOST:'localhost';
+        $user=defined('NOS_DB_USER')?NOS_DB_USER:'nos_app';
+        $pass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';
+        $db=defined('NOS_MASTER_DB')?NOS_MASTER_DB:'nos_saas_master';
+        $master=$this->load->database(['dsn'=>'','hostname'=>$host,'username'=>$user,'password'=>$pass,'database'=>$db,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
+        if(!$this->handoffHostMatchesTenant($master,(int)$payload['tenant_id']))$this->sendError(401,'HANDOFF_TENANT_MISMATCH','Token handoff tidak berlaku pada domain tenant ini.');
+        $masterQuery=$master->query('SELECT * FROM saas_impersonation_handoffs WHERE token_hash = ? LIMIT 1',[hash('sha256',$token)]);
+        if(!$masterQuery)$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak dikenal.');
+        $record=$masterQuery->row();
+        if(!$record)$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak dikenal.');
+        if($record->used_at!==null)$this->sendError(403,'HANDOFF_REUSED','Token handoff sudah digunakan.');
+        if(strtotime((string)$record->expires_at)<=time())$this->sendError(401,'HANDOFF_EXPIRED','Token handoff telah kedaluwarsa.');
+        if((int)$record->tenant_id!==(int)$payload['tenant_id']
+            ||(int)$record->owner_id!==(int)$payload['owner_id']
+            ||(string)$record->db_name!==(string)$payload['db_name']){
+            $this->sendError(401,'HANDOFF_INVALID','Data token handoff tidak sesuai.');
+        }
+
+        $users=$this->ion_auth->users()->result();
+        $admin=null;
+        foreach($users as$candidate){
+            if((int)($candidate->active??0)===1&&$this->ion_auth->in_group('admin',(int)$candidate->id)){
+                $admin=$candidate;
+                break;
+            }
+        }
+        if(!$admin)$this->sendError(403,'ADMIN_UNAVAILABLE','Akun Admin tenant yang aktif tidak ditemukan.');
+
+        if(!$master->trans_begin())$this->sendError(503,'HANDOFF_UNAVAILABLE','Penyimpanan token handoff tidak tersedia.');
+        $locked=$master->query('SELECT used_at,expires_at FROM saas_impersonation_handoffs WHERE token_hash = ? LIMIT 1 FOR UPDATE',[hash('sha256',$token)]);
+        $lockedRow=$locked?$locked->row():null;
+        if(!$lockedRow||$lockedRow->used_at!==null||strtotime((string)$lockedRow->expires_at)<=time()){
+            $master->trans_rollback();
+            $this->sendError($lockedRow&&$lockedRow->used_at!==null?403:401,$lockedRow&&$lockedRow->used_at!==null?'HANDOFF_REUSED':'HANDOFF_EXPIRED','Token handoff tidak valid, kedaluwarsa, atau sudah digunakan.');
+        }
+        $master->where('token_hash',hash('sha256',$token))->where('used_at IS NULL',null,false)
+            ->update('saas_impersonation_handoffs',['used_at'=>date('Y-m-d H:i:s')]);
+        if($master->affected_rows()!==1||!$master->trans_status()){
+            $master->trans_rollback();
+            $this->sendError(403,'HANDOFF_REUSED','Token handoff sudah digunakan.');
+        }
+        if(!$master->trans_commit())$this->sendError(503,'HANDOFF_UNAVAILABLE','Token handoff gagal dikonsumsi.');
+
+        $this->session->sess_regenerate(true);
+        $this->load->model('ion_auth_model');
+        $this->ion_auth_model->set_session($admin);
+        $this->session->set_userdata([
+            'nos_saas_impersonation_owner_id'=>(int)$payload['owner_id'],
+            'nos_saas_impersonation_tenant_id'=>(int)$payload['tenant_id'],
+            'nos_saas_impersonation_expires_at'=>(int)$payload['exp'],
+        ]);
+        $this->config->set_item('sess_expiration',1800);
+        $this->output->set_status_header(302)->set_header('Location: '.base_url('app/'))
+            ->set_header('Cache-Control: no-store, no-cache, must-revalidate')
+            ->set_output('')->_display();
+        exit;
+    }
+
+    protected function handoffHostMatchesTenant($master,int $tenantId): bool
+    {
+        if(!$master->table_exists('saas_domains'))return false;
+        $fields=$master->list_fields('saas_domains');
+        $domainColumn=null;$primaryColumn=null;$activeColumn=null;
+        foreach(['domain','hostname','domain_name','fqdn']as$field)if(in_array($field,$fields,true)){$domainColumn=$field;break;}
+        foreach(['is_primary','is_primary_domain','primary']as$field)if(in_array($field,$fields,true)){$primaryColumn=$field;break;}
+        foreach(['status','ssl_status','is_active','active','is_verified','verified']as$field)if(in_array($field,$fields,true)){$activeColumn=$field;break;}
+        if(!$domainColumn||!$primaryColumn||!$activeColumn||!in_array('tenant_id',$fields,true))return false;
+        $rawHost=(string)($_SERVER['HTTP_HOST']??'');
+        $host=strtolower((string)parse_url('https://'.$rawHost,PHP_URL_HOST));
+        if($host==='')return false;
+        $isStatusColumn=in_array($activeColumn,['status','ssl_status'],true);
+        $domainColumn=$master->protect_identifiers($domainColumn);
+        $primaryColumn=$master->protect_identifiers($primaryColumn);
+        $activeColumn=$master->protect_identifiers($activeColumn);
+        $activeCondition=$isStatusColumn?"{$activeColumn} = 'active'":"{$activeColumn} = 1";
+        $query=$master->query("SELECT 1 FROM saas_domains WHERE tenant_id = ? AND {$domainColumn} = ? AND {$primaryColumn} = 1 AND {$activeCondition} LIMIT 1",[$tenantId,$host]);
+        return $query&&$query->num_rows()>0;
+    }
+
     public function bootstrap()
     {
         $user = $this->requireAuth();

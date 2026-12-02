@@ -88,6 +88,8 @@ checkB18('WA spintax creates varied greeting',$expanded!==$spintax||str_contains
 
 $hasTls=1;$gwFile=file_get_contents(__DIR__.'/../application/libraries/WhatsappGateway.php');
 checkB18('WA cloud gateway enables TLS verify',str_contains($gwFile,'CURLOPT_SSL_VERIFYPEER => true')&&str_contains($gwFile,'CURLOPT_SSL_VERIFYHOST => 2'));
+$bridgeFile=(string)file_get_contents(__DIR__.'/../wa_bridge/server.js');
+checkB18('WA bridge uses timing-safe secret validation',str_contains($bridgeFile,'crypto.timingSafeEqual')&&str_contains($bridgeFile,"req.headers['x-bridge-secret']")&&str_contains($bridgeFile,'sendJson(res, 401')&&str_contains($gwFile,'X-Bridge-Secret: '));
 
 $loginMobile=apiB18('owner','POST','/saasowner/login',['username'=>'owner','password'=>'invalid']);
 $register=apiB18('owner','POST','/mobile/device/register',['user_id'=>999999,'device_token'=>'B18-FCM-TOKEN','app_role'=>'owner']);
@@ -104,6 +106,20 @@ $backupPath=$snapshotPath!==''?dirname(__DIR__).'/'.ltrim($snapshotPath,'/'):'';
 if($backupPath!==''){$created['backup_files'][]=$backupPath;$created['backup_files'][]=$backupPath.'.manifest.json';}
 $dumpVerified=$backupManifest&&preg_match('/\.sql$/',$snapshotPath)===1&&($backupManifest['snapshot_verified']??false)===true&&(int)($backupManifest['size_bytes']??0)>0&&preg_match('/^[a-f0-9]{64}$/i',(string)($backupManifest['sha256']??''))===1;
 checkB18('Per-tenant backup contains a verified SQL dump',in_array($backup['code'],[200,201],true)&&$dumpVerified,$backup['body']);
+$sensitiveManifest=is_array($backupManifest)?($backupManifest['sensitive_archive']??null):null;
+$sensitiveRelative=is_array($sensitiveManifest)?(string)($sensitiveManifest['path']??''):'';
+$sensitivePath=$sensitiveRelative!==''?dirname(__DIR__).'/'.ltrim($sensitiveRelative,'/'):'';
+if($sensitivePath!=='')$created['backup_files'][]=$sensitivePath;
+$envValues=parse_ini_file(__DIR__.'/../.env',false,INI_SCANNER_RAW)?:[];
+$maintenanceFile=(string)file_get_contents(__DIR__.'/../application/libraries/Maintenance_automation_service.php');
+$encryptionImplemented=str_contains($maintenanceFile,"openssl_encrypt(")&&str_contains($maintenanceFile,"'aes-256-gcm'")&&str_contains($maintenanceFile,'plaintext_verified');
+$manifestText=json_encode($sensitiveManifest,JSON_UNESCAPED_SLASHES);
+$manifestHasNoKey=is_string($manifestText);
+foreach(['NOS_BACKUP_ENCRYPTION_KEY','BACKUP_ENCRYPTION_KEY']as$key){
+ $value=(string)($envValues[$key]??'');
+ if(strlen($value)>=8&&strpos((string)$manifestText,$value)!==false)$manifestHasNoKey=false;
+}
+checkB18('Sensitive config and bridge sessions are AES-256-GCM encrypted',is_array($sensitiveManifest)&&($sensitiveManifest['encrypted']??false)===true&&($sensitiveManifest['cipher']??'')==='AES-256-GCM'&&($sensitiveManifest['plaintext_verified']??false)===true&&($sensitiveManifest['file_mode']??0)===0600&&$encryptionImplemented&&$manifestHasNoKey);
 $cleanup=apiB18('owner','POST','/saasowner/maintenance/cleanup',['older_than_days'=>14]);
 checkB18('Maintenance cleanup log >14d executed',($cleanup['code']===200)&&isset($cleanup['json']['data']['cutoff']),$cleanup['body']);
 $dbreq=apiB18('owner','POST','/saasowner/maintenance/dbclear/request',['tenant_id'=>$demoTenant]);

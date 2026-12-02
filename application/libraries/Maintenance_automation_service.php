@@ -89,17 +89,20 @@ class Maintenance_automation_service
             throw new RuntimeException('Catatan job backup gagal dibuat.');
         }
         $jobId=(int)$this->master->insert_id();
+        $dumpPath=null;$manifestPath=null;$sensitiveArchive=null;
         try{
             $safeLabel=preg_replace('/[^A-Za-z0-9_-]/','_',$label)?:'database';
             $dumpPath=$this->dumpDatabase($dbName,$dir,$safeLabel);
             $size=filesize($dumpPath);$sha256=hash_file('sha256',$dumpPath);
             if(!is_file($dumpPath)||$size===false||$size<=0||$sha256===false)throw new RuntimeException('Ukuran atau checksum dump tidak dapat diverifikasi.');
+            $sensitiveArchive=$this->backupSensitiveFiles($dir,$safeLabel);
             $manifest=[
                 'tenant_id'=>$tenantId,'db_name'=>$dbName,'created_at'=>date('Y-m-d H:i:s'),
                 'snapshot'=>str_replace(FCPATH,'',$dumpPath),'mode'=>'mysqldump --single-transaction',
                 'snapshot_verified'=>true,'size_bytes'=>(int)$size,'sha256'=>$sha256,
                 'storage'=>'local_only','retention_applied'=>false,'restore_verified'=>false,'r2_uploaded'=>false,
             ];
+            if($sensitiveArchive)$manifest['sensitive_archive']=$sensitiveArchive;
             $manifestPath=$dumpPath.'.manifest.json';
             $json=json_encode($manifest,JSON_PRETTY_PRINT|JSON_UNESCAPED_UNICODE);
             if($json===false||file_put_contents($manifestPath,$json,LOCK_EX)===false)throw new RuntimeException('Manifest backup gagal ditulis.');
@@ -110,6 +113,9 @@ class Maintenance_automation_service
             if(!$updated)throw new RuntimeException('Status job backup gagal diperbarui.');
             return$manifest;
         }catch(Throwable$e){
+            if($sensitiveArchive&&isset($sensitiveArchive['path']))@unlink(FCPATH.ltrim((string)$sensitiveArchive['path'],'/'));
+            if($manifestPath&&is_file($manifestPath))@unlink($manifestPath);
+            if($dumpPath&&is_file($dumpPath))@unlink($dumpPath);
             $this->master->where('id',$jobId)->update('saas_maintenance_jobs',[
                 'status'=>'failed','error_text'=>mb_substr($e->getMessage(),0,4000),'completed_at'=>date('Y-m-d H:i:s'),
             ]);
@@ -167,6 +173,76 @@ class Maintenance_automation_service
         }finally{
             @unlink($credentialFile);
         }
+    }
+
+    protected function backupEncryptionKey(): string
+    {
+        $secret=trim((string)(getenv('NOS_BACKUP_ENCRYPTION_KEY')?:getenv('BACKUP_ENCRYPTION_KEY')));
+        if($secret===''&&is_file(FCPATH.'.env')){
+            $contents=file_get_contents(FCPATH.'.env');
+            if($contents!==false&&preg_match('/^\s*(?:export\s+)?(?:NOS_BACKUP_ENCRYPTION_KEY|BACKUP_ENCRYPTION_KEY)\s*=\s*(.*?)\s*$/m',$contents,$match)){
+                $secret=trim(preg_replace('/^([\'"])(.*)\1$/','$2',$match[1]));
+            }
+        }
+        if($secret===''&&isset($this->ci->config))$secret=trim((string)$this->ci->config->item('encryption_key'));
+        if($secret==='')throw new RuntimeException('Kunci enkripsi backup belum dikonfigurasi.');
+        return hash('sha256',$secret,true);
+    }
+
+    protected function backupSensitiveFiles(string$dir,string$label):?array
+    {
+        $files=[];
+        $envPath=FCPATH.'.env';
+        if(is_file($envPath)&&!is_link($envPath))$files['.env']=file_get_contents($envPath);
+        $authDir=FCPATH.'wa_bridge/auth_info';
+        if(is_dir($authDir)){
+            $iterator=new RecursiveIteratorIterator(
+                new RecursiveDirectoryIterator($authDir,FilesystemIterator::SKIP_DOTS),
+                RecursiveIteratorIterator::LEAVES_ONLY
+            );
+            foreach($iterator as$file){
+                if(!$file->isFile()||$file->isLink())continue;
+                $relative=substr($file->getPathname(),strlen(FCPATH));
+                $contents=file_get_contents($file->getPathname());
+                if($contents===false)throw new RuntimeException('File sesi bridge gagal dibaca untuk enkripsi backup.');
+                $files[$relative]=$contents;
+            }
+        }
+        if(!$files)return null;
+        foreach($files as$content)if($content===false)throw new RuntimeException('File konfigurasi gagal dibaca untuk enkripsi backup.');
+
+        $plaintext=json_encode(array_map(static function($content){return base64_encode($content);},$files),JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR);
+        $nonce=random_bytes(12);$tag='';
+        $ciphertext=openssl_encrypt($plaintext,'aes-256-gcm',$this->backupEncryptionKey(),OPENSSL_RAW_DATA,$nonce,$tag,'NOS-MAINT-BACKUP-v1');
+        if($ciphertext===false||strlen($tag)!==16)throw new RuntimeException('Enkripsi AES-256-GCM untuk file sensitif gagal.');
+        $path=$dir.'/'.$label.'-sensitive-'.date('Ymd-His').'-'.bin2hex(random_bytes(4)).'.enc';
+        $payload='NOSENC1'.$nonce.$tag.$ciphertext;
+        $oldMask=umask(0077);
+        try{$written=file_put_contents($path,$payload,LOCK_EX);}finally{umask($oldMask);}
+        if($written===false)throw new RuntimeException('Arsip sensitif terenkripsi gagal ditulis.');
+        if(!@chmod($path,0600)){@unlink($path);throw new RuntimeException('Izin arsip sensitif gagal diamankan.');}
+        $storedPayload=file_get_contents($path);$mode=fileperms($path)&0777;
+        if($storedPayload===false||!str_starts_with($storedPayload,'NOSENC1')||$mode!==0600){
+            @unlink($path);
+            throw new RuntimeException('Verifikasi enkripsi atau permission arsip sensitif gagal.');
+        }
+        foreach($files as$content){
+            if(strlen($content)>=8&&strpos($storedPayload,$content)!==false){
+                @unlink($path);
+                throw new RuntimeException('Arsip sensitif masih mengandung plaintext.');
+            }
+        }
+        $sha256=hash_file('sha256',$path);$size=filesize($path);
+        if($sha256===false||$size===false)throw new RuntimeException('Verifikasi arsip sensitif gagal.');
+        return[
+            'path'=>str_replace(FCPATH,'',$path),
+            'encrypted'=>true,
+            'cipher'=>'AES-256-GCM',
+            'plaintext_verified'=>true,
+            'file_mode'=>$mode,
+            'size_bytes'=>(int)$size,
+            'sha256'=>$sha256,
+        ];
     }
     protected function enqueueOwnerMorningReport(int$count):void
     {

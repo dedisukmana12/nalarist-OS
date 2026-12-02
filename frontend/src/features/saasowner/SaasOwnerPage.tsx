@@ -197,12 +197,13 @@ function Ringkasan({data,owner}:{data:Bootstrap['overview'];owner:boolean}){
 function TenantActions({tenantId,primaryDomain,owner,reason}:{tenantId:number;primaryDomain:string|null;owner:boolean;reason:string}){
   const appUrl=schoolAppUrl(primaryDomain)
   const impersonate=useMutation({
-    mutationFn:()=>apiFetch('/saasowner/impersonate',{method:'POST',body:{tenant_id:tenantId,reason}}),
-    onSuccess:()=>{if(appUrl)window.location.assign(appUrl)},
+    mutationFn:(handoffTab:Window|null)=>apiFetch<{handoff_url:string}>('/saasowner/impersonate',{method:'POST',body:{tenant_id:tenantId,reason}}).then(result=>({result,handoffTab})),
+    onSuccess:({result,handoffTab})=>{if(handoffTab)handoffTab.location.replace(result.data.handoff_url)},
+    onError:(_error,handoffTab)=>handoffTab?.close(),
   })
   return <div className="flex flex-wrap items-center gap-2">
     <Button size="sm" variant="outline" disabled={!appUrl} onClick={()=>{if(appUrl)window.open(appUrl,'_blank','noopener,noreferrer')}}>Buka Sekolah ↗</Button>
-    {owner&&<Button size="sm" variant="danger" disabled={!appUrl||impersonate.isPending} onClick={()=>impersonate.mutate()}>{impersonate.isPending?'Menyiapkan akses…':'Masuk Admin (Impersonate)'}</Button>}
+    {owner&&<Button size="sm" variant="danger" disabled={!appUrl||impersonate.isPending} onClick={()=>{const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;impersonate.mutate(tab)}}>{impersonate.isPending?'Menyiapkan akses…':'Masuk Admin (Impersonate)'}</Button>}
     {impersonate.error&&<span role="alert" className="text-xs text-red-300">{(impersonate.error as Error).message}</span>}
   </div>
 }

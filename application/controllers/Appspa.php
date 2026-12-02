@@ -14,6 +14,14 @@ class Appspa extends CI_Controller
 
     public function index()
     {
+        $impersonationOwner=(int)$this->session->userdata('nos_saas_impersonation_owner_id');
+        $impersonationExpiry=(int)$this->session->userdata('nos_saas_impersonation_expires_at');
+        if($impersonationOwner>0&&$impersonationExpiry>0&&$impersonationExpiry<=time()){
+            $this->ion_auth->logout();
+            $this->session->sess_destroy();
+            redirect('auth');
+            return;
+        }
         $requestPath = trim((string)parse_url((string)($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH), '/');
         $isPublicOrOwner = strpos($requestPath, 'app/public') !== false
             || strpos($requestPath, 'app/saasowner') !== false

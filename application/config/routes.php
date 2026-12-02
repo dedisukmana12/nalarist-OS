@@ -138,6 +138,7 @@ $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
+$route['api/v1/impersonate/consume'] = 'api_v1/impersonate_consume';
 $route['api/v1/mobile/device/register'] = 'api_v1_mobile/register';
 $route['api/v1/mobile/device/guard'] = 'api_v1_mobile/guard';
 

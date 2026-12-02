@@ -13,8 +13,39 @@ class Saas_accounting_service
         $host=defined('NOS_DB_HOST')?NOS_DB_HOST:'localhost';$user=defined('NOS_DB_USER')?NOS_DB_USER:'nos_app';$pass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';$db=defined('NOS_MASTER_DB')?NOS_MASTER_DB:'nos_saas_master';
         $this->master=$this->ci->load->database(['dsn'=>'','hostname'=>$host,'username'=>$user,'password'=>$pass,'database'=>$db,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
         $this->backoffice=$this->ci->saas_backoffice;
-        $this->ensureTables();
-        $this->seedCoa();
+        $this->setupSchema();
+    }
+
+    public function setupSchema(): void
+    {
+        if (!$this->master->table_exists('saas_master_schema_versions')) {
+            if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_master_schema_versions (
+                component VARCHAR(40) NOT NULL,
+                version INT UNSIGNED NOT NULL,
+                applied_at DATETIME NOT NULL,
+                PRIMARY KEY(component)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+                throw new RuntimeException('Tabel versi skema SaaS master gagal dibuat.');
+            }
+        }
+        $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'accounting'])->row();
+        if ($version && (int)$version->version >= 1) return;
+        $lockName='nos_saas_accounting_schema';
+        $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
+        if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS accounting tidak tersedia.');
+        try{
+            $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'accounting'])->row();
+            if ($version && (int)$version->version >= 1) return;
+            $this->ensureTables();
+            $this->seedCoa();
+            if(!$this->master->replace('saas_master_schema_versions', [
+                'component' => 'accounting',
+                'version' => 1,
+                'applied_at' => date('Y-m-d H:i:s'),
+            ]))throw new RuntimeException('Versi skema SaaS accounting gagal dicatat.');
+        }finally{
+            $this->master->query('SELECT RELEASE_LOCK(?)',[$lockName]);
+        }
     }
 
     protected function ensureTables(): void
@@ -541,8 +572,6 @@ class Saas_accounting_service
         $ym=$period?:date('Y-m');
         $rows=$this->master->select('SUM(total_amount) omzet')->from('saas_invoices_b2b')->where('status','paid')->where('paid_at LIKE',$ym.'%')->get()->row();
         $gross=round((float)($rows->omzet??0),2);$tax=round($gross*0.005,2);
-        $row=$this->master->get_where('saas_tax_recap',['ym'=>$ym])->row();
-        if(!$row)$this->master->insert('saas_tax_recap',['ym'=>$ym,'gross_revenue'=>$gross,'tax_rate'=>0.5,'tax_amount'=>$tax,'status'=>'draft']);
         return['period'=>$ym,'gross_revenue'=>$gross,'tax_rate_percent'=>0.5,'tax_amount'=>$tax];
     }
 

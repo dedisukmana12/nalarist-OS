@@ -20,9 +20,9 @@ $master->exec("CREATE TABLE IF NOT EXISTS saas_owner_users (id INT UNSIGNED NOT 
 $fails=0;$cookies=[];$tokens=[];$created=[];
 $created['test_tenant_id']=$tenantId;
 $created['original_tenant_status']=$testTenant['status']??null;
-function reqB17($role,$method,$path,$body=null){
+function reqB17($role,$method,$path,$body=null,$requestHost=null){
  global$domain,$ownerDomain,$cookies,$tokens;if(!isset($cookies[$role]))$cookies[$role]=sys_get_temp_dir().'/nos_b17_'.$role.'_'.getmypid().'.txt';
- $requestDomain=str_starts_with($path,'/api/v1/saasowner/')||in_array($path,['/auth','/auth/cek_login'],true)?$ownerDomain:$domain;
+ $requestDomain=$requestHost?:((str_starts_with($path,'/api/v1/saasowner/')||in_array($path,['/auth','/auth/cek_login'],true))?$ownerDomain:$domain);
  $headers=['Accept: application/json'];if($body!==null&&isset($tokens[$role])&&$tokens[$role])$headers[]='X-CSRF-TOKEN: '.$tokens[$role];
  $ch=curl_init('https://'.$requestDomain.$path);$opt=[CURLOPT_RESOLVE=>[$requestDomain.':443:127.0.0.1'],CURLOPT_SSL_VERIFYPEER=>false,CURLOPT_SSL_VERIFYHOST=>false,CURLOPT_RETURNTRANSFER=>true,CURLOPT_HEADER=>true,CURLOPT_COOKIEJAR=>$cookies[$role],CURLOPT_COOKIEFILE=>$cookies[$role],CURLOPT_CUSTOMREQUEST=>$method,CURLOPT_TIMEOUT=>120];
  if($body!==null){$opt[CURLOPT_POSTFIELDS]=json_encode($body);$headers[]='Content-Type: application/json';}$opt[CURLOPT_HTTPHEADER]=$headers;curl_setopt_array($ch,$opt);$res=curl_exec($ch);$code=(int)curl_getinfo($ch,CURLINFO_HTTP_CODE);$hs=(int)curl_getinfo($ch,CURLINFO_HEADER_SIZE);curl_close($ch);$text=substr((string)$res,$hs);$json=json_decode($text,true);if(isset($json['meta']['csrf_token']))$tokens[$role]=$json['meta']['csrf_token'];return['code'=>$code,'json'=>$json,'body'=>$text];
@@ -44,6 +44,7 @@ $cleanup=function()use(&$created,&$cookies,$master,$tenantPdo){
  try{$master->exec("DELETE FROM saas_crm_timeline WHERE note LIKE '%B17%'");}catch(Throwable$e){}
  try{$master->exec("DELETE FROM saas_leads WHERE nama_sekolah LIKE 'B17%' OR nama_pic LIKE 'B17%'");}catch(Throwable$e){}
  try{$master->exec("DELETE FROM saas_partners WHERE code LIKE 'B17%' OR nama LIKE 'B17%'");}catch(Throwable$e){}
+ foreach($created['handoff_hashes']??[]as$hash)$master->prepare('DELETE FROM saas_impersonation_handoffs WHERE token_hash=?')->execute([$hash]);
  foreach($cookies as$c)if(is_file($c))@unlink($c);
 };register_shutdown_function($cleanup);
 
@@ -140,7 +141,6 @@ checkB17('PPh Final UMKM 0.5% accurate',($tax['code']===200)&&isset($tax['json']
 
 $impact=apiB17('owner','GET','/saasowner/impact-report?tenant_id='.$tenantId);
 checkB17('Owner impact report generated',$impact['code']===200&&isset($impact['json']['data']['presensi_tercatat']),$impact['body']);
-checkB17('Owner impersonate audit creates nonce',apiB17('owner','POST','/saasowner/impersonate',['tenant_id'=>$tenantId,'reason'=>'B17 support audit'])['code']===200);
 checkB17('Owner migration runner report available',apiB17('owner','POST','/saasowner/migration/run',['tenant_id'=>$tenantId,'reason'=>'B17 migration audit'])['code']===200);
 checkB17('Two-stage grace_warning accepted',apiB17('owner','POST','/saasowner/suspend',['tenant_id'=>$tenantId,'action'=>'grace_warning'])['code']===200);
 $statusQuery=$master->prepare('SELECT status FROM saas_tenants WHERE id=?');
@@ -156,6 +156,51 @@ checkB17('soft_readonly allows GET data reads',$readOnlyGet['code']===200,$readO
 $readOnlyPost=reqB17('readonly','POST','/api/v1/public/saas/leads',['nama_sekolah'=>'B17 Readonly Block','nama_pic'=>'B17','no_wa'=>'081234567890']);
 checkB17('soft_readonly rejects writes with TENANT_READONLY',$readOnlyPost['code']===403&&($readOnlyPost['json']['code']??null)==='TENANT_READONLY',$readOnlyPost['body']);
 checkB17('Two-stage active recovery accepted',apiB17('owner','POST','/saasowner/suspend',['tenant_id'=>$tenantId,'action'=>'active'])['code']===200);
+
+$handoff=apiB17('owner','POST','/saasowner/impersonate',['tenant_id'=>$tenantId,'reason'=>'B17 real browser handoff']);
+$handoffUrl=(string)($handoff['json']['data']['handoff_url']??'');
+$handoffHost=(string)parse_url($handoffUrl,PHP_URL_HOST);
+$handoffToken='';parse_str((string)parse_url($handoffUrl,PHP_URL_QUERY),$handoffQuery);$handoffToken=(string)($handoffQuery['token']??'');
+$handoffHash=hash('sha256',$handoffToken);
+if($handoffToken!=='')$created['handoff_hashes'][]=$handoffHash;
+$handoffPath=(string)parse_url($handoffUrl,PHP_URL_PATH).'?'.http_build_query(['token'=>$handoffToken]);
+$handoffConsume=$handoffUrl!==''?reqB17('handoff','GET',$handoffPath,null,$handoffHost):['code'=>0,'body'=>'handoff_url missing'];
+checkB17('Owner impersonation returns signed one-time 30-minute handoff',($handoff['code']===200)&&$handoffHost!==''&&$handoffToken!==''&&$handoffConsume['code']===302,$handoff['body']);
+$handoffBootstrap=$handoffHost!==''?reqB17('handoff','GET','/api/v1/bootstrap',null,$handoffHost):['code'=>0,'json'=>null,'body'=>'handoff host missing'];
+checkB17('Handoff establishes a valid tenant Admin session',$handoffBootstrap['code']===200&&($handoffBootstrap['json']['data']['user']['role']??null)==='admin',$handoffBootstrap['body']);
+$handoffReuse=$handoffHost!==''?reqB17('handoff','GET',$handoffPath,null,$handoffHost):['code'=>0,'body'=>'handoff host missing'];
+checkB17('Reused handoff token is rejected',$handoffReuse['code']===403,$handoffReuse['body']);
+
+$expiredHandoff=apiB17('owner','POST','/saasowner/impersonate',['tenant_id'=>$tenantId,'reason'=>'B17 expired handoff test']);
+$expiredUrl=(string)($expiredHandoff['json']['data']['handoff_url']??'');
+$expiredHost=(string)parse_url($expiredUrl,PHP_URL_HOST);
+$expiredToken='';parse_str((string)parse_url($expiredUrl,PHP_URL_QUERY),$expiredQuery);$expiredToken=(string)($expiredQuery['token']??'');
+if($expiredToken!==''){
+ $expiredHash=hash('sha256',$expiredToken);$created['handoff_hashes'][]=$expiredHash;
+ $master->prepare('UPDATE saas_impersonation_handoffs SET expires_at=? WHERE token_hash=?')->execute(['2000-01-01 00:00:00',$expiredHash]);
+}
+$expiredPath=(string)parse_url($expiredUrl,PHP_URL_PATH).'?'.http_build_query(['token'=>$expiredToken]);
+$expiredConsume=$expiredHost!==''?reqB17('expiredhandoff','GET',$expiredPath,null,$expiredHost):['code'=>0,'body'=>'expired handoff missing'];
+checkB17('Expired signed handoff is rejected',$expiredConsume['code']===401,$expiredConsume['body']);
+
+$versionCount=(int)$master->query("SELECT COUNT(*) FROM saas_master_schema_versions WHERE component IN ('backoffice','accounting') AND version>=1")->fetchColumn();
+$snapshotTables=['saas_owner_audit_logs','saas_sop_checklists','saas_coa','saas_tax_recap','saas_partner_commissions'];
+$readSnapshot=[];foreach($snapshotTables as$table)$readSnapshot[$table]=(int)$master->query("SELECT COUNT(*) FROM `{$table}`")->fetchColumn();
+$readResponses=[
+ apiB17('owner','GET','/saasowner/bootstrap'),
+ apiB17('owner','GET','/saasowner/leads'),
+ apiB17('owner','GET','/saasowner/helpdesk'),
+ apiB17('owner','GET','/saasowner/partners'),
+ apiB17('owner','GET','/saasowner/commissions'),
+ apiB17('accounting','GET','/saasowner/reports/profit-loss'),
+ apiB17('accounting','GET','/saasowner/reports/balance-sheet'),
+ apiB17('accounting','GET','/saasowner/reports/tax'),
+ apiB17('accounting','GET','/saasowner/journals'),
+];
+$readStatuses=array_map(static fn($response)=>(int)$response['code'],$readResponses);
+$afterRead=[];foreach($snapshotTables as$table)$afterRead[$table]=(int)$master->query("SELECT COUNT(*) FROM `{$table}`")->fetchColumn();
+checkB17('Backoffice/accounting schema setup is version-gated',$versionCount===2);
+checkB17('GET read endpoints succeed without data mutation',!in_array(false,array_map(static fn($code)=>$code===200,$readStatuses),true)&&$readSnapshot===$afterRead,json_encode(['statuses'=>$readStatuses,'before'=>$readSnapshot,'after'=>$afterRead]));
 
 $audit=(int)$master->query("SELECT COUNT(*) c FROM saas_owner_audit_logs WHERE action='impersonate_tenant'")->fetchColumn();
 checkB17('Impersonate audit log persisted',$audit>=1);

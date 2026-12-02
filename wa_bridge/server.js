@@ -5,13 +5,37 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const pino = require('pino');
 
 const PORT = parseInt(process.env.WA_BRIDGE_PORT || '3105', 10);
 const HOST = process.env.WA_BRIDGE_HOST || '127.0.0.1';
 const BASE_AUTH_DIR = path.join(__dirname, 'auth_info');
 
+function loadBridgeSecret() {
+    let secret = String(process.env.NOS_WA_BRIDGE_SECRET || process.env.WA_BRIDGE_SECRET || '').trim();
+    if (!secret) {
+        try {
+            const envFile = path.join(__dirname, '..', '.env');
+            const contents = fs.readFileSync(envFile, 'utf8');
+            const match = contents.match(/^\s*(?:export\s+)?(?:NOS_WA_BRIDGE_SECRET|WA_BRIDGE_SECRET)\s*=\s*(.*?)\s*$/m);
+            if (match) secret = match[1].replace(/^(['"])(.*)\1$/, '$2').trim();
+        } catch (_) {}
+    }
+    if (secret) process.env.NOS_WA_BRIDGE_SECRET = secret;
+    return secret;
+}
+
+const BRIDGE_SECRET = loadBridgeSecret();
 const sessions = new Map();
+
+function hasValidBridgeSecret(req) {
+    if (!BRIDGE_SECRET) return true;
+    const supplied = String(req.headers['x-bridge-secret'] || '');
+    const expectedHash = crypto.createHash('sha256').update(BRIDGE_SECRET).digest();
+    const suppliedHash = crypto.createHash('sha256').update(supplied).digest();
+    return crypto.timingSafeEqual(expectedHash, suppliedHash) && supplied.length > 0;
+}
 
 function sanitizeTenant(t) {
     const clean = String(t || 'mabojongjati').toLowerCase().replace(/[^a-z0-9_-]/g, '');
@@ -119,6 +143,10 @@ function sendJson(res, code, data) {
 }
 
 const server = http.createServer(async (req, res) => {
+    if (!hasValidBridgeSecret(req)) {
+        return sendJson(res, 401, { ok: false, error: 'Secret bridge tidak valid.' });
+    }
+
     const parsed = new URL(req.url || '/', `http://${HOST}:${PORT}`);
     const url = parsed.pathname;
     const queryTenant = parsed.searchParams.get('tenant');

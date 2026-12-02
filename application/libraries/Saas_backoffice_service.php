@@ -16,10 +16,46 @@ class Saas_backoffice_service
         $pass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';
         $db=defined('NOS_MASTER_DB')?NOS_MASTER_DB:'nos_saas_master';
         $this->master=$this->ci->load->database(['dsn'=>'','hostname'=>$host,'username'=>$user,'password'=>$pass,'database'=>$db,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
-        $this->ensureTables();
+        $this->ensureMasterSchema();
     }
 
-    protected function ensureTables(): void
+    protected function ensureMasterSchemaVersionTable(): void
+    {
+        if (!$this->master->table_exists('saas_master_schema_versions')) {
+            if (!$this->master->query("CREATE TABLE IF NOT EXISTS saas_master_schema_versions (
+                component VARCHAR(40) NOT NULL,
+                version INT UNSIGNED NOT NULL,
+                applied_at DATETIME NOT NULL,
+                PRIMARY KEY(component)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4")) {
+                throw new RuntimeException('Tabel versi skema SaaS master gagal dibuat.');
+            }
+        }
+    }
+
+    public function ensureMasterSchema(): void
+    {
+        $this->ensureMasterSchemaVersionTable();
+        $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
+        if ($version && (int)$version->version >= 1) return;
+        $lockName='nos_saas_backoffice_schema';
+        $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
+        if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS backoffice tidak tersedia.');
+        try{
+            $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
+            if ($version && (int)$version->version >= 1) return;
+            $this->migrateMasterSchema();
+            if(!$this->master->replace('saas_master_schema_versions', [
+                'component' => 'backoffice',
+                'version' => 1,
+                'applied_at' => date('Y-m-d H:i:s'),
+            ]))throw new RuntimeException('Versi skema SaaS backoffice gagal dicatat.');
+        }finally{
+            $this->master->query('SELECT RELEASE_LOCK(?)',[$lockName]);
+        }
+    }
+
+    protected function migrateMasterSchema(): void
     {
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_owner_users (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -64,6 +100,16 @@ class Saas_backoffice_service
             details_json TEXT NULL,
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY(id), KEY idx_action_created(action,created_at), KEY idx_actor(actor_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_impersonation_handoffs (
+            token_hash CHAR(64) NOT NULL,
+            tenant_id INT UNSIGNED NOT NULL,
+            db_name VARCHAR(128) NOT NULL,
+            owner_id INT UNSIGNED NOT NULL,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(token_hash), KEY idx_handoff_expiry(expires_at), KEY idx_handoff_tenant(tenant_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_crm_contacts (
@@ -934,7 +980,6 @@ class Saas_backoffice_service
     public function commissionDashboard(object $actor): array
     {
         $this->assertRole($actor,['owner','accounting']);
-        $this->master->query("UPDATE saas_partner_commissions SET status = 'ready_to_payout' WHERE status = 'waiting_clearance' AND eligible_payout_at IS NOT NULL AND eligible_payout_at <= NOW()");
         $wallets=$this->master->query("
             SELECT p.id AS partner_id,p.nama,p.code,p.partner_type,p.payout_mode,p.saving_goal_label,p.payout_delay_days,
                 COUNT(DISTINCT CASE WHEN c.status <> 'cancelled' THEN c.tenant_id END) AS school_count,
@@ -953,12 +998,56 @@ class Saas_backoffice_service
     public function impersonate(object $actor,int $tenantId,string $reason): array
     {
         $this->assertRole($actor,['owner']);
-        if(trim($reason)==='')throw new RuntimeException('Alasan impersonate wajib dicatat.');
-        $tenant=$this->master->get_where('saas_tenants',['id'=>$tenantId])->row();
+        $reason=trim($reason);
+        if($reason==='')throw new RuntimeException('Alasan impersonate wajib dicatat.');
+        if($tenantId<=0)throw new RuntimeException('Tenant tidak valid.');
+        $tenant=null;
+        foreach($this->tenantsWithPrimaryDomain()as$candidate)if((int)$candidate->id===$tenantId){$tenant=$candidate;break;}
         if(!$tenant)throw new RuntimeException('Tenant tidak ditemukan.');
-        $this->audit($actor,'impersonate_tenant','tenant',(string)$tenantId,$reason,['kode_tenant'=>$tenant->kode_tenant,'db_name'=>$tenant->db_name]);
-        $nonce=bin2hex(random_bytes(16));
-        return['tenant_id'=>$tenantId,'kode_tenant'=>$tenant->kode_tenant,'db_name'=>$tenant->db_name,'support_nonce'=>$nonce,'expires_at'=>date('Y-m-d H:i:s',time()+900)];
+        $dbName=(string)$tenant->db_name;
+        if(!preg_match('/^[A-Za-z0-9_]+$/',$dbName))throw new RuntimeException('Nama database tenant tidak valid.');
+        $domain=(string)($tenant->primary_domain??'');
+        $parsed=parse_url(stripos($domain,'://')===false?'https://'.$domain:$domain);
+        $host=strtolower((string)($parsed['host']??''));
+        if($host===''||(!filter_var($host,FILTER_VALIDATE_IP)&&!preg_match('/^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i',$host))){
+            throw new RuntimeException('Domain utama tenant tidak valid untuk handoff.');
+        }
+
+        $issuedAt=time();
+        $expiresAt=$issuedAt+1800;
+        $jti=bin2hex(random_bytes(16));
+        $payload=[
+            'tenant_id'=>$tenantId,
+            'db_name'=>$dbName,
+            'owner_id'=>(int)$actor->id,
+            'jti'=>$jti,
+            'iat'=>$issuedAt,
+            'exp'=>$expiresAt,
+        ];
+        $encoded=rtrim(strtr(base64_encode(json_encode($payload,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)),'+/','-_'),'=');
+        $signature=rtrim(strtr(base64_encode(hash_hmac('sha256',$encoded,$this->impersonationHmacKey(),true)),'+/','-_'),'=');
+        $token=$encoded.'.'.$signature;
+        if(!$this->master->insert('saas_impersonation_handoffs',[
+            'token_hash'=>hash('sha256',$token),
+            'tenant_id'=>$tenantId,
+            'db_name'=>$dbName,
+            'owner_id'=>(int)$actor->id,
+            'expires_at'=>date('Y-m-d H:i:s',$expiresAt),
+        ]))throw new RuntimeException('Token handoff gagal disimpan.');
+        $this->audit($actor,'impersonate_tenant','tenant',(string)$tenantId,$reason,['kode_tenant'=>$tenant->kode_tenant,'db_name'=>$dbName,'jti_hash'=>hash('sha256',$jti),'expires_at'=>date('Y-m-d H:i:s',$expiresAt)]);
+        return[
+            'tenant_id'=>$tenantId,
+            'kode_tenant'=>$tenant->kode_tenant,
+            'expires_at'=>date('Y-m-d H:i:s',$expiresAt),
+            'handoff_url'=>'https://'.$host.'/api/v1/impersonate/consume?token='.rawurlencode($token),
+        ];
+    }
+
+    public function impersonationHmacKey(): string
+    {
+        $secret=trim((string)(getenv('NOS_IMPERSONATION_HMAC_SECRET')?:$this->ci->config->item('encryption_key')));
+        if(strlen($secret)<32)throw new RuntimeException('Kunci HMAC impersonasi minimal 32 karakter dan belum dikonfigurasi.');
+        return hash_hmac('sha256','saas-owner-impersonation-v1',$secret,true);
     }
 
     public function migrationRun(object $actor,array $input): array
