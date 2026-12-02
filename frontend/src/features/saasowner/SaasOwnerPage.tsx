@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Building2, Download, FileText, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, LogOut, MessageCircle, Search, ShieldCheck, Users } from 'lucide-react'
+import { Building2, Download, Eye, EyeOff, FileText, HeartHandshake, Landmark, LifeBuoy, LockKeyhole, LogOut, MessageCircle, Search, ShieldCheck, Users } from 'lucide-react'
 import { apiDownload, apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
 
 type Role='owner'|'accounting'|'staff_ops'
 const ownerSelectClass='border-slate-700 bg-slate-900 text-slate-100 [color-scheme:dark] [&>option]:bg-slate-900 [&>option]:text-slate-100'
 interface Actor {id:number;role:Role;nama:string}
+interface OwnerWhatsappUser {id:number;username:string;nama:string;role:Role;whatsapp:string}
 interface TenantSummary {id:number;kode_tenant:string;nama_sekolah:string;status:string;primary_domain:string|null}
 interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};tenants:TenantSummary[];churn_risk:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;last_activity:string|null}>;sop:Array<{sop_code:string;title:string;checklist_json:string}>}}
 interface TenantOptions {packages:Array<{id:number;nama:string;harga_bulanan:number}>;base_domain:string;wildcard_tls_ready:boolean}
@@ -20,13 +21,60 @@ export default function SaasOwnerPage(){
   const [logged,setLogged]=useState(false)
   const [username,setUsername]=useState('')
   const [password,setPassword]=useState('')
+  const [showPassword,setShowPassword]=useState(false)
   const [loginError,setLoginError]=useState('')
+  const [forgotOpen,setForgotOpen]=useState(false)
+  const [forgotStep,setForgotStep]=useState<1|2>(1)
+  const [forgotUsername,setForgotUsername]=useState('')
+  const [forgotWhatsapp,setForgotWhatsapp]=useState('')
+  const [forgotOtp,setForgotOtp]=useState('')
+  const [forgotNewPassword,setForgotNewPassword]=useState('')
+  const [forgotShowPassword,setForgotShowPassword]=useState(false)
+  const [forgotNotice,setForgotNotice]=useState('')
   const [tab,setTab]=useState('ringkasan')
   const boot=useQuery({queryKey:['saasowner-bootstrap'],queryFn:async()=> (await apiFetch<Bootstrap>('/saasowner/bootstrap',{redirectOnUnauthorized:false})).data,enabled:logged,retry:false})
   const login=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/login',{method:'POST',body:{username,password},redirectOnUnauthorized:false}),onSuccess:(r)=>{setLoginError('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})},onError:(err)=>{setLoginError((err as Error).message)}})
+  const requestPasswordReset=useMutation({mutationFn:()=>apiFetch<{sent:boolean}>('/saasowner/forgot-password/request',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp},redirectOnUnauthorized:false}),onSuccess:r=>{setForgotStep(2);setForgotNotice(r.message)},onError:()=>setForgotNotice('')})
+  const resetPassword=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/forgot-password/reset',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp,otp:forgotOtp,new_password:forgotNewPassword},redirectOnUnauthorized:false}),onSuccess:()=>{setForgotOpen(false);setForgotStep(1);setForgotNotice('');setForgotOtp('');setForgotNewPassword('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
   useEffect(()=>{if(!logged){void apiFetch<Bootstrap>('/saasowner/bootstrap',{redirectOnUnauthorized:false}).then(()=>setLogged(true)).catch(()=>{})}},[logged])
   if(!logged){
-    return <main className="min-h-screen bg-slate-950 p-4 text-slate-100"><div className="mx-auto mt-[12vh] max-w-md"><div className="mb-8 text-center"><div className="text-2xl font-black text-teal-nos">Nalarist OS</div><div className="text-xs text-slate-400 mt-1">Platform SaaS Manajemen Sekolah</div></div><Card className="bg-slate-900 p-6"><div className="mb-5 flex items-center gap-3"><ShieldCheck className="text-teal-400"/><div><div className="text-lg font-extrabold">SaaS Cockpit</div><div className="text-xs text-slate-400">Kantor Pusat • 3 Role Internal</div></div></div><div className="space-y-3"><Input value={username} onChange={(e)=>setUsername(e.target.value)} placeholder="Username internal" className="bg-slate-950"/><Input type="password" value={password} onChange={(e)=>setPassword(e.target.value)} placeholder="Password" className="bg-slate-950"/>{loginError&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loginError}</div>}{login.error&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{(login.error as Error).message}</div>}<Button className="w-full" disabled={login.isPending||!username||!password} onClick={()=>login.mutate()}><LockKeyhole size={14}/> Masuk Cockpit</Button></div></Card><div className="mt-6 text-center text-xs text-slate-400"><p>Demo sekolah: <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="text-teal-nos font-semibold hover:underline">demo.nos.mabojongjati.duckdns.org</a></p><p className="mt-2"><a href="https://nalarist-os.duckdns.org/app/public/landing" className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p></div></div></main>
+    return <main className="min-h-screen bg-slate-950 p-4 text-slate-100">
+      <div className="mx-auto mt-[12vh] max-w-md">
+        <div className="mb-8 text-center"><div className="text-2xl font-black text-teal-nos">Nalarist OS</div><div className="mt-1 text-xs text-slate-400">Platform SaaS Manajemen Sekolah</div></div>
+        <Card className="bg-slate-900 p-6">
+          <div className="mb-5 flex items-center gap-3"><ShieldCheck className="text-teal-400"/><div><div className="text-lg font-extrabold">SaaS Cockpit</div><div className="text-xs text-slate-400">Kantor Pusat • 3 Role Internal</div></div></div>
+          <div className="space-y-3">
+            <Input value={username} onChange={e=>setUsername(e.target.value)} placeholder="Username internal" className="bg-slate-950"/>
+            <div className="relative">
+              <Input type={showPassword?'text':'password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password" className="bg-slate-950 pr-10"/>
+              <button type="button" onClick={()=>setShowPassword(!showPassword)} aria-label={showPassword?'Sembunyikan password':'Tampilkan password'} className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-200"><span className="sr-only">{showPassword?'Sembunyikan password':'Tampilkan password'}</span>{showPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button>
+            </div>
+            {(loginError||login.error)&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loginError||(login.error as Error).message}</div>}
+            <Button className="w-full" disabled={login.isPending||!username||!password} onClick={()=>login.mutate()}><LockKeyhole size={14}/> Masuk Cockpit</Button>
+            <button type="button" className="w-full text-center text-sm font-medium text-teal-300 hover:text-teal-200" onClick={()=>{setForgotUsername(username);setForgotOpen(!forgotOpen);setForgotStep(1);setForgotNotice('')}}>Lupa Password?</button>
+            {forgotOpen&&<div className="space-y-3 rounded-xl border border-slate-700 bg-slate-950 p-4">
+              <div className="font-semibold">{forgotStep===1?'Reset password via WhatsApp':'Masukkan kode OTP'}</div>
+              {forgotStep===1?<>
+                <Input value={forgotUsername} onChange={e=>setForgotUsername(e.target.value)} autoComplete="username" placeholder="Username internal"/>
+                <Input value={forgotWhatsapp} onChange={e=>setForgotWhatsapp(e.target.value)} autoComplete="tel" placeholder="Nomor WhatsApp terdaftar (62851... / 0851...)"/>
+                <Button className="w-full" disabled={requestPasswordReset.isPending||!forgotUsername.trim()||!forgotWhatsapp.trim()} onClick={()=>{setForgotNotice('');requestPasswordReset.mutate()}}>{requestPasswordReset.isPending?'Mengirim kode…':'Kirim Kode OTP WhatsApp'}</Button>
+              </>:<>
+                <p className="text-xs text-slate-400">{forgotNotice||'Masukkan kode 6 digit yang dikirim ke WhatsApp terdaftar.'}</p>
+                <Input value={forgotOtp} onChange={e=>setForgotOtp(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" placeholder="Kode OTP 6 digit"/>
+                <div className="relative">
+                  <Input type={forgotShowPassword?'text':'password'} value={forgotNewPassword} onChange={e=>setForgotNewPassword(e.target.value)} autoComplete="new-password" placeholder="Password baru (minimal 8 karakter)" className="pr-10"/>
+                  <button type="button" onClick={()=>setForgotShowPassword(!forgotShowPassword)} aria-label={forgotShowPassword?'Sembunyikan password baru':'Tampilkan password baru'} className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-200"><span className="sr-only">{forgotShowPassword?'Sembunyikan password baru':'Tampilkan password baru'}</span>{forgotShowPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button>
+                </div>
+                <Button className="w-full" disabled={resetPassword.isPending||forgotOtp.length!==6||forgotNewPassword.length<8} onClick={()=>resetPassword.mutate()}>{resetPassword.isPending?'Mereset password…':'Reset Password & Masuk'}</Button>
+                <button type="button" className="w-full text-center text-xs text-slate-400 hover:text-slate-200" onClick={()=>{setForgotStep(1);setForgotNotice('');setForgotOtp('')}}>Kirim ulang / ubah nomor</button>
+              </>}
+              {(requestPasswordReset.error||resetPassword.error)&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{((resetPassword.error||requestPasswordReset.error) as Error).message}</div>}
+            </div>}
+          </div>
+        </Card>
+        <div className="mt-6 text-center text-xs text-slate-400"><p>Demo sekolah: <a href="https://demo.nos.mabojongjati.duckdns.org/auth" className="font-semibold text-teal-nos hover:underline">demo.nos.mabojongjati.duckdns.org</a></p><p className="mt-2"><a href="https://nalarist-os.duckdns.org/app/public/landing" className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p></div>
+      </div>
+    </main>
   }
   if(boot.isLoading)return <div className="p-8 text-sm text-slate-400">Memuat cockpit SaaS…</div>
   if(boot.error||!boot.data)return <div className="p-8 text-sm text-red-500">{(boot.error as Error|null)?.message||'Sesi tidak tersedia.'}</div>
@@ -552,6 +600,7 @@ function TeknisPanel({tenants}:{tenants:TenantSummary[]}){
   return <div className="grid gap-4 lg:grid-cols-2">
     <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Cockpit Teknis</CardHeader><div className="mt-3 space-y-2"><Input value={tenant} onChange={e=>setTenant(e.target.value)} placeholder="Tenant ID"/><Textarea value={reason} onChange={e=>setReason(e.target.value)} placeholder="Alasan support / migrasi"/><Button disabled={!reason||migrate.isPending} onClick={()=>migrate.mutate()} variant="outline">Schema Migration Runner</Button><Button disabled={!tenant||demo.isPending} onClick={()=>demo.mutate()} variant="outline">Reset & Isi Data Demo Sekolah Impian</Button><Button disabled={backup.isPending} onClick={()=>backup.mutate()} variant="outline">Backup Terisolasi</Button><Button disabled={cleanup.isPending} onClick={()=>cleanup.mutate()} variant="outline">Cleanup Log & Sampah &gt;14 Hari</Button></div></Card>
     <Card className="border-slate-800 bg-slate-900 p-4"><CardHeader>Graceful Suspend</CardHeader><SuspendControls/></Card>
+    <OwnerWhatsappPanel/>
     <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-2">
       <CardHeader>Tenant & Domain Utama Aktif</CardHeader>
       <div className="mt-2 divide-y divide-slate-800">
@@ -560,6 +609,26 @@ function TeknisPanel({tenants}:{tenants:TenantSummary[]}){
       </div>
     </Card>
   </div>
+}
+
+function OwnerWhatsappPanel(){
+  const qc=useQueryClient()
+  const [drafts,setDrafts]=useState<Record<number,string>>({})
+  const users=useQuery({queryKey:['saasowner-owner-whatsapp'],queryFn:async()=> (await apiFetch<{items:OwnerWhatsappUser[]}>('/saasowner/owner-whatsapp')).data.items})
+  const save=useMutation({mutationFn:(input:{id:number;whatsapp:string})=>apiFetch<{id:number;whatsapp:string}>('/saasowner/owner-whatsapp/save',{method:'POST',body:input}),onSuccess:(r,input)=>{setDrafts(current=>({...current,[input.id]:r.data.whatsapp}));void qc.invalidateQueries({queryKey:['saasowner-owner-whatsapp']})}})
+  return <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-2">
+    <CardHeader>Nomor WhatsApp Pemulihan Akun Internal</CardHeader>
+    <p className="mt-1 text-xs text-slate-400">Nomor ini digunakan untuk verifikasi dan pengiriman OTP reset password.</p>
+    {users.error&&<div className="mt-3 text-sm text-red-300">{(users.error as Error).message}</div>}
+    {save.error&&<div className="mt-3 text-sm text-red-300">{(save.error as Error).message}</div>}
+    <div className="mt-3 divide-y divide-slate-800">
+      {(users.data??[]).map(user=><div key={user.id} className="flex flex-wrap items-end gap-3 py-3">
+        <div className="min-w-40 flex-1"><div className="mb-1 text-xs text-slate-400">{user.nama} • {user.username} • {user.role}</div><Input value={drafts[user.id]??user.whatsapp} onChange={e=>setDrafts(current=>({...current,[user.id]:e.target.value}))} placeholder="62851... atau 0851..."/></div>
+        <Button size="sm" variant="outline" disabled={save.isPending} onClick={()=>save.mutate({id:user.id,whatsapp:drafts[user.id]??user.whatsapp})}>{save.isPending?'Menyimpan…':'Simpan'}</Button>
+      </div>)}
+      {!users.isLoading&&users.data?.length===0&&<div className="py-4 text-sm text-slate-400">Tidak ada akun internal aktif.</div>}
+    </div>
+  </Card>
 }
 
 function SuspendControls(){

@@ -59,6 +59,14 @@ class Api_v1_saasowner extends CI_Controller
         }catch(Throwable$e){log_message('error','Api_v1_saasowner: '.$e->getMessage());$this->sendError(500,'INTERNAL_ERROR','Operasi backoffice SaaS gagal diproses.');}
     }
 
+    protected function respondPasswordReset(callable$c,string$message,int$code=200): void
+    {
+        try{$this->sendSuccess($c(),$message,[],$code);}
+        catch(Public_exception$e){$this->sendError($e->httpStatus(),$e->errorCode(),$e->getMessage());}
+        catch(RuntimeException$e){$this->sendError(422,'VALIDATION_ERROR',$e->getMessage());}
+        catch(Throwable$e){log_message('error','Api_v1_saasowner password reset: '.$e->getMessage());$this->sendError(500,'INTERNAL_ERROR','Operasi reset password gagal diproses.');}
+    }
+
     public function login()
     {
         $this->requirePost();$in=$this->getJsonInput();
@@ -74,6 +82,25 @@ class Api_v1_saasowner extends CI_Controller
         $this->session->sess_regenerate(true);
         $this->session->set_userdata(['nos_saas_owner_id'=>(int)$user->id,'nos_saas_owner_role'=>$user->role,'nos_saas_owner_nama'=>$user->nama]);
         $this->sendSuccess(['id'=>(int)$user->id,'role'=>$user->role,'nama'=>$user->nama],'Login cockpit SaaS berhasil.');
+    }
+
+    public function forgotPasswordRequest()
+    {
+        $this->requirePost();$in=$this->getJsonInput();
+        $this->respondPasswordReset(function()use($in){
+            return$this->saas_backoffice->requestOwnerPasswordReset((string)($in['username']??''),(string)($in['whatsapp']??''),(string)$this->input->ip_address());
+        },'Jika data akun cocok, kode OTP telah dikirim ke WhatsApp terdaftar.',201);
+    }
+
+    public function forgotPasswordReset()
+    {
+        $this->requirePost();$in=$this->getJsonInput();
+        $this->respondPasswordReset(function()use($in){
+            $user=$this->saas_backoffice->resetOwnerPassword($in);
+            $this->session->sess_regenerate(true);
+            $this->session->set_userdata(['nos_saas_owner_id'=>(int)$user['id'],'nos_saas_owner_role'=>$user['role'],'nos_saas_owner_nama'=>$user['nama']]);
+            return['actor'=>['id'=>(int)$user['id'],'role'=>$user['role'],'nama'=>$user['nama']]];
+        },'Password berhasil direset dan Anda masuk ke Cockpit SaaS.');
     }
 
     public function tenantOptions()
@@ -108,6 +135,19 @@ class Api_v1_saasowner extends CI_Controller
     {
         try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
         $this->respond(function()use($actor){return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$this->saas_backoffice->overview($actor)];},'Cockpit SaaS dimuat.');
+    }
+
+    public function ownerWhatsappUsers()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->respond(function()use($actor){return['items'=>$this->saas_backoffice->ownerWhatsappUsers($actor)];},'Nomor WhatsApp akun internal dimuat.');
+    }
+
+    public function ownerWhatsappSave()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->requirePost();
+        $this->respond(function()use($actor){return$this->saas_backoffice->updateOwnerWhatsapp($actor,$this->getJsonInput());},'Nomor WhatsApp akun internal diperbarui.');
     }
 
     public function leads(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->leads($actor,(int)$this->input->get('limit'))];},'Lead CRM dimuat.');}

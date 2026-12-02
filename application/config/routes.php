@@ -143,7 +143,11 @@ $route['api/v1/mobile/device/guard'] = 'api_v1_mobile/guard';
 
 // Modern SaaS Owner Backoffice — separate 3-role internal session
 $route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
+$route['api/v1/saasowner/forgot-password/request'] = 'api_v1_saasowner/forgotPasswordRequest';
+$route['api/v1/saasowner/forgot-password/reset'] = 'api_v1_saasowner/forgotPasswordReset';
 $route['api/v1/saasowner/bootstrap'] = 'api_v1_saasowner/bootstrap';
+$route['api/v1/saasowner/owner-whatsapp'] = 'api_v1_saasowner/ownerWhatsappUsers';
+$route['api/v1/saasowner/owner-whatsapp/save'] = 'api_v1_saasowner/ownerWhatsappSave';
 $route['api/v1/saasowner/tenant/options'] = 'api_v1_saasowner/tenantOptions';
 $route['api/v1/saasowner/tenant/provision'] = 'api_v1_saasowner/tenantProvision';
 $route['api/v1/saasowner/leads'] = 'api_v1_saasowner/leads';

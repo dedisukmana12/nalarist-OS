@@ -25,6 +25,7 @@ class Saas_backoffice_service
             password_hash VARCHAR(255) NOT NULL,
             nama VARCHAR(120) NOT NULL,
             role ENUM('owner','accounting','staff_ops') NOT NULL DEFAULT 'staff_ops',
+            whatsapp VARCHAR(32) NULL,
             otp_secret VARCHAR(64) NULL,
             otp_enabled TINYINT(1) NOT NULL DEFAULT 0,
             active TINYINT(1) NOT NULL DEFAULT 1,
@@ -32,8 +33,22 @@ class Saas_backoffice_service
             updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
             PRIMARY KEY(id), UNIQUE KEY uq_owner_username(username)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if (!$this->master->field_exists('whatsapp', 'saas_owner_users')) {
+            $this->master->query('ALTER TABLE saas_owner_users ADD COLUMN whatsapp VARCHAR(32) NULL AFTER role');
+        }
         $this->master->query("INSERT IGNORE INTO saas_owner_users(id,username,password_hash,nama,role,active)
             SELECT id,username,password_hash,nama,'owner',1 FROM saas_superadmins");
+
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_owner_password_resets (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            owner_user_id INT UNSIGNED NOT NULL,
+            otp_hash VARCHAR(255) NOT NULL,
+            attempts TINYINT UNSIGNED NOT NULL DEFAULT 0,
+            expires_at DATETIME NOT NULL,
+            used_at DATETIME NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id), KEY idx_owner_reset(owner_user_id,created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_owner_audit_logs (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -230,6 +245,158 @@ class Saas_backoffice_service
         return $user;
     }
 
+    protected function normalizeWhatsapp(string $number): ?string
+    {
+        $number=preg_replace('/[\s().-]+/u','',trim($number));
+        if($number===null||$number==='')return null;
+        if(strpos($number,'+')===0)$number=substr($number,1);
+        if(strpos($number,'00')===0)$number=substr($number,2);
+        if(strpos($number,'0')===0)$number='62'.substr($number,1);
+        elseif(strpos($number,'8')===0)$number='62'.$number;
+        return preg_match('/^628[0-9]{7,12}$/',$number)?$number:null;
+    }
+
+    protected function recordOwnerPasswordResetRate(string $scope,string $username,string $ip,int $limit): void
+    {
+        $this->ci->load->library('Public_security',null,'saas_owner_reset_security');
+        $this->ci->saas_owner_reset_security->ensureRateTable($this->master,'saas_public_rate_limit');
+        $cutoff=date('Y-m-d H:i:s',time()-900);
+        $keys=[
+            hash('sha256','saas_owner_password_reset_'.$scope.'_ip|'.$ip),
+            hash('sha256','saas_owner_password_reset_'.$scope.'_user|'.strtolower(trim($username))),
+        ];
+        foreach($keys as$key){
+            $attempts=(int)$this->master->where('rate_key',$key)->where('created_at >=',$cutoff)->count_all_results('saas_public_rate_limit');
+            if($attempts >= $limit)throw new Public_exception('Terlalu banyak percobaan reset password. Coba kembali dalam 15 menit.',429,'RATE_LIMITED');
+        }
+        foreach($keys as$key){
+            if(!$this->master->insert('saas_public_rate_limit',['rate_key'=>$key,'scope'=>'saas_owner_password_reset_'.$scope])){
+                throw new RuntimeException('Percobaan reset password gagal dicatat.');
+            }
+        }
+    }
+
+    protected function findActiveOwnerByWhatsapp(string $username,string $whatsapp): ?object
+    {
+        $user=$this->master->get_where('saas_owner_users',['username'=>trim($username),'active'=>1])->row();
+        if(!$user)throw new RuntimeException('Akun aktif tidak ditemukan.');
+        $registered=$this->normalizeWhatsapp((string)($user->whatsapp??''));
+        if($registered===null)throw new RuntimeException('Nomor WhatsApp belum terdaftar pada akun ini.');
+        if($registered!==$whatsapp)throw new RuntimeException('Nomor WhatsApp tidak cocok dengan nomor yang terdaftar.');
+        return$user;
+    }
+
+    public function requestOwnerPasswordReset(string $username,string $whatsapp,string $ip): array
+    {
+        $username=trim($username);
+        $this->recordOwnerPasswordResetRate('request',$username,$ip,3);
+        if($username===''||strlen($username)>60)throw new RuntimeException('Username wajib diisi dengan benar.');
+        $normalized=$this->normalizeWhatsapp($whatsapp);
+        if($normalized===null)throw new RuntimeException('Format nomor WhatsApp tidak valid.');
+        $user=$this->findActiveOwnerByWhatsapp($username,$normalized);
+        $this->ci->load->library('WhatsappGateway',null,'saas_owner_wa_gateway');
+        if(!$this->ci->db->table_exists('wa_outbox'))throw new RuntimeException('Antrean WhatsApp belum tersedia.');
+
+        $otp=(string)random_int(100000,999999);
+        $now=date('Y-m-d H:i:s');
+        $this->master->trans_begin();
+        try{
+            $this->master->where('owner_user_id',(int)$user->id)->where('used_at IS NULL',null,false)->update('saas_owner_password_resets',['used_at'=>$now]);
+            if(!$this->master->insert('saas_owner_password_resets',[
+                'owner_user_id'=>(int)$user->id,
+                'otp_hash'=>password_hash($otp,PASSWORD_DEFAULT),
+                'attempts'=>0,
+                'expires_at'=>date('Y-m-d H:i:s',time()+600),
+            ]))throw new RuntimeException('Kode reset gagal disiapkan.');
+            if(!$this->ci->db->insert('wa_outbox',[
+                'tujuan'=>$normalized,
+                'nama_penerima'=>(string)$user->nama,
+                'pesan'=>'Kode reset password SaaS Cockpit Anda: '.$otp.'. Kode berlaku 10 menit dan jangan bagikan kepada siapa pun.',
+                'jenis'=>'saas_owner_password_reset',
+                'status'=>'antri',
+                'jadwal_kirim'=>$now,
+                'priority'=>1,
+            ]))throw new RuntimeException('Kode reset dibuat, tetapi pesan WhatsApp gagal masuk antrean.');
+            if($this->master->trans_status()===false)throw new RuntimeException('Permintaan reset password gagal disimpan.');
+            $this->master->trans_commit();
+        }catch(Throwable$e){
+            $this->master->trans_rollback();
+            throw$e;
+        }
+        return['sent'=>true];
+    }
+
+    public function resetOwnerPassword(array $input): array
+    {
+        $username=trim((string)($input['username']??''));
+        if($username===''||strlen($username)>60)throw new RuntimeException('Username wajib diisi dengan benar.');
+        $normalized=$this->normalizeWhatsapp((string)($input['whatsapp']??''));
+        if($normalized===null)throw new RuntimeException('Format nomor WhatsApp tidak valid.');
+        $otp=(string)($input['otp']??'');
+        if(!preg_match('/^[0-9]{6}$/',$otp))throw new RuntimeException('Kode OTP harus terdiri dari 6 angka.');
+        $newPassword=(string)($input['new_password']??'');
+        if((function_exists('mb_strlen')?mb_strlen($newPassword,'UTF-8'):strlen($newPassword))<8)throw new RuntimeException('Password baru minimal 8 karakter.');
+        $ip=(string)$this->ci->input->ip_address();
+        $this->recordOwnerPasswordResetRate('verify',$username,$ip,10);
+        $user=$this->findActiveOwnerByWhatsapp($username,$normalized);
+
+        $this->master->trans_begin();
+        try{
+            $reset=$this->master->query("SELECT * FROM saas_owner_password_resets WHERE owner_user_id = ? AND used_at IS NULL AND expires_at > NOW() ORDER BY id DESC LIMIT 1 FOR UPDATE",[(int)$user->id])->row();
+            if(!$reset)throw new RuntimeException('Kode OTP tidak valid atau sudah kedaluwarsa. Minta kode baru.');
+            if((int)$reset->attempts>=5)throw new RuntimeException('Batas percobaan kode OTP tercapai. Minta kode baru.');
+            if(!password_verify($otp,(string)$reset->otp_hash)){
+                $this->master->where('id',(int)$reset->id)->update('saas_owner_password_resets',['attempts'=>(int)$reset->attempts+1]);
+                $this->master->trans_commit();
+                throw new RuntimeException('Kode OTP salah.');
+            }
+
+            $passwordHash=password_hash($newPassword,PASSWORD_DEFAULT);
+            if(!$this->master->where('id',(int)$user->id)->update('saas_owner_users',['password_hash'=>$passwordHash])){
+                throw new RuntimeException('Password akun gagal diperbarui.');
+            }
+            if((string)$user->role==='owner'){
+                if(!$this->master->get_where('saas_superadmins',['id'=>(int)$user->id])->row()){
+                    throw new RuntimeException('Akun owner legacy tidak ditemukan untuk sinkronisasi password.');
+                }
+                if(!$this->master->where('id',(int)$user->id)->update('saas_superadmins',['password_hash'=>$passwordHash])){
+                    throw new RuntimeException('Sinkronisasi password owner gagal.');
+                }
+            }
+            if(!$this->master->where('id',(int)$reset->id)->update('saas_owner_password_resets',['used_at'=>date('Y-m-d H:i:s')])){
+                throw new RuntimeException('Kode OTP gagal ditandai sudah digunakan.');
+            }
+            $this->audit(null,'owner_password_reset','saas_owner_user',(string)$user->id,'',['username'=>(string)$user->username,'role'=>(string)$user->role]);
+            if($this->master->trans_status()===false)throw new RuntimeException('Reset password gagal disimpan.');
+            $this->master->trans_commit();
+        }catch(Throwable$e){
+            $this->master->trans_rollback();
+            throw$e;
+        }
+        return['id'=>(int)$user->id,'username'=>(string)$user->username,'role'=>(string)$user->role,'nama'=>(string)$user->nama];
+    }
+
+    public function ownerWhatsappUsers(object $actor): array
+    {
+        $this->assertRole($actor,['owner']);
+        $rows=$this->master->select('id,username,nama,role,whatsapp')->where('active',1)->order_by('role','ASC')->order_by('username','ASC')->get('saas_owner_users')->result();
+        return array_map(static function($row){return['id'=>(int)$row->id,'username'=>(string)$row->username,'nama'=>(string)$row->nama,'role'=>(string)$row->role,'whatsapp'=>$row->whatsapp!==null?(string)$row->whatsapp:''];},$rows);
+    }
+
+    public function updateOwnerWhatsapp(object $actor,array $input): array
+    {
+        $this->assertRole($actor,['owner']);
+        $id=(int)($input['id']??0);
+        $user=$id>0?$this->master->get_where('saas_owner_users',['id'=>$id,'active'=>1])->row():null;
+        if(!$user)throw new RuntimeException('Akun aktif tidak ditemukan.');
+        $raw=trim((string)($input['whatsapp']??''));
+        $whatsapp=$raw===''?null:$this->normalizeWhatsapp($raw);
+        if($raw!==''&&$whatsapp===null)throw new RuntimeException('Format nomor WhatsApp tidak valid.');
+        if(!$this->master->where('id',$id)->update('saas_owner_users',['whatsapp'=>$whatsapp]))throw new RuntimeException('Nomor WhatsApp gagal diperbarui.');
+        $this->audit($actor,'owner_whatsapp_updated','saas_owner_user',(string)$id,'',['whatsapp_registered'=>$whatsapp!==null]);
+        return['id'=>$id,'whatsapp'=>$whatsapp??''];
+    }
+
     public function ownerActor(int $id): ?object
     {
         if($id<=0)return null;
@@ -308,11 +475,11 @@ class Saas_backoffice_service
         };
         $domainColumn=$pick(['domain','hostname','domain_name','fqdn']);
         $primaryColumn=$pick(['is_primary','is_primary_domain','primary']);
-        $activeColumn=$pick(['status','is_active','active','is_verified','verified']);
+        $activeColumn=$pick(['status','ssl_status','is_active','active','is_verified','verified']);
         if(!$domainColumn||!$primaryColumn||!$activeColumn||!in_array('tenant_id',$fields,true)){
             throw new RuntimeException('Skema saas_domains tidak memiliki kolom domain aktif dan primary yang diperlukan.');
         }
-        $isStatusColumn=$activeColumn==='status';
+        $isStatusColumn=in_array($activeColumn,['status','ssl_status'],true);
         $domainColumn=$this->master->protect_identifiers($domainColumn);
         $primaryColumn=$this->master->protect_identifiers($primaryColumn);
         $activeColumn=$this->master->protect_identifiers($activeColumn);
