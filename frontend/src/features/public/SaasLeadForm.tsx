@@ -6,9 +6,19 @@ import { publicApiFetch } from '../../lib/api-client'
 import { Button, Card, Input, Select, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { Honeypot } from './PublicUi'
-import { LeadSchema, type LeadForm, type SaasPackage } from './types'
+import { LeadSchema, type LeadForm } from './types'
 
-export default function SaasLeadForm({ packages }: { packages: SaasPackage[] }) {
+export interface SaasLeadPackage {
+  id:number|string
+  package_code?:string
+  package_name?:string
+  code?:string
+  kode?:string
+  name?:string
+  nama?:string
+}
+
+export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[] }) {
   const { toast } = useToast()
   const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: 'konsultasi', butuh_custom_domain: false, ref: 'landing_page' } })
   const submit = useMutation({ mutationFn: (values: LeadForm) => publicApiFetch<{ id: number }>('/public/saas/leads', { method: 'POST', body: values }), onSuccess: () => { toast('Permintaan demo berhasil dikirim. Tim NOS akan menghubungi Anda.', 'success'); form.reset() }, onError: (e: Error) => toast(e.message, 'error') })
@@ -25,7 +35,11 @@ export default function SaasLeadForm({ packages }: { packages: SaasPackage[] }) 
         <label><span className="mb-1 block text-xs font-bold text-white/65">Kabupaten / Kota</span><Input className="border-slate-700 bg-slate-800 text-white" {...form.register('kabupaten_kota')} /></label>
         <label><span className="mb-1 block text-xs font-bold text-white/65">Jumlah siswa</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('rentang_siswa')}><option>&lt; 150 siswa</option><option>150 - 300 siswa</option><option>301 - 600 siswa</option><option>601 - 1.000 siswa</option><option>&gt; 1.000 siswa</option></Select></label>
         <label><span className="mb-1 block text-xs font-bold text-white/65">Nomor WhatsApp</span><Input type="tel" className="border-slate-700 bg-slate-800 text-white" {...form.register('no_wa')} /></label>
-        <label><span className="mb-1 block text-xs font-bold text-white/65">Paket minat</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi</option>{packages.map((item) => <option key={item.id} value={item.kode}>{item.nama}</option>)}</Select></label>
+        <label><span className="mb-1 block text-xs font-bold text-white/65">Paket minat</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi</option>{packages.map((item) => {
+          const code=item.package_code||item.code||item.kode||''
+          const name=item.package_name||item.name||item.nama||code
+          return <option key={item.id} value={code}>{name}</option>
+        })}</Select></label>
         <label><span className="mb-1 block text-xs font-bold text-white/65">Kebutuhan utama</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('kebutuhan_utama')}><option>Jadwalkan Demo Produk</option><option>Konsultasi Implementasi & Migrasi</option><option>Permintaan Uji Coba (Trial)</option><option>Penawaran Yayasan / Multi-Unit</option><option>Kemitraan Regional / Reseller</option></Select></label>
         <label className="sm:col-span-2"><span className="mb-1 block text-xs font-bold text-white/65">Catatan tambahan</span><Textarea className="border-slate-700 bg-slate-800 text-white" rows={3} {...form.register('catatan')} /></label>
         <label className="flex items-center gap-2 text-xs font-semibold sm:col-span-2"><input className="accent-teal-nos" type="checkbox" {...form.register('butuh_custom_domain')} /> Saya membutuhkan custom domain sekolah.</label>

@@ -37,21 +37,165 @@ class Saas_backoffice_service
     {
         $this->ensureMasterSchemaVersionTable();
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-        if ($version && (int)$version->version >= 1) return;
+        if ($version && (int)$version->version >= 2) return;
         $lockName='nos_saas_backoffice_schema';
         $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS backoffice tidak tersedia.');
         try{
             $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-            if ($version && (int)$version->version >= 1) return;
-            $this->migrateMasterSchema();
+            $currentVersion=(int)($version->version??0);
+            if($currentVersion>=2)return;
+            if($currentVersion<1)$this->migrateMasterSchema();
+            $this->migratePackagesSchema();
             if(!$this->master->replace('saas_master_schema_versions', [
                 'component' => 'backoffice',
-                'version' => 1,
+                'version' => 2,
                 'applied_at' => date('Y-m-d H:i:s'),
             ]))throw new RuntimeException('Versi skema SaaS backoffice gagal dicatat.');
         }finally{
             $this->master->query('SELECT RELEASE_LOCK(?)',[$lockName]);
+        }
+    }
+
+    protected function migratePackagesSchema(): void
+    {
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_packages (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            package_code VARCHAR(80) NULL,
+            package_name VARCHAR(160) NULL,
+            tagline VARCHAR(190) NULL,
+            description TEXT NULL,
+            target_segment VARCHAR(190) NULL,
+            price_monthly DECIMAL(14,2) NOT NULL DEFAULT 0,
+            price_annual DECIMAL(14,2) NOT NULL DEFAULT 0,
+            setup_fee DECIMAL(14,2) NOT NULL DEFAULT 0,
+            max_siswa INT UNSIGNED NOT NULL DEFAULT 0,
+            min_siswa INT UNSIGNED NOT NULL DEFAULT 0,
+            ai_quota_monthly INT UNSIGNED NOT NULL DEFAULT 0,
+            include_custom_domain TINYINT(1) NOT NULL DEFAULT 0,
+            include_exambrowser TINYINT(1) NOT NULL DEFAULT 0,
+            features_json TEXT NULL,
+            badge_text VARCHAR(80) NULL,
+            is_highlighted TINYINT(1) NOT NULL DEFAULT 0,
+            is_active TINYINT(1) NOT NULL DEFAULT 1,
+            sort_order INT NOT NULL DEFAULT 0,
+            kode VARCHAR(80) NULL,
+            nama VARCHAR(160) NULL,
+            harga_bulanan DECIMAL(14,2) NOT NULL DEFAULT 0,
+            harga_tahunan DECIMAL(14,2) NOT NULL DEFAULT 0,
+            setup_amount DECIMAL(14,2) NOT NULL DEFAULT 0,
+            exam_browser TINYINT(1) NOT NULL DEFAULT 0,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            UNIQUE KEY uq_saas_packages_package_code(package_code)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if(!$this->master->field_exists('id','saas_packages'))throw new RuntimeException('Tabel saas_packages tidak memiliki kolom id.');
+
+        $columns=[
+            'package_code'=>'VARCHAR(80) NULL',
+            'package_name'=>'VARCHAR(160) NULL',
+            'tagline'=>'VARCHAR(190) NULL',
+            'description'=>'TEXT NULL',
+            'target_segment'=>'VARCHAR(190) NULL',
+            'price_monthly'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'price_annual'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'setup_fee'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'max_siswa'=>'INT UNSIGNED NOT NULL DEFAULT 0',
+            'min_siswa'=>'INT UNSIGNED NOT NULL DEFAULT 0',
+            'ai_quota_monthly'=>'INT UNSIGNED NOT NULL DEFAULT 0',
+            'include_custom_domain'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'include_exambrowser'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'features_json'=>'TEXT NULL',
+            'badge_text'=>'VARCHAR(80) NULL',
+            'is_highlighted'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'is_active'=>'TINYINT(1) NOT NULL DEFAULT 1',
+            'sort_order'=>'INT NOT NULL DEFAULT 0',
+            'kode'=>'VARCHAR(80) NULL',
+            'nama'=>'VARCHAR(160) NULL',
+            'harga_bulanan'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'harga_tahunan'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'setup_amount'=>'DECIMAL(14,2) NOT NULL DEFAULT 0',
+            'exam_browser'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'active'=>'TINYINT(1) NOT NULL DEFAULT 1',
+            'created_at'=>'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+            'updated_at'=>'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        ];
+        foreach($columns as$field=>$definition){
+            if(!$this->master->field_exists($field,'saas_packages')&&!$this->master->query("ALTER TABLE saas_packages ADD COLUMN {$field} {$definition}")){
+                throw new RuntimeException('Kolom saas_packages.'.$field.' gagal ditambahkan.');
+            }
+        }
+
+        $legacyMap=[
+            'package_code'=>['kode','code','slug'],
+            'package_name'=>['nama','name'],
+            'price_monthly'=>['harga_bulanan','monthly_price'],
+            'price_annual'=>['harga_tahunan','annual_price'],
+            'setup_fee'=>['setup_amount'],
+            'ai_quota_monthly'=>['ai_quota'],
+            'include_exambrowser'=>['exam_browser'],
+            'include_custom_domain'=>['custom_domain'],
+            'is_active'=>['active'],
+            'features_json'=>['features'],
+        ];
+        foreach($legacyMap as$target=>$sources){
+            foreach($sources as$source){
+                if(!$this->master->field_exists($source,'saas_packages'))continue;
+                $zeroValues=in_array($target,['price_monthly','price_annual','setup_fee','ai_quota_monthly','include_exambrowser','include_custom_domain','is_active'],true);
+                $emptyCondition=$zeroValues?"`{$target}` = 0":"(`{$target}` IS NULL OR `{$target}` = '')";
+                if(!$this->master->query("UPDATE saas_packages SET `{$target}` = `{$source}` WHERE {$emptyCondition}")){
+                    throw new RuntimeException('Data lama saas_packages gagal dipetakan ke '.$target.'.');
+                }
+                break;
+            }
+        }
+        if(!$this->master->query("UPDATE saas_packages SET package_code = CONCAT('package-', id) WHERE package_code IS NULL OR TRIM(package_code) = ''")){
+            throw new RuntimeException('Kode paket lama gagal dinormalisasi.');
+        }
+        if(!$this->master->query("UPDATE saas_packages SET package_name = CONCAT('Paket ', package_code) WHERE package_name IS NULL OR TRIM(package_name) = ''")){
+            throw new RuntimeException('Nama paket lama gagal dinormalisasi.');
+        }
+        $duplicate=$this->master->query('SELECT package_code FROM saas_packages GROUP BY package_code HAVING COUNT(*) > 1 LIMIT 1')->row();
+        if($duplicate)throw new RuntimeException('Kode paket duplikat harus dibereskan sebelum migrasi: '.(string)$duplicate->package_code);
+        if(!$this->master->query('ALTER TABLE saas_packages MODIFY package_code VARCHAR(80) NOT NULL, MODIFY package_name VARCHAR(160) NOT NULL')){
+            throw new RuntimeException('Kolom kode/nama paket gagal difinalisasi.');
+        }
+        if($this->master->table_exists('saas_leads')&&$this->master->field_exists('paket_minat','saas_leads')){
+            if(!$this->master->query('ALTER TABLE saas_leads MODIFY paket_minat VARCHAR(80) NULL')){
+                throw new RuntimeException('Kolom kode paket pada CRM gagal diperluas.');
+            }
+        }
+        $index=$this->master->query("SHOW INDEX FROM saas_packages WHERE Key_name = 'uq_saas_packages_package_code'")->row();
+        if(!$index&&!$this->master->query('ALTER TABLE saas_packages ADD UNIQUE KEY uq_saas_packages_package_code(package_code)')){
+            throw new RuntimeException('Indeks unik kode paket gagal dibuat.');
+        }
+        $this->master->query("UPDATE saas_packages SET kode=package_code,nama=package_name,harga_bulanan=price_monthly,harga_tahunan=price_annual,setup_amount=setup_fee,exam_browser=include_exambrowser,active=is_active");
+        if((int)$this->master->count_all('saas_packages')===0)$this->seedDefaultPackages();
+    }
+
+    protected function seedDefaultPackages(): void
+    {
+        $defaults=[
+            ['rintisan','Paket Rintisan','Untuk sekolah kecil',250000,2500000,1500000,100,30,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
+            ['tumbuh','Paket Tumbuh','Untuk sekolah berkembang',450000,4500000,2500000,300,60,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
+            ['maju','Paket Maju','Untuk sekolah menengah',750000,7500000,2500000,600,150,0,1,['Akademik dan operasional sekolah','ExamBrowser']],
+            ['unggulan','Paket Unggulan','Untuk sekolah besar',1200000,12000000,2500000,1200,300,0,1,['Akademik dan operasional sekolah','ExamBrowser']],
+        ];
+        foreach($defaults as$order=>$item){
+            $row=[
+                'package_code'=>$item[0],'package_name'=>$item[1],'tagline'=>$item[2],
+                'price_monthly'=>$item[3],'price_annual'=>$item[4],'setup_fee'=>$item[5],
+                'max_siswa'=>$item[6],'ai_quota_monthly'=>$item[7],
+                'include_custom_domain'=>$item[8],'include_exambrowser'=>$item[9],
+                'features_json'=>json_encode($item[10],JSON_UNESCAPED_UNICODE),
+                'is_active'=>1,'sort_order'=>$order+1,
+                'kode'=>$item[0],'nama'=>$item[1],'harga_bulanan'=>$item[3],
+                'harga_tahunan'=>$item[4],'setup_amount'=>$item[5],
+                'exam_browser'=>$item[9],'active'=>1,
+            ];
+            if(!$this->master->insert('saas_packages',$row))throw new RuntimeException('Paket awal gagal dibuat.');
         }
     }
 
@@ -459,10 +603,13 @@ class Saas_backoffice_service
             if(!preg_match('/^[a-zA-Z0-9_]+$/',$databaseName))continue;
             $tenantDb=$this->ci->load->database(['dsn'=>'','hostname'=>$host,'username'=>$dbUser,'password'=>$dbPass,'database'=>$databaseName,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
             if(!$tenantDb->table_exists('wa_outbox')||!$tenantDb->field_exists('tujuan','wa_outbox'))continue;
+            if(!$tenantDb->table_exists('wa_config'))continue;
+            $waConfig=$tenantDb->get_where('wa_config',['id'=>1])->row();
+            if(!$waConfig||(string)($waConfig->mode??'')!=='self_hosted_bridge')continue;
             if(!$insert($tenantDb))throw new RuntimeException('Pesan WhatsApp gagal masuk antrean tenant aktif.');
             return;
         }
-        throw new RuntimeException('Antrean WhatsApp tidak tersedia pada koneksi aktif atau tenant aktif.');
+        throw new RuntimeException('Antrean WhatsApp tidak tersedia pada tenant aktif yang terhubung ke WA Bridge.');
     }
 
     public function requestOwnerPasswordReset(string $username,string $whatsapp,string $ip): array
@@ -638,31 +785,202 @@ class Saas_backoffice_service
                 return (object)array_intersect_key((array)$tenant, array_flip(['id', 'kode_tenant', 'nama_sekolah', 'status', 'primary_domain']));
             }, $tenants);
         }
-        return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result()];
+        return ['role'=>$actor->role,'tenant_counts'=>['total'=>count($tenants),'active'=>$active,'grace_warning'=>$grace,'soft_readonly'=>$readonly],'tenants'=>$tenants,'churn_risk'=>$sepi,'sop'=>$this->master->get('saas_sop_checklists')->result(),'packages'=>$this->listPackages(false)];
     }
 
-    public function standardPackages(): array
+    public function listPackages(bool $activeOnly=false): array
     {
-        return [
-            ['code'=>'rintisan','nama'=>'Paket Rintisan','min_siswa'=>1,'max_siswa'=>100,'harga_bulanan'=>250000,'harga_tahunan'=>2500000,'ai_quota_monthly'=>30,'setup_amount'=>1500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>false,'sch_id_bonus_annual'=>false],
-            ['code'=>'tumbuh','nama'=>'Paket Tumbuh','min_siswa'=>101,'max_siswa'=>300,'harga_bulanan'=>450000,'harga_tahunan'=>4500000,'ai_quota_monthly'=>60,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>false,'sch_id_bonus_annual'=>false],
-            ['code'=>'maju','nama'=>'Paket Maju','min_siswa'=>301,'max_siswa'=>600,'harga_bulanan'=>750000,'harga_tahunan'=>7500000,'ai_quota_monthly'=>150,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>true,'sch_id_bonus_annual'=>true],
-            ['code'=>'unggulan','nama'=>'Paket Unggulan','min_siswa'=>601,'max_siswa'=>1200,'harga_bulanan'=>1200000,'harga_tahunan'=>12000000,'ai_quota_monthly'=>300,'setup_amount'=>2500000,'full_features'=>true,'subdomain_free'=>true,'exam_browser'=>true,'sch_id_bonus_annual'=>true],
-        ];
+        $query=$this->master->order_by('sort_order','ASC')->order_by('id','ASC');
+        if($activeOnly)$query->where('is_active',1);
+        $rows=$query->get('saas_packages')->result_array();
+        foreach($rows as&$row){
+            $features=json_decode((string)($row['features_json']??''),true);
+            $featureList=[];
+            if(is_array($features)){
+                foreach($features as$key=>$feature){
+                    if(is_int($key)){
+                        if(is_string($feature)&&trim($feature)!=='')$featureList[]=trim($feature);
+                    }elseif($feature)$featureList[]=(string)$key;
+                }
+            }
+            $row['features']=$featureList;
+            $row['package_code']=(string)$row['package_code'];
+            $row['package_name']=(string)$row['package_name'];
+            $row['price_monthly']=(float)$row['price_monthly'];
+            $row['price_annual']=(float)$row['price_annual'];
+            $row['setup_fee']=(float)$row['setup_fee'];
+            $row['max_siswa']=(int)$row['max_siswa'];
+            $row['ai_quota_monthly']=(int)$row['ai_quota_monthly'];
+            $row['include_custom_domain']=(int)$row['include_custom_domain'];
+            $row['include_exambrowser']=(int)$row['include_exambrowser'];
+            $row['is_highlighted']=(int)$row['is_highlighted'];
+            $row['is_active']=(int)$row['is_active'];
+            $row['sort_order']=(int)$row['sort_order'];
+            $row['code']=$row['package_code'];
+            $row['nama']=$row['package_name'];
+            $row['harga_bulanan']=$row['price_monthly'];
+            $row['harga_tahunan']=$row['price_annual'];
+            $row['setup_amount']=$row['setup_fee'];
+            $row['exam_browser']=$row['include_exambrowser'];
+            $row['full_features']=true;
+            $row['subdomain_free']=true;
+            $row['sch_id_bonus_annual']=false;
+        }
+        unset($row);
+        return$rows;
+    }
+
+    public function packageByCodeOrId($identifier,bool $activeOnly=false): ?array
+    {
+        $identifier=trim((string)$identifier);
+        if($identifier==='')return null;
+        $query=$this->master->from('saas_packages');
+        if($activeOnly)$query->where('is_active',1);
+        if(ctype_digit($identifier))$query->group_start()->where('id',(int)$identifier)->or_where('package_code',$identifier)->group_end();
+        else$query->where('package_code',$identifier);
+        $row=$query->limit(1)->get()->row_array();
+        return$row?$this->packagePricingRecord($row):null;
+    }
+
+    protected function packagePricingRecord(array $row): array
+    {
+        $maxStudents=(int)($row['max_siswa']??0);
+        return array_merge($row,[
+            'code'=>(string)$row['package_code'],
+            'nama'=>(string)$row['package_name'],
+            'min_siswa'=>(int)($row['min_siswa']??0),
+            'max_siswa'=>$maxStudents===0?PHP_INT_MAX:$maxStudents,
+            'max_siswa_unlimited'=>$maxStudents===0,
+            'harga_bulanan'=>(float)$row['price_monthly'],
+            'harga_tahunan'=>(float)$row['price_annual'],
+            'setup_amount'=>(float)$row['setup_fee'],
+            'ai_quota_monthly'=>(int)$row['ai_quota_monthly'],
+            'full_features'=>true,
+            'subdomain_free'=>true,
+            'exam_browser'=>(int)$row['include_exambrowser']===1,
+            'sch_id_bonus_annual'=>false,
+            'features'=>is_array($decoded=json_decode((string)($row['features_json']??''),true))?$decoded:[],
+        ]);
     }
 
     public function standardPackage(string $code): ?array
     {
-        foreach($this->standardPackages()as$package)if($package['code']===strtolower(trim($code)))return$package;
-        return null;
+        return$this->packageByCodeOrId($code);
     }
 
     public function standardPackageForLabel(string $label,?float $monthlyPrice=null): ?array
     {
         $normalized=strtolower(trim($label));
-        foreach($this->standardPackages()as$package)if(preg_match('/(^|[^a-z])'.preg_quote($package['code'],'/').'([^a-z]|$)/',$normalized))return$package;
-        if($monthlyPrice!==null)foreach($this->standardPackages()as$package)if(abs($monthlyPrice-(float)$package['harga_bulanan'])<0.01)return$package;
+        foreach($this->listPackages(false)as$package){
+            if($normalized!==''&&(strtolower((string)$package['package_code'])===$normalized||strtolower((string)$package['package_name'])===$normalized||strpos($normalized,strtolower((string)$package['package_code']))!==false)){
+                return$this->packagePricingRecord($package);
+            }
+        }
+        if($monthlyPrice!==null)foreach($this->listPackages(false)as$package)if(abs($monthlyPrice-(float)$package['price_monthly'])<0.01)return$this->packagePricingRecord($package);
         return null;
+    }
+
+    public function savePackage(array $payload,int $actorId=0): array
+    {
+        $id=(int)($payload['id']??0);
+        $existing=$id>0?$this->master->get_where('saas_packages',['id'=>$id])->row_array():null;
+        if($id>0&&!$existing)throw new RuntimeException('Paket tidak ditemukan.');
+        $packageCode=strtolower(trim((string)($payload['package_code']??($existing['package_code']??''))));
+        if(strlen($packageCode)>80||!preg_match('/^[a-z0-9][a-z0-9_-]*$/',$packageCode))throw new RuntimeException('Kode paket harus berupa slug maksimal 80 karakter, berisi huruf, angka, tanda hubung, atau garis bawah.');
+        $packageName=mb_substr(trim((string)($payload['package_name']??($existing['package_name']??''))),0,160);
+        if($packageName==='')throw new RuntimeException('Nama paket wajib diisi.');
+        $sameCode=$this->master->get_where('saas_packages',['package_code'=>$packageCode])->row();
+        if($id>0&&$sameCode&&(int)$sameCode->id!==$id)throw new RuntimeException('Kode paket sudah digunakan.');
+        $number=function(string$key,float$default=0)use($payload,$existing):float{
+            $value=$payload[$key]??($existing[$key]??$default);
+            if(!is_numeric($value)||(float)$value<0)throw new RuntimeException('Nilai '.$key.' harus angka nol atau lebih.');
+            return(float)$value;
+        };
+        $integer=function(string$key,int$default=0,int$max=2147483647)use($number):int{
+            $value=$number($key,$default);
+            if(floor($value)!==$value||$value>$max)throw new RuntimeException('Nilai '.$key.' harus bilangan bulat yang valid.');
+            return(int)$value;
+        };
+        $features=$payload['features']??($payload['features_json']??($existing['features_json']??[]));
+        if(is_string($features)){
+            $decoded=json_decode($features,true);
+            $features=is_array($decoded)?$decoded:preg_split('/\r\n|\r|\n/',$features);
+        }
+        if(!is_array($features))throw new RuntimeException('Daftar fitur harus berupa array teks.');
+        foreach($features as$feature)if(!is_string($feature))throw new RuntimeException('Setiap fitur paket harus berupa teks.');
+        $features=array_values(array_filter(array_map(static fn($feature)=>trim((string)$feature),$features),static fn($feature)=>$feature!==''));
+        $data=[
+            'package_code'=>$packageCode,
+            'package_name'=>$packageName,
+            'tagline'=>mb_substr(trim((string)($payload['tagline']??($existing['tagline']??''))),0,190)?:null,
+            'description'=>trim((string)($payload['description']??($existing['description']??'')))?:null,
+            'target_segment'=>mb_substr(trim((string)($payload['target_segment']??($existing['target_segment']??''))),0,190)?:null,
+            'price_monthly'=>$number('price_monthly'),
+            'price_annual'=>$number('price_annual'),
+            'setup_fee'=>$number('setup_fee'),
+            'max_siswa'=>$integer('max_siswa',0,4294967295),
+            'min_siswa'=>$integer('min_siswa',0,4294967295),
+            'ai_quota_monthly'=>$integer('ai_quota_monthly',0,4294967295),
+            'include_custom_domain'=>$this->packageBoolean($payload['include_custom_domain']??($existing['include_custom_domain']??false)),
+            'include_exambrowser'=>$this->packageBoolean($payload['include_exambrowser']??($existing['include_exambrowser']??false)),
+            'features_json'=>json_encode($features,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),
+            'badge_text'=>mb_substr(trim((string)($payload['badge_text']??($existing['badge_text']??''))),0,80)?:null,
+            'is_highlighted'=>$this->packageBoolean($payload['is_highlighted']??($existing['is_highlighted']??false)),
+            'is_active'=>$this->packageBoolean($payload['is_active']??($existing['is_active']??true)),
+            'sort_order'=>$integer('sort_order'),
+            'kode'=>$packageCode,'nama'=>$packageName,
+            'harga_bulanan'=>$number('price_monthly'),
+            'harga_tahunan'=>$number('price_annual'),
+            'setup_amount'=>$number('setup_fee'),
+            'exam_browser'=>$this->packageBoolean($payload['include_exambrowser']??($existing['include_exambrowser']??false)),
+            'active'=>$this->packageBoolean($payload['is_active']??($existing['is_active']??true)),
+        ];
+        if($id===0){
+            if($sameCode){$id=(int)$sameCode->id;$ok=$this->master->where('id',$id)->update('saas_packages',$data);}
+            else{$ok=$this->master->insert('saas_packages',$data);$id=(int)$this->master->insert_id();}
+        }else$ok=$this->master->where('id',$id)->update('saas_packages',$data);
+        if(!$ok)throw new RuntimeException('Paket gagal disimpan.');
+        if(!$id)throw new RuntimeException('Paket gagal disimpan.');
+        $this->audit($actorId>0?(object)['id'=>$actorId,'role'=>'owner']:null,'package_save','saas_package',(string)$id,'',['package_code'=>$packageCode]);
+        return['id'=>$id,'package'=>$this->packageByCodeOrId((string)$id)];
+    }
+
+    protected function packageBoolean($value): int
+    {
+        if(is_bool($value))return$value?1:0;
+        if(is_numeric($value))return(int)$value===1?1:0;
+        return in_array(strtolower(trim((string)$value)),['1','true','yes','on'],true)?1:0;
+    }
+
+    public function togglePackageStatus(int $id,bool $isActive,int $actorId=0): array
+    {
+        $package=$this->master->get_where('saas_packages',['id'=>$id])->row();
+        if(!$package)throw new RuntimeException('Paket tidak ditemukan.');
+        if(!$this->master->where('id',$id)->update('saas_packages',['is_active'=>$isActive?1:0,'active'=>$isActive?1:0]))throw new RuntimeException('Status paket gagal diperbarui.');
+        $this->audit($actorId>0?(object)['id'=>$actorId,'role'=>'owner']:null,'package_status','saas_package',(string)$id,'',['is_active'=>$isActive]);
+        return['id'=>$id,'is_active'=>$isActive];
+    }
+
+    public function deletePackage(int $id,int $actorId=0): array
+    {
+        $package=$this->master->get_where('saas_packages',['id'=>$id])->row();
+        if(!$package)throw new RuntimeException('Paket tidak ditemukan.');
+        if($this->master->table_exists('saas_tenants')&&$this->master->field_exists('status','saas_tenants')){
+            $hasPackageId=$this->master->field_exists('package_id','saas_tenants');
+            $hasPackageCode=$this->master->field_exists('package_code','saas_tenants');
+            $inUse=false;
+            if($hasPackageId||$hasPackageCode){
+                $tenants=$this->master->from('saas_tenants')->where('status','active')->group_start();
+                if($hasPackageId)$tenants->where('package_id',$id);
+                if($hasPackageId&&$hasPackageCode)$tenants->or_where('package_code',$package->package_code);
+                elseif($hasPackageCode)$tenants->where('package_code',$package->package_code);
+                $inUse=$tenants->group_end()->count_all_results()>0;
+            }
+            if($inUse)throw new RuntimeException('Paket masih dipakai tenant aktif. Nonaktifkan paket, jangan hapus.');
+        }
+        if(!$this->master->where('id',$id)->delete('saas_packages'))throw new RuntimeException('Paket gagal dihapus.');
+        $this->audit($actorId>0?(object)['id'=>$actorId,'role'=>'owner']:null,'package_delete','saas_package',(string)$id,'',['package_code'=>$package->package_code]);
+        return['id'=>$id,'deleted'=>true];
     }
 
     protected function tenantsWithPrimaryDomain(): array
@@ -711,13 +1029,16 @@ class Saas_backoffice_service
             'jabatan'=>mb_substr(trim((string)($input['jabatan']??'')),0,80),
             'no_wa'=>mb_substr(trim((string)($input['no_wa']??'')),0,30),
             'kebutuhan_utama'=>mb_substr(trim((string)($input['kebutuhan_utama']??'')),0,120),
-            'paket_minat'=>mb_substr(trim((string)($input['paket_minat']??'')),0,32),
+            'paket_minat'=>mb_substr(trim((string)($input['paket_minat']??'')),0,80),
             'status'=>$status,
             'catatan'=>mb_substr(trim((string)($input['catatan']??'')),0,4000),
         ];
-        if($payload['paket_minat']!==''){
-            $package=$this->standardPackage($payload['paket_minat']);
-            if(!$package)throw new RuntimeException('Paket minat harus menggunakan kode paket resmi.');
+        $packageIdentifier=trim((string)($input['package_id']??''));
+        if($packageIdentifier===''||$packageIdentifier==='0')$packageIdentifier=$payload['paket_minat'];
+        if($packageIdentifier!==''){
+            $package=$this->packageByCodeOrId($packageIdentifier,true);
+            if(!$package)throw new RuntimeException('Paket minat tidak ditemukan atau sedang nonaktif.');
+            $payload['paket_minat']=$package['package_code'];
         }
         if($payload['nama_sekolah']==='')throw new RuntimeException('Nama sekolah wajib diisi.');
         $id=(int)($input['id']??0);
@@ -800,11 +1121,10 @@ class Saas_backoffice_service
     {
         $rates=is_array($value)?$value:json_decode((string)$value,true);
         if(!is_array($rates))throw new RuntimeException('Tarif per jenjang harus berupa JSON object yang valid.');
-        $allowed=['rintisan','tumbuh','maju','unggulan','paud','sd','smp','sma','smk','bimbel','default'];
         $normalized=[];
         foreach($rates as$tier=>$rate){
             $tier=strtolower((string)$tier);
-            if(!in_array($tier,$allowed,true))throw new RuntimeException('Kunci tarif jenjang tidak dikenal: '.$tier);
+            if(!preg_match('/^[a-z0-9][a-z0-9_-]*$/',$tier))throw new RuntimeException('Kunci tarif harus berupa kode paket atau jenjang yang valid.');
             if(is_array($rate)){
                 $entry=[];
                 foreach(['setup_rate','recurring_rate']as$key){

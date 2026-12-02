@@ -6,6 +6,7 @@ import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui/u
 import { formatRupiah } from './PublicUi'
 import SaasLeadForm from './SaasLeadForm'
 import type { SaasLanding } from './types'
+import type { SaasLeadPackage } from './SaasLeadForm'
 
 const pillars = [
   { icon: GraduationCap, title: 'Akademik & Rapor', text: 'Kurikulum, asesmen, CBT, rapor 8DPL, dan intervenasi belajar dalam satu alur data.' },
@@ -16,16 +17,16 @@ const pillars = [
   { icon: ShieldCheck, title: 'Multi-Tenant Aman', text: 'Isolasi database, object-level authorization, CSRF, dan audit untuk setiap sekolah.' },
 ]
 
-const officialPackages = [
-  { code: 'rintisan', name: 'Paket Rintisan', capacity: 's/d 100 siswa', monthly: 250000, annual: 2500000, ai: 30, examBrowser: false, schIdBonus: false },
-  { code: 'tumbuh', name: 'Paket Tumbuh', capacity: '101–300 siswa', monthly: 450000, annual: 4500000, ai: 60, examBrowser: false, schIdBonus: false },
-  { code: 'maju', name: 'Paket Maju', capacity: '301–600 siswa', monthly: 750000, annual: 7500000, ai: 150, examBrowser: true, schIdBonus: true },
-  { code: 'unggulan', name: 'Paket Unggulan', capacity: '601–1.200 siswa', monthly: 1200000, annual: 12000000, ai: 300, examBrowser: true, schIdBonus: true },
-]
+interface LandingPackage extends SaasLeadPackage {
+  tagline?:string|null;target_segment?:string|null;description?:string|null;price_monthly:number;price_annual:number
+  setup_fee:number;max_siswa:number;ai_quota_monthly:number;include_custom_domain:boolean|number
+  include_exambrowser:boolean|number;features:string[];badge_text?:string|null;is_highlighted:boolean|number
+}
+type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[]}
 
 export default function SaasLandingPage() {
   const [legal, setLegal] = useState<'privacy' | 'terms' | 'portability' | null>(null)
-  const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<SaasLanding>('/public/saas/landing')).data })
+  const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<LandingResponse>('/public/saas/landing')).data })
   useEffect(() => { document.title = 'NOS — Platform SaaS Manajemen Sekolah & AI Multi-Jenjang | Nalarist OS' }, [])
   if (isLoading) return <div className="space-y-4"><Skeleton className="h-80 w-full" /><Skeleton className="h-64 w-full" /></div>
   if (error || !data) return <EmptyState title="Landing page belum dapat dimuat" description={error instanceof Error ? error.message : 'Silakan coba lagi.'} />
@@ -111,28 +112,31 @@ export default function SaasLandingPage() {
               <p className="mt-2 text-sm text-white/65">Semua Paket Dapat Full Fitur Operasional Sekolah.</p>
             </div>
             <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
-              {officialPackages.map((item) => (
-                <Card key={item.code} className={`relative border-slate-800 bg-slate-900/70 p-6 text-white ${item.code === 'maju' ? 'border-teal-nos shadow-lg shadow-teal-nos/10' : ''}`}>
-                  {item.code === 'maju' && <Badge tone="success" className="absolute right-4 top-4">Rekomendasi</Badge>}
-                  <p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.capacity}</p>
-                  <h3 className="mt-2 text-xl font-black text-white">{item.name}</h3>
-                  <p className="mt-4 text-2xl font-black text-white">{formatRupiah(item.monthly)}<span className="text-xs font-semibold text-white/60"> / bln</span></p>
-                  <p className="mt-1 text-sm font-semibold text-white/80">{formatRupiah(item.annual)} / thn</p>
-                  <ul className="mt-5 space-y-2 text-sm text-white/85">
-                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Full fitur operasional</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>{item.ai} kredit AI / bulan</li>
-                    <li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Subdomain gratis</li>
-                    {item.examBrowser&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>ExamBrowser resmi</li>}
-                    {item.schIdBonus&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Bonus .sch.id tahun ke-1 (paket tahunan)</li>}
+              {data.packages.map((item) => {
+                const highlighted=packageFlag(item.is_highlighted)
+                const maxStudents=Number(item.max_siswa)
+                const capacity=maxStudents===0?'Tanpa batas siswa':`${maxStudents.toLocaleString('id-ID')} siswa`
+                const features=Array.isArray(item.features)?item.features:[]
+                return <Card key={item.package_code||item.code||String(item.id)} className={`relative border-slate-800 bg-slate-900/70 p-6 text-white ${highlighted?'border-teal-nos shadow-lg shadow-teal-nos/10':''}`}>
+                  {item.badge_text&&<Badge tone={highlighted?'success':'info'} className="absolute right-4 top-4">{item.badge_text}</Badge>}
+                  <p className="text-xs font-bold uppercase tracking-wide text-teal-nos">{item.target_segment||capacity}</p>
+                  <h3 className="mt-2 text-xl font-black text-white">{item.package_name||item.name||item.nama}</h3>
+                  {(item.tagline||item.target_segment)&&<p className="mt-1 text-sm text-white/65">{item.tagline||item.target_segment}</p>}
+                  <p className="mt-4 text-2xl font-black text-white">{formatRupiah(item.price_monthly)}<span className="text-xs font-semibold text-white/60"> / bln</span></p>
+                  <p className="mt-1 text-sm font-semibold text-white/80">{formatRupiah(item.price_annual)} / thn</p>
+                  <div className="mt-3 space-y-1 text-xs text-white/65"><p>Biaya setup: {formatRupiah(item.setup_fee)}</p><p>Kapasitas: {capacity}</p><p>{item.ai_quota_monthly} kredit AI / bulan</p></div>
+                  <ul className="mt-4 space-y-2 text-sm text-white/85">
+                    {packageFlag(item.include_custom_domain)&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Custom domain</li>}
+                    {packageFlag(item.include_exambrowser)&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>ExamBrowser</li>}
+                    {features.map((feature,index)=><li key={`${index}-${feature}`} className="flex items-start gap-2"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-teal-nos"/><span>{feature}</span></li>)}
                   </ul>
-                  <a href="#demo" className="mt-6 block"><Button variant={item.code === 'maju' ? 'primary' : 'outline'} className={`w-full ${item.code === 'maju' ? '' : 'border-white/25 text-white hover:bg-white/10'}`}>Pilih {item.name.replace('Paket ','')}</Button></a>
+                  <a href="#demo" className="mt-6 block"><Button variant={highlighted?'primary':'outline'} className={`w-full ${highlighted?'':'border-white/25 text-white hover:bg-white/10'}`}>Pilih Paket</Button></a>
                 </Card>
-              ))}
+              })}
+              {data.packages.length===0&&<div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-sm text-white/65 sm:col-span-2 xl:col-span-4">Belum ada paket aktif untuk ditampilkan.</div>}
             </div>
-            <div className="mt-5 grid gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm leading-6 text-white/70 md:grid-cols-2">
-              <p>Sekolah &gt;1.200 siswa: tambahan Rp 350.000/bln per blok 500 siswa.</p>
-              <p>Setup &amp; Pelatihan 3 Hari On-the-Spot dibayar 1x di awal: Rp 1.500.000 s/d 150 siswa; Rp 2.500.000 untuk &gt;150 siswa.</p>
-              <p className="md:col-span-2">Mendukung termin Dana BOS / Semesteran, diskon Yayasan Multi-Unit, dan Top-Up Pulsa Kredit AI.</p>
+            <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm leading-6 text-white/70">
+              <p>Biaya setup dan fitur setiap paket mengikuti katalog aktif. Hubungi tim kami untuk penawaran sekolah multi-unit atau kebutuhan khusus.</p>
             </div>
           </section>
 
@@ -205,4 +209,8 @@ export default function SaasLandingPage() {
       </footer>
     </div>
   )
+}
+
+function packageFlag(value:boolean|number|undefined):boolean{
+  return value===true||Number(value)===1
 }

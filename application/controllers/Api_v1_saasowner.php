@@ -39,6 +39,10 @@ class Api_v1_saasowner extends CI_Controller
 
         $roles=[
             'bootstrap'=>['owner','accounting','staff_ops'],
+            'packages'=>['owner'],
+            'packageSave'=>['owner'],
+            'packageToggle'=>['owner'],
+            'packageDelete'=>['owner'],
             'tenantOptions'=>['owner'],
             'tenantProvision'=>['owner'],
             'ownerWhatsappUsers'=>['owner'],
@@ -118,6 +122,19 @@ class Api_v1_saasowner extends CI_Controller
         return $actor;
     }
 
+    protected function requireBackofficeRole(array $roles): object
+    {
+        try{
+            $actor=$this->actor();
+            $this->saas_backoffice->assertRole($actor,$roles);
+            return$actor;
+        }catch(RuntimeException$e){
+            if($e->getMessage()==='UNAUTHENTICATED')$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');
+            if($e->getMessage()==='FORBIDDEN')$this->sendError(403,'FORBIDDEN','Role internal tidak diizinkan melakukan aksi ini.');
+            throw$e;
+        }
+    }
+
     protected function respond(callable$c,string$message='OK',int$code=200): void
     {
         try{$this->sendSuccess($c(),$message,[],$code);}
@@ -174,22 +191,11 @@ class Api_v1_saasowner extends CI_Controller
 
     public function tenantOptions()
     {
-        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $actor=$this->requireBackofficeRole(['owner']);
         $this->respond(function()use($actor){
-            $this->saas_backoffice->assertRole($actor,['owner']);
             $this->load->model('Saasowner_model','saasowner_model');
-            $sourcePackages=$this->saasowner_model->getPackages();
-            $packages=[];
-            foreach($sourcePackages as$p){
-                $row=(array)$p;
-                $label=implode(' ',array_filter([(string)($row['kode']??''),(string)($row['code']??''),(string)($row['kode_paket']??''),(string)($row['package_code']??''),(string)($row['slug']??''),(string)($row['nama']??''),(string)($row['name']??'')]));
-                $standard=$this->saas_backoffice->standardPackageForLabel($label,isset($row['harga_bulanan'])?(float)$row['harga_bulanan']:null);
-                if(!$standard)throw new RuntimeException('Paket tenant belum dipetakan ke salah satu dari 4 paket resmi.');
-                $packages[]=array_merge($standard,['id'=>(int)($row['id']??0)]);
-            }
-            if(count($packages)!==4)throw new RuntimeException('Provisioning memerlukan tepat 4 paket kapasitas resmi.');
             return[
-                'packages'=>$packages,
+                'packages'=>$this->saas_backoffice->listPackages(false),
                 'base_domain'=>defined('NOS_SAAS_BASE_DOMAIN')?(string)NOS_SAAS_BASE_DOMAIN:'',
                 'wildcard_tls_ready'=>$this->saasowner_model->wildcardTlsReady(),
             ];
@@ -213,6 +219,37 @@ class Api_v1_saasowner extends CI_Controller
     {
         try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
         $this->respond(function()use($actor){return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$this->saas_backoffice->overview($actor)];},'Cockpit SaaS dimuat.');
+    }
+
+    public function packages()
+    {
+        $this->requireBackofficeRole(['owner']);
+        $this->respond(function(){return['items'=>$this->saas_backoffice->listPackages(false)];},'Katalog paket SaaS dimuat.');
+    }
+
+    public function packageSave()
+    {
+        $actor=$this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function()use($actor){return$this->saas_backoffice->savePackage($this->getJsonInput(),(int)$actor->id);},'Paket SaaS disimpan.',201);
+    }
+
+    public function packageToggle()
+    {
+        $actor=$this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function()use($actor){
+            $input=$this->getJsonInput();
+            if(!array_key_exists('is_active',$input))throw new RuntimeException('Status aktif paket wajib ditentukan.');
+            return$this->saas_backoffice->togglePackageStatus((int)($input['id']??0),filter_var($input['is_active'],FILTER_VALIDATE_BOOLEAN),(int)$actor->id);
+        },'Status paket SaaS diperbarui.');
+    }
+
+    public function packageDelete()
+    {
+        $actor=$this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function()use($actor){$input=$this->getJsonInput();return$this->saas_backoffice->deletePackage((int)($input['id']??0),(int)$actor->id);},'Paket SaaS dihapus.');
     }
 
     public function ownerWhatsappUsers()

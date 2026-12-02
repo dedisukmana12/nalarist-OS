@@ -29,18 +29,20 @@ class Saas_accounting_service
             }
         }
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'accounting'])->row();
-        if ($version && (int)$version->version >= 1) return;
+        $currentVersion=(int)($version->version??0);
+        if ($currentVersion >= 2) return;
         $lockName='nos_saas_accounting_schema';
         $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS accounting tidak tersedia.');
         try{
             $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'accounting'])->row();
-            if ($version && (int)$version->version >= 1) return;
+            $currentVersion=(int)($version->version??0);
+            if ($currentVersion >= 2) return;
             $this->ensureTables();
-            $this->seedCoa();
+            if($currentVersion<1)$this->seedCoa();
             if(!$this->master->replace('saas_master_schema_versions', [
                 'component' => 'accounting',
-                'version' => 1,
+                'version' => 2,
                 'applied_at' => date('Y-m-d H:i:s'),
             ]))throw new RuntimeException('Versi skema SaaS accounting gagal dicatat.');
         }finally{
@@ -116,13 +118,17 @@ class Saas_accounting_service
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         foreach(['saas_quotations','saas_invoices_b2b']as$table){
             foreach([
-                'package_code'=>'VARCHAR(32) NULL',
+                'package_code'=>'VARCHAR(80) NULL',
                 'student_capacity'=>'INT UNSIGNED NULL',
                 'student_count'=>'INT UNSIGNED NULL',
                 'ai_quota_monthly'=>'SMALLINT UNSIGNED NULL',
                 'full_features'=>'TINYINT(1) NOT NULL DEFAULT 1',
             ]as$field=>$definition){
                 if(!$this->master->field_exists($field,$table))$this->master->query("ALTER TABLE {$table} ADD COLUMN {$field} {$definition}");
+            }
+            $packageCodeColumn=$this->master->query("SHOW COLUMNS FROM {$table} LIKE 'package_code'")->row();
+            if($packageCodeColumn&&preg_match('/^varchar\((\d+)\)/i',(string)$packageCodeColumn->Type,$lengthMatch)&&(int)$lengthMatch[1]<80){
+                if(!$this->master->query("ALTER TABLE {$table} MODIFY package_code VARCHAR(80) NULL"))throw new RuntimeException('Kolom kode paket accounting gagal diperluas.');
             }
         }
         $this->master->query("CREATE TABLE IF NOT EXISTS saas_receipts (
@@ -196,18 +202,27 @@ class Saas_accounting_service
 
     protected function standardPackagePricing(array $package,string $termin,int $studentCount): array
     {
-        $studentCount=$studentCount>0?$studentCount:(int)$package['max_siswa'];
-        if($studentCount<(int)$package['min_siswa']||($package['code']!=='unggulan'&&$studentCount>(int)$package['max_siswa']))throw new RuntimeException('Jumlah siswa tidak sesuai kapasitas paket yang dipilih.');
-        $extraBlocks=$studentCount>1200?(int)ceil(($studentCount-1200)/500):0;
-        $monthly=(int)$package['harga_bulanan']+($extraBlocks*350000);
-        $annual=(int)$package['harga_tahunan']+($extraBlocks*3500000);
-        $subscription=$termin==='annual'?$annual:($monthly*($termin==='monthly'?1:6));
+        $unlimited=!empty($package['max_siswa_unlimited']);
+        $capacity=$unlimited?0:(int)($package['max_siswa']??0);
+        $studentCount=$studentCount>0?$studentCount:$capacity;
+        $minimum=(int)($package['min_siswa']??0);
+        if($studentCount<$minimum||(!$unlimited&&$capacity>0&&$studentCount>$capacity))throw new RuntimeException('Jumlah siswa tidak sesuai kapasitas paket yang dipilih.');
+        $monthly=(float)($package['harga_bulanan']??$package['price_monthly']??0);
+        $annual=(float)($package['harga_tahunan']??$package['price_annual']??0);
+        $subscription=$termin==='annual'?$annual:($termin==='monthly'?$monthly:$monthly*6);
         return[
-            'setup_amount'=>$studentCount<=150?1500000:2500000,
+            'setup_amount'=>(float)($package['setup_amount']??$package['setup_fee']??0),
             'subscription_amount'=>$subscription,
             'student_count'=>$studentCount,
-            'student_capacity'=>(int)$package['max_siswa']+($extraBlocks*500),
+            'student_capacity'=>$capacity,
         ];
+    }
+
+    protected function amountInput(array $input,string $field,float $default): float
+    {
+        if(!array_key_exists($field,$input))return$default;
+        if(!is_numeric($input[$field])||(float)$input[$field]<0)throw new RuntimeException('Nominal '.$field.' harus angka nol atau lebih.');
+        return round((float)$input[$field],2);
     }
 
     protected function postJournal(object $actor,string $ref,string $date,string $description,string $sourceType,string $sourceId,array $lines): array
@@ -237,15 +252,15 @@ class Saas_accounting_service
         $this->assertAccounting($actor);
         $number='QT-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));
         $termin=in_array(($input['termin']??'monthly'),['monthly','semester_bos','annual','bridge_spk_bos'],true)?$input['termin']:'monthly';
-        $setup=max(0,(float)($input['setup_amount']??0));$subscription=max(0,(float)($input['subscription_amount']??0));$ai=max(0,(float)($input['ai_topup_amount']??0));
+        $setup=$this->amountInput($input,'setup_amount',0);$subscription=$this->amountInput($input,'subscription_amount',0);$ai=$this->amountInput($input,'ai_topup_amount',0);
         $packageCode=strtolower(trim((string)($input['package_code']??'')));
         $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
-        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak termasuk 4 paket resmi.');
+        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak ditemukan di katalog paket aktif.');
         $students=0;
         if($package){
             $pricing=$this->standardPackagePricing($package,$termin,(int)($input['student_count']??0));
-            $setup=(float)$pricing['setup_amount'];
-            $subscription=(float)$pricing['subscription_amount'];
+            $setup=$this->amountInput($input,'setup_amount',(float)$pricing['setup_amount']);
+            $subscription=$this->amountInput($input,'subscription_amount',(float)$pricing['subscription_amount']);
             $students=(int)$pricing['student_count'];
         }
         $payload=['tenant_id'=>(int)($input['tenant_id']??0)?:null,'lead_id'=>(int)($input['lead_id']??0)?:null,'quotation_number'=>$number,'termin'=>$termin,'setup_amount'=>$setup,'subscription_amount'=>$subscription,'ai_topup_amount'=>$ai,'partner_id'=>(int)($input['partner_id']??0)?:null,'package_code'=>$package['code']??null,'student_capacity'=>$package?$pricing['student_capacity']:null,'student_count'=>$students?:null,'ai_quota_monthly'=>$package['ai_quota_monthly']??null,'full_features'=>1,'status'=>'draft','valid_until'=>($input['valid_until']??null)?date('Y-m-d',strtotime((string)$input['valid_until'])):date('Y-m-d',strtotime('+14 days'))];
@@ -258,16 +273,20 @@ class Saas_accounting_service
     {
         $this->assertAccounting($actor);
         $qid=(int)($input['quotation_id']??0);$quote=$qid?$this->master->get_where('saas_quotations',['id'=>$qid])->row():null;
-        $termin=in_array(($input['termin']??($quote->termin??'monthly')),['monthly','semester_bos','annual','bridge_spk_bos'],true)?($input['termin']??$quote->termin):'monthly';
-        $setup=max(0,(float)($input['setup_amount']??($quote->setup_amount??0)));$subscription=max(0,(float)($input['subscription_amount']??($quote->subscription_amount??0)));$ai=max(0,(float)($input['ai_topup_amount']??($quote->ai_topup_amount??0)));
+        $requestedTerm=(string)($input['termin']??($quote->termin??'monthly'));
+        $termin=in_array($requestedTerm,['monthly','semester_bos','annual','bridge_spk_bos'],true)?$requestedTerm:'monthly';
+        $setup=$this->amountInput($input,'setup_amount',(float)($quote->setup_amount??0));$subscription=$this->amountInput($input,'subscription_amount',(float)($quote->subscription_amount??0));$ai=$this->amountInput($input,'ai_topup_amount',(float)($quote->ai_topup_amount??0));
         $packageCode=strtolower(trim((string)(($quote&&$quote->package_code)?$quote->package_code:($input['package_code']??''))));
         $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
-        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak termasuk 4 paket resmi.');
+        if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak ditemukan di katalog paket aktif.');
         $students=0;
         if($package){
             $pricing=$this->standardPackagePricing($package,$termin,(int)($input['student_count']??($quote->student_count??0)));
-            $setup=(float)$pricing['setup_amount'];
-            $subscription=(float)$pricing['subscription_amount'];
+            $sameQuoteTerm=$quote&&(string)$quote->termin===$termin;
+            $setupDefault=$sameQuoteTerm?(float)$quote->setup_amount:(float)$pricing['setup_amount'];
+            $subscriptionDefault=$sameQuoteTerm?(float)$quote->subscription_amount:(float)$pricing['subscription_amount'];
+            $setup=$this->amountInput($input,'setup_amount',$setupDefault);
+            $subscription=$this->amountInput($input,'subscription_amount',$subscriptionDefault);
             $students=(int)$pricing['student_count'];
         }
         $number='INV-'.date('ymd').'-'.strtoupper(bin2hex(random_bytes(4)));$total=$setup+$subscription+$ai;
@@ -452,7 +471,6 @@ class Saas_accounting_service
     protected function normalizeCommissionTier(string $value): string
     {
         $normalized=strtolower(trim($value));
-        foreach(['rintisan','tumbuh','maju','unggulan']as$packageCode)if(preg_match('/(^|[^a-z])'.preg_quote($packageCode,'/').'([^a-z]|$)/',$normalized))return$packageCode;
         foreach(['paud','bimbel','smk','sma','smp','sd']as$tier){
             if(preg_match('/(^|[^a-z])'.preg_quote($tier,'/').'([^a-z]|$)/',$normalized))return$tier;
         }
