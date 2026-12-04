@@ -29,3 +29,22 @@ defined('EXIT__AUTO_MIN')      OR define('EXIT__AUTO_MIN', 9); // lowest automat
 defined('EXIT__AUTO_MAX')      OR define('EXIT__AUTO_MAX', 125); // highest automatically-assigned error code
 
 defined('APP_VERSION') OR define('APP_VERSION', '1.5.3');
+
+/*
+|--------------------------------------------------------------------------
+| CBT V2 Feature Flags
+|--------------------------------------------------------------------------
+|
+| Feature flags for gradual rollout of CBT V2 (Kurikulum Merdeka rebuild)
+| Phase 1-6 over 16 weeks (160 hours total)
+|
+*/
+
+// Master flag: Enable CBT V2 routing and features
+defined('NOS_CBT_V2_ENABLED') OR define('NOS_CBT_V2_ENABLED', _nos_getenv('NOS_CBT_V2_ENABLED') === 'true');
+
+// Phase flags (fine-grained control)
+defined('NOS_CBT_V2_QUESTION_BANK_ENABLED') OR define('NOS_CBT_V2_QUESTION_BANK_ENABLED', false); // Phase 2
+defined('NOS_CBT_V2_SCHEDULING_ENABLED') OR define('NOS_CBT_V2_SCHEDULING_ENABLED', false);        // Phase 3
+defined('NOS_CBT_V2_EXECUTION_ENABLED') OR define('NOS_CBT_V2_EXECUTION_ENABLED', false);          // Phase 4
+defined('NOS_CBT_V2_GRADING_ENABLED') OR define('NOS_CBT_V2_GRADING_ENABLED', false);              // Phase 5
