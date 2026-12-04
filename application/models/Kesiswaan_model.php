@@ -98,7 +98,28 @@ class Kesiswaan_model extends CI_Model
 
     public function deleteProker(int $id): bool
     {
-        return (bool)$this->db->where('id', $id)->delete('kesiswaan_proker');
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('kesiswaan_proker')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('kesiswaan_proker');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'kesiswaan_proker',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'kesiswaan_proker',
+                    'operation' => 'hard_delete'
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     // =========================================================================
@@ -144,7 +165,28 @@ class Kesiswaan_model extends CI_Model
 
     public function deleteMatsama(int $id): bool
     {
-        return (bool)$this->db->where('id', $id)->delete('kesiswaan_matsama');
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('kesiswaan_matsama')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('kesiswaan_matsama');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'kesiswaan_matsama',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'kesiswaan_matsama',
+                    'operation' => 'hard_delete'
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     // =========================================================================
