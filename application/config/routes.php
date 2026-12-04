@@ -232,6 +232,51 @@ $route['api/v1/saasowner/maintenance/cache'] = 'api_v1_saasowner/maintenanceDoma
 $route['api/v1/saasowner/maintenance/dbclear/request'] = 'api_v1_saasowner/maintenanceDbclearRequest';
 $route['api/v1/saasowner/maintenance/dbclear/execute'] = 'api_v1_saasowner/maintenanceDbclearExecute';
 $route['api/v1/saasowner/maintenance/archive'] = 'api_v1_saasowner/maintenanceArchive';
+$route['api/v1/saasowner/ai-worker/knowledge'] = 'api_v1_saasowner/aiWorkerKnowledge';
+$route['api/v1/saasowner/ai-worker/knowledge/save'] = 'api_v1_saasowner/aiWorkerKnowledgeSave';
+$route['api/v1/saasowner/ai-worker/ask'] = 'api_v1_saasowner/aiWorkerAsk';
+$route['api/v1/saasowner/ai-config'] = 'api_v1_saasowner/aiConfig';
+$route['api/v1/saasowner/ai-config/save'] = 'api_v1_saasowner/aiConfigSave';
+$route['api/v1/saasowner/ai-config/test'] = 'api_v1_saasowner/aiConfigTest';
+$route['api/v1/saasowner/ai-gateway/config'] = 'api_v1_saasowner/aiConfig';
+$route['api/v1/saasowner/ai-gateway/save'] = 'api_v1_saasowner/aiConfigSave';
+$route['api/v1/saasowner/ai-gateway/test'] = 'api_v1_saasowner/aiConfigTest';
+$route['api/v1/saasowner/company-profile'] = 'api_v1_saasowner/companyProfile';
+$route['api/v1/saasowner/company-profile/save'] = 'api_v1_saasowner/companyProfileSave';
+$route['api/v1/saasowner/quotation-catalog'] = 'api_v1_saasowner/quotationCatalog';
+$route['api/v1/saasowner/quotation-catalog/save'] = 'api_v1_saasowner/quotationCatalogSave';
+$route['api/v1/saasowner/crm/activities'] = 'api_v1_saasowner/crmActivities';
+$route['api/v1/saasowner/crm/activities/save'] = 'api_v1_saasowner/crmActivitiesSave';
+$route['api/v1/saasowner/billing/lifecycle'] = 'api_v1_saasowner/billingLifecycle';
+$route['api/v1/saasowner/billing/document/export'] = 'api_v1_saasowner/billingDocumentExport';
+$route['api/v1/saasowner/hr/staff-profiles'] = 'api_v1_saasowner/hrStaffProfiles';
+$route['api/v1/saasowner/hr/staff-profiles/save'] = 'api_v1_saasowner/hrStaffProfileSave';
+$route['api/v1/saasowner/hr/attendance-kpi'] = 'api_v1_saasowner/hrAttendanceKpi';
+$route['api/v1/saasowner/hr/attendance/clock'] = 'api_v1_saasowner/hrAttendanceClock';
+$route['api/v1/saasowner/hr/payrolls'] = 'api_v1_saasowner/hrPayrolls';
+$route['api/v1/saasowner/hr/payslip/export'] = 'api_v1_saasowner/hrPayslipExport';
+$route['api/v1/saasowner/finance/payment-vouchers'] = 'api_v1_saasowner/paymentVouchers';
+$route['api/v1/saasowner/finance/payment-vouchers/save'] = 'api_v1_saasowner/paymentVoucherSave';
+$route['api/v1/saasowner/finance/payment-vouchers/export'] = 'api_v1_saasowner/paymentVoucherExport';
+$route['api/v1/saasowner/finance/bank-reconcile-ledger'] = 'api_v1_saasowner/bankReconcileLedger';
+$route['api/v1/saasowner/radar'] = 'api_v1_saasowner/radar';
+$route['api/v1/saasowner/account/profile'] = 'api_v1_saasowner/accountProfile';
+$route['api/v1/saasowner/account/profile/save'] = 'api_v1_saasowner/accountProfileSave';
+$route['api/v1/saasowner/account/avatar'] = 'api_v1_saasowner/accountAvatarUpload';
+$route['api/v1/saasowner/account/password'] = 'api_v1_saasowner/accountPasswordChange';
+$route['api/v1/saasowner/accounts'] = 'api_v1_saasowner/ownerAccounts';
+$route['api/v1/saasowner/accounts/save'] = 'api_v1_saasowner/ownerAccountSave';
+$route['api/v1/saasowner/tenants/monitoring'] = 'api_v1_saasowner/tenantMonitoring';
+$route['api/v1/saasowner/tenants/modules/save'] = 'api_v1_saasowner/tenantModulesSave';
+$route['api/v1/saasowner/addons/intelligence-prompt'] = 'api_v1_saasowner/addonIntelligencePrompt';
+$route['api/v1/saasowner/addons/intelligence-prompt/package-toggle'] = 'api_v1_saasowner/addonPackageToggle';
+$route['api/v1/saasowner/addons/intelligence-prompt/tenant-toggle'] = 'api_v1_saasowner/addonTenantToggle';
+$route['api/v1/saasowner/addons/intelligence-prompt/blueprint-save'] = 'api_v1_saasowner/addonBlueprintSave';
+$route['api/v1/saasowner/addons/intelligence-prompt/blueprint-toggle'] = 'api_v1_saasowner/addonBlueprintToggle';
+$route['api/v1/saasowner/governance/fase-g'] = 'api_v1_saasowner/governanceFaseG';
+$route['api/v1/saasowner/governance/deal-lock/save'] = 'api_v1_saasowner/dealLockSave';
+$route['api/v1/saasowner/governance/holding/save'] = 'api_v1_saasowner/holdingSave';
+$route['api/v1/saasowner/governance/ropa/save'] = 'api_v1_saasowner/ropaSave';
 
 // Modern Web REST API v1 — Batch 13: School Settings & Onboarding (Admin/Kepsek)
 $route['api/v1/settings/profile'] = 'api_v1_settings/profile';
@@ -313,6 +358,18 @@ $route['api/v1/ai/knowledge/docs'] = 'api_v1_ai_knowledge/docs';
 $route['api/v1/ai/knowledge/docs/save'] = 'api_v1_ai_knowledge/saveDoc';
 $route['api/v1/ai/knowledge/docs/toggle'] = 'api_v1_ai_knowledge/toggleDoc';
 $route['api/v1/ai/knowledge/docs/delete'] = 'api_v1_ai_knowledge/deleteDoc';
+
+// NOS Intelligence Prompt Add-On (Sub-menu of NOS AI Studio)
+$route['api/v1/ai/intelligence-prompt/bootstrap'] = 'api_v1_intelligence_prompt/bootstrap';
+$route['api/v1/ai/intelligence-prompt/curriculum-context'] = 'api_v1_intelligence_prompt/curriculumContext';
+$route['api/v1/ai/intelligence-prompt/generate'] = 'api_v1_intelligence_prompt/generate';
+$route['api/v1/ai/intelligence-prompt/evaluate'] = 'api_v1_intelligence_prompt/evaluate';
+$route['api/v1/ai/intelligence-prompt/optimize'] = 'api_v1_intelligence_prompt/optimize';
+$route['api/v1/ai/intelligence-prompt/library'] = 'api_v1_intelligence_prompt/library';
+$route['api/v1/ai/intelligence-prompt/detail'] = 'api_v1_intelligence_prompt/detail';
+$route['api/v1/ai/intelligence-prompt/delete'] = 'api_v1_intelligence_prompt/delete';
+$route['api/v1/ai/intelligence-prompt/request-approval'] = 'api_v1_intelligence_prompt/requestApproval';
+$route['api/v1/ai/intelligence-prompt/review-approval'] = 'api_v1_intelligence_prompt/reviewApproval';
 $route['api/v1/ai/knowledge/search'] = 'api_v1_ai_knowledge/search';
 $route['api/v1/ai/knowledge/skills'] = 'api_v1_ai_knowledge/skills';
 
@@ -374,6 +431,8 @@ $route['api/v1/public/ppdb/logout'] = 'api_v1_public/ppdbLogout';
 $route['api/v1/public/alumni/overview'] = 'api_v1_public/alumniOverview';
 $route['api/v1/public/alumni/request-otp'] = 'api_v1_public/alumniRequestOtp';
 $route['api/v1/public/alumni/verify-otp'] = 'api_v1_public/alumniVerifyOtp';
+$route['api/v1/public/verify-skl/(:any)'] = 'api_v1_public/verifySkl/$1';
+$route['api/v1/public/verify-skl'] = 'api_v1_public/verifySkl';
 $route['api/v1/public/alumni/logout'] = 'api_v1_public/alumniLogout';
 $route['api/v1/public/alumni/rsvp'] = 'api_v1_public/alumniRsvp';
 $route['api/v1/public/alumni/forum/post'] = 'api_v1_public/alumniCreatePost';
@@ -383,6 +442,11 @@ $route['api/v1/public/payment-webhook/(:any)'] = 'api_v1_public/paymentWebhook/$
 $route['api/v1/public/surat/verifikasi/(:any)'] = 'api_v1_public/suratVerification/$1';
 $route['api/v1/public/saas/landing'] = 'api_v1_saas_public/landing';
 $route['api/v1/public/saas/leads'] = 'api_v1_saas_public/submitLead';
+$route['api/v1/public/saas/partner/register'] = 'api_v1_saas_public/partnerRegister';
+$route['api/v1/public/saas/partner/login'] = 'api_v1_saas_public/partnerLogin';
+$route['api/v1/public/saas/partner/logout'] = 'api_v1_saas_public/partnerLogout';
+$route['api/v1/public/saas/partner/dashboard'] = 'api_v1_saas_public/partnerDashboard';
+$route['api/v1/public/saas/partner/leads/save'] = 'api_v1_saas_public/partnerSubmitLead';
 
 // Modern Web REST API v1 — Batch 12: Student & Parent Portals
 $route['api/v1/siswa/dashboard'] = 'api_v1_siswa/dashboard';
@@ -424,6 +488,8 @@ $route['api/v1/orangtua/services/threads'] = 'api_v1_orangtua/threads';
 $route['api/v1/orangtua/services/thread'] = 'api_v1_orangtua/thread';
 $route['api/v1/orangtua/services/reply'] = 'api_v1_orangtua/reply';
 $route['api/v1/orangtua/services/blast-read'] = 'api_v1_orangtua/blastRead';
+$route['api/v1/orangtua/consent'] = 'api_v1_orangtua/consent';
+$route['api/v1/orangtua/consent/save'] = 'api_v1_orangtua/saveConsent';
 
 // Modern Web REST API v1 — Batch 3: Presensi, KBM & WhatsApp Center
 $route['api/v1/presensi/overview'] = 'api_v1_presensi/overview';
@@ -467,6 +533,7 @@ $route['api/v1/safety/tppk/update'] = 'api_v1_safety/tppkUpdate';
 
 // Modern Web REST API v1 — Batch 3: SDM & Presensi GTK
 $route['api/v1/sdm/overview'] = 'api_v1_sdm/overview';
+$route['api/v1/sdm/jtm'] = 'api_v1_sdm/jtmCompliance';
 $route['api/v1/sdm/options'] = 'api_v1_sdm/options';
 $route['api/v1/sdm/pegawai'] = 'api_v1_sdm/pegawai';
 $route['api/v1/sdm/pegawai/save'] = 'api_v1_sdm/pegawaiSave';
@@ -562,6 +629,7 @@ $route['api/v1/keuangan/kas-kelas/delete'] = 'api_v1_keuangan/deleteClassMutatio
 $route['api/v1/keuangan/bukti'] = 'api_v1_keuangan/proof';
 
 $route['api/v1/keuangan/institusi/overview'] = 'api_v1_keuangan_institusi/overview';
+$route['api/v1/keuangan/institusi/spj/calculate-tax'] = 'api_v1_keuangan_institusi/calculateTax';
 $route['api/v1/keuangan/institusi/rkas/save'] = 'api_v1_keuangan_institusi/saveRkas';
 $route['api/v1/keuangan/institusi/rkas/delete'] = 'api_v1_keuangan_institusi/deleteRkas';
 $route['api/v1/keuangan/institusi/bku'] = 'api_v1_keuangan_institusi/bku';
@@ -631,6 +699,9 @@ $route['api/v1/kurikulum/pleno'] = 'api_v1_kurikulum/pleno';
 $route['api/v1/kurikulum/pleno/print'] = 'api_v1_kurikulum/plenoPrint';
 $route['api/v1/kurikulum/pleno/save'] = 'api_v1_kurikulum/plenoSave';
 $route['api/v1/kurikulum/pleno/delete'] = 'api_v1_kurikulum/plenoDelete';
+$route['api/v1/kurikulum/skl'] = 'api_v1_kurikulum/sklList';
+$route['api/v1/kurikulum/skl/issue'] = 'api_v1_kurikulum/sklIssue';
+$route['api/v1/kurikulum/skl/delete'] = 'api_v1_kurikulum/sklDelete';
 $route['api/v1/kurikulum/laporan'] = 'api_v1_kurikulum/laporan';
 
 // Modern Web REST API v1 — BK & Kedisiplinan
@@ -663,6 +734,8 @@ $route['api/v1/sarpras/peminjaman/save'] = 'api_v1/sarpras_save_peminjaman';
 $route['api/v1/sarpras/peminjaman/delete'] = 'api_v1/sarpras_delete_peminjaman';
 $route['api/v1/sarpras/usulan/save'] = 'api_v1/sarpras_save_usulan';
 $route['api/v1/sarpras/usulan/delete'] = 'api_v1/sarpras_delete_usulan';
+$route['api/v1/sarpras/sharing/save'] = 'api_v1/sarpras_save_sharing';
+$route['api/v1/sarpras/sharing/delete'] = 'api_v1/sarpras_delete_sharing';
 
 // Modern Web REST API v1 — Wave 2: Humas & Kemitraan (Wakil Kepala Humas)
 $route['api/v1/humas/overview'] = 'api_v1/humas_overview';
@@ -756,6 +829,7 @@ $route['api/v1/master/guru/delete'] = 'api_v1_master/guruDelete';
 $route['api/v1/master/guru/jabatan/save'] = 'api_v1_master/guruJabatanSave';
 $route['api/v1/master/guru/jabatan/delete'] = 'api_v1_master/guruJabatanDelete';
 $route['api/v1/master/siswa/save'] = 'api_v1_master/siswaSave';
+$route['api/v1/master/siswa/pindah-rombel'] = 'api_v1_master/siswaPindahRombel';
 $route['api/v1/master/siswa/delete'] = 'api_v1_master/siswaDelete';
 $route['api/v1/master/siswa/options'] = 'api_v1_master/siswaOptions';
 $route['api/v1/master/siswa/import'] = 'api_v1_master/siswaImport';
@@ -804,6 +878,7 @@ $route['api/v1/cbt/execution/status'] = 'api_v1_cbt_pelaksanaan/status';
 $route['api/v1/cbt/execution/participant'] = 'api_v1_cbt_pelaksanaan/participantDetail';
 $route['api/v1/cbt/proktor/action'] = 'api_v1_cbt_pelaksanaan/proktorAction';
 $route['api/v1/cbt/correction/save'] = 'api_v1_cbt_pelaksanaan/correctEssay';
+$route['api/v1/cbt/correction/ai-draft'] = 'api_v1_cbt_pelaksanaan/draftAiEssay';
 $route['api/v1/cbt/results'] = 'api_v1_cbt_pelaksanaan/hasil';
 $route['api/v1/cbt/results/export'] = 'api_v1_cbt_pelaksanaan/exportHasil';
 $route['api/v1/cbt/analysis'] = 'api_v1_cbt_pelaksanaan/analysis';
@@ -816,11 +891,15 @@ $route['api/v1/rapor/options'] = 'api_v1_rapor/options';
 $route['api/v1/rapor/settings'] = 'api_v1_rapor/settings';
 $route['api/v1/rapor/settings/save'] = 'api_v1_rapor/saveSettings';
 $route['api/v1/rapor/lock'] = 'api_v1_rapor/lock';
+$route['api/v1/rapor/unlock-requests'] = 'api_v1_rapor/unlockRequests';
+$route['api/v1/rapor/unlock-requests/create'] = 'api_v1_rapor/createUnlockRequest';
+$route['api/v1/rapor/unlock-requests/review'] = 'api_v1_rapor/reviewUnlockRequest';
 $route['api/v1/rapor/kktp'] = 'api_v1_rapor/kktp';
 $route['api/v1/rapor/tp/save'] = 'api_v1_rapor/saveTp';
 $route['api/v1/rapor/tp/delete'] = 'api_v1_rapor/deleteTp';
 $route['api/v1/rapor/nilai/grid'] = 'api_v1_rapor/nilaiGrid';
 $route['api/v1/rapor/nilai/save'] = 'api_v1_rapor/saveNilai';
+$route['api/v1/rapor/matrikulasi/save'] = 'api_v1_rapor/saveMatrikulasi';
 $route['api/v1/rapor/projek'] = 'api_v1_rapor/projek';
 $route['api/v1/rapor/projek/save'] = 'api_v1_rapor/saveProject';
 $route['api/v1/rapor/projek/delete'] = 'api_v1_rapor/deleteProject';
@@ -834,6 +913,7 @@ $route['api/v1/rapor/k13/nilai'] = 'api_v1_rapor/saveK13Nilai';
 $route['api/v1/rapor/k13/kikd'] = 'api_v1_rapor/saveKikd';
 $route['api/v1/rapor/k13/kikd/delete'] = 'api_v1_rapor/deleteKikd';
 $route['api/v1/rapor/print/report'] = 'api_v1_rapor_cetak/report';
+$route['api/v1/rapor/print/report-class'] = 'api_v1_rapor_cetak/reportClass';
 $route['api/v1/rapor/print/leger'] = 'api_v1_rapor_cetak/leger';
 $route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 

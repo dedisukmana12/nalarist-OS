@@ -53,8 +53,22 @@ class Rapor_service
         $this->ensureColumn('rapor_admin_setting', 'bobot_km_sumatif', 'INT NOT NULL DEFAULT 60');
         $this->ensureColumn('rapor_admin_setting', 'bobot_km_sas', 'INT NOT NULL DEFAULT 40');
         $this->ensureColumn('rapor_admin_setting', 'nilai_dikunci', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('rapor_admin_setting', 'institution_track', "VARCHAR(30) NOT NULL DEFAULT 'auto'");
+        $this->ensureColumn('rapor_admin_setting', 'fase_a_narrative_only', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('rapor_admin_setting', 'is_vocational', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('rapor_admin_setting', 'is_boarding', 'TINYINT(1) NOT NULL DEFAULT 0');
+        $this->ensureColumn('rapor_admin_setting', 'kktp_mode', "VARCHAR(30) NOT NULL DEFAULT 'deskripsi_kriteria'");
         $this->ensureColumn('rapor_kikd', 'id_mapel', 'INT NULL');
         $this->ensureColumn('rapor_kikd', 'id_kelas', 'INT NULL');
+        $this->ci->db->query("CREATE TABLE IF NOT EXISTS `rapor_unlock_requests` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `id_tp` INT NOT NULL, `id_smt` INT NOT NULL,
+            `id_kelas` INT NULL, `id_mapel` INT NULL, `requested_by` INT NOT NULL,
+            `requester_name` VARCHAR(120) NULL, `reason` TEXT NOT NULL,
+            `status` VARCHAR(20) NOT NULL DEFAULT 'pending', `reviewed_by` INT NULL,
+            `review_note` VARCHAR(255) NULL, `reviewed_at` DATETIME NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), KEY `idx_rapor_unlock_ctx` (`id_tp`,`id_smt`,`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
         $this->ci->db->query("CREATE TABLE IF NOT EXISTS `rapor_kehadiran` (
             `id` INT UNSIGNED NOT NULL AUTO_INCREMENT, `id_tp` INT NOT NULL, `id_smt` INT NOT NULL,
             `id_kelas` INT NOT NULL, `id_siswa` INT NOT NULL, `sakit` INT NOT NULL DEFAULT 0,
@@ -183,6 +197,32 @@ class Rapor_service
         ]), 'Audit rapor gagal disimpan.');
     }
 
+    public function resolveTrackInfo(string $configured = 'auto'): array
+    {
+        $track = in_array($configured, ['sekolah_dinas', 'madrasah_kemenag'], true) ? $configured : 'sekolah_dinas';
+        if ($configured === 'auto' || $configured === '') {
+            $meta = $this->ci->db->table_exists('school_settings_meta')
+                ? $this->ci->db->order_by('id_setting')->limit(1)->get('school_settings_meta')->row()
+                : null;
+            $naungan = strtolower(trim((string)($meta->naungan ?? '')));
+            $jenjangCode = strtolower(trim((string)($meta->jenjang_code ?? '')));
+            if (strpos($naungan, 'kemenag') !== false || in_array($jenjangCode, ['ra', 'mi', 'mts', 'ma', 'mak'], true)) {
+                $track = 'madrasah_kemenag';
+            }
+        }
+        $isMadrasah = $track === 'madrasah_kemenag';
+        return [
+            'effective_track' => $track,
+            'track_labels' => [
+                'institution_label' => $isMadrasah ? 'Madrasah (Kemenag / KMA 450/2024)' : 'Sekolah Umum (Kemendikdasmen / Permendikdasmen 13/2025)',
+                'projek_label' => $isMadrasah ? 'P5RA (Profil Pelajar Pancasila & Rahmatan Lil Alamin)' : '8 Dimensi Profil Lulusan (8DPL)',
+                'rapor_portal_label' => $isMadrasah ? 'RDM Kemenag' : 'e-Rapor Kemendikdasmen',
+                'kktp_label' => 'KKTP (Kriteria Ketercapaian Tujuan Pembelajaran)',
+                'p5_scale' => $isMadrasah ? ['MB', 'SB', 'BSH', 'SAB'] : ['BB', 'MB', 'BSH', 'SB'],
+            ],
+        ];
+    }
+
     public function settings(): array
     {
         $period = $this->auth->period();
@@ -192,10 +232,18 @@ class Rapor_service
                 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'kkm_tunggal' => 1, 'kkm' => 75,
                 'bobot_ph' => 40, 'bobot_pts' => 20, 'bobot_pas' => 40, 'bobot_absen' => 0,
                 'bobot_km_sumatif' => 60, 'bobot_km_sas' => 40, 'nilai_dikunci' => 0,
+                'institution_track' => 'auto', 'fase_a_narrative_only' => 0,
+                'is_vocational' => 0, 'is_boarding' => 0, 'kktp_mode' => 'deskripsi_kriteria',
             ]);
             $row = $this->ci->db->get_where('rapor_admin_setting', ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->row();
         }
-        return (array)$row;
+        $data = (array)$row;
+        $data['institution_track'] = (string)($data['institution_track'] ?? 'auto');
+        $data['fase_a_narrative_only'] = (int)($data['fase_a_narrative_only'] ?? 0);
+        $data['is_vocational'] = (int)($data['is_vocational'] ?? 0);
+        $data['is_boarding'] = (int)($data['is_boarding'] ?? 0);
+        $data['kktp_mode'] = (string)($data['kktp_mode'] ?? 'deskripsi_kriteria');
+        return array_merge($data, $this->resolveTrackInfo($data['institution_track']));
     }
 
     public function saveSettings($user, array $input): array
@@ -206,6 +254,10 @@ class Rapor_service
             $weights[$field] = max(0, min(100, (int)($input[$field] ?? 0)));
         }
         if ($weights['bobot_km_sumatif'] + $weights['bobot_km_sas'] !== 100) throw new Rapor_exception('Bobot KM sumatif + SAS harus berjumlah 100.');
+        $track = strtolower(trim((string)($input['institution_track'] ?? 'auto')));
+        if (!in_array($track, ['auto', 'sekolah_dinas', 'madrasah_kemenag'], true)) $track = 'auto';
+        $kktpMode = strtolower(trim((string)($input['kktp_mode'] ?? 'deskripsi_kriteria')));
+        if (!in_array($kktpMode, ['deskripsi_kriteria', 'rubrik', 'interval_nilai'], true)) $kktpMode = 'deskripsi_kriteria';
         $period = $this->auth->period();
         $payload = array_merge($weights, [
             'kkm_tunggal' => !empty($input['kkm_tunggal']) ? 1 : 0,
@@ -214,12 +266,86 @@ class Rapor_service
             'tgl_rapor_kelas_akhir' => $this->cleanText($input['tgl_rapor_kelas_akhir'] ?? ''),
             'tgl_rapor_pts' => $this->cleanText($input['tgl_rapor_pts'] ?? ''),
             'nip_kepsek' => (int)($input['nip_kepsek'] ?? 0), 'nip_walikelas' => (int)($input['nip_walikelas'] ?? 0),
+            'institution_track' => $track,
+            'fase_a_narrative_only' => !empty($input['fase_a_narrative_only']) ? 1 : 0,
+            'is_vocational' => !empty($input['is_vocational']) ? 1 : 0,
+            'is_boarding' => !empty($input['is_boarding']) ? 1 : 0,
+            'kktp_mode' => $kktpMode,
         ]);
         $this->transactional(function () use ($payload, $period, $user) {
             $this->assertDb($this->upsert('rapor_admin_setting', ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']], $payload), 'Pengaturan rapor gagal disimpan.');
             $this->audit($user, 'setting', null, 0, 'update', $payload);
         });
         return $this->settings();
+    }
+
+    public function unlockRequests($user): array
+    {
+        $period = $this->auth->period();
+        $this->ci->db->select('r.*, mk.nama_kelas, mm.nama_mapel')
+            ->from('rapor_unlock_requests r')
+            ->join('master_kelas mk', 'mk.id_kelas=r.id_kelas', 'left')
+            ->join('master_mapel mm', 'mm.id_mapel=r.id_mapel', 'left')
+            ->where(['r.id_tp' => $period['id_tp'], 'r.id_smt' => $period['id_smt']]);
+        if (!$this->auth->globalManager($user)) {
+            $this->ci->db->where('r.requested_by', (int)$user->id);
+        }
+        return $this->ci->db->order_by('r.id', 'DESC')->limit(50)->get()->result();
+    }
+
+    public function createUnlockRequest($user, array $input): array
+    {
+        $reason = $this->cleanText($input['reason'] ?? '');
+        if (mb_strlen($reason) < 5) throw new Rapor_exception('Alasan permohonan buka kunci minimal 5 karakter.');
+        $period = $this->auth->period();
+        $classId = (int)($input['id_kelas'] ?? 0) ?: null;
+        $mapelId = (int)($input['id_mapel'] ?? 0) ?: null;
+        $existing = $this->ci->db->get_where('rapor_unlock_requests', [
+            'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'],
+            'requested_by' => (int)$user->id, 'status' => 'pending',
+        ])->row();
+        if ($existing) throw new Rapor_exception('Anda masih memiliki permohonan buka kunci yang menunggu persetujuan.', 409, 'DUPLICATE_REQUEST');
+        $requesterName = trim((string)($user->first_name ?? '') . ' ' . (string)($user->last_name ?? ''));
+        if ($requesterName === '') $requesterName = (string)($user->username ?? ('User #' . (int)$user->id));
+        return $this->transactional(function () use ($user, $period, $classId, $mapelId, $requesterName, $reason) {
+            $payload = [
+                'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'],
+                'id_kelas' => $classId, 'id_mapel' => $mapelId,
+                'requested_by' => (int)$user->id, 'requester_name' => $requesterName,
+                'reason' => $reason, 'status' => 'pending',
+            ];
+            $this->assertDb((bool)$this->ci->db->insert('rapor_unlock_requests', $payload), 'Permohonan buka kunci gagal disimpan.');
+            $id = (int)$this->ci->db->insert_id();
+            $this->audit($user, 'unlock_request', $id, (int)($classId ?? 0), 'create', ['reason' => $reason]);
+            return ['id' => $id, 'status' => 'pending'];
+        });
+    }
+
+    public function reviewUnlockRequest($user, array $input): array
+    {
+        if (!$this->auth->globalManager($user)) throw new Rapor_exception('Hanya Admin/Kepala/Wakil yang dapat memproses permohonan buka kunci.', 403, 'FORBIDDEN');
+        $id = $this->positiveInt($input['id'] ?? 0, 'Permohonan');
+        $action = strtolower(trim((string)($input['action'] ?? '')));
+        if (!in_array($action, ['approve', 'reject'], true)) throw new Rapor_exception('Aksi review tidak valid (pilih approve atau reject).');
+        $note = $this->cleanText($input['review_note'] ?? '');
+        $autoUnlock = !array_key_exists('auto_unlock', $input) || !empty($input['auto_unlock']);
+        $period = $this->auth->period();
+        $req = $this->ci->db->get_where('rapor_unlock_requests', ['id' => $id, 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->row();
+        if (!$req) throw new Rapor_exception('Permohonan buka kunci tidak ditemukan.', 404, 'NOT_FOUND');
+        if ($req->status !== 'pending') throw new Rapor_exception('Permohonan ini sudah diproses sebelumnya.', 409, 'ALREADY_REVIEWED');
+        $newStatus = $action === 'approve' ? 'approved' : 'rejected';
+        $this->transactional(function () use ($user, $id, $newStatus, $note, $autoUnlock) {
+            $this->assertDb((bool)$this->ci->db->where('id', $id)->update('rapor_unlock_requests', [
+                'status' => $newStatus, 'reviewed_by' => (int)$user->id,
+                'review_note' => $note !== '' ? $note : null, 'reviewed_at' => date('Y-m-d H:i:s'),
+            ]), 'Status permohonan gagal diperbarui.');
+            if ($newStatus === 'approved' && $autoUnlock) {
+                $settings = $this->settingsLocked();
+                $this->assertDb((bool)$this->ci->db->where('id_setting', $settings['id_setting'])->update('rapor_admin_setting', ['nilai_dikunci' => 0]), 'Kunci nilai gagal dibuka.');
+            }
+            $this->audit($user, 'unlock_request', $id, 0, $newStatus, ['review_note' => $note, 'auto_unlock' => $autoUnlock]);
+        });
+        return ['id' => $id, 'status' => $newStatus, 'settings' => $this->settings()];
     }
 
     public function setLock($user, bool $locked): array
@@ -278,12 +404,15 @@ class Rapor_service
         }
         foreach ($this->ci->db->group_by('n.status_kktp')->get()->result() as $row) $tpStatus[$row->status_kktp] = (int)$row->cnt;
         $projects = $this->projects($user);
+        $settings = $this->settings();
+        $unlockList = $this->unlockRequests($user);
         return [
             'period' => $period,
             'stats' => ['rata_nilai' => round($avg, 1), 'tp_tercapai' => $tpStatus['tercapai'], 'tp_bimbingan' => $tpStatus['perlu_bimbingan'], 'total_projek' => count($projects)],
             'nilai_list' => $rows, 'projek_list' => array_slice($projects, 0, 30), 'total' => $total,
             'can_manage' => $this->auth->globalManager($user), 'can_teach' => $this->ci->api_policy->can('rapor', 'teach', $user),
-            'can_wali' => $this->auth->isWali($user), 'nilai_dikunci' => (int)$this->settings()['nilai_dikunci'], 'settings' => $this->settings(),
+            'can_wali' => $this->auth->isWali($user), 'nilai_dikunci' => (int)$settings['nilai_dikunci'], 'settings' => $settings,
+            'unlock_requests' => $unlockList,
         ];
     }
 
@@ -453,6 +582,55 @@ class Rapor_service
         return ['saved' => $saved];
     }
 
+    public function saveMatrikulasi($user, array $input): array
+    {
+        $this->ensureSchema();
+        $period = $this->auth->period();
+        $settings = $this->settings();
+        if (!empty($settings['dikunci']) && !$this->auth->canManage($user)) {
+            throw new Rapor_exception('Input nilai sedang dikunci.', 423, 'RAPOR_LOCKED');
+        }
+        $studentId = (int)($input['id_siswa'] ?? 0);
+        $classId = (int)($input['id_kelas'] ?? 0);
+        $asalSekolah = $this->cleanText($input['asal_sekolah'] ?? 'Sekolah Asal');
+        $items = is_array($input['items'] ?? null) ? $input['items'] : [];
+        if ($studentId <= 0 || $classId <= 0 || !$items) {
+            throw new Rapor_exception('Siswa, rombel, dan minimal satu nilai mapel matrikulasi wajib diisi.');
+        }
+        $saved = $this->tx(function () use ($user, $period, $studentId, $classId, $asalSekolah, $items) {
+            $count = 0;
+            foreach ($items as $item) {
+                if (!is_array($item)) continue;
+                $mapelId = (int)($item['id_mapel'] ?? 0);
+                if ($mapelId <= 0 || !isset($item['nilai_akhir']) || $item['nilai_akhir'] === '') continue;
+                $final = max(0, min(100, round((float)$item['nilai_akhir'], 2)));
+                $descHigh = $this->cleanText($item['deskripsi_tertinggi'] ?? '');
+                if ($descHigh === '') {
+                    $descHigh = 'Menunjukkan penguasaan kompetensi dengan baik berdasarkan nilai matrikulasi/transfer dari ' . $asalSekolah . '.';
+                }
+                $descLow = $this->cleanText($item['deskripsi_bimbingan'] ?? '');
+                if ($descLow === '') {
+                    $descLow = 'Terus adaptasi dan tingkatkan penguasaan materi pada pembelajaran semester berjalan.';
+                }
+                $where = ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_mapel' => $mapelId, 'id_siswa' => $studentId];
+                $payload = [
+                    'id_kelas' => $classId,
+                    'nilai_sumatif_lingkup' => $final,
+                    'nilai_sas' => $final,
+                    'nilai_akhir' => $final,
+                    'deskripsi_tertinggi' => $descHigh,
+                    'deskripsi_bimbingan' => $descLow,
+                    'updated_by' => (int)$user->id,
+                ];
+                $this->assertDb($this->upsert('rm_nilai_akhir', $where, $payload), 'Nilai matrikulasi gagal disimpan.');
+                $count++;
+            }
+            $this->audit($user, 'rm_matrikulasi', null, $studentId, 'update', ['id_kelas' => $classId, 'asal_sekolah' => $asalSekolah, 'jumlah_mapel' => $count]);
+            return $count;
+        });
+        return ['id_siswa' => $studentId, 'id_kelas' => $classId, 'saved' => $saved];
+    }
+
     public function projects($user): array
     {
         $period = $this->auth->period();
@@ -520,7 +698,7 @@ class Rapor_service
         foreach ($items as $item) {
             if (!in_array((int)($item['id_siswa'] ?? 0), $studentIds, true)) throw new Rapor_exception('Siswa bukan anggota kelas ini.', 403, 'FORBIDDEN');
             foreach ((array)($item['capaian'] ?? []) as $dimension => $value) {
-                if (!in_array($dimension, $dimensions, true) || !in_array(strtoupper((string)$value), ['BB', 'MB', 'BSH', 'SB'], true)) throw new Rapor_exception('Dimensi atau capaian projek tidak valid.');
+                if (!in_array($dimension, $dimensions, true) || !in_array(strtoupper((string)$value), ['BB', 'MB', 'BSH', 'SB', 'SAB'], true)) throw new Rapor_exception('Dimensi atau capaian projek tidak valid.');
             }
         }
         $saved = $this->transactional(function () use ($user, $items, $projectId, $classId, $dimensions) {

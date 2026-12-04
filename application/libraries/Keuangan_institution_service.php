@@ -18,7 +18,21 @@ class Keuangan_institution_service
 
     protected function ensureSchema(): void
     {
-        foreach (['approved_at' => 'DATETIME NULL', 'alasan_penolakan' => 'VARCHAR(255) NULL'] as $column => $definition) {
+        $bkuColumns = [
+            'approved_at' => 'DATETIME NULL',
+            'alasan_penolakan' => 'VARCHAR(255) NULL',
+            'is_siplah' => 'TINYINT(1) NOT NULL DEFAULT 0',
+            'jenis_belanja' => "VARCHAR(30) NOT NULL DEFAULT 'barang'",
+            'punya_npwp' => 'TINYINT(1) NOT NULL DEFAULT 1',
+            'pajak_ppn' => 'INT NOT NULL DEFAULT 0',
+            'pajak_pph21' => 'INT NOT NULL DEFAULT 0',
+            'pajak_pph22' => 'INT NOT NULL DEFAULT 0',
+            'pajak_pph23' => 'INT NOT NULL DEFAULT 0',
+            'bea_meterai' => 'INT NOT NULL DEFAULT 0',
+            'total_pajak' => 'INT NOT NULL DEFAULT 0',
+            'nominal_bersih' => 'INT NOT NULL DEFAULT 0',
+        ];
+        foreach ($bkuColumns as $column => $definition) {
             $exists = $this->ci->db->query("SHOW COLUMNS FROM `keu_bku_transaksi` LIKE ?", [$column])->row();
             if (!$exists) $this->ci->db->query("ALTER TABLE `keu_bku_transaksi` ADD COLUMN `{$column}` {$definition}");
         }
@@ -137,6 +151,95 @@ class Keuangan_institution_service
 
     /* ---------------- Overview / reports ---------------- */
 
+    public function coaProfile(): array
+    {
+        $mode = 'arkas';
+        if ($this->ci->db->table_exists('school_settings_meta')) {
+            $meta = $this->ci->db->order_by('id_setting')->limit(1)->get('school_settings_meta')->row();
+            $naungan = strtolower(trim((string)($meta->naungan ?? '')));
+            $jenjangCode = strtolower(trim((string)($meta->jenjang_code ?? '')));
+            if (strpos($naungan, 'kemenag') !== false || in_array($jenjangCode, ['ra', 'mi', 'mts', 'ma', 'mak'], true)) {
+                $mode = 'erkam';
+            }
+        }
+        $arkas = [
+            ['kode' => '5.1.02.01.01.0024', 'nama' => 'Belanja Alat Tulis Kantor (ATK)', 'standar' => 'Standar Proses'],
+            ['kode' => '5.1.02.01.01.0026', 'nama' => 'Belanja Bahan Cetak / Penggandaan Soal & Modul', 'standar' => 'Standar Penilaian'],
+            ['kode' => '5.1.02.01.01.0052', 'nama' => 'Belanja Makanan dan Minuman Rapat / Kegiatan', 'standar' => 'Standar Pengelolaan'],
+            ['kode' => '5.1.02.02.01.0013', 'nama' => 'Belanja Jasa Tenaga Pendidikan / Honor GTK Non-ASN', 'standar' => 'Standar PTK'],
+            ['kode' => '5.1.02.02.01.0061', 'nama' => 'Belanja Tagihan Listrik, Air & Internet Sekolah', 'standar' => 'Standar Pembiayaan'],
+            ['kode' => '5.1.02.03.02.0001', 'nama' => 'Belanja Pemeliharaan Gedung & Sarpras Ringan', 'standar' => 'Standar Sarpras'],
+            ['kode' => '5.2.02.05.01.0005', 'nama' => 'Belanja Modal Peralatan TIK / Komputer / Proyektor', 'standar' => 'Standar Sarpras'],
+            ['kode' => '5.2.05.01.01.0001', 'nama' => 'Belanja Modal Buku Teks & Perpustakaan', 'standar' => 'Standar Isi'],
+        ];
+        $erkam = [
+            ['kode' => '521211', 'nama' => 'Belanja Bahan (ATK, Praktikum, Konsumsi Kegiatan)', 'standar' => 'Standar Proses'],
+            ['kode' => '521213', 'nama' => 'Belanja Honor Output Kegiatan / Honor GTK Non-ASN', 'standar' => 'Standar PTK'],
+            ['kode' => '521219', 'nama' => 'Belanja Barang Non Operasional Lainnya (PPDB/Ujian/Ekskul)', 'standar' => 'Standar Pengelolaan'],
+            ['kode' => '522111', 'nama' => 'Belanja Langganan Listrik, Air & Internet Madrasah', 'standar' => 'Standar Pembiayaan'],
+            ['kode' => '523111', 'nama' => 'Belanja Pemeliharaan Gedung & Bangunan Madrasah', 'standar' => 'Standar Sarpras'],
+            ['kode' => '523121', 'nama' => 'Belanja Pemeliharaan Peralatan & Mesin', 'standar' => 'Standar Sarpras'],
+            ['kode' => '532111', 'nama' => 'Belanja Modal Peralatan dan Mesin (TIK / Lab)', 'standar' => 'Standar Sarpras'],
+            ['kode' => '536111', 'nama' => 'Belanja Modal Buku & Koleksi Perpustakaan', 'standar' => 'Standar Isi'],
+        ];
+        return [
+            'mode' => $mode,
+            'label' => $mode === 'erkam' ? 'eRKAM (Kemenag / BOS Madrasah)' : 'ARKAS (Kemendikdasmen / BOS Sekolah)',
+            'catalog' => $mode === 'erkam' ? $erkam : $arkas,
+            'catalog_all' => ['arkas' => $arkas, 'erkam' => $erkam],
+        ];
+    }
+
+    public function calculateSpjTax(int $nominal, array $opts = []): array
+    {
+        if ($nominal < 0) throw new Keuangan_exception('Nominal transaksi tidak boleh negatif.', 422, 'INVALID_AMOUNT');
+        $isSiplah = !empty($opts['is_siplah']);
+        $jenis = strtolower(trim((string)($opts['jenis_belanja'] ?? 'barang')));
+        if (!in_array($jenis, ['barang', 'jasa', 'honor', 'makan_minum', 'utilitas'], true)) $jenis = 'barang';
+        $punyaNpwp = !array_key_exists('punya_npwp', $opts) || !empty($opts['punya_npwp']);
+
+        $ppn = 0; $pph21 = 0; $pph22 = 0; $pph23 = 0;
+        $beaMeterai = $nominal > 5000000 ? 10000 : 0;
+        $dpp = $nominal;
+        $notes = [];
+
+        if ($isSiplah) {
+            $notes[] = 'Belanja SIPLah: PPN & PPh dipungut otomatis oleh penyedia marketplace (PMK 58/2022).';
+        } else {
+            if (in_array($jenis, ['barang', 'jasa'], true) && $nominal > 2000000) {
+                $dpp = (int)round($nominal / 1.11);
+                $ppn = $nominal - $dpp;
+                $notes[] = 'PPN 11% dikenakan karena transaksi Non-SIPLah > Rp 2.000.000.';
+            }
+            if ($jenis === 'barang' && $nominal > 2000000) {
+                $rate = $punyaNpwp ? 0.015 : 0.03;
+                $pph22 = (int)round($dpp * $rate);
+                $notes[] = 'PPh 22 (' . ($punyaNpwp ? '1,5% NPWP' : '3% Non-NPWP') . ') untuk belanja barang > Rp 2.000.000.';
+            } elseif (in_array($jenis, ['jasa', 'makan_minum'], true)) {
+                $rate = $punyaNpwp ? 0.02 : 0.04;
+                $pph23 = (int)round($dpp * $rate);
+                $notes[] = 'PPh 23 (' . ($punyaNpwp ? '2% NPWP' : '4% Non-NPWP') . ') untuk belanja jasa/katering.';
+            } elseif ($jenis === 'honor') {
+                $rate = $punyaNpwp ? 0.05 : 0.06;
+                $pph21 = (int)round($nominal * $rate);
+                $notes[] = 'PPh 21 (' . ($punyaNpwp ? '5% NPWP' : '6% Non-NPWP') . ') untuk honorarium kegiatan.';
+            } else {
+                $notes[] = 'Bebas pemungutan PPN/PPh bendahara (utilitas / di bawah ambang Rp 2.000.000).';
+            }
+        }
+        if ($beaMeterai > 0) $notes[] = 'Bea Meterai Rp 10.000 (dokumen transaksi > Rp 5.000.000).';
+
+        $totalPajak = $ppn + $pph21 + $pph22 + $pph23;
+        $nominalBersih = max(0, $nominal - $totalPajak);
+        return [
+            'nominal_bruto' => $nominal, 'dpp' => $dpp,
+            'is_siplah' => $isSiplah ? 1 : 0, 'jenis_belanja' => $jenis, 'punya_npwp' => $punyaNpwp ? 1 : 0,
+            'pajak_ppn' => $ppn, 'pajak_pph21' => $pph21, 'pajak_pph22' => $pph22, 'pajak_pph23' => $pph23,
+            'bea_meterai' => $beaMeterai, 'total_pajak' => $totalPajak, 'nominal_bersih' => $nominalBersih,
+            'catatan_pajak' => implode(' ', $notes),
+        ];
+    }
+
     public function overview(int $year, string $month, $user): array
     {
         return [
@@ -147,6 +250,7 @@ class Keuangan_institution_service
             'payroll' => $this->ci->keu_institusi->getPayrollList($month),
             'can_input' => $this->auth->institutionInput($user),
             'can_approve' => $this->auth->institutionApprover($user),
+            'coa' => $this->coaProfile(),
         ];
     }
 
@@ -221,12 +325,29 @@ class Keuangan_institution_service
                     ->where('id_rkas', $rkasId)->where('jenis', 'keluar')->where_in('status_approval', ['menunggu', 'disetujui'])->get()->row()->total ?? 0);
                 if ($used + $amount > (int)$rkas->pagu_anggaran) throw new Keuangan_exception('Pagu RKAS tidak mencukupi untuk transaksi ini.', 422, 'BUDGET_EXCEEDED');
             }
+            $tax = ($type === 'keluar' && !empty($input['hitung_pajak']))
+                ? $this->calculateSpjTax($amount, [
+                    'is_siplah' => !empty($input['is_siplah']),
+                    'jenis_belanja' => $input['jenis_belanja'] ?? 'barang',
+                    'punya_npwp' => !array_key_exists('punya_npwp', $input) || !empty($input['punya_npwp']),
+                ])
+                : [
+                    'is_siplah' => !empty($input['is_siplah']) ? 1 : 0,
+                    'jenis_belanja' => 'barang',
+                    'punya_npwp' => 1,
+                    'pajak_ppn' => 0, 'pajak_pph21' => 0, 'pajak_pph22' => 0, 'pajak_pph23' => 0,
+                    'bea_meterai' => 0, 'total_pajak' => 0, 'nominal_bersih' => $amount,
+                ];
             $payload = [
                 'tahun_anggaran' => $year, 'tanggal' => $date, 'jenis' => $type, 'id_rkas' => $rkasId,
                 'sumber_dana' => in_array($input['sumber_dana'] ?? '', $sources, true) ? $input['sumber_dana'] : 'BOS',
                 'kategori_beban' => trim((string)($input['kategori_beban'] ?? 'Operasional')),
                 'nomor_bukti' => trim((string)($input['nomor_bukti'] ?? '')) ?: ('BKU-' . date('Ymd-His') . '-' . strtoupper(bin2hex(random_bytes(2)))),
                 'uraian' => $description, 'nominal' => $amount,
+                'is_siplah' => $tax['is_siplah'], 'jenis_belanja' => $tax['jenis_belanja'], 'punya_npwp' => $tax['punya_npwp'],
+                'pajak_ppn' => $tax['pajak_ppn'], 'pajak_pph21' => $tax['pajak_pph21'], 'pajak_pph22' => $tax['pajak_pph22'],
+                'pajak_pph23' => $tax['pajak_pph23'], 'bea_meterai' => $tax['bea_meterai'],
+                'total_pajak' => $tax['total_pajak'], 'nominal_bersih' => $tax['nominal_bersih'],
                 'status_approval' => $autoApprove ? 'disetujui' : 'menunggu',
                 'approved_by' => $autoApprove ? $userId : null, 'approved_at' => $autoApprove ? date('Y-m-d H:i:s') : null,
                 'bukti_url' => $proofPath, 'created_by' => $userId,

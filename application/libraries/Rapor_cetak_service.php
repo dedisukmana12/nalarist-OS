@@ -36,6 +36,62 @@ class Rapor_cetak_service
         return 'A';
     }
 
+    protected function dualTrackMeta(array $settings, array $class): array
+    {
+        $level = (int)($class['level_id'] ?? 0);
+        $track = (string)($settings['effective_track'] ?? 'sekolah_dinas');
+        $labels = (array)($settings['track_labels'] ?? []);
+        return [
+            'effective_track' => $track,
+            'institution_label' => (string)($labels['institution_label'] ?? ($track === 'madrasah_kemenag' ? 'Madrasah (Kemenag)' : 'Sekolah Umum (Kemendikdasmen)')),
+            'projek_label' => (string)($labels['projek_label'] ?? ($track === 'madrasah_kemenag' ? 'P5RA (Profil Pelajar Pancasila & Rahmatan Lil Alamin)' : '8 Dimensi Profil Lulusan (8DPL)')),
+            'is_fase_a_narrative' => !empty($settings['fase_a_narrative_only']) && in_array($level, [1, 2], true),
+            'is_vocational' => !empty($settings['is_vocational']),
+            'is_boarding' => !empty($settings['is_boarding']),
+            'kktp_mode' => (string)($settings['kktp_mode'] ?? 'deskripsi_kriteria'),
+        ];
+    }
+
+    protected function boardingSuplemen(int $studentId): array
+    {
+        if (!$this->ci->db->table_exists('tahfidz_setoran')) return [];
+        $rows = $this->ci->db->select('tanggal, surah, ayat_awal, ayat_akhir, predikat, catatan')
+            ->from('tahfidz_setoran')->where('id_siswa', $studentId)
+            ->order_by('tanggal', 'DESC')->limit(10)->get()->result();
+        return $rows ?: [];
+    }
+
+    protected function buildStudentReport(object $student, array $class, array $period, string $type, array $wali, array $settings, $setting): array
+    {
+        $sid = (int)$student->id_siswa;
+        $km = $this->ci->db->select('n.*,m.nama_mapel,m.kode,m.kelompok')->from('rm_nilai_akhir n')->join('master_mapel m', 'm.id_mapel=n.id_mapel', 'left')
+            ->where(['n.id_siswa' => $sid, 'n.id_tp' => $period['id_tp'], 'n.id_smt' => $period['id_smt']])->order_by('m.kelompok')->order_by('m.nama_mapel')->get()->result();
+        if ($type === 'pts') foreach ($km as $row) { $row->nilai_akhir = $row->nilai_sas; $row->sumber = 'SAS'; }
+        $p5Rows = $type === 'akhir' ? $this->ci->db->select('n.*,p.tema,p.judul_projek,p.deskripsi_projek,p.fase')->from('rm_p5_nilai n')->join('rm_p5_projek p', 'p.id=n.id_projek', 'inner')
+            ->where(['n.id_siswa' => $sid, 'p.id_tp' => $period['id_tp'], 'p.id_smt' => $period['id_smt']])->order_by('p.id')->order_by('n.id')->get()->result() : [];
+        $p5 = []; foreach ($p5Rows as $row) { $pid = (int)$row->id_projek; if (!isset($p5[$pid])) $p5[$pid] = ['id' => $pid, 'tema' => $row->tema, 'judul_projek' => $row->judul_projek, 'deskripsi_projek' => $row->deskripsi_projek, 'fase' => $row->fase, 'dimensi' => [], 'catatan' => '']; $p5[$pid]['dimensi'][] = ['dimensi' => $row->dimensi, 'capaian' => $row->capaian, 'catatan' => $row->catatan_proses]; if ($row->catatan_proses) $p5[$pid]['catatan'] = $row->catatan_proses; }
+        $catatan = $wali['catatan'][$sid] ?? null; $attendance = $wali['kehadiran'][$sid] ?? null;
+        if (!$attendance && $catatan) { $decoded = @unserialize((string)$catatan->nilai); $attendance = (object)(is_array($decoded) ? ['sakit' => $decoded['s'] ?? 0, 'izin' => $decoded['i'] ?? 0, 'alpa' => $decoded['a'] ?? 0] : ['sakit' => 0, 'izin' => 0, 'alpa' => 0]); }
+        $sikap = $wali['sikap'][$sid] ?? []; $sikapOut = [];
+        foreach ($sikap as $jenis => $row) { $decoded = @unserialize((string)$row->nilai); $sikapOut[] = ['jenis' => (int)$jenis, 'predikat' => is_array($decoded) ? ($decoded['predikat'] ?? '') : '', 'deskripsi' => $row->deskripsi]; }
+        $k13 = $this->ci->db->select('h.*,pt.nilai AS nilai_pts,a.nilai AS nilai_pas,a.akhir AS nilai_akhir,m.nama_mapel')->from('rapor_nilai_harian h')->join('master_mapel m', 'm.id_mapel=h.id_mapel', 'left')
+            ->join('rapor_nilai_pts pt', 'pt.id_siswa=h.id_siswa AND pt.id_mapel=h.id_mapel AND pt.id_tp=h.id_tp AND pt.id_smt=h.id_smt', 'left')
+            ->join('rapor_nilai_akhir a', 'a.id_siswa=h.id_siswa AND a.id_mapel=h.id_mapel AND a.id_tp=h.id_tp AND a.id_smt=h.id_smt', 'left')
+            ->where(['h.id_siswa' => $sid, 'h.id_tp' => $period['id_tp'], 'h.id_smt' => $period['id_smt']])->order_by('m.nama_mapel')->get()->result();
+        if ($type === 'pts') foreach ($k13 as $row) { $row->nilai_pas = null; $row->nilai_akhir = null; }
+        $dualTrack = $this->dualTrackMeta($settings, $class);
+        return [
+            'type' => $type, 'title' => $type === 'pts' ? 'Rapor PTS' : 'Rapor Akhir', 'period' => $period, 'settings' => $settings,
+            'dual_track' => $dualTrack,
+            'sekolah' => ['nama' => $setting->sekolah ?? '', 'alamat' => $setting->alamat ?? '', 'kecamatan' => $setting->kecamatan ?? '', 'kota' => $setting->kota ?? '', 'logo' => $setting->logo ?? null],
+            'siswa' => $student, 'kelas' => $class, 'intrakurikuler' => $km, 'projek' => array_values($p5),
+            'catatan_wali' => $catatan ? $catatan->deskripsi : '', 'kehadiran' => $attendance,
+            'prestasi' => $wali['prestasi'][$sid] ?? null, 'sikap' => $sikapOut, 'naik' => $wali['naik'][$sid] ?? null,
+            'ekstra' => $wali['ekstra'][$sid] ?? [], 'daftar_ekstra' => $wali['daftar_ekstra'], 'k13' => $k13,
+            'boarding_suplemen' => $dualTrack['is_boarding'] ? $this->boardingSuplemen($sid) : [],
+        ];
+    }
+
     public function report($user, int $studentId, string $type): array
     {
         if (!in_array($type, ['pts', 'akhir'], true)) throw new Rapor_exception('Jenis rapor tidak valid.');
@@ -44,30 +100,44 @@ class Rapor_cetak_service
             ->join('kelas_siswa ks', 'ks.id_siswa=s.id_siswa', 'inner')->join('master_kelas mk', 'mk.id_kelas=ks.id_kelas', 'left')
             ->join('master_guru g', 'g.id_guru=mk.guru_id', 'left')->where(['s.id_siswa' => $studentId, 'ks.id_tp' => $period['id_tp'], 'ks.id_smt' => $period['id_smt']])->get()->row();
         if (!$student) throw new Rapor_exception('Data siswa tidak ditemukan.', 404, 'NOT_FOUND');
-        $km = $this->ci->db->select('n.*,m.nama_mapel,m.kode,m.kelompok')->from('rm_nilai_akhir n')->join('master_mapel m', 'm.id_mapel=n.id_mapel', 'left')
-            ->where(['n.id_siswa' => $studentId, 'n.id_tp' => $period['id_tp'], 'n.id_smt' => $period['id_smt']])->order_by('m.kelompok')->order_by('m.nama_mapel')->get()->result();
-        if ($type === 'pts') foreach ($km as $row) { $row->nilai_akhir = $row->nilai_sas; $row->sumber = 'SAS'; }
-        $p5Rows = $type === 'akhir' ? $this->ci->db->select('n.*,p.tema,p.judul_projek,p.deskripsi_projek,p.fase')->from('rm_p5_nilai n')->join('rm_p5_projek p', 'p.id=n.id_projek', 'inner')
-            ->where(['n.id_siswa' => $studentId, 'p.id_tp' => $period['id_tp'], 'p.id_smt' => $period['id_smt']])->order_by('p.id')->order_by('n.id')->get()->result() : [];
-        $p5 = []; foreach ($p5Rows as $row) { $pid = (int)$row->id_projek; if (!isset($p5[$pid])) $p5[$pid] = ['id' => $pid, 'tema' => $row->tema, 'judul_projek' => $row->judul_projek, 'deskripsi_projek' => $row->deskripsi_projek, 'fase' => $row->fase, 'dimensi' => [], 'catatan' => '']; $p5[$pid]['dimensi'][] = ['dimensi' => $row->dimensi, 'capaian' => $row->capaian, 'catatan' => $row->catatan_proses]; if ($row->catatan_proses) $p5[$pid]['catatan'] = $row->catatan_proses; }
-        $wali = $this->wali->waliGrid($user, (int)$class['id_kelas']); $sid = $studentId;
-        $catatan = $wali['catatan'][$sid] ?? null; $attendance = $wali['kehadiran'][$sid] ?? null;
-        if (!$attendance && $catatan) { $decoded = @unserialize((string)$catatan->nilai); $attendance = (object)(is_array($decoded) ? ['sakit' => $decoded['s'] ?? 0, 'izin' => $decoded['i'] ?? 0, 'alpa' => $decoded['a'] ?? 0] : ['sakit' => 0, 'izin' => 0, 'alpa' => 0]); }
-        $sikap = $wali['sikap'][$sid] ?? []; $sikapOut = [];
-        foreach ($sikap as $jenis => $row) { $decoded = @unserialize((string)$row->nilai); $sikapOut[] = ['jenis' => (int)$jenis, 'predikat' => is_array($decoded) ? ($decoded['predikat'] ?? '') : '', 'deskripsi' => $row->deskripsi]; }
-        $k13 = $this->ci->db->select('h.*,pt.nilai AS nilai_pts,a.nilai AS nilai_pas,a.akhir AS nilai_akhir,m.nama_mapel')->from('rapor_nilai_harian h')->join('master_mapel m', 'm.id_mapel=h.id_mapel', 'left')
-            ->join('rapor_nilai_pts pt', 'pt.id_siswa=h.id_siswa AND pt.id_mapel=h.id_mapel AND pt.id_tp=h.id_tp AND pt.id_smt=h.id_smt', 'left')
-            ->join('rapor_nilai_akhir a', 'a.id_siswa=h.id_siswa AND a.id_mapel=h.id_mapel AND a.id_tp=h.id_tp AND a.id_smt=h.id_smt', 'left')
-            ->where(['h.id_siswa' => $studentId, 'h.id_tp' => $period['id_tp'], 'h.id_smt' => $period['id_smt']])->order_by('m.nama_mapel')->get()->result();
-        if ($type === 'pts') foreach ($k13 as $row) { $row->nilai_pas = null; $row->nilai_akhir = null; }
+        $wali = $this->wali->waliGrid($user, (int)$class['id_kelas']);
+        $settings = $this->core->settings();
         $setting = $this->ci->dashboard->getSetting();
+        return $this->buildStudentReport($student, $class, $period, $type, $wali, $settings, $setting);
+    }
+
+    public function reportBatch($user, int $classId, string $type): array
+    {
+        if (!in_array($type, ['pts', 'akhir'], true)) throw new Rapor_exception('Jenis rapor tidak valid.');
+        if (!$this->auth->globalManager($user) && !in_array($classId, $this->auth->waliClassIds($user), true)) {
+            throw new Rapor_exception('Cetak rapor satu kelas hanya untuk Admin/Kepala/Wakil atau wali kelas.', 403, 'FORBIDDEN');
+        }
+        $period = $this->auth->period();
+        $classRow = $this->ci->db->get_where('master_kelas', ['id_kelas' => $classId])->row();
+        if (!$classRow) throw new Rapor_exception('Kelas tidak ditemukan.', 404, 'NOT_FOUND');
+        $class = (array)$classRow;
+        $students = $this->ci->db->select('s.*,mk.nama_kelas,mk.level_id,g.nama_guru AS nama_wali,g.nip AS nip_wali')->from('kelas_siswa ks')
+            ->join('master_siswa s', 's.id_siswa=ks.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas=ks.id_kelas', 'left')
+            ->join('master_guru g', 'g.id_guru=mk.guru_id', 'left')
+            ->where(['ks.id_kelas' => $classId, 'ks.id_tp' => $period['id_tp'], 'ks.id_smt' => $period['id_smt']])
+            ->order_by('s.nama')->get()->result();
+        if (!$students) throw new Rapor_exception('Belum ada siswa terdaftar di kelas ini.', 404, 'NOT_FOUND');
+        $wali = $this->wali->waliGrid($user, $classId);
+        $settings = $this->core->settings();
+        $setting = $this->ci->dashboard->getSetting();
+        $reports = [];
+        foreach ($students as $student) {
+            $reports[] = $this->buildStudentReport($student, $class, $period, $type, $wali, $settings, $setting);
+        }
         return [
-            'type' => $type, 'title' => $type === 'pts' ? 'Rapor PTS' : 'Rapor Akhir', 'period' => $period, 'settings' => $this->core->settings(),
-            'sekolah' => ['nama' => $setting->sekolah ?? '', 'alamat' => $setting->alamat ?? '', 'kecamatan' => $setting->kecamatan ?? '', 'kota' => $setting->kota ?? '', 'logo' => $setting->logo ?? null],
-            'siswa' => $student, 'kelas' => $class, 'intrakurikuler' => $km, 'projek' => array_values($p5),
-            'catatan_wali' => $catatan ? $catatan->deskripsi : '', 'kehadiran' => $attendance,
-            'prestasi' => $wali['prestasi'][$sid] ?? null, 'sikap' => $sikapOut, 'naik' => $wali['naik'][$sid] ?? null,
-            'ekstra' => $wali['ekstra'][$sid] ?? [], 'daftar_ekstra' => $wali['daftar_ekstra'], 'k13' => $k13,
+            'type' => $type,
+            'title' => ($type === 'pts' ? 'Cetak Rapor PTS — ' : 'Cetak Rapor Akhir — ') . ($class['nama_kelas'] ?? 'Kelas'),
+            'period' => $period,
+            'kelas' => $class,
+            'settings' => $settings,
+            'total_students' => count($reports),
+            'reports' => $reports,
         ];
     }
 

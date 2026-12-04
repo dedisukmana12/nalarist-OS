@@ -8,6 +8,7 @@ class Saas_ai_service
 {
     private $master;
     protected $ci;
+    protected $centralConfigEnsured = false;
 
     public function __construct()
     {
@@ -45,9 +46,101 @@ class Saas_ai_service
         return $row;
     }
 
+    public function ensureCentralAiConfigTable(): void
+    {
+        if ($this->centralConfigEnsured) return;
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_config (
+            id INT UNSIGNED NOT NULL PRIMARY KEY,
+            provider VARCHAR(60) NOT NULL DEFAULT 'mantahost',
+            api_url VARCHAR(255) NULL,
+            api_key TEXT NULL,
+            model VARCHAR(120) NULL,
+            is_active TINYINT(1) NOT NULL DEFAULT 0,
+            updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->centralConfigEnsured = true;
+    }
+
     public function getCentralAiConfig()
     {
+        $this->ensureCentralAiConfigTable();
         return $this->master->get_where('saas_ai_config', ['id' => 1])->row();
+    }
+
+    public function getCentralAiConfigSummary(): array
+    {
+        $row = $this->getCentralAiConfig();
+        $provider = $row ? trim((string)$row->provider) : 'mantahost';
+        $apiUrl = $row ? trim((string)$row->api_url) : '';
+        $model = $row ? trim((string)$row->model) : '';
+        $rawKey = $row ? trim((string)$row->api_key) : '';
+        $isActive = $row && (int)$row->is_active === 1;
+        $hasKey = $rawKey !== '' && stripos($rawKey, 'GANTI_DENGAN_API_KEY') === false;
+
+        $masked = '';
+        if ($hasKey) {
+            $len = strlen($rawKey);
+            $masked = $len <= 10 ? str_repeat('•', $len) : substr($rawKey, 0, 5) . '••••' . substr($rawKey, -4);
+        }
+
+        return [
+            'provider' => $provider !== '' ? $provider : 'mantahost',
+            'api_url' => $apiUrl,
+            'model' => $model,
+            'is_active' => $isActive ? 1 : 0,
+            'has_api_key' => $hasKey,
+            'api_key_masked' => $masked,
+            'effective_engine' => ($isActive && ($hasKey || $provider === 'custom')) ? 'live_api' : 'local_fallback',
+            'updated_at' => $row->updated_at ?? null,
+        ];
+    }
+
+    public function saveCentralAiConfig(array $input): array
+    {
+        $existing = $this->getCentralAiConfig();
+        $provider = strtolower(trim((string)($input['provider'] ?? ($existing->provider ?? 'mantahost'))));
+        if ($provider === '' || !preg_match('/^[a-z0-9_-]{1,60}$/', $provider)) {
+            throw new RuntimeException('Nama provider AI tidak valid.');
+        }
+
+        $apiUrl = trim((string)($input['api_url'] ?? ($existing->api_url ?? '')));
+        if ($apiUrl !== '' && !filter_var($apiUrl, FILTER_VALIDATE_URL)) {
+            throw new RuntimeException('Format Endpoint API URL tidak valid.');
+        }
+
+        $model = mb_substr(trim((string)($input['model'] ?? ($existing->model ?? ''))), 0, 120);
+        $isActive = array_key_exists('is_active', $input)
+            ? (filter_var($input['is_active'], FILTER_VALIDATE_BOOLEAN) ? 1 : 0)
+            : (int)($existing->is_active ?? 0);
+
+        $clearKey = !empty($input['clear_api_key']);
+        $newKey = trim((string)($input['api_key'] ?? ''));
+        $isMaskedInput = $newKey !== '' && (strpos($newKey, '****') !== false || strpos($newKey, '••••') !== false);
+        if ($clearKey) {
+            $finalKey = '';
+        } elseif ($newKey !== '' && !$isMaskedInput) {
+            $finalKey = $newKey;
+        } else {
+            $finalKey = $existing ? (string)$existing->api_key : '';
+        }
+
+        $data = [
+            'id' => 1,
+            'provider' => $provider,
+            'api_url' => $apiUrl !== '' ? $apiUrl : null,
+            'api_key' => $finalKey !== '' ? $finalKey : null,
+            'model' => $model !== '' ? $model : null,
+            'is_active' => $isActive,
+            'updated_at' => date('Y-m-d H:i:s'),
+        ];
+
+        if ($existing) {
+            $this->master->where('id', 1)->update('saas_ai_config', $data);
+        } else {
+            $this->master->insert('saas_ai_config', $data);
+        }
+
+        return $this->getCentralAiConfigSummary();
     }
 
     public function isManagedMode()

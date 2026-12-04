@@ -744,4 +744,109 @@ class Api_v1_kurikulum extends CI_Controller
             ],
         ], 'Laporan kurikulum berhasil dimuat.');
     }
+
+    protected function ensureSklSchema(): void
+    {
+        $this->db->query("CREATE TABLE IF NOT EXISTS `kurikulum_skl_kelulusan` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id_tp` INT NOT NULL,
+            `id_siswa` INT NOT NULL,
+            `nomor_skl` VARCHAR(80) NOT NULL,
+            `nomor_ijazah` VARCHAR(80) NULL,
+            `nilai_rata_ijazah` DECIMAL(5,2) NOT NULL DEFAULT 0.00,
+            `status_lulus` VARCHAR(20) NOT NULL DEFAULT 'LULUS',
+            `tanggal_lulus` DATE NOT NULL,
+            `verify_token` VARCHAR(40) NOT NULL,
+            `transcript_hash` VARCHAR(64) NOT NULL,
+            `locked_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `created_by` INT NOT NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_skl_tp_siswa` (`id_tp`,`id_siswa`),
+            UNIQUE KEY `uniq_skl_token` (`verify_token`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    public function sklList()
+    {
+        $this->requireAuth();
+        $this->requirePermission('kurikulum', 'view');
+        $this->ensureSklSchema();
+        $p = $this->periode();
+        $items = $this->db->select('k.*, s.nama AS nama_siswa, s.nis, s.nisn, mk.nama_kelas')
+            ->from('kurikulum_skl_kelulusan k')
+            ->join('master_siswa s', 's.id_siswa = k.id_siswa', 'inner')
+            ->join('kelas_siswa ks', 'ks.id_siswa = k.id_siswa AND ks.id_tp = k.id_tp AND ks.id_smt = ' . (int)$p['id_smt'], 'left')
+            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
+            ->where('k.id_tp', (int)$p['id_tp'])
+            ->order_by('k.id', 'DESC')->limit(500)->get()->result();
+        $students = $this->db->select('s.id_siswa, s.nama, s.nis, s.nisn, mk.nama_kelas')
+            ->from('kelas_siswa ks')
+            ->join('master_siswa s', 's.id_siswa = ks.id_siswa', 'inner')
+            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
+            ->where(['ks.id_tp' => (int)$p['id_tp'], 'ks.id_smt' => (int)$p['id_smt']])
+            ->order_by('mk.nama_kelas')->order_by('s.nama')->limit(1000)->get()->result();
+        $setting = $this->dashboard->getSetting();
+        $this->sendSuccess([
+            'period' => $p,
+            'sekolah' => ['nama' => $setting->sekolah ?? '', 'kepsek' => $setting->kepsek ?? '', 'nip' => $setting->nip ?? '', 'kota' => $setting->kota ?? ''],
+            'items' => $items,
+            'students' => $students,
+        ], 'Daftar SKL & Kelulusan dimuat.');
+    }
+
+    public function sklIssue()
+    {
+        $user = $this->requireAuth();
+        $this->requirePermission('kurikulum', 'manage');
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        $this->ensureSklSchema();
+        $in = $this->getJsonInput();
+        $p = $this->periode();
+        $studentId = (int)($in['id_siswa'] ?? 0);
+        if ($studentId <= 0 || !$this->db->get_where('master_siswa', ['id_siswa' => $studentId])->row()) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa tidak valid.');
+        }
+        $nomorSkl = trim((string)($in['nomor_skl'] ?? '')) ?: ('SKL/' . date('Y') . '/' . str_pad((string)$studentId, 4, '0', STR_PAD_LEFT));
+        $nomorIjazah = trim((string)($in['nomor_ijazah'] ?? '')) ?: null;
+        $statusLulus = in_array(strtoupper(trim((string)($in['status_lulus'] ?? 'LULUS'))), ['LULUS', 'TIDAK_LULUS'], true) ? strtoupper(trim((string)($in['status_lulus'] ?? 'LULUS'))) : 'LULUS';
+        $tanggalLulus = trim((string)($in['tanggal_lulus'] ?? '')) ?: date('Y-m-d');
+        $rataInput = $in['nilai_rata_ijazah'] ?? null;
+        if ($rataInput === null || $rataInput === '') {
+            $avgRow = $this->db->select_avg('nilai_akhir', 'rata')->where(['id_siswa' => $studentId, 'id_tp' => (int)$p['id_tp']])->get('rm_nilai_akhir')->row();
+            $rata = round((float)($avgRow->rata ?? 0), 2);
+        } else {
+            $rata = round(max(0, min(100, (float)$rataInput)), 2);
+        }
+        $existing = $this->db->get_where('kurikulum_skl_kelulusan', ['id_tp' => (int)$p['id_tp'], 'id_siswa' => $studentId])->row();
+        $token = $existing ? $existing->verify_token : ('SKL-' . date('Y') . '-' . strtoupper(bin2hex(random_bytes(4))));
+        $hash = hash('sha256', implode('|', [(int)$p['id_tp'], $studentId, $nomorSkl, number_format($rata, 2, '.', ''), $statusLulus, $token]));
+        $payload = [
+            'id_tp' => (int)$p['id_tp'], 'id_siswa' => $studentId,
+            'nomor_skl' => mb_substr($nomorSkl, 0, 80), 'nomor_ijazah' => $nomorIjazah ? mb_substr($nomorIjazah, 0, 80) : null,
+            'nilai_rata_ijazah' => $rata, 'status_lulus' => $statusLulus, 'tanggal_lulus' => $tanggalLulus,
+            'verify_token' => $token, 'transcript_hash' => $hash, 'locked_at' => date('Y-m-d H:i:s'),
+            'created_by' => (int)$user->id,
+        ];
+        if ($existing) {
+            $this->db->where('id', (int)$existing->id)->update('kurikulum_skl_kelulusan', $payload);
+            $id = (int)$existing->id;
+        } else {
+            $this->db->insert('kurikulum_skl_kelulusan', $payload);
+            $id = (int)$this->db->insert_id();
+        }
+        $this->sendSuccess(array_merge(['id' => $id], $payload), 'SKL ber-QR Code & kunci transkrip ijazah diterbitkan.', [], 201);
+    }
+
+    public function sklDelete()
+    {
+        $this->requireAuth();
+        $this->requirePermission('kurikulum', 'manage');
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        $this->ensureSklSchema();
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        if ($id <= 0) $this->sendError(422, 'VALIDATION_ERROR', 'ID SKL tidak valid.');
+        $this->db->where('id', $id)->delete('kurikulum_skl_kelulusan');
+        $this->sendSuccess(['id' => $id], 'Data SKL dihapus.');
+    }
 }

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { ShieldAlert } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
 import { canAccessModule, defaultModuleForBoot, modulePaths } from '../lib/permissions'
+import { tenantFeatureEnabled } from './permissions'
+import { moduleFeatureKeyMap } from './navigation'
 import { Button, Card } from '../components/ui/ui'
 
 export function ProtectedRoute({ boot, module, ability = 'view', children }: {
@@ -12,7 +14,9 @@ export function ProtectedRoute({ boot, module, ability = 'view', children }: {
   children: React.ReactNode
 }) {
   const navigate = useNavigate()
-  if (canAccessModule(boot, module, ability)) return <>{children}</>
+  const featureKey = moduleFeatureKeyMap[module]
+  const featureAllowed = !featureKey || tenantFeatureEnabled(boot, featureKey)
+  if (featureAllowed && canAccessModule(boot, module, ability)) return <>{children}</>
 
   const fallbackModule = defaultModuleForBoot(boot)
   const personalPortal = boot.user.role === 'siswa' || boot.user.role === 'orangtua'

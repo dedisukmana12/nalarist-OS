@@ -75,6 +75,16 @@ class Api_v1_keuangan_institusi extends CI_Controller
         $this->respond(function () use ($user) { return $this->keu_institusi_service->overview($this->year(), $this->month(), $user); });
     }
 
+    public function calculateTax()
+    {
+        $this->requireAuth(); $this->requireInstitutionView(); $this->requirePost();
+        $this->respond(function () {
+            $input = $this->getJsonInput();
+            $nominal = (int)round((float)($input['nominal'] ?? 0));
+            return $this->keu_institusi_service->calculateSpjTax($nominal, $input);
+        }, 'Simulasi pajak SPJ dihitung.');
+    }
+
     /* ---------------- RKAS ---------------- */
 
     public function saveRkas()
@@ -162,8 +172,11 @@ class Api_v1_keuangan_institusi extends CI_Controller
                 ->set_header('Content-Disposition: attachment; filename="BKU_' . $data['tahun'] . '_' . date('YmdHis') . '.csv"')
                 ->set_header('Cache-Control: private, no-store')->set_header('X-Content-Type-Options: nosniff');
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Tanggal', 'No Bukti', 'Jenis', 'Sumber Dana', 'Kategori', 'Uraian', 'Nominal', 'RKAS']);
-            foreach ($data['rows'] as $row) fputcsv($out, [$row->tanggal, $row->nomor_bukti, $row->jenis, $row->sumber_dana, $row->kategori_beban, $row->uraian, $row->nominal, $row->rkas_uraian]);
+            fputcsv($out, ['Tanggal', 'No Bukti', 'Jenis', 'Sumber Dana', 'Kategori', 'Uraian', 'Nominal', 'SIPLah', 'PPN', 'PPh', 'Meterai', 'Bersih', 'RKAS']);
+            foreach ($data['rows'] as $row) {
+                $pphTotal = (int)($row->pajak_pph21 ?? 0) + (int)($row->pajak_pph22 ?? 0) + (int)($row->pajak_pph23 ?? 0);
+                fputcsv($out, [$row->tanggal, $row->nomor_bukti, $row->jenis, $row->sumber_dana, $row->kategori_beban, $row->uraian, $row->nominal, !empty($row->is_siplah) ? 'Ya' : 'Tidak', (int)($row->pajak_ppn ?? 0), $pphTotal, (int)($row->bea_meterai ?? 0), (int)($row->nominal_bersih ?: $row->nominal), $row->rkas_uraian]);
+            }
             fclose($out);
             $this->output->_display();
             exit;

@@ -3,6 +3,15 @@ export interface Pegawai {
   nuptk_pegid: string | null; jabatan: string | null; unit_kerja: string | null; status_kepegawaian: string | null
   pangkat_golongan: string | null; pendidikan_terakhir: string | null; sertifikasi: string | null; tmt_kerja: string | null
   no_hp: string | null; email: string | null; status_aktif: number
+  beban_jtm_manual?: number | null; tugas_tambahan_jtm?: number
+}
+export interface JtmItem {
+  id_pegawai: number; nama_lengkap: string; sertifikasi: string; jtm_jadwal: number; jtm_tambahan: number
+  total_jtm: number; min_jtm: number; kurang_jtm: number; status: 'memenuhi' | 'kurang_tpg' | 'pantau'
+}
+export interface JtmCompliance {
+  min_jtm: number; regulasi: string; total_guru: number; memenuhi: number; kurang_sertifikasi: number
+  by_pegawai: Record<string, JtmItem>
 }
 export interface PresensiHarian {
   id: number; id_pegawai: number; tanggal: string; jam_masuk: string | null; jam_pulang: string | null
@@ -23,7 +32,7 @@ export interface PkgRow {
 export interface SdmOverview {
   tanggal: string; stats: { total_guru: number; total_tendik: number; hadir_hari_ini: number; cuti_menunggu: number; sub_hari_ini: number }
   can_manage: boolean; my_pegawai: Pegawai | null; pegawai: Pegawai[]; presensi_map: Record<string, PresensiHarian>
-  cuti: CutiRow[]; substitusi: SubstitusiRow[]; pkg: PkgRow[]
+  cuti: CutiRow[]; substitusi: SubstitusiRow[]; pkg: PkgRow[]; jtm_compliance?: JtmCompliance
 }
 export interface SdmOptions {
   pegawai: Pegawai[]; guru: Array<{ id_guru: number; nama_guru: string }>

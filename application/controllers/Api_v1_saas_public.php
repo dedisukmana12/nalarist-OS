@@ -29,6 +29,11 @@ class Api_v1_saas_public extends CI_Controller
             $this->sendSuccess($callback(), $message, [], $code);
         } catch (Public_exception $e) {
             $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage());
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'UNAUTHENTICATED') {
+                $this->sendError(401, 'UNAUTHENTICATED', 'Sesi portal mitra telah berakhir. Silakan masuk kembali.');
+            }
+            $this->sendError(422, 'VALIDATION_ERROR', $e->getMessage());
         } catch (Throwable $e) {
             log_message('error', 'Api_v1_saas_public: ' . $e->getMessage());
             $this->sendError(500, 'INTERNAL_ERROR', 'Permintaan landing page gagal diproses.');
@@ -65,5 +70,62 @@ class Api_v1_saas_public extends CI_Controller
         }
         if(!array_key_exists('butuh_custom_domain',$input))$input['butuh_custom_domain']=false;
         $this->respond(function () use ($input) { return $this->saas_public_service->submitLead($input); }, 'Lead SaaS berhasil disimpan.', 201);
+    }
+
+    protected function requirePartnerId(): int
+    {
+        $pid = (int)$this->session->userdata('nos_saas_partner_id');
+        if ($pid <= 0) throw new RuntimeException('UNAUTHENTICATED');
+        return $pid;
+    }
+
+    public function partnerRegister()
+    {
+        $this->requirePost();
+        $in = $this->getJsonInput();
+        $this->respond(function () use ($in) {
+            $partner = $this->saas_backoffice_service->registerPartnerSelf($in);
+            $this->session->sess_regenerate(true);
+            $this->session->set_userdata(['nos_saas_partner_id' => (int)$partner['id']]);
+            return $partner;
+        }, 'Pendaftaran mitra berhasil dan akun portal siap digunakan.', 201);
+    }
+
+    public function partnerLogin()
+    {
+        $this->requirePost();
+        $in = $this->getJsonInput();
+        $partner = $this->saas_backoffice_service->authenticatePartner((string)($in['identifier'] ?? $in['username'] ?? ''), (string)($in['password'] ?? ''));
+        if (!$partner) {
+            $this->sendError(401, 'UNAUTHENTICATED', 'Username/kode mitra atau password salah.');
+        }
+        $this->session->sess_regenerate(true);
+        $this->session->set_userdata(['nos_saas_partner_id' => (int)$partner['id']]);
+        $this->sendSuccess($partner, 'Login Portal Mitra berhasil.');
+    }
+
+    public function partnerLogout()
+    {
+        $this->requirePost();
+        $this->session->unset_userdata('nos_saas_partner_id');
+        $this->sendSuccess(['logged_out' => true], 'Keluar dari Portal Mitra.');
+    }
+
+    public function partnerDashboard()
+    {
+        $this->respond(function () {
+            $pid = $this->requirePartnerId();
+            return $this->saas_backoffice_service->partnerPortalDashboard($pid);
+        }, 'Data Portal Mitra dimuat.');
+    }
+
+    public function partnerSubmitLead()
+    {
+        $this->requirePost();
+        $in = $this->getJsonInput();
+        $this->respond(function () use ($in) {
+            $pid = $this->requirePartnerId();
+            return $this->saas_backoffice_service->partnerSubmitLead($pid, $in);
+        }, 'Prospek mitra berhasil dikirim ke tim Nalarist OS.', 201);
     }
 }

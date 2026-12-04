@@ -24,7 +24,7 @@ export interface PeriodSmt { id_smt: number; smt: string; nama_smt: string; acti
 export interface JurusanRow { id_jurusan: number; nama_jurusan: string; kode_jurusan: string | null; mapel_peminatan: string | null; status: number; deletable: number }
 export interface MapelRow { id_mapel: number; nama_mapel: string; kode: string | null; kelompok: string; bobot_p: number; bobot_k: number; jenjang: number; status: number; deletable: number; urutan_tampil: number | null }
 export interface EkstraRow { id_ekstra: number; nama_ekstra: string; kode_ekstra: string }
-export interface KelasRow { id_kelas: number; nama_kelas: string; kode_kelas: string | null; level_id: number; jurusan_id: number; guru_id: number; id_tp: number; id_smt: number; tahun: string | null; nama_smt: string | null; nama_wali: string | null; nama_jurusan: string | null; total_siswa: number }
+export interface KelasRow { id_kelas: number; nama_kelas: string; kode_kelas: string | null; level_id: number; jurusan_id: number; guru_id: number; id_tp: number; id_smt: number; tahun: string | null; nama_smt: string | null; nama_wali: string | null; nama_jurusan: string | null; total_siswa: number; max_capacity?: number; over_capacity?: boolean }
 export interface ClassMember { id_kelas_siswa: number; id_siswa: number; nis: string; nisn: string; nama: string }
 export interface StudentOption { id_siswa: number; nis: string; nama: string }
 
@@ -54,6 +54,7 @@ export interface SiswaRow {
   id_siswa: number; nis: string; nisn: string; nama: string; jenis_kelamin: string | null
   username: string; hp: string | null; tahun_masuk: string | null; foto: string | null
   id_kelas: number; nama_kelas: string | null; status: number
+  identity_verified?: number; identity_note?: string | null
 }
 export interface SiswaDetail {
   id_siswa: number; nisn: string; nis: string; nama: string; username: string; jenis_kelamin: string | null

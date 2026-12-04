@@ -40,6 +40,11 @@ class Sdmgtk_model extends CI_Model
                 KEY `idx_sdm_jenis` (`jenis_ptk`, `status_aktif`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
+        foreach (['beban_jtm_manual' => 'INT(11) DEFAULT NULL', 'tugas_tambahan_jtm' => 'INT(11) NOT NULL DEFAULT 0'] as $col => $def) {
+            if (!$this->db->query("SHOW COLUMNS FROM `sdm_pegawai_profil` LIKE ?", [$col])->row()) {
+                $this->db->query("ALTER TABLE `sdm_pegawai_profil` ADD COLUMN `{$col}` {$def}");
+            }
+        }
 
         $this->db->query("
             CREATE TABLE IF NOT EXISTS `sdm_presensi_harian` (

@@ -375,6 +375,25 @@ class Api_v1_master extends CI_Controller
         return [$data, $errors];
     }
 
+    protected function rombelCapacityRule(): array
+    {
+        $max = 36;
+        $label = 'SMA/MA/SMK';
+        if ($this->db->table_exists('school_settings_meta')) {
+            $meta = $this->db->order_by('id_setting')->limit(1)->get('school_settings_meta')->row();
+            $code = strtolower(trim((string)($meta->jenjang_code ?? '')));
+            if (in_array($code, ['paud', 'tk', 'ra'], true)) { $max = 15; $label = 'PAUD/TK/RA'; }
+            elseif (in_array($code, ['sd', 'mi'], true)) { $max = 28; $label = 'SD/MI'; }
+            elseif (in_array($code, ['smp', 'mts'], true)) { $max = 32; $label = 'SMP/MTs'; }
+            elseif (in_array($code, ['sma', 'ma', 'smk', 'mak'], true)) { $max = 36; $label = 'SMA/MA/SMK'; }
+        }
+        return [
+            'max_capacity' => $max,
+            'jenjang_label' => $label,
+            'regulasi' => 'Permendikdasmen No. 26/2025 (Batas Maksimal Rombel)',
+        ];
+    }
+
     protected function listKelas()
     {
         $p = $this->periode();
@@ -391,33 +410,38 @@ class Api_v1_master extends CI_Controller
         $apply(); $total = (int)$this->db->count_all_results(); $apply();
         $items = $this->db->select('mk.id_kelas, mk.nama_kelas, mk.kode_kelas, mk.level_id, mk.jurusan_id, mk.guru_id, mk.id_tp, mk.id_smt, mt.tahun, ms.nama_smt, mg.nama_guru AS nama_wali, mj.nama_jurusan, (SELECT COUNT(*) FROM kelas_siswa ks WHERE ks.id_kelas = mk.id_kelas AND ks.id_tp = mk.id_tp AND ks.id_smt = mk.id_smt) AS total_siswa', false)
             ->order_by('mk.id_tp', 'DESC')->order_by('mk.level_id')->order_by('mk.nama_kelas', $pag['sort_dir'])->limit($pag['per_page'], $pag['offset'])->get()->result();
+        $cap = $this->rombelCapacityRule();
         foreach ($items as $item) {
             $item->id_kelas = (int)$item->id_kelas; $item->level_id = (int)$item->level_id;
             $item->jurusan_id = (int)$item->jurusan_id; $item->guru_id = (int)$item->guru_id;
             $item->id_tp = (int)$item->id_tp; $item->id_smt = (int)$item->id_smt;
             $item->total_siswa = (int)$item->total_siswa;
+            $item->max_capacity = $cap['max_capacity'];
+            $item->over_capacity = $item->total_siswa > $cap['max_capacity'];
         }
-        $this->sendSuccess(['items' => $items], 'Data kelas berhasil dimuat.', $this->paginationMeta($pag, $total));
+        $this->sendSuccess(['items' => $items, 'rombel_capacity' => $cap], 'Data kelas berhasil dimuat.', $this->paginationMeta($pag, $total));
     }
 
     public function siswa()
     {
         $this->readPermission(true);
+        $this->ensureFaseAMasterSchema();
         $pag = $this->paginationParams(); $p = $this->periode();
         $apply = function () use ($pag, $p) {
             $this->db->from('master_siswa s')->join('kelas_siswa ks', 'ks.id_siswa = s.id_siswa AND ks.id_tp = ' . (int)$p['id_tp'] . ' AND ks.id_smt = ' . (int)$p['id_smt'], 'left')
                 ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')->join('buku_induk bi', 'bi.id_siswa = s.id_siswa', 'left');
             if ((int)$this->input->get('id_kelas') > 0) $this->db->where('ks.id_kelas', (int)$this->input->get('id_kelas'));
             if ((int)$this->input->get('status') > 0) $this->db->where('bi.status', (int)$this->input->get('status'));
+            if ($this->input->get('unverified') === '1') $this->db->where('s.identity_verified', 0);
             if (trim((string)$this->input->get('angkatan')) !== '') $this->db->where('s.tahun_masuk', trim((string)$this->input->get('angkatan')));
             if ($pag['search'] !== '') $this->db->group_start()->like('s.nama', $pag['search'])->or_like('s.nis', $pag['search'])->or_like('s.nisn', $pag['search'])->or_like('s.username', $pag['search'])->group_end();
         };
         $apply(); $total = (int)$this->db->count_all_results(); $apply();
         $sort = ['nama' => 's.nama', 'nis' => 's.nis', 'nama_kelas' => 'mk.nama_kelas'];
         $sortBy = $sort[strtolower((string)$this->input->get('sort_by'))] ?? 's.nama';
-        $items = $this->db->select('s.id_siswa, s.nis, s.nisn, s.nama, s.jenis_kelamin, s.username, s.hp, s.tahun_masuk, s.foto, ks.id_kelas, mk.nama_kelas, bi.status')
+        $items = $this->db->select('s.id_siswa, s.nis, s.nisn, s.nama, s.jenis_kelamin, s.username, s.hp, s.tahun_masuk, s.foto, s.identity_verified, s.identity_note, ks.id_kelas, mk.nama_kelas, bi.status')
             ->order_by($sortBy, $pag['sort_dir'])->limit($pag['per_page'], $pag['offset'])->get()->result();
-        foreach ($items as $item) { $item->id_siswa = (int)$item->id_siswa; $item->id_kelas = (int)$item->id_kelas; $item->status = (int)($item->status ?? 1); }
+        foreach ($items as $item) { $item->id_siswa = (int)$item->id_siswa; $item->id_kelas = (int)$item->id_kelas; $item->status = (int)($item->status ?? 1); $item->identity_verified = (int)($item->identity_verified ?? 1); }
         $this->sendSuccess(['items' => $items], 'Data siswa berhasil dimuat.', $this->paginationMeta($pag, $total));
     }
 
@@ -668,13 +692,42 @@ class Api_v1_master extends CI_Controller
         $this->sendSuccess(['id_jabatan_guru' => $id], 'Tugas/jabatan guru berhasil dihapus.');
     }
 
-    protected function profilePayload(string $type, array $in, $existing): array
+    protected function ensureFaseAMasterSchema(): void
+    {
+        if ($this->db->table_exists('master_siswa')) {
+            if (!$this->db->field_exists('identity_verified', 'master_siswa')) {
+                $this->db->query('ALTER TABLE master_siswa ADD COLUMN identity_verified TINYINT(1) NOT NULL DEFAULT 1');
+            }
+            if (!$this->db->field_exists('identity_note', 'master_siswa')) {
+                $this->db->query('ALTER TABLE master_siswa ADD COLUMN identity_note VARCHAR(190) NULL');
+            }
+        }
+        $this->db->query("CREATE TABLE IF NOT EXISTS master_siswa_mutasi_log (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            id_siswa INT NOT NULL,
+            id_tp INT NOT NULL,
+            id_smt INT NOT NULL,
+            from_kelas_id INT NULL,
+            to_kelas_id INT NULL,
+            mutasi_type VARCHAR(30) NOT NULL DEFAULT 'pindah_rombel',
+            alasan VARCHAR(255) NULL,
+            created_by INT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            KEY idx_mutasi_siswa(id_siswa, id_tp, id_smt)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    protected function profilePayload(string $type, array $in, $existing, bool $flexible = false): array
     {
         $errors = [];
         if ($type === 'guru') {
             $nama = trim((string)($in['nama_guru'] ?? ''));
             $nip = trim((string)($in['nip'] ?? ''));
             if ($nama === '') $errors['nama_guru'] = ['Nama guru wajib diisi.'];
+            if ($flexible && ($nip === '' || $nip === '-')) {
+                $nip = $existing && !empty($existing->nip) ? (string)$existing->nip : ('NONASN-' . strtoupper(bin2hex(random_bytes(3))));
+            }
             if ($nip === '') $errors['nip'] = ['NIP wajib diisi (gunakan "-" bila belum ada).'];
             if ($nip !== '' && $this->db->where('nip', $nip)->where($existing ? 'id_guru <>' : '1', $existing ? (int)$existing->id_guru : 1)->count_all_results('master_guru')) $errors['nip'] = ['NIP sudah digunakan.'];
             if (!empty($in['email']) && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Email tidak valid.'];
@@ -696,11 +749,31 @@ class Api_v1_master extends CI_Controller
         }
         $nama = trim((string)($in['nama'] ?? '')); $nis = trim((string)($in['nis'] ?? '')); $nisn = preg_replace('/\D/', '', (string)($in['nisn'] ?? ''));
         $username = trim((string)($in['username'] ?? $nis)); $nik = trim((string)($in['nik'] ?? '')); $negara = trim((string)($in['warga_negara'] ?? 'Indonesia'));
+        $identityVerified = 1;
+        $identityNotes = [];
+        if ($flexible) {
+            if ($nisn === '' || !preg_match('/^\d{1,10}$/', $nisn)) {
+                $nisn = $existing && !empty($existing->nisn) ? (string)$existing->nisn : ('TMP' . str_pad((string)random_int(0, 9999999), 7, '0', STR_PAD_LEFT));
+                $identityVerified = 0;
+                $identityNotes[] = 'NISN sementara (menunggu verifikasi Dapodik/EMIS)';
+            }
+            if ($nis === '') {
+                $nis = $existing && !empty($existing->nis) ? (string)$existing->nis : $nisn;
+            }
+            if ($username === '') {
+                $username = $nis;
+            }
+            if ($nik === '') {
+                $identityVerified = 0;
+                $identityNotes[] = 'NIK belum dilengkapi';
+            }
+            if ($negara === '') $negara = 'Indonesia';
+        }
         if ($nama === '') $errors['nama'] = ['Nama siswa wajib diisi.'];
         if ($nis === '') $errors['nis'] = ['NIS wajib diisi.'];
-        if (!preg_match('/^\d{1,10}$/', $nisn)) $errors['nisn'] = ['NISN harus 1-10 digit angka.'];
+        if (!$flexible && !preg_match('/^\d{1,10}$/', $nisn)) $errors['nisn'] = ['NISN harus 1-10 digit angka.'];
         if ($username === '') $errors['username'] = ['Username wajib diisi.'];
-        if ($nik === '') $errors['nik'] = ['NIK wajib diisi.'];
+        if (!$flexible && $nik === '') $errors['nik'] = ['NIK wajib diisi.'];
         if ($negara === '') $errors['warga_negara'] = ['Kewarganegaraan wajib diisi.'];
         if (!isset($errors['nisn']) && $this->db->where('nisn', $nisn)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nisn'] = ['NISN sudah terdaftar.'];
         if (!isset($errors['nis']) && $this->db->where('nis', $nis)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nis'] = ['NIS sudah terdaftar.'];
@@ -708,9 +781,14 @@ class Api_v1_master extends CI_Controller
         if (!empty($in['email']) && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Email tidak valid.'];
         $data = [];
         foreach ($this->studentFields as $field) if (array_key_exists($field, $in)) $data[$field] = trim((string)$in[$field]);
-        $data['nisn'] = str_pad($nisn, 10, '0', STR_PAD_LEFT); $data['nis'] = mb_substr($nis, 0, 20); $data['nama'] = mb_substr($nama, 0, 50);
+        $data['nisn'] = preg_match('/^\d{1,10}$/', $nisn) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : mb_substr($nisn, 0, 20);
+        $data['nis'] = mb_substr($nis, 0, 20); $data['nama'] = mb_substr($nama, 0, 50);
         $data['username'] = mb_substr($username, 0, 50); $data['kelas_awal'] = max(0, (int)($in['kelas_awal'] ?? ($existing->kelas_awal ?? 0)));
         $data['nik'] = mb_substr($nik, 0, 30); $data['warga_negara'] = mb_substr($negara, 0, 20);
+        if ($this->db->field_exists('identity_verified', 'master_siswa')) {
+            $data['identity_verified'] = $identityVerified;
+            $data['identity_note'] = $identityNotes ? mb_substr(implode('; ', $identityNotes), 0, 190) : null;
+        }
         foreach (['anak_ke', 'kode_pos'] as $field) if (array_key_exists($field, $in)) $data[$field] = $in[$field] === '' ? null : (int)$in[$field];
         if (!$existing) { $data['password'] = password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT); $data['uid'] = 'nos-' . bin2hex(random_bytes(12)); $data['foto'] = 'siswa.png'; }
         return [$data, $errors];
@@ -719,10 +797,12 @@ class Api_v1_master extends CI_Controller
     public function siswaSave()
     {
         $this->writePermission();
+        $this->ensureFaseAMasterSchema();
         $in = $this->getJsonInput(); $id = (int)($in['id_siswa'] ?? 0);
         $existing = $id > 0 ? $this->db->get_where('master_siswa', ['id_siswa' => $id])->row() : null;
         if ($id > 0 && !$existing) $this->sendError(404, 'NOT_FOUND', 'Siswa tidak ditemukan.');
-        [$data, $errors] = $this->profilePayload('siswa', $in, $existing);
+        $flexible = $this->truthy($in['allow_unverified_identity'] ?? false);
+        [$data, $errors] = $this->profilePayload('siswa', $in, $existing, $flexible);
         if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Profil siswa tidak valid.', $errors);
         $photo = $this->handlePhoto('siswa'); if ($photo) $data['foto'] = $photo;
         $this->db->trans_begin();
@@ -910,6 +990,7 @@ class Api_v1_master extends CI_Controller
     public function smartImportRun()
     {
         $this->writePermission();
+        $this->ensureFaseAMasterSchema();
         $entity = strtolower(trim((string)$this->input->post('entity_type', true)) ?: 'siswa');
         $source = strtolower(trim((string)$this->input->post('source_mode', true)) ?: 'dapodik');
         if (!in_array($entity, ['siswa', 'guru'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Tipe import harus siswa atau guru.');
@@ -921,6 +1002,8 @@ class Api_v1_master extends CI_Controller
         $dryRun = $this->truthy($this->input->post('dry_run'));
         $autoRombel = $this->truthy($this->input->post('auto_create_rombel'));
         $autoAccounts = $this->truthy($this->input->post('auto_generate_accounts'));
+        $allowUnverifiedRaw = $this->input->post('allow_unverified_identity');
+        $allowUnverified = $allowUnverifiedRaw === null ? true : $this->truthy($allowUnverifiedRaw);
         $this->importClassesCreated = 0;
         $report = ['dry_run' => $dryRun, 'entity_type' => $entity, 'source_mode' => $source, 'mapping' => $prepared['mapping'], 'total_rows' => count($prepared['records']), 'valid_count' => 0, 'invalid_count' => 0, 'created' => 0, 'updated' => 0, 'classes_created' => 0, 'accounts' => [], 'errors' => [], 'warnings' => [], 'processed' => [], 'normalized_preview' => []];
         $valid = []; $seen = []; $classNames = [];
@@ -947,9 +1030,12 @@ class Api_v1_master extends CI_Controller
                 if ($nip !== '') $seen['nip'][$nip] = true;
                 if ($nuptk !== '') $seen['nuptk'][$nuptk] = true;
             }
-            [$payload, $validationErrors] = $this->profilePayload($entity, $values, $existing ?? null);
+            [$payload, $validationErrors] = $this->profilePayload($entity, $values, $existing ?? null, $allowUnverified);
             $errors = array_merge($errors, $validationErrors);
             if ($errors) { $report['invalid_count']++; $report['errors'][] = ['row' => $rowNo, 'nama' => (string)($values['nama'] ?? $values['nama_guru'] ?? ''), 'messages' => $errors]; continue; }
+            if ($entity === 'siswa' && isset($payload['identity_verified']) && (int)$payload['identity_verified'] === 0) {
+                $report['warnings'][] = ['row' => $rowNo, 'nama' => (string)($payload['nama'] ?? ''), 'note' => (string)($payload['identity_note'] ?? 'Identitas belum terverifikasi')];
+            }
             $valid[] = ['row' => $rowNo, 'existing' => $existing ?? null, 'payload' => $payload, 'values' => $values];
             if (count($report['normalized_preview']) < 10) $report['normalized_preview'][] = ['row' => $rowNo, 'values' => $values];
         }
@@ -1012,6 +1098,66 @@ class Api_v1_master extends CI_Controller
         if ($existing) { $this->db->where('id_kelas_siswa', (int)$existing->id_kelas_siswa)->update('kelas_siswa', ['id_kelas' => $classId]); return; }
         $max = (int)$this->db->select('COALESCE(MAX(id_kelas_siswa),0) AS max_id')->get('kelas_siswa')->row()->max_id;
         $this->db->insert('kelas_siswa', ['id_kelas_siswa' => $max + 1, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_siswa' => $studentId, 'id_kelas' => $classId]);
+    }
+
+    public function siswaPindahRombel()
+    {
+        $user = $this->writePermission();
+        $this->ensureFaseAMasterSchema();
+        $in = $this->getJsonInput();
+        $studentId = (int)($in['id_siswa'] ?? 0);
+        $toClassId = (int)($in['to_kelas_id'] ?? 0);
+        $alasan = mb_substr(trim((string)($in['alasan'] ?? 'Pindah rombel tengah semester')), 0, 255);
+        if ($studentId <= 0 || $toClassId <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Siswa dan rombel tujuan wajib dipilih.');
+        }
+        $student = $this->db->get_where('master_siswa', ['id_siswa' => $studentId])->row();
+        if (!$student) $this->sendError(404, 'NOT_FOUND', 'Siswa tidak ditemukan.');
+        $p = $this->periode();
+        $toClass = $this->db->get_where('master_kelas', ['id_kelas' => $toClassId, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->row();
+        if (!$toClass) $this->sendError(404, 'NOT_FOUND', 'Rombel tujuan tidak ditemukan pada periode aktif.');
+
+        $existing = $this->db->get_where('kelas_siswa', ['id_siswa' => $studentId, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt']])->row();
+        $fromClassId = $existing ? (int)$existing->id_kelas : null;
+
+        $this->db->trans_begin();
+        try {
+            if ($existing) {
+                $this->db->where('id_kelas_siswa', (int)$existing->id_kelas_siswa)->update('kelas_siswa', ['id_kelas' => $toClassId]);
+            } else {
+                $max = (int)$this->db->select('COALESCE(MAX(id_kelas_siswa),0) AS max_id')->get('kelas_siswa')->row()->max_id;
+                $this->db->insert('kelas_siswa', ['id_kelas_siswa' => $max + 1, 'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_siswa' => $studentId, 'id_kelas' => $toClassId]);
+            }
+            // Preserve learning history across mid-semester rombel transfer
+            foreach (['rm_nilai_tp', 'rm_nilai_akhir', 'rm_catatan_wali'] as $gradeTable) {
+                if ($this->db->table_exists($gradeTable)) {
+                    $this->db->where(['id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_siswa' => $studentId])
+                        ->update($gradeTable, ['id_kelas' => $toClassId]);
+                }
+            }
+            $this->db->insert('master_siswa_mutasi_log', [
+                'id_siswa' => $studentId,
+                'id_tp' => $p['id_tp'],
+                'id_smt' => $p['id_smt'],
+                'from_kelas_id' => $fromClassId,
+                'to_kelas_id' => $toClassId,
+                'mutasi_type' => 'pindah_rombel',
+                'alasan' => $alasan,
+                'created_by' => isset($user->id) ? (int)$user->id : null,
+            ]);
+            if ($this->db->trans_status() === false) throw new RuntimeException('Mutasi rombel gagal disimpan.');
+            $this->db->trans_commit();
+        } catch (Throwable $e) {
+            $this->db->trans_rollback();
+            $this->sendError(500, 'TRANSFER_FAILED', 'Mutasi rombel gagal diproses.');
+        }
+
+        $this->sendSuccess([
+            'id_siswa' => $studentId,
+            'from_kelas_id' => $fromClassId,
+            'to_kelas_id' => $toClassId,
+            'preserved_grades' => true,
+        ], 'Siswa berhasil dipindahkan ke rombel baru dengan riwayat nilai tetap terjaga.');
     }
 
     public function guruImport()

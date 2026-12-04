@@ -78,12 +78,27 @@ class Api_v1_safety extends CI_Controller
         }, 'Riwayat lokasi kejadian berhasil dimuat.');
     }
 
+    protected function ensureTppkSchema(): void
+    {
+        if (!$this->db->table_exists('safety_tppk_reports')) return;
+        foreach ([
+            'ticket_code' => 'VARCHAR(30) NULL',
+            'confidential_note' => 'TEXT NULL',
+            'updated_at' => 'DATETIME NULL',
+        ] as $col => $def) {
+            if (!$this->db->query("SHOW COLUMNS FROM `safety_tppk_reports` LIKE ?", [$col])->row()) {
+                $this->db->query("ALTER TABLE `safety_tppk_reports` ADD COLUMN `{$col}` {$def}");
+            }
+        }
+    }
+
     public function reportTppk()
     {
         $user = $this->requireAuth();
         if ($this->input->method() !== 'post') $this->sendError(405,'METHOD_NOT_ALLOWED','Gunakan metode POST.');
         $ctx = $this->api_policy->forUser($user);
-        if (!in_array($ctx['role'], ['siswa','orangtua'], true)) $this->sendError(403,'FORBIDDEN','Kanal pelapor ini hanya untuk siswa atau orang tua.');
+        if (!in_array($ctx['role'], ['siswa','orangtua','guru'], true)) $this->sendError(403,'FORBIDDEN','Kanal pelapor ini hanya untuk siswa, orang tua, atau PTK.');
+        $this->ensureTppkSchema();
         $this->respond(function () use ($user, $ctx) {
             $in = $this->getJsonInput();
             $summary = $this->portal_security->text($in['summary'] ?? '', 'Ringkasan laporan', 5000);
@@ -94,13 +109,15 @@ class Api_v1_safety extends CI_Controller
                 $evidence = $this->portal_security->upload('evidence','tppk',['jpg','jpeg','png','webp','pdf'],4);
             }
             $student = $ctx['role'] === 'siswa' ? $this->student_safety->studentForUser($user) : null;
+            $ticketCode = 'TPPK-' . date('Ymd') . '-' . strtoupper(bin2hex(random_bytes(2)));
             $this->db->insert('safety_tppk_reports', [
+                'ticket_code' => $ticketCode,
                 'reporter_user_id' => (int)$user->id,
                 'reporter_student_id' => $student ? (int)$student->id_siswa : null,
                 'category' => $category, 'summary' => $summary, 'is_anonymous' => $isAnonymous,
                 'evidence_path' => $evidence['path_file'] ?? null, 'evidence_name' => $evidence['nama_file'] ?? null,
             ]);
-            return ['id' => (int)$this->db->insert_id(), 'status' => 'investigasi'];
+            return ['id' => (int)$this->db->insert_id(), 'ticket_code' => $ticketCode, 'status' => 'investigasi'];
         }, 'Laporan TPPK aman telah diterima.', 201);
     }
 
@@ -120,11 +137,16 @@ class Api_v1_safety extends CI_Controller
         $auth = $this->bk_auth->forUser($user);
         if (empty($auth['can_write'])) $this->sendError(403,'FORBIDDEN','Anda tidak berwenang menindaklanjuti laporan TPPK.');
         if ($this->input->method() !== 'post') $this->sendError(405,'METHOD_NOT_ALLOWED','Gunakan metode POST.');
+        $this->ensureTppkSchema();
         $in = $this->getJsonInput();
         $id = (int)($in['id'] ?? 0);
         $status = $this->portal_security->enumValue($in['status'] ?? 'investigasi',['investigasi','pendampingan','selesai'],'Status');
         if (!$this->db->get_where('safety_tppk_reports',['id'=>$id])->row()) $this->sendError(404,'NOT_FOUND','Laporan TPPK tidak ditemukan.');
-        $this->db->where('id',$id)->update('safety_tppk_reports',['status'=>$status,'assigned_to_user_id'=>(int)$user->id]);
+        $update = ['status'=>$status,'assigned_to_user_id'=>(int)$user->id,'updated_at'=>date('Y-m-d H:i:s')];
+        if (array_key_exists('confidential_note', $in)) {
+            $update['confidential_note'] = mb_substr(trim(strip_tags((string)$in['confidential_note'])), 0, 2000);
+        }
+        $this->db->where('id',$id)->update('safety_tppk_reports',$update);
         $this->sendSuccess(['id'=>$id,'status'=>$status],'Status laporan TPPK diperbarui.');
     }
 

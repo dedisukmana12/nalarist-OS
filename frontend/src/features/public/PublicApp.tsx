@@ -6,6 +6,7 @@ import PpdbPage from './PpdbPage'
 import AlumniPage from './AlumniPage'
 import SuratVerificationPage from './SuratVerificationPage'
 import SaasLandingPage from './SaasLandingPage'
+import PartnerPortalPage from './PartnerPortalPage'
 
 export default function PublicApp() {
   const isPlatformHost =
@@ -16,6 +17,7 @@ export default function PublicApp() {
   return (
     <Routes>
       <Route path="/public/landing" element={<SaasLandingPage />} />
+      <Route path="/public/mitra" element={<PartnerPortalPage />} />
       <Route path="/public" element={<PublicLayout />}>
         <Route index element={<Navigate to={isPlatformHost ? '/public/landing' : 'portal'} replace />} />
         <Route path="portal" element={<PortalPage />} />

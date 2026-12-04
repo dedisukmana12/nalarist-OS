@@ -87,25 +87,33 @@ export interface AvailableNavigationItem extends NavigationItem {
   groupLabel: string
 }
 
+export const moduleFeatureKeyMap: Partial<Record<PermissionModule, string>> = {
+  sdm: 'sdm',
+  elearning: 'elearning',
+  presensi: 'presensi',
+  bk: 'bk',
+  kesiswaan: 'kesiswaan',
+  perpustakaan: 'perpustakaan',
+  sarpras: 'sarpras',
+  humas: 'humas',
+  operasional: 'operasional',
+  kurikulum: 'kurikulum',
+  cbt: 'cbt',
+  rapor: 'rapor',
+  ai_studio: 'ai_studio',
+  keuangan: 'keuangan',
+  keuangan_institusi: 'keuangan_institusi',
+  webprofile: 'webprofile',
+  eksekutif: 'eksekutif',
+}
+
 export function availableNavigation(boot: BootstrapData): AvailableNavigationItem[] {
   return navigationGroups.flatMap((group) => group.items
     .filter((item) => item.abilities
       ? item.abilities.some((ability) => canAccessModule(boot, item.module, ability))
       : canAccessModule(boot, item.module))
     .filter((item) => {
-      const featureByModule: Record<string, string> = {
-        master: 'akademik',
-        elearning: 'elearning',
-        presensi: 'presensi',
-        kurikulum: 'akademik',
-        cbt: 'cbt',
-        rapor: 'rapor',
-        keuangan: 'keuangan',
-        keuangan_institusi: 'keuangan',
-        ai_studio: 'ai',
-        kesiswaan: 'osis',
-      }
-      const feature = featureByModule[item.module]
+      const feature = moduleFeatureKeyMap[item.module]
       return !feature || tenantFeatureEnabled(boot, feature)
     })
     .map((item) => ({ ...item, groupKey: group.key, groupLabel: group.label })))

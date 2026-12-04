@@ -84,6 +84,57 @@ class Api_v1_cbt_pelaksanaan extends CI_Controller
         $this->respond(function () use ($user) { return $this->cbt_pelaksanaan->correctEssay($user, $this->getJsonInput()); }, 'Koreksi esai/isian dan nilai total berhasil disimpan.');
     }
 
+    public function draftAiEssay()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        $this->respond(function () use ($user) {
+            $in = $this->getJsonInput();
+            $scheduleId = $this->positiveId($in['id_jadwal'] ?? 0, 'jadwal');
+            $studentId = $this->positiveId($in['id_siswa'] ?? 0, 'siswa');
+            $detail = $this->cbt_pelaksanaan->participantDetail($user, $scheduleId, $studentId, true);
+            $drafts = [];
+            foreach ((array)($detail['items'] ?? []) as $item) {
+                $itemArr = (array)$item;
+                $jenis = (int)($itemArr['jenis_soal'] ?? 0);
+                if (!in_array($jenis, [4, 5], true)) continue;
+                $maxPoint = max(1, (float)($itemArr['point_soal'] ?? 10));
+                $answer = trim(strip_tags((string)($itemArr['jawaban_siswa'] ?? '')));
+                $key = trim(strip_tags((string)($itemArr['jawaban_benar'] ?? '')));
+                if ($answer === '') {
+                    $drafts[$itemArr['id_soal_siswa']] = [
+                        'recommended_score' => 0,
+                        'justification' => 'Siswa belum mengisi jawaban. Draf skor: 0.',
+                        'status' => 'DRAFT_RECOMMENDATION',
+                    ];
+                    continue;
+                }
+                $ratio = 0.6;
+                if ($key !== '') {
+                    $keyTokens = array_values(array_unique(array_filter(preg_split('/[^a-z0-9]+/i', strtolower($key)), static function ($w) { return strlen($w) >= 3; })));
+                    $ansLower = strtolower($answer);
+                    $matched = 0;
+                    foreach ($keyTokens as $tok) {
+                        if (strpos($ansLower, $tok) !== false) $matched++;
+                    }
+                    $ratio = count($keyTokens) > 0 ? ($matched / count($keyTokens)) : 0.6;
+                    $just = count($keyTokens) > 0
+                        ? "Kecocokan kata kunci referensi: {$matched}/" . count($keyTokens) . " (" . round($ratio * 100) . "%). Wajib ditinjau guru sebelum disahkan."
+                        : 'Jawaban terisi; tinjau relevansi konsep secara manual.';
+                } else {
+                    $wordCount = str_word_count($answer);
+                    $ratio = $wordCount >= 15 ? 0.8 : ($wordCount >= 6 ? 0.65 : 0.45);
+                    $just = "Tidak ada kunci referensi eksplisit; jawaban sepanjang {$wordCount} kata. Draf estimasi awal — wajib ditinjau guru.";
+                }
+                $drafts[$itemArr['id_soal_siswa']] = [
+                    'recommended_score' => round($maxPoint * $ratio, 2),
+                    'justification' => $just,
+                    'status' => 'DRAFT_RECOMMENDATION',
+                ];
+            }
+            return ['status' => 'DRAFT_RECOMMENDATION', 'drafts' => $drafts];
+        }, 'Draf rekomendasi pra-skoring esai dibuat (wajib verifikasi guru).');
+    }
+
     public function hasil()
     {
         $user = $this->requireAuth(); $this->requireView();

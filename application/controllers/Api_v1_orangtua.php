@@ -171,4 +171,62 @@ class Api_v1_orangtua extends CI_Controller
             return ['read' => true];
         }, 'Pengumuman ditandai sudah dibaca.');
     }
+
+    protected function ensureConsentSchema(): void
+    {
+        $this->db->query("CREATE TABLE IF NOT EXISTS `student_parental_consents` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id_siswa` INT NOT NULL,
+            `parent_user_id` INT NOT NULL,
+            `consent_learning_data` TINYINT(1) NOT NULL DEFAULT 1,
+            `consent_media_publication` TINYINT(1) NOT NULL DEFAULT 0,
+            `consent_ai_assistant` TINYINT(1) NOT NULL DEFAULT 1,
+            `signed_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `ip_address` VARCHAR(45) NULL,
+            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), UNIQUE KEY `uniq_parent_consent_siswa` (`id_siswa`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
+    public function consent()
+    {
+        $this->respond(function () {
+            $this->ensureConsentSchema();
+            $ctx = $this->context();
+            $sid = (int)$ctx['active_child']->id_siswa;
+            $row = $this->db->get_where('student_parental_consents', ['id_siswa' => $sid])->row();
+            return [
+                'id_siswa' => $sid,
+                'consent_learning_data' => $row ? (int)$row->consent_learning_data : 1,
+                'consent_media_publication' => $row ? (int)$row->consent_media_publication : 0,
+                'consent_ai_assistant' => $row ? (int)$row->consent_ai_assistant : 1,
+                'signed_at' => $row ? $row->signed_at : null,
+                'is_signed' => (bool)$row,
+            ];
+        }, 'Status persetujuan digital orang tua dimuat.');
+    }
+
+    public function saveConsent()
+    {
+        $this->requirePost();
+        $this->respond(function () {
+            $this->ensureConsentSchema();
+            $in = $this->getJsonInput();
+            $ctx = $this->context();
+            $sid = (int)$ctx['active_child']->id_siswa;
+            $payload = [
+                'id_siswa' => $sid,
+                'parent_user_id' => (int)$ctx['user']->id,
+                'consent_learning_data' => !empty($in['consent_learning_data']) ? 1 : 0,
+                'consent_media_publication' => !empty($in['consent_media_publication']) ? 1 : 0,
+                'consent_ai_assistant' => !empty($in['consent_ai_assistant']) ? 1 : 0,
+                'signed_at' => date('Y-m-d H:i:s'),
+                'ip_address' => substr((string)$this->input->ip_address(), 0, 45),
+            ];
+            $existing = $this->db->get_where('student_parental_consents', ['id_siswa' => $sid])->row();
+            if ($existing) $this->db->where('id_siswa', $sid)->update('student_parental_consents', $payload);
+            else $this->db->insert('student_parental_consents', $payload);
+            return array_merge($payload, ['is_signed' => true]);
+        }, 'Persetujuan digital orang tua (UU PDP) berhasil disimpan.');
+    }
 }

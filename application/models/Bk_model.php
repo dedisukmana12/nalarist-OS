@@ -140,6 +140,47 @@ class Bk_model extends CI_Model
         return $this->db->where('id', (int)$id)->delete('bk_prestasi_siswa');
     }
 
+    protected function bkCryptoKey(): string
+    {
+        $raw = (string)($this->config->item('encryption_key') ?: getenv('NOS_ENCRYPTION_KEY') ?: 'nos-bk-pdp-key-v1');
+        return hash('sha256', 'NOS-BK-PDP-v1|' . $raw, true);
+    }
+
+    protected function encryptField(?string $plain): ?string
+    {
+        if ($plain === null || $plain === '' || strpos($plain, 'enc:v1:') === 0) return $plain;
+        if (!function_exists('openssl_encrypt')) return $plain;
+        $iv = random_bytes(12);
+        $tag = '';
+        $cipher = openssl_encrypt($plain, 'aes-256-gcm', $this->bkCryptoKey(), OPENSSL_RAW_DATA, $iv, $tag, 'NOS-BK-v1');
+        if ($cipher === false) return $plain;
+        return 'enc:v1:' . base64_encode($iv . $tag . $cipher);
+    }
+
+    protected function decryptField(?string $value): ?string
+    {
+        if ($value === null || strpos($value, 'enc:v1:') !== 0) return $value;
+        if (!function_exists('openssl_decrypt')) return $value;
+        $raw = base64_decode(substr($value, 7), true);
+        if ($raw === false || strlen($raw) < 28) return $value;
+        $iv = substr($raw, 0, 12);
+        $tag = substr($raw, 12, 16);
+        $cipher = substr($raw, 28);
+        $plain = openssl_decrypt($cipher, 'aes-256-gcm', $this->bkCryptoKey(), OPENSSL_RAW_DATA, $iv, $tag, 'NOS-BK-v1');
+        return $plain === false ? $value : $plain;
+    }
+
+    protected function decryptKonselingRow($row)
+    {
+        if (!$row || !is_object($row)) return $row;
+        foreach (['catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
+            if (property_exists($row, $col) && is_string($row->{$col})) {
+                $row->{$col} = $this->decryptField($row->{$col});
+            }
+        }
+        return $row;
+    }
+
     public function getKonselingList($idGuruBk = null, $idSiswa = null, $canViewConfidential = false, $limit = 100)
     {
         $this->db->select('k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk');
@@ -159,7 +200,7 @@ class Bk_model extends CI_Model
 
         $this->db->order_by('k.tanggal_konseling', 'DESC');
         $this->db->limit((int)$limit);
-        return $this->db->get()->result();
+        return array_map([$this, 'decryptKonselingRow'], $this->db->get()->result());
     }
 
     public function getKonselingListForApi($canViewConfidential = false, $limit = 100)
@@ -177,7 +218,7 @@ class Bk_model extends CI_Model
         $this->db->order_by('k.tanggal_konseling', 'DESC');
         $this->db->order_by('k.id', 'DESC');
         $this->db->limit((int)$limit);
-        return $this->db->get()->result();
+        return array_map([$this, 'decryptKonselingRow'], $this->db->get()->result());
     }
 
     public function getKonselingById($id)
@@ -187,20 +228,27 @@ class Bk_model extends CI_Model
         $this->db->join('master_siswa s', 's.id_siswa = k.id_siswa', 'left');
         $this->db->join('master_guru g', 'g.id_guru = k.id_guru_bk', 'left');
         $this->db->where('k.id', (int)$id);
-        return $this->db->get()->row();
+        return $this->decryptKonselingRow($this->db->get()->row());
     }
 
     public function lockKonselingById($id)
     {
-        return $this->db->query("SELECT k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk
+        return $this->decryptKonselingRow($this->db->query("SELECT k.*, s.nama AS nama_siswa, s.nis, g.nama_guru AS nama_guru_bk
             FROM bk_konseling k
             LEFT JOIN master_siswa s ON s.id_siswa = k.id_siswa
             LEFT JOIN master_guru g ON g.id_guru = k.id_guru_bk
-            WHERE k.id = ? LIMIT 1 FOR UPDATE", [(int)$id])->row();
+            WHERE k.id = ? LIMIT 1 FOR UPDATE", [(int)$id])->row());
     }
 
     public function saveKonseling($data)
     {
+        if (!empty($data['is_rahasia'])) {
+            foreach (['catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
+                if (isset($data[$col]) && is_string($data[$col]) && $data[$col] !== '') {
+                    $data[$col] = $this->encryptField($data[$col]);
+                }
+            }
+        }
         if (!empty($data['id'])) {
             $id = $data['id'];
             unset($data['id']);

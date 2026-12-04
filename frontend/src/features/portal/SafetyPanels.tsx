@@ -22,6 +22,7 @@ export function StudentSafetyPanel() {
   const { toast } = useToast()
   const qc = useQueryClient()
   const [confirmSos, setConfirmSos] = useState(false)
+  const [tppkTicket, setTppkTicket] = useState<string | null>(null)
   const pendingPing = useQuery({
     queryKey: ['safety-ping-pending'],
     queryFn: async () => (await apiFetch<{ ping_id: number | null; requested_at: string | null }>('/safety/ping/pending')).data,
@@ -33,8 +34,8 @@ export function StudentSafetyPanel() {
     onError: (err: Error) => toast(err.message, 'error'),
   })
   const tppk = useMutation({
-    mutationFn: async (data: FormData) => apiUpload<{ id: number }>('/safety/tppk/report', data),
-    onSuccess: (res) => { toast(res.message, 'success'); qc.invalidateQueries() },
+    mutationFn: async (data: FormData) => apiUpload<{ id: number; ticket_code?: string }>('/safety/tppk/report', data),
+    onSuccess: (res) => { if (res.data?.ticket_code) setTppkTicket(res.data.ticket_code); toast(res.message, 'success'); qc.invalidateQueries() },
     onError: (err: Error) => toast(err.message, 'error'),
   })
   const pingResponse = useMutation({
@@ -58,7 +59,9 @@ export function StudentSafetyPanel() {
       {!confirmSos ? <Button className="mt-3" variant="danger" onClick={() => setConfirmSos(true)}>Aktifkan SOS</Button> : <div className="mt-3 flex gap-2"><Button variant="danger" disabled={sos.isPending} onClick={() => sos.mutate('Darurat siswa')}>{sos.isPending ? 'Mengirim...' : 'YA, KIRIM SOS SEKARANG'}</Button><Button variant="outline" onClick={() => setConfirmSos(false)}>Batal</Button></div>}</div></div>
     </Card>
     <Card className="p-4"><CardHeader className="flex items-center gap-2"><LocateFixed size={16} /> Tanggapan Permintaan Lokasi</CardHeader><p className="mb-3 text-xs text-[var(--muted)]">Kirim lokasi aman hanya saat diminta orang tua.</p>{pendingPing.error&&<p className="mb-3 text-xs text-red-600">{(pendingPing.error as Error).message}</p>}<Button variant="outline" disabled={pingResponse.isPending||pendingPing.isLoading||!pendingPing.data?.ping_id} onClick={() => pingResponse.mutate()}><LocateFixed size={15} /> {pendingPing.data?.ping_id?'Kirim Lokasi Aman':'Tidak Ada Permintaan Aktif'}</Button></Card>
-    <Card className="p-4"><CardHeader className="flex items-center gap-2"><ShieldAlert size={16} /> Laporkan Perundungan / Kekerasan</CardHeader>
+    <Card className="p-4"><CardHeader className="flex items-center gap-2"><ShieldAlert size={16} /> Laporkan Perundungan / Kekerasan (Kanal Rahasia TPPK)</CardHeader>
+      <p className="mt-1 text-xs text-[var(--muted)]">Dilindungi Permendikbudristek No. 46/2023 (PPKSP). Laporan anonim tidak menampilkan identitas pelapor dan hanya dapat diakses Tim TPPK / Guru BK berwenang.</p>
+      {tppkTicket && <div className="mt-2 rounded-lg border border-teal-500/40 bg-teal-500/10 p-2.5 text-xs text-teal-800 dark:text-teal-200">Laporan rahasia diterima. Simpan kode tiket Anda: <strong className="font-mono">{tppkTicket}</strong></div>}
       <form onSubmit={report} className="mt-3 grid gap-3">
         <label className="text-xs font-bold">Kategori<select name="category" className={inputClass}><option value="perundungan">Perundungan</option><option value="fisik">Kekerasan fisik</option><option value="verbal">Verbal</option><option value="digital">Digital</option><option value="seksual">Seksual</option><option value="intoleransi">Intoleransi</option><option value="ancaman">Ancaman</option></select></label>
         <label className="text-xs font-bold">Ringkasan kejadian<Textarea name="summary" required className={inputClass} placeholder="Ceritakan kejadian secara ringkas..." /></label>
@@ -97,6 +100,7 @@ export function ParentSafetyPanel({ childId }: { childId: number }) {
   const qc = useQueryClient()
   const [lastContact, setLastContact] = useState('')
   const [note, setNote] = useState('')
+  const [parentTicket, setParentTicket] = useState<string | null>(null)
   const report = useMutation({
     mutationFn: (alreadyHome: boolean) => apiFetch('/safety/missing-report?id_siswa=' + childId, { method: 'POST', body: { last_contact_at: lastContact, note, already_home: alreadyHome } }),
     onSuccess: (res) => { toast(res.message, 'success'); qc.invalidateQueries() },
@@ -108,13 +112,13 @@ export function ParentSafetyPanel({ childId }: { childId: number }) {
     onError: (err: Error) => toast(err.message, 'error'),
   })
   const tppk = useMutation({
-    mutationFn: (data: FormData) => apiUpload('/safety/tppk/report', data),
-    onSuccess: (res) => toast(res.message, 'success'),
+    mutationFn: (data: FormData) => apiUpload<{ id: number; ticket_code?: string }>('/safety/tppk/report', data),
+    onSuccess: (res) => { if (res.data?.ticket_code) setParentTicket(res.data.ticket_code); toast(res.message, 'success') },
     onError: (err: Error) => toast(err.message, 'error'),
   })
   function submitTppk(event: FormEvent<HTMLFormElement>) { event.preventDefault(); tppk.mutate(new FormData(event.currentTarget)) }
   return <div className="space-y-4">
     <Card className="border-red-300 p-4 dark:border-red-900"><CardHeader className="flex items-center gap-2 text-red-700"><AlertTriangle size={16} /> Laporkan Anak Belum Pulang</CardHeader><div className="mt-3 grid gap-3 sm:grid-cols-2"><label className="text-xs font-bold">Waktu terakhir kontak<Input type="datetime-local" value={lastContact} onChange={(e) => setLastContact(e.target.value)} className="mt-1" /></label><label className="text-xs font-bold">Catatan<Textarea value={note} onChange={(e) => setNote(e.target.value)} className="mt-1" /></label></div><div className="mt-3 flex flex-wrap gap-2"><Button variant="danger" disabled={report.isPending} onClick={() => report.mutate(false)}>Laporkan Belum Pulang</Button><Button variant="outline" disabled={report.isPending} onClick={() => report.mutate(true)}>Sudah Pulang ke Rumah</Button><Button variant="outline" disabled={ping.isPending} onClick={() => ping.mutate()}><LocateFixed size={15} /> Ping Lokasi Anak</Button></div></Card>
-    <Card className="p-4"><CardHeader className="flex items-center gap-2"><ShieldAlert size={16} /> Lapor Senyap TPPK</CardHeader><form onSubmit={submitTppk} className="mt-3 grid gap-3"><select name="category" className={inputClass}><option value="perundungan">Perundungan</option><option value="fisik">Kekerasan fisik</option><option value="verbal">Verbal</option><option value="digital">Digital</option><option value="seksual">Seksual</option><option value="ancaman">Ancaman</option></select><Textarea name="summary" required placeholder="Ringkasan laporan rahasia" /><label className="text-xs"><input type="checkbox" name="is_anonymous" value="1" className="mr-2" /> Anonim</label><input name="evidence" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" className={inputClass}/><Button type="submit" disabled={tppk.isPending}>Kirim Rahasia ke Tim TPPK</Button></form></Card>
+    <Card className="p-4"><CardHeader className="flex items-center gap-2"><ShieldAlert size={16} /> Lapor Senyap TPPK (PPKSP)</CardHeader><p className="mt-1 text-xs text-[var(--muted)]">Kerahasiaan pelapor dilindungi Permendikbudristek 46/2023. Hanya Tim TPPK &amp; BK berwenang yang dapat membaca laporan ini.</p>{parentTicket && <div className="mt-2 rounded-lg border border-teal-500/40 bg-teal-500/10 p-2.5 text-xs text-teal-800 dark:text-teal-200">Laporan diterima. Kode tiket rahasia: <strong className="font-mono">{parentTicket}</strong></div>}<form onSubmit={submitTppk} className="mt-3 grid gap-3"><select name="category" className={inputClass}><option value="perundungan">Perundungan</option><option value="fisik">Kekerasan fisik</option><option value="verbal">Verbal</option><option value="digital">Digital</option><option value="seksual">Seksual</option><option value="ancaman">Ancaman</option></select><Textarea name="summary" required placeholder="Ringkasan laporan rahasia" /><label className="text-xs"><input type="checkbox" name="is_anonymous" value="1" className="mr-2" /> Anonim</label><input name="evidence" type="file" accept=".jpg,.jpeg,.png,.webp,.pdf" className={inputClass}/><Button type="submit" disabled={tppk.isPending}>Kirim Rahasia ke Tim TPPK</Button></form></Card>
   </div>
 }

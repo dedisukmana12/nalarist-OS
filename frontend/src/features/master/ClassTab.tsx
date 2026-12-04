@@ -41,12 +41,17 @@ export default function ClassTab({ canManage }: { canManage: boolean }) {
     { key: 'nama', header: 'Kelas / Rombel', render: (row: KelasRow) => <div><div className="font-bold">{row.nama_kelas}</div><div className="text-xs text-[var(--muted)]">{row.kode_kelas || '-'} • {row.nama_jurusan || 'Tanpa jurusan'}</div></div> },
     { key: 'level', header: 'Tingkat', render: (row: KelasRow) => <Badge tone="info">Tingkat {row.level_id}</Badge> },
     { key: 'wali', header: 'Wali Kelas', render: (row: KelasRow) => row.nama_wali || <span className="text-[var(--muted)]">Belum ditentukan</span> },
-    { key: 'siswa', header: 'Anggota', render: (row: KelasRow) => <Badge tone={row.total_siswa ? 'success' : 'neutral'}>{row.total_siswa} siswa</Badge> },
+    { key: 'siswa', header: 'Anggota', render: (row: KelasRow) => <div className="flex flex-wrap items-center gap-1"><Badge tone={row.over_capacity ? 'danger' : row.total_siswa ? 'success' : 'neutral'}>{row.total_siswa}{row.max_capacity ? `/${row.max_capacity}` : ''} siswa</Badge>{row.over_capacity && <Badge tone="warning">Melebihi batas 26/2025</Badge>}</div> },
     ...(canManage ? [{ key: 'aksi', header: 'Aksi', render: (row: KelasRow) => <div className="flex justify-end gap-1.5"><Button size="sm" variant="outline" onClick={() => setMembersFor(row)}><Users size={12} /> Anggota</Button><Button size="sm" variant="outline" onClick={() => { setEditing(row); setDialogOpen(true) }} aria-label="Edit kelas"><Pencil size={12} /></Button><Button size="sm" variant="danger" disabled={row.total_siswa > 0} onClick={() => setDeleting(row)} aria-label="Hapus kelas"><Trash2 size={12} /></Button></div> }] : []),
   ]
   return <Card>
     <div className="flex items-center justify-between border-b border-[var(--border)] p-3"><div><div className="text-sm font-bold">Kelas / Rombel Periode Aktif</div><div className="text-xs text-[var(--muted)]">Penempatan siswa dan promosi rombel dalam satu periode</div></div>{canManage && <div className="flex gap-2"><Button size="sm" variant="outline" onClick={() => setPromotionOpen(true)}><ArrowRightLeft size={14} /> Promosi Antar Periode</Button><Button size="sm" onClick={() => { setEditing(null); setDialogOpen(true) }}><Plus size={14} /> Tambah Kelas</Button></div>}</div>
     <MasterControls search={search} onSearch={(value) => { setSearch(value); setPage(1) }} perPage={perPage} onPerPage={(value) => { setPerPage(value); setPage(1) }} onRefresh={() => list.refetch()} loading={list.isFetching} />
+    {(list.data?.data.items ?? []).some((r) => r.over_capacity) && (
+      <div className="mx-3 mt-2 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs text-amber-800 dark:text-amber-200">
+        <strong>Peringatan Kapasitas Rombel (Permendikdasmen No. 26/2025):</strong> Terdapat rombel yang melebihi batas kuota ideal jenjang (PAUD 15, SD/MI 28, SMP/MTs 32, SMA/MA/SMK 36 siswa). Pertimbangkan pemecahan rombel agar rasio pembelajaran tetap optimal.
+      </div>
+    )}
     <DataTable<KelasRow> rows={list.data?.data.items ?? []} columns={columns} getRowKey={(row) => row.id_kelas} loading={list.isLoading} emptyTitle="Belum ada kelas pada periode aktif" pagination={buildPagination(list.data?.meta, page, setPage, list.isFetching)} />
     {list.error && <div className="p-4 text-sm text-red-600">{(list.error as Error).message}</div>}
     <KelasDialog open={dialogOpen} onClose={() => { setDialogOpen(false); setEditing(null) }} record={editing} refs={refs.data} />

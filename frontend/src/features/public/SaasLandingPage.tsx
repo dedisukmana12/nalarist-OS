@@ -134,6 +134,7 @@ export default function SaasLandingPage() {
               <a href="#faq" className="whitespace-nowrap transition hover:text-teal-nos">FAQ</a>
             </nav>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
+              <a href="/app/public/mitra" className="rounded-lg border border-teal-500/50 px-3 py-2 text-sm font-semibold text-teal-300 transition hover:bg-teal-950/40">Portal &amp; Daftar Mitra</a>
               <a href="https://demo.nalarist-os.duckdns.org/auth" className="rounded-lg border border-slate-500 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Coba Tampilan Demo</a>
               <a href="#demo-form" className="rounded-lg bg-teal-nos px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-nos">Jadwalkan Demo Gratis</a>
             </div>
@@ -142,8 +143,9 @@ export default function SaasLandingPage() {
             <a href="#fitur" className="whitespace-nowrap">Fitur</a><a href="#peran" className="whitespace-nowrap">Peran Sekolah</a><a href="#harga" className="whitespace-nowrap">Harga</a><a href="#implementasi" className="whitespace-nowrap">Implementasi</a><a href="#faq" className="whitespace-nowrap">FAQ</a>
           </nav>
           <div className="mt-2 flex gap-2 sm:hidden">
-            <a href="https://demo.nalarist-os.duckdns.org/auth" className="flex-1 rounded-lg border border-slate-500 px-2 py-2 text-center text-xs font-semibold text-slate-200">Coba Tampilan Demo</a>
-            <a href="#demo-form" className="flex-1 rounded-lg bg-teal-nos px-2 py-2 text-center text-xs font-bold text-white">Jadwalkan Demo Gratis</a>
+            <a href="/app/public/mitra" className="flex-1 rounded-lg border border-teal-500/50 px-2 py-2 text-center text-xs font-semibold text-teal-300">Daftar Mitra</a>
+            <a href="https://demo.nalarist-os.duckdns.org/auth" className="flex-1 rounded-lg border border-slate-500 px-2 py-2 text-center text-xs font-semibold text-slate-200">Demo</a>
+            <a href="#demo-form" className="flex-1 rounded-lg bg-teal-nos px-2 py-2 text-center text-xs font-bold text-white">Jadwalkan Demo</a>
           </div>
         </div>
       </header>

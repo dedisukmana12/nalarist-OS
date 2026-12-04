@@ -52,6 +52,13 @@ class Api_v1_sdm extends CI_Controller
         foreach (['jenis_ptk', 'id_guru', 'nama_lengkap', 'nip', 'nuptk_pegid', 'jabatan', 'unit_kerja', 'status_kepegawaian', 'pangkat_golongan', 'pendidikan_terakhir', 'sertifikasi', 'tmt_kerja', 'no_hp', 'email', 'status_aktif'] as $field) {
             if (array_key_exists($field, $in)) $data[$field] = trim((string)$in[$field]);
         }
+        if (array_key_exists('beban_jtm_manual', $in)) {
+            $rawJtm = trim((string)$in['beban_jtm_manual']);
+            $data['beban_jtm_manual'] = ($rawJtm === '' || !is_numeric($rawJtm)) ? null : max(0, min(60, (int)$rawJtm));
+        }
+        if (array_key_exists('tugas_tambahan_jtm', $in)) {
+            $data['tugas_tambahan_jtm'] = max(0, min(24, (int)$in['tugas_tambahan_jtm']));
+        }
         $data['nama_lengkap'] = mb_substr($name, 0, 150);
         $data['jenis_ptk'] = ($data['jenis_ptk'] ?? 'guru') === 'tendik' ? 'tendik' : 'guru';
         $data['id_guru'] = !empty($data['id_guru']) ? (int)$data['id_guru'] : null;
@@ -61,6 +68,81 @@ class Api_v1_sdm extends CI_Controller
         if (!in_array($data['sertifikasi'] ?? 'belum', ['sudah', 'belum'], true)) $errors['sertifikasi'] = ['Status sertifikasi tidak valid.'];
         if (!empty($data['tmt_kerja']) && !DateTime::createFromFormat('Y-m-d', $data['tmt_kerja'])) $errors['tmt_kerja'] = ['Format tanggal harus YYYY-MM-DD.'];
         return [$data, $errors];
+    }
+
+    protected function computeJtmCompliance(array $pegawaiList): array
+    {
+        $tp = $this->dashboard->getTahunActive();
+        $smt = $this->dashboard->getSemesterActive();
+        $idTp = $tp ? (int)$tp->id_tp : 0;
+        $idSmt = $smt ? (int)$smt->id_smt : 0;
+        $jtmByGuru = [];
+        if ($idTp > 0 && $idSmt > 0 && $this->db->table_exists('kelas_jadwal_mapel') && $this->db->table_exists('jabatan_guru')) {
+            $jpMap = [];
+            foreach ($this->db->select('id_kelas, id_mapel, COUNT(*) AS jml_jp')->from('kelas_jadwal_mapel')->where(['id_tp' => $idTp, 'id_smt' => $idSmt])->where('id_mapel >', 0)->group_by('id_kelas, id_mapel')->get()->result() as $jr) {
+                $jpMap[$jr->id_kelas . '_' . $jr->id_mapel] = (int)$jr->jml_jp;
+            }
+            foreach ($this->db->select('id_guru, mapel_kelas')->from('jabatan_guru')->where(['id_tp' => $idTp, 'id_smt' => $idSmt])->get()->result() as $jb) {
+                $mkArr = @unserialize((string)$jb->mapel_kelas);
+                if (!is_array($mkArr)) $mkArr = json_decode((string)$jb->mapel_kelas, true);
+                $sum = 0;
+                if (is_array($mkArr)) {
+                    foreach ($mkArr as $item) {
+                        $idMapel = (int)($item['id_mapel'] ?? 0);
+                        foreach ((array)($item['kelas_mapel'] ?? []) as $kl) {
+                            $idKls = (int)($kl['kelas'] ?? 0);
+                            $sum += $jpMap[$idKls . '_' . $idMapel] ?? 0;
+                        }
+                    }
+                }
+                $jtmByGuru[(int)$jb->id_guru] = ($jtmByGuru[(int)$jb->id_guru] ?? 0) + $sum;
+            }
+        }
+        $items = [];
+        $memenuhi = 0;
+        $kurangSertifikasi = 0;
+        foreach ($pegawaiList as $p) {
+            if (($p->jenis_ptk ?? 'guru') !== 'guru' || (int)($p->status_aktif ?? 1) !== 1) continue;
+            $gid = (int)($p->id_guru ?? 0);
+            $jtmJadwal = $gid > 0 ? ($jtmByGuru[$gid] ?? 0) : 0;
+            $tambahan = (int)($p->tugas_tambahan_jtm ?? 0);
+            if ($tambahan === 0) {
+                $jabLower = strtolower((string)($p->jabatan ?? ''));
+                if (strpos($jabLower, 'wakil') !== false || strpos($jabLower, 'waka') !== false || strpos($jabLower, 'kepala lab') !== false || strpos($jabLower, 'kepala perpus') !== false) {
+                    $tambahan = 12;
+                } elseif (strpos($jabLower, 'wali kelas') !== false) {
+                    $tambahan = 2;
+                }
+            }
+            $totalJtm = ($p->beban_jtm_manual !== null && $p->beban_jtm_manual !== '') ? (int)$p->beban_jtm_manual : ($jtmJadwal + $tambahan);
+            $isCert = ($p->sertifikasi ?? 'belum') === 'sudah';
+            $status = $totalJtm >= 24 ? 'memenuhi' : ($isCert ? 'kurang_tpg' : 'pantau');
+            if ($status === 'memenuhi') $memenuhi++;
+            if ($status === 'kurang_tpg') $kurangSertifikasi++;
+            $items[(int)$p->id] = [
+                'id_pegawai' => (int)$p->id, 'nama_lengkap' => $p->nama_lengkap, 'sertifikasi' => $p->sertifikasi ?? 'belum',
+                'jtm_jadwal' => $jtmJadwal, 'jtm_tambahan' => $tambahan, 'total_jtm' => $totalJtm,
+                'min_jtm' => 24, 'kurang_jtm' => max(0, 24 - $totalJtm), 'status' => $status,
+            ];
+        }
+        return [
+            'min_jtm' => 24,
+            'regulasi' => 'Permendikdasmen No. 4/2025 (Minimal 24 JTM untuk Tunjangan Profesi Guru)',
+            'total_guru' => count($items),
+            'memenuhi' => $memenuhi,
+            'kurang_sertifikasi' => $kurangSertifikasi,
+            'by_pegawai' => $items,
+        ];
+    }
+
+    public function jtmCompliance()
+    {
+        $user = $this->requireAuth();
+        $this->requirePermission('sdm', 'view');
+        $manage = $this->canManage($user);
+        $own = $manage ? null : $this->ownPegawai($user);
+        $pegawai = $manage ? $this->sdm->getPegawaiList('guru') : ($own ? [$own] : []);
+        $this->sendSuccess($this->computeJtmCompliance($pegawai), 'Analisis kepatuhan beban mengajar 24 JTM dimuat.');
     }
 
     public function overview()
@@ -92,6 +174,7 @@ class Api_v1_sdm extends CI_Controller
             'cuti' => $cuti,
             'substitusi' => $substitusi,
             'pkg' => $pkg,
+            'jtm_compliance' => $this->computeJtmCompliance($pegawai),
         ], 'Data SDM & presensi GTK berhasil dimuat.');
     }
 

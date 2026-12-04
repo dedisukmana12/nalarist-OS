@@ -231,9 +231,20 @@ class Settings_service
 
     public function effectiveFeatures(array $base): array
     {
+        $paidAddons = ['intelligence_prompt'];
+        $licensed = [];
+        foreach ($paidAddons as $addonKey) {
+            $base[$addonKey] = !empty($base[$addonKey]);
+            $licensed[$addonKey] = $base[$addonKey];
+        }
         if (!$this->ci->db->table_exists('school_feature_overrides')) return $base;
         foreach ($this->ci->db->get('school_feature_overrides')->result() as $row) {
-            $base[$row->feature_key] = (bool)$row->enabled;
+            $fk = (string)$row->feature_key;
+            if (in_array($fk, $paidAddons, true) && empty($licensed[$fk])) {
+                $base[$fk] = false;
+                continue;
+            }
+            $base[$fk] = (bool)$row->enabled;
         }
         return $base;
     }

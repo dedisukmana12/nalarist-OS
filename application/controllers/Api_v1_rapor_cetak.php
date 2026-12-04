@@ -53,6 +53,12 @@ class Api_v1_rapor_cetak extends CI_Controller
         $this->respond(function () use ($user, $studentId, $type) { return $this->rapor_cetak->report($user, $studentId, $type); }, 'Payload rapor siap cetak dimuat.');
     }
 
+    public function reportClass()
+    {
+        $user = $this->requireAuth(); $classId = $this->positiveId($this->input->get('id_kelas'), 'kelas'); $type = strtolower((string)$this->input->get('type', true)) ?: 'akhir';
+        $this->respond(function () use ($user, $classId, $type) { return $this->rapor_cetak->reportBatch($user, $classId, $type); }, 'Payload cetak rapor satu kelas dimuat.');
+    }
+
     public function leger()
     {
         $user = $this->requireAuth(); $classId = $this->positiveId($this->input->get('id_kelas'), 'kelas'); $mapelId = (int)$this->input->get('id_mapel'); $type = strtolower((string)$this->input->get('type', true)) ?: 'leger';

@@ -1,14 +1,25 @@
 export interface RaporPeriod { id_tp: number; tahun: string | null; id_smt: number; semester: string | null }
+export interface RaporUnlockRequest {
+  id: number; id_kelas: number | null; id_mapel: number | null; requested_by: number; requester_name: string | null
+  reason: string; status: 'pending' | 'approved' | 'rejected'; review_note: string | null; created_at: string; reviewed_at: string | null
+  nama_kelas?: string | null; nama_mapel?: string | null
+}
 export interface RaporOverview {
   period: RaporPeriod
   stats: { rata_nilai: number; tp_tercapai: number; tp_bimbingan: number; total_projek: number }
   nilai_list: Array<{ id: number; nama_siswa: string | null; nis: string | null; nama_kelas: string | null; nama_mapel: string | null; nilai_sumatif_lingkup: number | null; nilai_sas: number | null; nilai_akhir: number | null }>
   projek_list: RaporProject[]
   can_manage: boolean; can_teach: boolean; can_wali: boolean; nilai_dikunci: number; settings: RaporSettings; total: number
+  unlock_requests?: RaporUnlockRequest[]
 }
 export interface RaporSettings {
   id_setting: number; kkm_tunggal: number; kkm: number; bobot_ph: number; bobot_pts: number; bobot_pas: number; bobot_absen: number
   bobot_km_sumatif: number; bobot_km_sas: number; nilai_dikunci: number; tgl_rapor_pts: string; tgl_rapor_akhir: string; tgl_rapor_kelas_akhir: string
+  institution_track?: 'auto' | 'sekolah_dinas' | 'madrasah_kemenag'
+  fase_a_narrative_only?: number; is_vocational?: number; is_boarding?: number
+  kktp_mode?: 'deskripsi_kriteria' | 'rubrik' | 'interval_nilai'
+  effective_track?: 'sekolah_dinas' | 'madrasah_kemenag'
+  track_labels?: { institution_label: string; projek_label: string; rapor_portal_label: string; kktp_label: string; p5_scale: string[] }
 }
 export interface RaporOptions {
   period: RaporPeriod
@@ -53,13 +64,24 @@ export interface RaporK13Grid {
   kkm: Record<string, unknown> | null; harian: Record<string, Record<string, string | number | null>>; pts: Record<string, { nilai: number | null; predikat: string | null }>; akhir: Record<string, { nilai: number | null; akhir: number | null; predikat: string | null }>
   kikd: Array<{ id_kikd: number; id_mapel?: number | null; id_kelas?: number | null; aspek: number; materi_kikd: string }>; settings: RaporSettings; nilai_dikunci: number
 }
+export interface RaporDualTrackMeta {
+  effective_track: 'sekolah_dinas' | 'madrasah_kemenag'
+  institution_label: string; projek_label: string
+  is_fase_a_narrative: boolean; is_vocational: boolean; is_boarding: boolean; kktp_mode: string
+}
 export interface RaporReport {
   type: 'pts' | 'akhir'; title: string; period: RaporPeriod; settings: RaporSettings
+  dual_track?: RaporDualTrackMeta
   sekolah: { nama: string; alamat: string; kecamatan: string; kota: string; logo: string | null }
   siswa: Record<string, unknown> & { id_siswa: number; nama: string; nis: string; nisn: string; nama_kelas: string }
   kelas: Record<string, unknown>; intrakurikuler: Array<Record<string, unknown> & { nama_mapel: string; nilai_akhir: number | null; deskripsi_tertinggi: string; deskripsi_bimbingan: string }>
   projek: Array<{ id: number; tema: string; judul_projek: string; dimensi: Array<{ dimensi: string; capaian: string; catatan: string }>; catatan: string }>
   catatan_wali: string; kehadiran: { sakit: number; izin: number; alpa: number } | null; prestasi: Record<string, unknown> | null
   sikap: Array<{ jenis: number; predikat: string; deskripsi: string }>; naik: { naik: number } | null; ekstra: Record<string, { nilai: number; deskripsi: string }>; daftar_ekstra: Record<string, { id_ekstra: number; nama_ekstra: string }>; k13: Array<Record<string, unknown>>
+  boarding_suplemen?: Array<{ tanggal: string; surah: string; ayat_awal: string | number; ayat_akhir: string | number; predikat: string; catatan: string | null }>
+}
+export interface RaporBatchReport {
+  type: 'pts' | 'akhir'; title: string; period: RaporPeriod; kelas: Record<string, unknown>; settings: RaporSettings
+  total_students: number; reports: RaporReport[]
 }
 export interface RaporLeger { type: 'leger' | 'dkn'; title: string; period: RaporPeriod; kelas: { nama_kelas: string }; mapel: string; subjects: Record<number, string>; items: Array<Record<string, unknown> & { id_siswa: number; nama_siswa: string; nis: string; rata_km: number | null; rata_k13: number | null; km: Record<number, { nilai: number; predikat: string }>; k13: Record<number, { nilai: number; predikat: string }> }> }

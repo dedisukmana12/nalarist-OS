@@ -95,11 +95,105 @@ class Api_v1_saasowner extends CI_Controller
             'maintenanceDbclearRequest'=>['owner'],
             'maintenanceDbclearExecute'=>['owner'],
             'maintenanceArchive'=>['owner'],
+            'aiWorkerKnowledge'=>['owner','accounting','staff_ops'],
+            'aiWorkerKnowledgeSave'=>['owner'],
+            'aiWorkerAsk'=>['owner','accounting','staff_ops'],
+            'aiConfig'=>['owner'],
+            'aiConfigSave'=>['owner'],
+            'aiConfigTest'=>['owner'],
+            'companyProfile'=>['owner','accounting','staff_ops'],
+            'companyProfileSave'=>['owner'],
+            'quotationCatalog'=>['owner','accounting'],
+            'quotationCatalogSave'=>['owner'],
+            'crmActivities'=>['owner','staff_ops'],
+            'crmActivitiesSave'=>['owner','staff_ops'],
+            'billingLifecycle'=>['owner','accounting'],
+            'billingDocumentExport'=>['owner','accounting'],
+            'hrStaffProfiles'=>['owner','accounting','staff_ops'],
+            'hrStaffProfileSave'=>['owner','accounting'],
+            'hrAttendanceKpi'=>['owner','accounting','staff_ops'],
+            'hrAttendanceClock'=>['owner','accounting','staff_ops'],
+            'hrPayrolls'=>['owner','accounting','staff_ops'],
+            'hrPayslipExport'=>['owner','accounting','staff_ops'],
+            'paymentVouchers'=>['owner','accounting'],
+            'paymentVoucherSave'=>['owner','accounting'],
+            'paymentVoucherExport'=>['owner','accounting'],
+            'bankReconcileLedger'=>['owner','accounting'],
+            'radar'=>['owner','accounting','staff_ops'],
+            'accountProfile'=>['owner','accounting','staff_ops'],
+            'accountProfileSave'=>['owner','accounting','staff_ops'],
+            'accountAvatarUpload'=>['owner','accounting','staff_ops'],
+            'accountPasswordChange'=>['owner','accounting','staff_ops'],
+            'ownerAccounts'=>['owner'],
+            'ownerAccountSave'=>['owner'],
+            'tenantMonitoring'=>['owner','accounting','staff_ops'],
+            'tenantModulesSave'=>['owner'],
+            'addonIntelligencePrompt'=>['owner','accounting','staff_ops'],
+            'addonPackageToggle'=>['owner'],
+            'addonTenantToggle'=>['owner'],
+            'addonBlueprintSave'=>['owner'],
+            'addonBlueprintToggle'=>['owner'],
+        ];
+
+        $methodPermissions=[
+            'auditLogs'=>'audit.view',
+            'aiCreditTopup'=>'keuangan_akuntansi.view',
+            'leads'=>'crm.view',
+            'leadDetail'=>'crm.view',
+            'leadSave'=>'crm.edit',
+            'leadFollowup'=>'crm.edit',
+            'crmActivities'=>'crm.view',
+            'crmActivitiesSave'=>'crm.edit',
+            'helpdesk'=>'helpdesk.view',
+            'helpdeskMessages'=>'helpdesk.view',
+            'ticketSave'=>'helpdesk.reply',
+            'helpdeskMessage'=>'helpdesk.reply',
+            'partners'=>'mitra.view',
+            'partnerCommissions'=>'mitra.view',
+            'partnerSave'=>'mitra.manage',
+            'commissionPayout'=>'mitra.payout',
+            'commissionPartnerPayout'=>'mitra.payout',
+            'quotation'=>'keuangan_billing.manage',
+            'invoice'=>'keuangan_billing.manage',
+            'receipt'=>'keuangan_billing.manage',
+            'billingLifecycle'=>'keuangan_billing.manage',
+            'billingDocumentExport'=>'keuangan_billing.manage',
+            'quotationCatalog'=>'keuangan_billing.view',
+            'travelRequest'=>'keuangan_kasbon.request',
+            'travelLpj'=>'keuangan_kasbon.request',
+            'travelPay'=>'keuangan_kasbon.approve',
+            'travelSettlement'=>'keuangan_kasbon.approve',
+            'payroll'=>'keuangan_payroll.manage',
+            'hrStaffProfileSave'=>'keuangan_payroll.manage',
+            'hrStaffProfiles'=>'keuangan_payroll.self',
+            'hrAttendanceKpi'=>'keuangan_payroll.self',
+            'hrAttendanceClock'=>'keuangan_payroll.self',
+            'hrPayrolls'=>'keuangan_payroll.self',
+            'hrPayslipExport'=>'keuangan_payroll.self',
+            'paymentVouchers'=>'keuangan_akuntansi.view',
+            'paymentVoucherSave'=>'keuangan_akuntansi.post',
+            'paymentVoucherExport'=>'keuangan_akuntansi.view',
+            'bankReconcileLedger'=>'keuangan_akuntansi.view',
+            'profitLoss'=>'keuangan_akuntansi.view',
+            'balanceSheet'=>'keuangan_akuntansi.view',
+            'tax'=>'keuangan_akuntansi.view',
+            'journals'=>'keuangan_akuntansi.view',
+            'legalList'=>'legal.view',
+            'legalDetail'=>'legal.view',
+            'legalDocx'=>'legal.view',
+            'legalGenerate'=>'legal.generate',
+            'legalStatus'=>'legal.generate',
+            'legalArchive'=>'legal.generate',
+            'aiWorkerAsk'=>'ai_worker.ask',
+            'tenantMonitoring'=>'ringkasan.view',
         ];
 
         try {
             $actor=$this->actor();
             $this->saas_backoffice->assertRole($actor,$roles[$method]??['owner']);
+            if(isset($methodPermissions[$method])){
+                $this->saas_backoffice->assertPermission($actor,$methodPermissions[$method]);
+            }
         } catch(RuntimeException$e) {
             if($e->getMessage()==='UNAUTHENTICATED')$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');
             if($e->getMessage()==='FORBIDDEN')$this->sendError(403,'FORBIDDEN','Role internal tidak diizinkan melakukan aksi ini.');
@@ -232,7 +326,7 @@ class Api_v1_saasowner extends CI_Controller
         $this->respond(function()use($actor){
             $overview=$this->saas_backoffice->overview($actor);
             if(in_array((string)$actor->role,['owner','accounting'],true))$overview['accounting_summary']=$this->saas_accounting->accountingSummary($actor);
-            return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama],'overview'=>$overview];
+            return ['actor'=>['id'=>(int)$actor->id,'role'=>$actor->role,'nama'=>$actor->nama,'avatar_url'=>$actor->avatar_url??'','permissions'=>$actor->permissions??[]],'overview'=>$overview];
         },'Cockpit SaaS dimuat.');
     }
 
@@ -321,9 +415,9 @@ class Api_v1_saasowner extends CI_Controller
     public function helpdeskMessages(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->helpdeskMessages($actor,(int)$this->input->get('ticket_id'))];},'Pesan tiket dimuat.');}
     public function helpdeskMessage(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->sendSupportMessage($actor,(int)($in['ticket_id']??0),(string)($in['message']??''));},'Balasan Support berhasil dikirim.',201);}
 
-    public function quotation(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->quotation($actor,$this->getJsonInput());},'Quotation dibuat.',201);}
-    public function invoice(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->invoice($actor,$this->getJsonInput());},'Invoice dibuat.',201);}
-    public function receipt(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->receipt($actor,$this->getJsonInput());},'Receipt dicatat dan invoice dilunasi.',201);}
+    public function quotation(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveQuotation($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Quotation dibuat.',201);}
+    public function invoice(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveInvoice($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Invoice dibuat.',201);}
+    public function receipt(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->verifyInvoicePayment($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Receipt dicatat dan pembayaran diverifikasi.',201);}
     public function partnerCommissions(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_backoffice->commissionDashboard($actor);},'Komisi dan dompet mitra dimuat.');}
     public function commissionPayout(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->payoutCommission($actor,(int)($in['id']??0));},'Komisi dicairkan.');}
     public function commissionPartnerPayout(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();$amount=$in['amount']??null;if($amount!==null&&$amount!==''&&(!is_numeric($amount)||(float)$amount<0))throw new RuntimeException('Nominal pencairan tidak valid.');return$this->saas_accounting->payoutPartnerCommissions($actor,(int)($in['partner_id']??0),$amount!==null&&$amount!==''?(float)$amount:null,!empty($in['include_saved']));},'Dompet komisi mitra dicairkan.');}
@@ -332,7 +426,7 @@ class Api_v1_saasowner extends CI_Controller
     public function travelPay(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->travelPay($actor,(int)($in['id']??0));},'Kasbon dicairkan.');}
     public function travelLpj(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->travelSubmit($actor,$this->getJsonInput());},'LPJ diterima.',201);}
     public function travelSettlement(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_accounting->travelSettlement($actor,(int)($in['id']??0));},'Settlement kasbon diproses.');}
-    public function payroll(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){return$this->saas_accounting->payroll($actor,$this->getJsonInput());},'Payroll diposting.',201);}
+    public function payroll(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveDetailedPayroll($actor,$this->getJsonInput());},'Payroll diposting.',201);}
 
     public function profitLoss(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_accounting->profitLoss($actor,(string)$this->input->get('ym'));},'Laba rugi dimuat.');}
     public function balanceSheet(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->respond(function()use($actor){return$this->saas_accounting->balanceSheet($actor,(string)$this->input->get('date'));},'Neraca dimuat.');}
@@ -360,4 +454,258 @@ class Api_v1_saasowner extends CI_Controller
     public function maintenanceDbclearRequest(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->dbclearRequest($actor,(int)($in['tenant_id']??0));},'Snapshot dan token konfirmasi dbclear dibuat.',201);}
     public function maintenanceDbclearExecute(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->dbclearExecute($actor,(int)($in['tenant_id']??0),(string)($in['confirm_token']??''));},'Dbclear dijaga dan dihentikan oleh guard.');}
     public function maintenanceArchive(){try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->maintenance->exportArchive($actor,(int)($in['tenant_id']??0));},'Arsip portabilitas data dibuat.',201);}
+
+    public function aiWorkerKnowledge(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listCompanyKnowledge((string)$actor->role)];},'Basis pengetahuan perusahaan dimuat.');}
+    public function aiWorkerKnowledgeSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveCompanyKnowledge($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Pengetahuan perusahaan disimpan.',201);}
+    public function aiWorkerAsk(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->askCompanyAiWorker($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'AI Worker selesai memproses permintaan.');}
+    public function aiConfig(){$actor=$this->requireBackofficeRole(['owner']);$this->respond(function()use($actor){return$this->saas_backoffice->getCentralAiGatewayConfig($actor);},'Konfigurasi AI Gateway pusat dimuat.');}
+    public function aiConfigSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveCentralAiGatewayConfig($actor,$this->getJsonInput());},'Konfigurasi AI Gateway pusat disimpan.');}
+    public function aiConfigTest(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->testCentralAiGatewayConfig($actor,$this->getJsonInput());},'Uji koneksi AI Gateway selesai.');}
+    public function companyProfile(){$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function(){return$this->saas_backoffice->getCompanyProfile();},'Profil perusahaan dimuat.');}
+    public function companyProfileSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveCompanyProfile($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Profil perusahaan disimpan.');}
+    public function quotationCatalog(){$this->requireBackofficeRole(['owner','accounting']);$this->respond(function(){return['items'=>$this->saas_backoffice->listQuotationCatalogItems(true)];},'Katalog komponen quotation dimuat.');}
+    public function quotationCatalogSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveQuotationCatalogItem($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Komponen quotation disimpan.',201);}
+    public function crmActivities(){$actor=$this->requireBackofficeRole(['owner','staff_ops']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listLeadActivities($actor,(int)$this->input->get('lead_id')?:null)];},'Log aktivitas CRM dimuat.');}
+    public function crmActivitiesSave(){$actor=$this->requireBackofficeRole(['owner','staff_ops']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveLeadActivity($this->getJsonInput(),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Aktivitas CRM disimpan.',201);}
+    public function billingLifecycle(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->updateBillingLifecycle((string)($in['doc_type']??''),(int)($in['id']??0),(string)($in['lifecycle_state']??''),['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);},'Status lifecycle dokumen diperbarui.');}
+    public function billingDocumentExport(){
+        $actor=$this->requireBackofficeRole(['owner','accounting']);
+        $isPost=$this->input->method()==='post';
+        $in=$isPost?$this->getJsonInput():[];
+        $docType=(string)($in['doc_type']??$this->input->get('doc_type')??'quotation');
+        $docId=(int)($in['id']??$this->input->get('id')??0);
+        $format=strtolower((string)($in['format']??$this->input->get('format')??'html'));
+        if($format==='docx'){
+            try{
+                $file=$this->saas_backoffice->exportBillingDocument($docType,$docId,'docx',['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);
+                $this->output->set_status_header(200)->set_content_type($file['mime'])->set_header('Content-Disposition: attachment; filename="'.$file['filename'].'"')->set_header('X-Content-Type-Options: nosniff')->set_output($file['bytes'])->_display();
+                exit;
+            }catch(RuntimeException$e){
+                $this->sendError(422,'VALIDATION_ERROR',$e->getMessage());
+            }
+        }
+        $this->respond(function()use($actor,$docType,$docId,$format){
+            return$this->saas_backoffice->exportBillingDocument($docType,$docId,$format,['id'=>(int)$actor->id,'role'=>(string)$actor->role,'nama'=>(string)$actor->nama]);
+        },'Dokumen billing diekspor.');
+    }
+
+    public function hrStaffProfiles(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listStaffProfiles($actor)];},'Profil staf dimuat.');}
+    public function hrStaffProfileSave(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveStaffProfile($actor,$this->getJsonInput());},'Profil staf disimpan.',201);}
+    public function hrAttendanceKpi(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return$this->saas_backoffice->staffAttendanceAndKpi($actor,(string)$this->input->get('ym'));},'Kehadiran dan KPI staf dimuat.');}
+    public function hrAttendanceClock(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->clockStaffAttendance($actor,$this->getJsonInput());},'Kehadiran staf dicatat.',201);}
+    public function hrPayrolls(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listPayrolls($actor,(string)$this->input->get('ym'))];},'Daftar slip gaji dimuat.');}
+    public function hrPayslipExport(){
+        $actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);
+        $isPost=$this->input->method()==='post';
+        $in=$isPost?$this->getJsonInput():[];
+        $id=(int)($in['id']??$this->input->get('id')??0);
+        $format=strtolower((string)($in['format']??$this->input->get('format')??'html'));
+        if($format==='docx'){
+            try{
+                $file=$this->saas_backoffice->exportPayslipDocument($id,'docx',$actor);
+                $this->output->set_status_header(200)->set_content_type($file['mime'])->set_header('Content-Disposition: attachment; filename="'.$file['filename'].'"')->set_header('X-Content-Type-Options: nosniff')->set_output($file['bytes'])->_display();
+                exit;
+            }catch(RuntimeException$e){
+                if($e->getMessage()==='FORBIDDEN')$this->sendError(403,'FORBIDDEN','Anda tidak diizinkan mengunduh slip gaji karyawan lain.');
+                $this->sendError(422,'VALIDATION_ERROR',$e->getMessage());
+            }
+        }
+        $this->respond(function()use($actor,$id,$format){return$this->saas_backoffice->exportPayslipDocument($id,$format,$actor);},'Slip gaji diekspor.');
+    }
+
+    public function paymentVouchers(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listPaymentVouchers($actor,(int)$this->input->get('limit')?:100)];},'Payment voucher dimuat.');}
+    public function paymentVoucherSave(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->savePaymentVoucher($actor,$this->getJsonInput());},'Payment voucher dicatat dan jurnal diposting.',201);}
+    public function paymentVoucherExport(){
+        $actor=$this->requireBackofficeRole(['owner','accounting']);
+        $isPost=$this->input->method()==='post';
+        $in=$isPost?$this->getJsonInput():[];
+        $id=(int)($in['id']??$this->input->get('id')??0);
+        $format=strtolower((string)($in['format']??$this->input->get('format')??'html'));
+        if($format==='docx'){
+            try{
+                $file=$this->saas_backoffice->exportPaymentVoucherDocument($id,'docx',$actor);
+                $this->output->set_status_header(200)->set_content_type($file['mime'])->set_header('Content-Disposition: attachment; filename="'.$file['filename'].'"')->set_header('X-Content-Type-Options: nosniff')->set_output($file['bytes'])->_display();
+                exit;
+            }catch(RuntimeException$e){
+                $this->sendError(422,'VALIDATION_ERROR',$e->getMessage());
+            }
+        }
+        $this->respond(function()use($actor,$id,$format){return$this->saas_backoffice->exportPaymentVoucherDocument($id,$format,$actor);},'Payment voucher diekspor.');
+    }
+    public function bankReconcileLedger(){$actor=$this->requireBackofficeRole(['owner','accounting']);$this->respond(function()use($actor){return$this->saas_backoffice->bankReconcileAndLedger($actor,(string)$this->input->get('ym'),(string)$this->input->get('coa_code'));},'Rekonsiliasi bank dan buku besar dimuat.');}
+    public function radar(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return['cards'=>$this->saas_backoffice->ceoClickThroughRadar($actor)];},'Radar CEO dimuat.');}
+    public function accountProfile(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return$this->saas_backoffice->getMyAccountProfile($actor);},'Profil akun dimuat.');}
+    public function accountProfileSave(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->requirePost();$this->respond(function()use($actor){$res=$this->saas_backoffice->saveMyAccountProfile($actor,$this->getJsonInput());$this->session->set_userdata('nos_saas_owner_nama',(string)$res['nama']);return$res;},'Profil akun diperbarui.');}
+    public function accountAvatarUpload(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->uploadMyAvatar($actor,$_FILES['avatar']??[]);},'Foto profil berhasil diunggah.');}
+    public function accountPasswordChange(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->changeMyPassword($actor,$this->getJsonInput());},'Password akun berhasil diubah.');}
+    public function ownerAccounts(){$actor=$this->requireBackofficeRole(['owner']);$this->respond(function()use($actor){return['items'=>$this->saas_backoffice->listOwnerAccounts($actor),'permission_catalog'=>$this->saas_backoffice->cockpitPermissionCatalog(),'role_presets'=>['owner'=>$this->saas_backoffice->defaultPermissionsForRole('owner'),'accounting'=>$this->saas_backoffice->defaultPermissionsForRole('accounting'),'staff_ops'=>$this->saas_backoffice->defaultPermissionsForRole('staff_ops')]];},'Daftar akun internal dimuat.');}
+    public function ownerAccountSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveOwnerAccount($actor,$this->getJsonInput());},'Akun internal disimpan.',201);}
+    public function tenantMonitoring(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return$this->saas_backoffice->tenantMonitoring($actor,(string)($this->input->get('view')?:'active'),(string)($this->input->get('q')?:''),(int)($this->input->get('page')?:1),(int)($this->input->get('per_page')?:15));},'Data monitoring sekolah dimuat.');}
+    public function tenantModulesSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->saveTenantModuleOverrides($actor,(int)($in['tenant_id']??0),is_array($in['module_flags']??null)?$in['module_flags']:null,!empty($in['reset']));},'Konfigurasi modul sekolah (On/Off) diperbarui.');}
+    public function addonIntelligencePrompt(){$actor=$this->requireBackofficeRole(['owner','accounting','staff_ops']);$this->respond(function()use($actor){return$this->saas_backoffice->addonIntelligencePromptOverview($actor);},'Data Plug & Play Add-On NOS Intelligence Prompt dimuat.');}
+    public function addonPackageToggle(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->togglePackageAddon($actor,(int)($in['package_id']??0),!empty($in['enabled']));},'Status Add-On paket diperbarui.');}
+    public function addonTenantToggle(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->toggleTenantAddon($actor,(int)($in['tenant_id']??0),(string)($in['mode']??'inherit'));},'Status Add-On sekolah diperbarui.');}
+    public function addonBlueprintSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveGlobalPromptBlueprint($actor,$this->getJsonInput());},'Blueprint global disimpan.',201);}
+    public function addonBlueprintToggle(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->toggleGlobalPromptBlueprint($actor,(int)($in['id']??0),!empty($in['is_active']));},'Status blueprint global diperbarui.');}
+
+    protected function ensureFaseGGovernanceSchema(): void
+    {
+        $this->db->query("CREATE TABLE IF NOT EXISTS `saas_deal_registrations` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `npsn` VARCHAR(20) NOT NULL,
+            `nama_sekolah` VARCHAR(150) NOT NULL,
+            `partner_name` VARCHAR(120) NOT NULL,
+            `commission_tier` VARCHAR(30) NOT NULL DEFAULT 'acquisition_25',
+            `locked_until` DATETIME NOT NULL,
+            `status` VARCHAR(20) NOT NULL DEFAULT 'locked',
+            `notes` VARCHAR(255) NULL,
+            `created_by` INT NOT NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`), KEY `idx_deal_npsn_status` (`npsn`,`status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `saas_holdings` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `nama_grup` VARCHAR(150) NOT NULL,
+            `jenis` VARCHAR(30) NOT NULL DEFAULT 'yayasan',
+            `kode_grup` VARCHAR(40) NOT NULL,
+            `pic_nama` VARCHAR(120) NULL,
+            `status` VARCHAR(20) NOT NULL DEFAULT 'aktif',
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `saas_holding_tenants` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `holding_id` INT UNSIGNED NOT NULL,
+            `tenant_id` INT NOT NULL,
+            PRIMARY KEY (`id`), UNIQUE KEY `uniq_holding_tenant` (`holding_id`,`tenant_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        $this->db->query("CREATE TABLE IF NOT EXISTS `saas_pdp_ropa_logs` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `activity_name` VARCHAR(150) NOT NULL,
+            `data_category` VARCHAR(120) NOT NULL,
+            `legal_basis` VARCHAR(150) NOT NULL,
+            `retention_period` VARCHAR(80) NOT NULL,
+            `security_control` VARCHAR(180) NOT NULL,
+            `dpo_pic` VARCHAR(100) NULL,
+            `status` VARCHAR(30) NOT NULL DEFAULT 'compliant',
+            `updated_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+        if ((int)$this->db->count_all('saas_pdp_ropa_logs') === 0) {
+            $this->db->insert_batch('saas_pdp_ropa_logs', [
+                ['activity_name' => 'Data Induk & Akademik Siswa', 'data_category' => 'Identitas, Nilai Rapor, Presensi', 'legal_basis' => 'UU 20/2003 Sisdiknas & UU 27/2022 PDP (Parental Consent)', 'retention_period' => 'Masa studi + 5 tahun arsip Buku Induk', 'security_control' => 'Database-per-Tenant Isolation + RBAC + Audit Log', 'dpo_pic' => 'DPO Nalarist OS', 'status' => 'compliant'],
+                ['activity_name' => 'Konseling Rahasia BK & Kanal TPPK', 'data_category' => 'Data Khusus / Rentan Anak', 'legal_basis' => 'Permendikbudristek 46/2023 & UU PDP Pasal 4', 'retention_period' => 'Sesuai penanganan kasus & arsip terenkripsi', 'security_control' => 'AES-256-GCM Column Encryption + Akses Khusus BK/TPPK', 'dpo_pic' => 'DPO Nalarist OS', 'status' => 'compliant'],
+                ['activity_name' => 'Kemitraan B2B Reseller & Billing', 'data_category' => 'Kontak PIC Sekolah & Transaksi Lisensi', 'legal_basis' => 'Perjanjian Kemitraan & PMK 58/2022', 'retention_period' => '10 tahun sesuai kewajiban perpajakan', 'security_control' => 'Zero Student Data Access untuk Mitra + Deal Lock 90 Hari', 'dpo_pic' => 'DPO Nalarist OS', 'status' => 'compliant'],
+            ]);
+        }
+    }
+
+    public function governanceFaseG()
+    {
+        $actor = $this->requireBackofficeRole(['owner', 'accounting', 'staff_ops']);
+        $this->ensureFaseGGovernanceSchema();
+        $this->respond(function () {
+            $deals = $this->db->order_by('id', 'DESC')->limit(100)->get('saas_deal_registrations')->result();
+            $holdings = $this->db->order_by('id', 'DESC')->limit(100)->get('saas_holdings')->result();
+            $links = $this->db->get('saas_holding_tenants')->result();
+            $map = [];
+            foreach ($links as $l) $map[(int)$l->holding_id][] = (int)$l->tenant_id;
+            foreach ($holdings as $h) {
+                $h->tenant_ids = $map[(int)$h->id] ?? [];
+                $h->unit_count = count($h->tenant_ids);
+            }
+            $ropa = $this->db->order_by('id', 'ASC')->limit(100)->get('saas_pdp_ropa_logs')->result();
+            return ['deal_locks' => $deals, 'holdings' => $holdings, 'ropa_logs' => $ropa];
+        }, 'Data ekosistem B2B, holding & kepatuhan PSE/UU PDP dimuat.');
+    }
+
+    public function dealLockSave()
+    {
+        $actor = $this->requireBackofficeRole(['owner', 'staff_ops']);
+        $this->requirePost();
+        $this->ensureFaseGGovernanceSchema();
+        $this->respond(function () use ($actor) {
+            $in = $this->getJsonInput();
+            $id = (int)($in['id'] ?? 0);
+            if ($id > 0 && !empty($in['status'])) {
+                $status = in_array($in['status'], ['locked', 'converted', 'released'], true) ? $in['status'] : 'locked';
+                $this->db->where('id', $id)->update('saas_deal_registrations', ['status' => $status]);
+                return ['id' => $id, 'status' => $status];
+            }
+            $npsn = preg_replace('/[^0-9]/', '', (string)($in['npsn'] ?? ''));
+            $school = trim((string)($in['nama_sekolah'] ?? ''));
+            $partner = trim((string)($in['partner_name'] ?? ''));
+            if (strlen($npsn) < 6 || $school === '' || $partner === '') {
+                throw new RuntimeException('NPSN (min. 6 digit), nama sekolah, dan nama mitra wajib diisi.');
+            }
+            $conflict = $this->db->where('npsn', $npsn)->where('status', 'locked')->where('locked_until >', date('Y-m-d H:i:s'))->get('saas_deal_registrations')->row();
+            if ($conflict) {
+                throw new RuntimeException("NPSN {$npsn} sedang dikunci oleh mitra {$conflict->partner_name} hingga {$conflict->locked_until} (Proteksi 90 Hari).");
+            }
+            $tier = in_array($in['commission_tier'] ?? '', ['acquisition_25', 'acquisition_20', 'retention_10'], true) ? $in['commission_tier'] : 'acquisition_25';
+            $payload = [
+                'npsn' => $npsn, 'nama_sekolah' => mb_substr($school, 0, 150), 'partner_name' => mb_substr($partner, 0, 120),
+                'commission_tier' => $tier, 'locked_until' => date('Y-m-d H:i:s', strtotime('+90 days')),
+                'status' => 'locked', 'notes' => mb_substr(trim((string)($in['notes'] ?? '')), 0, 255) ?: null,
+                'created_by' => (int)$actor->id,
+            ];
+            $this->db->insert('saas_deal_registrations', $payload);
+            return array_merge(['id' => (int)$this->db->insert_id()], $payload);
+        }, 'Deal Registration Lock 90 hari disimpan.', 201);
+    }
+
+    public function holdingSave()
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->ensureFaseGGovernanceSchema();
+        $this->respond(function () {
+            $in = $this->getJsonInput();
+            $nama = trim((string)($in['nama_grup'] ?? ''));
+            if (mb_strlen($nama) < 3) throw new RuntimeException('Nama grup Yayasan/Asosiasi minimal 3 karakter.');
+            $jenis = ($in['jenis'] ?? 'yayasan') === 'asosiasi' ? 'asosiasi' : 'yayasan';
+            $kode = trim((string)($in['kode_grup'] ?? '')) ?: strtoupper(($jenis === 'asosiasi' ? 'ASO-' : 'YYS-') . substr(md5($nama . microtime()), 0, 6));
+            $payload = [
+                'nama_grup' => mb_substr($nama, 0, 150), 'jenis' => $jenis,
+                'kode_grup' => mb_substr($kode, 0, 40),
+                'pic_nama' => mb_substr(trim((string)($in['pic_nama'] ?? '')), 0, 120) ?: null,
+                'status' => ($in['status'] ?? 'aktif') === 'nonaktif' ? 'nonaktif' : 'aktif',
+            ];
+            $id = (int)($in['id'] ?? 0);
+            if ($id > 0) $this->db->where('id', $id)->update('saas_holdings', $payload);
+            else { $this->db->insert('saas_holdings', $payload); $id = (int)$this->db->insert_id(); }
+            if (is_array($in['tenant_ids'] ?? null)) {
+                $this->db->where('holding_id', $id)->delete('saas_holding_tenants');
+                foreach (array_unique(array_map('intval', $in['tenant_ids'])) as $tid) {
+                    if ($tid > 0) $this->db->insert('saas_holding_tenants', ['holding_id' => $id, 'tenant_id' => $tid]);
+                }
+            }
+            return array_merge(['id' => $id], $payload);
+        }, 'Grup Holding Yayasan / Asosiasi disimpan.', 201);
+    }
+
+    public function ropaSave()
+    {
+        $actor = $this->requireBackofficeRole(['owner', 'accounting']);
+        $this->requirePost();
+        $this->ensureFaseGGovernanceSchema();
+        $this->respond(function () {
+            $in = $this->getJsonInput();
+            $name = trim((string)($in['activity_name'] ?? ''));
+            if (mb_strlen($name) < 3) throw new RuntimeException('Nama aktivitas pemrosesan data wajib diisi.');
+            $payload = [
+                'activity_name' => mb_substr($name, 0, 150),
+                'data_category' => mb_substr(trim((string)($in['data_category'] ?? 'Data Operasional')), 0, 120),
+                'legal_basis' => mb_substr(trim((string)($in['legal_basis'] ?? 'UU No. 27/2022 PDP')), 0, 150),
+                'retention_period' => mb_substr(trim((string)($in['retention_period'] ?? '5 tahun')), 0, 80),
+                'security_control' => mb_substr(trim((string)($in['security_control'] ?? 'DB-per-Tenant + RBAC')), 0, 180),
+                'dpo_pic' => mb_substr(trim((string)($in['dpo_pic'] ?? 'DPO Nalarist OS')), 0, 100),
+                'status' => in_array($in['status'] ?? 'compliant', ['compliant', 'review', 'action_needed'], true) ? $in['status'] : 'compliant',
+            ];
+            $id = (int)($in['id'] ?? 0);
+            if ($id > 0) $this->db->where('id', $id)->update('saas_pdp_ropa_logs', $payload);
+            else { $this->db->insert('saas_pdp_ropa_logs', $payload); $id = (int)$this->db->insert_id(); }
+            return array_merge(['id' => $id], $payload);
+        }, 'Catatan RoPA Kepatuhan PSE/UU PDP disimpan.', 201);
+    }
 }

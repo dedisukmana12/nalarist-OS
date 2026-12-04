@@ -1310,6 +1310,22 @@ class Api_v1 extends CI_Controller
         return $this->api_policy->can('humas', 'manage', $this->requireAuth());
     }
 
+    protected function ensureSarprasSharingSchema(): void
+    {
+        $this->db->query("CREATE TABLE IF NOT EXISTS `sarpras_resource_sharing` (
+            `id` INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `mitra_nama` VARCHAR(150) NOT NULL,
+            `jenis_fasilitas` VARCHAR(120) NOT NULL,
+            `nomor_mou` VARCHAR(80) NULL,
+            `tanggal_mulai` DATE NULL,
+            `tanggal_selesai` DATE NULL,
+            `status` VARCHAR(30) NOT NULL DEFAULT 'aktif',
+            `catatan` TEXT NULL,
+            `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    }
+
     public function sarpras_overview()
     {
         if ($this->input->method() !== 'get') {
@@ -1318,21 +1334,63 @@ class Api_v1 extends CI_Controller
         $this->requireAuth();
         $this->requireSarprasHumasAccess('sarpras', 'view');
         $this->load->model('Sarpras_model', 'sarpras');
+        $this->ensureSarprasSharingSchema();
 
         $p    = $this->periode();
         $idTp = (int)$p['id_tp'];
+        $sharingList = $this->db->order_by('id', 'DESC')->limit(100)->get('sarpras_resource_sharing')->result();
 
         $this->sendSuccess([
-            'period'            => $p,
-            'stats'             => $this->sarpras->getGlobalStats($idTp),
-            'proker_stats'      => $this->sarpras->getProkerStats($idTp),
-            'proker_list'       => $this->sarpras->getProkerList($idTp),
-            'inventaris_list'   => $this->sarpras->getInventarisList(),
-            'pemeliharaan_list' => $this->sarpras->getPemeliharaanList($idTp),
-            'peminjaman_list'  => $this->sarpras->getPeminjamanList($idTp),
-            'usulan_list'      => $this->sarpras->getUsulanList($idTp),
-            'can_manage'        => $this->canManageSarpras(),
+            'period'                 => $p,
+            'stats'                  => $this->sarpras->getGlobalStats($idTp),
+            'proker_stats'           => $this->sarpras->getProkerStats($idTp),
+            'proker_list'            => $this->sarpras->getProkerList($idTp),
+            'inventaris_list'        => $this->sarpras->getInventarisList(),
+            'pemeliharaan_list'      => $this->sarpras->getPemeliharaanList($idTp),
+            'peminjaman_list'        => $this->sarpras->getPeminjamanList($idTp),
+            'usulan_list'            => $this->sarpras->getUsulanList($idTp),
+            'resource_sharing_list'  => $sharingList,
+            'can_manage'             => $this->canManageSarpras(),
         ], 'Data Sarana & Prasarana berhasil dimuat.');
+    }
+
+    public function sarpras_save_sharing()
+    {
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        $this->requireAuth();
+        if (!$this->canManageSarpras()) $this->sendError(403, 'FORBIDDEN', 'Akses kelola MoU sarpras ditolak.');
+        $this->ensureSarprasSharingSchema();
+        $in = $this->getJsonInput();
+        $mitra = trim((string)($in['mitra_nama'] ?? ''));
+        $fasilitas = trim((string)($in['jenis_fasilitas'] ?? ''));
+        if (mb_strlen($mitra) < 2 || mb_strlen($fasilitas) < 2) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Nama mitra dan jenis fasilitas wajib diisi.');
+        }
+        $payload = [
+            'mitra_nama' => mb_substr($mitra, 0, 150),
+            'jenis_fasilitas' => mb_substr($fasilitas, 0, 120),
+            'nomor_mou' => mb_substr(trim((string)($in['nomor_mou'] ?? '')), 0, 80) ?: null,
+            'tanggal_mulai' => trim((string)($in['tanggal_mulai'] ?? '')) ?: null,
+            'tanggal_selesai' => trim((string)($in['tanggal_selesai'] ?? '')) ?: null,
+            'status' => in_array($in['status'] ?? 'aktif', ['aktif', 'selesai', 'draft'], true) ? $in['status'] : 'aktif',
+            'catatan' => trim((string)($in['catatan'] ?? '')) ?: null,
+        ];
+        $id = (int)($in['id'] ?? 0);
+        if ($id > 0) $this->db->where('id', $id)->update('sarpras_resource_sharing', $payload);
+        else { $this->db->insert('sarpras_resource_sharing', $payload); $id = (int)$this->db->insert_id(); }
+        $this->sendSuccess($this->db->get_where('sarpras_resource_sharing', ['id' => $id])->row(), 'MoU Berbagi Sumber Daya Sarpras disimpan.', [], $id > 0 ? 200 : 201);
+    }
+
+    public function sarpras_delete_sharing()
+    {
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus POST.');
+        $this->requireAuth();
+        if (!$this->canManageSarpras()) $this->sendError(403, 'FORBIDDEN', 'Akses kelola MoU sarpras ditolak.');
+        $this->ensureSarprasSharingSchema();
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        if ($id <= 0) $this->sendError(422, 'VALIDATION_ERROR', 'ID MoU tidak valid.');
+        $this->db->where('id', $id)->delete('sarpras_resource_sharing');
+        $this->sendSuccess(['id' => $id], 'MoU Berbagi Sumber Daya dihapus.');
     }
 
     public function sarpras_save_proker()

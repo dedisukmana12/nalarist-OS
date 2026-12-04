@@ -78,6 +78,24 @@ class Api_v1_rapor extends CI_Controller
         $this->respond(function () use ($user) { return $this->rapor_service->setLock($user, !empty($this->getJsonInput()['dikunci'])); }, 'Status kunci input nilai diperbarui.');
     }
 
+    public function unlockRequests()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->respond(function () use ($user) { return $this->rapor_service->unlockRequests($user); }, 'Daftar permohonan buka kunci dimuat.');
+    }
+
+    public function createUnlockRequest()
+    {
+        $user = $this->requireAuth(); $this->requireView(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->rapor_service->createUnlockRequest($user, $this->getJsonInput()); }, 'Permohonan buka kunci nilai dikirim ke Admin/Kepala Sekolah.', 201);
+    }
+
+    public function reviewUnlockRequest()
+    {
+        $user = $this->requireAuth(); $this->requireManage(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->rapor_service->reviewUnlockRequest($user, $this->getJsonInput()); }, 'Permohonan buka kunci diproses.');
+    }
+
     public function kktp()
     {
         $user = $this->requireAuth(); $this->requireView(); $mapelId = (int)$this->input->get('id_mapel'); $tingkat = trim((string)$this->input->get('tingkat', true));
@@ -88,6 +106,12 @@ class Api_v1_rapor extends CI_Controller
     {
         $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
         $this->respond(function () use ($user) { return $this->rapor_service->saveTp($user, $this->getJsonInput()); }, 'TP/KKTP disimpan.', 201);
+    }
+
+    public function saveMatrikulasi()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        $this->respond(function () use ($user) { return $this->rapor_service->saveMatrikulasi($user, $this->getJsonInput()); }, 'Nilai matrikulasi siswa pindahan disimpan.', 201);
     }
 
     public function deleteTp()

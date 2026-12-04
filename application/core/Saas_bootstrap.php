@@ -39,7 +39,7 @@
     $tenantDb     = $defaultDb;
     $tenantStatus = 'active';
     $tenantName   = 'MA Bojongjati';
-    $featuresJson = '{"akademik":true,"elearning":true,"cbt":true,"rapor":true,"presensi":true,"orangtua":true,"keuangan":true,"wakamad":true,"ai":true}';
+    $featuresJson = '{"akademik":true,"elearning":true,"cbt":true,"rapor":true,"presensi":true,"orangtua":true,"keuangan":true,"wakamad":true,"ai":true,"intelligence_prompt":false}';
     $maxSiswa     = 99999;
 
     if ($isOwnerHost) {
@@ -61,10 +61,10 @@
             echo 'Layanan tenant sementara tidak tersedia.';
             exit;
         }
-        $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json
+        $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json, p.module_flags_json, t.module_overrides_json
             FROM saas_domains d
             JOIN saas_tenants t ON t.id = d.tenant_id
-            JOIN saas_packages p ON p.id = t.package_id
+            LEFT JOIN saas_packages p ON p.id = t.package_id
             WHERE d.domain = ? LIMIT 1");
         if (!$stmt) {
             mysqli_close($mysqli);
@@ -80,14 +80,40 @@
             echo 'Layanan tenant sementara tidak tersedia.';
             exit;
         }
-        mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat);
+        mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat, $cPkgModFlags, $cTenantModOv);
         if (mysqli_stmt_fetch($stmt)) {
             $tenantCode   = $cKode;
             $tenantName   = $cNama;
             $tenantDb     = $cDb;
             $tenantStatus = $cStatus;
-            $featuresJson = $cFeat ?: $featuresJson;
             $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
+
+            $allModKeys = ['master','users','settings','sdm','elearning','presensi','bk','kesiswaan','perpustakaan','sarpras','humas','operasional','kurikulum','cbt','rapor','ai_studio','keuangan','keuangan_institusi','webprofile','eksekutif','intelligence_prompt'];
+            $mergedMods = array_fill_keys($allModKeys, true);
+            // Plug & Play Add-Ons default to OFF unless explicitly enabled in package or tenant overrides
+            $mergedMods['intelligence_prompt'] = false;
+            $pkgModDec = is_string($cPkgModFlags) && $cPkgModFlags !== '' ? json_decode($cPkgModFlags, true) : null;
+            if (is_array($pkgModDec)) {
+                foreach ($pkgModDec as $mk => $mv) {
+                    if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
+                }
+            }
+            $tenOvDec = is_string($cTenantModOv) && $cTenantModOv !== '' ? json_decode($cTenantModOv, true) : null;
+            if (is_array($tenOvDec)) {
+                foreach ($tenOvDec as $mk => $mv) {
+                    if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
+                }
+            }
+            // Core Always-ON
+            $mergedMods['master'] = true;
+            $mergedMods['users'] = true;
+            $mergedMods['settings'] = true;
+            // Legacy feature aliases for Api_v1 controllers
+            $mergedMods['ai'] = $mergedMods['ai_studio'];
+            $mergedMods['osis'] = $mergedMods['kesiswaan'];
+            $mergedMods['wakamad'] = $mergedMods['webprofile'];
+            $mergedMods['akademik'] = ($mergedMods['kurikulum'] || $mergedMods['operasional'] || $mergedMods['master']);
+            $featuresJson = json_encode($mergedMods, JSON_UNESCAPED_UNICODE) ?: ($cFeat ?: $featuresJson);
         } else {
             mysqli_stmt_close($stmt);
             mysqli_close($mysqli);

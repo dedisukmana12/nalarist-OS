@@ -19,11 +19,12 @@ interface PemeliharaanItem extends Row { jenis: string; tanggal_lapor: string; p
 interface ProkerItem extends Row { siklus: string; bidang: string; nama_program: string; indikator_mutu: string; target_waktu: string; pic_nama: string; status: string; realisasi_persen: number }
 interface PeminjamanItem extends Row { id_tp: number; id_inventaris: number | null; nama_fasilitas: string; peminjam_nama: string; keperluan: string; tanggal_pinjam: string; tanggal_kembali: string | null; jumlah: number; status: string; catatan: string }
 interface UsulanItem extends Row { id_tp: number; jenis: string; nomor_dokumen: string | null; tanggal: string; nama_item: string; spesifikasi_alasan: string; jumlah: number; estimasi_nilai: number; prioritas: string; status: string }
+interface SharingItem extends Row { mitra_nama: string; jenis_fasilitas: string; nomor_mou: string | null; tanggal_mulai: string | null; tanggal_selesai: string | null; status: string; catatan: string | null }
 interface SarprasOverview {
   stats: { inv_total: number; inv_baik: number; inv_ringan: number; inv_berat: number; inv_nilai: number; maint_total: number; maint_selesai: number; pinjam_aktif: number; pinjam_total: number; usulan_pengadaan: number; usulan_hapus: number }
   proker_stats: { total: number; selesai: number; avg_persen: number }
   proker_list: ProkerItem[]; inventaris_list: InventarisItem[]; pemeliharaan_list: PemeliharaanItem[]
-  peminjaman_list: PeminjamanItem[]; usulan_list: UsulanItem[]; can_manage: boolean
+  peminjaman_list: PeminjamanItem[]; usulan_list: UsulanItem[]; resource_sharing_list?: SharingItem[]; can_manage: boolean
 }
 
 const resourceLabels: Record<Resource, string> = { inventaris: 'Inventaris', pemeliharaan: 'Pemeliharaan', proker: 'Program Kerja', peminjaman: 'Peminjaman Fasilitas', usulan: 'Usulan Sarpras' }
@@ -61,6 +62,20 @@ export default function SarprasPage() {
   const [editId, setEditId] = useState(0)
   const [forms, setForms] = useState(defaultForms)
   const [deleteTarget, setDeleteTarget] = useState<{ resource: Resource; id: number; label: string } | null>(null)
+  const [calcLuas, setCalcLuas] = useState(56)
+  const [calcSiswa, setCalcSiswa] = useState(28)
+  const [calcMinM2, setCalcMinM2] = useState(2)
+  const [sharingForm, setSharingForm] = useState({ mitra_nama: '', jenis_fasilitas: '', nomor_mou: '', tanggal_mulai: today(), tanggal_selesai: '', catatan: '' })
+  const saveSharing = useMutation({
+    mutationFn: () => apiFetch('/sarpras/sharing/save', { method: 'POST', body: sharingForm }),
+    onSuccess: (res) => { refresh(res.message); setSharingForm({ mitra_nama: '', jenis_fasilitas: '', nomor_mou: '', tanggal_mulai: today(), tanggal_selesai: '', catatan: '' }) },
+    onError: (err: Error) => toast(err.message, 'error'),
+  })
+  const delSharing = useMutation({
+    mutationFn: (id: number) => apiFetch('/sarpras/sharing/delete', { method: 'POST', body: { id } }),
+    onSuccess: (res) => refresh(res.message),
+    onError: (err: Error) => toast(err.message, 'error'),
+  })
 
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({ queryKey: ['sarpras-overview'], queryFn: async () => (await apiFetch<SarprasOverview>('/sarpras/overview')).data })
   const refresh = (message: string) => { toast(message, 'success'); qc.invalidateQueries({ queryKey: ['sarpras-overview'] }) }
@@ -159,6 +174,46 @@ export default function SarprasPage() {
       { id: 'peminjaman', label: 'Peminjaman Fasilitas', description: 'Jadwal dan persetujuan peminjaman ruang maupun fasilitas.', icon: CalendarClock, badge: data.stats.pinjam_aktif, content: workspaceTools('peminjaman') },
       { id: 'pengadaan', label: 'Pengadaan & Penghapusan', description: 'Usulan pengadaan dan penghapusan aset sarpras.', icon: PackagePlus, badge: data.usulan_list.length, content: workspaceTools('usulan') },
       { id: 'proker', label: 'Program Kerja Sarpras', description: 'Rencana kerja dan target sarana prasarana.', icon: ClipboardCheck, badge: data.proker_stats.total, content: workspaceTools('proker') },
+      { id: 'kepatuhan', label: 'Rasio & MoU Berbagi', description: 'Kalkulator rasio 2 m²/siswa & MoU Resource Sharing (Permendikbudristek 22/2023).', icon: Building2, badge: (data.resource_sharing_list ?? []).length, content: (
+        <div className="space-y-4">
+          <Card className="p-4">
+            <div className="mb-2 text-sm font-bold">Kalkulator Rasio Luas Ruang Kelas (Permendikbudristek No. 22/2023)</div>
+            <div className="grid gap-3 sm:grid-cols-3">
+              <label className="text-xs font-semibold">Luas Ruang (m²)<Input className="mt-1" type="number" min={1} value={calcLuas} onChange={(e) => setCalcLuas(Number(e.target.value))} /></label>
+              <label className="text-xs font-semibold">Jumlah Siswa<Input className="mt-1" type="number" min={1} value={calcSiswa} onChange={(e) => setCalcSiswa(Number(e.target.value))} /></label>
+              <Select label="Standar Minimal" value={calcMinM2} onChange={(v) => setCalcMinM2(Number(v))}><option value={2}>Dikdasmen (Min. 2 m² / siswa)</option><option value={3}>PAUD / Inklusi (Min. 3 m² / siswa)</option></Select>
+            </div>
+            {(() => {
+              const rasio = calcSiswa > 0 ? calcLuas / calcSiswa : 0
+              const ok = rasio >= calcMinM2
+              return <div className={`mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border p-3 text-xs ${ok ? 'border-emerald-500/40 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200' : 'border-amber-500/40 bg-amber-500/10 text-amber-800 dark:text-amber-200'}`}>
+                <span>Rasio aktual: <strong>{rasio.toFixed(2)} m²/siswa</strong> (Kapasitas ideal ruang ini: maks. <strong>{Math.floor(calcLuas / calcMinM2)} siswa</strong>)</span>
+                <Badge tone={ok ? 'success' : 'warning'}>{ok ? 'Memenuhi Standar 22/2023' : 'Terlalu Padat'}</Badge>
+              </div>
+            })()}
+          </Card>
+          <Card className="p-4 space-y-3">
+            <div className="text-sm font-bold">MoU Berbagi Sumber Daya / Resource Sharing (Sekolah / DUDI)</div>
+            {data.can_manage && (
+              <div className="grid gap-2 sm:grid-cols-4">
+                <Input placeholder="Nama Mitra / Sekolah / DUDI" value={sharingForm.mitra_nama} onChange={(e) => setSharingForm({ ...sharingForm, mitra_nama: e.target.value })} />
+                <Input placeholder="Fasilitas (Lab / Bengkel / Lapangan)" value={sharingForm.jenis_fasilitas} onChange={(e) => setSharingForm({ ...sharingForm, jenis_fasilitas: e.target.value })} />
+                <Input placeholder="Nomor MoU (opsional)" value={sharingForm.nomor_mou} onChange={(e) => setSharingForm({ ...sharingForm, nomor_mou: e.target.value })} />
+                <Button size="sm" disabled={saveSharing.isPending || sharingForm.mitra_nama.trim().length < 2 || sharingForm.jenis_fasilitas.trim().length < 2} onClick={() => saveSharing.mutate()}><Plus size={13} /> Tambah MoU</Button>
+              </div>
+            )}
+            <div className="divide-y divide-[var(--border)]">
+              {(data.resource_sharing_list ?? []).map((item) => (
+                <div key={item.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-xs">
+                  <div><div className="font-bold">{item.mitra_nama} — {item.jenis_fasilitas}</div><div className="text-[var(--muted)]">No. MoU: {item.nomor_mou || '-'} • Mulai: {item.tanggal_mulai || '-'}</div></div>
+                  <div className="flex items-center gap-2"><Badge tone="success">{item.status.toUpperCase()}</Badge>{data.can_manage && <Button size="sm" variant="danger" onClick={() => delSharing.mutate(item.id)}><Trash2 size={12} /></Button>}</div>
+                </div>
+              ))}
+              {(data.resource_sharing_list ?? []).length === 0 && <div className="py-4 text-center text-xs text-[var(--muted)]">Belum ada MoU berbagi sumber daya sarpras.</div>}
+            </div>
+          </Card>
+        </div>
+      ) },
     ]} />
 
     {tableTab === 'inventaris' && <DataTable<InventarisItem> rows={filtered.inventaris as InventarisItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada inventaris" emptyDescription="Aset fasilitas madrasah akan tampil di sini." columns={[

@@ -117,6 +117,36 @@ class Api_v1_public extends CI_Controller
         $this->respond(function () use ($search, $year) { return $this->public_service->alumniOverview($search, $year); }, 'Portal alumni.');
     }
 
+    public function verifySkl($token = '')
+    {
+        $tok = trim((string)($token ?: $this->input->get('token', true)));
+        if ($tok === '') $this->sendError(422, 'VALIDATION_ERROR', 'Token verifikasi SKL wajib diisi.');
+        if (!$this->db->table_exists('kurikulum_skl_kelulusan')) {
+            $this->sendError(404, 'NOT_FOUND', 'Data SKL tidak ditemukan.');
+        }
+        $row = $this->db->select('k.*, s.nama AS nama_siswa, s.nis, s.nisn')
+            ->from('kurikulum_skl_kelulusan k')
+            ->join('master_siswa s', 's.id_siswa = k.id_siswa', 'inner')
+            ->where('k.verify_token', $tok)->get()->row();
+        if (!$row) $this->sendError(404, 'NOT_FOUND', 'SKL tidak ditemukan atau kode QR tidak valid.');
+        $expectedHash = hash('sha256', implode('|', [(int)$row->id_tp, (int)$row->id_siswa, $row->nomor_skl, number_format((float)$row->nilai_rata_ijazah, 2, '.', ''), $row->status_lulus, $row->verify_token]));
+        $integrityOk = hash_equals((string)$row->transcript_hash, $expectedHash);
+        $setting = $this->db->order_by('id_setting')->limit(1)->get('setting')->row();
+        $this->sendSuccess([
+            'valid' => $integrityOk,
+            'integrity_verified' => $integrityOk,
+            'sekolah' => $setting->sekolah ?? '',
+            'nomor_skl' => $row->nomor_skl,
+            'nomor_ijazah' => $row->nomor_ijazah,
+            'nama_siswa' => $row->nama_siswa,
+            'nisn' => $row->nisn,
+            'status_lulus' => $row->status_lulus,
+            'nilai_rata_ijazah' => (float)$row->nilai_rata_ijazah,
+            'tanggal_lulus' => $row->tanggal_lulus,
+            'locked_at' => $row->locked_at,
+        ], $integrityOk ? 'Dokumen SKL asli dan terverifikasi secara kriptografis.' : 'Peringatan: integritas hash transkrip tidak cocok.');
+    }
+
     public function alumniRequestOtp()
     {
         $this->requirePost();
