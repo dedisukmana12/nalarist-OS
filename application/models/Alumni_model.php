@@ -346,7 +346,31 @@ class Alumni_model extends CI_Model
 
     public function deletePengurus($id)
     {
-        return $this->db->where('id', (int)$id)->delete('alumni_pengurus');
+        // Capture before state for audit trail
+        $before = $this->db->where('id', (int)$id)->get('alumni_pengurus')->row_array();
+        
+        $result = $this->db->where('id', (int)$id)->delete('alumni_pengurus');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'alumni_pengurus',
+                (int)$id,
+                [
+                    'before' => $before,
+                    'table' => 'alumni_pengurus',
+                    'operation' => 'hard_delete',
+                    'module' => 'alumni',
+                    'pengurus_name' => $before['nama'] ?? null,
+                    'position' => $before['jabatan'] ?? null
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     // ==========================================
@@ -544,9 +568,48 @@ class Alumni_model extends CI_Model
 
     public function deleteAlumniUser($id)
     {
+        // Capture before state for audit trail (PII data)
+        $before = $this->db->where('id', $id)->get('alumni_profil')->row_array();
+        
         // Bersihkan forum post dan komentar terkait jika ada
+        $forum_posts = $this->db->where('id_alumni', $id)->get('alumni_forum_post')->result_array();
         $this->db->where('id_alumni', $id)->delete('alumni_forum_post');
-        return $this->db->where('id', $id)->delete('alumni_profil');
+        
+        $result = $this->db->where('id', $id)->delete('alumni_profil');
+        
+        // Log deletion for compliance and security audit (GDPR/UU PDP)
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            
+            // Redact PII before logging
+            $safe_before = $before;
+            $pii_fields = ['password', 'otp_code', 'nomor_hp', 'email', 'alamat_lengkap'];
+            foreach ($pii_fields as $field) {
+                if (isset($safe_before[$field]) && $safe_before[$field]) {
+                    $safe_before[$field] = '[REDACTED - PII]';
+                }
+            }
+            
+            $CI->audit_logger->log(
+                'delete',
+                'alumni_profil',
+                (int)$id,
+                [
+                    'before' => $safe_before,
+                    'table' => 'alumni_profil',
+                    'operation' => 'hard_delete_with_cascade',
+                    'module' => 'alumni',
+                    'alumni_name' => $before['nama'] ?? null,
+                    'graduation_year' => $before['tahun_lulus'] ?? null,
+                    'forum_posts_deleted' => count($forum_posts),
+                    'gdpr_compliance' => 'Right to erasure (Art. 17 GDPR / UU PDP 27/2022)',
+                    'warning' => 'PII permanently deleted - cannot be recovered'
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     public function saveAlumniUser($data)

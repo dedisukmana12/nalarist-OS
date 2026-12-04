@@ -55,7 +55,31 @@ class Humas_model extends CI_Model
         return (int)$this->db->insert_id();
     }
 
-    public function deleteProker(int $id): bool { return (bool)$this->db->where('id', $id)->delete('humas_proker'); }
+    public function deleteProker(int $id): bool {
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('humas_proker')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('humas_proker');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'humas_proker',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'humas_proker',
+                    'operation' => 'hard_delete',
+                    'module' => 'humas'
+                ]
+            );
+        }
+        
+        return $result;
+    }
 
     public function getKomiteList(int $idTp, ?string $jenis = null): array
     {
@@ -83,7 +107,31 @@ class Humas_model extends CI_Model
         return (int)$this->db->insert_id();
     }
 
-    public function deleteKomite(int $id): bool { return (bool)$this->db->where('id', $id)->delete('humas_komite'); }
+    public function deleteKomite(int $id): bool {
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('humas_komite')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('humas_komite');
+        
+        // Log deletion for compliance and security audit  
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'humas_komite',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'humas_komite',
+                    'operation' => 'hard_delete',
+                    'module' => 'humas'
+                ]
+            );
+        }
+        
+        return $result;
+    }
 
     public function getKemitraanList(int $idTp, ?string $kategori = null): array
     {
@@ -113,7 +161,32 @@ class Humas_model extends CI_Model
         return (int)$this->db->insert_id();
     }
 
-    public function deleteKemitraan(int $id): bool { return (bool)$this->db->where('id', $id)->delete('humas_kemitraan'); }
+    public function deleteKemitraan(int $id): bool {
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('humas_kemitraan')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('humas_kemitraan');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'humas_kemitraan',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'humas_kemitraan',
+                    'operation' => 'hard_delete',
+                    'module' => 'humas',
+                    'mou_partner' => $before['nama_mitra'] ?? null
+                ]
+            );
+        }
+        
+        return $result;
+    }
 
     public function getPublikasiList(int $idTp, ?string $kanal = null): array
     {
@@ -142,7 +215,32 @@ class Humas_model extends CI_Model
         return (int)$this->db->insert_id();
     }
 
-    public function deletePublikasi(int $id): bool { return (bool)$this->db->where('id', $id)->delete('humas_publikasi'); }
+    public function deletePublikasi(int $id): bool {
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('humas_publikasi')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('humas_publikasi');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'humas_publikasi',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'humas_publikasi',
+                    'operation' => 'hard_delete',
+                    'module' => 'humas',
+                    'publication_title' => $before['judul'] ?? null
+                ]
+            );
+        }
+        
+        return $result;
+    }
 
     public function getTamuPpidList(int $idTp, string $jenis = 'buku_tamu'): array
     {
@@ -170,7 +268,32 @@ class Humas_model extends CI_Model
         return (int)$this->db->insert_id();
     }
 
-    public function deleteTamuPpid(int $id): bool { return (bool)$this->db->where('id', $id)->delete('humas_tamu_ppid'); }
+    public function deleteTamuPpid(int $id): bool {
+        // Capture before state for audit trail
+        $before = $this->db->where('id', $id)->get('humas_tamu_ppid')->row_array();
+        
+        $result = (bool)$this->db->where('id', $id)->delete('humas_tamu_ppid');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'humas_tamu_ppid',
+                $id,
+                [
+                    'before' => $before,
+                    'table' => 'humas_tamu_ppid',
+                    'operation' => 'hard_delete',
+                    'module' => 'humas',
+                    'guest_name' => $before['nama_tamu_pemohon'] ?? null
+                ]
+            );
+        }
+        
+        return $result;
+    }
 
     public function getGlobalStats(int $idTp): array
     {

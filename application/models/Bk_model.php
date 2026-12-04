@@ -137,7 +137,31 @@ class Bk_model extends CI_Model
 
     public function deletePrestasi($id)
     {
-        return $this->db->where('id', (int)$id)->delete('bk_prestasi_siswa');
+        // Capture before state for audit trail
+        $before = $this->db->where('id', (int)$id)->get('bk_prestasi_siswa')->row_array();
+        
+        $result = $this->db->where('id', (int)$id)->delete('bk_prestasi_siswa');
+        
+        // Log deletion for compliance and security audit
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            $CI->audit_logger->log(
+                'delete',
+                'bk_prestasi_siswa',
+                (int)$id,
+                [
+                    'before' => $before,
+                    'table' => 'bk_prestasi_siswa',
+                    'operation' => 'hard_delete',
+                    'module' => 'bk',
+                    'student_id' => $before['id_siswa'] ?? null,
+                    'achievement' => $before['nama_prestasi'] ?? null
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     protected function bkCryptoKey(): string
@@ -262,8 +286,46 @@ class Bk_model extends CI_Model
 
     public function deleteKonseling($id)
     {
+        // Capture before state for audit trail (SENSITIVE DATA - BK counseling)
+        $before = $this->db->where('id', (int)$id)->get('bk_konseling')->row_array();
+        
         $ok = $this->db->where('id', (int)$id)->delete('bk_konseling');
-        return $ok && $this->db->affected_rows() > 0;
+        $result = $ok && $this->db->affected_rows() > 0;
+        
+        // Log deletion for compliance and security audit
+        // NOTE: Do NOT log decrypted counseling content - only metadata
+        if ($result && $before) {
+            $CI =& get_instance();
+            $CI->load->library('Audit_logger');
+            
+            // Sanitize sensitive fields before logging
+            $safe_before = $before;
+            $sensitive_fields = ['gejala_masalah', 'analisis_latar_belakang', 'tindakan_solusi', 'rencana_tindak_lanjut'];
+            foreach ($sensitive_fields as $field) {
+                if (isset($safe_before[$field])) {
+                    $safe_before[$field] = '[REDACTED - Counseling Content]';
+                }
+            }
+            
+            $CI->audit_logger->log(
+                'delete',
+                'bk_konseling',
+                (int)$id,
+                [
+                    'before' => $safe_before,
+                    'table' => 'bk_konseling',
+                    'operation' => 'hard_delete',
+                    'module' => 'bk',
+                    'student_id' => $before['id_siswa'] ?? null,
+                    'counselor_id' => $before['id_guru_bk'] ?? null,
+                    'case_status' => $before['status_kasus'] ?? null,
+                    'is_confidential' => ($before['is_rahasia'] ?? 0) == 1,
+                    'warning' => 'Sensitive counseling data deleted - requires investigation'
+                ]
+            );
+        }
+        
+        return $result;
     }
 
     public function getBkStats()

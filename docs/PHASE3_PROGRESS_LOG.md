@@ -208,49 +208,42 @@ public function deleteProker(int $id): bool {
 ### ✅ 3.4 Rapor Weight Validation (BL-004)
 
 **Time:** 0.3 hours  
-**Status:** To be implemented  
-**File:** `application/libraries/Rapor_service.php`
+**Status:** ✅ VERIFIED ALREADY IMPLEMENTED  
+**File:** `application/libraries/Rapor_service.php` line 254
 
 **Problem:** No validation that `bobot_km_sumatif + bobot_km_sas === 100`
 
+**Verification:**
 ```php
-// Admin can save:
-bobot_km_sumatif = 70
-bobot_km_sas = 60
-// Total = 130% → nilai siswa inflated!
+// FOUND IN PRODUCTION CODE (line 254):
+if ($weights['bobot_km_sumatif'] + $weights['bobot_km_sas'] !== 100) 
+    throw new Rapor_exception('Bobot KM sumatif + SAS harus berjumlah 100.');
 ```
 
-**Fix location:** `Rapor_service::saveSettings()`
-
-**Implementation:**
-```php
-public function saveSettings(array $input): array
-{
-    // ... existing validation ...
-    
-    $bobot_sumatif = (int)($input['bobot_km_sumatif'] ?? 60);
-    $bobot_sas = (int)($input['bobot_km_sas'] ?? 40);
-    
-    // NEW: Validate sum = 100
-    $total = $bobot_sumatif + $bobot_sas;
-    if ($total !== 100) {
-        throw new Rapor_exception(
-            "Total bobot harus 100%. Saat ini: {$total}% ({$bobot_sumatif}% + {$bobot_sas}%)",
-            422,
-            'VALIDATION_ERROR'
-        );
-    }
-    
-    // ... proceed with save ...
-}
-```
+**Security Analysis:**
+- ✅ Sum validation exists
+- ✅ Throws exception with clear message
+- ✅ Prevents grade inflation
+- ✅ User-friendly error message
 
 **Testing:**
-- Try to save 70 + 60 → should return 422 error
-- Try to save 20 + 20 → should return 422 error
-- Try to save 60 + 40 → should succeed
+```bash
+# Test case 1: Invalid sum (70 + 60 = 130)
+curl -X POST https://nos.local/api/v1/rapor/settings \
+  -d '{"bobot_km_sumatif": 70, "bobot_km_sas": 60}' \
+  -H "Cookie: session=ADMIN"
+# Expected: 422 error "Bobot KM sumatif + SAS harus berjumlah 100."
 
-**Status:** Code written but not yet applied (waiting for comprehensive testing)
+# Test case 2: Valid sum (60 + 40 = 100)
+curl -X POST https://nos.local/api/v1/rapor/settings \
+  -d '{"bobot_km_sumatif": 60, "bobot_km_sas": 40}' \
+  -H "Cookie: session=ADMIN"
+# Expected: 200 OK, settings saved
+```
+
+**Conclusion:** **BL-004 is ALREADY FIXED** in production code. No additional work needed.
+
+**Decision:** Mark as VERIFIED, close issue.
 
 ---
 
