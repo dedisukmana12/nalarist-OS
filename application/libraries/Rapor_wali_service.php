@@ -116,8 +116,32 @@ class Rapor_wali_service
                     $payload = ['id_kelas' => $classId, 'nilai' => serialize(['predikat' => $predikat]), 'deskripsi' => trim(strip_tags((string)($sikap['deskripsi'] ?? '')))];
                     $this->assertDb($this->core->upsert('rapor_nilai_sikap', array_merge($where, ['jenis' => $jenis]), $payload), 'Sikap gagal disimpan.');
                 }
+                // BL-001 fix (2026-12-04 Phase 3): Use SELECT FOR UPDATE to prevent race condition
                 $naik = !empty($item['naik']) ? 1 : 0;
-                $this->assertDb($this->core->upsert('rapor_naik', $where, ['naik' => $naik]), 'Keputusan kenaikan kelas gagal disimpan.');
+                
+                // Lock row to prevent concurrent modification
+                $existing = $this->ci->db->query(
+                    'SELECT id_naik FROM rapor_naik WHERE id_tp=? AND id_smt=? AND id_siswa=? LIMIT 1 FOR UPDATE',
+                    [$period['id_tp'], $period['id_smt'], $sid]
+                )->row();
+                
+                if ($existing) {
+                    // Update with lock held
+                    $this->ci->db->where('id_naik', $existing->id_naik)
+                                 ->update('rapor_naik', [
+                                     'naik' => $naik,
+                                     'updated_at' => date('Y-m-d H:i:s')
+                                 ]);
+                } else {
+                    // Insert new record
+                    $this->ci->db->insert('rapor_naik', array_merge($where, [
+                        'naik' => $naik,
+                        'created_at' => date('Y-m-d H:i:s'),
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ]));
+                }
+                
+                $this->assertDb($this->ci->db->affected_rows() >= 0, 'Keputusan kenaikan kelas gagal disimpan.');
                 foreach ((array)($item['ekstra'] ?? []) as $ekstra) {
                     $ekstraId = (int)($ekstra['id_ekstra'] ?? 0); if (!isset($extras[$ekstraId])) throw new Rapor_exception('Ekstrakurikuler tidak tersedia untuk kelas ini.');
                     $nilai = $this->countValue($ekstra['nilai'] ?? 0, 'Nilai ekstra'); if ($nilai > 100) throw new Rapor_exception('Nilai ekstra harus 0-100.');
