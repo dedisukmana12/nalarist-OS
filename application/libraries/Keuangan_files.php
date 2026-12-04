@@ -40,7 +40,12 @@ class Keuangan_files
         }
         $safeCategory = preg_replace('/[^a-z0-9_-]/', '', strtolower($category));
         if ($safeCategory === '') throw new Keuangan_exception('Kategori ungahan tidak valid.', 500, 'UPLOAD_FAILED');
-        $relativeDir = ($private ? 'application/cache/keuangan_private/' : 'uploads/keuangan/') . $safeCategory;
+        
+        // GAP-001 fix: Add tenant isolation to prevent cross-tenant file access
+        $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
+        $tenant = $tenant ?: 'default';
+        
+        $relativeDir = ($private ? 'application/cache/keuangan_private/' : 'uploads/keuangan/') . $tenant . '/' . $safeCategory;
         $absoluteDir = FCPATH . $relativeDir;
         if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0775, true)) {
             throw new Keuangan_exception('Folder penyimpanan bukti tidak dapat dibuat.', 500, 'UPLOAD_FAILED');
@@ -65,16 +70,47 @@ class Keuangan_files
         if ($relative === '' || strpos($relative, "\0") !== false || strpos($relative, '..') !== false || $relative[0] === '/') {
             throw new Keuangan_exception('Path bukti tidak valid.', 404, 'NOT_FOUND');
         }
+        
+        // GAP-001 fix: Support tenant-isolated paths
+        $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
+        $tenant = $tenant ?: 'default';
+        
+        // New tenant-isolated roots (preferred)
         $roots = [
+            realpath(FCPATH . 'uploads/keuangan/' . $tenant . '/bukti'),
+            realpath(FCPATH . 'uploads/keuangan/' . $tenant . '/qris'),
+            realpath(FCPATH . 'uploads/keuangan/' . $tenant . '/kas-kelas'),
+            realpath(FCPATH . 'uploads/keuangan/' . $tenant . '/bku'),
+            realpath(FCPATH . 'application/cache/keuangan_private/' . $tenant),
+        ];
+        
+        // Legacy roots (backward compatibility during migration)
+        // TODO: Remove after all files migrated to tenant subdirectories
+        $legacyRoots = [
             realpath(FCPATH . 'uploads/keuangan/bukti'),
             realpath(FCPATH . 'uploads/keuangan/qris'),
+            realpath(FCPATH . 'uploads/keuangan/kas-kelas'),
+            realpath(FCPATH . 'uploads/keuangan/bku'),
             realpath(FCPATH . 'application/cache/keuangan_private'),
         ];
+        
         $absolute = realpath(FCPATH . $relative);
         if ($absolute === false || !is_file($absolute)) throw new Keuangan_exception('Bukti pembayaran tidak ditemukan.', 404, 'NOT_FOUND');
+        
+        // Check tenant-isolated roots first (security: only allow current tenant's files)
         foreach ($roots as $root) {
             if ($root !== false && strpos($absolute, $root . DIRECTORY_SEPARATOR) === 0) return $absolute;
         }
+        
+        // Fallback to legacy roots (migration period only)
+        // Log warning for audit trail
+        foreach ($legacyRoots as $root) {
+            if ($root !== false && strpos($absolute, $root . DIRECTORY_SEPARATOR) === 0) {
+                log_message('warning', "Keuangan_files: Legacy path accessed: {$relative} (tenant: {$tenant}). Migrate to tenant subdir.");
+                return $absolute;
+            }
+        }
+        
         throw new Keuangan_exception('Bukti pembayaran tidak diizinkan.', 403, 'FORBIDDEN');
     }
 
