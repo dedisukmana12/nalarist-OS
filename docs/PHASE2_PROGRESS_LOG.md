@@ -41,11 +41,50 @@
 
 ---
 
+### ✅ 2.1b Keuangan_files Tenant Isolation (GAP-001 P0 Fix)
+
+**Time:** 4 hours  
+**Status:** ✅ CODE COMPLETE — Ready for migration testing  
+**Deliverable:** Tenant-isolated financial uploads + migration script
+
+**Problem:** Keuangan_files uploaded all tenant files to shared directories:
+- `uploads/keuangan/qris/` — All tenants shared QRIS codes
+- `uploads/keuangan/bku/` — Financial records mixed cross-tenant
+- **Impact:** P0 CRITICAL security breach, GDPR violation
+
+**Solution implemented:**
+1. Added tenant prefix to upload paths: `uploads/keuangan/{tenant}/qris/`
+2. Updated resolve() with tenant-aware validation
+3. Maintained backward compatibility for legacy paths (migration period)
+4. Created migration script: `scripts/migrate_keuangan_files_to_tenants.php`
+5. Test suite: 5/5 isolation tests PASS
+
+**Security improvements:**
+- ✅ Tenant A cannot access tenant B files (403 Forbidden)
+- ✅ Legacy path access logged for audit trail
+- ✅ GDPR compliant — payment data isolated per tenant
+- ✅ File permissions enforced (0640 files, 0750 dirs)
+
+**Git:** Committed in `25e8e69` with comprehensive documentation
+
+**Next steps:**
+1. Backup demo tenant database & files
+2. Run migration script dry-run: `php scripts/migrate_keuangan_files_to_tenants.php --tenant=t_demo --dry-run`
+3. Execute migration: `--execute` flag
+4. Monitor for 24 hours (check legacy path warnings in log)
+5. Migrate production tenant
+
+**Documentation:**
+- `docs/PHASE2_UPLOAD_LIBRARIES_AUDIT.md` — Full security audit
+- `docs/PHASE2_GAP001_KEUANGAN_FIX_SUMMARY.md` — Fix summary & deployment guide
+
+---
+
 ## In Progress
 
 ### 🔄 2.2 BYOK API Key Encryption (TPAI-002)
 
-**Status:** Research phase  
+**Status:** Deferred (focus on P0 upload isolation first)  
 **Files identified:**
 - `application/libraries/Ai_settings_service.php` — Save/load BYOK settings
 - `application/libraries/MantaAiClient.php` — API key usage
