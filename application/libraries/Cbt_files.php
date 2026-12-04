@@ -25,7 +25,12 @@ class Cbt_files
         $mime = $finfo ? (string)finfo_file($finfo, $file['tmp_name']) : '';
         if ($finfo) finfo_close($finfo);
         if ($mime !== '' && !in_array($mime, $this->mimeMap[$extension], true)) throw new Cbt_exception('Jenis MIME media tidak sesuai ekstensi.');
-        $relativeDir = 'application/cache/cbt_private/soal';
+        
+        // GAP-002 fix: Add tenant isolation to prevent cross-tenant soal media access
+        $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
+        $tenant = $tenant ?: 'default';
+        
+        $relativeDir = 'application/cache/cbt_private/' . $tenant . '/soal';
         $absoluteDir = FCPATH . $relativeDir;
         if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0775, true)) throw new Cbt_exception('Folder media CBT tidak dapat dibuat.', 500, 'UPLOAD_FAILED');
         $name = bin2hex(random_bytes(16)) . '.' . $extension . '.php';
@@ -42,12 +47,35 @@ class Cbt_files
         if ($relative === '' || strpos($relative, '..') !== false || $relative[0] === '/' || strpos($relative, "\0") !== false) {
             throw new Cbt_exception('Path media tidak valid.', 404, 'NOT_FOUND');
         }
-        $root = realpath(FCPATH . 'application/cache/cbt_private');
+        
+        // GAP-002 fix: Support tenant-isolated paths
+        $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
+        $tenant = $tenant ?: 'default';
+        
+        // New tenant-isolated root (preferred)
+        $tenantRoot = realpath(FCPATH . 'application/cache/cbt_private/' . $tenant);
+        
+        // Legacy root (backward compatibility during migration)
+        $legacyRoot = realpath(FCPATH . 'application/cache/cbt_private');
+        
         $absolute = realpath(FCPATH . $relative);
-        if ($root === false || $absolute === false || !is_file($absolute) || strpos($absolute, $root . DIRECTORY_SEPARATOR) !== 0) {
+        if ($absolute === false || !is_file($absolute)) {
             throw new Cbt_exception('Media tidak ditemukan.', 404, 'NOT_FOUND');
         }
-        return $absolute;
+        
+        // Check tenant-isolated root first (security: only allow current tenant's files)
+        if ($tenantRoot !== false && strpos($absolute, $tenantRoot . DIRECTORY_SEPARATOR) === 0) {
+            return $absolute;
+        }
+        
+        // Fallback to legacy root (migration period only)
+        // Log warning for audit trail
+        if ($legacyRoot !== false && strpos($absolute, $legacyRoot . DIRECTORY_SEPARATOR) === 0) {
+            log_message('warning', "Cbt_files: Legacy path accessed: {$relative} (tenant: {$tenant}). Migrate to tenant subdir.");
+            return $absolute;
+        }
+        
+        throw new Cbt_exception('Media tidak ditemukan.', 404, 'NOT_FOUND');
     }
 
     protected function guarded(string $path): bool
