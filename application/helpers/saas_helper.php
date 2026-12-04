@@ -11,11 +11,28 @@ if (!function_exists('saas_features')) {
         $raw = defined('NOS_TENANT_FEATURES') ? NOS_TENANT_FEATURES : '{}';
         $arr = json_decode($raw, true);
         $parsed = is_array($arr) ? $arr : [];
+        $paidAddons = ['intelligence_prompt'];
+        foreach ($paidAddons as $addonKey) {
+            if (!array_key_exists($addonKey, $parsed)) {
+                $parsed[$addonKey] = false;
+            } else {
+                $parsed[$addonKey] = !empty($parsed[$addonKey]);
+            }
+        }
+        $saasLicensedAddons = [];
+        foreach ($paidAddons as $addonKey) {
+            $saasLicensedAddons[$addonKey] = !empty($parsed[$addonKey]);
+        }
         if (function_exists('get_instance')) {
             $CI =& get_instance();
             if (isset($CI->db) && $CI->db->table_exists('school_feature_overrides')) {
                 foreach ($CI->db->get('school_feature_overrides')->result() as $row) {
-                    $parsed[$row->feature_key] = (bool)$row->enabled;
+                    $fk = (string)$row->feature_key;
+                    if (in_array($fk, $paidAddons, true) && empty($saasLicensedAddons[$fk])) {
+                        $parsed[$fk] = false;
+                        continue;
+                    }
+                    $parsed[$fk] = (bool)$row->enabled;
                 }
             }
         }
@@ -30,7 +47,10 @@ if (!function_exists('saas_has_feature')) {
             return true;
         }
         $f = saas_features();
-        return !isset($f[$key]) || !empty($f[$key]);
+        // SECURITY FIX (2026-12-04): Fail-closed instead of fail-open
+        // Returns TRUE only if key exists AND is enabled
+        // Previous bug: !isset($f[$key]) || !empty($f[$key]) → returned TRUE when key missing
+        return isset($f[$key]) && !empty($f[$key]);
     }
 }
 
