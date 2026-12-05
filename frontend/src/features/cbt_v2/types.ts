@@ -10,9 +10,47 @@
 
 export const KURIKULUM = {
   MERDEKA: 'MERDEKA',
-  K13: 'K13',
+  // K13 deprecated - tidak didukung
 } as const
 export type Kurikulum = typeof KURIKULUM[keyof typeof KURIKULUM]
+
+export const PENDEKATAN_PEMBELAJARAN = {
+  STANDAR: 'standar',           // Sekolah umum
+  DEEP_LEARNING: 'deep_learning', // Dinas (pembelajaran mendalam)
+  CINTA: 'cinta',               // Madrasah (berbasis kasih sayang)
+} as const
+export type PendekatanPembelajaran = typeof PENDEKATAN_PEMBELAJARAN[keyof typeof PENDEKATAN_PEMBELAJARAN]
+
+export const INSTITUSI_TYPE = {
+  SEKOLAH_UMUM: 'sekolah_umum',  // SD, SMP, SMA, SMK
+  DINAS: 'dinas',                 // Sekolah dinas
+  MADRASAH: 'madrasah',           // MI, MTs, MA
+} as const
+export type InstitusiType = typeof INSTITUSI_TYPE[keyof typeof INSTITUSI_TYPE]
+
+export const TINGKAT_KEDALAMAN = {
+  SURFACE: 'surface',       // Mengingat fakta
+  DEEP: 'deep',             // Memahami konsep
+  TRANSFER: 'transfer',     // Aplikasi konteks baru
+} as const
+export type TingkatKedalaman = typeof TINGKAT_KEDALAMAN[keyof typeof TINGKAT_KEDALAMAN]
+
+export const DIMENSI_CINTA = {
+  ILAHI: 'ilahi',                 // Cinta kepada Allah
+  RASUL: 'rasul',                 // Cinta kepada Rasul
+  SESAMA: 'sesama',               // Cinta kepada sesama
+  ILMU: 'ilmu',                   // Cinta kepada ilmu
+  LINGKUNGAN: 'lingkungan',       // Cinta kepada lingkungan
+} as const
+export type DimensiCinta = typeof DIMENSI_CINTA[keyof typeof DIMENSI_CINTA]
+
+export const AKHLAK = {
+  JUJUR: 'jujur',
+  AMANAH: 'amanah',
+  ISTIQOMAH: 'istiqomah',
+  IHSAN: 'ihsan',
+} as const
+export type Akhlak = typeof AKHLAK[keyof typeof AKHLAK]
 
 export const JENJANG = {
   SD: 'SD',
@@ -116,7 +154,9 @@ export interface PaginationMeta {
 export interface BankSoal {
   id: number
   nama: string
-  kurikulum: Kurikulum
+  kurikulum: Kurikulum // Always 'MERDEKA'
+  pendekatan_pembelajaran?: PendekatanPembelajaran
+  institusi_type?: InstitusiType
   jenjang: Jenjang
   kelas: string // comma-separated: "7,8,9"
   fase?: Fase
@@ -143,7 +183,9 @@ export interface BankSoalListResponse {
 export interface BankSoalFilters {
   page?: number
   limit?: number
-  kurikulum?: Kurikulum
+  kurikulum?: Kurikulum // Always MERDEKA
+  pendekatan_pembelajaran?: PendekatanPembelajaran
+  institusi_type?: InstitusiType
   jenjang?: Jenjang
   kelas?: string
   mapel_id?: number
@@ -152,7 +194,9 @@ export interface BankSoalFilters {
 
 export interface CreateBankPayload {
   nama: string
-  kurikulum: Kurikulum
+  kurikulum: Kurikulum // Always 'MERDEKA'
+  pendekatan_pembelajaran?: PendekatanPembelajaran
+  institusi_type?: InstitusiType
   jenjang: Jenjang
   kelas: string
   fase?: Fase
@@ -179,10 +223,25 @@ export interface Question {
   capaian_pembelajaran?: CapaianPembelajaran
   profil_pelajar?: ProfilPelajar
   asesmen_type?: AsesmenType
+  pendekatan_tags?: PendekatanTags
   has_media: boolean
   created_by: string
   created_at: string
   updated_at: string
+}
+
+// Pendekatan-specific tags
+export interface PendekatanTags {
+  // Deep Learning
+  tingkat_kedalaman?: TingkatKedalaman
+  koneksi_mapel?: string[]
+  real_world_context?: boolean
+  
+  // Cinta (Madrasah)
+  dimensi_cinta?: DimensiCinta[]
+  akhlak?: Akhlak[]
+  referensi?: string // e.g., "QS Ar-Rahman 33" or "Hadits Bukhari 1426"
+  integrasi_nilai?: string
 }
 
 export interface QuestionOption {
@@ -222,6 +281,7 @@ export interface CreateQuestionPayload {
   capaian_pembelajaran_id: number
   profil_pelajar?: ProfilPelajar
   asesmen_type?: AsesmenType
+  pendekatan_tags?: PendekatanTags
   pembahasan?: string
   opsi?: Array<{
     label: string
