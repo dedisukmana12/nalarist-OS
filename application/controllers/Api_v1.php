@@ -202,12 +202,16 @@ class Api_v1 extends CI_Controller
                 $profile['nama'] = $guru->nama_guru;
             }
             $jabatan = [
-                'id'        => $jid,
-                'ids'       => $jabatanIds,
-                'label'     => $labels[$jid] ?? 'Guru Mata Pelajaran',
-                'is_kepsek' => in_array(1, $jabatanIds, true),
-                'is_waka'   => in_array(2, $jabatanIds, true),
-                'is_wali'   => in_array(4, $jabatanIds, true),
+                'id'           => $jid,
+                'ids'          => $jabatanIds,
+                'label'        => $labels[$jid] ?? 'Guru Mata Pelajaran',
+                'is_kepsek'    => in_array(1, $jabatanIds, true),
+                'is_waka'      => in_array(2, $jabatanIds, true),
+                'is_wali'      => in_array(4, $jabatanIds, true),
+                // Permendikdasmen 11/2025: Guru Wali is strictly distinct from Wali Kelas.
+                'is_guru_wali' => in_array('guru_wali', $groups, true) || in_array(7, $jabatanIds, true),
+                'is_ktu'       => in_array('ktu', $groups, true) || in_array('tu', $groups, true) || in_array(6, $jabatanIds, true),
+                'waka_bidang'  => array_values(array_intersect(['waka_kurikulum', 'waka_kesiswaan', 'waka_sarpras', 'waka_humas'], $groups)),
             ];
         }
 

@@ -15,7 +15,7 @@ export interface ApiFailure { success: false; code: string; message: string; err
 
 export interface Period { id_tp: number; tahun: string | null; id_smt: number; semester: string | null }
 
-export type UserRole = 'admin' | 'guru' | 'kesiswaan' | 'bk' | 'bendahara' | 'siswa' | 'orangtua'
+export type UserRole = 'admin' | 'ktu' | 'guru' | 'kesiswaan' | 'bk' | 'bendahara' | 'pengawas' | 'komite' | 'siswa' | 'orangtua'
 
 export interface ModulePermission {
   view: boolean
@@ -24,6 +24,15 @@ export interface ModulePermission {
   read_confidential?: boolean
   write?: boolean
   delete?: boolean
+  soft_archive?: boolean
+  tppk_confidential?: boolean
+  ptk_protection?: boolean
+  unlock_request?: boolean
+  unlock_review?: boolean
+  unlock_approve?: boolean
+  hitl_approve?: boolean
+  kas_kelas_voluntary_only?: boolean
+  parental_consent_guard?: boolean
   view_own?: boolean
   checkin?: boolean
   journal?: boolean
@@ -80,7 +89,11 @@ export interface BootstrapData {
     id: number; username: string; nama: string
     groups: string[]
     role: UserRole
-    jabatan: { id: number; ids: number[]; label: string; is_kepsek: boolean; is_waka: boolean; is_wali: boolean } | null
+    jabatan: {
+      id: number; ids: number[]; label: string
+      is_kepsek: boolean; is_waka: boolean; is_wali: boolean
+      is_guru_wali?: boolean; is_ktu?: boolean; waka_bidang?: string[]
+    } | null
     permissions: UserPermissions
   }
   school: {

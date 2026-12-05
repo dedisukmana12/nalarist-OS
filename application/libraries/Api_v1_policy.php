@@ -55,13 +55,13 @@ class Api_v1_policy
         'keuangan' => ['view', 'manage', 'kas_kelas'],
         'keuangan_institusi' => ['view', 'input', 'approve'],
         'cbt' => ['view', 'manage', 'teach', 'proktor'],
-        'rapor' => ['view', 'manage', 'teach', 'wali'],
-        'bk' => ['view', 'manage', 'read_confidential', 'write', 'delete'],
-        'kesiswaan' => ['view', 'view_sensitive', 'manage'],
+        'rapor' => ['view', 'manage', 'teach', 'wali', 'unlock_request', 'unlock_review', 'unlock_approve'],
+        'bk' => ['view', 'manage', 'read_confidential', 'write', 'delete', 'soft_archive'],
+        'kesiswaan' => ['view', 'view_sensitive', 'manage', 'tppk_confidential', 'ptk_protection'],
         'perpustakaan' => ['view', 'manage'],
         'sarpras' => ['view', 'manage'],
         'humas' => ['view', 'manage'],
-        'ai_studio' => ['view', 'manage'],
+        'ai_studio' => ['view', 'manage', 'hitl_approve'],
         'operasional' => ['view', 'manage', 'surat_view', 'surat_manage', 'diagnostik', 'tahfidz', 'uks_manage', 'kantin_manage', 'akreditasi'],
         'webprofile' => ['view', 'manage'],
         'siswa' => ['view', 'manage'],
@@ -112,6 +112,8 @@ class Api_v1_policy
         $isAdmin = $inGroup('admin');
         if ($isAdmin) {
             $role = 'admin';
+        } elseif ($inGroup('ktu') || $inGroup('tu')) {
+            $role = 'ktu';
         } elseif ($inGroup('kesiswaan')) {
             $role = 'kesiswaan';
         } elseif ($inGroup('bk')) {
@@ -120,6 +122,10 @@ class Api_v1_policy
             $role = 'bendahara';
         } elseif ($inGroup('guru')) {
             $role = 'guru';
+        } elseif ($inGroup('pengawas')) {
+            $role = 'pengawas';
+        } elseif ($inGroup('komite')) {
+            $role = 'komite';
         } elseif ($inGroup('orangtua')) {
             $role = 'orangtua';
         } else {
@@ -211,9 +217,18 @@ class Api_v1_policy
             return in_array($name, $groups, true);
         };
         $leadership = $this->hasJabatan($jabatanIds, [1, 2]);
+        $isKepsek = $this->hasJabatan($jabatanIds, [1]);
+        $isKtu = $inGroup('ktu') || $inGroup('tu') || $this->hasJabatan($jabatanIds, [6]);
+        $isWakaKurikulum = $inGroup('waka_kurikulum') || $this->hasJabatan($jabatanIds, [2]);
+        $isWakaKesiswaan = $inGroup('waka_kesiswaan') || $this->hasJabatan($jabatanIds, [2]);
+        $isWakaSarpras = $inGroup('waka_sarpras') || $this->hasJabatan($jabatanIds, [2]);
+        $isWakaHumas = $inGroup('waka_humas') || $this->hasJabatan($jabatanIds, [2]);
 
         switch ($module) {
             case 'eksekutif':
+                if ($ability === 'view') {
+                    return $isAdmin || $leadership || $inGroup('pengawas');
+                }
                 return $isAdmin || $leadership;
 
             case 'master':
@@ -262,18 +277,22 @@ class Api_v1_policy
 
             case 'keuangan_institusi':
                 if ($ability === 'input') return $isAdmin || $inGroup('bendahara');
-                if ($ability === 'approve') return $isAdmin || $this->hasJabatan($jabatanIds, [1]);
-                return $isAdmin || $inGroup('bendahara') || $this->hasJabatan($jabatanIds, [1]);
+                if ($ability === 'approve') return $isAdmin || $isKepsek;
+                return $isAdmin || $inGroup('bendahara') || $isKepsek || $inGroup('komite');
 
             case 'cbt':
-                if ($ability === 'manage') return $isAdmin || $leadership;
+                if ($ability === 'manage') return $isAdmin || $isKepsek || $isWakaKurikulum;
                 if ($ability === 'teach') return $isAdmin || $leadership || $inGroup('guru');
                 if ($ability === 'proktor') return $isAdmin || $leadership || $inGroup('guru');
                 return $isAdmin || $leadership || $inGroup('guru');
 
             case 'rapor':
-                if ($ability === 'manage') return $isAdmin || $leadership;
-                if ($ability === 'teach' || $ability === 'wali') return $isAdmin || $leadership || $inGroup('guru');
+                if ($ability === 'manage') return $isAdmin || $isKepsek || $isWakaKurikulum;
+                if ($ability === 'unlock_approve') return $isAdmin || $isKepsek;
+                if ($ability === 'unlock_review') return $isAdmin || $isKepsek || $isWakaKurikulum;
+                if ($ability === 'unlock_request') return $isAdmin || $leadership || $inGroup('guru');
+                if ($ability === 'wali') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [4]);
+                if ($ability === 'teach') return $isAdmin || $leadership || $inGroup('guru');
                 return $isAdmin || $leadership || $inGroup('guru');
 
             case 'bk':
@@ -285,51 +304,62 @@ class Api_v1_policy
                     return !empty($bk['can_write']);
                 }
                 if ($ability === 'delete') {
-                    return !empty($bk['can_delete']);
+                    // UU PDP No. 27/2022: physical deletion of counseling records is prohibited.
+                    return false;
+                }
+                if ($ability === 'soft_archive') {
+                    return !empty($bk['can_write']);
                 }
                 return !empty($bk['can_access']);
 
             case 'kesiswaan':
+                if ($ability === 'tppk_confidential') {
+                    return $isAdmin || $isKepsek || $inGroup('tppk') || $inGroup('bk');
+                }
+                if ($ability === 'ptk_protection') {
+                    return $isAdmin || $isKepsek || $inGroup('satgas_ptk') || $inGroup('guru');
+                }
                 if ($ability === 'view_sensitive') {
-                    return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $leadership;
+                    return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $isKepsek || $isWakaKesiswaan;
                 }
                 if ($ability === 'manage') {
-                    return $isAdmin || $inGroup('kesiswaan') || $leadership;
+                    return $isAdmin || $inGroup('kesiswaan') || $isKepsek || $isWakaKesiswaan;
                 }
-                return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $leadership;
+                return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $isKepsek || $isWakaKesiswaan;
 
             case 'perpustakaan':
                 if ($ability === 'manage') {
-                    return $isAdmin || $inGroup('guru') || $inGroup('kesiswaan');
+                    return $isAdmin || $inGroup('guru') || $inGroup('kesiswaan') || $isKtu;
                 }
-                return $isAdmin || $inGroup('guru') || $inGroup('kesiswaan') || $inGroup('bk') || $inGroup('bendahara');
+                return $isAdmin || $inGroup('guru') || $inGroup('kesiswaan') || $inGroup('bk') || $inGroup('bendahara') || $isKtu;
 
             case 'sarpras':
-                return $isAdmin || $this->hasJabatan($jabatanIds, [1, 2, 6]);
+                return $isAdmin || $isKepsek || $isWakaSarpras || $isKtu;
 
             case 'humas':
                 if ($ability === 'manage') {
-                    return $isAdmin || $leadership;
+                    return $isAdmin || $isKepsek || $isWakaHumas;
                 }
-                return $isAdmin || $this->hasJabatan($jabatanIds, [1, 2, 6]);
+                return $isAdmin || $isKepsek || $isWakaHumas || $isKtu || $inGroup('komite');
 
             case 'ai_studio':
                 if ($ability === 'manage') return $isAdmin || $leadership;
+                if ($ability === 'hitl_approve') return $isAdmin || $leadership || $inGroup('guru');
                 return $isAdmin || $leadership || $inGroup('guru');
 
             case 'operasional':
-                if ($ability === 'manage') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
-                if ($ability === 'surat_manage') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
-                if ($ability === 'surat_view') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]) || $inGroup('guru');
+                if ($ability === 'manage') return $isAdmin || $leadership || $isKtu;
+                if ($ability === 'surat_manage') return $isAdmin || $leadership || $isKtu;
+                if ($ability === 'surat_view') return $isAdmin || $leadership || $isKtu || $inGroup('guru');
                 if ($ability === 'diagnostik') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [5]);
                 if ($ability === 'tahfidz') return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [4, 5]);
-                if ($ability === 'uks_manage') return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $this->hasJabatan($jabatanIds, [6]);
-                if ($ability === 'kantin_manage') return $isAdmin || $inGroup('bendahara') || $this->hasJabatan($jabatanIds, [6]);
-                if ($ability === 'akreditasi') return $isAdmin || $leadership || $inGroup('kesiswaan') || $this->hasJabatan($jabatanIds, [6]);
-                return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]) || $inGroup('guru') || $inGroup('kesiswaan') || $inGroup('bk') || $inGroup('bendahara');
+                if ($ability === 'uks_manage') return $isAdmin || $inGroup('kesiswaan') || $inGroup('bk') || $isKtu;
+                if ($ability === 'kantin_manage') return $isAdmin || $inGroup('bendahara') || $isKtu;
+                if ($ability === 'akreditasi') return $isAdmin || $leadership || $inGroup('kesiswaan') || $isKtu || $inGroup('pengawas');
+                return $isAdmin || $leadership || $isKtu || $inGroup('guru') || $inGroup('kesiswaan') || $inGroup('bk') || $inGroup('bendahara');
 
             case 'webprofile':
-                return $isAdmin || $leadership || $this->hasJabatan($jabatanIds, [6]);
+                return $isAdmin || $isKepsek || $isWakaHumas || $isKtu;
 
             case 'siswa':
                 return $context['role'] === 'siswa' && $ability === 'view';
@@ -338,7 +368,7 @@ class Api_v1_policy
                 return $context['role'] === 'orangtua';
 
             case 'settings':
-                return $isAdmin || $this->hasJabatan($jabatanIds, [1]);
+                return $isAdmin || $isKepsek || $isKtu;
 
             case 'users':
                 return $isAdmin;
@@ -367,6 +397,8 @@ class Api_v1_policy
 
         $permissions['master']['view_sensitive'] = $this->can('master', 'view_sensitive', $user);
         $permissions['kesiswaan']['view_sensitive'] = $this->can('kesiswaan', 'view_sensitive', $user);
+        $permissions['kesiswaan']['tppk_confidential'] = $this->can('kesiswaan', 'tppk_confidential', $user);
+        $permissions['kesiswaan']['ptk_protection'] = $this->can('kesiswaan', 'ptk_protection', $user);
         foreach (['view_own', 'checkin', 'journal', 'export'] as $ability) {
             $permissions['presensi'][$ability] = $this->can('presensi', $ability, $user);
         }
@@ -380,9 +412,15 @@ class Api_v1_policy
         $permissions['cbt']['proktor'] = $this->can('cbt', 'proktor', $user);
         $permissions['rapor']['teach'] = $this->can('rapor', 'teach', $user);
         $permissions['rapor']['wali'] = $this->can('rapor', 'wali', $user);
+        $permissions['rapor']['unlock_request'] = $this->can('rapor', 'unlock_request', $user);
+        $permissions['rapor']['unlock_review'] = $this->can('rapor', 'unlock_review', $user);
+        $permissions['rapor']['unlock_approve'] = $this->can('rapor', 'unlock_approve', $user);
+        $permissions['ai_studio']['hitl_approve'] = $this->can('ai_studio', 'hitl_approve', $user);
         $permissions['keuangan']['kas_kelas'] = $this->can('keuangan', 'kas_kelas', $user);
+        $permissions['keuangan']['kas_kelas_voluntary_only'] = true;
         $permissions['keuangan_institusi']['input'] = $this->can('keuangan_institusi', 'input', $user);
         $permissions['keuangan_institusi']['approve'] = $this->can('keuangan_institusi', 'approve', $user);
+        $permissions['webprofile']['parental_consent_guard'] = true;
         foreach (['surat_view', 'surat_manage', 'diagnostik', 'tahfidz', 'uks_manage', 'kantin_manage', 'akreditasi'] as $ability) {
             $permissions['operasional'][$ability] = $this->can('operasional', $ability, $user);
         }
@@ -390,7 +428,9 @@ class Api_v1_policy
         $bkFeatureAllowed = $permissions['bk']['view'];
         $permissions['bk']['read_confidential'] = $bkFeatureAllowed && !empty($bk['can_read_confidential']);
         $permissions['bk']['write'] = $bkFeatureAllowed && !empty($bk['can_write']);
-        $permissions['bk']['delete'] = $bkFeatureAllowed && !empty($bk['can_delete']);
+        // UU PDP No. 27/2022: permanent deletion of counseling records is disabled; use soft_archive.
+        $permissions['bk']['delete'] = false;
+        $permissions['bk']['soft_archive'] = $bkFeatureAllowed && !empty($bk['can_write']);
 
         // Backward-compatible aliases used by the existing BK page and shell.
         $permissions['bk_access'] = $permissions['bk']['view'];
