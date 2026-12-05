@@ -4,37 +4,31 @@ import { LayoutGrid } from 'lucide-react'
 import type { AvailableNavigationItem } from './navigation'
 import { cn } from '../lib/utils'
 
-interface SuiteDef {
+interface CycleGroupDef {
   key: string
   title: string
+  subtitle: string
   paths: string[]
 }
 
-const SUITE_DEFINITIONS: SuiteDef[] = [
+const CYCLE_GROUPS: CycleGroupDef[] = [
   {
-    key: 'suite-1',
-    title: 'Suite 1 · Pedagogi, Asesmen & Pembelajaran',
-    paths: ['/kurikulum', '/elearning', '/cbt', '/rapor', '/ai-studio'],
+    key: 'rutin',
+    title: 'Rutin Harian & Mingguan',
+    subtitle: 'Operasional KBM, presensi, kas harian, surat, & pastoral',
+    paths: ['/presensi', '/elearning', '/kurikulum', '/ai-studio', '/bk', '/operasional', '/keuangan', '/keuangan-institusi', '/kesiswaan', '/perpustakaan', '/sdm'],
   },
   {
-    key: 'suite-2',
-    title: 'Suite 2 · Kesiswaan, Perwalian & Pastoral',
-    paths: ['/presensi', '/bk', '/kesiswaan', '/perpustakaan'],
+    key: 'periodik',
+    title: 'Periodik (STS / SAS / Rapor / Mutu)',
+    subtitle: 'Ujian CBT, rapor, evaluasi pimpinan, sarpras, & kemitraan',
+    paths: ['/cbt', '/rapor', '/eksekutif', '/sarpras', '/humas'],
   },
   {
-    key: 'suite-3',
-    title: 'Suite 3 · Tata Usaha, Keuangan & Sarpras',
-    paths: ['/operasional', '/sdm', '/keuangan', '/keuangan-institusi', '/sarpras'],
-  },
-  {
-    key: 'suite-4',
-    title: 'Suite 4 · Humas, Komite & Kemitraan',
-    paths: ['/humas', '/webprofile'],
-  },
-  {
-    key: 'suite-5',
-    title: 'Suite 5 · Fondasi & Pimpinan',
-    paths: ['/master', '/users', '/eksekutif'],
+    key: 'awal-tahun',
+    title: 'Fondasi & Awal Tahun Ajaran',
+    subtitle: 'Data master, akun RBAC, & CMS publik (pengaturan lembaga di ⚙️)',
+    paths: ['/master', '/users', '/webprofile'],
   },
 ]
 
@@ -95,28 +89,26 @@ export default function WaffleLauncher({ items }: { items: AvailableNavigationIt
     return map
   }, [items])
 
-  const favorites = useMemo(() => {
-    const recent = readRecentPaths()
+  const recentItems = useMemo(() => {
+    return readRecentPaths()
       .map((p) => itemByPath.get(p))
       .filter((x): x is AvailableNavigationItem => Boolean(x))
-    if (recent.length >= 3) return recent.slice(0, 6)
-    const fallback = items.filter((item) => item.path !== '/pengaturan' && !recent.some((r) => r.path === item.path))
-    return [...recent, ...fallback].slice(0, 6)
-  }, [itemByPath, items, open])
+      .slice(0, 3)
+  }, [itemByPath, open])
 
-  const suites = useMemo(() => {
+  const groups = useMemo(() => {
     const mappedPaths = new Set<string>(['/pengaturan'])
-    const grouped = SUITE_DEFINITIONS.map((suite) => {
-      const suiteItems = suite.paths
+    const grouped = CYCLE_GROUPS.map((group) => {
+      const groupItems = group.paths
         .map((p) => itemByPath.get(p))
         .filter((x): x is AvailableNavigationItem => Boolean(x))
-      suiteItems.forEach((it) => mappedPaths.add(it.path))
-      return { ...suite, items: suiteItems }
-    }).filter((s) => s.items.length > 0)
+      groupItems.forEach((it) => mappedPaths.add(it.path))
+      return { ...group, items: groupItems }
+    }).filter((g) => g.items.length > 0)
 
     const unmapped = items.filter((it) => !mappedPaths.has(it.path))
     if (unmapped.length > 0) {
-      grouped.push({ key: 'suite-other', title: 'Layanan Lainnya', paths: [], items: unmapped })
+      grouped.push({ key: 'lainnya', title: 'Layanan Lainnya', subtitle: '', paths: [], items: unmapped })
     }
     return grouped
   }, [itemByPath, items])
@@ -128,7 +120,7 @@ export default function WaffleLauncher({ items }: { items: AvailableNavigationIt
         onClick={() => setOpen((v) => !v)}
         aria-label="Buka App Launcher (9-Titik)"
         aria-expanded={open}
-        title="App Launcher"
+        title="Semua Aplikasi NOS"
         className={cn(
           'inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-full transition',
           open
@@ -143,31 +135,31 @@ export default function WaffleLauncher({ items }: { items: AvailableNavigationIt
         <div
           role="dialog"
           aria-label="App Launcher"
-          className="absolute right-0 top-11 z-50 w-[min(92vw,360px)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl"
+          className="absolute right-0 top-11 z-50 w-[min(92vw,370px)] overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-xl"
         >
-          <div className="max-h-[75vh] overflow-y-auto p-3.5 space-y-4">
-            {favorites.length > 0 && (
+          <div className="max-h-[76vh] overflow-y-auto p-3.5 space-y-4">
+            {recentItems.length > 0 && (
               <div>
-                <div className="mb-2 px-1 text-[11px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                  Favorit &amp; Terakhir Dibuka
+                <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">
+                  Terakhir Dibuka
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
-                  {favorites.map((item) => {
+                  {recentItems.map((item) => {
                     const Icon = item.icon
                     const active = location.pathname === item.path
                     return (
                       <Link
-                        key={`fav-${item.path}`}
+                        key={`rec-${item.path}`}
                         to={item.path}
                         className={cn(
-                          'flex flex-col items-center gap-1.5 rounded-xl p-2.5 text-center transition',
+                          'flex flex-col items-center gap-1.5 rounded-xl p-2 text-center transition',
                           active
                             ? 'bg-teal-500/12 text-teal-700 ring-1 ring-teal-500/30 dark:text-teal-300'
                             : 'hover:bg-black/[0.04] dark:hover:bg-white/[0.05]',
                         )}
                       >
-                        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300">
-                          <Icon size={18} />
+                        <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                          <Icon size={16} />
                         </span>
                         <span className="line-clamp-2 text-[11px] font-semibold leading-tight text-[var(--text)]">
                           {item.label}
@@ -179,14 +171,15 @@ export default function WaffleLauncher({ items }: { items: AvailableNavigationIt
               </div>
             )}
 
-            <div className="border-t border-[var(--border)] pt-3 space-y-3.5">
-              {suites.map((suite) => (
-                <div key={suite.key}>
-                  <div className="mb-1.5 px-1 text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">
-                    {suite.title}
+            <div className={cn('space-y-4', recentItems.length > 0 && 'border-t border-[var(--border)] pt-3')}>
+              {groups.map((group) => (
+                <div key={group.key}>
+                  <div className="mb-1.5 px-1">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">{group.title}</div>
+                    {group.subtitle && <div className="text-[10px] text-[var(--muted)]/80">{group.subtitle}</div>}
                   </div>
                   <div className="grid grid-cols-3 gap-1.5">
-                    {suite.items.map((item) => {
+                    {group.items.map((item) => {
                       const Icon = item.icon
                       const active = location.pathname === item.path
                       return (
