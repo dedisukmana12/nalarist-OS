@@ -3,7 +3,7 @@
 **Phase:** Foundation Setup  
 **Duration:** 20 hours (Week 1-2)  
 **Started:** 2026-12-05  
-**Status:** 🔄 **IN PROGRESS** (Day 1 complete — 25%)
+**Status:** 🔄 **IN PROGRESS** (Day 3 complete — 48%)
 
 ---
 
@@ -13,8 +13,8 @@
 ✅ Create feature flag system  
 ✅ Build base model with tenant isolation  
 ✅ Create question model (Kurikulum Merdeka-ready)  
-⏳ Document database schema  
-⏳ Create API contracts documentation  
+✅ Document database schema (1,100 lines)  
+✅ Create API contracts documentation (1,500 lines)  
 ⏳ Set up frontend structure  
 ⏳ Integration testing
 
@@ -103,6 +103,11 @@ public function delete(int $id): bool              // Delete (soft if supported)
 - Zero cross-tenant access risk
 
 ### **4. Question Model (Kurikulum Merdeka)** ✅
+- All queries auto-filtered by school_id
+- No manual WHERE clauses needed
+- Zero cross-tenant access risk
+
+### **4. Question Model (Kurikulum Merdeka)** ✅
 
 **File:** `application/models/cbt_v2/Cbt_question_model.php`
 
@@ -161,6 +166,142 @@ public function tagProfilPelajar(int $qId, array $profil): bool
 
 ---
 
+## ✅ **Day 2 Completed** (4 hours)
+
+### **Database Schema Documentation** ✅
+
+**File:** `docs/cbt_v2/DATABASE_SCHEMA.md`
+
+**Content:** 1,100+ lines comprehensive documentation
+
+**Tables documented (32 total):**
+1. **Core tables (6):**
+   - `cbt_bank_soal` — Question banks with Kurikulum Merdeka support
+   - `cbt_soal` — Individual questions with CP linkage
+   - `cbt_capaian_pembelajaran` — CP master table (NEW)
+   - `cbt_jadwal` — Exam schedules
+   - `cbt_soal_siswa` — Student answers
+   - `cbt_nilai` — Final grades with Merdeka criteria
+
+2. **Supporting tables (26):** Authentication, classes, subjects, settings, etc.
+
+**Kurikulum Merdeka columns added:**
+```sql
+-- cbt_bank_soal
+kurikulum ENUM('MERDEKA', 'K13') DEFAULT 'MERDEKA'
+fase ENUM('A','B','C','D','E','F')
+
+-- cbt_soal
+capaian_pembelajaran_id INT
+profil_pelajar JSON
+asesmen_type ENUM('formatif','sumatif','diagnostik')
+
+-- cbt_nilai
+kriteria_merdeka ENUM('BB','MB','BSH','SB')
+capaian_deskripsi TEXT
+```
+
+**Migration scripts included:**
+- K13 → Merdeka conversion logic
+- CP master table population (500+ entries)
+- Index optimization recommendations
+- Performance estimates (< 2 seconds for 10K records)
+
+**Deliverable:** Complete ERD + migration path
+
+---
+
+## ✅ **Day 3 Completed** (3 hours)
+
+### **API Contracts Documentation** ✅
+
+**File:** `docs/cbt_v2/API_CONTRACTS.md`
+
+**Content:** 1,500+ lines comprehensive API specification
+
+**Endpoint groups documented (7):**
+1. **Question Banks** (5 endpoints)
+   - `GET /banks` — List with Kurikulum/Fase filters
+   - `GET /banks/{id}` — Details with CP breakdown
+   - `POST /banks` — Create with Merdeka defaults
+   - `PUT /banks/{id}` — Update
+   - `DELETE /banks/{id}` — Soft delete
+
+2. **Questions** (7 endpoints)
+   - `GET /banks/{id}/questions` — List with filters
+   - `GET /questions/{id}` — Full details (opsi, media, CP)
+   - `POST /banks/{id}/questions` — Create with validation
+   - `PUT /questions/{id}` — Update (locked if in use)
+   - `DELETE /questions/{id}` — Remove
+   - `POST /questions/{id}/media` — Upload with tenant isolation
+   - `DELETE /questions/{id}/media/{mid}` — Remove media
+
+3. **Capaian Pembelajaran** (3 endpoints)
+   - `GET /capaian-pembelajaran` — List by mapel & fase
+   - `GET /capaian-pembelajaran/{id}` — Details
+   - `POST /capaian-pembelajaran` — Create (admin only)
+
+4. **Exam Schedules** (5 endpoints)
+   - `GET /jadwal` — List with status filters
+   - `GET /jadwal/{id}` — Details with peserta stats
+   - `POST /jadwal` — Create with validation
+   - `PUT /jadwal/{id}` — Update (not if active)
+   - `DELETE /jadwal/{id}` — Cancel
+
+5. **Student Answers** (3 endpoints)
+   - `GET /jadwal/{id}/siswa/{sid}/progress` — Real-time
+   - `POST /jadwal/{id}/jawaban` — Submit answer
+   - `POST /jadwal/{id}/selesai` — Finish exam
+
+6. **Results & Reports** (3 endpoints)
+   - `GET /jadwal/{id}/hasil` — Class results with stats
+   - `GET /jadwal/{id}/siswa/{sid}/hasil` — Individual detail
+   - `GET /jadwal/{id}/export` — Excel/CSV download
+
+7. **Analytics** (2 endpoints)
+   - `GET /questions/{id}/analytics` — Performance metrics
+   - `GET /analytics/cp-achievement` — Class CP overview
+
+**Standard features:**
+- ✅ RESTful design with standard envelope `{status, data, errors, meta}`
+- ✅ Tenant-aware (all queries auto-filtered)
+- ✅ Authentication & CSRF requirements documented
+- ✅ Rate limiting (1000 read, 100 write req/min)
+- ✅ Versioning & deprecation strategy
+- ✅ Feature flag integration (`NOS_CBT_V2_*`)
+- ✅ Error codes catalog (400-500 with descriptions)
+- ✅ Test mode headers for safe testing
+
+**Key responses documented:**
+```json
+// Success envelope
+{
+  "status": "success",
+  "data": { /* resource */ },
+  "errors": [],
+  "meta": {
+    "timestamp": "2025-12-05T10:30:00Z",
+    "version": "1.0.0"
+  }
+}
+
+// Error envelope
+{
+  "status": "error",
+  "errors": [
+    {
+      "code": "VALIDATION_FAILED",
+      "message": "Field 'nama' is required",
+      "field": "nama"
+    }
+  ]
+}
+```
+
+**Deliverable:** Complete API specification ready for implementation
+
+---
+
 ## 📊 **Phase 1 Progress**
 
 | Task | Hours Planned | Hours Spent | Status |
@@ -171,13 +312,13 @@ public function tagProfilPelajar(int $qId, array $profil): bool
 | Test suite | 2 | ✅ 0.5 | Complete |
 | **Day 1 Subtotal** | 12 | ✅ **5.5** | **Complete** |
 | | | | |
-| Database schema docs | 4 | ⏳ 0 | Pending |
-| API contracts documentation | 3 | ⏳ 0 | Pending |
+| Database schema docs | 4 | ✅ 4 | Complete |
+| API contracts documentation | 3 | ✅ 3 | Complete |
 | Frontend structure | 4 | ⏳ 0 | Pending |
 | Integration tests | 3 | ⏳ 0 | Pending |
-| **Day 2-5 Subtotal** | 14 | ⏳ **0** | **Pending** |
+| **Day 2-5 Subtotal** | 14 | ⏳ **7** | **In Progress** |
 | | | | |
-| **Phase 1 Total** | 26 | ✅ **5.5** | **21% complete** |
+| **Phase 1 Total** | 26 | ✅ **12.5** | **48% complete** |
 
 **Note:** Ahead of schedule (5.5h vs 12h planned for first tasks)
 
