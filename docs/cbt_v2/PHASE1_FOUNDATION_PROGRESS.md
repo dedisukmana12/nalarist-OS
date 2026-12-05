@@ -3,7 +3,7 @@
 **Phase:** Foundation Setup  
 **Duration:** 20 hours (Week 1-2)  
 **Started:** 2026-12-05  
-**Status:** 🔄 **IN PROGRESS** (Day 3 complete — 48%)
+**Status:** 🔄 **IN PROGRESS** (Day 4 complete — 63%)
 
 ---
 
@@ -15,7 +15,7 @@
 ✅ Create question model (Kurikulum Merdeka-ready)  
 ✅ Document database schema (1,100 lines)  
 ✅ Create API contracts documentation (1,500 lines)  
-⏳ Set up frontend structure  
+✅ Set up frontend structure (1,966 lines TypeScript/React)  
 ⏳ Integration testing
 
 ---
@@ -302,6 +302,191 @@ capaian_deskripsi TEXT
 
 ---
 
+## ✅ **Day 4 Completed** (4 hours)
+
+### **Frontend Structure** ✅
+
+**Total:** 1,966 lines of TypeScript/React code, 7 files
+
+#### **1. TypeScript Types** (556 lines)
+
+**File:** `frontend/src/features/cbt_v2/types.ts`
+
+**Enums & Constants:**
+```typescript
+KURIKULUM = { MERDEKA, K13 }
+JENJANG = { SD, SMP, SMA, SMK }
+FASE = { A, B, C, D, E, F }
+QUESTION_TYPE = { pilihan_ganda, essay, menjodohkan, benar_salah }
+TINGKAT_KESULITAN = { mudah, sedang, sulit }
+KRITERIA_MERDEKA = { BB, MB, BSH, SB }
+```
+
+**Main Interfaces:**
+- `BankSoal` — Question bank with Kurikulum Merdeka support
+- `Question` — Individual question with CP and Profil Pelajar
+- `CapaianPembelajaran` — CP master data
+- `Jadwal` — Exam schedule with Merdeka criteria
+- `ExamResults` — Class-level results with breakdown
+- `QuestionAnalytics` — Performance metrics per question
+
+**Type safety:** 100% (no TypeScript errors)
+
+#### **2. API Client** (212 lines)
+
+**File:** `frontend/src/features/cbt_v2/api-client.ts`
+
+**Features:**
+- Wraps `apiFetch` with tenant-aware authentication
+- Auto-unwraps `ApiSuccess<T>` envelope → returns `T.data`
+- Query string builder for filters
+- File upload with FormData (tenant-isolated paths)
+- Error handling built-in (throws on API error)
+
+**Methods (25+):**
+```typescript
+// Banks
+listBanks(filters) → BankSoalListResponse
+getBank(id) → BankSoal
+createBank(payload) → BankSoal
+updateBank(id, payload) → BankSoal
+deleteBank(id, force?) → { message, affected_questions }
+
+// Questions
+listQuestions(bankId, filters) → QuestionListResponse
+getQuestion(id) → Question
+createQuestion(bankId, payload) → Question
+updateQuestion(id, payload) → Question
+deleteQuestion(id) → { message }
+uploadQuestionMedia(qid, file, type, caption?) → MediaResponse
+deleteQuestionMedia(qid, mid) → { message }
+
+// CP, Jadwal, Results, Analytics...
+```
+
+**Security:** All requests include CSRF token, tenant ID from session
+
+#### **3. React Query Hooks** (404 lines)
+
+**File:** `frontend/src/features/cbt_v2/hooks.ts`
+
+**Query Hooks (data fetching):**
+```typescript
+useBanks(filters) — List banks with caching
+useBank(id) — Single bank with auto-refresh
+useQuestions(bankId, filters) — List questions
+useQuestion(id) — Single question
+useCapaianPembelajaran(filters) — List CP
+useJadwal(filters) — List schedules
+useStudentProgress(jadwalId, siswaId) — Live progress (10s refetch)
+useExamResults(jadwalId) — Class results
+```
+
+**Mutation Hooks (data modification):**
+```typescript
+useCreateBank() — Create bank, invalidate list
+useUpdateBank() — Update bank, invalidate cache
+useDeleteBank() — Delete bank, remove from cache
+useCreateQuestion() — Create question, invalidate bank & list
+useUploadQuestionMedia() — Upload media, invalidate question
+useSubmitAnswer() — Submit answer, invalidate progress
+useFinishExam() — Finish exam, invalidate results
+```
+
+**Features:**
+- Auto-cache invalidation after mutations
+- Optimistic updates support
+- Loading/error states handled
+- Query key management (hierarchical)
+
+**Example query keys:**
+```typescript
+['cbt_v2']
+['cbt_v2', 'banks']
+['cbt_v2', 'banks', 'list', { kurikulum: 'MERDEKA' }]
+['cbt_v2', 'banks', 'detail', 123]
+['cbt_v2', 'questions', 123]
+```
+
+#### **4. Bank Soal Manager Component** (291 lines)
+
+**File:** `frontend/src/features/cbt_v2/BankSoalManager.tsx`
+
+**Features:**
+- List banks with pagination (20 per page)
+- Search by name
+- Filter by: Kurikulum, Jenjang, Kelas, Mapel
+- Display breakdown (PG, Essay, Jodohkan counts)
+- CRUD actions (View, Edit, Delete)
+- Soft delete confirmation
+- Empty state handling
+
+**UI:**
+- Search bar with submit
+- Collapsible filter panel (4 filters)
+- Bank cards with metadata (Fase badge, CP count)
+- Pagination controls (Prev/Next + page numbers)
+
+#### **5. Question Editor V2 Component** (343 lines)
+
+**File:** `frontend/src/features/cbt_v2/QuestionEditorV2.tsx`
+
+**Features:**
+- Create/edit questions
+- Question text (textarea, 5000 chars)
+- Type selector (PG, Essay, Jodohkan, Benar/Salah)
+- Difficulty selector (Mudah, Sedang, Sulit)
+- Points (1-100)
+- **CP selector** (dropdown from master)
+- **Asesmen type** (Formatif, Sumatif, Diagnostik)
+- **Pilihan Ganda options:**
+  - Dynamic options (2-5, add/remove)
+  - Radio button to select correct answer
+  - Validation: at least one correct answer required
+- Pembahasan (optional explanation)
+- Profil Pelajar tagging (stub for Phase 2)
+- Media upload (stub for Phase 2)
+
+**Validation:**
+- Pertanyaan required
+- CP required
+- PG: at least one correct answer
+- Form submission with loading state
+
+**Modal UI:** Full-screen overlay with close button
+
+#### **6. CBT V2 Main Page** (149 lines)
+
+**File:** `frontend/src/features/cbt_v2/CbtV2Page.tsx`
+
+**Features:**
+- Feature flag check (`NOS_CBT_V2_ENABLED`)
+- Beta badge warning
+- Tab navigation:
+  - **Banks** (active) → BankSoalManager
+  - **Jadwal Ujian** (disabled, Phase 3)
+  - **Hasil & Laporan** (disabled, Phase 4)
+  - **Analytics** (disabled, Phase 5)
+- Fallback message when feature disabled
+
+**UX:** Clear indication of which phase each feature belongs to
+
+#### **7. Module Exports** (11 lines)
+
+**File:** `frontend/src/features/cbt_v2/index.ts`
+
+**Exports:**
+```typescript
+export { CbtV2Page, BankSoalManager, QuestionEditorV2 }
+export * from './types'
+export * from './hooks'
+export { cbtV2Api } from './api-client'
+```
+
+**Usage:** Clean imports for other modules
+
+---
+
 ## 📊 **Phase 1 Progress**
 
 | Task | Hours Planned | Hours Spent | Status |
@@ -314,11 +499,11 @@ capaian_deskripsi TEXT
 | | | | |
 | Database schema docs | 4 | ✅ 4 | Complete |
 | API contracts documentation | 3 | ✅ 3 | Complete |
-| Frontend structure | 4 | ⏳ 0 | Pending |
+| Frontend structure | 4 | ✅ 4 | Complete |
 | Integration tests | 3 | ⏳ 0 | Pending |
-| **Day 2-5 Subtotal** | 14 | ⏳ **7** | **In Progress** |
+| **Day 2-5 Subtotal** | 14 | ⏳ **11** | **In Progress** |
 | | | | |
-| **Phase 1 Total** | 26 | ✅ **12.5** | **48% complete** |
+| **Phase 1 Total** | 26 | ✅ **16.5** | **63% complete** |
 
 **Note:** Ahead of schedule (5.5h vs 12h planned for first tasks)
 
