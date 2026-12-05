@@ -1,10 +1,18 @@
+import { useMemo, useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
-import { Search, Sparkles } from 'lucide-react'
+import {
+  ArrowRight, ChevronDown, ChevronUp, LayoutGrid, Search, Settings, Sparkles, Volume2, VolumeX,
+} from 'lucide-react'
 import type { BootstrapData } from '../../types/api'
+import type { SettingsModalTab } from '../../app/SettingsModal'
 import { availableNavigation, type AvailableNavigationItem } from '../../app/navigation'
+import { canAccessModule } from '../../app/permissions'
 import { terminologyFor } from '../../lib/terminology'
 
-type LauncherContext = { openSearch: () => void }
+type LauncherContext = {
+  openSearch: () => void
+  openSettings?: (tab?: SettingsModalTab) => void
+}
 
 function property(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined
@@ -42,119 +50,194 @@ function setupIncomplete(boot: BootstrapData): boolean {
   return typeof status === 'string' && ['pending', 'incomplete', 'belum_selesai'].includes(status.toLowerCase())
 }
 
-function launcherLabel(item: AvailableNavigationItem, organizationLabel: string): string {
-  const labels: Record<string, string> = {
-    '/eksekutif': 'Eksekutif & EWS',
-    '/master': 'Data Master',
-    '/presensi': 'Presensi & KBM',
-    '/elearning': 'E-Learning & Jadwal',
-    '/kurikulum': 'Kurikulum',
-    '/cbt': 'CBT Ujian',
-    '/rapor': 'Rapor',
-    '/keuangan': 'Keuangan',
-    '/keuangan-institusi': 'Keuangan Institusi',
-    '/ai-studio': 'Studio AI',
-    '/bk': 'BK & TPPK',
-    '/kesiswaan': organizationLabel,
-    '/perpustakaan': 'Perpustakaan',
-    '/sarpras': 'Sarpras',
-    '/humas': 'Humas',
-    '/sdm': 'SDM GTK',
-    '/operasional': 'Operasional',
-    '/webprofile': 'Website Sekolah',
-    '/users': 'Akun Pengguna',
-    '/pengaturan': 'Pengaturan',
+function readRecentPaths(): string[] {
+  try {
+    const raw = localStorage.getItem('nos.recentModules')
+    if (!raw) return []
+    const parsed = JSON.parse(raw)
+    return Array.isArray(parsed) ? parsed.filter((p): p is string => typeof p === 'string') : []
+  } catch {
+    return []
   }
-  return labels[item.path] ?? item.label
 }
 
-function launcherSubtitle(item: AvailableNavigationItem, terms: ReturnType<typeof terminologyFor>): string {
-  if (item.path === '/master') return `${terms.student}, ${terms.educator}, dan ${terms.class}`
-  if (item.path === '/kurikulum') return terms.curriculum_document
-  if (item.path === '/rapor') return terms.report_export
-  return item.description
-}
-
-const groupColors: Record<string, string> = {
-  persiapan: 'bg-sky-500/10 text-sky-700 ring-sky-500/10 dark:text-sky-300',
-  operasional: 'bg-emerald-500/10 text-emerald-700 ring-emerald-500/10 dark:text-emerald-300',
-  evaluasi: 'bg-violet-500/10 text-violet-700 ring-violet-500/10 dark:text-violet-300',
-  'tata-kelola': 'bg-amber-500/10 text-amber-700 ring-amber-500/10 dark:text-amber-300',
-  pimpinan: 'bg-rose-500/10 text-rose-700 ring-rose-500/10 dark:text-rose-300',
-}
+const PRIORITY_PATHS = ['/eksekutif', '/presensi', '/kurikulum', '/cbt', '/rapor', '/keuangan', '/master', '/operasional']
 
 export default function HomeLauncherPage({ boot }: { boot: BootstrapData }) {
-  const { openSearch } = useOutletContext<LauncherContext>()
-  const items = availableNavigation(boot)
+  const { openSearch, openSettings } = useOutletContext<LauncherContext>()
+  const [briefingCollapsed, setBriefingCollapsed] = useState(false)
+  const [speaking, setSpeaking] = useState(false)
+
+  const allItems = useMemo(() => availableNavigation(boot), [boot])
+  const canSettings = canAccessModule(boot, 'settings')
   const terms = terminologyFor(
     textProperty([boot.school], ['jenjang', 'level']) || 'sd',
     textProperty([boot.school], ['network', 'jaringan']) || 'umum',
   )
-  const organizationLabel = terms.student_organization === 'Kegiatan Siswa'
-    ? terms.student_organization
-    : `Kesiswaan & ${terms.student_organization}`
-  const greeting = new Date().getHours() < 11 ? 'Selamat pagi' : new Date().getHours() < 15 ? 'Selamat siang' : new Date().getHours() < 18 ? 'Selamat sore' : 'Selamat malam'
+
+  const greeting = new Date().getHours() < 11
+    ? 'Selamat pagi'
+    : new Date().getHours() < 15
+      ? 'Selamat siang'
+      : new Date().getHours() < 18
+        ? 'Selamat sore'
+        : 'Selamat malam'
   const setupTodo = setupIncomplete(boot)
+  const roleLabel = boot.user.jabatan?.label ?? boot.user.role
+
+  // Limit home screen to at most 6 calm, focused cards (recent + priority)
+  const quickItems = useMemo<AvailableNavigationItem[]>(() => {
+    const nonSettings = allItems.filter((i) => i.path !== '/pengaturan')
+    const byPath = new Map(nonSettings.map((i) => [i.path, i]))
+    const picked: AvailableNavigationItem[] = []
+    const seen = new Set<string>()
+
+    const push = (item?: AvailableNavigationItem) => {
+      if (!item || seen.has(item.path) || picked.length >= 6) return
+      seen.add(item.path)
+      picked.push(item)
+    }
+
+    for (const p of readRecentPaths()) push(byPath.get(p))
+    for (const p of PRIORITY_PATHS) push(byPath.get(p))
+    for (const item of nonSettings) push(item)
+    return picked
+  }, [allItems])
+
+  const briefingText = `${greeting}, ${boot.user.nama}. Anda masuk sebagai ${roleLabel} di ${boot.school.nama}. Pilih salah satu tugas utama di bawah, gunakan pencarian cepat, atau buka App Launcher 9-titik di kanan atas untuk mengakses ${allItems.length} modul yang tersedia.`
+
+  const toggleSpeak = () => {
+    if (typeof window === 'undefined' || !('speechSynthesis' in window)) return
+    if (speaking) {
+      window.speechSynthesis.cancel()
+      setSpeaking(false)
+      return
+    }
+    window.speechSynthesis.cancel()
+    const utter = new SpeechSynthesisUtterance(briefingText)
+    utter.lang = 'id-ID'
+    utter.rate = 1.02
+    utter.onend = () => setSpeaking(false)
+    utter.onerror = () => setSpeaking(false)
+    setSpeaking(true)
+    window.speechSynthesis.speak(utter)
+  }
 
   return (
-    <section className="mx-auto w-full max-w-6xl">
-      <div className="mb-7 flex flex-col gap-5 lg:mb-9 lg:flex-row lg:items-end lg:justify-between">
-        <div className="min-w-0">
-          <div className="mb-1 text-sm font-semibold text-[var(--muted)]">{greeting}, {boot.user.nama}</div>
-          <h1 className="text-2xl font-black tracking-tight text-[var(--text)] sm:text-3xl">Apa yang ingin Anda kerjakan?</h1>
-          <p className="mt-1 text-sm text-[var(--muted)]">
-            {boot.user.jabatan?.label ?? boot.user.role} <span aria-hidden="true">·</span> {boot.school.nama}
-          </p>
+    <section className="mx-auto w-full max-w-4xl space-y-6 py-2">
+      {/* Calm Greeting Header */}
+      <div className="space-y-1">
+        <div className="text-xs font-semibold text-teal-700 dark:text-teal-300">
+          {roleLabel} <span aria-hidden="true">·</span> {boot.school.nama}
         </div>
-        <button
-          type="button"
-          onClick={openSearch}
-          aria-label="Cari cepat fitur, tekan Ctrl+K"
-          aria-keyshortcuts="Control+K"
-          className="flex w-full cursor-pointer items-center gap-3 rounded-xl border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-left text-sm text-[var(--muted)] shadow-sm transition hover:border-teal-500/40 hover:shadow-md lg:max-w-sm"
-        >
-          <Search size={18} className="shrink-0 text-teal-700 dark:text-teal-300" />
-          <span className="flex-1">Cari Cepat Fitur</span>
-          <kbd className="rounded-md border border-[var(--border)] bg-black/[0.02] px-2 py-1 text-[10px] font-semibold dark:bg-white/[0.03]">Ctrl K</kbd>
-        </button>
+        <h1 className="text-2xl font-bold tracking-tight text-[var(--text)] sm:text-3xl">
+          {greeting}, {boot.user.nama}
+        </h1>
       </div>
 
-      {setupTodo && (
-        <Link
-          to="/pengaturan"
-          className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-500/20 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-amber-800 transition hover:bg-amber-500/15 dark:text-amber-200"
-        >
-          <Sparkles size={14} />
-          Setup sekolah belum selesai · Lanjutkan
-        </Link>
-      )}
+      {/* Collapsible Summary / Morning Briefing Card (max ~20% viewport) */}
+      <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)]">
+            <Sparkles size={15} className="text-teal-600 dark:text-teal-300" />
+            <span>Ringkasan Ruang Kerja</span>
+          </div>
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={toggleSpeak}
+              aria-label={speaking ? 'Hentikan suara ringkasan' : 'Bacakan ringkasan'}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold text-[var(--muted)] transition hover:bg-black/5 hover:text-[var(--text)] dark:hover:bg-white/10"
+            >
+              {speaking ? <VolumeX size={13} /> : <Volume2 size={13} />}
+              <span>{speaking ? 'Berhenti' : 'Dengar'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBriefingCollapsed((v) => !v)}
+              aria-label={briefingCollapsed ? 'Buka ringkasan' : 'Lipat ringkasan'}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full px-2 py-1 text-[11px] font-semibold text-[var(--muted)] transition hover:bg-black/5 dark:hover:bg-white/10"
+            >
+              {briefingCollapsed ? <ChevronDown size={14} /> : <ChevronUp size={14} />}
+              <span>{briefingCollapsed ? 'Buka' : 'Lipat'}</span>
+            </button>
+          </div>
+        </div>
 
-      {items.length > 0 ? (
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
-          {items.map((item) => {
+        {!briefingCollapsed && (
+          <div className="mt-2.5 space-y-3">
+            <p className="text-xs leading-relaxed text-[var(--muted)]">
+              Seluruh <strong>{allItems.length} modul</strong> kini tertata rapi di balik tombol <strong>9-titik (App Launcher)</strong> di pojok kanan atas dan bilah pencarian cepat, agar layar kerja Anda tetap lega dan fokus.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={openSearch}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-black/[0.02] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-teal-500/40 dark:bg-white/[0.03]"
+              >
+                <Search size={13} className="text-teal-600 dark:text-teal-300" />
+                <span>Cari Cepat (Ctrl+K)</span>
+              </button>
+              {canSettings && openSettings && (
+                <button
+                  type="button"
+                  onClick={() => openSettings('profil')}
+                  className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-[var(--border)] bg-black/[0.02] px-3 py-1.5 text-xs font-semibold text-[var(--text)] transition hover:border-teal-500/40 dark:bg-white/[0.03]"
+                >
+                  <Settings size={13} className="text-teal-600 dark:text-teal-300" />
+                  <span>Pengaturan Lembaga</span>
+                </button>
+              )}
+              {setupTodo && canSettings && (
+                <Link
+                  to="/pengaturan?tab=setup"
+                  className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 px-3 py-1.5 text-xs font-semibold text-amber-700 transition hover:bg-amber-500/20 dark:text-amber-300"
+                >
+                  <span>Lanjutkan Setup Sekolah</span>
+                  <ArrowRight size={13} />
+                </Link>
+              )}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Focused Quick Access (Max 6 cards — No Icon Jungle) */}
+      <div className="space-y-3">
+        <div className="flex items-center justify-between">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-[var(--muted)]">
+            Akses Cepat &amp; Terakhir Dibuka
+          </h2>
+          <span className="inline-flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
+            <LayoutGrid size={13} />
+            <span>Modul lain di ikon 9-titik kanan atas</span>
+          </span>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          {quickItems.map((item) => {
             const Icon = item.icon
-            const color = groupColors[item.groupKey] ?? groupColors.persiapan
+            const subtitle = item.path === '/master'
+              ? `${terms.student}, ${terms.educator}, dan ${terms.class}`
+              : item.description
             return (
               <Link
                 key={item.path}
-                to={item.path.replace(/^\//, '')}
-                className="group flex min-h-40 flex-col items-center rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-3 py-4 text-center shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-teal-500/30 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
-                aria-label={`${launcherLabel(item, organizationLabel)}: ${item.description}`}
+                to={item.path}
+                className="group flex items-start gap-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4 transition hover:border-teal-500/40 hover:shadow-sm"
               >
-                <span className={`mb-3 grid h-16 w-16 place-items-center rounded-2xl ring-1 transition group-hover:scale-105 ${color}`}>
-                  <Icon size={29} strokeWidth={1.8} />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 transition group-hover:bg-teal-nos group-hover:text-white dark:text-teal-300">
+                  <Icon size={19} />
                 </span>
-                <span className="text-sm font-bold leading-snug text-[var(--text)]">{launcherLabel(item, organizationLabel)}</span>
-                <span className="mt-1 line-clamp-2 text-[11px] leading-snug text-[var(--muted)]">{launcherSubtitle(item, terms)}</span>
+                <div className="min-w-0 flex-1">
+                  <div className="truncate text-sm font-bold text-[var(--text)]">{item.label}</div>
+                  <p className="mt-0.5 line-clamp-2 text-xs leading-snug text-[var(--muted)]">{subtitle}</p>
+                </div>
               </Link>
             )
           })}
         </div>
-      ) : (
-        <div className="rounded-2xl border border-dashed border-[var(--border)] px-6 py-12 text-center text-sm text-[var(--muted)]">
-          Belum ada fitur yang tersedia untuk akun ini.
-        </div>
-      )}
+      </div>
     </section>
   )
 }
