@@ -84,19 +84,44 @@ export default function HomeLauncherPage({ boot }: { boot: BootstrapData }) {
   const ewsTop = (eksekutifQuery.data?.ews_radar ?? []).slice(0, 3)
   const onboarding = onboardingQuery.data
 
-  const greeting = new Date().getHours() < 11
+  const currentHour = new Date().getHours()
+  const greeting = currentHour < 11
     ? 'Selamat pagi'
-    : new Date().getHours() < 15
+    : currentHour < 15
       ? 'Selamat siang'
-      : new Date().getHours() < 18
+      : currentHour < 18
         ? 'Selamat sore'
         : 'Selamat malam'
+
+  // Temporal context for attendance so 0 at 05:24 AM is not presented as an error
+  const attendancePhase = useMemo(() => {
+    if (!kpis) return null
+    if (kpis.gtk_hadir_hari_ini === 0 && currentHour < 7) {
+      return {
+        status: 'not_started' as const,
+        label: 'Belum mulai',
+        sentence: `Presensi GTK hari ini belum dimulai (${kpis.total_guru} GTK terdaftar).`,
+      }
+    }
+    if (currentHour < 15) {
+      return {
+        status: 'in_progress' as const,
+        label: `${kpis.gtk_hadir_hari_ini}/${kpis.total_guru}`,
+        sentence: `Presensi berjalan: ${kpis.gtk_hadir_hari_ini} dari ${kpis.total_guru} GTK tercatat hadir.`,
+      }
+    }
+    return {
+      status: 'completed' as const,
+      label: `${kpis.gtk_hadir_hari_ini}/${kpis.total_guru}`,
+      sentence: `Rekap hari ini: ${kpis.gtk_hadir_hari_ini} dari ${kpis.total_guru} GTK tercatat hadir.`,
+    }
+  }, [currentHour, kpis])
 
   // Proactive Morning Briefing built from REAL authorized data
   const briefingText = useMemo(() => {
     const parts: string[] = [`${greeting}, ${boot.user.nama}.`]
-    if (kpis) {
-      parts.push(`Pagi ini ${kpis.gtk_hadir_hari_ini} dari ${kpis.total_guru} GTK tercatat hadir.`)
+    if (kpis && attendancePhase) {
+      parts.push(attendancePhase.sentence)
       if (ewsTop.length > 0) {
         parts.push(`Terdapat ${eksekutifQuery.data?.ews_radar.length ?? ewsTop.length} siswa pada radar perhatian (EWS).`)
       }
@@ -118,7 +143,7 @@ export default function HomeLauncherPage({ boot }: { boot: BootstrapData }) {
       parts.push(`Anda masuk sebagai ${roleLabel} di ${boot.school.nama}. Pilih pekerjaan utama hari ini di bawah.`)
     }
     return parts.join(' ')
-  }, [boot.school.nama, boot.user.nama, eksekutifQuery.data?.ews_radar.length, ewsTop.length, greeting, isKepsek, isWali, kpis, role, roleLabel])
+  }, [attendancePhase, boot.school.nama, boot.user.nama, eksekutifQuery.data?.ews_radar.length, ewsTop.length, greeting, isKepsek, isWali, kpis, role, roleLabel])
 
   // Practitioner-language Daily Tasks (Max 4, strictly filtered by RBAC)
   const dailyTasks = useMemo<DailyTaskCard[]>(() => {
@@ -415,7 +440,7 @@ export default function HomeLauncherPage({ boot }: { boot: BootstrapData }) {
             <div className="space-y-2">
               <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--muted)]">Denyut Sekolah Hari Ini</div>
               <div className="grid grid-cols-2 gap-2">
-                <StatPill label="GTK Hadir" value={`${kpis.gtk_hadir_hari_ini}/${kpis.total_guru}`} />
+                <StatPill label="GTK Hadir" value={attendancePhase?.label ?? `${kpis.gtk_hadir_hari_ini}/${kpis.total_guru}`} />
                 <StatPill label="Siswa Aktif" value={String(kpis.total_siswa)} />
                 <StatPill label="Disposisi" value={String(kpis.disposisi_aktif)} />
                 <StatPill label="Remedial" value={String(kpis.remedial_aktif)} />

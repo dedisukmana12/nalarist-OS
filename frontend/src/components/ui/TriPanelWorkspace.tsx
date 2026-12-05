@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
 
@@ -33,11 +33,34 @@ export function TriPanelWorkspace({
   defaultLeftOpen = true,
   defaultRightOpen = true,
 }: TriPanelWorkspaceProps) {
-  const [leftOpen, setLeftOpen] = useState(defaultLeftOpen)
-  const [rightOpen, setRightOpen] = useState(defaultRightOpen)
+  const [leftOpen, setLeftOpen] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1180) return false
+    return defaultLeftOpen
+  })
+  const [rightOpen, setRightOpen] = useState(() => {
+    if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1280) return false
+    return defaultRightOpen
+  })
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false)
   const [mobileRightOpen, setMobileRightOpen] = useState(false)
   const [summaryCollapsed, setSummaryCollapsed] = useState(false)
+
+  useEffect(() => {
+    if (!mobileLeftOpen && !mobileRightOpen) return
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMobileLeftOpen(false)
+        setMobileRightOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => {
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [mobileLeftOpen, mobileRightOpen])
 
   return (
     <div className="relative flex min-h-[calc(100vh-88px)] w-full flex-col gap-3 lg:h-[calc(100vh-88px)] lg:flex-row lg:overflow-hidden">
