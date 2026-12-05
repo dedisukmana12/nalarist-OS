@@ -27,13 +27,16 @@ class Rapor_cetak_service
             ->where(['ks.id_kelas' => $classId, 'ks.id_tp' => $period['id_tp'], 'ks.id_smt' => $period['id_smt']])->order_by('s.nama')->get()->result();
     }
 
-    protected function predikat($nilai, int $kkm = 75): string
+    /**
+     * KKTP Interval Scale (Permendikbudristek No. 21/2022 — no rigid single KKM).
+     */
+    protected function predikat($nilai, int $_unused = 0): string
     {
         $n = (float)$nilai; if ($n <= 0) return '-';
-        if ($n < $kkm) return 'D';
-        $cMax = (int)floor($kkm + (100 - $kkm) / 3); if ($n <= $cMax) return 'C';
-        $bMin = $cMax + 1; $bMax = (int)floor($bMin + (100 - $bMin) / 2); if ($n <= $bMax) return 'B';
-        return 'A';
+        if ($n <= 40) return 'Belum Mencapai';
+        if ($n <= 60) return 'Perlu Bimbingan';
+        if ($n <= 80) return 'Cakap';
+        return 'Mahir';
     }
 
     protected function dualTrackMeta(array $settings, array $class): array

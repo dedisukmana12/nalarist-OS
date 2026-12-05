@@ -138,6 +138,59 @@ export default function RaporPage({ boot }: { boot: BootstrapData }) {
       <TriPanelWorkspace
         leftTitle="Tahap 10–13 · Nilai & Rapor"
         rightTitle="Studio Rapor & Kepatuhan"
+        leftCollapsedIcons={
+          <>
+            {visibleTabs.map((item) => {
+              const Icon = item.icon
+              const active = activeTab === item.key
+              return (
+                <button
+                  key={`rail-${item.key}`}
+                  type="button"
+                  onClick={() => setTab(item.key)}
+                  title={item.label}
+                  className={cn(
+                    'flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition',
+                    active
+                      ? 'bg-teal-nos text-white'
+                      : 'bg-black/[0.04] text-[var(--muted)] hover:bg-teal-500/15 hover:text-teal-700 dark:bg-white/[0.06] dark:hover:text-teal-300',
+                  )}
+                >
+                  <Icon size={15} />
+                </button>
+              )
+            })}
+          </>
+        }
+        rightCollapsedIcons={
+          <>
+            <button
+              type="button"
+              onClick={() => setTab('cetak')}
+              title={isKemenag ? 'Cetak Rapor PDF & Ekspor RDM' : 'Cetak Rapor PDF & Leger'}
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-nos text-white transition hover:bg-teal-700"
+            >
+              <Printer size={15} />
+            </button>
+            {canUnlockRequest && (
+              <button
+                type="button"
+                onClick={() => setUnlockOpen(true)}
+                title="Ajukan Graceful Unlock Nilai (24 Jam)"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition hover:bg-amber-500 hover:text-white dark:text-amber-400"
+              >
+                <KeyRound size={15} />
+              </button>
+            )}
+            <Link
+              to="/cbt"
+              title="Tinjau Hasil CBT (Tahap 8–9)"
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 transition hover:bg-sky-500 hover:text-white dark:text-sky-300"
+            >
+              <MonitorCheck size={15} />
+            </Link>
+          </>
+        }
         summaryTitle={isKemenag
           ? 'Mode Kemenag · KMA 1503/2025 (4 Mapel PAI + BARB · P5RA · RDM)'
           : 'Mode Kemendikdasmen · Permendikdasmen 13/2025 (8DPL · KKTP)'}

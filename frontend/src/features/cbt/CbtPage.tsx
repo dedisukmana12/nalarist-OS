@@ -109,6 +109,48 @@ export default function CbtPage({ boot }: { boot: BootstrapData }) {
     <TriPanelWorkspace
       leftTitle="Tahap 8–9 · CBT & Evaluasi"
       rightTitle="Studio Soal & Kepatuhan"
+      leftCollapsedIcons={
+        <>
+          {visibleTabs.map((item) => {
+            const Icon = item.icon
+            const active = activeTab === item.key
+            return (
+              <button
+                key={`rail-${item.key}`}
+                type="button"
+                onClick={() => setTab(item.key)}
+                title={item.label}
+                className={cn(
+                  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition',
+                  active
+                    ? 'bg-teal-nos text-white'
+                    : 'bg-black/[0.04] text-[var(--muted)] hover:bg-teal-500/15 hover:text-teal-700 dark:bg-white/[0.06] dark:hover:text-teal-300',
+                )}
+              >
+                <Icon size={15} />
+              </button>
+            )
+          })}
+        </>
+      }
+      rightCollapsedIcons={
+        <>
+          <Link
+            to="/rapor"
+            title="Sahkan & Lanjut ke Buku Nilai / Rapor"
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-nos text-white transition hover:bg-teal-700"
+          >
+            <Award size={15} />
+          </Link>
+          <Link
+            to="/kurikulum"
+            title="Tinjau TP & Rubrik (Kurikulum)"
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 transition hover:bg-violet-600 hover:text-white dark:text-violet-300"
+          >
+            <BookOpen size={15} />
+          </Link>
+        </>
+      }
       summaryTitle={`CBT & Evaluasi AI (AGT-EVL) · ${examCategory}`}
       summaryActions={
         <div className="flex items-center gap-1.5">

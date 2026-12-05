@@ -859,6 +859,9 @@ class Api_v1 extends CI_Controller
             $this->sendError(422, 'VALIDATION_ERROR', 'Kategori advisor tidak valid.', ['kategori' => ['Kategori tidak valid.']]);
         }
 
+        require_once APPPATH . 'libraries/Pdp_crypto.php';
+        $scrubbedKasus = Pdp_crypto::scrubPii($kasus);
+
         $this->load->library('MantaAiClient', null, 'manta_ai');
         $system = 'Anda adalah konselor BK madrasah yang membantu tenaga pendidik menyusun pendekatan psikopedagogik. '
             . 'Jangan mendiagnosis klinis, jangan meminta data identitas, dan tegakkan kerahasiaan serta pendekatan humanis-religius. '
@@ -866,7 +869,7 @@ class Api_v1 extends CI_Controller
         try {
             $res = $this->manta_ai->chat([
                 ['role' => 'system', 'content' => $system],
-                ['role' => 'user', 'content' => 'Kategori: ' . $kategori . "\n\nSituasi:\n" . $kasus],
+                ['role' => 'user', 'content' => 'Kategori: ' . $kategori . "\n\nSituasi (teranonimisasi):\n" . $scrubbedKasus],
             ], ['temperature' => 0.4, 'max_tokens' => 1200]);
         } catch (Throwable $e) {
             $this->sendError(502, 'AI_PROVIDER_ERROR', 'AI Advisor BK belum dapat memproses permintaan. Periksa konfigurasi provider AI.');

@@ -70,6 +70,49 @@ export default function OperasionalPage({ boot }: { boot: BootstrapData }) {
     <TriPanelWorkspace
       leftTitle="Tata Usaha & Operasional"
       rightTitle="Studio Naskah & Kepatuhan"
+      leftCollapsedIcons={
+        <>
+          {visibleTabs.map((item) => {
+            const Icon = item.icon
+            const isActive = active === item.id
+            return (
+              <button
+                key={`rail-${item.id}`}
+                type="button"
+                onClick={() => setTab(item.id)}
+                title={item.label}
+                className={cn(
+                  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition',
+                  isActive
+                    ? 'bg-teal-nos text-white'
+                    : 'bg-black/[0.04] text-[var(--muted)] hover:bg-teal-500/15 hover:text-teal-700 dark:bg-white/[0.06] dark:hover:text-teal-300',
+                )}
+              >
+                <Icon size={15} />
+              </button>
+            )
+          })}
+        </>
+      }
+      rightCollapsedIcons={
+        <>
+          {canMaster && (
+            <Link to="/master" title="Buku Induk & Klapper Siswa" className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 transition hover:bg-teal-nos hover:text-white dark:text-teal-300">
+              <Database size={15} />
+            </Link>
+          )}
+          {canSdm && (
+            <Link to="/sdm" title="HRIS PTK (DUK, KGB, Cuti)" className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 transition hover:bg-sky-500 hover:text-white dark:text-sky-300">
+              <Users size={15} />
+            </Link>
+          )}
+          {canHumas && (
+            <Link to="/humas" title="Legalisir & Alumni (IKAMA)" className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition hover:bg-amber-500 hover:text-white dark:text-amber-400">
+              <GraduationCap size={15} />
+            </Link>
+          )}
+        </>
+      }
       summaryTitle={isKemenag
         ? 'Tata Naskah Kemenag (EMIS 4.0) · Kode Arsip Otomatis'
         : 'Tata Naskah Kemendikdasmen (Dapodik 5774) · Kode Arsip Otomatis'}

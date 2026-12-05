@@ -107,7 +107,8 @@ class Rapor_wali_service
                 $payload = ['id_kelas' => $classId, 'sakit' => $sakit, 'izin' => $izin, 'alpa' => $alpa, 'catatan' => $note, 'sumber' => 'manual', 'updated_by' => (int)$user->id];
                 $this->assertDb($this->core->upsert('rapor_kehadiran', $where, $payload), 'Kehadiran rapor gagal disimpan.');
                 $prestasi = (array)($item['prestasi'] ?? []);
-                $prestasiPayload = array_merge($where, ['id_kelas' => $classId, 'ranking' => max(1, (int)($prestasi['ranking'] ?? 1)), 'deskripsi' => mb_substr(trim(strip_tags((string)($prestasi['deskripsi'] ?? ''))), 0, 100)]);
+                // Permendikbudristek No. 21/2022: class ranking is prohibited; store 0 for legacy column compatibility.
+                $prestasiPayload = array_merge($where, ['id_kelas' => $classId, 'ranking' => 0, 'deskripsi' => mb_substr(trim(strip_tags((string)($prestasi['deskripsi'] ?? ''))), 0, 100)]);
                 for ($i = 1; $i <= 3; $i++) { $prestasiPayload['p' . $i] = mb_substr(trim(strip_tags((string)($prestasi['p' . $i] ?? ''))), 0, 100); $prestasiPayload['p' . $i . '_desk'] = mb_substr(trim(strip_tags((string)($prestasi['p' . $i . '_desk'] ?? ''))), 0, 100); }
                 $this->assertDb($this->core->upsert('rapor_prestasi', $where, $prestasiPayload), 'Prestasi gagal disimpan.');
                 foreach ((array)($item['sikap'] ?? []) as $sikap) {
@@ -190,12 +191,15 @@ class Rapor_wali_service
         return ['saved' => $saved];
     }
 
-    protected function predikat(float $nilai, int $kkm): string
+    /**
+     * KKTP Interval Scale (Permendikbudristek No. 21/2022 — no rigid single KKM).
+     */
+    protected function predikat(float $nilai, int $_unused = 0): string
     {
-        if ($nilai < $kkm) return 'D';
-        $cMax = (int)floor($kkm + (100 - $kkm) / 3); if ($nilai <= $cMax) return 'C';
-        $bMin = $cMax + 1; $bMax = (int)floor($bMin + (100 - $bMin) / 2); if ($nilai <= $bMax) return 'B';
-        return 'A';
+        if ($nilai <= 40) return 'Belum Mencapai';
+        if ($nilai <= 60) return 'Perlu Bimbingan';
+        if ($nilai <= 80) return 'Cakap';
+        return 'Mahir';
     }
 
     protected function assertK13Access($user, int $classId, int $mapelId, bool $write = false): void

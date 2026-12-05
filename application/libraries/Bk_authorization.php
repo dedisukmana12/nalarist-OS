@@ -36,19 +36,23 @@ class Bk_authorization
         };
 
         $isStaff = $inGroup('guru') || $inGroup('bk') || $inGroup('kesiswaan');
-        $isTppkTeam = $inGroup('tim_tppk');
+        $isTppkTeam = $inGroup('tim_tppk') || $inGroup('tppk');
         $jabatanIds = $this->resolveJabatanIds($user);
         $jabatanId = $jabatanIds ? $this->primaryJabatan($jabatanIds) : 0;
         $isGuruBk = $inGroup('bk') || $isTppkTeam || in_array(3, $jabatanIds, true);
+        $isKepsek = in_array(1, $jabatanIds, true);
         $isLeadership = count(array_intersect($jabatanIds, [1, 2])) > 0;
-        $canAccess = $isAdmin || $isStaff || $isGuruBk || $isLeadership;
-        $canReadConfidential = $isAdmin || $isGuruBk || $isLeadership;
+        // UU PDP No. 27/2022 & Permendikdasmen 6/2026:
+        // Admin TI has ZERO DATA ACCESS to confidential BK counseling notes & TPPK vault.
+        // Only Guru BK / Tim TPPK and Kepala Sekolah (emergency/oversight) may read confidential records.
+        $canAccess = $isStaff || $isGuruBk || $isKepsek;
+        $canReadConfidential = $isGuruBk || $isKepsek;
 
         return [
             'can_access' => $canAccess,
             'can_read_confidential' => $canReadConfidential,
-            'can_write' => $isAdmin || $isGuruBk,
-            'can_delete' => $isAdmin || $isGuruBk,
+            'can_write' => $isGuruBk,
+            'can_delete' => false,
             'is_admin' => $isAdmin,
             'is_guru_bk' => $isGuruBk,
             'is_leadership' => $isLeadership,

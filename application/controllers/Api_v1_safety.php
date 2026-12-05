@@ -5,6 +5,7 @@ require_once __DIR__ . '/../libraries/Portal_exception.php';
 require_once __DIR__ . '/../libraries/Student_safety_service.php';
 require_once __DIR__ . '/../libraries/Portal_security.php';
 require_once __DIR__ . '/../libraries/Bk_authorization.php';
+require_once __DIR__ . '/../libraries/Pdp_crypto.php';
 
 class Api_v1_safety extends CI_Controller
 {
@@ -114,7 +115,7 @@ class Api_v1_safety extends CI_Controller
                 'ticket_code' => $ticketCode,
                 'reporter_user_id' => (int)$user->id,
                 'reporter_student_id' => $student ? (int)$student->id_siswa : null,
-                'category' => $category, 'summary' => $summary, 'is_anonymous' => $isAnonymous,
+                'category' => $category, 'summary' => Pdp_crypto::encrypt($summary), 'is_anonymous' => $isAnonymous,
                 'evidence_path' => $evidence['path_file'] ?? null, 'evidence_name' => $evidence['nama_file'] ?? null,
             ]);
             return ['id' => (int)$this->db->insert_id(), 'ticket_code' => $ticketCode, 'status' => 'investigasi'];
@@ -127,7 +128,11 @@ class Api_v1_safety extends CI_Controller
         $auth = $this->bk_auth->forUser($user);
         if (empty($auth['can_read_confidential'])) $this->sendError(403,'FORBIDDEN','Laporan TPPK rahasia hanya dapat diakses Guru BK, Tim TPPK berwenang, atau Admin.');
         $rows = $this->db->order_by('id','DESC')->limit(200)->get('safety_tppk_reports')->result();
-        foreach ($rows as $row) if ((int)$row->is_anonymous === 1) unset($row->reporter_user_id, $row->reporter_student_id);
+        foreach ($rows as $row) {
+            if ((int)$row->is_anonymous === 1) unset($row->reporter_user_id, $row->reporter_student_id);
+            if (isset($row->summary)) $row->summary = Pdp_crypto::decrypt((string)$row->summary);
+            if (isset($row->confidential_note)) $row->confidential_note = Pdp_crypto::decrypt((string)$row->confidential_note);
+        }
         $this->sendSuccess(['items' => $rows], 'Daftar laporan TPPK berhasil dimuat.');
     }
 
@@ -144,7 +149,8 @@ class Api_v1_safety extends CI_Controller
         if (!$this->db->get_where('safety_tppk_reports',['id'=>$id])->row()) $this->sendError(404,'NOT_FOUND','Laporan TPPK tidak ditemukan.');
         $update = ['status'=>$status,'assigned_to_user_id'=>(int)$user->id,'updated_at'=>date('Y-m-d H:i:s')];
         if (array_key_exists('confidential_note', $in)) {
-            $update['confidential_note'] = mb_substr(trim(strip_tags((string)$in['confidential_note'])), 0, 2000);
+            $cleanNote = mb_substr(trim(strip_tags((string)$in['confidential_note'])), 0, 2000);
+            $update['confidential_note'] = Pdp_crypto::encrypt($cleanNote);
         }
         $this->db->where('id',$id)->update('safety_tppk_reports',$update);
         $this->sendSuccess(['id'=>$id,'status'=>$status],'Status laporan TPPK diperbarui.');

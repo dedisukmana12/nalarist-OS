@@ -332,6 +332,60 @@ export default function HomeLauncherPage({ boot }: { boot: BootstrapData }) {
     <TriPanelWorkspace
       leftTitle="Konteks Hari Ini"
       rightTitle="Studio Cepat"
+      leftCollapsedIcons={
+        <>
+          <span
+            title={`Periode: ${periodText}`}
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-black/[0.04] text-[10px] font-bold text-[var(--muted)] dark:bg-white/[0.06]"
+          >
+            TP
+          </span>
+          {kpis && (
+            <Link
+              to="/eksekutif"
+              title={`GTK Hadir: ${kpis.gtk_hadir_hari_ini}/${kpis.total_guru}`}
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 transition hover:bg-teal-nos hover:text-white dark:text-teal-300"
+            >
+              <Users size={15} />
+            </Link>
+          )}
+          {ewsTop.length > 0 && (
+            <Link
+              to="/eksekutif"
+              title={`${ewsTop.length} siswa pada radar EWS`}
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition hover:bg-amber-500 hover:text-white dark:text-amber-400"
+            >
+              <AlertTriangle size={15} />
+            </Link>
+          )}
+          {canSettings && (
+            <Link
+              to="/pengaturan?tab=setup"
+              title={onboarding?.is_complete ? 'Setup awal tahun lengkap' : `Setup awal tahun (${onboarding?.percent ?? 0}%)`}
+              className="flex h-8 w-8 items-center justify-center rounded-xl bg-black/[0.04] text-[var(--muted)] transition hover:bg-black/10 hover:text-[var(--text)] dark:bg-white/[0.06]"
+            >
+              <CheckCircle2 size={15} />
+            </Link>
+          )}
+        </>
+      }
+      rightCollapsedIcons={
+        <>
+          {studioCards.map((card) => {
+            const Icon = card.icon
+            const cls = cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition hover:scale-105', card.accent)
+            return card.path ? (
+              <Link key={`rail-${card.id}`} to={card.path} title={card.label} className={cls}>
+                <Icon size={15} />
+              </Link>
+            ) : (
+              <button key={`rail-${card.id}`} type="button" onClick={card.onAction} title={card.label} className={cls}>
+                <Icon size={15} />
+              </button>
+            )
+          })}
+        </>
+      }
       summaryTitle={`Sapaan Pagi · ${roleLabel}`}
       summaryActions={
         <button

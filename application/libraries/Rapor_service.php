@@ -58,6 +58,10 @@ class Rapor_service
         $this->ensureColumn('rapor_admin_setting', 'is_vocational', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->ensureColumn('rapor_admin_setting', 'is_boarding', 'TINYINT(1) NOT NULL DEFAULT 0');
         $this->ensureColumn('rapor_admin_setting', 'kktp_mode', "VARCHAR(30) NOT NULL DEFAULT 'deskripsi_kriteria'");
+        $this->ensureColumn('rapor_admin_setting', 'unlock_expires_at', 'DATETIME NULL');
+        $this->ensureColumn('rapor_unlock_requests', 'unlock_expires_at', 'DATETIME NULL');
+        $this->ensureColumn('rapor_unlock_requests', 'waka_reviewed_by', 'INT NULL');
+        $this->ensureColumn('rapor_unlock_requests', 'waka_reviewed_at', 'DATETIME NULL');
         $this->ensureColumn('rapor_kikd', 'id_mapel', 'INT NULL');
         $this->ensureColumn('rapor_kikd', 'id_kelas', 'INT NULL');
         $this->ci->db->query("CREATE TABLE IF NOT EXISTS `rapor_unlock_requests` (
@@ -129,7 +133,7 @@ class Rapor_service
         $row = $this->ci->db->query('SELECT * FROM rapor_admin_setting WHERE id_tp=? AND id_smt=? LIMIT 1 FOR UPDATE', [$period['id_tp'], $period['id_smt']])->row();
         if (!$row) {
             $this->ci->db->insert('rapor_admin_setting', [
-                'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'kkm_tunggal' => 1, 'kkm' => 75,
+                'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'kkm_tunggal' => 0, 'kkm' => 0,
                 'bobot_ph' => 40, 'bobot_pts' => 20, 'bobot_pas' => 40, 'bobot_absen' => 0,
                 'bobot_km_sumatif' => 60, 'bobot_km_sas' => 40, 'nilai_dikunci' => 0,
             ]);
@@ -229,7 +233,7 @@ class Rapor_service
         $row = $this->ci->db->get_where('rapor_admin_setting', ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->row();
         if (!$row) {
             $this->ci->db->insert('rapor_admin_setting', [
-                'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'kkm_tunggal' => 1, 'kkm' => 75,
+                'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'kkm_tunggal' => 0, 'kkm' => 0,
                 'bobot_ph' => 40, 'bobot_pts' => 20, 'bobot_pas' => 40, 'bobot_absen' => 0,
                 'bobot_km_sumatif' => 60, 'bobot_km_sas' => 40, 'nilai_dikunci' => 0,
                 'institution_track' => 'auto', 'fase_a_narrative_only' => 0,
@@ -260,8 +264,8 @@ class Rapor_service
         if (!in_array($kktpMode, ['deskripsi_kriteria', 'rubrik', 'interval_nilai'], true)) $kktpMode = 'deskripsi_kriteria';
         $period = $this->auth->period();
         $payload = array_merge($weights, [
-            'kkm_tunggal' => !empty($input['kkm_tunggal']) ? 1 : 0,
-            'kkm' => max(0, min(100, (int)($input['kkm'] ?? 75))),
+            'kkm_tunggal' => 0,
+            'kkm' => 0,
             'tgl_rapor_akhir' => $this->cleanText($input['tgl_rapor_akhir'] ?? ''),
             'tgl_rapor_kelas_akhir' => $this->cleanText($input['tgl_rapor_kelas_akhir'] ?? ''),
             'tgl_rapor_pts' => $this->cleanText($input['tgl_rapor_pts'] ?? ''),
@@ -293,10 +297,19 @@ class Rapor_service
         return $this->ci->db->order_by('r.id', 'DESC')->limit(50)->get()->result();
     }
 
+    public function isUnlockExpired(?string $expiresAt): bool
+    {
+        if (!$expiresAt) return false;
+        $ts = strtotime($expiresAt);
+        return $ts !== false && $ts < time();
+    }
+
     public function createUnlockRequest($user, array $input): array
     {
         $reason = $this->cleanText($input['reason'] ?? '');
-        if (mb_strlen($reason) < 5) throw new Rapor_exception('Alasan permohonan buka kunci minimal 5 karakter.');
+        if (mb_strlen($reason) < 20) {
+            throw new Rapor_exception('Alasan permohonan buka kunci minimal 20 karakter untuk audit trail.', 422, 'VALIDATION_ERROR');
+        }
         $period = $this->auth->period();
         $classId = (int)($input['id_kelas'] ?? 0) ?: null;
         $mapelId = (int)($input['id_mapel'] ?? 0) ?: null;
@@ -323,29 +336,53 @@ class Rapor_service
 
     public function reviewUnlockRequest($user, array $input): array
     {
-        if (!$this->auth->globalManager($user)) throw new Rapor_exception('Hanya Admin/Kepala/Wakil yang dapat memproses permohonan buka kunci.', 403, 'FORBIDDEN');
         $id = $this->positiveInt($input['id'] ?? 0, 'Permohonan');
         $action = strtolower(trim((string)($input['action'] ?? '')));
-        if (!in_array($action, ['approve', 'reject'], true)) throw new Rapor_exception('Aksi review tidak valid (pilih approve atau reject).');
+        if (!in_array($action, ['waka_review', 'approve', 'reject'], true)) {
+            throw new Rapor_exception('Aksi review tidak valid (pilih waka_review, approve, atau reject).', 422, 'VALIDATION_ERROR');
+        }
+        $policy = $this->ci->api_policy ?? null;
+        if ($action === 'waka_review') {
+            $canReview = $policy ? $policy->can('rapor', 'unlock_review', $user) : $this->auth->globalManager($user);
+            if (!$canReview) throw new Rapor_exception('Hanya Waka Kurikulum yang dapat meninjau permohonan buka kunci.', 403, 'FORBIDDEN');
+        } else {
+            $canApprove = $policy ? $policy->can('rapor', 'unlock_approve', $user) : $this->auth->globalManager($user);
+            if (!$canApprove) throw new Rapor_exception('Hanya Kepala Sekolah yang dapat menyetujui/menolak buka kunci nilai.', 403, 'FORBIDDEN');
+        }
         $note = $this->cleanText($input['review_note'] ?? '');
         $autoUnlock = !array_key_exists('auto_unlock', $input) || !empty($input['auto_unlock']);
         $period = $this->auth->period();
         $req = $this->ci->db->get_where('rapor_unlock_requests', ['id' => $id, 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->row();
         if (!$req) throw new Rapor_exception('Permohonan buka kunci tidak ditemukan.', 404, 'NOT_FOUND');
-        if ($req->status !== 'pending') throw new Rapor_exception('Permohonan ini sudah diproses sebelumnya.', 409, 'ALREADY_REVIEWED');
-        $newStatus = $action === 'approve' ? 'approved' : 'rejected';
-        $this->transactional(function () use ($user, $id, $newStatus, $note, $autoUnlock) {
-            $this->assertDb((bool)$this->ci->db->where('id', $id)->update('rapor_unlock_requests', [
-                'status' => $newStatus, 'reviewed_by' => (int)$user->id,
-                'review_note' => $note !== '' ? $note : null, 'reviewed_at' => date('Y-m-d H:i:s'),
-            ]), 'Status permohonan gagal diperbarui.');
+        if (!in_array($req->status, ['pending', 'waka_reviewed'], true)) {
+            throw new Rapor_exception('Permohonan ini sudah diproses sebelumnya.', 409, 'ALREADY_REVIEWED');
+        }
+        $newStatus = $action === 'waka_review' ? 'waka_reviewed' : ($action === 'approve' ? 'approved' : 'rejected');
+        $expiresAt = $newStatus === 'approved' ? date('Y-m-d H:i:s', strtotime('+24 hours')) : null;
+        $this->transactional(function () use ($user, $id, $newStatus, $note, $autoUnlock, $expiresAt) {
+            $update = [
+                'status' => $newStatus,
+                'review_note' => $note !== '' ? $note : null,
+            ];
+            if ($newStatus === 'waka_reviewed') {
+                $update['waka_reviewed_by'] = (int)$user->id;
+                $update['waka_reviewed_at'] = date('Y-m-d H:i:s');
+            } else {
+                $update['reviewed_by'] = (int)$user->id;
+                $update['reviewed_at'] = date('Y-m-d H:i:s');
+                $update['unlock_expires_at'] = $expiresAt;
+            }
+            $this->assertDb((bool)$this->ci->db->where('id', $id)->update('rapor_unlock_requests', $update), 'Status permohonan gagal diperbarui.');
             if ($newStatus === 'approved' && $autoUnlock) {
                 $settings = $this->settingsLocked();
-                $this->assertDb((bool)$this->ci->db->where('id_setting', $settings['id_setting'])->update('rapor_admin_setting', ['nilai_dikunci' => 0]), 'Kunci nilai gagal dibuka.');
+                $this->assertDb((bool)$this->ci->db->where('id_setting', $settings['id_setting'])->update('rapor_admin_setting', [
+                    'nilai_dikunci' => 0,
+                    'unlock_expires_at' => $expiresAt,
+                ]), 'Kunci nilai gagal dibuka.');
             }
-            $this->audit($user, 'unlock_request', $id, 0, $newStatus, ['review_note' => $note, 'auto_unlock' => $autoUnlock]);
+            $this->audit($user, 'unlock_request', $id, 0, $newStatus, ['review_note' => $note, 'auto_unlock' => $autoUnlock, 'unlock_expires_at' => $expiresAt]);
         });
-        return ['id' => $id, 'status' => $newStatus, 'settings' => $this->settings()];
+        return ['id' => $id, 'status' => $newStatus, 'unlock_expires_at' => $expiresAt, 'settings' => $this->settings()];
     }
 
     public function setLock($user, bool $locked): array

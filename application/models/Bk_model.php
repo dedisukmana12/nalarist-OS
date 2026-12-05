@@ -76,6 +76,17 @@ class Bk_model extends CI_Model
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
 
+        // Ensure soft_archive columns exist on bk_konseling (UU PDP No. 27/2022)
+        foreach ([
+            'archived_at' => 'DATETIME NULL DEFAULT NULL',
+            'archived_by' => 'INT(11) NULL DEFAULT NULL',
+            'archive_reason' => 'VARCHAR(500) NULL DEFAULT NULL',
+        ] as $col => $def) {
+            if (!$this->db->query("SHOW COLUMNS FROM `bk_konseling` LIKE ?", [$col])->row()) {
+                $this->db->query("ALTER TABLE `bk_konseling` ADD COLUMN `{$col}` {$def}");
+            }
+        }
+
         // Seed default kategori prestasi jika masih kosong
         if ($this->db->count_all('bk_kategori_prestasi') == 0) {
             $defaults = [
@@ -197,12 +208,33 @@ class Bk_model extends CI_Model
     protected function decryptKonselingRow($row)
     {
         if (!$row || !is_object($row)) return $row;
-        foreach (['catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
+        foreach (['gejala_masalah', 'analisis_latar_belakang', 'tindakan_solusi', 'rencana_tindak_lanjut', 'catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
             if (property_exists($row, $col) && is_string($row->{$col})) {
                 $row->{$col} = $this->decryptField($row->{$col});
             }
         }
         return $row;
+    }
+
+    public function encryptKonselingPayload(array $data): array
+    {
+        foreach (['gejala_masalah', 'analisis_latar_belakang', 'tindakan_solusi', 'rencana_tindak_lanjut'] as $col) {
+            if (isset($data[$col]) && is_string($data[$col]) && $data[$col] !== '') {
+                $data[$col] = $this->encryptField($data[$col]);
+            }
+        }
+        return $data;
+    }
+
+    public function softArchiveKonseling(int $id, int $archivedBy, string $reason): bool
+    {
+        $this->db->where('id', $id);
+        return (bool)$this->db->update('bk_konseling', [
+            'status_kasus' => 'tuntas_selesai',
+            'archived_at' => date('Y-m-d H:i:s'),
+            'archived_by' => $archivedBy,
+            'archive_reason' => mb_substr(trim($reason), 0, 500),
+        ]);
     }
 
     public function getKonselingList($idGuruBk = null, $idSiswa = null, $canViewConfidential = false, $limit = 100)
@@ -267,11 +299,7 @@ class Bk_model extends CI_Model
     public function saveKonseling($data)
     {
         if (!empty($data['is_rahasia'])) {
-            foreach (['catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
-                if (isset($data[$col]) && is_string($data[$col]) && $data[$col] !== '') {
-                    $data[$col] = $this->encryptField($data[$col]);
-                }
-            }
+            $data = $this->encryptKonselingPayload($data);
         }
         if (!empty($data['id'])) {
             $id = $data['id'];

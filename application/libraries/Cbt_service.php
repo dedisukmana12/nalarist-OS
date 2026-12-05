@@ -567,9 +567,16 @@ class Cbt_service
             if ($type < 1 || $type > 5) throw new Cbt_exception('Jenis soal harus 1-5.');
             $number = $this->positiveInt($input['nomor_soal'] ?? 0, 'Nomor soal'); $text = $this->cleanHtml($input['soal'] ?? '');
             if ($text === '') throw new Cbt_exception('Teks soal wajib diisi.');
+            $tpId = trim((string)($input['tujuan_pembelajaran_id'] ?? ($input['tp_kode'] ?? '')));
+            if ($tpId === '') {
+                throw new Cbt_exception('Tujuan Pembelajaran (tujuan_pembelajaran_id) wajib diisi — dilarang membuat soal yatim tanpa ikatan TP.', 422, 'MISSING_TUJUAN_PEMBELAJARAN');
+            }
+            if (!$this->ci->db->query("SHOW COLUMNS FROM `cbt_soal` LIKE 'tujuan_pembelajaran_id'")->row()) {
+                $this->ci->db->query("ALTER TABLE `cbt_soal` ADD COLUMN `tujuan_pembelajaran_id` VARCHAR(64) NULL");
+            }
             $duplicate = $this->ci->db->from('cbt_soal')->where('bank_id', $bankId)->where('jenis', $type)->where('nomor_soal', $number); if ($id > 0) $duplicate->where('id_soal !=', $id);
             if ($duplicate->get()->row()) throw new Cbt_exception('Nomor soal sudah digunakan pada jenis ini.', 409, 'DUPLICATE');
-            $payload = ['bank_id' => $bankId, 'mapel_id' => (int)$bank->bank_mapel_id, 'jenis' => $type, 'nomor_soal' => $number, 'soal' => $text, 'jawaban' => $this->normalizeAnswerForType($type, $input['jawaban'] ?? ''), 'created_on' => time(), 'updated_on' => time(), 'tampilkan' => !empty($input['tampilkan']) ? 1 : 0, 'deskripsi' => $this->cleanHtml($input['deskripsi'] ?? ''), 'kesulitan' => max(1, min(10, (int)($input['kesulitan'] ?? 1))), 'timer' => !empty($input['timer']) ? 1 : 0, 'timer_menit' => max(0, (int)($input['timer_menit'] ?? 0))];
+            $payload = ['bank_id' => $bankId, 'mapel_id' => (int)$bank->bank_mapel_id, 'tujuan_pembelajaran_id' => mb_substr($tpId, 0, 64), 'jenis' => $type, 'nomor_soal' => $number, 'soal' => $text, 'jawaban' => $this->normalizeAnswerForType($type, $input['jawaban'] ?? ''), 'created_on' => time(), 'updated_on' => time(), 'tampilkan' => !empty($input['tampilkan']) ? 1 : 0, 'deskripsi' => $this->cleanHtml($input['deskripsi'] ?? ''), 'kesulitan' => max(1, min(10, (int)($input['kesulitan'] ?? 1))), 'timer' => !empty($input['timer']) ? 1 : 0, 'timer_menit' => max(0, (int)($input['timer_menit'] ?? 0))];
             foreach (['a', 'b', 'c', 'd', 'e'] as $letter) $payload['opsi_' . $letter] = $this->cleanHtml($input['opsi_' . $letter] ?? '');
             if (in_array($type, [1, 2], true)) {
                 if ($payload['opsi_a'] === '' || $payload['opsi_b'] === '' || $payload['jawaban'] === '') throw new Cbt_exception('Opsi A/B dan jawaban benar wajib diisi.');

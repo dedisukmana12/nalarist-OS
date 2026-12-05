@@ -316,14 +316,31 @@ class Keuangan_institution_service
             $description = trim((string)($input['uraian'] ?? ''));
             if ($description === '') throw new Keuangan_exception('Uraian transaksi BKU wajib diisi.');
             $sources = ['BOS', 'BOP', 'Komite', 'Yayasan', 'Hibah', 'Lainnya'];
+            $sumberDana = in_array($input['sumber_dana'] ?? '', $sources, true) ? $input['sumber_dana'] : 'BOS';
             $rkasId = (int)($input['id_rkas'] ?? 0) ?: null;
             if ($type === 'masuk' && $rkasId) throw new Keuangan_exception('Transaksi masuk tidak perlu dirujuk ke RKAS pengeluaran.');
             if ($rkasId) {
                 $rkas = $this->lock('keu_rkas_anggaran', $rkasId, 'RKAS');
                 if ((int)$rkas->tahun_anggaran !== $year) throw new Keuangan_exception('Tahun RKAS tidak sesuai dengan tanggal BKU.');
+                // PMA No. 16/2020 & Permendikbud 75/2016: Anti Double Funding BOSP vs Kas Komite
+                if ($sumberDana === 'Komite' && in_array(strtoupper((string)$rkas->sumber_dana), ['BOS', 'BOSP', 'BOP'], true)) {
+                    throw new Keuangan_exception('Anti Double Funding (PMA 16/2020): pos kegiatan yang sudah didanai BOSP/BOS tidak boleh dibebankan ke Kas Komite.', 422, 'DOUBLE_FUNDING_BLOCKED');
+                }
                 $used = (int)($this->ci->db->select_sum('nominal', 'total')->from('keu_bku_transaksi')
                     ->where('id_rkas', $rkasId)->where('jenis', 'keluar')->where_in('status_approval', ['menunggu', 'disetujui'])->get()->row()->total ?? 0);
                 if ($used + $amount > (int)$rkas->pagu_anggaran) throw new Keuangan_exception('Pagu RKAS tidak mencukupi untuk transaksi ini.', 422, 'BUDGET_EXCEEDED');
+            }
+            if ($type === 'keluar' && $sumberDana === 'Komite') {
+                $bospDuplicate = $this->ci->db->from('keu_bku_transaksi')
+                    ->where('tahun_anggaran', $year)
+                    ->where('jenis', 'keluar')
+                    ->where_in('sumber_dana', ['BOS', 'BOSP', 'BOP'])
+                    ->where('LOWER(uraian)', mb_strtolower($description))
+                    ->where_in('status_approval', ['menunggu', 'disetujui'])
+                    ->get()->row();
+                if ($bospDuplicate) {
+                    throw new Keuangan_exception('Anti Double Funding (PMA 16/2020): kegiatan "' . $description . '" sudah didanai BOSP/BOS pada tahun anggaran berjalan dan dilarang dibebankan ganda ke Kas Komite.', 422, 'DOUBLE_FUNDING_BLOCKED');
+                }
             }
             $tax = ($type === 'keluar' && !empty($input['hitung_pajak']))
                 ? $this->calculateSpjTax($amount, [
@@ -336,11 +353,12 @@ class Keuangan_institution_service
                     'jenis_belanja' => 'barang',
                     'punya_npwp' => 1,
                     'pajak_ppn' => 0, 'pajak_pph21' => 0, 'pajak_pph22' => 0, 'pajak_pph23' => 0,
-                    'bea_meterai' => 0, 'total_pajak' => 0, 'nominal_bersih' => $amount,
+                    'bea_meterai' => ($type === 'keluar' && $amount > 5000000) ? 10000 : 0,
+                    'total_pajak' => 0, 'nominal_bersih' => $amount,
                 ];
             $payload = [
                 'tahun_anggaran' => $year, 'tanggal' => $date, 'jenis' => $type, 'id_rkas' => $rkasId,
-                'sumber_dana' => in_array($input['sumber_dana'] ?? '', $sources, true) ? $input['sumber_dana'] : 'BOS',
+                'sumber_dana' => $sumberDana,
                 'kategori_beban' => trim((string)($input['kategori_beban'] ?? 'Operasional')),
                 'nomor_bukti' => trim((string)($input['nomor_bukti'] ?? '')) ?: ('BKU-' . date('Ymd-His') . '-' . strtoupper(bin2hex(random_bytes(2)))),
                 'uraian' => $description, 'nominal' => $amount,

@@ -40,7 +40,7 @@ export function TriPanelWorkspace({
   const [summaryCollapsed, setSummaryCollapsed] = useState(false)
 
   return (
-    <div className="relative flex min-h-[calc(100vh-112px)] w-full flex-col gap-3 lg:flex-row">
+    <div className="relative flex min-h-[calc(100vh-88px)] w-full flex-col gap-3 lg:h-[calc(100vh-88px)] lg:flex-row lg:overflow-hidden">
       {/* Mobile Panel Toggles */}
       {(leftContent || rightContent) && (
         <div className="flex items-center justify-between gap-2 lg:hidden">
@@ -71,7 +71,7 @@ export function TriPanelWorkspace({
       {leftContent && (
         <aside
           className={cn(
-            'hidden shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 lg:flex',
+            'hidden shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 lg:flex lg:h-full',
             leftOpen ? 'w-[280px]' : 'w-12 items-center',
           )}
         >
@@ -88,15 +88,15 @@ export function TriPanelWorkspace({
             </button>
           </div>
           {leftOpen ? (
-            <div className="flex-1 overflow-y-auto p-3.5">{leftContent}</div>
+            <div className="nos-scroll flex-1 overflow-y-auto p-3.5">{leftContent}</div>
           ) : (
-            <div className="flex flex-col items-center gap-2 py-3">{leftCollapsedIcons}</div>
+            <div className="nos-scroll flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">{leftCollapsedIcons}</div>
           )}
         </aside>
       )}
 
       {/* Center Panel (NotebookLM Rounded Card) */}
-      <section className="flex min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)]">
+      <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] lg:h-full">
         {summaryCard && (
           <div className="border-b border-[var(--border)] bg-black/[0.015] px-4 py-3 dark:bg-white/[0.02]">
             <div className="flex items-center justify-between gap-2">
@@ -115,12 +115,12 @@ export function TriPanelWorkspace({
               </div>
             </div>
             {!summaryCollapsed && (
-              <div className="mt-2 max-h-[24vh] overflow-y-auto">{summaryCard}</div>
+              <div className="nos-scroll mt-2 max-h-[24vh] overflow-y-auto">{summaryCard}</div>
             )}
           </div>
         )}
 
-        <div className="flex-1 overflow-y-auto p-4 md:p-5">{children}</div>
+        <div className="nos-scroll flex-1 overflow-y-auto p-4 md:p-5">{children}</div>
 
         {promptBar && (
           <div className="border-t border-[var(--border)] bg-[var(--surface)] px-4 py-3">
@@ -133,7 +133,7 @@ export function TriPanelWorkspace({
       {rightContent && (
         <aside
           className={cn(
-            'hidden shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 lg:flex',
+            'hidden shrink-0 flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--surface)] transition-all duration-200 lg:flex lg:h-full',
             rightOpen ? 'w-[300px]' : 'w-12 items-center',
           )}
         >
@@ -150,9 +150,9 @@ export function TriPanelWorkspace({
             </button>
           </div>
           {rightOpen ? (
-            <div className="flex-1 overflow-y-auto p-3.5">{rightContent}</div>
+            <div className="nos-scroll flex-1 overflow-y-auto p-3.5">{rightContent}</div>
           ) : (
-            <div className="flex flex-col items-center gap-2 py-3">{rightCollapsedIcons}</div>
+            <div className="nos-scroll flex flex-1 flex-col items-center gap-2 overflow-y-auto py-3">{rightCollapsedIcons}</div>
           )}
         </aside>
       )}

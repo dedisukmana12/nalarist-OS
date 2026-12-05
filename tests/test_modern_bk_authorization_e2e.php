@@ -22,7 +22,8 @@ $noteIds = [];
 $cookieFiles = [];
 $matrix = [];
 
-$env = parse_ini_file('/var/www/nos/.env');
+require_once __DIR__ . '/helpers/env_loader.php';
+$env = load_nos_env('/var/www/nos/.env');
 $dbUser = $env['NOS_DB_USER'] ?? 'nos_app';
 $dbPass = $env['NOS_DB_PASS'] ?? '';
 $pdoDemo = new PDO('mysql:host=localhost;dbname=nos_t_demo', $dbUser, $dbPass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);

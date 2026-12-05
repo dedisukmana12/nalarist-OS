@@ -315,6 +315,53 @@ export default function BkPage({ boot }: { boot: BootstrapData }) {
       <TriPanelWorkspace
         leftTitle="2 Zona · BK & Brankas TPPK"
         rightTitle="Studio Layanan & Kepatuhan"
+        leftCollapsedIcons={
+          <>
+            <button type="button" onClick={() => setTab('konseling')} title="Catatan Konseling" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'konseling' ? 'bg-teal-nos text-white' : 'bg-black/[0.04] text-[var(--muted)] hover:text-[var(--text)] dark:bg-white/[0.06]')}>
+              <ClipboardList size={15} />
+            </button>
+            <button type="button" onClick={() => setTab('kedisiplinan')} title="Pembinaan Restoratif" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'kedisiplinan' ? 'bg-teal-nos text-white' : 'bg-black/[0.04] text-[var(--muted)] hover:text-[var(--text)] dark:bg-white/[0.06]')}>
+              <HeartHandshake size={15} />
+            </button>
+            <button type="button" onClick={() => setTab('prestasi')} title="Prestasi & Talenta" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'prestasi' ? 'bg-teal-nos text-white' : 'bg-black/[0.04] text-[var(--muted)] hover:text-[var(--text)] dark:bg-white/[0.06]')}>
+              <Award size={15} />
+            </button>
+            {canTppkVault && (
+              <>
+                <button type="button" onClick={() => setTab('sos')} title="Sinyal Darurat NOS SOS" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'sos' ? 'bg-red-600 text-white' : 'bg-red-500/10 text-red-600 dark:text-red-400')}>
+                  <Siren size={15} />
+                </button>
+                <button type="button" onClick={() => setTab('tppk')} title="Tiket Rahasia TPPK" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'tppk' ? 'bg-red-600 text-white' : 'bg-red-500/10 text-red-600 dark:text-red-400')}>
+                  <ShieldAlert size={15} />
+                </button>
+              </>
+            )}
+            {canPtkVault && (
+              <button type="button" onClick={() => setTab('ptk')} title="Perlindungan PTK" className={cn('flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition', activeTab === 'ptk' ? 'bg-red-600 text-white' : 'bg-red-500/10 text-red-600 dark:text-red-400')}>
+                <Shield size={15} />
+              </button>
+            )}
+          </>
+        }
+        rightCollapsedIcons={
+          <>
+            {canWrite && (
+              <button type="button" onClick={() => { setForm(emptyCatatan()); setFormOpen(true) }} title="Buat Catatan Konseling" className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-nos text-white transition hover:bg-teal-700">
+                <Plus size={15} />
+              </button>
+            )}
+            {canWrite && (
+              <button type="button" onClick={() => openPrestasi()} title="Catat Prestasi" className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300">
+                <Award size={15} />
+              </button>
+            )}
+            {aiAvailable && (
+              <button type="button" onClick={() => setAiOpen(true)} title="AI Advisor BK (Anonim)" className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 transition hover:bg-teal-nos hover:text-white dark:text-teal-300">
+                <Bot size={15} />
+              </button>
+            )}
+          </>
+        }
         summaryTitle={isZone2
           ? 'ZONA SENS (Sangat Terbatas) · Brankas TPPK & Perlindungan PTK'
           : 'Zona 1 · Koneksi Sebelum Koreksi (Pendekatan Empatik & Restoratif)'}

@@ -137,7 +137,8 @@ export default function KurikulumPage({ boot }: { boot: BootstrapData }) {
 
     switch (activeTab) {
       case 'cp':
-        return <CpBankTab canManage={canManage} />
+        // Kepka BSKAP 046/2025: Canonical CP text is strictly read-only.
+        return <CpBankTab canManage={false} />
       case 'perangkat':
         return canTeach ? <PerangkatTab canManage={canManage} guruId={data.guru_id} /> : <OverviewTab data={data} canManage={canManage} onOpenPerangkat={() => setTab('perangkat', 2)} />
       case 'dokumen':
@@ -178,6 +179,61 @@ export default function KurikulumPage({ boot }: { boot: BootstrapData }) {
     <TriPanelWorkspace
       leftTitle="Rantai 13 Tahap & Kurikulum"
       rightTitle="Studio Dokumen & Kepatuhan"
+      leftCollapsedIcons={
+        <>
+          {PEDAGOGICAL_13_STAGES.map((stage) => {
+            const isActive = stage.tab === activeTab && activeStageNum === stage.num
+            const cls = cn(
+              'flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-[10px] font-bold transition',
+              isActive
+                ? 'bg-teal-nos text-white'
+                : 'bg-black/[0.05] text-[var(--muted)] hover:bg-teal-500/15 hover:text-teal-700 dark:bg-white/[0.08] dark:hover:text-teal-300',
+            )
+            return stage.externalPath ? (
+              <Link key={`rail-${stage.num}`} to={stage.externalPath} title={`${stage.num}. ${stage.label}`} className={cls}>
+                {stage.num}
+              </Link>
+            ) : (
+              <button
+                key={`rail-${stage.num}`}
+                type="button"
+                disabled={stage.tab === 'perangkat' && !canTeach}
+                onClick={() => stage.tab && setTab(stage.tab, stage.num)}
+                title={`${stage.num}. ${stage.label}`}
+                className={cls}
+              >
+                {stage.num}
+              </button>
+            )
+          })}
+        </>
+      }
+      rightCollapsedIcons={
+        <>
+          <button
+            type="button"
+            onClick={() => download('/kurikulum/export-docx')}
+            title="Ekspor Dokumen Kurikulum (DOCX)"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-nos text-white transition hover:bg-teal-700"
+          >
+            <Download size={15} />
+          </button>
+          <Link
+            to="/cbt"
+            title="Lanjut Tahap 8–9 · CBT & Kisi-Kisi"
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 transition hover:bg-sky-500 hover:text-white dark:text-sky-300"
+          >
+            <MonitorCheck size={15} />
+          </Link>
+          <Link
+            to="/rapor"
+            title="Lanjut Tahap 10–13 · Nilai & Rapor"
+            className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-600 transition hover:bg-emerald-600 hover:text-white dark:text-emerald-300"
+          >
+            <Award size={15} />
+          </Link>
+        </>
+      }
       summaryTitle={isKemenag
         ? 'Mode Kemenag · KMA 1503/2025 (Panca Cinta & P5RA)'
         : 'Mode Kemendikdasmen · Permendikdasmen 13/2025 (Deep Learning & 8DPL)'}

@@ -345,6 +345,20 @@ class Cbt_pelaksanaan_service
     public function generateRekap($user, int $scheduleId): array
     {
         $this->auth->assertResultAccess($user, $scheduleId);
+        // SE Menkominfo No. 9/2023 (Human-in-the-Loop): block transfer if any essay is still PENDING_TEACHER_APPROVAL
+        if ($this->ci->db->query("SHOW COLUMNS FROM `cbt_soal_siswa` LIKE 'approval_status'")->row()) {
+            $pendingCount = (int)$this->ci->db->from('cbt_soal_siswa')
+                ->where('id_jadwal', $scheduleId)
+                ->where('approval_status', 'PENDING_TEACHER_APPROVAL')
+                ->count_all_results();
+            if ($pendingCount > 0) {
+                throw new Cbt_exception(
+                    "Terdapat {$pendingCount} jawaban esai berstatus PENDING_TEACHER_APPROVAL yang wajib disahkan guru (hitl_approve) sebelum masuk rekap/rapor.",
+                    422,
+                    'PENDING_TEACHER_APPROVAL'
+                );
+            }
+        }
         return $this->transactional(function () use ($scheduleId) {
             $schedule = $this->scheduleLocked($scheduleId); $bank = $this->auth->bank((int)$schedule->id_bank); $mapel = $this->ci->db->get_where('master_mapel', ['id_mapel' => (int)$bank->bank_mapel_id])->row(); $guru = $this->ci->db->get_where('master_guru', ['id_guru' => (int)$bank->bank_guru_id])->row(); $type = $this->ci->db->get_where('cbt_jenis', ['id_jenis' => (int)$schedule->id_jenis])->row();
             $this->ci->db->where('id_jadwal', $scheduleId)->delete('cbt_rekap_nilai'); $this->ci->db->where('id_jadwal', (string)$scheduleId)->delete('cbt_rekap');

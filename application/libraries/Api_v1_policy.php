@@ -314,7 +314,8 @@ class Api_v1_policy
 
             case 'kesiswaan':
                 if ($ability === 'tppk_confidential') {
-                    return $isAdmin || $isKepsek || $inGroup('tppk') || $inGroup('bk');
+                    // Permendikdasmen 6/2026 & UU PDP 27/2022: Admin TI has ZERO DATA ACCESS to TPPK vault.
+                    return $isKepsek || $inGroup('tppk') || $inGroup('tim_tppk') || $inGroup('bk');
                 }
                 if ($ability === 'ptk_protection') {
                     return $isAdmin || $isKepsek || $inGroup('satgas_ptk') || $inGroup('guru');

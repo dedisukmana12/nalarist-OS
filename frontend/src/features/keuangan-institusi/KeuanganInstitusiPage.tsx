@@ -91,6 +91,50 @@ export default function KeuanganInstitusiPage({ boot }: { boot: BootstrapData })
     <TriPanelWorkspace
       leftTitle="Saldo, Periode & Buku"
       rightTitle="Studio Audit & Pajak PMK 58"
+      leftCollapsedIcons={
+        <>
+          {navItems.map((item) => {
+            const Icon = item.icon
+            const active = activeTab === item.key
+            return (
+              <button
+                key={`rail-${item.key}`}
+                type="button"
+                onClick={() => setTab(item.key)}
+                title={item.label}
+                className={cn(
+                  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl transition',
+                  active
+                    ? 'bg-teal-nos text-white'
+                    : 'bg-black/[0.04] text-[var(--muted)] hover:bg-teal-500/15 hover:text-teal-700 dark:bg-white/[0.06] dark:hover:text-teal-300',
+                )}
+              >
+                <Icon size={15} />
+              </button>
+            )
+          })}
+        </>
+      }
+      rightCollapsedIcons={
+        <>
+          <button
+            type="button"
+            onClick={() => setTab('pajak')}
+            title="Buku Pembantu Pajak PMK 58"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-teal-500/10 text-teal-700 transition hover:bg-teal-nos hover:text-white dark:text-teal-300"
+          >
+            <Receipt size={15} />
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('bku')}
+            title="Buku Kas Umum (BKU)"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 transition hover:bg-amber-500 hover:text-white dark:text-amber-400"
+          >
+            <BookOpenCheck size={15} />
+          </button>
+        </>
+      }
       summaryTitle={`${data.coa?.label ?? 'Dual-COA BOSP'} · Periode ${month} (TA ${year})`}
       summaryActions={
         <div className="flex items-center gap-1.5">
