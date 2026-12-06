@@ -290,6 +290,7 @@ class Ppdb_model extends CI_Model
         $peserta = $this->db->get_where('ppdb_peserta', ['id' => (int)$pesertaId])->row();
         if (!$peserta) return ['status' => false, 'message' => 'Data calon siswa tidak ditemukan.'];
         if ($peserta->status_kelulusan !== 'lulus') return ['status' => false, 'message' => 'Hanya peserta dengan status LULUS yang dapat dipromosikan.'];
+        if (!in_array($peserta->status_bayar, ['lunas', 'gratis'], true)) return ['status' => false, 'message' => 'Pembayaran pendaftaran peserta belum lunas/terverifikasi.'];
         if (!empty($peserta->id_siswa_migrasi)) return ['status' => false, 'message' => 'Peserta ini sudah pernah dipromosikan sebelumnya.'];
 
         $this->db->trans_start();

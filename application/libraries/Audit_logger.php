@@ -76,13 +76,16 @@ class Audit_logger
             $school_id = (int)$this->ci->session->userdata('school_id') ?: 0;
         }
 
-        // Fallback for school_id
+        // Fallback for school_id: resolve from nos_saas_master.saas_tenants (never let a failed lookup break the caller)
         if ($school_id === 0 && defined('NOS_TENANT_CODE')) {
-            // Try to get school_id from master database
-            $master = $this->ci->load->database('nos_saas_master', TRUE);
-            $row = $master->get_where('schools', ['kode' => NOS_TENANT_CODE])->row();
-            if ($row) {
-                $school_id = (int)$row->id;
+            try {
+                $master = $this->ci->load->database('nos_saas_master', TRUE);
+                $row = $master->get_where('saas_tenants', ['kode_tenant' => NOS_TENANT_CODE])->row();
+                if ($row && isset($row->id)) {
+                    $school_id = (int)$row->id;
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'Audit_logger: tenant lookup failed: ' . $e->getMessage());
             }
         }
 
