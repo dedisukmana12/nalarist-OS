@@ -752,4 +752,82 @@ class Api_v1_users extends CI_Controller
         $this->alumni->deleteAlumniUser($id);
         $this->sendSuccess(['id' => $id], 'Profil alumni berhasil dihapus.');
     }
+
+    /* ---- Universal Dynamic RBAC Checklist Management ---- */
+
+    public function rbacData()
+    {
+        $this->requirePermission('users', 'manage');
+        $this->load->library('Nos_authorization', null, 'nos_auth');
+        if (!$this->nos_auth->schemaReady()) {
+            $this->sendSuccess([
+                'ready' => false,
+                'catalog' => \Nos_rbac_schema::CATALOG,
+                'platform_locked' => \Nos_rbac_schema::PLATFORM_LOCKED,
+                'roles' => [],
+                'assignments' => [],
+                'users' => [],
+            ]);
+            return;
+        }
+        $users = $this->db->select('id, username, first_name, last_name')->from('users')->where('active', 1)->order_by('first_name')->limit(300)->get()->result_array();
+        $this->sendSuccess([
+            'ready' => true,
+            'catalog' => \Nos_rbac_schema::CATALOG,
+            'platform_locked' => \Nos_rbac_schema::PLATFORM_LOCKED,
+            'roles' => $this->nos_auth->listRoles(),
+            'assignments' => $this->nos_auth->listAssignments(),
+            'users' => $users,
+        ]);
+    }
+
+    public function rbacSaveRole()
+    {
+        $actor = $this->requirePostPermission('users', 'manage');
+        $this->load->library('Nos_authorization', null, 'nos_auth');
+        if (!$this->nos_auth->schemaReady()) $this->sendError(409, 'RBAC_NOT_MIGRATED', 'Tabel RBAC universal belum dimigrasi.');
+        $in = $this->getJsonInput();
+        $roleId = (int)($in['id'] ?? 0);
+        $res = $this->nos_auth->saveRole(
+            (int)$actor->id,
+            $roleId > 0 ? $roleId : null,
+            (string)($in['code'] ?? ''),
+            (string)($in['name'] ?? ''),
+            (string)($in['description'] ?? ''),
+            is_array($in['permissions'] ?? null) ? $in['permissions'] : []
+        );
+        if (empty($res['ok'])) $this->sendError((int)$res['http'], (string)$res['code'], (string)$res['message']);
+        $this->sendSuccess(['id' => $res['id']], 'Checklist izin peran berhasil disimpan.');
+    }
+
+    public function rbacAssign()
+    {
+        $actor = $this->requirePostPermission('users', 'manage');
+        $this->load->library('Nos_authorization', null, 'nos_auth');
+        if (!$this->nos_auth->schemaReady()) $this->sendError(409, 'RBAC_NOT_MIGRATED', 'Tabel RBAC universal belum dimigrasi.');
+        $in = $this->getJsonInput();
+        $res = $this->nos_auth->assign(
+            (int)$actor->id,
+            (int)($in['user_id'] ?? 0),
+            (int)($in['role_id'] ?? 0),
+            (int)($in['id_tp'] ?? 0),
+            (string)($in['scope_type'] ?? 'global'),
+            !empty($in['scope_id']) ? (int)$in['scope_id'] : null,
+            !empty($in['valid_from']) ? (string)$in['valid_from'] : null,
+            !empty($in['valid_until']) ? (string)$in['valid_until'] : null
+        );
+        if (empty($res['ok'])) $this->sendError((int)$res['http'], (string)$res['code'], (string)$res['message']);
+        $this->sendSuccess(['id' => $res['id']], 'Penugasan peran dinamis berhasil disimpan.');
+    }
+
+    public function rbacRevoke()
+    {
+        $actor = $this->requirePostPermission('users', 'manage');
+        $this->load->library('Nos_authorization', null, 'nos_auth');
+        if (!$this->nos_auth->schemaReady()) $this->sendError(409, 'RBAC_NOT_MIGRATED', 'Tabel RBAC universal belum dimigrasi.');
+        $in = $this->getJsonInput();
+        $res = $this->nos_auth->revoke((int)$actor->id, (int)($in['assignment_id'] ?? 0), (string)($in['reason'] ?? ''));
+        if (empty($res['ok'])) $this->sendError((int)$res['http'], (string)$res['code'], (string)$res['message']);
+        $this->sendSuccess([], 'Penugasan peran berhasil dicabut.');
+    }
 }

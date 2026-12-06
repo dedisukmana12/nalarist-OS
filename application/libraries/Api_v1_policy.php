@@ -210,6 +210,14 @@ class Api_v1_policy
             return false;
         }
 
+        // Dynamic tenant-configured RBAC checklist (Nos_authorization) — never overrides platform compliance invariants.
+        if (!isset($this->ci->nos_auth)) {
+            $this->ci->load->library('Nos_authorization', null, 'nos_auth');
+        }
+        if ($this->ci->nos_auth->hasDynamicPermission((int)$user->id, $module, $ability)) {
+            return true;
+        }
+
         $groups = $context['groups'];
         $jabatanIds = array_map('intval', $context['jabatan_ids'] ?? []);
         $isAdmin = (bool)$context['is_admin'];

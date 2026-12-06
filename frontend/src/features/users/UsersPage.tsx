@@ -14,8 +14,9 @@ import {
   AlumniDialog, GenerateResultDialog, ParentDialog, UserFormDialog,
   type AlumniRow, type ChildItem, type GenerateResult, type GroupItem, type UserRow,
 } from './UsersDialogs'
+import RbacChecklistPanel from './RbacChecklistPanel'
 
-type Tab = 'all' | 'guru' | 'siswa' | 'orangtua' | 'alumni'
+type Tab = 'all' | 'guru' | 'siswa' | 'orangtua' | 'alumni' | 'rbac'
 interface UsersOverview {
   stats: { total_users: number; active_users: number; inactive_users: number; by_role: { admin: number; guru_staff: number; siswa: number; orangtua: number }; alumni: { total_alumni: number; total_verified: number; total_active: number; total_blocked: number; total_linked: number } }
   groups: GroupItem[]; items: UserRow[]
@@ -41,7 +42,7 @@ type ConfirmAction =
   | { type: 'unlink-child'; user: UserRow; child: ChildItem }
 
 const roleTone = (name: string): 'danger' | 'info' | 'success' | 'warning' | 'neutral' => name === 'admin' ? 'danger' : ['guru', 'kesiswaan', 'bk', 'bendahara'].includes(name) ? 'info' : name === 'siswa' ? 'success' : name === 'orangtua' ? 'warning' : 'neutral'
-const tabLabels: Record<Tab, string> = { all: 'Semua / Staf & Admin', guru: 'Akun Guru', siswa: 'Akun Siswa', orangtua: 'Akun Orang Tua', alumni: 'Akun Alumni' }
+const tabLabels: Record<Tab, string> = { all: 'Semua / Staf & Admin', guru: 'Akun Guru', siswa: 'Akun Siswa', orangtua: 'Akun Orang Tua', alumni: 'Akun Alumni', rbac: 'Checklist Hak Akses' }
 
 export default function UsersPage({ boot }: { boot: BootstrapData }) {
   const qc = useQueryClient(); const { toast } = useToast()
@@ -198,8 +199,9 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
     { id: 'siswa', label: 'Akun Siswa', description: 'Kelola akun portal siswa dan CBT.', icon: UserCheck, badge: usersPayload?.stats.by_role.siswa },
     { id: 'orangtua', label: 'Akun Orang Tua', description: 'Kelola akun wali murid dan relasi anak.', icon: KeyRound, badge: usersPayload?.stats.by_role.orangtua },
     { id: 'alumni', label: 'Akun Alumni', description: 'Kelola profil, verifikasi, dan akses alumni.', icon: ShieldCheck, badge: usersPayload?.stats.alumni.total_alumni },
+    { id: 'rbac', label: 'Checklist Hak Akses', description: 'Atur centang izin fitur per peran & tugaskan peran sementara.', icon: ShieldCheck },
   ]
-  const actions = showWorkspace ? <>
+  const actions = showWorkspace && tab !== 'rbac' ? <>
     <Button size="sm" variant="outline" onClick={() => tab === 'alumni' ? alumniQ.refetch() : usersQ.refetch()} disabled={tab === 'alumni' ? alumniQ.isFetching : usersQ.isFetching}><RefreshCw size={13} /> Muat Ulang</Button>
     {tab === 'orangtua' ? <Button size="sm" onClick={() => setParentDialog({ user: null })}><Plus size={14} /> Tambah Orang Tua</Button> : tab === 'alumni' ? <Button size="sm" onClick={() => setAlumniDialog({ item: null })}><Plus size={14} /> Tambah Alumni</Button> : <Button size="sm" onClick={() => openUserForm(null)}><Plus size={14} /> Buat Akun</Button>}
   </> : undefined
@@ -235,7 +237,9 @@ export default function UsersPage({ boot }: { boot: BootstrapData }) {
   return <div className="space-y-6">
     <ModuleHub title="Manajemen Akun & Hak Akses" description="Kelola Admin, Guru, Siswa, Orang Tua, dan Alumni tanpa membuka menu user legacy." items={moduleTabs.map((item) => ({ ...item, content: null }))} actions={actions} />
 
-    {showWorkspace && tab !== 'alumni' && usersPayload && <>
+    {showWorkspace && tab === 'rbac' && <RbacChecklistPanel />}
+
+    {showWorkspace && tab !== 'alumni' && tab !== 'rbac' && usersPayload && <>
       <div className="flex flex-wrap items-center gap-2"><div className="relative min-w-60 flex-1"><Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-[var(--muted)]" /><Input className="pl-8" value={search} onChange={(event) => { setSearch(event.target.value); setPage(1) }} placeholder="Cari username, nama, email..." /></div>{tab === 'all' && <select value={roleFilter} onChange={(event) => { setRoleFilter(event.target.value); setPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Role</option><option value="guru_staff">Guru & Staf</option>{usersPayload.groups.map((group) => <option key={group.id} value={group.name}>{group.name.toUpperCase()}</option>)}</select>}<select value={statusFilter} onChange={(event) => { setStatusFilter(event.target.value); setPage(1) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value="">Semua Status</option><option value="active">Aktif</option><option value="inactive">Nonaktif</option></select></div>
       {(tab === 'guru' || tab === 'siswa') && unlinkedQ.data && <Card className="p-4"><div className="flex flex-wrap items-center justify-between gap-2"><div><div className="font-bold">{tab === 'guru' ? 'Guru' : 'Siswa'} Belum Punya Akun</div><div className="text-xs text-[var(--muted)]">Pilih profil lalu generate akun Ion Auth dengan password sementara.</div></div><Button size="sm" disabled={!selectedIds.length} onClick={() => setConfirm({ type: 'generate-bulk', profileType: tab, ids: selectedIds })}><UserPlus size={13} /> Generate {selectedIds.length ? `(${selectedIds.length})` : 'Massal'}</Button></div><div className="mt-3 flex flex-wrap gap-2"><Input className="max-w-sm" value={unlinkedSearch} onChange={(event) => { setUnlinkedSearch(event.target.value); setUnlinkedPage(1); setSelectedIds([]) }} placeholder={`Cari ${tab}...`} />{tab === 'siswa' && <select value={classFilter} onChange={(event) => { setClassFilter(Number(event.target.value)); setUnlinkedPage(1); setSelectedIds([]) }} className="rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm"><option value={0}>Semua Kelas</option>{unlinkedQ.data.data.classes.map((kelas) => <option key={kelas.id_kelas} value={kelas.id_kelas}>{kelas.nama_kelas}</option>)}</select>}</div><div className="mt-3"><DataTable<UnlinkedItem> rows={unlinkedQ.data.data.items} getRowKey={(item) => item.profile_id} loading={unlinkedQ.isFetching} emptyTitle={`Semua ${tab} sudah memiliki akun`} columns={unlinkedColumns} pagination={unlinkedPagination} /></div></Card>}
       <DataTable<UserRow> rows={usersPayload.items} getRowKey={(user) => user.id} loading={usersQ.isFetching} emptyTitle="Tidak ada akun yang sesuai" columns={userColumns} pagination={userPagination} />

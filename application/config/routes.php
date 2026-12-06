@@ -773,6 +773,10 @@ $route['api/v1/users/alumni/toggle-status'] = 'api_v1_users/alumniToggleStatus';
 $route['api/v1/users/alumni/link-siswa'] = 'api_v1_users/alumniLinkSiswa';
 $route['api/v1/users/alumni/reset-access'] = 'api_v1_users/alumniResetAccess';
 $route['api/v1/users/alumni/delete'] = 'api_v1_users/alumniDelete';
+$route['api/v1/users/rbac'] = 'api_v1_users/rbacData';
+$route['api/v1/users/rbac/role'] = 'api_v1_users/rbacSaveRole';
+$route['api/v1/users/rbac/assign'] = 'api_v1_users/rbacAssign';
+$route['api/v1/users/rbac/revoke'] = 'api_v1_users/rbacRevoke';
 
 // Modern Web REST API v1 — Wave 2: Kesiswaan (Wakil Kepala Kesiswaan)
 $route['api/v1/kesiswaan/overview'] = 'api_v1/kesiswaan_overview';
