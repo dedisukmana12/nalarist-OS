@@ -219,10 +219,10 @@ class Api_v1_policy
         $leadership = $this->hasJabatan($jabatanIds, [1, 2]);
         $isKepsek = $this->hasJabatan($jabatanIds, [1]);
         $isKtu = $inGroup('ktu') || $inGroup('tu') || $this->hasJabatan($jabatanIds, [6]);
-        $isWakaKurikulum = $inGroup('waka_kurikulum') || $this->hasJabatan($jabatanIds, [2]);
-        $isWakaKesiswaan = $inGroup('waka_kesiswaan') || $this->hasJabatan($jabatanIds, [2]);
-        $isWakaSarpras = $inGroup('waka_sarpras') || $this->hasJabatan($jabatanIds, [2]);
-        $isWakaHumas = $inGroup('waka_humas') || $this->hasJabatan($jabatanIds, [2]);
+        $isWakaKurikulum = $inGroup('waka_kurikulum');
+        $isWakaKesiswaan = $inGroup('waka_kesiswaan');
+        $isWakaSarpras = $inGroup('waka_sarpras');
+        $isWakaHumas = $inGroup('waka_humas');
 
         switch ($module) {
             case 'eksekutif':
