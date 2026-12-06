@@ -15,8 +15,8 @@ if (PHP_SAPI !== 'cli') {
 $opts = getopt('', ['db:', 'apply']);
 $db = $opts['db'] ?? '';
 $apply = isset($opts['apply']);
-if (!preg_match('/^nos_t_[a-z0-9_]+$/', $db)) {
-    fwrite(STDERR, "Required: --db=nos_t_<kode> (tenant databases only)\n");
+if (!preg_match('/^(nos_t_[a-z0-9_]+|nos_staging)$/', $db)) {
+    fwrite(STDERR, "Required: --db=nos_t_<kode> or --db=nos_staging\n");
     exit(2);
 }
 
@@ -216,4 +216,53 @@ foreach ($skillSpecs as [$code, $name, $short, $scope, $cat, $relFile, $starter,
         ->execute([$code, $name, $short, $scope, $cat, $name . ' (Canonical Pack 2025/2026)', $sysPrompt, $starter, 'regulasi,kurikulum,pedagogi,prompt_sistem', $order]);
 }
 
-echo "Summary: $docCount docs ($chunkTotal chunks), $skillsSeeded engine skills " . ($apply ? "imported into $db.\n" : "ready (add --apply to execute).\n");
+// Seed kurikulum_cp_bank from 02-cp-tp-atp/cp-rag-database-v2.1.json so Bank CP UI shows all canonical CP entries immediately
+$cpSeeded = 0;
+$cpRagPath = $packDir . '/02-cp-tp-atp/cp-rag-database-v2.1.json';
+if (is_file($cpRagPath) && $apply) {
+    $hasCpTbl = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'kurikulum_cp_bank'")->fetchColumn() === 1;
+    if ($hasCpTbl) {
+        $mapels = $pdo->query('SELECT id_mapel, nama_mapel FROM master_mapel')->fetchAll(PDO::FETCH_ASSOC);
+        $findMapelId = static function (string $subName) use ($mapels): int {
+            $low = strtolower($subName);
+            foreach ($mapels as $m) {
+                $mn = strtolower(trim((string)$m['nama_mapel']));
+                if ($mn !== '' && (strpos($low, $mn) !== false || strpos($mn, $low) !== false)) {
+                    return (int)$m['id_mapel'];
+                }
+            }
+            return 0;
+        };
+        $cpData = json_decode((string)file_get_contents($cpRagPath), true);
+        $selCp = $pdo->prepare('SELECT id FROM kurikulum_cp_bank WHERE kode_cp = ?');
+        $insCp = $pdo->prepare('INSERT INTO kurikulum_cp_bank (sumber_regulasi, id_mapel, fase, kode_cp, elemen, narasi_cp, insersi_kbc, aktif, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())');
+        $updCp = $pdo->prepare('UPDATE kurikulum_cp_bank SET id_mapel=?, elemen=?, narasi_cp=?, updated_at=NOW() WHERE id=?');
+        foreach (($cpData['phases'] ?? []) as $phaseKey => $phaseObj) {
+            if (!preg_match('/^Fase_([A-F])$/', (string)$phaseKey, $m)) continue;
+            $fase = $m[1];
+            foreach (($phaseObj['subjects'] ?? []) as $sIdx => $sub) {
+                $subName = trim((string)($sub['subject_name'] ?? ''));
+                if ($subName === '') continue;
+                $mapelId = $findMapelId($subName);
+                $sumber = stripos($subName, 'Agama Islam') !== false ? 'PENDIS_9941_2025' : 'BSKAP_046_2025';
+                foreach (($sub['elements'] ?? []) as $eIdx => $el) {
+                    $elName = trim((string)($el['element_name'] ?? 'Umum'));
+                    $text = trim((string)($el['text'] ?? ''));
+                    if ($text === '') continue;
+                    $kode = sprintf('CP-%s-%02d-%02d', $fase, $sIdx + 1, $eIdx + 1);
+                    $elemenLabel = mb_substr($subName . ' — ' . $elName, 0, 150, 'UTF-8');
+                    $selCp->execute([$kode]);
+                    $existId = $selCp->fetchColumn();
+                    if ($existId) {
+                        $updCp->execute([$mapelId, $elemenLabel, $text, $existId]);
+                    } else {
+                        $insCp->execute([$sumber, $mapelId, $fase, $kode, $elemenLabel, $text, '']);
+                    }
+                    $cpSeeded++;
+                }
+            }
+        }
+    }
+}
+
+echo "Summary: $docCount docs ($chunkTotal chunks), $skillsSeeded engine skills, $cpSeeded Bank CP rows " . ($apply ? "imported into $db.\n" : "ready (add --apply to execute).\n");
