@@ -84,6 +84,24 @@ class Api_v1_cbt_pelaksanaan extends CI_Controller
         $this->respond(function () use ($user) { return $this->cbt_pelaksanaan->correctEssay($user, $this->getJsonInput()); }, 'Koreksi esai/isian dan nilai total berhasil disimpan.');
     }
 
+    /**
+     * BL-002: normalise HTML input to plain text before keyword scoring.
+     * Drops script/style/comment blocks, decodes entities (twice, to defeat
+     * double-encoding), strips remaining tags and collapses whitespace.
+     */
+    private function plainTextForScoring($value): string
+    {
+        $text = (string)$value;
+        $text = preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', ' ', $text);
+        $text = preg_replace('/<!--.*?-->/s', ' ', $text);
+        for ($i = 0; $i < 2; $i++) {
+            $text = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
+            $text = preg_replace('#<(script|style)\b[^>]*>.*?</\1\s*>#is', ' ', $text);
+            $text = strip_tags($text);
+        }
+        return trim(preg_replace('/\s+/u', ' ', $text) ?? '');
+    }
+
     public function draftAiEssay()
     {
         $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
@@ -98,8 +116,8 @@ class Api_v1_cbt_pelaksanaan extends CI_Controller
                 $jenis = (int)($itemArr['jenis_soal'] ?? 0);
                 if (!in_array($jenis, [4, 5], true)) continue;
                 $maxPoint = max(1, (float)($itemArr['point_soal'] ?? 10));
-                $answer = trim(strip_tags((string)($itemArr['jawaban_siswa'] ?? '')));
-                $key = trim(strip_tags((string)($itemArr['jawaban_benar'] ?? '')));
+                $answer = $this->plainTextForScoring($itemArr['jawaban_siswa'] ?? '');
+                $key = $this->plainTextForScoring($itemArr['jawaban_benar'] ?? '');
                 if ($answer === '') {
                     $drafts[$itemArr['id_soal_siswa']] = [
                         'recommended_score' => 0,
