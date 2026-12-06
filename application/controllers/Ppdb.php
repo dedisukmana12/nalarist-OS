@@ -9,6 +9,8 @@ class Ppdb extends CI_Controller
         $this->load->model('Ppdb_model', 'ppdb');
         $this->load->model('Dashboard_model', 'dashboard');
         $this->load->model('Keuangan_model', 'keu');
+        $this->load->library('ion_auth');
+        $this->load->library('Api_v1_policy', null, 'api_policy');
     }
 
     private function outputJson($data, $code = 200)
@@ -261,13 +263,42 @@ class Ppdb extends CI_Controller
 
     /* ---------------- Panel Admin / Panitia PPDB ---------------- */
 
-    private function renderAdminView($view, $data)
+    /**
+     * Fail-closed server-side authorization for PPDB administrative actions.
+     *
+     * @param bool $json True for JSON endpoints (401/403 JSON), false for HTML views.
+     * @return object|null Authenticated & authorized user row, or null after sending denial response.
+     */
+    private function requireAdminAuth($json = true)
     {
         if (!$this->ion_auth->logged_in()) {
-            redirect('auth', 'refresh');
+            if ($json) {
+                $this->outputJson(['status' => false, 'message' => 'Autentikasi diperlukan.'], 401);
+            } else {
+                redirect('auth', 'refresh');
+            }
+            return null;
+        }
+
+        $user = $this->ion_auth->user()->row();
+        if (!$user || !$this->api_policy->can('kesiswaan', 'manage', $user)) {
+            if ($json) {
+                $this->outputJson(['status' => false, 'message' => 'Akses ditolak: kewenangan panitia PPDB diperlukan.'], 403);
+            } else {
+                show_error('Akses ditolak: kewenangan panitia PPDB diperlukan.', 403);
+            }
+            return null;
+        }
+
+        return $user;
+    }
+
+    private function renderAdminView($view, $data)
+    {
+        $user = $this->requireAdminAuth(false);
+        if (!$user) {
             return;
         }
-        $user = $this->ion_auth->user()->row();
         $data['user']       = $user;
         $data['profile']    = $this->dashboard->getProfileAdmin($user->id);
         $data['setting']    = $this->dashboard->getSetting();
@@ -286,6 +317,10 @@ class Ppdb extends CI_Controller
      */
     public function kelola()
     {
+        if (!$this->requireAdminAuth(false)) {
+            return;
+        }
+
         $tp    = $this->dashboard->getTahunActive();
         $smt   = $this->dashboard->getSemesterActive();
         $idTp  = $tp ? (int)$tp->id_tp : 0;
@@ -328,8 +363,17 @@ class Ppdb extends CI_Controller
             $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
             return;
         }
+        if (!$this->requireAdminAuth(true)) {
+            return;
+        }
+
         $pesertaId = (int)$this->input->post('peserta_id');
-        $approve   = ((string)$this->input->post('aksi', true) === 'setuju');
+        $aksi      = trim((string)$this->input->post('aksi', true));
+        if ($pesertaId <= 0 || $aksi === '') {
+            $this->outputJson(['status' => false, 'message' => 'Parameter verifikasi pembayaran tidak valid.'], 400);
+            return;
+        }
+        $approve = ($aksi === 'setuju');
 
         $res = $this->ppdb->verifikasiBayarPeserta($pesertaId, $approve);
         $this->outputJson($res);
@@ -344,9 +388,16 @@ class Ppdb extends CI_Controller
             $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
             return;
         }
+        if (!$this->requireAdminAuth(true)) {
+            return;
+        }
 
         $pesertaId = (int)$this->input->post('peserta_id');
         $status    = trim((string)$this->input->post('status_kelulusan', true));
+        if ($pesertaId <= 0 || $status === '') {
+            $this->outputJson(['status' => false, 'message' => 'Parameter putusan seleksi tidak valid.'], 400);
+            return;
+        }
         $nilaiTes  = $this->input->post('nilai_tes') !== '' ? (float)$this->input->post('nilai_tes') : null;
         $catatan   = trim((string)$this->input->post('catatan_seleksi', true));
 
@@ -361,6 +412,9 @@ class Ppdb extends CI_Controller
     {
         if ($this->input->method() !== 'post') {
             $this->outputJson(['status' => false, 'message' => 'Metode tidak diizinkan.'], 405);
+            return;
+        }
+        if (!$this->requireAdminAuth(true)) {
             return;
         }
 
