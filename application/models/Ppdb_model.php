@@ -283,79 +283,24 @@ class Ppdb_model extends CI_Model
     }
 
     /**
-     * 1-Click Promote Peserta Lulus to Master Siswa (Matrikulasi Otomatis)
+     * Promote Peserta Lulus (yang sudah Daftar Ulang) ke Master Siswa via Ppdb_governance_service.
+     * Kept for backward compatibility with legacy callers while enforcing all governance invariants.
      */
-    public function migrateToMasterSiswa($pesertaId, $idKelasAwal, $idTp)
+    public function migrateToMasterSiswa($pesertaId, $idKelasAwal, $idTp, $actorUserId = 0, $confirm = true)
     {
-        $peserta = $this->db->get_where('ppdb_peserta', ['id' => (int)$pesertaId])->row();
-        if (!$peserta) return ['status' => false, 'message' => 'Data calon siswa tidak ditemukan.'];
-        if ($peserta->status_kelulusan !== 'lulus') return ['status' => false, 'message' => 'Hanya peserta dengan status LULUS yang dapat dipromosikan.'];
-        if (!in_array($peserta->status_bayar, ['lunas', 'gratis'], true)) return ['status' => false, 'message' => 'Pembayaran pendaftaran peserta belum lunas/terverifikasi.'];
-        if (!empty($peserta->id_siswa_migrasi)) return ['status' => false, 'message' => 'Peserta ini sudah pernah dipromosikan sebelumnya.'];
-
-        $this->db->trans_start();
-
-        // 1. Generate Username & secure random initial password (HD-08)
-        $username = !empty($peserta->nisn) ? $peserta->nisn : ('SW' . date('y') . str_pad($peserta->id, 4, '0', STR_PAD_LEFT));
-        $passRaw  = bin2hex(random_bytes(8));
-        $password = password_hash($passRaw, PASSWORD_BCRYPT);
-        $nis      = date('y') . str_pad($peserta->id, 4, '0', STR_PAD_LEFT);
-
-        // 2. Insert into master_siswa
-        $siswaData = [
-            'nisn'          => (int)preg_replace('/[^0-9]/', '', $peserta->nisn),
-            'nis'           => $nis,
-            'nama'          => $peserta->nama_lengkap,
-            'jenis_kelamin' => $peserta->jenis_kelamin,
-            'username'      => $username,
-            'password'      => $password,
-            'kelas_awal'    => (int)$idKelasAwal,
-            'tahun_masuk'   => date('Y'),
-            'sekolah_asal'  => $peserta->sekolah_asal,
-            'tempat_lahir'  => $peserta->tempat_lahir,
-            'tanggal_lahir' => $peserta->tanggal_lahir,
-            'agama'         => $peserta->agama,
-            'hp'            => $peserta->no_hp,
-            'email'         => $peserta->email,
-            'alamat'        => $peserta->alamat_lengkap,
-            'nama_ayah'     => $peserta->nama_ayah,
-            'nohp_ayah'     => $peserta->nohp_ayah,
-            'nama_ibu'      => $peserta->nama_ibu,
-            'nohp_ibu'      => $peserta->nohp_ibu,
-            'nik'           => $peserta->nik ?: '',
-            'warga_negara'  => 'Indonesia',
-            'uid'           => md5($peserta->no_peserta . time()),
-        ];
-        $this->db->insert('master_siswa', $siswaData);
-        $idSiswa = (int)$this->db->insert_id();
-
-        // 3. Masukkan ke kelas_siswa untuk tahun pelajaran aktif
-        $this->db->insert('kelas_siswa', [
-            'id_tp'    => (int)$idTp,
-            'id_smt'   => 1, // semester ganjil awal
-            'id_kelas' => (int)$idKelasAwal,
-            'id_siswa' => $idSiswa,
+        $this->load->library('Ppdb_governance_service', null, 'ppdb_gov');
+        $res = $this->ppdb_gov->promoteToMasterSiswa((int)$pesertaId, (int)$idKelasAwal, (int)$idTp, (int)$actorUserId, [
+            'confirm_promotion' => (bool)$confirm,
         ]);
-
-        // 4. Update status peserta PPDB
-        $this->db->where('id', (int)$pesertaId)->update('ppdb_peserta', [
-            'id_siswa_migrasi'  => $idSiswa,
-            'id_kelas_diterima' => (int)$idKelasAwal,
-            'status_daftar_ulang' => 'selesai',
-            'migrated_at'       => date('Y-m-d H:i:s'),
-        ]);
-
-        $this->db->trans_complete();
-        if (!$this->db->trans_status()) {
-            return ['status' => false, 'message' => 'Gagal mempromosikan calon siswa ke master siswa.'];
+        if (empty($res['ok'])) {
+            return ['status' => false, 'code' => $res['code'] ?? 'ERROR', 'message' => $res['message'] ?? 'Promosi gagal.'];
         }
-
         return [
             'status'   => true,
-            'id_siswa' => $idSiswa,
-            'nis'      => $nis,
-            'username' => $username,
-            'message'  => "Berhasil mempromosikan Ananda {$peserta->nama_lengkap} ke Kelas Aktif (NIS: {$nis}).",
+            'id_siswa' => $res['id_siswa'],
+            'nis'      => $res['nis'],
+            'username' => $res['username'],
+            'message'  => $res['message'],
         ];
     }
 }

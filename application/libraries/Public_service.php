@@ -334,8 +334,20 @@ class Public_service
             'auth_pin' => password_hash($pin, PASSWORD_BCRYPT),
             'created_at' => date('Y-m-d H:i:s'),
         ];
+        if ($this->ci->db->field_exists('wa_consent', 'ppdb_peserta')) {
+            $consentRaw = $input['wa_consent'] ?? '1';
+            $consent = in_array(strtolower(trim((string)$consentRaw)), ['1', 'true', 'yes', 'ya'], true) ? 1 : 0;
+            $payload['wa_consent'] = $consent;
+            $payload['wa_consent_at'] = $consent ? date('Y-m-d H:i:s') : null;
+        }
         $this->ci->db->insert('ppdb_peserta', $payload);
         $id = (int)$this->ci->db->insert_id();
+        try {
+            $this->ci->load->library('Parent_notification_service', null, 'parent_notif');
+            $this->ci->parent_notif->dispatchAdmissionEvent('registration_success', $id, 0, ['dedupe_key' => 'reg']);
+        } catch (\Throwable $e) {
+            log_message('error', 'PPDB multi-channel registration_success trigger failed: ' . $e->getMessage());
+        }
         $this->ci->session->set_userdata('ppdb_public_auth', ['id' => $id, 'no_peserta' => $noPeserta]);
         return ['no_peserta' => $noPeserta, 'auth_pin' => $pin, 'message' => 'Pendaftaran berhasil. Simpan nomor peserta dan PIN Anda.'];
     }
@@ -371,7 +383,15 @@ class Public_service
                 'created_at' => (string)$file->created_at,
             ];
         }, $files);
+        $tracking = null;
+        try {
+            $this->ci->load->library('Parent_notification_service', null, 'parent_notif');
+            $tracking = $this->ci->parent_notif->buildAdmissionTracking((int)$row->id);
+        } catch (\Throwable $e) {
+            log_message('error', 'Public_service ppdbStatus tracking failed: ' . $e->getMessage());
+        }
         return [
+            'peserta_id' => (int)$row->id,
             'no_peserta' => (string)$row->no_peserta,
             'nama_lengkap' => (string)$row->nama_lengkap,
             'nisn_masked' => $this->sec->maskNik($row->nisn),
@@ -384,10 +404,22 @@ class Public_service
             'biaya_daftar' => (float)$row->biaya_daftar,
             'status_bayar' => (string)$row->status_bayar,
             'status_berkas' => (string)$row->status_berkas,
+            'catatan_berkas' => (string)($row->catatan_berkas ?? ''),
             'status_kelulusan' => (string)$row->status_kelulusan,
+            'status_daftar_ulang' => (string)($row->status_daftar_ulang ?? 'belum'),
             'nilai_tes' => $row->nilai_tes !== null ? (float)$row->nilai_tes : null,
             'catatan_seleksi' => (string)($row->catatan_seleksi ?? ''),
             'tgl_pengumuman' => $row->tgl_pengumuman ? (string)$row->tgl_pengumuman : null,
+            'stage' => $tracking['stage'] ?? null,
+            'stage_label' => $tracking['stage_label'] ?? null,
+            'jadwal_seleksi' => $tracking['jadwal_seleksi'] ?? null,
+            'batas_daftar_ulang' => $tracking['batas_daftar_ulang'] ?? null,
+            'daftar_ulang_instructions' => $tracking['daftar_ulang_instructions'] ?? null,
+            'kelas_diterima' => $tracking['kelas_diterima'] ?? null,
+            'is_official_student' => $tracking['is_official_student'] ?? false,
+            'timeline' => $tracking['timeline'] ?? [],
+            'unread_notifications' => $tracking['unread_notifications'] ?? 0,
+            'preferences' => $tracking['preferences'] ?? ['pref_whatsapp' => true, 'pref_push' => true, 'pref_in_app' => true],
             'berkas' => $fileData,
         ];
     }
@@ -407,6 +439,12 @@ class Public_service
         ]));
         $fileId = (int)$this->ci->db->insert_id();
         $this->ci->db->where('id', (int)$row->id)->update('ppdb_peserta', ['status_berkas' => 'menunggu_verifikasi']);
+        try {
+            $this->ci->load->library('Parent_notification_service', null, 'parent_notif');
+            $this->ci->parent_notif->dispatchAdmissionEvent('doc_verifying', (int)$row->id, 0, ['dedupe_key' => 'upload_' . $fileId]);
+        } catch (\Throwable $e) {
+            log_message('error', 'PPDB multi-channel doc_verifying trigger failed: ' . $e->getMessage());
+        }
         return ['id' => $fileId, 'message' => 'Berkas berhasil diunggah dan menunggu verifikasi.'];
     }
 

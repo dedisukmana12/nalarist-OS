@@ -29,6 +29,9 @@ class Ppdb_rbac_schema
         'ppdb.config.manage'          => 'Kelola gelombang, jalur, kuota, biaya',
         'ppdb.committee.manage'       => 'Tunjuk/cabut panitia & atur centang izin peran',
         'ppdb.audit.view'             => 'Lihat jejak audit PPDB',
+        'ppdb.wa.view'                => 'Lihat dashboard & riwayat pengiriman WhatsApp PPDB',
+        'ppdb.wa.manage'              => 'Kelola template & konfigurasi WhatsApp PPDB',
+        'ppdb.wa.blast'               => 'Kirim pesan massal (Bulk Blast) WhatsApp PPDB',
     ];
 
     /** role code => [name, description, permissions]. Seeded with INSERT IGNORE: edits by admins are never overwritten. */

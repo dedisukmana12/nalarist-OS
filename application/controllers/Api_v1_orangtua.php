@@ -172,6 +172,81 @@ class Api_v1_orangtua extends CI_Controller
         }, 'Pengumuman ditandai sudah dibaca.');
     }
 
+    /* ---- Authenticated Parent App / Portal Admission Tracking & Notifications ---- */
+
+    protected function requireParentUser()
+    {
+        $user = $this->requireAuth();
+        $this->requirePermission('orangtua', 'view');
+        $this->load->library('Parent_notification_service', null, 'parent_notif');
+        return $user;
+    }
+
+    public function admissionList()
+    {
+        $user = $this->requireParentUser();
+        $items = $this->parent_notif->listApplicantsForParentUser((int)$user->id);
+        $totalUnread = 0;
+        foreach ($items as $it) $totalUnread += (int)($it['unread_notifications'] ?? 0);
+        $this->sendSuccess(['items' => $items, 'total_unread' => $totalUnread], 'Daftar pendaftaran anak berhasil dimuat.');
+    }
+
+    public function admissionDetail()
+    {
+        $user = $this->requireParentUser();
+        $pesertaId = (int)$this->input->get('peserta_id');
+        if ($pesertaId <= 0) $this->sendError(422, 'VALIDATION_ERROR', 'ID pendaftaran wajib diisi.');
+        if (!$this->parent_notif->parentOwnsApplicant((int)$user->id, $pesertaId)) {
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak berwenang mengakses data pendaftaran ini.');
+        }
+        $tracking = $this->parent_notif->buildAdmissionTracking($pesertaId);
+        if (!$tracking) $this->sendError(404, 'NOT_FOUND', 'Data pendaftaran tidak ditemukan.');
+        $tracking['notifications'] = $this->parent_notif->listNotifications($pesertaId, 50);
+        $this->sendSuccess($tracking, 'Detail pendaftaran anak berhasil dimuat.');
+    }
+
+    public function admissionNotifications()
+    {
+        $user = $this->requireParentUser();
+        $pesertaId = (int)$this->input->get('peserta_id');
+        if ($pesertaId <= 0) $this->sendError(422, 'VALIDATION_ERROR', 'ID pendaftaran wajib diisi.');
+        if (!$this->parent_notif->parentOwnsApplicant((int)$user->id, $pesertaId)) {
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak berwenang mengakses notifikasi pendaftaran ini.');
+        }
+        $this->sendSuccess([
+            'items' => $this->parent_notif->listNotifications($pesertaId, 50),
+            'unread_count' => $this->parent_notif->unreadCount($pesertaId),
+            'preferences' => $this->parent_notif->getPreferences($pesertaId),
+        ], 'Notifikasi pendaftaran dimuat.');
+    }
+
+    public function admissionNotificationsRead()
+    {
+        $this->requirePost();
+        $user = $this->requireParentUser();
+        $in = $this->getJsonInput();
+        $pesertaId = (int)($in['peserta_id'] ?? 0);
+        if ($pesertaId <= 0 || !$this->parent_notif->parentOwnsApplicant((int)$user->id, $pesertaId)) {
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak berwenang mengubah status notifikasi ini.');
+        }
+        $res = $this->parent_notif->markRead($pesertaId, (int)($in['notification_id'] ?? 0));
+        $this->sendSuccess($res, 'Notifikasi ditandai sudah dibaca.');
+    }
+
+    public function admissionPreferencesSave()
+    {
+        $this->requirePost();
+        $user = $this->requireParentUser();
+        $in = $this->getJsonInput();
+        $pesertaId = (int)($in['peserta_id'] ?? 0);
+        if ($pesertaId <= 0 || !$this->parent_notif->parentOwnsApplicant((int)$user->id, $pesertaId)) {
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak berwenang mengubah preferensi pendaftaran ini.');
+        }
+        $res = $this->parent_notif->savePreferences($pesertaId, $in, (int)$user->id);
+        if (!$res['ok']) $this->sendError($res['http'] ?? 400, 'ERROR', $res['message']);
+        $this->sendSuccess($res, $res['message']);
+    }
+
     protected function ensureConsentSchema(): void
     {
         $this->db->query("CREATE TABLE IF NOT EXISTS `student_parental_consents` (

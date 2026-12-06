@@ -15,10 +15,30 @@ class Audit_logger
 {
     protected $ci;
     protected $table_created = false;
+    protected $schema_meta = null;
 
     public function __construct()
     {
         $this->ci =& get_instance();
+    }
+
+    /**
+     * Detect actual column names on audit_logs (supports both legacy `id_log`/`metadata` and `id`/`metadata_json`).
+     */
+    protected function detectSchema(): array
+    {
+        if ($this->schema_meta !== null) {
+            return $this->schema_meta;
+        }
+        $this->ensureTable();
+        $fields = $this->ci->db->list_fields('audit_logs');
+        $this->schema_meta = [
+            'id_col' => in_array('id_log', $fields, true) ? 'id_log' : 'id',
+            'meta_col' => in_array('metadata', $fields, true) ? 'metadata' : 'metadata_json',
+            'has_username' => in_array('username', $fields, true),
+            'has_log_type' => in_array('log_type', $fields, true),
+        ];
+        return $this->schema_meta;
     }
 
     /**
@@ -76,17 +96,9 @@ class Audit_logger
             $school_id = (int)$this->ci->session->userdata('school_id') ?: 0;
         }
 
-        // Fallback for school_id: resolve from nos_saas_master.saas_tenants (never let a failed lookup break the caller)
-        if ($school_id === 0 && defined('NOS_TENANT_CODE')) {
-            try {
-                $master = $this->ci->load->database('nos_saas_master', TRUE);
-                $row = $master->get_where('saas_tenants', ['kode_tenant' => NOS_TENANT_CODE])->row();
-                if ($row && isset($row->id)) {
-                    $school_id = (int)$row->id;
-                }
-            } catch (\Throwable $e) {
-                log_message('error', 'Audit_logger: tenant lookup failed: ' . $e->getMessage());
-            }
+        // Fallback for school_id: use tenant constant if available (never call load->database with an undefined group, which triggers CI3 show_error)
+        if ($school_id === 0 && defined('NOS_TENANT_ID')) {
+            $school_id = (int)NOS_TENANT_ID;
         }
 
         // Get IP address
@@ -105,24 +117,33 @@ class Audit_logger
             $user_agent = substr($_SERVER['HTTP_USER_AGENT'], 0, 500);
         }
 
-        // Prepare data
+        $schema = $this->detectSchema();
+
+        // Prepare data matching actual table schema
         $data = [
             'user_id' => $user_id,
             'school_id' => $school_id,
-            'action' => substr($action, 0, 60),
+            'action' => substr($action, 0, 50),
             'target_type' => substr($target_type, 0, 60),
             'target_id' => (string)$target_id,
-            'metadata_json' => empty($metadata) ? null : json_encode($metadata, JSON_UNESCAPED_UNICODE),
+            $schema['meta_col'] => empty($metadata) ? null : json_encode($metadata, JSON_UNESCAPED_UNICODE),
             'ip_address' => $ip_address,
-            'user_agent' => $user_agent,
-            'created_at' => date('Y-m-d H:i:s')
+            'user_agent' => $user_agent ? substr($user_agent, 0, 255) : null,
+            'created_at' => date('Y-m-d H:i:s'),
         ];
+        if ($schema['has_username'] && isset($this->ci->session) && method_exists($this->ci->session, 'userdata')) {
+            $uname = (string)($this->ci->session->userdata('identity') ?: $this->ci->session->userdata('username') ?: '');
+            $data['username'] = $uname !== '' ? substr($uname, 0, 100) : null;
+        }
+        if ($schema['has_log_type']) {
+            $data['log_type'] = strpos($action, 'denied') !== false ? 'security' : 'data_change';
+        }
 
         // Insert log
         try {
             $this->ci->db->insert('audit_logs', $data);
             return $this->ci->db->affected_rows() > 0;
-        } catch (Exception $e) {
+        } catch (\Throwable $e) {
             // Log error but don't throw (audit failure shouldn't break business logic)
             log_message('error', 'Audit_logger: Failed to log action: ' . $e->getMessage());
             return false;
@@ -157,9 +178,11 @@ class Audit_logger
      */
     public function query(array $filters = [], int $limit = 100, int $offset = 0): array
     {
-        $this->ensureTable();
+        $schema = $this->detectSchema();
+        $idCol = $schema['id_col'];
+        $metaCol = $schema['meta_col'];
 
-        $this->ci->db->select('id, user_id, school_id, action, target_type, target_id, metadata_json, ip_address, created_at');
+        $this->ci->db->select("{$idCol} AS id, user_id, school_id, action, target_type, target_id, {$metaCol} AS metadata_json, ip_address, created_at");
         $this->ci->db->from('audit_logs');
 
         // Apply filters

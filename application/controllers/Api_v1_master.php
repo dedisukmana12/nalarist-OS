@@ -4,6 +4,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
 require_once __DIR__ . '/../libraries/Master_siswa_spreadsheet.php';
 require_once __DIR__ . '/../libraries/Master_smart_import_service.php';
+require_once __DIR__ . '/../libraries/Student_standards_service.php';
 require_once __DIR__ . '/../libraries/Account_generation_service.php';
 
 /**
@@ -63,7 +64,9 @@ class Api_v1_master extends CI_Controller
         $this->load->library('upload', null, 'upload');
         $this->load->library('Master_siswa_spreadsheet', null, 'spreadsheet');
         $this->load->library('Master_smart_import_service', null, 'smart_import');
+        $this->load->library('Student_standards_service', null, 'student_standards');
         $this->load->library('Account_generation_service', null, 'account_generation');
+        $this->load->library('Audit_logger', null, 'audit_logger');
     }
 
     protected function periode(): array
@@ -486,6 +489,9 @@ class Api_v1_master extends CI_Controller
             if (!$row) $this->sendError(404, 'NOT_FOUND', 'Siswa tidak ditemukan.');
             unset($row->password);
             $row->buku_induk = $this->db->get_where('buku_induk', ['id_siswa' => $id])->row();
+            $row->profil_standar = $this->db->table_exists('master_siswa_profil_standar')
+                ? $this->db->get_where('master_siswa_profil_standar', ['id_siswa' => $id])->row()
+                : null;
             $this->sendSuccess($row, 'Detail siswa berhasil dimuat.');
         }
         $this->sendError(404, 'NOT_FOUND', 'Detail tidak dikenali.');
@@ -782,7 +788,7 @@ class Api_v1_master extends CI_Controller
         $data = [];
         foreach ($this->studentFields as $field) if (array_key_exists($field, $in)) $data[$field] = trim((string)$in[$field]);
         $data['nisn'] = preg_match('/^\d{1,10}$/', $nisn) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : mb_substr($nisn, 0, 20);
-        $data['nis'] = mb_substr($nis, 0, 20); $data['nama'] = mb_substr($nama, 0, 50);
+        $data['nis'] = mb_substr($nis, 0, 20); $data['nama'] = mb_substr($nama, 0, 150);
         $data['username'] = mb_substr($username, 0, 50); $data['kelas_awal'] = max(0, (int)($in['kelas_awal'] ?? ($existing->kelas_awal ?? 0)));
         $data['nik'] = mb_substr($nik, 0, 30); $data['warga_negara'] = mb_substr($negara, 0, 20);
         if ($this->db->field_exists('identity_verified', 'master_siswa')) {
@@ -803,16 +809,23 @@ class Api_v1_master extends CI_Controller
         if ($id > 0 && !$existing) $this->sendError(404, 'NOT_FOUND', 'Siswa tidak ditemukan.');
         $flexible = $this->truthy($in['allow_unverified_identity'] ?? false);
         [$data, $errors] = $this->profilePayload('siswa', $in, $existing, $flexible);
+        $stdVal = $this->student_standards->validateStandardValues($in, 'nos');
+        $errors = array_merge($errors, $stdVal['errors']);
         if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Profil siswa tidak valid.', $errors);
         $photo = $this->handlePhoto('siswa'); if ($photo) $data['foto'] = $photo;
+        $profilPayload = $this->student_standards->extractProfilStandarPayload($in, [], null);
+        $bookPayload = $this->student_standards->extractBukuIndukPayload($in);
         $this->db->trans_begin();
         if ($id > 0) $this->db->where('id_siswa', $id)->update('master_siswa', $data);
         else { $this->db->insert('master_siswa', $data); $id = (int)$this->db->insert_id(); }
         $this->syncBookForStudent($id);
+        if (!empty($bookPayload)) $this->db->where('id_siswa', $id)->update('buku_induk', $bookPayload);
+        if (!empty($profilPayload)) $this->student_standards->upsertProfilStandar($this->db, $id, $profilPayload);
         if ($this->db->trans_status() === FALSE) { $this->db->trans_rollback(); if ($photo) @unlink(FCPATH . $photo); $this->sendError(500, 'SAVE_FAILED', 'Profil siswa gagal disimpan.'); }
         $this->db->trans_commit();
         if ($photo && $existing) $this->removeOldPhoto($existing->foto ?? '', 'siswa');
-        $this->sendSuccess(['id_siswa' => $id], 'Profil siswa berhasil disimpan.', [], $existing ? 200 : 201);
+        $this->audit_logger->log($existing ? 'student_update' : 'student_create', 'master_siswa', $id, ['nis' => $data['nis'], 'nisn' => $data['nisn']]);
+        $this->sendSuccess(['id_siswa' => $id, 'standard_warnings' => $stdVal['warnings']], 'Profil siswa berhasil disimpan.', [], $existing ? 200 : 201);
     }
 
     public function siswaDelete()
@@ -1031,12 +1044,19 @@ class Api_v1_master extends CI_Controller
                 if ($nuptk !== '') $seen['nuptk'][$nuptk] = true;
             }
             [$payload, $validationErrors] = $this->profilePayload($entity, $values, $existing ?? null, $allowUnverified);
+            if ($entity === 'siswa') {
+                $stdVal = $this->student_standards->validateStandardValues($values, $source);
+                $validationErrors = array_merge($validationErrors, $stdVal['errors']);
+                if (!empty($stdVal['warnings'])) {
+                    $report['warnings'][] = ['row' => $rowNo, 'nama' => (string)($values['nama'] ?? ''), 'messages' => $stdVal['warnings']];
+                }
+            }
             $errors = array_merge($errors, $validationErrors);
             if ($errors) { $report['invalid_count']++; $report['errors'][] = ['row' => $rowNo, 'nama' => (string)($values['nama'] ?? $values['nama_guru'] ?? ''), 'messages' => $errors]; continue; }
             if ($entity === 'siswa' && isset($payload['identity_verified']) && (int)$payload['identity_verified'] === 0) {
                 $report['warnings'][] = ['row' => $rowNo, 'nama' => (string)($payload['nama'] ?? ''), 'note' => (string)($payload['identity_note'] ?? 'Identitas belum terverifikasi')];
             }
-            $valid[] = ['row' => $rowNo, 'existing' => $existing ?? null, 'payload' => $payload, 'values' => $values];
+            $valid[] = ['row' => $rowNo, 'existing' => $existing ?? null, 'payload' => $payload, 'values' => $values, 'unmapped' => $record['unmapped'] ?? []];
             if (count($report['normalized_preview']) < 10) $report['normalized_preview'][] = ['row' => $rowNo, 'values' => $values];
         }
         $report['valid_count'] = count($valid);
@@ -1050,6 +1070,10 @@ class Api_v1_master extends CI_Controller
                         if ($existing) { $id = (int)$existing->id_siswa; $this->db->where('id_siswa', $id)->update('master_siswa', $payload); $action = 'updated'; $report['updated']++; }
                         else { $this->db->insert('master_siswa', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
                         $this->syncBookForStudent($id);
+                        $bookPayload = $this->student_standards->extractBukuIndukPayload($entry['values']);
+                        if (!empty($bookPayload)) $this->db->where('id_siswa', $id)->update('buku_induk', $bookPayload);
+                        $profilPayload = $this->student_standards->extractProfilStandarPayload($entry['values'], $entry['unmapped'] ?? [], $source);
+                        if (!empty($profilPayload)) $this->student_standards->upsertProfilStandar($this->db, $id, $profilPayload);
                         $rombel = trim((string)($entry['values']['rombel'] ?? ''));
                         if ($autoRombel && $rombel !== '') { $classId = $this->findOrCreateImportClass($rombel); $this->placeImportedStudent($id, $classId); }
                         $report['processed'][] = ['row' => $entry['row'], 'id_siswa' => $id, 'nama' => $payload['nama'], 'action' => $action];
@@ -1061,6 +1085,7 @@ class Api_v1_master extends CI_Controller
                 }
                 if ($this->db->trans_status() === false) throw new RuntimeException('Transaksi import gagal.');
                 $this->db->trans_commit();
+                $this->audit_logger->log('smart_import_' . $entity, 'master_' . $entity, 'batch', ['source' => $source, 'created' => $report['created'], 'updated' => $report['updated'], 'total_rows' => $report['total_rows']]);
             } catch (Throwable $e) {
                 $this->db->trans_rollback();
                 $this->sendError(500, 'IMPORT_FAILED', 'Import dibatalkan karena kesalahan database.');
@@ -1171,9 +1196,27 @@ class Api_v1_master extends CI_Controller
         $this->readPermission(true);
         $entity = strtolower((string)$this->input->get('type', true)) === 'guru' ? 'guru' : 'siswa';
         $format = strtolower((string)$this->input->get('format', true)) === 'csv' ? 'csv' : 'xlsx';
-        $headers = $entity === 'guru' ? ['nama_guru', 'nip', 'nuptk', 'no_ktp', 'jenis_kelamin', 'tempat_lahir', 'tgl_lahir', 'agama', 'email', 'no_hp', 'alamat_jalan'] : $this->exportHeaders();
-        $example = $entity === 'guru' ? ['Guru Contoh', '198001012010011001', '1234567890123456', '1234567890123456', 'L', 'Kota', '1980-01-01', 'Islam', 'guru@example.com', '081234567890', 'Alamat Guru'] : ['0012345678', '2026001', 'Nama Contoh', 'L', '2026001', '1', '2026/2027', 'Kota', '2012-01-01', 'Islam', '081234567890', 'siswa@example.com', 'Alamat', '001', '002', 'Kelurahan', 'Kecamatan', 'Kabupaten', 'Provinsi', '12345', 'Nama Ayah', '081234567891', 'Nama Ibu', '081234567892', 'Nama Wali', '081234567893', '1234567890123456', 'Indonesia'];
-        $this->downloadSpreadsheet('Template_Smart_Import_' . ucfirst($entity), $format, $headers, [$example]);
+        $standard = strtolower(trim((string)$this->input->get('standard', true)) ?: 'nos');
+        if (!in_array($standard, ['nos', 'dapodik', 'emis'], true)) $standard = 'nos';
+        if ($entity === 'guru') {
+            $headers = ['nama_guru', 'nip', 'nuptk', 'no_ktp', 'jenis_kelamin', 'tempat_lahir', 'tgl_lahir', 'agama', 'email', 'no_hp', 'alamat_jalan'];
+            $example = ['Guru Contoh', '198001012010011001', '1234567890123456', '1234567890123456', 'L', 'Kota', '1980-01-01', 'Islam', 'guru@example.com', '081234567890', 'Alamat Guru'];
+            $this->downloadSpreadsheet('Template_Smart_Import_Guru', $format, $headers, [$example]);
+        }
+        $spec = $this->student_standards->exportColumns($standard);
+        $example = $this->student_standards->templateExampleRow($standard);
+        $suffix = $standard === 'nos' ? 'Siswa' : ('Siswa_' . strtoupper($standard));
+        $this->downloadSpreadsheet('Template_Smart_Import_' . $suffix, $format, $spec['headers'], [$example]);
+    }
+
+    public function standardsMatrix()
+    {
+        $this->readPermission(true);
+        $this->sendSuccess([
+            'standards' => Student_standards_service::STANDARDS_META,
+            'codebooks' => Student_standards_service::CODEBOOKS,
+            'matrix' => $this->student_standards->matrix(),
+        ], 'Matriks pemetaan standar EMIS & Dapodik dimuat.');
     }
 
     protected function exportHeaders(): array
@@ -1185,27 +1228,41 @@ class Api_v1_master extends CI_Controller
     {
         $this->readPermission(true);
         $format = strtolower((string)$this->input->get('format')) === 'xlsx' ? 'xlsx' : 'csv';
-        $headers = $this->exportHeaders();
-        $rows = $this->db->select('s.' . implode(', s.', $headers))->from('master_siswa s')->order_by('s.nama')->limit(10000)->get()->result();
+        $standard = strtolower(trim((string)$this->input->get('standard', true)) ?: 'nos');
+        if (!in_array($standard, ['nos', 'dapodik', 'emis'], true)) $standard = 'nos';
+
+        $spec = $this->student_standards->exportColumns($standard);
+        $p = $this->periode();
+        $hasProfil = $this->db->table_exists('master_siswa_profil_standar');
+
+        $this->db->select('s.*, bi.jml_saudara_kandung, bi.penghasilan_ayah, bi.penghasilan_ibu, bi.penghasilan_wali, bi.hidup_meninggal_ayah, bi.hidup_meninggal_ibu, bi.no_ijazah_sebelumnya, mk.nama_kelas AS rombel')
+            ->from('master_siswa s')
+            ->join('buku_induk bi', 'bi.id_siswa = s.id_siswa', 'left')
+            ->join('kelas_siswa ks', 'ks.id_siswa = s.id_siswa AND ks.id_tp = ' . (int)$p['id_tp'] . ' AND ks.id_smt = ' . (int)$p['id_smt'], 'left')
+            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
+        if ($hasProfil) {
+            $this->db->select('ps.no_kk, ps.no_akta_lahir, ps.kewarganegaraan_negara, ps.kebutuhan_khusus, ps.dusun, ps.lintang, ps.bujur, ps.jenis_tinggal, ps.moda_transportasi, ps.telepon_rumah, ps.hobi, ps.cita_cita, ps.yang_membiayai, ps.kip_status, ps.kip_terima_fisik, ps.no_kip, ps.nama_kip, ps.penerima_kps_pkh, ps.no_kps_pkh, ps.no_kks, ps.layak_pip, ps.alasan_pip, ps.alasan_tolak_pip, ps.nik_ayah, ps.kebutuhan_khusus_ayah, ps.nik_ibu, ps.kebutuhan_khusus_ibu, ps.nik_wali, ps.penghasilan_ortu_gabungan, ps.tinggi_badan, ps.berat_badan, ps.lingkar_kepala, ps.jarak_km, ps.waktu_tempuh_jam, ps.waktu_tempuh_menit, ps.jenis_pendaftaran, ps.tanggal_masuk_sekolah, ps.kompetensi_keahlian, ps.npsn_sekolah_asal, ps.jenis_sekolah_asal, ps.status_sekolah_asal, ps.no_peserta_un, ps.no_skhun, ps.alasan_keluar, ps.tanggal_keluar');
+            $this->db->join('master_siswa_profil_standar ps', 'ps.id_siswa = s.id_siswa', 'left');
+        }
+        $rows = $this->db->order_by('s.nama')->limit(10000)->get()->result_array();
+
         $values = [];
         foreach ($rows as $row) {
-            $line = [];
-            foreach ($headers as $field) {
-                $value = (string)($row->$field ?? '');
-                if (preg_match('/^[=+\-@]/', $value)) $value = "'" . $value;
-                $line[] = $value;
-            }
-            $values[] = $line;
+            $values[] = $this->student_standards->formatExportRow($row, $standard);
         }
-        $this->downloadSpreadsheet('Data_Master_Siswa', $format, $headers, $values);
+        $filename = $standard === 'nos' ? 'Data_Master_Siswa' : ('Data_Master_Siswa_' . strtoupper($standard));
+        $this->downloadSpreadsheet($filename, $format, $spec['headers'], $values);
     }
 
     public function siswaTemplate()
     {
         $this->readPermission(true);
-        $headers = $this->exportHeaders();
-        $example = ['0012345678', '2026001', 'Nama Contoh', 'L', '2026001', '1', '2026/2027', 'Kota', '2012-01-01', 'Islam', '081234567890', 'siswa@example.com', 'Alamat', '001', '002', 'Kelurahan', 'Kecamatan', 'Kabupaten', 'Provinsi', '12345', 'Nama Ayah', '081234567891', 'Nama Ibu', '081234567892', 'Nama Wali', '081234567893', '1234567890123456', 'Indonesia'];
-        $this->downloadSpreadsheet('Template_Import_Siswa', strtolower((string)$this->input->get('format')) === 'csv' ? 'csv' : 'xlsx', $headers, [$example]);
+        $standard = strtolower(trim((string)$this->input->get('standard', true)) ?: 'nos');
+        if (!in_array($standard, ['nos', 'dapodik', 'emis'], true)) $standard = 'nos';
+        $spec = $this->student_standards->exportColumns($standard);
+        $example = $this->student_standards->templateExampleRow($standard);
+        $filename = $standard === 'nos' ? 'Template_Import_Siswa' : ('Template_Import_Siswa_' . strtoupper($standard));
+        $this->downloadSpreadsheet($filename, strtolower((string)$this->input->get('format')) === 'csv' ? 'csv' : 'xlsx', $spec['headers'], [$example]);
     }
 
     protected function downloadSpreadsheet(string $name, string $format, array $headers, array $rows): void

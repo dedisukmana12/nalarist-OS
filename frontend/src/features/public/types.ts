@@ -99,7 +99,29 @@ export interface PpdbOverview {
   metode_bayar: Array<{ id: number; kode: string; nama: string; tipe: string; instruksi: string }>
 }
 
+export interface PpdbTimelineStep {
+  key: string
+  label: string
+  state: 'done' | 'current' | 'attention' | 'pending'
+  timestamp: string | null
+  note: string
+}
+
+export interface PpdbParentNotification {
+  id: number
+  peserta_id: number
+  event_key: string
+  title: string
+  body: string
+  deep_link: string | null
+  web_url: string | null
+  is_read: boolean
+  read_at: string | null
+  created_at: string
+}
+
 export interface PpdbStatus {
+  peserta_id?: number
   no_peserta: string
   nama_lengkap: string
   nisn_masked: string
@@ -112,10 +134,22 @@ export interface PpdbStatus {
   biaya_daftar: number
   status_bayar: string
   status_berkas: string
+  catatan_berkas?: string
   status_kelulusan: string
+  status_daftar_ulang?: string
   nilai_tes: number | null
   catatan_seleksi: string
   tgl_pengumuman: string | null
+  stage?: string | null
+  stage_label?: string | null
+  jadwal_seleksi?: string | null
+  batas_daftar_ulang?: string | null
+  daftar_ulang_instructions?: string | null
+  kelas_diterima?: string | null
+  is_official_student?: boolean
+  timeline?: PpdbTimelineStep[]
+  unread_notifications?: number
+  preferences?: { pref_whatsapp: boolean; pref_push: boolean; pref_in_app: boolean }
   berkas: Array<{ id: number; jenis_berkas: string; nama_file: string; ukuran_kb: number; status_verifikasi: string; catatan: string; created_at: string }>
 }
 

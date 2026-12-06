@@ -162,6 +162,15 @@ class WhatsappGateway
         $cfg  = $cfg ?: $this->getConfig();
         $mode = $cfg ? $cfg->mode : 'app_only';
 
+        if ($mode === 'sandbox' || ($mode === 'cloud_api' && ($cfg->provider ?? '') === 'sandbox')) {
+            return [
+                'ok' => true,
+                'mode' => 'sandbox',
+                'provider_message_id' => 'sandbox_' . bin2hex(random_bytes(8)),
+                'response' => '{"sandbox":true,"status":"accepted"}',
+            ];
+        }
+
         if ($mode === 'app_only') {
             return [
                 'ok'    => false,
@@ -176,6 +185,75 @@ class WhatsappGateway
         }
 
         return $this->sendViaCloudApi($phone, $message, $cfg);
+    }
+
+    /**
+     * Test connection to the configured WhatsApp provider without leaking credentials.
+     */
+    public function testConnection($cfg = null): array
+    {
+        $cfg = $cfg ?: $this->getConfig();
+        $mode = $cfg ? (string)$cfg->mode : 'app_only';
+        $provider = $cfg ? (string)($cfg->provider ?? 'fonnte') : 'fonnte';
+
+        if ($mode === 'sandbox' || ($mode === 'cloud_api' && $provider === 'sandbox')) {
+            return ['ok' => true, 'mode' => 'sandbox', 'provider' => 'sandbox', 'status' => 'connected', 'message' => 'Mode Sandbox aktif (pesan disimulasikan tanpa mengirim ke WhatsApp nyata).'];
+        }
+        if ($mode === 'app_only') {
+            return ['ok' => false, 'mode' => 'app_only', 'provider' => $provider, 'status' => 'disabled', 'message' => 'Pengiriman WhatsApp nonaktif (mode app_only).'];
+        }
+        if ($mode === 'self_hosted_bridge') {
+            $st = $this->getBridgeStatus();
+            return [
+                'ok' => !empty($st['running']) && ($st['state'] ?? '') === 'open',
+                'mode' => 'self_hosted_bridge',
+                'provider' => 'self_hosted_bridge',
+                'status' => $st['state'] ?? 'stopped',
+                'message' => !empty($st['running']) ? ('Bridge status: ' . ($st['state'] ?? 'unknown')) : ($st['last_error'] ?? 'Bridge tidak berjalan.'),
+            ];
+        }
+
+        $token = trim((string)($cfg->api_token ?? ''));
+        if ($provider === 'meta_cloud_api') {
+            $phoneId = trim((string)($cfg->phone_number_id ?? ''));
+            if ($token === '' || $phoneId === '') {
+                return ['ok' => false, 'mode' => 'cloud_api', 'provider' => 'meta_cloud_api', 'status' => 'misconfigured', 'message' => 'Access Token dan Phone Number ID Meta WhatsApp Business wajib diisi.'];
+            }
+            $base = trim((string)($cfg->api_url ?? ''));
+            $endpoint = $base !== '' && strpos($base, 'graph.facebook.com') !== false
+                ? rtrim(preg_replace('#/messages$#', '', $base), '/')
+                : ('https://graph.facebook.com/v20.0/' . rawurlencode($phoneId));
+            $ch = curl_init($endpoint . '?fields=id,display_phone_number,verified_name');
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $token],
+                CURLOPT_CONNECTTIMEOUT => 4,
+                CURLOPT_TIMEOUT => 8,
+                CURLOPT_SSL_VERIFYPEER => true,
+                CURLOPT_SSL_VERIFYHOST => 2,
+            ]);
+            $raw = curl_exec($ch);
+            $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $err = curl_error($ch);
+            curl_close($ch);
+            if ($raw === false) {
+                return ['ok' => false, 'mode' => 'cloud_api', 'provider' => 'meta_cloud_api', 'status' => 'error', 'message' => 'Gagal menghubungi Meta Graph API: ' . $err];
+            }
+            $json = json_decode($raw, true);
+            if ($code >= 200 && $code < 300 && !empty($json['id'])) {
+                return [
+                    'ok' => true, 'mode' => 'cloud_api', 'provider' => 'meta_cloud_api', 'status' => 'connected',
+                    'message' => 'Terhubung ke Meta WhatsApp Business (' . ($json['verified_name'] ?? $json['display_phone_number'] ?? $json['id']) . ').',
+                ];
+            }
+            return ['ok' => false, 'mode' => 'cloud_api', 'provider' => 'meta_cloud_api', 'status' => 'error', 'message' => 'Meta API HTTP ' . $code . ': ' . ($json['error']['message'] ?? 'Verifikasi gagal.')];
+        }
+
+        $apiUrl = trim((string)($cfg->api_url ?? ''));
+        if ($apiUrl === '' || $token === '') {
+            return ['ok' => false, 'mode' => 'cloud_api', 'provider' => $provider, 'status' => 'misconfigured', 'message' => 'API Endpoint dan API Token wajib diisi.'];
+        }
+        return ['ok' => true, 'mode' => 'cloud_api', 'provider' => $provider, 'status' => 'configured', 'message' => "Konfigurasi provider {$provider} lengkap dan siap mengirim."];
     }
 
     private function sendViaSelfHostedBridge($phone, $message, $cfg)
@@ -222,7 +300,24 @@ class WhatsappGateway
         $headers = [];
         $postFields = '';
 
-        if ($provider === 'fonnte') {
+        if ($provider === 'meta_cloud_api') {
+            $phoneId = trim((string)($cfg->phone_number_id ?? ''));
+            if ($phoneId === '' || $token === '') {
+                return ['ok' => false, 'mode' => 'cloud_api:meta_cloud_api', 'error' => 'Phone Number ID atau Access Token Meta Cloud API belum diisi.'];
+            }
+            if ($apiUrl === '' || strpos($apiUrl, 'fonnte.com') !== false) {
+                $apiUrl = 'https://graph.facebook.com/v20.0/' . rawurlencode($phoneId) . '/messages';
+            }
+            $headers[] = 'Content-Type: application/json';
+            $headers[] = 'Authorization: Bearer ' . $token;
+            $postFields = json_encode([
+                'messaging_product' => 'whatsapp',
+                'recipient_type'    => 'individual',
+                'to'                => $phone,
+                'type'              => 'text',
+                'text'              => ['preview_url' => false, 'body' => $message],
+            ], JSON_UNESCAPED_UNICODE);
+        } elseif ($provider === 'fonnte') {
             $headers[]  = 'Authorization: ' . $token;
             $postFields = http_build_query([
                 'target'      => $phone,
@@ -277,7 +372,19 @@ class WhatsappGateway
         $json = json_decode($raw, true);
         $isErrorJson = is_array($json) && isset($json['status']) && ($json['status'] === false || $json['status'] === 'error');
         if ($code >= 200 && $code < 300 && !$isErrorJson) {
-            return ['ok' => true, 'mode' => 'cloud_api:' . $provider, 'response' => substr((string)$raw, 0, 250)];
+            $providerMsgId = null;
+            if (is_array($json)) {
+                if (!empty($json['messages'][0]['id'])) $providerMsgId = (string)$json['messages'][0]['id'];
+                elseif (!empty($json['id'][0])) $providerMsgId = (string)$json['id'][0];
+                elseif (!empty($json['data']['messages'][0]['id'])) $providerMsgId = (string)$json['data']['messages'][0]['id'];
+                elseif (!empty($json['message_id'])) $providerMsgId = (string)$json['message_id'];
+            }
+            return [
+                'ok' => true,
+                'mode' => 'cloud_api:' . $provider,
+                'provider_message_id' => $providerMsgId,
+                'response' => substr((string)$raw, 0, 250),
+            ];
         }
         $reason = (is_array($json) && !empty($json['reason'])) ? $json['reason'] : ((is_array($json) && !empty($json['message'])) ? $json['message'] : substr((string)$raw, 0, 180));
         return ['ok' => false, 'mode' => 'cloud_api:' . $provider, 'error' => "HTTP {$code}: {$reason}"];

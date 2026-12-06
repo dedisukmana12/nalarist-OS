@@ -68,6 +68,7 @@ export interface SiswaDetail {
   nama_wali: string | null; tgl_lahir_wali: string | null; pendidikan_wali: string | null; pekerjaan_wali: string | null
   nohp_wali: string | null; alamat_wali: string | null; nik: string; warga_negara: string
   buku_induk: Record<string, unknown> | null
+  profil_standar?: Record<string, unknown> | null
 }
 
 export interface BukuIndukRow {

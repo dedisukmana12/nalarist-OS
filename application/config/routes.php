@@ -846,6 +846,48 @@ $route['api/v1/master/siswa/template'] = 'api_v1_master/siswaTemplate';
 $route['api/v1/master/buku-induk'] = 'api_v1_master/bukuInduk';
 $route['api/v1/master/buku-induk/save'] = 'api_v1_master/bukuIndukSave';
 $route['api/v1/master/buku-induk/sync'] = 'api_v1_master/bukuIndukSync';
+$route['api/v1/master/standards/matrix'] = 'api_v1_master/standardsMatrix';
+
+// Modern Web REST API v1 — PPDB Admission & Student Promotion Governance
+$route['api/v1/ppdb/applicants'] = 'api_v1_ppdb/applicants';
+$route['api/v1/ppdb/applicants/detail'] = 'api_v1_ppdb/applicantDetail';
+$route['api/v1/ppdb/payment/verify'] = 'api_v1_ppdb/verifyPayment';
+$route['api/v1/ppdb/document/verify'] = 'api_v1_ppdb/verifyDocument';
+$route['api/v1/ppdb/selection/decide'] = 'api_v1_ppdb/decideSelection';
+$route['api/v1/ppdb/daftar-ulang/verify'] = 'api_v1_ppdb/verifyDaftarUlang';
+$route['api/v1/ppdb/promotion/preview'] = 'api_v1_ppdb/promotionPreview';
+$route['api/v1/ppdb/promotion/execute'] = 'api_v1_ppdb/promotionExecute';
+
+// Modern Web REST API v1 — PPDB WhatsApp Automation & Autoblast
+$route['api/v1/ppdb/wa/overview'] = 'api_v1_ppdb_wa/overview';
+$route['api/v1/ppdb/wa/config/save'] = 'api_v1_ppdb_wa/configSave';
+$route['api/v1/ppdb/wa/connection/test'] = 'api_v1_ppdb_wa/connectionTest';
+$route['api/v1/ppdb/wa/templates/save'] = 'api_v1_ppdb_wa/templateSave';
+$route['api/v1/ppdb/wa/templates/toggle'] = 'api_v1_ppdb_wa/templateToggle';
+$route['api/v1/ppdb/wa/templates/preview'] = 'api_v1_ppdb_wa/templatePreview';
+$route['api/v1/ppdb/wa/blast/preview'] = 'api_v1_ppdb_wa/blastPreview';
+$route['api/v1/ppdb/wa/blast/execute'] = 'api_v1_ppdb_wa/blastExecute';
+$route['api/v1/ppdb/wa/trigger/event'] = 'api_v1_ppdb_wa/triggerBatchEvent';
+$route['api/v1/ppdb/wa/messages'] = 'api_v1_ppdb_wa/messages';
+$route['api/v1/ppdb/wa/messages/retry'] = 'api_v1_ppdb_wa/retryMessage';
+$route['api/v1/ppdb/wa/queue/process'] = 'api_v1_ppdb_wa/processQueue';
+$route['api/v1/ppdb/wa/opt-out'] = 'api_v1_ppdb_wa/operatorOptOut';
+$route['api/v1/public/ppdb/wa/opt-out'] = 'api_v1_ppdb_wa/publicOptOut';
+$route['api/v1/public/ppdb/wa/webhook'] = 'api_v1_ppdb_wa/webhook';
+$route['api/v1/public/ppdb/notifications'] = 'api_v1_ppdb_wa/publicNotifications';
+$route['api/v1/public/ppdb/notifications/read'] = 'api_v1_ppdb_wa/publicNotificationsRead';
+$route['api/v1/public/ppdb/preferences'] = 'api_v1_ppdb_wa/publicPreferencesSave';
+$route['api/v1/public/ppdb/device/register'] = 'api_v1_ppdb_wa/publicDeviceRegister';
+$route['api/v1/public/ppdb/device/unregister'] = 'api_v1_ppdb_wa/publicDeviceUnregister';
+
+// Authenticated Parent App & Parent Portal — Admission Tracking & FCM Token Lifecycle
+$route['api/v1/orangtua/admission/list'] = 'api_v1_orangtua/admissionList';
+$route['api/v1/orangtua/admission/detail'] = 'api_v1_orangtua/admissionDetail';
+$route['api/v1/orangtua/admission/notifications'] = 'api_v1_orangtua/admissionNotifications';
+$route['api/v1/orangtua/admission/notifications/read'] = 'api_v1_orangtua/admissionNotificationsRead';
+$route['api/v1/orangtua/admission/preferences'] = 'api_v1_orangtua/admissionPreferencesSave';
+$route['api/v1/mobile/token/refresh'] = 'api_v1_mobile/refreshToken';
+$route['api/v1/mobile/token/unregister'] = 'api_v1_mobile/unregisterToken';
 
 // Modern Web REST API v1 — Batch 7: Complete CBT (modular Admin/Guru/Proktor)
 // Fase 6 endpoints remain byte-for-byte compatible at the route level.

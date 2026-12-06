@@ -333,9 +333,10 @@ class Ppdb_authorization
     public function lastActor(string $action, int $pesertaId): ?int
     {
         try {
+            $idCol = $this->ci->db->field_exists('id_log', 'audit_logs') ? 'id_log' : 'id';
             $row = $this->ci->db->select('user_id')->from('audit_logs')
                 ->where('action', $action)->where('target_type', 'ppdb_peserta')->where('target_id', (string)$pesertaId)
-                ->order_by('id', 'DESC')->limit(1)->get()->row();
+                ->order_by($idCol, 'DESC')->limit(1)->get()->row();
             return $row && (int)$row->user_id > 0 ? (int)$row->user_id : null;
         } catch (\Throwable $e) {
             return null;

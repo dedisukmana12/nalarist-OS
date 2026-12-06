@@ -76,7 +76,20 @@ export default function SmartImportPanel({ entity, canManage }: { entity: Entity
   return <Card className="p-4">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><div className="flex items-center gap-2 text-sm font-bold"><WandSparkles size={16} className="text-teal-nos" /> Smart Import 5 Menit — {entity === 'siswa' ? 'Siswa' : 'Guru / PTK'}</div><p className="mt-1 text-xs text-[var(--muted)]">Dapodik, EMIS, mapper kolom bebas, dan template NOS. Dry-run membersihkan tanggal, gender, HP, serta identifier Excel.</p></div>
-      <div className="flex flex-wrap gap-2"><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href={`/api/v1/master/import/template?type=${entity}&format=xlsx`}><Download size={13} /> Template XLSX</a><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href={`/api/v1/master/import/template?type=${entity}&format=csv`}><Download size={13} /> Template CSV</a></div>
+      <div className="flex flex-wrap gap-2">
+        {entity === 'siswa' ? (
+          <>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href="/api/v1/master/import/template?type=siswa&standard=dapodik&format=xlsx"><Download size={13} /> Template Dapodik</a>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href="/api/v1/master/import/template?type=siswa&standard=emis&format=xlsx"><Download size={13} /> Template EMIS</a>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href="/api/v1/master/import/template?type=siswa&standard=nos&format=csv"><Download size={13} /> Template NOS CSV</a>
+          </>
+        ) : (
+          <>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href={`/api/v1/master/import/template?type=${entity}&format=xlsx`}><Download size={13} /> Template XLSX</a>
+            <a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-2.5 py-1.5 text-xs font-semibold" href={`/api/v1/master/import/template?type=${entity}&format=csv`}><Download size={13} /> Template CSV</a>
+          </>
+        )}
+      </div>
     </div>
     <div className="mt-3 grid gap-2 md:grid-cols-3">
       <label className="text-xs font-semibold">Sumber berkas<select value={source} onChange={(event) => { setSource(event.target.value as Source); setPreview(null); setMapping({}); setReport(null) }} className="mt-1 w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] p-2 text-sm">{sourceOptions.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>

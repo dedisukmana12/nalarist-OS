@@ -6,16 +6,22 @@ class Master_smart_import_service
 {
     protected $ci;
     protected $reader;
+    protected $standards;
 
     public function __construct()
     {
         $this->ci =& get_instance();
         $this->ci->load->library('Master_siswa_spreadsheet', null, 'spreadsheet');
+        $this->ci->load->library('Student_standards_service', null, 'student_standards');
         $this->reader = $this->ci->spreadsheet;
+        $this->standards = $this->ci->student_standards;
     }
 
     protected function aliases(string $entity): array
     {
+        if ($entity === 'siswa') {
+            return $this->standards->studentImportAliases();
+        }
         $common = [
             'nama' => ['nama', 'nama siswa', 'nama peserta didik', 'nama pd', 'nama lengkap'],
             'nis' => ['nipd', 'nis', 'nomor induk peserta didik', 'nomor induk siswa'],
@@ -107,6 +113,7 @@ class Master_smart_import_service
         [$rows, $headers, $headerIndex] = $this->readFile($file, $entity);
         $mapping = $mapping ?: $this->suggestMapping($headers, $entity, $source);
         if ($source === 'custom' && !$mapping) throw new InvalidArgumentException('Custom column mapper wajib diisi.');
+        $mappedHeaders = array_flip(array_filter(array_values($mapping), static function ($h) { return $h !== ''; }));
         $records = [];
         foreach ($rows as $index => $cells) {
             $raw = $this->rowFromHeaders($cells, $headers);
@@ -114,7 +121,19 @@ class Master_smart_import_service
             foreach ($mapping as $field => $header) {
                 if ($header !== '' && array_key_exists($header, $raw)) $mapped[$field] = $raw[$header];
             }
-            $records[] = ['row' => $index + $headerIndex + 2, 'raw' => $raw, 'values' => $this->normalizeRecord($entity, $mapped), 'warnings' => $this->warnings($mapped)];
+            $unmapped = [];
+            foreach ($raw as $header => $val) {
+                if (!isset($mappedHeaders[$header]) && trim((string)$val) !== '') {
+                    $unmapped[$header] = $this->cleanText($val);
+                }
+            }
+            $records[] = [
+                'row' => $index + $headerIndex + 2,
+                'raw' => $raw,
+                'values' => $this->normalizeRecord($entity, $mapped),
+                'unmapped' => $unmapped,
+                'warnings' => $this->warnings($mapped),
+            ];
         }
         return ['entity' => $entity, 'source' => $source, 'mapping' => $mapping, 'records' => $records];
     }
@@ -168,10 +187,11 @@ class Master_smart_import_service
         $normalized = [];
         foreach ($record as $field => $value) {
             $value = $this->cleanText($value);
-            if (in_array($field, ['tanggal_lahir', 'tgl_lahir', 'tmt', 'tgl_lahir_ayah', 'tgl_lahir_ibu', 'tgl_lahir_wali'], true)) $value = $this->normalizeDate($value);
+            if (in_array($field, ['tanggal_lahir', 'tgl_lahir', 'tmt', 'tanggal_masuk_sekolah', 'tanggal_keluar'], true)) $value = $this->normalizeDate($value);
+            elseif (in_array($field, ['tgl_lahir_ayah', 'tgl_lahir_ibu', 'tgl_lahir_wali'], true)) $value = preg_match('/^\d{4}$/', $value) ? $value : $this->normalizeDate($value);
             elseif (in_array($field, ['jenis_kelamin'], true)) $value = $this->normalizeGender($value);
-            elseif (in_array($field, ['hp', 'no_hp', 'nohp_ayah', 'nohp_ibu', 'nohp_wali'], true)) $value = $this->normalizePhone($value);
-            elseif (in_array($field, ['nisn', 'nik', 'no_ktp', 'nip', 'nuptk'], true)) $value = $this->normalizeIdentifier($value);
+            elseif (in_array($field, ['hp', 'no_hp', 'telepon_rumah', 'nohp_ayah', 'nohp_ibu', 'nohp_wali'], true)) $value = $this->normalizePhone($value);
+            elseif (in_array($field, ['nisn', 'nik', 'no_kk', 'nik_ayah', 'nik_ibu', 'nik_wali', 'npsn_sekolah_asal', 'no_ktp', 'nip', 'nuptk'], true)) $value = $this->normalizeIdentifier($value);
             $normalized[$field] = $value;
         }
         if ($entity === 'siswa') {
@@ -187,11 +207,11 @@ class Master_smart_import_service
     protected function warnings(array $record): array
     {
         $warnings = [];
-        foreach (['nisn', 'nik', 'no_ktp', 'nip', 'nuptk'] as $field) {
+        foreach (['nisn', 'nik', 'no_kk', 'nik_ayah', 'nik_ibu', 'nik_wali', 'no_ktp', 'nip', 'nuptk'] as $field) {
             $value = trim((string)($record[$field] ?? ''));
             if (preg_match('/^\d+(?:\.\d+)?[eE][+-]?\d+$/', $value)) $warnings[$field] = ['Nomor identifier rusak karena notasi ilmiah Excel. Perbaiki sel menjadi Text sebelum import.'];
         }
-        foreach (['tanggal_lahir', 'tgl_lahir', 'tmt', 'tgl_lahir_ayah', 'tgl_lahir_ibu', 'tgl_lahir_wali'] as $field) {
+        foreach (['tanggal_lahir', 'tgl_lahir', 'tmt', 'tanggal_masuk_sekolah', 'tanggal_keluar'] as $field) {
             $value = trim((string)($record[$field] ?? ''));
             if ($value === '') continue;
             $normalized = $this->normalizeDate($value);

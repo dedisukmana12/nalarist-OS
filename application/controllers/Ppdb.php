@@ -539,14 +539,11 @@ class Ppdb extends CI_Controller
             $needsApproval = true;
         }
 
-        $res = $this->ppdb->migrateToMasterSiswa($pesertaId, $idKelas, $idTp);
-        if (!empty($res['status'])) {
-            if ($needsApproval) $auth->consumeDualApproval($pesertaId);
-            $auth->audit('ppdb_matriculation', 'ppdb_peserta', $pesertaId, [
-                'id_tp' => $idTp, 'id_kelas' => $idKelas, 'permission_key' => 'ppdb.matriculation.execute', 'actor_user_id' => (int)$user->id,
-            ]);
+        $res = $this->ppdb->migrateToMasterSiswa($pesertaId, $idKelas, $idTp, (int)$user->id, true);
+        if (!empty($res['status']) && $needsApproval) {
+            $auth->consumeDualApproval($pesertaId);
         }
-        $this->outputJson($res);
+        $this->outputJson($res, !empty($res['status']) ? 200 : 409);
     }
 
     /* ==================================================================

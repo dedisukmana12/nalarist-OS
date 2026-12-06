@@ -221,7 +221,7 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
         </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-7xl flex-1 p-3 md:p-4">
+      <main className={cn('mx-auto flex w-full flex-1', isHome ? 'max-w-[1600px] p-2 md:p-2.5' : 'max-w-7xl p-3 md:p-4')}>
         <div className="min-w-0 flex-1">
           <Outlet context={{ openSearch: () => setPaletteOpen(true), openSettings: openSettingsAt }} />
         </div>
