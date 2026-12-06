@@ -399,6 +399,17 @@ class Keuangan_money_service
         });
     }
 
+    /** GAP-009: central audit trail; must never break the financial operation. */
+    private function auditSensitive(string $action, string $type, $id, array $meta): void
+    {
+        try {
+            $this->ci->load->library('Audit_logger');
+            $this->ci->audit_logger->log($action, $type, $id, $meta);
+        } catch (\Throwable $e) {
+            log_message('error', 'Audit log failed (' . $action . ' ' . $type . '#' . $id . '): ' . $e->getMessage());
+        }
+    }
+
     public function voidTransaction(int $txId, string $reason, int $userId): array
     {
         return $this->transactional(function () use ($txId, $reason, $userId) {
@@ -418,6 +429,7 @@ class Keuangan_money_service
             }
             if ((float)$tx->pakai_deposit > 0) $this->adjustDeposit((int)$tx->id_siswa, (float)$tx->pakai_deposit, 'koreksi_void', $txId, 'Pengembalian deposit akibat void ' . $tx->no_kwitansi, $userId);
             if ((float)$tx->nominal_kelebihan > 0) $this->adjustDeposit((int)$tx->id_siswa, -(float)$tx->nominal_kelebihan, 'koreksi_void', $txId, 'Pembatalan kelebihan akibat void ' . $tx->no_kwitansi, $userId);
+            $this->auditSensitive('void', 'keu_transaksi', $txId, ['before_status' => 'sah', 'nominal' => $tx->nominal_diterapkan, 'no_kwitansi' => $tx->no_kwitansi ?? null, 'reason' => substr(trim($reason), 0, 255), 'by' => $userId]);
             return ['id' => $txId, 'status' => 'void'];
         });
     }
@@ -455,6 +467,7 @@ class Keuangan_money_service
                 ]), 'Penolakan gagal disimpan.');
             }
             if ($tx->sumber === 'orangtua') $this->ci->keu_notifications->paymentDecision($tx, $approve, $reason, $userId);
+            $this->auditSensitive($approve ? 'verify_approve' : 'verify_reject', 'keu_transaksi', $txId, ['nominal' => $tx->nominal_bayar, 'reason' => substr(trim($reason), 0, 255), 'by' => $userId]);
             return ['id' => $txId, 'approved' => $approve, 'status' => $approve ? 'sah' : 'ditolak'];
         });
     }
