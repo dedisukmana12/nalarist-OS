@@ -436,6 +436,56 @@ class Api_v1_kurikulum extends CI_Controller
         $this->sendSuccess(['id' => $id], 'Bank CP dihapus.');
     }
 
+    /** Pipeline Step: Derive a real rm_tp (Tujuan Pembelajaran) row from a Bank CP entry so it flows into Perangkat, CBT, and Rapor. */
+    public function cpBankToTp()
+    {
+        $user = $this->requireAuth();
+        $this->requireTeach();
+        if ($this->input->method() !== 'post') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        $in = $this->getJsonInput();
+        $cpId = (int)($in['cp_id'] ?? 0);
+        $cp = $cpId > 0 ? $this->db->get_where('kurikulum_cp_bank', ['id' => $cpId])->row() : null;
+        if (!$cp) $this->sendError(404, 'NOT_FOUND', 'CP tidak ditemukan.');
+        if ((int)$cp->id_mapel <= 0) $this->sendError(422, 'UNLINKED_MAPEL', 'CP belum terhubung ke mata pelajaran.');
+        $p = $this->periode();
+        $faseTingkat = ['A' => '1', 'B' => '3', 'C' => '5', 'D' => '7', 'E' => '10', 'F' => '11'];
+        $tingkat = trim((string)($in['tingkat'] ?? '')) ?: ($faseTingkat[(string)$cp->fase] ?? '10');
+        $kodeTp = 'TP-' . ($cp->kode_cp ?: ('CP' . $cp->id));
+        $existing = $this->db->get_where('rm_tp', ['id_tp' => (int)$p['id_tp'], 'id_smt' => (int)$p['id_smt'], 'id_mapel' => (int)$cp->id_mapel, 'kode_tp' => $kodeTp])->row();
+        if ($existing) {
+            $this->sendSuccess(['id' => (int)$existing->id, 'kode_tp' => $kodeTp, 'already_exists' => true], 'TP dari CP ini sudah tersedia di pipeline (Perangkat, CBT & Rapor).');
+            return;
+        }
+        $kkm = 75;
+        if ($this->db->table_exists('rapor_admin_setting')) {
+            $kkmRow = $this->db->select('kkm_tunggal')->where(['id_tp' => (int)$p['id_tp'], 'id_smt' => (int)$p['id_smt']])->get('rapor_admin_setting')->row();
+            if ($kkmRow && (int)($kkmRow->kkm_tunggal ?? 0) > 0) $kkm = (int)$kkmRow->kkm_tunggal;
+        }
+        $nextUrut = (int)$this->db->where(['id_tp' => (int)$p['id_tp'], 'id_smt' => (int)$p['id_smt'], 'id_mapel' => (int)$cp->id_mapel])->count_all_results('rm_tp') + 1;
+        $this->db->insert('rm_tp', [
+            'id_tp' => (int)$p['id_tp'], 'id_smt' => (int)$p['id_smt'], 'id_mapel' => (int)$cp->id_mapel,
+            'tingkat' => $tingkat, 'fase' => (string)$cp->fase, 'kode_tp' => mb_substr($kodeTp, 0, 30),
+            'deskripsi_tp' => '[' . $cp->elemen . '] ' . trim((string)$cp->narasi_cp),
+            'kktp_nilai' => $kkm, 'kktp_deskripsi' => 'Tuntas sesuai KKTP mapel', 'urutan' => $nextUrut,
+            'created_by' => (int)$user->id, 'created_at' => date('Y-m-d H:i:s'),
+        ]);
+        $this->sendSuccess(['id' => (int)$this->db->insert_id(), 'kode_tp' => $kodeTp], 'CP berhasil diturunkan menjadi TP (rm_tp) — siap dipakai di Perangkat Ajar, CBT & Rapor.', [], 201);
+    }
+
+    /** List rm_tp for a specific subject & phase so Perangkat Ajar editor can insert real TPs from the pipeline. */
+    public function tpList()
+    {
+        $this->requireView();
+        $p = $this->periode();
+        $idMapel = (int)$this->input->get('id_mapel');
+        $fase = trim((string)$this->input->get('fase', true));
+        $this->db->from('rm_tp')->where(['id_tp' => (int)$p['id_tp'], 'id_smt' => (int)$p['id_smt']]);
+        if ($idMapel > 0) $this->db->where('id_mapel', $idMapel);
+        if (in_array($fase, ['A', 'B', 'C', 'D', 'E', 'F'], true)) $this->db->where('fase', $fase);
+        $items = $this->db->order_by('urutan', 'ASC')->order_by('id', 'ASC')->limit(100)->get()->result();
+        $this->sendSuccess(['items' => $items]);
+    }
+
     protected function perangkatRow(int $id, array $p)
     {
         return $this->db->select('pa.*, g.nama_guru, mm.nama_mapel, mm.kode as kode_mapel, u.first_name as verifier_name')

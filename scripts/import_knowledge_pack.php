@@ -216,23 +216,39 @@ foreach ($skillSpecs as [$code, $name, $short, $scope, $cat, $relFile, $starter,
         ->execute([$code, $name, $short, $scope, $cat, $name . ' (Canonical Pack 2025/2026)', $sysPrompt, $starter, 'regulasi,kurikulum,pedagogi,prompt_sistem', $order]);
 }
 
-// Seed kurikulum_cp_bank from 02-cp-tp-atp/cp-rag-database-v2.1.json so Bank CP UI shows all canonical CP entries immediately
+// Seed master_mapel (when missing) & kurikulum_cp_bank from 02-cp-tp-atp/cp-rag-database-v2.1.json
+// Every CP row is guaranteed to be bound to a real master_mapel.id_mapel (ZERO id_mapel = 0 orphans).
 $cpSeeded = 0;
+$mapelsCreated = 0;
 $cpRagPath = $packDir . '/02-cp-tp-atp/cp-rag-database-v2.1.json';
 if (is_file($cpRagPath) && $apply) {
     $hasCpTbl = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'kurikulum_cp_bank'")->fetchColumn() === 1;
     if ($hasCpTbl) {
-        $mapels = $pdo->query('SELECT id_mapel, nama_mapel FROM master_mapel')->fetchAll(PDO::FETCH_ASSOC);
-        $findMapelId = static function (string $subName) use ($mapels): int {
-            $low = strtolower($subName);
+        $mapels = $pdo->query('SELECT id_mapel, kode, nama_mapel FROM master_mapel')->fetchAll(PDO::FETCH_ASSOC);
+        $nextUrutan = (int)$pdo->query('SELECT COALESCE(MAX(urutan), 0) FROM master_mapel')->fetchColumn() + 1;
+        $insMapel = $pdo->prepare("INSERT INTO master_mapel (nama_mapel, kode, kelompok, bobot_p, bobot_k, jenjang, urutan, status, deletable, urutan_tampil) VALUES (?, ?, 'A', 0, 0, 0, ?, 1, 1, ?)");
+
+        $resolveOrCreateMapel = static function (string $subName) use (&$mapels, &$nextUrutan, &$mapelsCreated, $insMapel, $pdo): int {
+            $cleanName = trim(mb_substr(preg_replace('/\s*\([^)]*\)/', '', $subName), 0, 50, 'UTF-8'));
+            $lowClean = strtolower($cleanName);
+            $lowFull = strtolower($subName);
             foreach ($mapels as $m) {
                 $mn = strtolower(trim((string)$m['nama_mapel']));
-                if ($mn !== '' && (strpos($low, $mn) !== false || strpos($mn, $low) !== false)) {
+                if ($mn !== '' && ($mn === $lowClean || $mn === $lowFull || strpos($lowClean, $mn) !== false || strpos($mn, $lowClean) !== false)) {
                     return (int)$m['id_mapel'];
                 }
             }
-            return 0;
+            $words = preg_split('/\s+/', strtoupper(preg_replace('/[^A-Za-z0-9\s]/', '', $cleanName))) ?: ['MPL'];
+            $kode = substr(implode('', array_map(static fn($w) => substr($w, 0, 3), array_slice($words, 0, 3))), 0, 12);
+            if ($kode === '') $kode = 'MPL' . $nextUrutan;
+            $insMapel->execute([$cleanName, $kode, $nextUrutan, $nextUrutan]);
+            $newId = (int)$pdo->lastInsertId();
+            $mapels[] = ['id_mapel' => $newId, 'kode' => $kode, 'nama_mapel' => $cleanName];
+            $nextUrutan++;
+            $mapelsCreated++;
+            return $newId;
         };
+
         $cpData = json_decode((string)file_get_contents($cpRagPath), true);
         $selCp = $pdo->prepare('SELECT id FROM kurikulum_cp_bank WHERE kode_cp = ?');
         $insCp = $pdo->prepare('INSERT INTO kurikulum_cp_bank (sumber_regulasi, id_mapel, fase, kode_cp, elemen, narasi_cp, insersi_kbc, aktif, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, 1, NOW(), NOW())');
@@ -243,14 +259,14 @@ if (is_file($cpRagPath) && $apply) {
             foreach (($phaseObj['subjects'] ?? []) as $sIdx => $sub) {
                 $subName = trim((string)($sub['subject_name'] ?? ''));
                 if ($subName === '') continue;
-                $mapelId = $findMapelId($subName);
+                $mapelId = $resolveOrCreateMapel($subName);
                 $sumber = stripos($subName, 'Agama Islam') !== false ? 'PENDIS_9941_2025' : 'BSKAP_046_2025';
                 foreach (($sub['elements'] ?? []) as $eIdx => $el) {
                     $elName = trim((string)($el['element_name'] ?? 'Umum'));
                     $text = trim((string)($el['text'] ?? ''));
                     if ($text === '') continue;
                     $kode = sprintf('CP-%s-%02d-%02d', $fase, $sIdx + 1, $eIdx + 1);
-                    $elemenLabel = mb_substr($subName . ' — ' . $elName, 0, 150, 'UTF-8');
+                    $elemenLabel = mb_substr($elName, 0, 150, 'UTF-8');
                     $selCp->execute([$kode]);
                     $existId = $selCp->fetchColumn();
                     if ($existId) {
@@ -265,4 +281,4 @@ if (is_file($cpRagPath) && $apply) {
     }
 }
 
-echo "Summary: $docCount docs ($chunkTotal chunks), $skillsSeeded engine skills, $cpSeeded Bank CP rows " . ($apply ? "imported into $db.\n" : "ready (add --apply to execute).\n");
+echo "Summary: $docCount docs ($chunkTotal chunks), $skillsSeeded engine skills, $mapelsCreated mapels created, $cpSeeded Bank CP rows " . ($apply ? "imported into $db.\n" : "ready (add --apply to execute).\n");

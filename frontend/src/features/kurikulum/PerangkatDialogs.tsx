@@ -43,14 +43,25 @@ export function PerangkatDialog({ open, onClose, options, record, canManage, gur
   const { register, handleSubmit, reset, watch, getValues, setValue, formState: { errors } } = useForm<PerangkatForm>({ resolver: zodResolver(PerangkatSchema), defaultValues: defaults })
   const activeFase = watch('fase')
   const activeJenis = watch('jenis')
+  const activeMapelId = watch('id_mapel')
   const [cpSearch, setCpSearch] = useState('')
   const [selectedCpId, setSelectedCpId] = useState(0)
   const [activeKkoCode, setActiveKkoCode] = useState('C4')
 
   const cpQuery = useQuery({
-    queryKey: ['kurikulum-cp-inline', activeFase, cpSearch],
-    queryFn: async () => (await apiFetch<{ items: CpBankItem[] }>(`/kurikulum/cp-bank?fase=${activeFase}&search=${encodeURIComponent(cpSearch)}`)).data.items,
-    enabled: open,
+    queryKey: ['kurikulum-cp-inline', activeMapelId, activeFase, cpSearch],
+    queryFn: async () => (await apiFetch<{ items: CpBankItem[] }>(`/kurikulum/cp-bank?id_mapel=${activeMapelId}&fase=${activeFase}&search=${encodeURIComponent(cpSearch)}`)).data.items,
+    enabled: open && activeMapelId > 0,
+  })
+  const tpQuery = useQuery({
+    queryKey: ['kurikulum-tp-inline', activeMapelId, activeFase],
+    queryFn: async () => (await apiFetch<{ items: Array<{ id: number; kode_tp: string; deskripsi_tp: string }> }>(`/kurikulum/tp-list?id_mapel=${activeMapelId}&fase=${activeFase}`)).data.items,
+    enabled: open && activeMapelId > 0,
+  })
+  const deriveTpMut = useMutation({
+    mutationFn: (cp_id: number) => apiFetch('/kurikulum/cp-bank/to-tp', { method: 'POST', body: { cp_id } }),
+    onSuccess: (res) => { qc.invalidateQueries({ queryKey: ['kurikulum-tp-inline'] }); toast(res.message, 'success') },
+    onError: (err: Error) => toast(err.message, 'error'),
   })
   const packQuery = useQuery({
     queryKey: ['kurikulum-knowledge-pack'],
@@ -134,13 +145,24 @@ export function PerangkatDialog({ open, onClose, options, record, canManage, gur
           <Button type="button" size="sm" variant="outline" onClick={generateOutline}>Susun Kerangka Otomatis</Button>
         </div>
         <div className="grid gap-2 sm:grid-cols-12">
-          <Input className="sm:col-span-4" value={cpSearch} onChange={(e) => setCpSearch(e.target.value)} placeholder={`Cari CP Fase ${activeFase}…`} />
-          <select className={`${selectClass} sm:col-span-6`} value={selectedCpId} onChange={(e) => setSelectedCpId(Number(e.target.value))}>
-            <option value={0}>Pilih CP Fase {activeFase} ({(cpQuery.data ?? []).length} tersedia)</option>
-            {(cpQuery.data ?? []).slice(0, 80).map((c) => <option key={c.id} value={c.id}>{c.elemen} ({c.kode_cp || 'CP'})</option>)}
+          <Input className="sm:col-span-3" value={cpSearch} onChange={(e) => setCpSearch(e.target.value)} placeholder={`Cari CP mapel ini…`} />
+          <select className={`${selectClass} sm:col-span-5`} value={selectedCpId} onChange={(e) => setSelectedCpId(Number(e.target.value))}>
+            <option value={0}>Pilih CP Mapel ini — Fase {activeFase} ({(cpQuery.data ?? []).length})</option>
+            {(cpQuery.data ?? []).map((c) => <option key={c.id} value={c.id}>{c.elemen} ({c.kode_cp || 'CP'})</option>)}
           </select>
           <Button type="button" size="sm" className="sm:col-span-2" disabled={!selectedCpId} onClick={insertSelectedCp}>+ Sisipkan</Button>
+          <Button type="button" size="sm" variant="outline" className="sm:col-span-2" disabled={!selectedCpId || deriveTpMut.isPending} onClick={() => selectedCpId && deriveTpMut.mutate(selectedCpId)}>→ Jadi TP</Button>
         </div>
+        {(tpQuery.data ?? []).length > 0 && (
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="font-semibold text-[var(--muted)]">TP Aktif (CBT & Rapor):</span>
+            {(tpQuery.data ?? []).slice(0, 8).map((tp) => (
+              <button key={tp.id} type="button" onClick={() => appendToRingkasan(`- [${tp.kode_tp}] ${tp.deskripsi_tp}`)} className="rounded-full border border-indigo-500/30 bg-[var(--surface)] px-2 py-0.5 text-[11px] hover:bg-indigo-500/15">
+                + {tp.kode_tp}
+              </button>
+            ))}
+          </div>
+        )}
         {packQuery.data && packQuery.data.kko_levels.length > 0 && (
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-1">
