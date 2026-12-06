@@ -3,19 +3,25 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Download, ExternalLink, Paperclip } from 'lucide-react'
+import { Download, ExternalLink, Paperclip, Sparkles } from 'lucide-react'
 import { apiFetch, apiUpload } from '../../lib/api-client'
 import { Badge, Button, Dialog, Input, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { FormActions, FormField, QueryError, download, selectClass } from './KurikulumShared'
-import type { KurikulumOptions, PerangkatAjar } from './types'
+import type { CpBankItem, KurikulumOptions, PerangkatAjar } from './types'
+
+interface PackHelperData {
+  kko_levels: Array<{ code: string; name: string; verbs: string[] }>
+  panca_cinta_pillars: Array<{ id: string; name: string; transformation?: string }>
+  deep_learning_principles: Array<{ name: string; operational?: string }>
+}
 
 const PerangkatSchema = z.object({
   judul: z.string().trim().min(3, 'Judul minimal 3 karakter').max(255),
   ringkasan: z.string().trim().max(65535),
   id_mapel: z.number().int().positive('Pilih mapel'),
   id_guru: z.number().int().nonnegative(),
-  fase: z.enum(['E', 'F']),
+  fase: z.enum(['A', 'B', 'C', 'D', 'E', 'F']),
   tingkat: z.string().trim().min(1).max(10),
   jenis: z.enum(['atp', 'prota', 'promes', 'modul_ajar', 'kktp']),
   status_verifikasi: z.enum(['draft', 'diajukan']),
@@ -34,7 +40,56 @@ export function PerangkatDialog({ open, onClose, options, record, canManage, gur
     id_guru: canManage ? options.gurus[0]?.id_guru || 0 : guruId, fase: 'E', tingkat: 'X', jenis: 'modul_ajar',
     status_verifikasi: 'diajukan', pendekatan_dl: true, insersi_kbc: true,
   }
-  const { register, handleSubmit, reset, formState: { errors } } = useForm<PerangkatForm>({ resolver: zodResolver(PerangkatSchema), defaultValues: defaults })
+  const { register, handleSubmit, reset, watch, getValues, setValue, formState: { errors } } = useForm<PerangkatForm>({ resolver: zodResolver(PerangkatSchema), defaultValues: defaults })
+  const activeFase = watch('fase')
+  const activeJenis = watch('jenis')
+  const [cpSearch, setCpSearch] = useState('')
+  const [selectedCpId, setSelectedCpId] = useState(0)
+  const [activeKkoCode, setActiveKkoCode] = useState('C4')
+
+  const cpQuery = useQuery({
+    queryKey: ['kurikulum-cp-inline', activeFase, cpSearch],
+    queryFn: async () => (await apiFetch<{ items: CpBankItem[] }>(`/kurikulum/cp-bank?fase=${activeFase}&search=${encodeURIComponent(cpSearch)}`)).data.items,
+    enabled: open,
+  })
+  const packQuery = useQuery({
+    queryKey: ['kurikulum-knowledge-pack'],
+    queryFn: async () => (await apiFetch<PackHelperData>('/kurikulum/knowledge-pack')).data,
+    enabled: open,
+  })
+
+  const appendToRingkasan = (snippet: string) => {
+    const cur = (getValues('ringkasan') || '').trim()
+    setValue('ringkasan', cur ? `${cur}\n${snippet}` : snippet, { shouldDirty: true })
+  }
+
+  const insertSelectedCp = () => {
+    const cp = (cpQuery.data ?? []).find((c) => c.id === selectedCpId)
+    if (!cp) return
+    appendToRingkasan(`[CP Acuan ${cp.kode_cp || ''} — ${cp.elemen}]\n${cp.narasi_cp}`)
+    if (!getValues('judul').trim()) {
+      setValue('judul', `${activeJenis.toUpperCase()} Fase ${activeFase}: ${cp.elemen.slice(0, 80)}`, { shouldDirty: true })
+    }
+    toast('CP disisipkan ke isi perangkat ajar.', 'success')
+  }
+
+  const generateOutline = () => {
+    const cp = (cpQuery.data ?? []).find((c) => c.id === selectedCpId)
+    const mapelName = options.mapels.find((m) => m.id_mapel === getValues('id_mapel'))?.nama_mapel || 'Mata Pelajaran'
+    const dlText = (packQuery.data?.deep_learning_principles ?? []).map((p) => p.name).join(', ') || 'Berkesadaran, Bermakna, Menggembirakan'
+    const outline = [
+      `1. IDENTITAS: ${activeJenis.toUpperCase()} ${mapelName} — Fase ${activeFase} (Tingkat ${getValues('tingkat')})`,
+      cp ? `2. CP ACUAN (${cp.kode_cp || cp.elemen}): ${cp.narasi_cp}` : `2. CP ACUAN: (Pilih CP dari daftar di atas)`,
+      `3. TUJUAN PEMBELAJARAN (KKO Bloom): Peserta didik mampu ...`,
+      `4. LANGKAH DEEP LEARNING (3B: ${dlText}):\n   - Memahami:\n   - Mengaplikasi:\n   - Merefleksi:`,
+      getValues('insersi_kbc') ? `5. INSERSI PANCA CINTA (KBC): (Klik chip Panca Cinta di atas)` : '',
+      `6. ASESMEN & RUBRIK: Diagnostik / Formatif / Sumatif`,
+    ].filter(Boolean).join('\n\n')
+    setValue('ringkasan', outline, { shouldDirty: true })
+    toast('Kerangka perangkat ajar otomatis diisi. Silakan lengkapi langsung.', 'success')
+  }
+
+  const activeKko = (packQuery.data?.kko_levels ?? []).find((l) => l.code === activeKkoCode) ?? packQuery.data?.kko_levels?.[0]
   useEffect(() => {
     if (!open) return
     setFile(null)
@@ -65,13 +120,61 @@ export function PerangkatDialog({ open, onClose, options, record, canManage, gur
     <form onSubmit={handleSubmit((values) => save.mutate(values))} className="space-y-3">
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label="Jenis" error={errors.jenis?.message}><select {...register('jenis')} className={selectClass}><option value="atp">ATP</option><option value="prota">Prota</option><option value="promes">Promes</option><option value="modul_ajar">Modul Ajar</option><option value="kktp">KKTP</option></select></FormField>
-        <FormField label="Fase"><select {...register('fase')} className={selectClass}><option value="E">E</option><option value="F">F</option></select></FormField>
+        <FormField label="Fase"><select {...register('fase')} className={selectClass}>{['A', 'B', 'C', 'D', 'E', 'F'].map((f) => <option key={f} value={f}>Fase {f}</option>)}</select></FormField>
         <FormField label="Tingkat" error={errors.tingkat?.message}><Input {...register('tingkat')} maxLength={10} /></FormField>
       </div>
       <FormField label="Judul" error={errors.judul?.message}><Input {...register('judul')} /></FormField>
       <FormField label="Mapel" error={errors.id_mapel?.message}><select {...register('id_mapel', { valueAsNumber: true })} className={selectClass}>{options.mapels.map((item) => <option key={item.id_mapel} value={item.id_mapel}>{item.nama_mapel}</option>)}</select></FormField>
       {canManage && <FormField label="Guru Pengampu"><select {...register('id_guru', { valueAsNumber: true })} className={selectClass}>{options.gurus.map((item) => <option key={item.id_guru} value={item.id_guru}>{item.nama_guru}</option>)}</select></FormField>}
-      <FormField label="Ringkasan" error={errors.ringkasan?.message}><Textarea {...register('ringkasan')} rows={5} placeholder="Ringkasan tujuan dan isi perangkat ajar" /></FormField>
+
+      {/* Asisten Isi Cepat: CP + KKO Bloom + Panca Cinta langsung di form mengetik */}
+      <div className="space-y-2.5 rounded-xl border border-teal-500/30 bg-teal-500/5 p-3 text-xs">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <span className="flex items-center gap-1.5 font-bold text-teal-800 dark:text-teal-300"><Sparkles size={14} /> Bantu Isi Cepat (CP, KKO Bloom & Panca Cinta — langsung di sini)</span>
+          <Button type="button" size="sm" variant="outline" onClick={generateOutline}>Susun Kerangka Otomatis</Button>
+        </div>
+        <div className="grid gap-2 sm:grid-cols-12">
+          <Input className="sm:col-span-4" value={cpSearch} onChange={(e) => setCpSearch(e.target.value)} placeholder={`Cari CP Fase ${activeFase}…`} />
+          <select className={`${selectClass} sm:col-span-6`} value={selectedCpId} onChange={(e) => setSelectedCpId(Number(e.target.value))}>
+            <option value={0}>Pilih CP Fase {activeFase} ({(cpQuery.data ?? []).length} tersedia)</option>
+            {(cpQuery.data ?? []).slice(0, 80).map((c) => <option key={c.id} value={c.id}>{c.elemen} ({c.kode_cp || 'CP'})</option>)}
+          </select>
+          <Button type="button" size="sm" className="sm:col-span-2" disabled={!selectedCpId} onClick={insertSelectedCp}>+ Sisipkan</Button>
+        </div>
+        {packQuery.data && packQuery.data.kko_levels.length > 0 && (
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-1">
+              <span className="font-semibold text-[var(--muted)]">KKO Bloom:</span>
+              {packQuery.data.kko_levels.map((l) => (
+                <button key={l.code} type="button" onClick={() => setActiveKkoCode(l.code)} className={`rounded-md px-2 py-0.5 font-semibold ${activeKko?.code === l.code ? 'bg-teal-nos text-white' : 'border border-[var(--border)] bg-[var(--surface)]'}`}>
+                  {l.code} {l.name}
+                </button>
+              ))}
+            </div>
+            {activeKko && (
+              <div className="flex flex-wrap gap-1">
+                {activeKko.verbs.slice(0, 14).map((verb) => (
+                  <button key={verb} type="button" onClick={() => appendToRingkasan(`- [${activeKko.code}] Peserta didik mampu ${verb} ...`)} className="rounded-full border border-teal-500/30 bg-[var(--surface)] px-2 py-0.5 text-[11px] hover:bg-teal-500/15">
+                    + {verb}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        )}
+        {packQuery.data && packQuery.data.panca_cinta_pillars.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1">
+            <span className="font-semibold text-[var(--muted)]">Panca Cinta:</span>
+            {packQuery.data.panca_cinta_pillars.map((p) => (
+              <button key={p.id} type="button" onClick={() => appendToRingkasan(`- [Panca Cinta — ${p.name}]: ${p.transformation || ''}`)} className="rounded-full border border-emerald-500/30 bg-[var(--surface)] px-2 py-0.5 text-[11px] hover:bg-emerald-500/15">
+                + {p.name}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <FormField label="Ringkasan / Isi Perangkat Ajar" error={errors.ringkasan?.message}><Textarea {...register('ringkasan')} rows={8} placeholder="Ketik langsung atau klik + Sisipkan CP / KKO Bloom / Panca Cinta / Susun Kerangka Otomatis di atas" /></FormField>
       <div className="grid gap-3 sm:grid-cols-3">
         <FormField label="Status"><select {...register('status_verifikasi')} className={selectClass}><option value="draft">Draf</option><option value="diajukan">Diajukan</option></select></FormField>
         <label className="flex items-end gap-2 pb-2 text-xs font-semibold"><input type="checkbox" {...register('pendekatan_dl')} className="accent-teal-nos" /> Deep Learning</label>

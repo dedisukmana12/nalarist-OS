@@ -850,16 +850,33 @@ class Api_v1_kurikulum extends CI_Controller
         $this->sendSuccess(['id' => $id], 'Data SKL dihapus.');
     }
 
-    /** Canonical knowledge pack references (KKO Bloom, Panca Cinta, pack summary) for Kurikulum UI. */
+    /** Canonical knowledge pack references (KKO Bloom, Panca Cinta, Deep Learning 3B) normalized for inline teacher editors. */
     public function knowledgePack()
     {
         $this->requirePermission('kurikulum', 'view');
         $this->load->library('Knowledge_pack_loader', null, 'pack_loader');
         $manifest = $this->pack_loader->manifest();
+        $kkoRaw = $this->pack_loader->kkoBloom();
+        $kkoLevels = [];
+        foreach (($kkoRaw['knowledge_base']['taxonomy'] ?? []) as $lvl) {
+            $verbs = [];
+            foreach (($lvl['cognitive_processes'] ?? []) as $proc) {
+                foreach (($proc['kkos'] ?? []) as $v) $verbs[] = (string)$v;
+            }
+            $kkoLevels[] = [
+                'code' => (string)($lvl['code'] ?? ''),
+                'name' => (string)($lvl['name'] ?? ''),
+                'verbs' => array_values(array_unique($verbs)),
+            ];
+        }
+        $pcRoot = $this->pack_loader->pancaCinta()['level_3_metodologi_panca_cinta'] ?? [];
         $this->sendSuccess([
             'pack_doc_count' => count($manifest['files'] ?? []),
-            'kko_bloom' => $this->pack_loader->kkoBloom(),
-            'panca_cinta' => $this->pack_loader->pancaCinta(),
+            'kko_bloom' => $kkoRaw,
+            'panca_cinta' => $pcRoot,
+            'kko_levels' => $kkoLevels,
+            'panca_cinta_pillars' => $pcRoot['panca_cinta'] ?? [],
+            'deep_learning_principles' => $pcRoot['deep_learning']['principles'] ?? [],
             'master_prompt_v7_ready' => $this->pack_loader->masterPromptV7() !== '',
         ]);
     }
