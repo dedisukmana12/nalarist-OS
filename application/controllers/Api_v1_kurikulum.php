@@ -849,4 +849,18 @@ class Api_v1_kurikulum extends CI_Controller
         $this->db->where('id', $id)->delete('kurikulum_skl_kelulusan');
         $this->sendSuccess(['id' => $id], 'Data SKL dihapus.');
     }
+
+    /** Canonical knowledge pack references (KKO Bloom, Panca Cinta, pack summary) for Kurikulum UI. */
+    public function knowledgePack()
+    {
+        $this->requirePermission('kurikulum', 'view');
+        $this->load->library('Knowledge_pack_loader', null, 'pack_loader');
+        $manifest = $this->pack_loader->manifest();
+        $this->sendSuccess([
+            'pack_doc_count' => count($manifest['files'] ?? []),
+            'kko_bloom' => $this->pack_loader->kkoBloom(),
+            'panca_cinta' => $this->pack_loader->pancaCinta(),
+            'master_prompt_v7_ready' => $this->pack_loader->masterPromptV7() !== '',
+        ]);
+    }
 }

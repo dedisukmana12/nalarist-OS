@@ -703,6 +703,7 @@ $route['api/v1/kurikulum/pleno/delete'] = 'api_v1_kurikulum/plenoDelete';
 $route['api/v1/kurikulum/skl'] = 'api_v1_kurikulum/sklList';
 $route['api/v1/kurikulum/skl/issue'] = 'api_v1_kurikulum/sklIssue';
 $route['api/v1/kurikulum/skl/delete'] = 'api_v1_kurikulum/sklDelete';
+$route['api/v1/kurikulum/knowledge-pack'] = 'api_v1_kurikulum/knowledgePack';
 $route['api/v1/kurikulum/laporan'] = 'api_v1_kurikulum/laporan';
 
 // Modern Web REST API v1 — BK & Kedisiplinan

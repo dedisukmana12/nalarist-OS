@@ -436,6 +436,104 @@
       "drive_id": "1WBNdL4x158iaXKL3I4xAblroHgl-KSDk",
       "bytes": 59252,
       "extracted_from_pdf": true
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Panduan_Pengembangan_KOSP_Atomic.json",
+      "drive_id": "157xVW3vvsRpklbGhRHj_Xs2e7m_pliOn",
+      "bytes": 281552,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Gerakan_7KAIH_SMA_Atomic.json",
+      "drive_id": "1eCC6kRq24KGwKTrSnALR1y4CJQmRlnQ_",
+      "bytes": 145863,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Kimia_2025_Atomic.json",
+      "drive_id": "1UijpivaCAgWldtgc2BxzvMcXgPtREm4o",
+      "bytes": 276455,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_IPS_2025_Atomic.json",
+      "drive_id": "1STr-raeyi6zHDaXz4jPfGCdU2DgRgmuV",
+      "bytes": 384632,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Sosiologi_2025_Atomic.json",
+      "drive_id": "14YaOSoxHcRw8-qbEZbTps61oqef_-VDn",
+      "bytes": 240799,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Pancasila_2025_Atomic.json",
+      "drive_id": "1QtFZK_JgiKFwqk52mnAyX3Gwdaq1WNtM",
+      "bytes": 595313,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Bahasa_Inggris_2025_Atomic.json",
+      "drive_id": "1YfwApFvDQSKYNikA_TCdLUAvRHiYHlQH",
+      "bytes": 517392,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Informatika_2025_Atomic.json",
+      "drive_id": "1UoOrWo8DzG6wgs6ShCnBG7NxUZKKM9pn",
+      "bytes": 418485,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Matematika_2025_Atomic.json",
+      "drive_id": "1XVNfpvOG7A6_uo-mJeb96HgbNIqs9_zN",
+      "bytes": 776849,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_IPAS_2025_Atomic.json",
+      "drive_id": "15kyNH2UUfR6a4lOMcMy04JztoFni8h-u",
+      "bytes": 317600,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_IPA_2025_Atomic.json",
+      "drive_id": "1s31nvZ_RDsuyG2I2iTuKSdsoSS9HaQa7",
+      "bytes": 403613,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_PJOK_2025_Atomic.json",
+      "drive_id": "1x4mCqNjvmt9fPREOPsFw3lJz4kso1vG6",
+      "bytes": 466480,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_PAI_BP_2025_Atomic.json",
+      "drive_id": "1XmLbCXUntEb2wDWHKzcVM9kP5Oz2FYTu",
+      "bytes": 605089,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Mapel_Sejarah_2025_Atomic.json",
+      "drive_id": "1NxmZhmpbHyQBchACBOQxspNRX3uqy7fc",
+      "bytes": 287860,
+      "extracted_from_pdf": true
     }
   ]
 }

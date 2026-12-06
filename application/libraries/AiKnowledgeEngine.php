@@ -80,7 +80,43 @@ class AiKnowledgeEngine
             }
         }
 
+        // Auto-seed canonical Curriculum Engine Skills (Master Prompt V7, CP/TP/ATP/Modul/Kisi-Kisi/Soal) for any tenant.
+        if ($forceBuiltinRefresh || !$this->ci->aiknowledge->getSkillByCode('engine_04_modul_kbc')) {
+            $seededSkills += $this->seedCanonicalPackSkills($forceBuiltinRefresh);
+        }
+
         return ['docs' => $seededDocs, 'skills' => $seededSkills];
+    }
+
+    /**
+     * Seed 6 canonical AI Engine Skills from application/data/knowledge_pack/04-prompt-sistem/.
+     */
+    protected function seedCanonicalPackSkills(bool $force = false): int
+    {
+        $this->ci->load->library('Knowledge_pack_loader', null, 'pack_loader');
+        $specs = [
+            ['engine_01_cp', 'Engine 01: Ekstraksi & Analisis CP', 'Ekstraksi CP', 'umum', 'kurikulum', '04-prompt-sistem/00_prompt_ekstraksi_CP.md', 'Analisis CP sesuai KepKa BSKAP 046/2025:', 11],
+            ['engine_02_tp', 'Engine 02: Perumusan TP (KKO Bloom & 8DPL)', 'Perumusan TP', 'umum', 'kurikulum', '04-prompt-sistem/02_prompt_perumusan_TP.md', 'Rumuskan TP terukur dengan KKO Bloom & 8DPL:', 12],
+            ['engine_03_atp', 'Engine 03: Penyusunan ATP Holistik', 'Susun ATP', 'umum', 'kurikulum', '04-prompt-sistem/03_prompt_perumusan_ATP.md', 'Susun ATP per semester beserta alokasi JP:', 13],
+            ['engine_04_modul_kbc', 'Engine 04: Modul Ajar Mendalam & KBC (V7)', 'Modul Ajar V7', 'kemenag', 'pembelajaran', '04-prompt-sistem/Master_Prompt_V7.md', 'Susun Modul Ajar Mendalam (3B + 8DPL + Panca Cinta KMA 1503/2025):', 14],
+            ['engine_05_kisi_kisi', 'Engine 05: Generator Kisi-Kisi Asesmen', 'Kisi-Kisi', 'umum', 'asesmen', '04-prompt-sistem/05_gen_kisi-kisi.md', 'Susun kisi-kisi asesmen lengkap beserta level kognitif:', 15],
+            ['engine_06_soal', 'Engine 06: Generator Bank Soal & Rubrik', 'Bank Soal', 'umum', 'asesmen', '04-prompt-sistem/06_gen_soal.md', 'Buat paket soal HOTS + kunci jawaban + rubrik:', 16],
+        ];
+        $count = 0;
+        foreach ($specs as [$code, $name, $short, $scope, $cat, $rel, $starter, $order]) {
+            $prompt = $this->ci->pack_loader->loadText($rel);
+            if ($prompt === '') continue;
+            $existing = $this->ci->aiknowledge->getSkillByCode($code);
+            if ($existing && !$force) continue;
+            $this->ci->aiknowledge->saveSkill([
+                'skill_code' => $code, 'name' => $name, 'short_label' => $short, 'scope' => $scope, 'category' => $cat,
+                'icon' => 'fas fa-sparkles', 'color' => 'teal', 'description' => $name . ' (Canonical Pack 2025/2026)',
+                'system_prompt' => $prompt, 'starter_prompt' => $starter, 'knowledge_categories' => 'regulasi,kurikulum,pedagogi,prompt_sistem',
+                'temperature' => 0.55, 'sort_order' => $order, 'is_active' => 1, 'is_builtin' => 1,
+            ], $existing ? (int)$existing->id : null);
+            $count++;
+        }
+        return $count;
     }
 
     /**
