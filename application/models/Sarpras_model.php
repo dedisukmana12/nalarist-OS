@@ -124,6 +124,7 @@ class Sarpras_model extends CI_Model
     public function savePeminjaman(array $data): int
     {
         $id = (int)($data['id'] ?? 0);
+        $kondisiKembali = trim((string)($data['kondisi_kembali'] ?? ''));
         $payload = [
             'id_tp'           => (int)$data['id_tp'],
             'id_inventaris'   => !empty($data['id_inventaris']) ? (int)$data['id_inventaris'] : null,
@@ -136,9 +137,34 @@ class Sarpras_model extends CI_Model
             'status'          => in_array($data['status'] ?? '', ['diajukan', 'dipinjam', 'dikembalikan'], true) ? $data['status'] : 'diajukan',
             'catatan'         => trim((string)($data['catatan'] ?? '')),
         ];
-        if ($id > 0) { $this->db->where('id', $id)->update('sarpras_peminjaman', $payload); return $id; }
-        $this->db->insert('sarpras_peminjaman', $payload);
-        return (int)$this->db->insert_id();
+
+        $this->db->trans_start();
+        if ($id > 0) {
+            $this->db->where('id', $id)->update('sarpras_peminjaman', $payload);
+        } else {
+            $this->db->insert('sarpras_peminjaman', $payload);
+            $id = (int)$this->db->insert_id();
+        }
+
+        // Cross-domain bridge: returning a damaged asset automatically logs a maintenance ticket.
+        if ($payload['status'] === 'dikembalikan' && in_array($kondisiKembali, ['rusak_ringan', 'rusak_berat'], true)) {
+            if (!empty($payload['id_inventaris']) && $this->db->table_exists('sarpras_inventaris')) {
+                $this->db->where('id', $payload['id_inventaris'])->update('sarpras_inventaris', ['kondisi' => $kondisiKembali]);
+            }
+            if ($this->db->table_exists('sarpras_pemeliharaan')) {
+                $this->savePemeliharaan([
+                    'id_tp'         => $payload['id_tp'],
+                    'id_inventaris' => $payload['id_inventaris'],
+                    'jenis'         => 'perbaikan',
+                    'tanggal_lapor' => $payload['tanggal_kembali'] ?: date('Y-m-d'),
+                    'pelapor'       => $payload['peminjam_nama'] ?: 'Pengembalian Sarpras',
+                    'uraian'        => "Kerusakan ({$kondisiKembali}) saat pengembalian peminjaman #{$id}: {$payload['nama_fasilitas']}. {$payload['catatan']}",
+                    'status'        => 'dilaporkan',
+                ]);
+            }
+        }
+        $this->db->trans_complete();
+        return $id;
     }
 
     public function deletePeminjaman(int $id): bool { return (bool)$this->db->where('id', $id)->delete('sarpras_peminjaman'); }
