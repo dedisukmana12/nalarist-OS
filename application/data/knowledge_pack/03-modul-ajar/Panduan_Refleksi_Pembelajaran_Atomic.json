@@ -1,0 +1,80 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-REFLEKSI-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Panduan Refleksi Pembelajaran",
+      "filename": "REFLEKSI.pdf",
+      "total_pdf_pages": 2,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1190,
+        "atom_ids": [
+          "REFLEKSI-P01-A001",
+          "REFLEKSI-P01-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Jawablah pertanyaan berikut dengan sejujur-jujurnya! No Pertanyaan Jawaban 1 Apa yang guru harapkan dari peserta didikmu sebelum mengikuti pembelajaran materi prosa dan drama ini? 2 Apakah guru merasa metode pembelajaran ini sudah membantu "
+      },
+      {
+        "page": 2,
+        "source_character_count": 1133,
+        "atom_ids": [
+          "REFLEKSI-P02-A001",
+          "REFLEKSI-P02-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Setelah kalian berdiskusi, berlatih dan melaksanakan semua kegiatan pemebelajaran ini, cobalah kalian renungkan kembali apa yang telah kalian kuasai dan belum kuasai serta bagaimana kesan kalian terhadap pembelajaran yang telah kalian laksa"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "REFLEKSI-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "Jawablah pertanyaan berikut dengan sejujur-jujurnya! No Pertanyaan Jawaban 1 Apa yang guru harapkan dari peserta didikmu sebelum mengikuti pembelajaran materi prosa dan drama ini? 2 Apakah guru merasa metode pembelajaran ini sudah membantu peserta didik memahami materi prosa dan drama ? 3 Apakah guru melihat peserta didik antusias mengikuti materi prosa dan drama ini ? 4 Apakah Guru merasa menguasai materi prosa dan drama yang diajarkan 5 Apakah guru berusaha menciptakan suasana yang menyenangkan dan kondusif dalam kelas? 6 Berapa persenkah target pemahaman peserta didik dari materi yang diajarkan guru hari ini! 7 Berapa orang peserta didik yang terlihat mampu menguasai materi ini? Tuliskan nama peserta didik tersebut!"
+      },
+      {
+        "atom_id": "REFLEKSI-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "8 Setelah melakukan evaluasi ternyata hanya 10 persen peserta didik yang mendapatkan nilai diatas kkm. Apa tindakan yang guru lakukan dari materi ini? 9 Apakah guru merasa apa yang disampaikan sudah optima, sesuai dengan rpp dan tujuan pembelajaran? 10 Apa yang dilakukan guru ketika memberikan apresiasi bagi peserta didik yang berprestasi dan hukuman bagi peserta didik yang melakukan pelanggaran? REFLEKSI GURU Nama Guru : Tanggal mengajar : Kelas : Materi :"
+      },
+      {
+        "atom_id": "REFLEKSI-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "Setelah kalian berdiskusi, berlatih dan melaksanakan semua kegiatan pemebelajaran ini, cobalah kalian renungkan kembali apa yang telah kalian kuasai dan belum kuasai serta bagaimana kesan kalian terhadap pembelajaran yang telah kalian laksanakan dengan memjawab daftar pertanyan berikut ini: No Pertanyaan Pemandu Jawaban 1 Sejauh mana saya memahami pengertian, struktur prosa dan drama? 2 Menurutmu apakah dengan mempelajari prosa kamu dapat menjadi seseorang yang memahami tentag karys sastra? 3 Apakah kamu memahami cara menentukan dan mengidentifikasi sebuah prosa? 4 Bagaimana caramu untuk dapat membedakan sebuah prosa dengan teks lainny? 5 Apakah kamu dapat menulis sebuah prosa yaitu cerpen dengan baik?"
+      },
+      {
+        "atom_id": "REFLEKSI-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "6 Bagaimana kamu dapat mengubah prosa (cerpen) menjadi sebuah naskah drama? 7 Bagiamana kamu dapat memyampaikan gagasan dan pendapatmu melalui sebuah prosa(cerpen)? 8 Banyak hal barukah yang kamu peroleh dari pembelajaran drama ini, berikan pendapatmu? 9 Menurut pendaptmu apakah semua kegiatan berbahasa yang kamu lakukan pada materi ini dapat berguna bagi kehidupanmu kelak untuk kecakapan hidup? REFLEKSI PESERTA DIDIK"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 2,
+      "total_atoms": 4,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

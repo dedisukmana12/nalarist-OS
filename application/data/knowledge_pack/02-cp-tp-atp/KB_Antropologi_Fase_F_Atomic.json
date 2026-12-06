@@ -1,0 +1,328 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-CP-ANTROP-F-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Capaian Pembelajaran Antropologi Fase F",
+      "filename": "CP-ANTROP-F.pdf",
+      "total_pdf_pages": 8,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1855,
+        "atom_ids": [
+          "CP-ANTROP-F-P01-A001",
+          "CP-ANTROP-F-P01-A002",
+          "CP-ANTROP-F-P01-A003",
+          "CP-ANTROP-F-P01-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "multikultural, serta menganalisis hubungan perubahan sosial pada kelompok atau komunitas dan globalisasi. 2. Keterampilan Proses Mengamati, mendokumentasikan, mengumpulkan, mengolah, menyajikan, melaporkan, dan mengomunikasikan fenomena sos"
+      },
+      {
+        "page": 2,
+        "source_character_count": 2175,
+        "atom_ids": [
+          "CP-ANTROP-F-P02-A001",
+          "CP-ANTROP-F-P02-A002",
+          "CP-ANTROP-F-P02-A003",
+          "CP-ANTROP-F-P02-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "kontekstual. Holistik menjelaskan bahwa manusia dan masyarakat tidak bisa dipahami hanya dari satu aspek saja, melainkan dari berbagai dimensi yang saling berkaitan. Pendekatan emik dan etik sangat dikenal dalam Antropologi, secara sederhan"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1668,
+        "atom_ids": [
+          "CP-ANTROP-F-P03-A001",
+          "CP-ANTROP-F-P03-A002",
+          "CP-ANTROP-F-P03-A003",
+          "CP-ANTROP-F-P03-A004",
+          "CP-ANTROP-F-P03-A005",
+          "CP-ANTROP-F-P03-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "masyarakat. Sebagai rumpun ilmu sosial-budaya yang mempelajari manusia, Antropologi memiliki hubungan erat dengan berbagai bidang lain, di antaranya: sosiologi, sejarah, ekonomi, politik, hukum, dan psikologi. B. Tujuan Mata pelajaran Antro"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1488,
+        "atom_ids": [
+          "CP-ANTROP-F-P04-A001",
+          "CP-ANTROP-F-P04-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "pendekatan holistik untuk mendapat perspektif emik. Pendekatan ini dilakukan melalui partisipasi langsung dengan fokus kajiannya. Jadi, Antropologi mampu memahami fokus penelitiannya secara detail dan menghasilkan penjelasan yang mendalam ("
+      },
+      {
+        "page": 5,
+        "source_character_count": 1223,
+        "atom_ids": [
+          "CP-ANTROP-F-P05-A001",
+          "CP-ANTROP-F-P05-A002",
+          "CP-ANTROP-F-P05-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Elemen Deskripsi prinsip etnografi dalam menggali data secara mendalam melalui keterlibatan langsung di lapangan dan membaca hasil karya etnografi secara kritis, sehingga mampu menghasilkan gambaran utuh tentang kehidupan dan budaya suatu k"
+      },
+      {
+        "page": 6,
+        "source_character_count": 1214,
+        "atom_ids": [
+          "CP-ANTROP-F-P06-A001",
+          "CP-ANTROP-F-P06-A002",
+          "CP-ANTROP-F-P06-A003",
+          "CP-ANTROP-F-P06-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "Elemen Deskripsi penghargaan terhadap keberagaman nilai dan norma budaya. Murid mampu mengaplikasikan pendekatan emik dan etik dalam praktik, serta merefleksikan pengalaman mereka dalam menggunakan metode penelitian etnografi sederhana. mur"
+      },
+      {
+        "page": 7,
+        "source_character_count": 1878,
+        "atom_ids": [
+          "CP-ANTROP-F-P07-A001",
+          "CP-ANTROP-F-P07-A002",
+          "CP-ANTROP-F-P07-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "holistik, serta mengintegrasikannya secara bermakna dan kontekstual dalam menganalisis fenomena budaya, dengan pemahaman bahwa unsur-unsur kebudayaan saling mempengaruhi dan berhubungan; menjelaskan metode penelitian etnografi sebagai ciri "
+      },
+      {
+        "page": 8,
+        "source_character_count": 1900,
+        "atom_ids": [
+          "CP-ANTROP-F-P08-A001",
+          "CP-ANTROP-F-P08-A002",
+          "CP-ANTROP-F-P08-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "dalam melakukan penelitian lapangan serta memperoleh wawasan yang lebih dalam tentang interaksi sosial dan kebudayaan; dan, merekomendasi atau solusi berdasarkan temuan mereka yang dapat bermanfaat untuk mempromosikan pemahaman lintas buday"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "CP-ANTROP-F-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Keterampilan Proses",
+        "statement": "multikultural, serta menganalisis hubungan perubahan sosial pada kelompok atau komunitas dan globalisasi."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Keterampilan Proses",
+        "statement": "2. Keterampilan Proses Mengamati, mendokumentasikan, mengumpulkan, mengolah, menyajikan, melaporkan, dan mengomunikasikan fenomena sosial di Indonesia dan/atau dunia baik dari realitas sosial maupun dari media digital sebagai respon atas perubahan yang disajikan secara logis dan sistematis dengan pendekatan pembelajaran mendalam; Atas pemahaman dan refleksi yang dilakukan, murid mampu merancang projek kolaboratif yang solutif atas masalah sosial, konflik sosial dan kekerasan akibat perbedaan, integrasi sosial, perubahan sosial budaya, dan hubungannya dengan globalisasi dalam pendekatan pemberdayaan; dan hasil kerja kolaboratif dalam mengkaji objek Sosiologi murid mampu melahirkan pengalaman bermakna dan berkesadaran kolektif dalam membangun"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Keterampilan Proses",
+        "statement": "masyarakat yang harmonis. XVII. CAPAIAN PEMBELAJARAN ANTROPOLOGI A. Rasional Mata pelajaran Antropologi memiliki peran strategis dalam membentuk pemahaman yang komprehensif tentang manusia dan dinamika sosial budaya. Sebagai ilmu yang meneliti manusia dalam berbagai dimensi atau holistik. Dengan pendekatan pembelajaran mendalam ( deep learning ) Antropologi tidak hanya memberikan wawasan teoritis, tetapi juga melatih keterampilan berpikir kritis, reflektif, dan analitis. Dalam konteks pembelajaran mendalam, Antropologi mendukung pengembangan delapan dimensi profil lulusan yang bertujuan meningkatkan pemahaman dan keterampilan murid dalam memahami keberagaman dan kompleksitas masyarakat."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P01-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Keterampilan Proses",
+        "statement": "Secara filosofis, Antropologi berakar pada beberapa prinsip utamanya, yakni: bersifat humanistik, holistik, pendekatan emik dan etik, relativisme budaya, serta kritis dan reflektif. Prinsip humanistik dalam Antropologi mengajarkan bahwa setiap budaya memiliki nilai dan makna yang perlu dipahami secara"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "2. Keterampilan Proses",
+        "statement": "kontekstual. Holistik menjelaskan bahwa manusia dan masyarakat tidak bisa dipahami hanya dari satu aspek saja, melainkan dari berbagai dimensi yang saling berkaitan. Pendekatan emik dan etik sangat dikenal dalam Antropologi, secara sederhana pendekatan emik menganalisa perilaku seseorang dengan mendapatkan informasi dari pelaku budayanya sendiri ( native’s point of view ), sementara etik menganalisa perilaku atau gejala dari sudut pandang luar atau perspektif seorang peneliti ( scientist’s point of view ). Relativisme budaya merupakan sikap menghindari bias etnosentrisme dan mengajarkan apresiasi terhadap perbedaan budaya. Kritis dan reflektif harus dimiliki dalam proses pembelajaran. Perubahan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "2. Keterampilan Proses",
+        "statement": "sosial dan budaya yang disebabkan oleh berbagai faktor berdampak pada pola perilaku kebudayaan masyarakat. Oleh karena itu, Antropologi dengan prinsip etis-emik, relativisme, serta pendekatan reflektif-kritis diperlukan oleh murid sebagai pembelajar sepanjang hayat. Antropologi, mendorong murid untuk berpikir secara mendalam terhadap fenomena sosial dan perubahan budaya. Oleh karena itu, secara filosofis prinsip-prinsip dalam materi Pembelajaran Antropologi sejalan dengan pengembangan delapan dimensi profil lulusan, yaitu (1) keimanan dan ketakwaan kepada Tuhan YME, (2) kewargaan, (3) penalaran kritis, (4) kreativitas, (5) kolaborasi, (6) kemandirian, (7) kesehatan, dan (8) komunikasi."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "2. Keterampilan Proses",
+        "statement": "Mata Pelajaran Antropologi memiliki keterkaitan erat dengan perkembangan IPTEKS, karena berkontribusi dalam memahami dampak perubahan sosial akibat teknologi dan inovasi. Beberapa relevansinya, antara lain: Antropologi membantu memahami bagaimana masyarakat beradaptasi terhadap perkembangan teknologi, seperti digitalisasi, kecerdasan artifisial, dan media sosial. Melalui Antropologi Medis, mata pelajaran ini membahas bagaimana faktor budaya mempengaruhi praktik kesehatan, pengobatan tradisional, dan sistem kesehatan modern. Melalui Antropologi Ekologi mempelajari interaksi manusia dengan alam dan dampaknya terhadap keberlanjutan lingkungan. Sementara itu, Antropologi juga mendokumentasikan, melestarikan, dan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P02-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "2. Keterampilan Proses",
+        "statement": "mengkaji ekspresi seni serta warisan budaya dalam berbagai"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "masyarakat. Sebagai rumpun ilmu sosial-budaya yang mempelajari manusia, Antropologi memiliki hubungan erat dengan berbagai bidang lain, di antaranya: sosiologi, sejarah, ekonomi, politik, hukum, dan psikologi. B. Tujuan Mata pelajaran Antropologi bertujuan memfasilitasi murid untuk:"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "1. memahami, menganalisis, dan merefleksikan berbagai fenomena budaya manusia melalui pendekatan ilmiah yang holistik, kontekstual, dan kritis, dengan menekankan pada konsep dasar Antropologi sebagai disiplin ilmu;"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "2. menanamkan nilai-nilai dalam prinsip dasar Antropologi dalam menciptakan bangsa yang beradab, menguatkan kegotongroyongan, dan responsif terhadap kebhinekaan global;"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "3. meningkatkan kemampuan metodologis dalam menggali data budaya secara mendalam melalui pengalaman lapangan serta membaca dan menganalisis karya etnografi secara kritis untuk menghasilkan pemahaman yang utuh tentang kehidupan suatu manusia;"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "4. meningkatkan pengetahuan dan mampu berpikir kritis dalam praktik berkebudayaan pada konteks ruang dan waktu untuk melestarikan kebudayaan secara kreatif; dan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "5. mengembangkan kemampuan adaptif dan reflektif dalam menerima kebudayaan lain, khususnya terkait kebhinekaan nasional dan global sehingga proses transformasi sosial dapat berkembang. C. Karakteristik Antropologi termasuk rumpun ilmu sosial-budaya yang mempelajari manusia, yakni manusia sebagai makhluk secara fisik, manusia pada masa prasejarah, dan manusia dengan sistem kebudayaannya. Kelahiran Antropologi erat kaitannya dengan etnografi, baik etnografi sebagai metode penelitian maupun etnografi sebagai produk penelitian. Antropologi mengkaji manusia dan kompleksitasnya dengan menggunakan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "pendekatan holistik untuk mendapat perspektif emik. Pendekatan ini dilakukan melalui partisipasi langsung dengan fokus kajiannya. Jadi, Antropologi mampu memahami fokus penelitiannya secara detail dan menghasilkan penjelasan yang mendalam ( thick description ). Capaian pembelajaran Antropologi didasarkan pada pertimbangan kemampuan bernalar murid pada tingkat pendidikan menengah. Ciri pokok perkembangan murid pada fase tersebut adalah mampu berpikir abstrak, logis serta menganalisis secara deduktif dan induktif mengenai berbagai fenomena sosial-budaya. Kemampuan bernalar secara deduktif dan induktif yang dimaksud adalah murid mampu mengidentifikasi masalah, mencari jawaban, menarik kesimpulan, menafsirkan, dan mengembangkan pemahamannya."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan adaptif dan reflektif dalam",
+        "statement": "Elemen dan deskripsi elemen mata pelajaran Antropologi adalah sebagai berikut. Elemen Deskripsi Pemahaman Konsep Pemahaman konsep mata pelajaran Antropologi meliputi kemampuan murid untuk menjelaskan konsep dasar Antropologi sebagai disiplin keilmuan, termasuk sejarah perkembangan, ruang lingkup, dan prinsip-prinsip seperti native’s point of view (pendekatan emik), relativisme budaya, thick description (deskripsi tebal) dan holistik, serta mengintegrasikannya secara bermakna dan kontekstual dalam menganalisis fenomena budaya, dengan pemahaman bahwa unsur-unsur kebudayaan saling mempengaruhi dan berhubungan; menjelaskan metode penelitian etnografi sebagai ciri khas utama dalam Antropologi dengan akan mempelajari metode, teknik, dan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "bagian dari struktur sosial di",
+        "statement": "Elemen Deskripsi prinsip etnografi dalam menggali data secara mendalam melalui keterlibatan langsung di lapangan dan membaca hasil karya etnografi secara kritis, sehingga mampu menghasilkan gambaran utuh tentang kehidupan dan budaya suatu komunitas; memahami bahwa kebudayaan merupakan objek kajian utama dalam Antropologi yang melibatkan konsep dasar dan unsur-unsur budaya, yang terus berkembang seiring dengan perubahan sosial, teknologi, dan interaksi antarbudaya; memahami bahasa dan sistem religi tidak hanya sebagai bagian unsur universal dalam kebudayaan tetapi juga sebagai bagian dari sistem simbol dan kepercayaan yang hadir dalam kehidupan manusia; menganalisis konsep dasar dan fungsi organisasi sosial, termasuk keluarga"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "bagian dari struktur sosial di",
+        "statement": "dan sistem kekerabatan sebagai"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "bagian dari struktur sosial di",
+        "statement": "bagian dari struktur sosial di Masyarakat; dan menganalisis problematika keberagaman budaya sebagai realitas dalam kehidupan masyarakat yang multikultural dan masyarakat digital. Keterampilan Proses Pembelajaran Antropologi mendorong murid mampu mengaplikasikan metode penelitian etnografi secara sederhana sebagai bagian dari keterampilan dasar dalam Antropologi. Murid mampu menerapkan prinsip relativisme budaya dalam kehidupan sehari-hari sebagai bentuk"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "1. Pemahaman Konsep",
+        "statement": "Elemen Deskripsi penghargaan terhadap keberagaman nilai dan norma budaya. Murid mampu mengaplikasikan pendekatan emik dan etik dalam praktik, serta merefleksikan pengalaman mereka dalam menggunakan metode penelitian etnografi sederhana. murid menganalisis dan mengevaluasi temuan mereka dengan memperhatikan bagaimana perspektif emik dan etik dapat mempengaruhi pemahaman mereka tentang dinamika sosial dan budaya. Melalui refleksi ini, murid diharapkan dapat mengidentifikasi tantangan dan peluang dalam melakukan penelitian lapangan serta memperoleh wawasan yang lebih dalam tentang interaksi sosial dan kebudayaan. Selain itu, murid mampu mengembangkan rekomendasi atau solusi berdasarkan temuan mereka yang dapat bermanfaat untuk mempromosikan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "1. Pemahaman Konsep",
+        "statement": "pemahaman lintas budaya dan menghargai keragaman budaya di komunitas mereka. D. Capaian Pembelajaran"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P06-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "1. Pemahaman Konsep",
+        "statement": "Fase F (Umumnya untuk Kelas XI dan XII SMA/MA/Program Paket C) Pada akhir Fase F, murid memiliki kemampuan sebagai berikut."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P06-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "1. Pemahaman Konsep",
+        "statement": "1. Pemahaman Konsep Menjelaskan konsep dasar Antropologi sebagai disiplin keilmuan, termasuk sejarah perkembangan, ruang lingkup, dan prinsip-prinsip seperti native’s point of view (pendekatan emik), relativisme budaya, thick description dan"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "holistik, serta mengintegrasikannya secara bermakna dan kontekstual dalam menganalisis fenomena budaya, dengan pemahaman bahwa unsur-unsur kebudayaan saling mempengaruhi dan berhubungan; menjelaskan metode penelitian etnografi sebagai ciri khas utama dalam Antropologi dengan akan mempelajari metode, teknik, dan prinsip etnografi dalam menggali data secara mendalam melalui keterlibatan langsung di lapangan dan membaca hasil karya etnografi secara kritis, sehingga mampu menghasilkan gambaran utuh tentang kehidupan dan budaya suatu komunitas; memahami bahwa kebudayaan merupakan objek kajian utama dalam Antropologi yang melibatkan konsep dasar dan unsur-unsur budaya, yang terus berkembang seiring dengan perubahan sosial,"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "teknologi, dan interaksi antarbudaya; memahami bahasa dan sistem religi tidak hanya sebagai bagian unsur universal dalam kebudayaan tetapi juga sebagai bagian dari sistem simbol dan kepercayaan yang hadir dalam kehidupan manusia; menganalisis konsep dasar dan fungsi organisasi sosial, termasuk keluarga dan sistem kekerabatan sebagai bagian dari struktur sosial di masyarakat; menganalisis problematika keberagaman budaya sebagai realitas dalam kehidupan masyarakat yang multikultural dan masyarakat digital."
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "2. Keterampilan Proses Mengaplikasikan metode penelitian etnografi secara sederhana sebagai bagian dari keterampilan dasar dalam Antropologi; menerapkan prinsip relativisme budaya dalam kehidupan sehari-hari sebagai bentuk penghargaan terhadap keberagaman nilai dan norma budaya; mengaplikasikan pendekatan emik dan etik dalam praktik, serta merefleksikan pengalaman mereka dalam menggunakan metode penelitian etnografi sederhana; menganalisis dan mengevaluasi temuan mereka dengan memperhatikan bagaimana perspektif emik dan etik dapat mempengaruhi pemahaman mereka tentang dinamika sosial dan budaya; mengidentifikasi tantangan dan peluang"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P08-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "2. Keterampilan Proses",
+        "statement": "dalam melakukan penelitian lapangan serta memperoleh wawasan yang lebih dalam tentang interaksi sosial dan kebudayaan; dan, merekomendasi atau solusi berdasarkan temuan mereka yang dapat bermanfaat untuk mempromosikan pemahaman lintas budaya dan menghargai keragaman budaya di komunitas mereka. XVIII.1. CAPAIAN PEMBELAJARAN SENI MUSIK A. Rasional Mata pelajaran Seni dan Budaya merupakan wahana untuk menumbuhkan kepekaan murid terhadap keindahan. Kepekaan terhadap keindahan membantu seseorang untuk dapat memaknai hidupnya dan menjalani hidupnya dengan optimal. Pembelajaran seni sangat penting untuk membangun kemampuan olah rasa murid sehingga mereka mampu meregulasi dirinya dan memiliki sifat mencintai keindahan,"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P08-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "2. Keterampilan Proses",
+        "statement": "menghargai keberagaman, dan menjunjung perdamaian. Pembelajaran seni berfokus pada kemampuan seseorang untuk merespons sebuah situasi atau konflik melalui visual (seni rupa), bunyi (seni musik), pola dan gerak (seni tari), dan kesatuan gerak, ekspresi, dan suara (seni teater). Seni musik merupakan ekspresi, respons, dan apresiasi manusia terhadap berbagai fenomena kehidupan, baik dari dalam diri maupun dari budaya, sejarah, alam, dan lingkungan hidup seseorang dalam beragam bentuk tata dan olah bunyi musik. Musik bersifat individu sekaligus universal, mampu menembus sekat-sekat perbedaan, serta menyuarakan isi hati dan buah pikiran manusia yang paling dalam termasuk yang tidak dapat diwakili oleh bahasa verbal. Musik mendorong"
+      },
+      {
+        "atom_id": "CP-ANTROP-F-P08-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "2. Keterampilan Proses",
+        "statement": "manusia untuk merasakan dan mengekspresikan keindahan melalui penataan bunyi/suara. Melalui pendidikan seni musik, manusia diajak untuk berpikir dan bekerja artistik, estetik, memiliki daya apresiasi, menerima dan mampu menyelaraskan perbedaan, sejahtera secara utuh (jasmani, mental psikologis, dan rohani) yang pada akhirnya akan berdampak terhadap kehidupan manusia (diri sendiri dan orang lain) dan pengembangan pribadi setiap orang dalam"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 8,
+      "total_atoms": 29,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

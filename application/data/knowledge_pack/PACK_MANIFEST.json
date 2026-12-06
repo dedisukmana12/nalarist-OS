@@ -331,6 +331,111 @@
       "file": "metodologi_panca_cinta.json",
       "drive_id": "1Cs2pX8ZYkCSGI_YW3EtMVf0U3-__Pfoe",
       "bytes": 4194
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_26_2025_Standar_Pengelolaan_Atomic.json",
+      "drive_id": "1ok3mqKOva2uOBHn6MN3ufrq6DCQBezbj",
+      "bytes": 65183,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_01_2026_Knowledge_Atomic.json",
+      "drive_id": "1jvhvuyAv6kyisuA73xU_uX4CqwcGxyHW",
+      "bytes": 45729,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_12_2025_Knowledge_Atomic.json",
+      "drive_id": "1kCvr_nbnpqmYX-JcLoZzxRnmD3Pum-iy",
+      "bytes": 178273,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikbudristek_47_2023_Standar_Pengelolaan_Atomic.json",
+      "drive_id": "1Ip57SCFV2qDwwBiNPAudExiL8Eq1J3-_",
+      "bytes": 56480,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikbudristek_21_2022_Standar_Penilaian_Atomic.json",
+      "drive_id": "1NWCmjqg0QxjCZXz2MXfGZlEXmPC-CHAy",
+      "bytes": 32103,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Antropologi_Fase_F_Atomic.json",
+      "drive_id": "1VVeHbW6KAasyafvNXqeSokvKHDkCOusR",
+      "bytes": 24243,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Fisika_Fase_F_Atomic.json",
+      "drive_id": "1y6dFTqIVDNAk-ppgD5VbY-0X3O2VzgxX",
+      "bytes": 20316,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Geografi_Fase_F_Atomic.json",
+      "drive_id": "1yMgg7Ca2oN2SXRmSGYQSW-L-ALdkyUgs",
+      "bytes": 21985,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_PAUD_Atomic.json",
+      "drive_id": "1g4qubDyo9krRX4JEFuxIC_rNWZ85MJIt",
+      "bytes": 40824,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Asesmen_Konversi_Cerpen_ke_Naskah_Atomic.json",
+      "drive_id": "18vpkD1rS0cHzY2EXlOEw3puiZJc3sP-e",
+      "bytes": 2137,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Asesmen_Penulisan_Cerpen_Atomic.json",
+      "drive_id": "1Aa9lBO6ou_mc3_h-6GcEeETARLRqyLuV",
+      "bytes": 2016,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Asesmen_Portofolio_Atomic.json",
+      "drive_id": "1jX9rT91Y26Uj39emzN6QSrDgnW7j-UKU",
+      "bytes": 2782,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Refleksi_Pembelajaran_Atomic.json",
+      "drive_id": "1RY1PKqPntdLcfmxQS2zMTcMWygF9G3Yv",
+      "bytes": 4778,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Modul_Pembelajaran_Unit2_Matematika_Fase_F_Atomic.json",
+      "drive_id": "1xp9mK00V4fUHx0uoNqIqNeVPymuQxROR",
+      "bytes": 7617,
+      "extracted_from_pdf": true
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Modul_Ajar_Matematika_Anuitas_Fase_F_Atomic.json",
+      "drive_id": "1WBNdL4x158iaXKL3I4xAblroHgl-KSDk",
+      "bytes": 59252,
+      "extracted_from_pdf": true
     }
   ]
 }

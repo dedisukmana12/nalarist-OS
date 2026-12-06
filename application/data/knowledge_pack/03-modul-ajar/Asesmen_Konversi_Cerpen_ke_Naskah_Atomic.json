@@ -1,0 +1,56 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-ASM-CERPEN-NSK-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Contoh Asesmen Konversi Cerpen ke Naskah",
+      "filename": "ASM-CERPEN-NSK.pdf",
+      "total_pdf_pages": 1,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 345,
+        "atom_ids": [
+          "ASM-CERPEN-NSK-P01-A001",
+          "ASM-CERPEN-NSK-P01-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "No Aspek Penilaian Skor 1 Kesesuaian antara tema cerpen dan naskah drama 2. Kesesuain antara peristiwa pada cerpen dan pembagian babak pada drama 3 Kesesuaian konflik pada cerpen dengan dialog pada naskah drama 4 Kesesuaian latar dan watak "
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "ASM-CERPEN-NSK-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Kesesuain antara peristiwa pada cerpen dan pembagian babak",
+        "statement": "No Aspek Penilaian Skor 1 Kesesuaian antara tema cerpen dan naskah drama"
+      },
+      {
+        "atom_id": "ASM-CERPEN-NSK-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Kesesuain antara peristiwa pada cerpen dan pembagian babak",
+        "statement": "2. Kesesuain antara peristiwa pada cerpen dan pembagian babak pada drama 3 Kesesuaian konflik pada cerpen dengan dialog pada naskah drama 4 Kesesuaian latar dan watak tokoh pada cerpen dengan petunjuk lakuan pada latar RUBRIK KONVERSI TEKS CERPEN KE NASKAH DRAMA SEDERHANA"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 1,
+      "total_atoms": 2,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

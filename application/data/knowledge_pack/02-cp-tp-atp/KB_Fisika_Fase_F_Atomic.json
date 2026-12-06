@@ -1,0 +1,280 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-CP-FIS-F-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Capaian Pembelajaran Fisika Fase F",
+      "filename": "CP-FIS-F.pdf",
+      "total_pdf_pages": 7,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1252,
+        "atom_ids": [
+          "CP-FIS-F-P01-A001",
+          "CP-FIS-F-P01-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "● Mempertanyakan dan Memprediksi Mengidentifikasi pertanyaan yang dapat diselidiki secara ilmiah dan membuat prediksinya. ● Merencanakan dan Melakukan Penyelidikan Merencanakan dan melakukan langkah-langkah operasional untuk menjawab pertan"
+      },
+      {
+        "page": 2,
+        "source_character_count": 1877,
+        "atom_ids": [
+          "CP-FIS-F-P02-A001",
+          "CP-FIS-F-P02-A002",
+          "CP-FIS-F-P02-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "konsep-konsep gaya dan energi terkait. Fisika mengkaji fenomena alam mulai dari skala atomik hingga jagat raya dengan menggunakan nalar ilmiah secara objektif dan kuantitatif yang terwujud dalam proses pengamatan, pengukuran, perancangan mo"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1929,
+        "atom_ids": [
+          "CP-FIS-F-P03-A001",
+          "CP-FIS-F-P03-A002",
+          "CP-FIS-F-P03-A003",
+          "CP-FIS-F-P03-A004",
+          "CP-FIS-F-P03-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "Pada proses pembelajaran Fisika, murid dilatih untuk melakukan penelitian sederhana/inkuiri mengenai fenomena alam. Murid belajar mengamati, mempertanyakan dan memprediksi, merencanakan dan melakukan penyelidikan, memproses serta menganalis"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1324,
+        "atom_ids": [
+          "CP-FIS-F-P04-A001",
+          "CP-FIS-F-P04-A002",
+          "CP-FIS-F-P04-A003",
+          "CP-FIS-F-P04-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "menerapkannya pada situasi baru; 4. memiliki kemampuan dalam merumuskan masalah, mengidentifikasi variabel, mengajukan dan menguji hipotesis melalui percobaan, merancang dan merakit instrumen percobaan, mengumpulkan, mengolah, dan menginter"
+      },
+      {
+        "page": 5,
+        "source_character_count": 1307,
+        "atom_ids": [
+          "CP-FIS-F-P05-A001",
+          "CP-FIS-F-P05-A002",
+          "CP-FIS-F-P05-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Elemen Deskripsi Keterampilan inkuiri sains terkait dengan pemahaman murid tentang konten fisika yang menyediakan struktur dan proses dimana konten fisika dapat tercakup. Keterampilan tersebut meliputi keterampilan mengamati; mempertanyakan"
+      },
+      {
+        "page": 6,
+        "source_character_count": 1560,
+        "atom_ids": [
+          "CP-FIS-F-P06-A001",
+          "CP-FIS-F-P06-A002",
+          "CP-FIS-F-P06-A003",
+          "CP-FIS-F-P06-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "dasar digital dalam kehidupan sehari-hari. 2. Keterampilan Proses Menerapkan keterampilan proses yang mencakup: ● Mengamati Mengamati fenomena ilmiah dalam kehidupan sehari-hari maupun di laboratorium dan mencatat hasil pengamatannya dengan"
+      },
+      {
+        "page": 7,
+        "source_character_count": 1918,
+        "atom_ids": [
+          "CP-FIS-F-P07-A001",
+          "CP-FIS-F-P07-A002",
+          "CP-FIS-F-P07-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "penyelidikan. ● Mengomunikasikan Hasil Mengomunikasikan hasil penyelidikan secara sistematis dan utuh ditunjang dengan argumen ilmiah dan terbuka terhadap pendapat yang lebih relevan. IX. CAPAIAN PEMBELAJARAN KIMIA A. Rasional Kimia adalah "
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "CP-FIS-F-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "● Mempertanyakan dan Memprediksi Mengidentifikasi pertanyaan yang dapat diselidiki secara ilmiah dan membuat prediksinya. ● Merencanakan dan Melakukan Penyelidikan Merencanakan dan melakukan langkah-langkah operasional untuk menjawab pertanyaan; murid menggunakan alat bantu pengukuran untuk mendapatkan data yang akurat dan memahami adanya potensi kekeliruan dalam penyelidikan. ● Memproses, Menganalisis Data dan Informasi Mengolah data dalam bentuk tabel, grafik, dan model serta menjelaskan hasil pengamatan dan pola atau hubungan pada data; murid mengumpulkan data dari penyelidikan yang dilakukannya, serta menggunakan pemahaman sains untuk mengidentifikasi hubungan dan menarik kesimpulan berdasarkan bukti. ● Mengevaluasi dan Refleksi"
+      },
+      {
+        "atom_id": "CP-FIS-F-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "Mengidentifikasi sumber ketidakpastian dan kemungkinan penjelasan alternatif dalam rangka mengevaluasi kesimpulan, serta menjelaskan cara spesifik untuk meningkatkan kualitas data. ● Mengomunikasikan Hasil Mengomunikasikan hasil penyelidikan secara sistematis dan utuh yang ditunjang dengan argumen dan bahasa yang sesuai konteks penyelidikan. VIII. CAPAIAN PEMBELAJARAN FISIKA A. Rasional Fisika merupakan salah satu cabang ilmu pengetahuan alam yang mengkaji sifat-sifat materi dalam ruang dan waktu beserta"
+      },
+      {
+        "atom_id": "CP-FIS-F-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "konsep-konsep gaya dan energi terkait. Fisika mengkaji fenomena alam mulai dari skala atomik hingga jagat raya dengan menggunakan nalar ilmiah secara objektif dan kuantitatif yang terwujud dalam proses pengamatan, pengukuran, perancangan model hubungan antar variabel yang terlibat yang mencerminkan keteraturan alam, serta penarikan kesimpulan yang terwujud dalam suatu teori yang valid dan dapat diaplikasikan. Fisika mendasari perkembangan khasanah bidang ilmu pengetahuan alam lainnya serta perkembangan teknologi modern yang memudahkan kehidupan manusia diawali dari perkembangan mekanik dan permesinan, otomotif, komputer dan otomasi, serta teknologi informasi dan komunikasi. Mata pelajaran Fisika diajarkan sebagai mata pelajaran"
+      },
+      {
+        "atom_id": "CP-FIS-F-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "tersendiri. Pemahaman fisika yang tepat berguna untuk memecahkan masalah di dalam kehidupan sehari-hari dan menjadi jembatan keberhasilan murid dalam menempuh studi lanjut di pendidikan tinggi baik pada ilmu-ilmu dasar/sains maupun ilmu-ilmu keteknikan/rekayasa dan teknologi. Fisika memiliki peran sebagai fondasi dari ilmu pengetahuan, teknologi, dan seni (IPTEKS) yang terus berkembang dan memberi dampak pada peradaban. Misalnya: penerapan mekanika, elektromagnetisme, dan perkembangan fisika modern memberikan manusia alternatif sumber energi yang dapat dimanfaatkan untuk memenuhi kebutuhan rumah tangga, transportasi, hingga industri; kemudian konsep gelombang diterapkan dalam sistem komunikasi, musik, medis, dan lainnya."
+      },
+      {
+        "atom_id": "CP-FIS-F-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "Fisika tidak hanya menjelaskan apa dan mengapa suatu gejala alam bisa terjadi, melainkan memberi jalan untuk digunakan secara terintegrasi dengan bidang lain dan menghasilkan inovasi yang bermanfaat bagi manusia dan lingkungan. Misalnya: dengan matematika melalui pemodelan dan formulasi kuantitatif; dengan geografi dalam kajian iklim dan kebencanaan; serta dengan seni dalam aplikasi pencahayaan dan suara."
+      },
+      {
+        "atom_id": "CP-FIS-F-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk",
+        "statement": "Pada proses pembelajaran Fisika, murid dilatih untuk melakukan penelitian sederhana/inkuiri mengenai fenomena alam. Murid belajar mengamati, mempertanyakan dan memprediksi, merencanakan dan melakukan penyelidikan, memproses serta menganalisis data dan informasi, mengevaluasi dan refleksi, serta mengomunikasikan hasil. Setelah murid menemukan konsep/prinsip/hukum Fisika yang esensial melalui inkuiri, murid dilatih untuk memiliki penalaran ilmiah, kemampuan berpikir kritis dan keterampilan memecahkan masalah yang berkaitan dalam kehidupan sehari-hari atau teknologi yang terkait. Murid dilatih untuk dapat hidup selaras berdasarkan hukum alam serta mengelola sumber daya alam dan lingkungan dengan bijak, hingga mendukung upaya mitigasi"
+      },
+      {
+        "atom_id": "CP-FIS-F-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk",
+        "statement": "dan pengurangan dampak bencana alam secara optimal. Sebagai ilmu yang mempelajari fenomena alam, fisika mengajarkan kesadaran diri manusia sebagai bagian dari alam yang menjadi jalan agar murid memiliki keimanan dan ketakwaan terhadap Tuhan YME; mampu berinteraksi dan berkomunikasi dengan mengedepankan kolaborasi dan prinsip kewargaan; serta memiliki standar perilaku yang sehat, mandiri, bernalar kritis, dan kreatif yang sesuai dengan dimensi profil lulusan. Dengan demikian, Fisika tidak hanya membekali murid secara kognitif, tetapi juga membentuk karakter ilmiah dan tanggung jawab sosial terhadap lingkungan dan kemanusiaan. B. Tujuan Dengan mempelajari ilmu fisika, murid dapat:"
+      },
+      {
+        "atom_id": "CP-FIS-F-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk",
+        "statement": "1. membentuk sikap religius melalui fisika dengan menyadari keteraturan dan keindahan alam serta mengagungkan kebesaran Tuhan Yang Maha Esa yang terwujud dalam akhlak mulia terhadap diri, sesama, dan alam semesta;"
+      },
+      {
+        "atom_id": "CP-FIS-F-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk",
+        "statement": "2. mengembangkan rasa ingin tahu, integritas, kejujuran, adil, tanggung jawab, sikap saling menghormati, memahami kekuatan dan keterbatasan diri dan menjadi pemelajar sepanjang hayat;"
+      },
+      {
+        "atom_id": "CP-FIS-F-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk",
+        "statement": "3. menguasai konsep, prinsip, teori, dan hukum Fisika untuk menjelaskan dan memprediksi fenomena serta"
+      },
+      {
+        "atom_id": "CP-FIS-F-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan berpikir kritis, kreatif,",
+        "statement": "menerapkannya pada situasi baru;"
+      },
+      {
+        "atom_id": "CP-FIS-F-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan berpikir kritis, kreatif,",
+        "statement": "4. memiliki kemampuan dalam merumuskan masalah, mengidentifikasi variabel, mengajukan dan menguji hipotesis melalui percobaan, merancang dan merakit instrumen percobaan, mengumpulkan, mengolah, dan menginterpretasi data, serta mengomunikasikan hasil percobaan baik lisan maupun tulisan, secara mandiri maupun berkelompok; dan"
+      },
+      {
+        "atom_id": "CP-FIS-F-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan berpikir kritis, kreatif,",
+        "statement": "5. mengembangkan kemampuan berpikir kritis, kreatif, kolaborasi, dan pemecahan masalah dengan menggunakan pemahaman Fisika dalam kehidupan sehari-hari. C. Karakteristik Mata pelajaran Fisika diorganisasikan dalam 2 (dua) elemen, yaitu pemahaman fisika dan keterampilan proses. Pada Fase F, deskripsi elemen dijabarkan sebagai berikut. Elemen Deskripsi Pemahaman Fisika Pemahaman fakta, konsep, prinsip, hukum, teori, dan model pada materi mekanika; fluida; gelombang; termodinamika; kelistrikan dan kemagnetan; fisika modern; dan teori dasar digital, yang sesuai untuk menjelaskan dan memprediksi fenomena serta menerapkannya pada situasi baru. Keterampilan Proses Keterampilan yang dikembangkan dan dibutuhkan murid untuk"
+      },
+      {
+        "atom_id": "CP-FIS-F-P04-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "5. mengembangkan kemampuan berpikir kritis, kreatif,",
+        "statement": "mencapai pemahaman yang lebih dalam tentang konsep sains dan bagaimana pemikiran ilmiah diterapkan sehingga dalam proses pembelajarannya, elemen ini merupakan satu kesatuan utuh yang tidak diturunkan menjadi tujuan pembelajaran yang terpisah."
+      },
+      {
+        "atom_id": "CP-FIS-F-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "1. Pemahaman Fisika",
+        "statement": "Elemen Deskripsi Keterampilan inkuiri sains terkait dengan pemahaman murid tentang konten fisika yang menyediakan struktur dan proses dimana konten fisika dapat tercakup. Keterampilan tersebut meliputi keterampilan mengamati; mempertanyakan dan memprediksi; merencanakan dan melakukan penyelidikan; memproses, menganalisis data dan informasi; mengevaluasi dan refleksi; serta mengomunikasikan hasil. Keterampilan proses tidak selalu merupakan urutan langkah, melainkan suatu siklus yang dinamis yang dapat disesuaikan berdasarkan perkembangan dan kemampuan murid. D. Capaian Pembelajaran"
+      },
+      {
+        "atom_id": "CP-FIS-F-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "1. Pemahaman Fisika",
+        "statement": "Fase F (Umumnya untuk Kelas XI dan XII SMA/MA/Program Paket C) Pada akhir Fase F, murid memiliki kemampuan sebagai berikut."
+      },
+      {
+        "atom_id": "CP-FIS-F-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "1. Pemahaman Fisika",
+        "statement": "1. Pemahaman Fisika Menganalisis hubungan gerak dan gaya serta pemanfaatannya untuk menjelaskan fenomena alam, desain, atau rekayasa struktur; membuat karya yang menunjukkan penerapan hukum fluida dalam kehidupan sehari-hari; menganalisis konsep kalor dan termodinamika serta penerapannya untuk mengidentifikasi fenomena perubahan iklim; menganalisis gejala gelombang dan penerapannya dalam kehidupan sehari-hari; mengevaluasi rangkaian listrik; menganalisis fenomena elektromagnetik; menganalisis teori dasar fisika modern dan pengaruhnya terhadap perkembangan teknologi; serta menerapkan teori"
+      },
+      {
+        "atom_id": "CP-FIS-F-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "2. Keterampilan Proses",
+        "statement": "dasar digital dalam kehidupan sehari-hari."
+      },
+      {
+        "atom_id": "CP-FIS-F-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "2. Keterampilan Proses",
+        "statement": "2. Keterampilan Proses Menerapkan keterampilan proses yang mencakup: ● Mengamati Mengamati fenomena ilmiah dalam kehidupan sehari-hari maupun di laboratorium dan mencatat hasil pengamatannya dengan memperhatikan detail dari objek yang diamati untuk memunculkan pertanyaan yang akan diselidiki. ● Mempertanyakan dan Memprediksi Merumuskan pertanyaan ilmiah tentang hubungan antar variabel dan hipotesis yang dapat diselidiki secara ilmiah. ● Merencanakan dan Melakukan Penyelidikan Merencanakan dan memilih metode yang sesuai serta mengendalikan variabel berdasarkan referensi untuk mengumpulkan data yang dapat dipercaya; memilih dan menggunakan alat dan bahan, termasuk penggunaan teknologi digital yang sesuai untuk"
+      },
+      {
+        "atom_id": "CP-FIS-F-P06-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "2. Keterampilan Proses",
+        "statement": "mengumpulkan serta mencatat data secara sistematis dan akurat. ● Memproses, Menganalisis Data dan Informasi Menafsirkan informasi yang diperoleh dengan jujur dan bertanggung jawab; menggunakan berbagai metode untuk menganalisa pola dan kecenderungan pada data; mendeskripsikan hubungan antar variabel serta mengidentifikasi inkonsistensi yang terjadi; menggunakan data dan rujukan untuk menarik kesimpulan yang konsisten dengan hasil penyelidikan. ● Mengevaluasi dan Refleksi Mengidentifikasi sumber ketidakpastian dan kemungkinan penjelasan alternatif dalam rangka mengevaluasi kesimpulan serta menjelaskan cara spesifik untuk meningkatkan kualitas data; menganalisis validitas informasi dari sumber primer"
+      },
+      {
+        "atom_id": "CP-FIS-F-P06-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "2. Keterampilan Proses",
+        "statement": "dan sekunder serta mengevaluasi pendekatan yang digunakan untuk menyelesaikan masalah dalam"
+      },
+      {
+        "atom_id": "CP-FIS-F-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "penyelidikan. ● Mengomunikasikan Hasil Mengomunikasikan hasil penyelidikan secara sistematis dan utuh ditunjang dengan argumen ilmiah dan terbuka terhadap pendapat yang lebih relevan. IX. CAPAIAN PEMBELAJARAN KIMIA A. Rasional Kimia adalah ilmu yang mempelajari materi dan energi serta perubahan yang menyertainya. Secara filosofis, kimia berpijak pada keyakinan bahwa segala sesuatu di alam semesta tersusun atas partikel-partikel kecil (atom dan molekul) yang dapat mengalami transformasi melalui interaksi dan reaksi kimia. Transformasi ini senantiasa melibatkan energi, baik dalam bentuk pelepasan maupun penyerapan. Prinsip-prinsip dasar ini menuntun kita untuk memahami dunia secara sistematis,"
+      },
+      {
+        "atom_id": "CP-FIS-F-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "mengungkap keteraturan dalam perubahan zat, serta menyadari keterkaitan antara struktur, sifat, dan fungsi suatu materi. Ilmu kimia memiliki peran sentral dalam pengembangan Ilmu Pengetahuan dan Teknologi. Pemahaman kimia memungkinkan integrasi pengetahuan dari berbagai bidang untuk menyelesaikan masalah kompleks di dunia nyata. Berbagai inovasi dalam bidang energi, kesehatan, lingkungan, pangan, material, dan manufaktur berbasis pada prinsip-prinsip kimia. Oleh karena itu, pembelajaran Kimia tidak hanya relevan secara akademik, tetapi juga strategis dalam mempersiapkan murid dalam menghadapi tantangan global seperti krisis energi, perubahan iklim, dan pengembangan teknologi hijau. Ilmu kimia"
+      },
+      {
+        "atom_id": "CP-FIS-F-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "memiliki keterkaitan yang erat dengan bidang ilmu lainnya. Dalam bidang biologi, pemahaman reaksi biokimia sangat bergantung pada konsep kimia. Dalam bidang Fisika, teori atom, termodinamika, spektroskopi, dan mekanika kuantum digunakan untuk menjelaskan ikatan kimia dan struktur molekul. Di bidang geografi dan geologi, kimia diperlukan untuk memahami siklus materi dan unsur di bumi. Bahkan dalam ekonomi dan kebijakan publik, kimia menjadi pertimbangan dalam pengambilan keputusan yang berkaitan dengan industri"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 7,
+      "total_atoms": 24,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

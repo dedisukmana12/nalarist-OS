@@ -1,0 +1,1017 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-PERM47-2023-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Permendikbudristek Nomor 47 Tahun 2023 tentang Standar Pengelolaan",
+      "filename": "PERM47-2023.pdf",
+      "total_pdf_pages": 15,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1617,
+        "atom_ids": [
+          "PERM47-2023-P01-A001",
+          "PERM47-2023-P01-A002",
+          "PERM47-2023-P01-A003",
+          "PERM47-2023-P01-A004",
+          "PERM47-2023-P01-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "SALINAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA NOMOR 47 TAHUN 2023 TENTANG STANDAR PENGELOLAAN PADA PENDIDIKAN ANAK USIA DINI"
+      },
+      {
+        "page": 2,
+        "source_character_count": 1911,
+        "atom_ids": [
+          "PERM47-2023-P02-A001",
+          "PERM47-2023-P02-A002",
+          "PERM47-2023-P02-A003",
+          "PERM47-2023-P02-A004",
+          "PERM47-2023-P02-A005",
+          "PERM47-2023-P02-A006",
+          "PERM47-2023-P02-A007",
+          "PERM47-2023-P02-A008",
+          "PERM47-2023-P02-A009",
+          "PERM47-2023-P02-A010",
+          "PERM47-2023-P02-A011"
+        ],
+        "atom_count": 11,
+        "page_synthesis": "- 2 - Tambahan Lembaran Negara Republik Indonesia Nomor 6762); 5. Peraturan Presiden Nomor 62 Tahun 2021 tentang Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 156); 6. Peratura"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1696,
+        "atom_ids": [
+          "PERM47-2023-P03-A001",
+          "PERM47-2023-P03-A002",
+          "PERM47-2023-P03-A003",
+          "PERM47-2023-P03-A004",
+          "PERM47-2023-P03-A005",
+          "PERM47-2023-P03-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "- 3 - mengembangkan potensi, prakarsa, kemampuan, dan kemandirian Peserta Didik secara optimal. Pasal 3 (1) Standar Pengelolaan pendidikan meliputi: a. perencanaan kegiatan pendidikan; b. pelaksanaan kegiatan pendidikan; dan c. pengawasan k"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1750,
+        "atom_ids": [
+          "PERM47-2023-P04-A001",
+          "PERM47-2023-P04-A002",
+          "PERM47-2023-P04-A003",
+          "PERM47-2023-P04-A004",
+          "PERM47-2023-P04-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "- 4 - (3) Rencana kerja jangka pendek sebagaimana dimaksud pada ayat (2) huruf a merupakan rencana kerja tahunan sebagai penjabaran rinci dari rencana kerja jangka menengah. (4) Rencana kerja jangka pendek sebagaimana dimaksud pada ayat (3)"
+      },
+      {
+        "page": 5,
+        "source_character_count": 1963,
+        "atom_ids": [
+          "PERM47-2023-P05-A001",
+          "PERM47-2023-P05-A002",
+          "PERM47-2023-P05-A003",
+          "PERM47-2023-P05-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "- 5 - ditetapkan secara nasional serta berpedoman pada visi, misi, dan karakteristik Satuan Pendidikan. (3) Program pembelajaran disusun secara fleksibel, jelas, dan sederhana sesuai dengan konteks dan karakteristik Peserta Didik. (4) Progr"
+      },
+      {
+        "page": 6,
+        "source_character_count": 1930,
+        "atom_ids": [
+          "PERM47-2023-P06-A001",
+          "PERM47-2023-P06-A002",
+          "PERM47-2023-P06-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "- 6 - c. kapasitas anggaran penyelenggara Satuan Pendidikan. (4) Dalam hal terdapat keterbatasan jumlah Satuan P endidikan yang dapat diakses oleh Peserta Didik dalam suatu wilayah dan /atau terdapat keterbatasan jumlah pendidik pada Satuan"
+      },
+      {
+        "page": 7,
+        "source_character_count": 1516,
+        "atom_ids": [
+          "PERM47-2023-P07-A001",
+          "PERM47-2023-P07-A002",
+          "PERM47-2023-P07-A003",
+          "PERM47-2023-P07-A004",
+          "PERM47-2023-P07-A005",
+          "PERM47-2023-P07-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "- 7 - Pasal 9 Tata cara pembentukan rombongan belajar di Satuan Pendidikan ditetapkan dalam petunjuk teknis. Bagian Ketiga Tenaga Kependidikan Pasal 10 (1) Perencanaan kegiatan pendidikan di bidang Tenaga Kependidikan menghasilkan : a. peta"
+      },
+      {
+        "page": 8,
+        "source_character_count": 1610,
+        "atom_ids": [
+          "PERM47-2023-P08-A001",
+          "PERM47-2023-P08-A002",
+          "PERM47-2023-P08-A003",
+          "PERM47-2023-P08-A004",
+          "PERM47-2023-P08-A005",
+          "PERM47-2023-P08-A006",
+          "PERM47-2023-P08-A007",
+          "PERM47-2023-P08-A008"
+        ],
+        "atom_count": 8,
+        "page_synthesis": "- 8 - Pasal 1 1 Perencanaan kegiatan pendidikan di bidang sarana dan prasarana , menghasilkan : a. analisis kebutuhan sarana dan prasarana yang memenuhi standar sesuai ketentuan peraturan perundang-undangan; b. identifikasi akses, cara peny"
+      },
+      {
+        "page": 9,
+        "source_character_count": 1709,
+        "atom_ids": [
+          "PERM47-2023-P09-A001",
+          "PERM47-2023-P09-A002",
+          "PERM47-2023-P09-A003",
+          "PERM47-2023-P09-A004",
+          "PERM47-2023-P09-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "- 9 - Bagian Kedua Kurikulum dan Pembelajaran Pasal 15 (1) Pelaksanaan kegiatan pendidikan bidang kurikulum dan pembelajaran ditujukan untuk: a. menciptakan iklim Satuan Pendidikan b. melaksanakan kurikulum Satuan Pendidikan, program pembel"
+      },
+      {
+        "page": 10,
+        "source_character_count": 1643,
+        "atom_ids": [
+          "PERM47-2023-P10-A001",
+          "PERM47-2023-P10-A002",
+          "PERM47-2023-P10-A003",
+          "PERM47-2023-P10-A004",
+          "PERM47-2023-P10-A005",
+          "PERM47-2023-P10-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "- 10 - a. fleksibilitas sesuai dengan karakteristik dan kebutuhan Peserta Didik; dan b. kemandirian Peserta Didik dalam melakukan pembelajaran. Bagian Ketiga Tenaga Kependidikan Pasal 16 (1) Pelaksanaan kegiatan pendidikan bidang Tenaga Kep"
+      },
+      {
+        "page": 11,
+        "source_character_count": 1792,
+        "atom_ids": [
+          "PERM47-2023-P11-A001",
+          "PERM47-2023-P11-A002",
+          "PERM47-2023-P11-A003",
+          "PERM47-2023-P11-A004",
+          "PERM47-2023-P11-A005",
+          "PERM47-2023-P11-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "- 11 - (2) Pelaksanaan kegiatan pendidikan bidang sarana dan prasarana pada pendidikan menengah kejuruan ditujukan untuk menyediakan, memelihar a, dan memanfaatkan sarana dan prasarana pembelajaran sesuai dengan program atau kompetensi keah"
+      },
+      {
+        "page": 12,
+        "source_character_count": 1848,
+        "atom_ids": [
+          "PERM47-2023-P12-A001",
+          "PERM47-2023-P12-A002",
+          "PERM47-2023-P12-A003",
+          "PERM47-2023-P12-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "- 12 - (4) E valuasi sebagaimana dimaksud pada ayat (1) dilakukan sebagai proses penilaian secara kolaboratif terhadap kegiatan pendidikan yang telah dilaksanakan untuk menjadi dasar penyusunan perencanaan kegiatan pendidikan . Pasal 21 (1)"
+      },
+      {
+        "page": 13,
+        "source_character_count": 1735,
+        "atom_ids": [
+          "PERM47-2023-P13-A001",
+          "PERM47-2023-P13-A002",
+          "PERM47-2023-P13-A003",
+          "PERM47-2023-P13-A004",
+          "PERM47-2023-P13-A005",
+          "PERM47-2023-P13-A006",
+          "PERM47-2023-P13-A007"
+        ],
+        "atom_count": 7,
+        "page_synthesis": "- 13 - d. penggunaan anggaran Satuan Pendidikan sesuai dengan ketentuan peraturan perundang- undangan. BAB V MANAJEMEN BERBASIS SEKOLAH/MADRASAH Pasal 22 (1) Penerapan MBS/M sebagaimana dimaksud dalam Pasal 3 ayat (3) bertujuan mendorong te"
+      },
+      {
+        "page": 14,
+        "source_character_count": 747,
+        "atom_ids": [
+          "PERM47-2023-P14-A001",
+          "PERM47-2023-P14-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "- 14 - c. Peraturan Menteri Pendidikan Nasional Nomor 50 Tahun 2007 tentang Standar Pengelolaan Pendidikan oleh Pemerintah Daerah; d. ketentuan mengenai Standar Pengelolaan yang diatur dalam Peraturan Menteri Pendidikan dan Kebudayaan Nomor"
+      },
+      {
+        "page": 15,
+        "source_character_count": 685,
+        "atom_ids": [
+          "PERM47-2023-P15-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "- 15 - Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia. Ditetapkan di Jakarta pada tanggal 3 Agustus 2023 MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, D"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "PERM47-2023-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang",
+        "statement": "SALINAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA NOMOR 47 TAHUN 2023 TENTANG STANDAR PENGELOLAAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH DENGAN RAHMAT TUHAN YANG MAHA ESA MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA, Menimbang : bahwa untuk melaksanakan ketentuan Pasal 31 Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan, perlu menetapkan Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi tentang Standar Pengelolaan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah;"
+      },
+      {
+        "atom_id": "PERM47-2023-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang",
+        "statement": "Mengingat : 1. Pasal 17 ayat (3) Undang-Undang Dasar Negara Republik Indonesia Tahun 1945;"
+      },
+      {
+        "atom_id": "PERM47-2023-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang",
+        "statement": "2. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Lembaran Negara Republik Indonesia Tahun 2003 Nomor 78, Tambahan Lembaran Negara Republik Indonesia Nomor 4301);"
+      },
+      {
+        "atom_id": "PERM47-2023-P01-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang",
+        "statement": "3. Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916);"
+      },
+      {
+        "atom_id": "PERM47-2023-P01-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang",
+        "statement": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 87, Tambahan Lembaran Negara Republik Indonesia Nomor 6676) sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2022 Nomor 14,"
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "- 2 - Tambahan Lembaran Negara Republik Indonesia Nomor 6762);"
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "5. Peraturan Presiden Nomor 62 Tahun 2021 tentang Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 156);"
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "6. Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 28 Tahun 2021 tentang Organisasi dan Tata Kerja Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Berita Negara Republik Indonesia Tahun 2021 Nomor 963); MEMUTUSKAN: Menetapkan : PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI TENTANG STANDAR PENGELOLAAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "BAB I KETENTUAN UMUM"
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "Pasal 1 Dalam Peraturan Menteri ini yang dimaksud dengan:"
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "1. Standar Pengelolaan adalah kriteria minimal mengenai perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan yang dilaksanakan oleh Satuan Pendidikan agar penyelenggaraan Pendidikan efisien dan efektif."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "2. Manajemen Berbasis Sekolah/Madrasah yang selanjutnya disingkat MBS/M adalah bentuk otonomi manajemen pendidikan pada Satuan Pendidikan dalam mengelola kegiatan pendidi kan."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "3. Satuan Pendidikan anak usia dini, pendidikan dasar, dan pendidikan menengah yang selanjutnya disebut Satuan Pendidikan adalah kelompok layanan pendidikan yang menyelenggarakan pendidikan pada jalur formal dan nonformal pada pendidikan anak usia dini, pendidikan dasar, dan pendidikan menengah."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "4. Tenaga Kependidikan adalah anggota masyarakat yang mengabdikan diri dan diangkat untuk menunjang penyelenggaraan pendidikan."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "5. Peserta Didik adalah anggota masyarakat yang berusaha mengembangkan potensi diri melalui proses pembelajaran yang tersedia pada jalur, jenjang, dan jenis pendidikan tertentu."
+      },
+      {
+        "atom_id": "PERM47-2023-P02-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pasal 2",
+        "statement": "Pasal 2 Standar Pengelolaan pendidikan digunakan sebagai pedoman bagi Satuan Pendidikan dalam mengelola potensi dan sumber daya pendidikan secara efektif dan efisien u ntuk"
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "- 3 - mengembangkan potensi, prakarsa, kemampuan, dan kemandirian Peserta Didik secara optimal."
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "Pasal 3 (1) Standar Pengelolaan pendidikan meliputi: a. perencanaan kegiatan pendidikan; b. pelaksanaan kegiatan pendidikan; dan c. pengawasan kegiatan pendidikan. (2) Standar Pengelolaan kegiatan pendidikan sebagaimana dimaksud pada ayat (1) dilaksanakan oleh Satuan Pendidikan pada: a. pendidikan anak usia dini; b. jenjang pendidikan dasar; dan c. jenjang pendidikan menengah. (3) Standar Pengelolaan pendidikan sebagaimana dimaksud pada ayat (1) dilaksanakan dengan menerapkan MBS/M. (4) Perencanaan, pelaksanaan, dan pengawasan kegiatan pendidikan sebagaimana dimaksud pada ayat (1) didukung dengan pengelolaan sistem informasi."
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "BAB II PERENCANAAN KEGIATAN PENDIDIKAN"
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "Bagian Kesatu Umum"
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "Pasal 4 (1) Perencanaan kegiatan pendidikan bertujuan untuk meningkatkan kualitas proses pembelajaran dan hasil belajar Peserta Didik secara berkelanjutan berdasarkan evaluasi diri Satuan Pendidikan. (2) Perencanaan kegiatan pendidikan berpedoman pada visi, misi, dan tujuan Satuan Pendidikan. (3) Hasil e valuasi diri Satuan Pendidikan sebagaimana dimaksud pada ayat (1) meliputi data kualitas pengelolaan Satuan Pendidikan, proses pembelajaran, dan hasil belajar P eserta D idik. (4) Perencanaan kegiatan Pendidikan disusun oleh Satuan Pendidikan b ersama dengan komite sekolah/madrasah."
+      },
+      {
+        "atom_id": "PERM47-2023-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 5",
+        "statement": "Pasal 5 (1) Perencanaan kegiatan pendidikan dituangkan dalam rencana kerja Satuan Pendidikan. (2) Rencana kerja Satuan Pendidikan sebagaimana dimaksud dalam Pasal 4 ayat (1) memuat: a. rencana kerja jangka pendek dalam kurun waktu 1 (satu) tahun; dan b. rencana kerja jangka menengah dalam kurun waktu 4 (empat) tahun."
+      },
+      {
+        "atom_id": "PERM47-2023-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 7",
+        "statement": "- 4 - (3) Rencana kerja jangka pendek sebagaimana dimaksud pada ayat (2) huruf a merupakan rencana kerja tahunan sebagai penjabaran rinci dari rencana kerja jangka menengah. (4) Rencana kerja jangka pendek sebagaimana dimaksud pada ayat (3) disusun dengan cara: a. identifikasi masalah pendidikan yang perlu mendapatkan prioritas; b. refleksi untuk menemukan akar masalah yang akan diintervensi; dan c. menyusun program sebagai solusi untuk setiap masalah. (5) Rencana kerja jangka pendek sebagaimana dimaksud pada ayat (4) menjadi dasar untuk penyusunan rencana kegiatan dan anggaran Satuan Pendidikan. (6) Rencana kerja jangka menengah sebagaimana dimaksud pada ayat (2) huruf b menggambarkan tujuan pencapaian mutu lulusan dan perbaikan"
+      },
+      {
+        "atom_id": "PERM47-2023-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 7",
+        "statement": "komponen yang mendukung peningkatan mutu lulusan. (7) Kepala Satuan Pendidikan yang diselenggarakan oleh pemerintah pusat melaporkan rencana kegiatan dan anggaran Satuan Pendidikan untuk mendapat persetujuan dari pemerintah pusat atau pemerintah daerah sesuai kewenangan. (8) Kepala Satuan Pendidikan yang diselenggarakan oleh masyarakat melaporkan rencana kegiatan dan anggaran Satuan Pendidikan untuk mendapat persetujuan dari penyelenggara pendidikan dan/atau pemerintah pusat atau pemerintah daerah sesuai kewenangan."
+      },
+      {
+        "atom_id": "PERM47-2023-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 7",
+        "statement": "Pasal 6 Perencanaan kegiatan pendidikan memuat bidang: a. kurikulum dan pembelajaran; b. Tenaga Kependidikan; c. sarana dan prasarana; dan d. penganggaran."
+      },
+      {
+        "atom_id": "PERM47-2023-P04-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 7",
+        "statement": "Bagian Kedua Kurikulum dan Pembelajaran"
+      },
+      {
+        "atom_id": "PERM47-2023-P04-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 7",
+        "statement": "Pasal 7 (1) Perencanaan kegiatan pendidikan di bidang kurikulum dan pembelajaran paling sedikit menghasilkan: a. kurikulum Satuan Pendidikan; b. program pembelajaran; dan c. program penilaian. (2) Kurikulum Satuan Pendidikan disusun berdasarkan pada kerangka dasar dan struktur kurikulum yang"
+      },
+      {
+        "atom_id": "PERM47-2023-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8",
+        "statement": "- 5 - ditetapkan secara nasional serta berpedoman pada visi, misi, dan karakteristik Satuan Pendidikan. (3) Program pembelajaran disusun secara fleksibel, jelas, dan sederhana sesuai dengan konteks dan karakteristik Peserta Didik. (4) Program penilaian disusun untuk membangun budaya reflektif dan memberi umpan balik yang konstruktif secara berkala."
+      },
+      {
+        "atom_id": "PERM47-2023-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8",
+        "statement": "Pasal 8 (1) Dalam menyusun perencanaan kegiatan pendidikan yang memuat kurikulum dan pembelajaran, Satuan Pendidikan menetapkan: a. jumlah Peserta Didik pada setiap rombongan belajar; dan b. jumlah rombongan belajar pada setiap Satuan Pendidikan. (2) Jumlah Peserta Didik per rombongan belajar ditetapkan dengan ketentuan paling banyak: a. 10 (sepuluh) Peserta Didik untuk pendidikan anak usia dini dari usia 0 (nol) sampai dengan 2 (dua) tahun; b. 12 (dua belas) Peserta Didik untuk pendidikan anak usia dini dari usia di atas 2 (dua) tahun sampai dengan 4 (empat) tahun; c. 15 (lima belas) Peserta Didik untuk pendidikan anak usia dini dari usia di atas 4 (empat) tahun sampai dengan 6 (enam) tahun; d. 28 (dua puluh delapan) Peserta Didik untuk"
+      },
+      {
+        "atom_id": "PERM47-2023-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8",
+        "statement": "sekolah dasar / madrasah ibtidaiyah ; e. 32 (tiga puluh dua) Peserta Didik untuk sekolah menengah pertama / madrasah tsanawiyah ; f. 36 (tiga puluh enam) Peserta Didik untuk sekolah menengah atas / m a dra sah aliyah/sekolah menengah kejuruan/madrasah aliyah kejuruan ; g. 5 (lima) Peserta Didik untuk sekolah dasar luar biasa ; h. 8 (delapan) Peserta Didik untuk sekolah menengah pertama luar biasa dan sekolah menengah atas luar biasa ; i. 20 (dua puluh) Peserta Didik untuk program paket A atau bentuk lain yang sederajat; j. 25 (dua puluh lima) Peserta Didik untuk program paket B atau bentuk lain yang sederajat; dan k. 30 (tiga puluh) Peserta Didik untuk program paket C atau bentuk lain yang sederajat."
+      },
+      {
+        "atom_id": "PERM47-2023-P05-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8",
+        "statement": "(3) Penetapan jumlah Peserta Didik per rombongan belajar dilakukan berdasarkan: a. ketersediaan jumlah pendidik; b. ketersediaan sarana dan prasarana; dan"
+      },
+      {
+        "atom_id": "PERM47-2023-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 8",
+        "statement": "- 6 - c. kapasitas anggaran penyelenggara Satuan Pendidikan. (4) Dalam hal terdapat keterbatasan jumlah Satuan P endidikan yang dapat diakses oleh Peserta Didik dalam suatu wilayah dan /atau terdapat keterbatasan jumlah pendidik pada Satuan Pendidikan , jumlah Peserta Didik per rombongan belajar dapat dikecualikan dari ketentuan sebagaimana dimaksud pada ayat (2) . (5) Jumlah rombongan belajar setiap Satuan Pendidikan ditetapkan dengan ketentuan sebagai berikut: a. pendidikan anak usia dini berjumlah 1 (satu) sampai dengan 16 (enam belas) rombongan belajar; b. sekolah dasar/madrasah ibtidaiyah berjumlah 6 (enam) sampai dengan 24 (dua puluh empat) rombongan belajar; c. sekolah dasar luar biasa berjumlah 6 (enam)"
+      },
+      {
+        "atom_id": "PERM47-2023-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 8",
+        "statement": "sampai dengan 30 (tiga puluh) rombongan belajar; d. sekolah menengah pertama/madrasah tsanawiyah/sekolah menengah pertama luar biasa berjumlah 3 (tiga) sampai dengan 33 (tiga puluh tiga) rombongan belajar; e. sekolah menengah atas/madrasah aliyah/sekolah menengah atas luar biasa berjumlah 3 (tiga) sampai dengan 36 (tiga puluh enam) rombongan belajar; f. sekolah menengah kejuruan/madrasah aliyah kejuruan berjumlah 3 (tiga) sampai dengan 72 (tujuh puluh dua) rombongan belajar; dan g. Satuan Pendidikan kesetaraan berjumlah 3 (tiga) sampai dengan 36 (tiga puluh enam) rombongan belajar. (6) Penetapan jumlah rombongan belajar setiap Satuan Pendidikan sebagaimana dimaksud pada ayat (5) dilakukan berdasarkan:"
+      },
+      {
+        "atom_id": "PERM47-2023-P06-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 8",
+        "statement": "a. ketersediaan jumlah pendidik pada Satuan Pendidikan; b. ketersediaan sarana dan prasarana pada Satuan Pendidikan; dan c. kondisi geografis dan demografis. (7) Dalam hal Satuan Pendidikan merupakan Satuan Pendidikan: a. yang baru didirikan; b. melaksanakan pembelajaran kelas rangkap; dan/atau c. yang berada di daerah khusus sesuai dengan ketentuan peraturan perundang-undangan, jumlah rombongan belajar per Satuan Pendidikan dapat dikecualikan dari ketentuan sebagaimana dimaksud pada ayat (5)."
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "- 7 -"
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "Pasal 9 Tata cara pembentukan rombongan belajar di Satuan Pendidikan ditetapkan dalam petunjuk teknis."
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "Bagian Ketiga Tenaga Kependidikan"
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "Pasal 10 (1) Perencanaan kegiatan pendidikan di bidang Tenaga Kependidikan menghasilkan : a. peta kebutuhan jumlah pendidik; b. peta kebutuhan jumlah Tenaga Kependidikan selain pendidik disesuaikan dengan kebutuhan Satuan Pendidikan; c. pembagian tugas Tenaga Kependidikan; dan d. program peningkatan kompetensi Tenaga Kependidikan. (2) Peta kebutuhan jumlah pendidik sebagaimana dimaksud pada ayat (1) huruf a dengan memperhatikan: a. jumlah rombongan belajar; b. jumlah mata pelajaran; c. jumlah Peserta Didik; d. jumlah jam mengajar optimal per satuan waktu berdasarkan jalur, jenjang, dan jenis pendidikan; dan e. kebutuhan Peserta Didik berkebutuhan khusus, sesuai dengan ketentuan peraturan perundang- undangan;"
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "(3) Tenaga Kependidikan sebagaimana dimaksud pada ayat (1) terdiri atas: a. pendidik; dan b. Tenaga Kependidikan selain pendidik. (4) Dalam hal terdapat keterbatasan ketersediaan pendidik, kebutuhan jumlah pendidik direncanakan berdasarkan: a. pelaksanaan kelas rangkap pada sekolah dasar/madrasah ibtidaiyah; dan b. pendidik yang mengajar pada lebih dari 1 (satu) mata pelajaran dalam 1 (satu) rumpun ilmu pengetahuan pada sekolah menengah pertama/madrasah tsanawiyah, sekolah menengah atas/madrasah aliyah, sekolah menengah kejuruan/madrasah aliyah kejuruan, dan Satuan Pendidikan penyelenggara pendidikan kesetaraan."
+      },
+      {
+        "atom_id": "PERM47-2023-P07-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Bagian Keempat",
+        "statement": "Bagian Keempat Sarana dan Prasarana"
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "- 8 -"
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Pasal 1 1 Perencanaan kegiatan pendidikan di bidang sarana dan prasarana , menghasilkan : a. analisis kebutuhan sarana dan prasarana yang memenuhi standar sesuai ketentuan peraturan perundang-undangan; b. identifikasi akses, cara penyediaan, dan sumber pendanaan sarana dan prasarana pembelajaran sesuai konteks pembelajaran; c. analisis pemanfaatan dan kondisi sarana dan prasarana yang telah tersedia; dan d. analisis pemanfaatan sumber daya sekitar sebagai alternatif sarana dan prasarana pembelajaran."
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Bagian Kelima Pengganggaran"
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Pasal 12 Perencanaan kegiatan pendidikan di bidang penganggaran , menghasilkan : a. identifikasi prioritas kegiatan yang akan dibiayai ; b. identifikasi sumber pendanaan yang sesuai dengan ketentuan perundang-undangan; dan c. alokasi dan pemanfaatan anggaran sekolah/madrasah sesuai dengan prioritas kegiatan yang akan ditetapkan."
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "BAB III PELAKSANAAN KEGIATAN PENDIDIKAN"
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Bagian Kesatu Umum"
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Pasal 13 (1) Pelaksanaan kegiatan pendidikan merupakan tindakan untuk menggerakkan dan menggunakan seluruh sumber daya yang tersedia di Satuan Pendidikan dalam rangka mencapai tujuan dan sasaran sesuai dengan perencanaan yang telah ditetapkan. (2) Kepala Satuan Pendidikan mengendalikan dan mendampingi pelaksanaan kegiatan pendidikan sebagaimana dimaksud pada ayat (1). (3) Pelaksanaan kegiatan pendidikan sebagaimana dimaksud pada ayat (1) dapat didukung oleh orang tua/wali, komite sekolah/madrasah , dan masyarakat."
+      },
+      {
+        "atom_id": "PERM47-2023-P08-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 1 4",
+        "statement": "Pasal 1 4 Pelaksanaan kegiatan pendidikan meliputi bidang : a. kurikulum dan pembelajaran; b. Tenaga Kependidikan; c. sarana dan prasarana; dan d. penganggaran."
+      },
+      {
+        "atom_id": "PERM47-2023-P09-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 15",
+        "statement": "- 9 -"
+      },
+      {
+        "atom_id": "PERM47-2023-P09-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 15",
+        "statement": "Bagian Kedua Kurikulum dan Pembelajaran"
+      },
+      {
+        "atom_id": "PERM47-2023-P09-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 15",
+        "statement": "Pasal 15 (1) Pelaksanaan kegiatan pendidikan bidang kurikulum dan pembelajaran ditujukan untuk: a. menciptakan iklim Satuan Pendidikan b. melaksanakan kurikulum Satuan Pendidikan, program pembelajaran, dan program penilaian secara berkala sebagai siklus reflektif untuk perbaikan kualitas hasil belajar secara berkelanjutan; c. melaksanakan pengembangan karakter Peserta Didik; d. mewujudkan pembelajaran yang kondusif dan aman; dan e. melaksanakan pembinaan bakat dan minat Peserta Didik. (2) Menciptakan iklim Satuan Pendidikan sebagaimana dimaksud pada ayat (1) huruf a agar mampu mendorong: a. peningkatan kualitas pembelajaran; b. terwujudnya inklusivitas; c. terwujudnya toleransi terhadap kebinekaan;"
+      },
+      {
+        "atom_id": "PERM47-2023-P09-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 15",
+        "statement": "d. terwujudnya lingkungan belajar yang aman dan nyaman; dan e. tumbuhnya budaya belajar bagi Peserta Didik. (3) Pelaksanaan kegiatan pendidikan bidang kurikulum dan pembelajaran pada pendidikan menengah kejuruan: a. diselaraskan dengan kebutuhan dunia usaha, dunia industri, dan dunia kerja berdasarkan standar kompetensi kerja ; dan b. ditujukan untuk memenuhi ketersediaan lulusan pendidikan menengah kejuruan yang terserap oleh dunia usaha, dunia industri, dan dunia kerja dan/atau melanjutkan ke jenjang pendidikan yang lebih tinggi. (4) Pelaksanaan kegiatan pendidikan bidang kurikulum dan pembelajaran pada pendidikan khusus mempertimbangkan: a. bentuk akomodasi yang layak berdasarkan jenis ragam disabilitas;"
+      },
+      {
+        "atom_id": "PERM47-2023-P09-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 15",
+        "statement": "b. kebutuhan Peserta Didik dengan potensi kecerdasan dan/atau bakat istimewa; dan c. ketersediaan tenaga ahli yang relevan. (5) Pelaksanaan kegiatan pendidikan bidang kurikulum dan pembelajaran pada pendidikan kesetaraan mempertimbangkan:"
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "- 10 - a. fleksibilitas sesuai dengan karakteristik dan kebutuhan Peserta Didik; dan b. kemandirian Peserta Didik dalam melakukan pembelajaran."
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "Bagian Ketiga Tenaga Kependidikan"
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "Pasal 16 (1) Pelaksanaan kegiatan pendidikan bidang Tenaga Kependidikan ditujukan untuk: a. memenuhi kebutuhan Tenaga Kependidikan; b. membagi tugas Tenaga Kependidikan secara proporsional; c. melaksanakan program peningkatan kompetensi Tenaga Kependidikan; dan d. menumbuhkan budaya gotong royong, saling peduli, dan saling menghargai antar warga Satuan Pendidikan. (2) Pelaksanaan kegiatan pendidikan bidang Tenaga Kependidikan pada pendidikan menengah kejuruan mempertimbangkan: a. ketersediaan Tenaga Kependidikan yang memiliki sertifikat kompetensi; dan b. pelibatan dunia usaha, dunia industri, dan dunia kerja dalam pemenuhan kebutuhan Tenaga Kependidikan. (3) Pelaksanaan kegiatan pendidikan bidang Tenaga Kependidikan pada pendidikan khusus"
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "mempertimbangkan: a. ketersediaan Tenaga Kependidikan bagi Peserta Didik pada pendidikan khusus ; dan b. peningkatan kompetensi Tenaga Kependidikan dalam pemenuhan akomodasi yang layak bagi Peserta Didik penyandang disabilitas. (4) Pelaksanaan kegiatan pendidikan bidang Tenaga Kependidikan pada Pendidikan kesetaraan mempertimbangkan sumber daya yang ada di lingku ngan sekitar sesuai dengan lingkup materi pembelajaran."
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "Bagian Keempat Sarana dan Prasarana"
+      },
+      {
+        "atom_id": "PERM47-2023-P10-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "Pasal 1 7",
+        "statement": "Pasal 1 7 (1) Pelaksanaan kegiatan pendidikan bidang sarana dan prasarana ditujukan untuk menyediakan , memelihara , dan memanfaatkan sarana dan prasarana , serta berbagi sumber daya belajar secara efisien dan efektif, sesuai dengan kebutuhan pembelajaran ."
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "- 11 - (2) Pelaksanaan kegiatan pendidikan bidang sarana dan prasarana pada pendidikan menengah kejuruan ditujukan untuk menyediakan, memelihar a, dan memanfaatkan sarana dan prasarana pembelajaran sesuai dengan program atau kompetensi keahlian. (3) Pelaksanaan kegiatan pendidikan bidang sarana dan prasarana pada pendidikan khusus ditujukan untuk menyediakan, memelihara, dan memanfaatkan sarana dan prasarana dengan memperhatikan: a. bentuk akomodasi yang layak bagi Peserta Didik penyandang disabilitas; dan/atau b. kebutuhan Peserta Didik dengan potensi kecerdasan dan/atau bakat istimewa."
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "Bagian Kelima Penganggaran"
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "Pasal 18 (1) Pelaksanaan kegiatan pendidikan bidang penganggaran ditujukan untuk pemanfaatan anggaran Satuan Pendidikan dalam meningkatkan kualitas proses dan hasil belajar serta layanan lainnya. (2) Pelaksanaan kegiatan pendidikan bidang penganggaran dilakukan dengan menyelaraskan antara rencana kerja jangka pendek dengan rencana kegiatan dan anggaran Satuan Pendidikan."
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "BAB IV PENGAWASAN"
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "Pasal 19 Pengawasan kegiatan pendidikan bertujuan untuk memastikan pelaksanaan Pendidikan secara transparan, akuntabel dan peningkatan kualitas proses dan hasil belajar secara berkelanjutan agar penyelenggaraan pendidikan efektif dan efisien."
+      },
+      {
+        "atom_id": "PERM47-2023-P11-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "Pasal 20",
+        "statement": "Pasal 20 (1) Pengawasan kegiatan pendidikan dilaksanakan secara berkala dan berkesinambungan melalui kegiatan pemantauan, supervisi, dan ev aluasi . (2) P emantauan sebagaimana dimaksud pada ayat (1) dilakukan terhadap program kerja yang telah dirancang untuk memastikan kegiatan pendidikan terlaksana sesuai dengan tujuan . (3) S upervisi sebagaimana dimaksud pada ayat (1) dilakukan dalam bentuk pemberian saran atau rekomendasi, pembimbingan, pendampingan , dan pembinaan untuk umpan balik kegiatan pendidikan secara berkelanjutan ."
+      },
+      {
+        "atom_id": "PERM47-2023-P12-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 12,
+        "section": "Pasal 21",
+        "statement": "- 12 - (4) E valuasi sebagaimana dimaksud pada ayat (1) dilakukan sebagai proses penilaian secara kolaboratif terhadap kegiatan pendidikan yang telah dilaksanakan untuk menjadi dasar penyusunan perencanaan kegiatan pendidikan ."
+      },
+      {
+        "atom_id": "PERM47-2023-P12-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 12,
+        "section": "Pasal 21",
+        "statement": "Pasal 21 (1) Pengawasan kegiatan pendidikan dilaksanakan oleh: a. kepala Satuan Pendidikan; b. komite sekolah/madrasah; c. pemerintah pusat; dan d. pemerintah daerah. (2) Kepala Satuan Pendidikan melaksanakan pemantauan dan supervisi terhadap: a. proses pelaksanaan kurikulum dan pembelajaran untuk memastikan tercapainya tujuan pembelajaran dan proses pembelajaran yang berpusat pada Peserta Didik; b. pelaksanaan tugas dan fungsi Tenaga Kependidikan, mengembangkan kompetensi, dan upaya melakukan refleksi pembelajaran untuk perbaikan berkelanjutan; c. penyediaan, pemanfaatan, dan pemeliharaan sarana dan prasarana untuk peningkatan kualitas proses dan hasil pembelajaran; dan d. pengelolaan dan penggunaan anggaran sesuai"
+      },
+      {
+        "atom_id": "PERM47-2023-P12-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 12,
+        "section": "Pasal 21",
+        "statement": "dengan ketentuan peraturan perundang- undangan. (3) Komite sekolah/madrasah melaksanakan pemantauan terhadap kualitas layanan pendidikan sesuai dengan ketentuan peraturan perundang-undangan. (4) Pemerintah daerah melaksanakan supervisi dan evaluasi terhadap: a. pengembangan serta pelaksanaan kurikulum dan pembelajaran; b. pemenuhan kebutuhan, distribusi, pengembangan kompetensi, dan kinerja Tenaga Kependidikan; c. penyediaan, pemanfaatan, serta pemeliharaan sarana dan prasarana; dan d. pengelolaan dan penggunaan anggaran Satuan Pendidikan sesuai dengan ketentuan peraturan perundang-undangan. (5) Pemerintah pusat melaksanakan evaluasi terhadap: a. pengembangan serta pelaksanaan kurikulum dan pembelajaran;"
+      },
+      {
+        "atom_id": "PERM47-2023-P12-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 12,
+        "section": "Pasal 21",
+        "statement": "b. pemenuhan kebutuhan, pengendalian formasi, pemindahan lintas provinsi, pengembangan kompetensi, dan pembinaan karier Tenaga Kependidikan; c. penyediaan sarana dan prasarana; dan"
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "- 13 - d. penggunaan anggaran Satuan Pendidikan sesuai dengan ketentuan peraturan perundang- undangan."
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "BAB V MANAJEMEN BERBASIS SEKOLAH/MADRASAH"
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "Pasal 22 (1) Penerapan MBS/M sebagaimana dimaksud dalam Pasal 3 ayat (3) bertujuan mendorong terwujudnya layanan pendidikan yang aman, menyenangkan, inklusif, memperhatikan kesetaraan gender, dan berkebinekaan untuk meningkatkan kualitas pembelajaran secara berkelanjutan. (2) Penerapan MBS/M ditunjukkan dengan: a. kemandirian Satuan Pendidikan dalam mengelola dan mengatur dirinya sendiri ; b. kemitr aan Satuan Pendidikan berupa kolaborasi dengan dunia usaha, dunia industri, dunia kerja, orang tua atau wali, komunitas belajar, organisasi mitra, dan /atau pemangku kepentingan lainnya ; c. partisipasi masyarakat secara aktif berupa pelibatan masyarakat serta penguatan peran dan kapasitas orang tua atau wali, komunitas belajar,"
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "organisasi mitra, dan pemangku kepentingan lainnya ; d. keterbukaan Satuan Pendidikan untuk menyediakan akses informasi publik terkait penyelenggaraan pendidikan dengan berbagai jalur komuni kasi; dan e. akuntabilitas Satuan Pendidikan dalam mempertanggungjawabkan pelaksanaan kegiatan pendidikan kepada pihak terkait."
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "Pasal 2 3 Penerapan MBS/M dalam p engelolaan kegiatan pendidikan di S atuan P endidikan dipimpin oleh kepala Satuan Pendidikan dan dibantu oleh guru dan komite sekolah/madrasah ."
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "BAB VI KETENTUAN PENUTUP"
+      },
+      {
+        "atom_id": "PERM47-2023-P13-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Pasal 2 4",
+        "statement": "Pasal 2 4 Pada saat Peraturan Menteri ini mulai berlaku: a. Peraturan Menteri Pendidikan Nasional Nomor 19 Tahun 2007 tentang Standar Pengelolaan Pendidikan oleh Satuan Pendidikan Dasar dan Menengah; b. Peraturan Menteri Pendidikan Nasional Nomor 49 Tahun 2007 tentang Standar Pengelolaan Pendidikan oleh Satuan Pendidikan Nonformal;"
+      },
+      {
+        "atom_id": "PERM47-2023-P14-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "Pasal 2 5",
+        "statement": "- 14 - c. Peraturan Menteri Pendidikan Nasional Nomor 50 Tahun 2007 tentang Standar Pengelolaan Pendidikan oleh Pemerintah Daerah; d. ketentuan mengenai Standar Pengelolaan yang diatur dalam Peraturan Menteri Pendidikan dan Kebudayaan Nomor 137 Tahun 2014 tentang Standar Nasional Pendidikan Anak Usia Dini (Berita Negara Republik Indonesia Tahun 2014 Nomor 1668); dan e. ketentuan mengenai Standar Pengelolaan yang diatur dalam Peraturan Menteri Pendidikan dan Kebudayaan Nomor 34 Tahun 2018 tentang Standar Nasional Pendidikan Sekolah Menengah Kejuruan/Madrasah Aliyah Kejuruan (Berita Negara Republik Indonesia Tahun 2018 Nomor 1689), dicabut dan dinyatakan tidak berlaku."
+      },
+      {
+        "atom_id": "PERM47-2023-P14-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "Pasal 2 5",
+        "statement": "Pasal 2 5 Peraturan Menteri ini mulai berlaku pada tanggal diundangkan."
+      },
+      {
+        "atom_id": "PERM47-2023-P15-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "Pasal 2 5",
+        "statement": "- 15 - Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia. Ditetapkan di Jakarta pada tanggal 3 Agustus 2023 MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA, ttd. NADIEM ANWAR MAKARIM Diundangkan di Jakarta p ada tangga l 4 Agustus 2023 DIREKTUR JENDERAL PERATURAN PERUNDANG-UNDANGAN KEMENTERIAN HUKUM DAN HAK ASASI MANUSIA REPUBLIK INDONESIA ttd. ASEP N. MULYANA BERITA NEGARA REPUBLIK INDONESIA TAHUN 2023 NOMOR 596 Salinan sesuai dengan aslinya, Kepala Biro Hukum Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, t td. Ineke Indraswati NIP 197809262000122001"
+      }
+    ],
+    "relations": [
+      {
+        "relation_id": "REL-0001",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P01-A001",
+        "target_legal_location": "Pasal 31",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0002",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P01-A002",
+        "target_legal_location": "Pasal 17 ayat (3)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0003",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P02-A005",
+        "target_legal_location": "Pasal 1",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0004",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P02-A011",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0005",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P03-A002",
+        "target_legal_location": "Pasal 3",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0006",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P03-A005",
+        "target_legal_location": "Pasal 4",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0007",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P03-A006",
+        "target_legal_location": "Pasal 5",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0008",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P03-A006",
+        "target_legal_location": "Pasal 4 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0009",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P04-A003",
+        "target_legal_location": "Pasal 6",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0010",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P04-A005",
+        "target_legal_location": "Pasal 7",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0011",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P05-A002",
+        "target_legal_location": "Pasal 8",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0012",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P07-A002",
+        "target_legal_location": "Pasal 9",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0013",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P07-A004",
+        "target_legal_location": "Pasal 10",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0014",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P08-A002",
+        "target_legal_location": "Pasal 1",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0015",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P08-A004",
+        "target_legal_location": "Pasal 12",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0016",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P08-A007",
+        "target_legal_location": "Pasal 13",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0017",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P08-A008",
+        "target_legal_location": "Pasal 1",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0018",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P09-A003",
+        "target_legal_location": "Pasal 15",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0019",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P10-A003",
+        "target_legal_location": "Pasal 16",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0020",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P10-A006",
+        "target_legal_location": "Pasal 1",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0021",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P11-A003",
+        "target_legal_location": "Pasal 18",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0022",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P11-A005",
+        "target_legal_location": "Pasal 19",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0023",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P11-A006",
+        "target_legal_location": "Pasal 20",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0024",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P12-A002",
+        "target_legal_location": "Pasal 21",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0025",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P13-A003",
+        "target_legal_location": "Pasal 22",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0026",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P13-A003",
+        "target_legal_location": "Pasal 3 ayat (3)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0027",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P13-A005",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0028",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P13-A007",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0029",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM47-2023-P14-A002",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      }
+    ],
+    "validation": {
+      "total_pages_extracted": 15,
+      "total_atoms": 79,
+      "total_relations": 29,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

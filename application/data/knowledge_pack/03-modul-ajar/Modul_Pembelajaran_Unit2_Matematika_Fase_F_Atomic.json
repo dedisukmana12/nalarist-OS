@@ -1,0 +1,112 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-MOD-MTK-U2-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Modul Pembelajaran Unit 2 Matematika Fase F",
+      "filename": "MOD-MTK-U2.pdf",
+      "total_pdf_pages": 3,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1978,
+        "atom_ids": [
+          "MOD-MTK-U2-P01-A001",
+          "MOD-MTK-U2-P01-A002",
+          "MOD-MTK-U2-P01-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "KEMENTERIAN AGAMA REPUBLIK INDONESIA DIREKTORAT JENDERAL PENDIDIKAN ISLAM KABUPATEN CIANJUR MADRASAH ALIYAH BOJONGJATI CIANJUR Jl. Raya Jatilarang I, Ds. Sukamahi, Kec. Cijati, Kab. Cianjur No. Dokumen: 421.3/089/MA-BJT/KUR/2026 • Tahun Aja"
+      },
+      {
+        "page": 2,
+        "source_character_count": 1832,
+        "atom_ids": [
+          "MOD-MTK-U2-P02-A001",
+          "MOD-MTK-U2-P02-A002",
+          "MOD-MTK-U2-P02-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Langkah Pembahasan: g(2) = 3(2) = 6. Maka f(g(2)) = f(6) = 2(6) + 1 = 13. Level: Aplikasi Kamu belanja di toko yang sedang diskon 20%, lalu mendapat potongan member Rp10.000. Bagaimana rumus fungsinya? Langkah Pembahasan: Diskon 20%: g(x) ="
+      },
+      {
+        "page": 3,
+        "source_character_count": 249,
+        "atom_ids": [
+          "MOD-MTK-U2-P03-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "Mengetahui, KEPALA MADRASAH / SEKOLAH Neneng Habibah HL., S.Pd.I. Cianjur, 14 Juli 2026 Penyusun, GURU MATA PELAJARAN MATEMATIKA Dedi Sukmana, S.Pd., M.Pd. Dokumen disahkan dan dicetak melalui Soulful Education Curriculum Engine BSKAP 046/H"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "MOD-MTK-U2-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "KEMENTERIAN AGAMA REPUBLIK INDONESIA DIREKTORAT JENDERAL PENDIDIKAN ISLAM KABUPATEN CIANJUR MADRASAH ALIYAH BOJONGJATI CIANJUR Jl. Raya Jatilarang I, Ds. Sukamahi, Kec. Cijati, Kab. Cianjur No. Dokumen: 421.3/089/MA-BJT/KUR/2026 • Tahun Ajaran: 2026/2027 MODUL PEMBELAJARAN UNIT 2: MESIN LOGIKA \"RAHASIA HUBUNGAN DAN JALAN PULANG FUNGSI\" — MATEMATIKA FASE F (KELAS XI - SEMESTER GANJIL) Mata Pelajaran: Matematika | Fase F (Kelas XI & XII) PART 2: MODUL BELAJAR (SURAT CINTA INTELEKTUAL UNTUK SISWA) Bahan Ajar & Lembar Kerja Mandiri Murid \"Halo, Sahabat Intelektual! Pernahkah kamu merasa bahwa segala sesuatu di dunia ini terhubung? Bagaimana sebuah keputusan kecil bisa berdampak panjang? Di Unit 2 ini, kita akan mempelajari \"Mesin Logika\".\""
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "Target Perjalananmu: Kita akan belajar menggabungkan dua atau lebih aturan menjadi satu kekuatan besar (Komposisi) dan belajar cara menemukan jalan pulang ke titik awal dari sebuah hasil (Invers). KISAH & LATAR BELAKANG MATERI Bayangkan kamu adalah seorang agen rahasia. Kamu ingin mengirim kode rahasia. Tahap 1: Kamu geser setiap huruf 3 langkah ke depan (x+3). Tahap 2: Kamu kali dua posisi angka hurufnya (2x). Temanmu menerima kode akhir. Untuk membacanya, dia harus melakukan Invers: membagi dua dulu, baru mundur 3 langkah. Tanpa pemahaman tentang urutan dan kebalikan, rahasiamu akan terkunci selamanya! KONSEP INTI & ANALOGI KEHIDUPAN Komposisi Fungsi (f ∘ g)(x) Artinya, hasil dari mesin g dimasukkan ke dalam"
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "mesin f. Proses yang berlanjut dan berurutan. Fungsi Invers f⁻¹(x) Adalah \"jalan pulang\". Jika fungsi f memetakan A ke B, maka f⁻¹ memetakan kembali B ke A. Analogi Sepatu dan Kaus Kaki Komposisi: Pakai kaus kaki dulu (g), baru pakai sepatu (f). Urutannya sangat penting! Jika dibalik, hasilnya berantakan. Invers: Untuk melepaskannya, kamu harus mulai dari yang terakhir dipakai. Lepas sepatu dulu, baru lepas kaus kaki. CONTOH SOAL BERTINGKAT Level: Dasar Jika f(x) = 2x + 1 dan g(x) = 3x, tentukan (f ∘ g)(2)."
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "Langkah Pembahasan: g(2) = 3(2) = 6. Maka f(g(2)) = f(6) = 2(6) + 1 = 13. Level: Aplikasi Kamu belanja di toko yang sedang diskon 20%, lalu mendapat potongan member Rp10.000. Bagaimana rumus fungsinya? Langkah Pembahasan: Diskon 20%: g(x) = 0.8x. Potongan member: f(y) = y - 10.000. Komposisi: (f ∘ g)(x) = 0.8x - 10.000. Level: Tantangan (HOTS) Jika fungsi total biaya produksi adalah C(n) = 500n + 1000, carilah fungsi inversnya dan jelaskan apa arti n dalam C⁻¹(x). Langkah Pembahasan: x = 500n + 1000 => n = (x - 1000)/500. Maka C⁻¹(x) = (x - 1000)/500, yang menyatakan jumlah unit n yang dapat diproduksi dengan anggaran x. TANTANGAN SANG PAHLAWAN (LKPD MANDIRI) Misi: Sang Analis Mata Uang Transit Umrah Situasi Dunia Nyata:"
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "Kamu berencana melakukan perjalanan umrah. Kamu memiliki uang dalam Rupiah (IDR). Kamu harus menukarnya ke Dollar (USD) di transit Singapura, lalu menukarnya ke Rial (SAR) di Arab Saudi. Misi Langkah Kerja: Buatlah fungsi f(x) untuk IDR ke USD. Buatlah fungsi g(y) untuk USD ke SAR. Tentukan fungsi komposisi (g ∘ f)(x) untuk langsung menghitung berapa Rial yang kamu dapat dari Rupiahmu. Gunakan fungsi Invers untuk menghitung berapa Rupiah yang harus kamu siapkan jika kamu ingin memiliki 5000 Rial. Produk Akhir: Lembar perhitungan kurs \"Jalan Cahaya\". Amal Nyata (Aksi Karakter): Bantulah temanmu atau keluargamu menghitung estimasi biaya sebuah rencana sederhana secara logis dan transparan. Ruang Syukur (Refleksi Jiwa Siswa):"
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "\"Tuliskan satu proses dalam hidupmu yang menurutmu urutannya sangat indah dan harus kamu syukuri:\" Pesan untuk Jiwamu: \"Ilmu pengetahuan adalah cahaya. Dengan berfikir logis melalui fungsi dan komposisinya, kamu sedang melatih akalmu untuk melihat kebenaran. Jangan takut salah langkah, karena selalu ada jalan untuk kembali (Invers) selama kamu jujur pada prosesnya.\""
+      },
+      {
+        "atom_id": "MOD-MTK-U2-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pembukaan",
+        "statement": "Mengetahui, KEPALA MADRASAH / SEKOLAH Neneng Habibah HL., S.Pd.I. Cianjur, 14 Juli 2026 Penyusun, GURU MATA PELAJARAN MATEMATIKA Dedi Sukmana, S.Pd., M.Pd. Dokumen disahkan dan dicetak melalui Soulful Education Curriculum Engine BSKAP 046/H/KR/2025."
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 3,
+      "total_atoms": 7,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

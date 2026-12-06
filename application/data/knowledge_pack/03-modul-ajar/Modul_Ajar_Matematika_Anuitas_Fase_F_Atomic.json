@@ -1,0 +1,1032 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-MOD-MTK-ANUITAS-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Modul Ajar Matematika Konsep Dasar Anuitas Fase F",
+      "filename": "MOD-MTK-ANUITAS.pdf",
+      "total_pdf_pages": 19,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 49,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P01-A001",
+          "MOD-MTK-ANUITAS-P01-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "MODUL AJAR MATEMATIKA FASE F KONSEP DASAR ANUITAS"
+      },
+      {
+        "page": 2,
+        "source_character_count": 815,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P02-A001",
+          "MOD-MTK-ANUITAS-P02-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Identitas Modul Ajar Nama Penulis : Yenny Handayani Instansi Penulis : SMA Negeri 3 Bengkulu Jenjang Pendidikan : SMA Fase : F Mata Pelajaran : Matematika Alokasi Waktu : 2 x 45 menit Jumlah Pertemuan : 1 pertemuan Deskripsi Modul Modul aja"
+      },
+      {
+        "page": 3,
+        "source_character_count": 2832,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P03-A001",
+          "MOD-MTK-ANUITAS-P03-A002",
+          "MOD-MTK-ANUITAS-P03-A003",
+          "MOD-MTK-ANUITAS-P03-A004",
+          "MOD-MTK-ANUITAS-P03-A005",
+          "MOD-MTK-ANUITAS-P03-A006",
+          "MOD-MTK-ANUITAS-P03-A007",
+          "MOD-MTK-ANUITAS-P03-A008",
+          "MOD-MTK-ANUITAS-P03-A009",
+          "MOD-MTK-ANUITAS-P03-A010",
+          "MOD-MTK-ANUITAS-P03-A011",
+          "MOD-MTK-ANUITAS-P03-A012",
+          "MOD-MTK-ANUITAS-P03-A013",
+          "MOD-MTK-ANUITAS-P03-A014",
+          "MOD-MTK-ANUITAS-P03-A015",
+          "MOD-MTK-ANUITAS-P03-A016",
+          "MOD-MTK-ANUITAS-P03-A017",
+          "MOD-MTK-ANUITAS-P03-A018",
+          "MOD-MTK-ANUITAS-P03-A019"
+        ],
+        "atom_count": 19,
+        "page_synthesis": "LANGKAH-LANGKAH PEMBELAJARAN 1. Guru mengucapkan salam. 2. Guru dan peserta didik berdoa sebelum memulai pembelajaran. 3. Guru mengecek kehadiran peserta didik. 4. Guru meminta peserta didik menuliskan hal-hal yang disyukuri hari ini di apl"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1909,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P04-A001",
+          "MOD-MTK-ANUITAS-P04-A002",
+          "MOD-MTK-ANUITAS-P04-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "ASESMEN PEMBELAJARAN Indikator Kriteria Mulai Berkembang Berkembang Cakap Mahir Kemampuan menghitung anuitas serta menerapkannya dalam perencanaan keuangan. Memiliki pemahaman dasar tentang anuitas dan perhitungannya, tetapi memerlukan bimb"
+      },
+      {
+        "page": 5,
+        "source_character_count": 1057,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P05-A001",
+          "MOD-MTK-ANUITAS-P05-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "belajar yang diinginkan. pengembangan dirinya. dalam mencapai tujuan. Kemampuan mengajukan pertanyaan Mengajukan pertanyaan untuk mengidentifikasi suatu permasalahan dan mengkonfirmasi pemahaman terhadap suatu permasalahan mengenai dirinya "
+      },
+      {
+        "page": 6,
+        "source_character_count": 1321,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P06-A001",
+          "MOD-MTK-ANUITAS-P06-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Rubrik Indikator Kriteria Mulai Berkembang (1) Berkembang (2) Cakap (3) Mahir (4) Kemampuan m emahami konsep dasar anuitas dan aplikasinya dalam konteks pinjaman. Belum sepenuhnya memahami konsep dasar anuitas dan kesulitan dalam mengaplika"
+      },
+      {
+        "page": 7,
+        "source_character_count": 2236,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P07-A001",
+          "MOD-MTK-ANUITAS-P07-A002",
+          "MOD-MTK-ANUITAS-P07-A003",
+          "MOD-MTK-ANUITAS-P07-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "RENCANA TINDAK LANJUT Jika asesmen ini digunakan sebagai asesmen formatif maka tujuannya adalah melihat perkembaangan pembelajaran peserta didik serta perbaikan perencanaan pembelajaran selanjutnya. Berikut adalah beberapa rekomendasi yang "
+      },
+      {
+        "page": 8,
+        "source_character_count": 1999,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P08-A001",
+          "MOD-MTK-ANUITAS-P08-A002",
+          "MOD-MTK-ANUITAS-P08-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "tanggung jawab kecil yang jelas dan terukur. proyek kecil sebagai latihan kepemimpinan. Melibatkan peserta didik dalam kegiatan kolaboratif lintas kelompok untuk memperluas kemampuan interaksi sosial. tantangan kolaboratif yang kompleks unt"
+      },
+      {
+        "page": 9,
+        "source_character_count": 1692,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P09-A001",
+          "MOD-MTK-ANUITAS-P09-A002",
+          "MOD-MTK-ANUITAS-P09-A003",
+          "MOD-MTK-ANUITAS-P09-A004",
+          "MOD-MTK-ANUITAS-P09-A005",
+          "MOD-MTK-ANUITAS-P09-A006",
+          "MOD-MTK-ANUITAS-P09-A007",
+          "MOD-MTK-ANUITAS-P09-A008",
+          "MOD-MTK-ANUITAS-P09-A009",
+          "MOD-MTK-ANUITAS-P09-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "pertanyaan dalam kelompok kecil. Memberikan umpan balik langsung dan konstruktif pada setiap pertanyaan yang diajukan. Mendorong peserta didik untuk menulis pertanyaan sebelum mengajukan secara lisan. Mengadakan diskusi kelas yang menekanka"
+      },
+      {
+        "page": 10,
+        "source_character_count": 1871,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P10-A001",
+          "MOD-MTK-ANUITAS-P10-A002",
+          "MOD-MTK-ANUITAS-P10-A003",
+          "MOD-MTK-ANUITAS-P10-A004",
+          "MOD-MTK-ANUITAS-P10-A005",
+          "MOD-MTK-ANUITAS-P10-A006",
+          "MOD-MTK-ANUITAS-P10-A007",
+          "MOD-MTK-ANUITAS-P10-A008",
+          "MOD-MTK-ANUITAS-P10-A009",
+          "MOD-MTK-ANUITAS-P10-A010",
+          "MOD-MTK-ANUITAS-P10-A011",
+          "MOD-MTK-ANUITAS-P10-A012",
+          "MOD-MTK-ANUITAS-P10-A013",
+          "MOD-MTK-ANUITAS-P10-A014",
+          "MOD-MTK-ANUITAS-P10-A015",
+          "MOD-MTK-ANUITAS-P10-A016",
+          "MOD-MTK-ANUITAS-P10-A017",
+          "MOD-MTK-ANUITAS-P10-A018",
+          "MOD-MTK-ANUITAS-P10-A019",
+          "MOD-MTK-ANUITAS-P10-A020",
+          "MOD-MTK-ANUITAS-P10-A021",
+          "MOD-MTK-ANUITAS-P10-A022"
+        ],
+        "atom_count": 22,
+        "page_synthesis": "8. Bagaimana saya mengatur dinamika kelas dan menjaga perhatian peserta didik? 9. Apakah metode pengajaran yang saya gunakan efektif dalam membantu peserta didik memahami materi? 10. Bagaimana saya memastikan semua peserta didik terlibat ak"
+      },
+      {
+        "page": 11,
+        "source_character_count": 584,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P11-A001",
+          "MOD-MTK-ANUITAS-P11-A002",
+          "MOD-MTK-ANUITAS-P11-A003",
+          "MOD-MTK-ANUITAS-P11-A004",
+          "MOD-MTK-ANUITAS-P11-A005",
+          "MOD-MTK-ANUITAS-P11-A006",
+          "MOD-MTK-ANUITAS-P11-A007",
+          "MOD-MTK-ANUITAS-P11-A008",
+          "MOD-MTK-ANUITAS-P11-A009",
+          "MOD-MTK-ANUITAS-P11-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "2. Refleksi Peserta Didik Lembar Refleksi 1. Apa yang saya pelajari hari ini? 2. Bagian mana dari pelajaran yang paling mudah saya pahami? 3. Bagian mana dari pelajaran yang paling sulit saya pahami? Mengapa? 4. Apakah ada hal yang saya bel"
+      },
+      {
+        "page": 12,
+        "source_character_count": 490,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P12-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "Lembar Kerja Peserta Didik Studi Kasus: Pinjaman Rumah dengan Skema Anuitas Anda adalah seorang yang baru saja memutuskan untuk membeli rumah impian Anda. Anda telah mengajukan pinjaman sebesar Rp 1.000.000.000,00 dengan skema anuitas untuk"
+      },
+      {
+        "page": 13,
+        "source_character_count": 178,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P13-A001",
+          "MOD-MTK-ANUITAS-P13-A002",
+          "MOD-MTK-ANUITAS-P13-A003",
+          "MOD-MTK-ANUITAS-P13-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "Langkah-langkah Penyelesaian Lembar Kerja Bagian 1: Konversi Bunga Tahunan ke Bulanan Bagian 2: Menghitung Cicilan Bulanan Bagian 3: Menentukan Total Jumlah Pembayaran Kesimpulan"
+      },
+      {
+        "page": 14,
+        "source_character_count": 968,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P14-A001",
+          "MOD-MTK-ANUITAS-P14-A002",
+          "MOD-MTK-ANUITAS-P14-A003",
+          "MOD-MTK-ANUITAS-P14-A004",
+          "MOD-MTK-ANUITAS-P14-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "Kunci Jawaban LKPD 1. Konversi bunga tahunan ke bulanan 𝑖 = 0 , 08 12 = 0 , 0067 2. Cicilan bulanan dengan skema anuitas 𝑀 = 𝑃 × 𝑖 1 − ( 1 + 𝑖 ) − 𝑛 ➢ M adalah cicilan bulanan ➢ P adalah jumlah pinjaman (Rp 1.000.000.000,00) ➢ i adala"
+      },
+      {
+        "page": 15,
+        "source_character_count": 1501,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P15-A001",
+          "MOD-MTK-ANUITAS-P15-A002",
+          "MOD-MTK-ANUITAS-P15-A003",
+          "MOD-MTK-ANUITAS-P15-A004",
+          "MOD-MTK-ANUITAS-P15-A005",
+          "MOD-MTK-ANUITAS-P15-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "SOAL ASESMEN SUMATIF Bentuk Asesmen : Tes Tertulis No soal Soal 1. Jelaskan apa yang dimaksud dengan anuitas. Sertakan dalam penjelasan Anda dua jenis anuitas yang umum digunakan dalam perencanaan keuangan! 2. Seorang individu meminjam uang"
+      },
+      {
+        "page": 16,
+        "source_character_count": 1588,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P16-A001",
+          "MOD-MTK-ANUITAS-P16-A002",
+          "MOD-MTK-ANUITAS-P16-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Soal 2 Kriteria Deskripsi Skor Identifikasi Variabel Mengidentifikasi jumlah pinjaman, tingkat bunga bulanan, dan durasi pinjaman dengan benar. 10 Perhitungan Tingkat Bunga Bulanan Menghitung tingkat bunga bulanan dengan benar. 10 Perhitung"
+      },
+      {
+        "page": 17,
+        "source_character_count": 253,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P17-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "Total Skor Keseluruhan Soal Skor Maksimal 1 30 2 40 3 30 4 50 5 60 Total 210 𝑵𝒊𝒍𝒂𝒊 = 𝑻𝒐𝒕𝒂𝒍 𝑺𝒌𝒐𝒓 𝑺𝒌𝒐𝒓 𝑴𝒂𝒌𝒔𝒊𝒎𝒖𝒎 𝒙𝟏𝟎𝟎 Lembar Penilaian Tes Tertulis (Asesmen Sumatif) Nama Peserta Didik Nilai Akhir Catatan Rencana "
+      },
+      {
+        "page": 18,
+        "source_character_count": 931,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P18-A001",
+          "MOD-MTK-ANUITAS-P18-A002",
+          "MOD-MTK-ANUITAS-P18-A003",
+          "MOD-MTK-ANUITAS-P18-A004",
+          "MOD-MTK-ANUITAS-P18-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "Asesmen Awal Soal 1. Diberikan barisan geometri dengan suku pertama adalah 3 dan memiliki rasio 2. Hitung 5 suku pertama dari barisan tersebut ! 2. Hitung jumlah 4 suku pertama dari deret geometri dengan suku pertama 5, dan rasio 3 ! 3. Dib"
+      },
+      {
+        "page": 19,
+        "source_character_count": 207,
+        "atom_ids": [
+          "MOD-MTK-ANUITAS-P19-A001",
+          "MOD-MTK-ANUITAS-P19-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "𝑆 4 = 5 × 80 2 𝑆 4 = 5 × 40 𝑆 4 = 200 Jadi, jumlah 4 suku pertama adalah 200 3. Untuk barisan geometri, rasio dapat dihitung dengan : 𝑟 = 𝑎 𝑛 𝑎 𝑛−1 𝑟 = 𝑎 3 𝑎 3−1 𝑟 = 24 8 = 3 Jadi, rasio adalah 3"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "FASE F",
+        "statement": "MODUL AJAR MATEMATIKA"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "FASE F",
+        "statement": "FASE F KONSEP DASAR ANUITAS"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "FASE F",
+        "statement": "Identitas Modul Ajar Nama Penulis : Yenny Handayani Instansi Penulis : SMA Negeri 3 Bengkulu Jenjang Pendidikan : SMA Fase : F Mata Pelajaran : Matematika Alokasi Waktu : 2 x 45 menit Jumlah Pertemuan : 1 pertemuan Deskripsi Modul Modul ajar ini memuat rangkaian pembelajaran dengan menyajikan studi kasus untuk pemecahan masalah kasus simulasi penggunaan anuitas untuk investasi dan pembayaran r utin serta mengajak peserta didik menemukan manfaat menggunakan anui tas untuk perencanaan keuangan dengan prinsip pembelajaran berdiferensiasi. Di dalamnya terdapat tujuan pembelajaran, langkah - langkah pembelajaran dan asesmen. Tujuan Pembelajaran Peserta didik mampu memodelkan pinjaman dan anuitas dengan bunga majem uk dan anuitas . Link ATP"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "FASE F",
+        "statement": "https://drive.google.com/file/d/1N7DhPLCQyQP929vXTW27CKJ4BoEgNw3d/view"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "LANGKAH-LANGKAH PEMBELAJARAN"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "1. Guru mengucapkan salam."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "2. Guru dan peserta didik berdoa sebelum memulai pembelajaran."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "3. Guru mengecek kehadiran peserta didik."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "4. Guru meminta peserta didik menuliskan hal-hal yang disyukuri hari ini di aplikasi padlet atau menggunakan sticky notes, kemudian masing-masing peserta didik menempelnya di papan tulis sebagai kompetensi sosial dan emosional peserta didik, kemudian guru membaca perasaan peserta didik secara acak agar suasana kelas menjadi lebih akrab."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "5. Guru membagi peserta didik menjadi beberapa kelompok berdasarkan asesmen awal yang mengukur kemampuan dasar peserta didik yang berkaitan dengan anuitas."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "6. Guru membagi konten pembelajaran berupa video melalui link https://youtu.be/0vNst-DzNYE?si=wu7AwXR5C4Chwd0l . Peserta didik bisa menonton video tersebut melalui handphone masing-masing, atau bisa menonton bersama melalui proyektor yang disediakan oleh guru. Jika tidak tersedia handphone atau proyektor, guru bisa memberi materi berupa print out artikel dan buku teks."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "7. Guru meminta peserta didik berdiskusi dan menuliskan pengetahuan apa saja yang telah mereka dapatkan setelah menonton video pembelajaran, atau membaca artikel dan buku teks."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "8. Guru meminta beberapa peserta didik yang menjadi perwakilan kelompok menjelaskan di depan kelas tentang pengetahuan apa saja yang telah mereka dapatkan dari menonton video pembelajaran dan membaca artikel dan buku teks."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "9. Guru meminta peserta didik yang lain menyimak penjelasan peserta didik yang menjelaskan pengetahuan yang mereka dapatkan, sedangkan guru berperan sebagai fasilitator dan memberi penguatan terhadap pengetahuan yang telah peserta didik dapatkan dari video, artikel, dan buku teks yang telah disediakan."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "10. Guru menyajikan studi kasus berupa LKPD tentang seorang individu yang ingin membeli sebuah rumah dan mengajukan pinjaman dengan skema anuitas."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A012",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "11. Guru meminta peserta didik berdiskusi secara berkelompok untuk menyelesaikan kasus tersebut sesuai dengan waktu yang telah disepakati bersama."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A013",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "12. Guru meminta beberapa perwakilan kelompok yang sudah siap untuk menyajikan hasil diskusi kelompoknya di depan kelas untuk dibahas bersama, guru berperan sebagai fasilitator dan memberi penguatan terhadap hasil diskusi."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A014",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "13. Selama proses pembelajaran berlangsung guru sembari mengisi lembar o bservasi."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A015",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "14. Guru meminta peserta didik menarik kesimpulan tentang materi yang telah dipelajari ."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A016",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "15. Guru memberikan asesmen sumatif untuk mengetahui ketercapaian tujuan pembelajaran."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A017",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "16. Guru dan peserta didik melakukan refleksi menggunakan aplikasi padlet atau menggunakan lembar pertanyaan refleksi yang telah disediakan."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A018",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "17. Guru menjelaskan materi yang akan dibahas pada pertemuan berikutnya dan memberikan motivasi agar tetap semangat belajar."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P03-A019",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "ASESMEN PEMBELAJARAN Indikator Kriteria Mulai Berkembang Berkembang Cakap Mahir Kemampuan menghitung anuitas serta menerapkannya dalam perencanaan keuangan. Memiliki pemahaman dasar tentang anuitas dan perhitungannya, tetapi memerlukan bimbingan secara individu dalam penggunaan dan aplikasinya. Memiliki pemahaman dasar tentang anuitas dan perhitungannya, tetapi memerlukan sedikit bimbingan dalam penggunaan dan aplikasinya. Mampu menghitung dan menerapkan anuitas dengan baik dalam berbagai konteks keuangan, tetapi masih memerlukan sedikit dukungan dalam analisis dan penerapannya. Memiliki pemahaman mendalam dan mampu menghitung, menerapkan, serta menganalisis anuitas secara mandiri dan efektif dalam perencanaan keuangan. Kemampuan kerjasama"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "Menampilkan tindakan yang sesuai dengan harapan dan tujuan kelompok. Menunjukkan ekspektasi ( harapan) positif kepada orang lain dalam rangka mencapai tujuan kelompok di lingkungan sekitar (sekolah dan rumah). Menyelaraskan tindakan sendiri dengan tindakan orang lain untuk melaksanakan kegiatan dan mencapai tujuan kelompok di lingkungan sekitar, serta memberi semangat kepada orang lain untuk bekerja efektif dan mencapai tujuan bersama. Membangun tim dan mengelola kerjasama untuk mencapai tujuan bersama sesuai dengan target yang sudah ditentukan. Kemampuan menunjukkan inisiatif dan bekerja secara mandiri Mempertimbangkan, memilih dan mengadopsi berbagai strategi dan mengidentifikasi sumber bantuan yang diperlukan serta berinisiatif"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "menjalankannya untuk mendapatkan hasil Memahami arti penting bekerja secara mandiri serta inisiatif untuk melakukannya dalam menunjang pembelajaran dan Mengkritisi efektivitas dirinya dalam bekerja secara mandiri dengan mengidentifikasi hal hal yang menunjang maupun menghambat Menentukan prioritas pribadi, berinisiatif mencari dan mengembangkan pengetahuan dan keterampilan yang spesifik sesuai tujuan di masa depan."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "belajar yang diinginkan. pengembangan dirinya. dalam mencapai tujuan. Kemampuan mengajukan pertanyaan Mengajukan pertanyaan untuk mengidentifikasi suatu permasalahan dan mengkonfirmasi pemahaman terhadap suatu permasalahan mengenai dirinya dan lingkungan sekitarnya. Mengajukan pertanyaan untuk membandingkan berbagai informasi dan untuk menambah pengetahuannya. Mengajukan pertanyaan untuk klarifikasi dan interpretasi informasi, serta mencari tahu penyebab dan konsekuensi dari informasi tersebut. Mengajukan pertanyaan untuk menganalisis secara kritis permasalahan yang kompleks dan abstrak. Kesimpulan : setiap peserta didik akan mendapatkan tindak lanjut sesuai dengan capaiannya"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "masing - masing. Peserta didik terkategori memenuhi tujuan pembelajaran jika minimal telah memenuhi kriteria berkembang. Lembar Hasil Observasi Nama Peserta Didik Kemampuan menghitung anuitas serta menerapkannya dalam perencanaan keuangan. Kemampuan kerjasama Kemampuan menunjukkan inisiatif dan bekerja secara mandiri Kemampuan mengajukan pertanyaan Rencana Tindak Lanjut"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "Rubrik Indikator Kriteria Mulai Berkembang (1) Berkembang (2) Cakap (3) Mahir (4) Kemampuan m emahami konsep dasar anuitas dan aplikasinya dalam konteks pinjaman. Belum sepenuhnya memahami konsep dasar anuitas dan kesulitan dalam mengaplikasikan nya dalam konteks pinjaman. Memiliki pemahaman yang cukup tentang anuitas dan dapat mengaplikasikan nya secara dasar dalam konteks pinjaman. Memiliki pemahaman yang baik tentang anuitas dan dapat mengaplikasikan nya dengan baik dalam konteks pinjaman yang beragam. Memiliki pemahaman mendalam tentang anuitas dan mampu mengaplikasikan nya dengan sangat baik dalam berbagai situasi keuangan. Kemampuan menghitung anuitas serta menerapkan nya dalam perencanaan keuangan. Memiliki pemahaman dasar tentang"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "menghitung anuitas dan menerapkannya dalam perencanaan keuangan yang sederhana. Mampu menghitung anuitas dengan lebih banyak variasi dan menerapkan dalam perencanaan keuangan yang lebih kompleks. Memiliki pemahaman yang baik tentang berbagai jenis anuitas dan dapat mengintegrasika n anuitas dalam strategi perencanaan keuangan yang beragam. Memiliki kemahiran tinggi dalam menghitung anuitas yang kompleks dan menerapkan dalam perencanaan keuangan yang sangat spesifik dan sesuai dengan kebutuhan klien atau organisasi. 𝑁𝑖𝑙𝑎𝑖 = 𝑺𝒌𝒐𝒓 𝑷𝒆𝒓𝒐𝒍𝒆𝒉𝒂𝒏 𝟖 × 𝟏𝟎𝟎"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "RENCANA TINDAK LANJUT Jika asesmen ini digunakan sebagai asesmen formatif maka tujuannya adalah melihat perkembaangan pembelajaran peserta didik serta perbaikan perencanaan pembelajaran selanjutnya. Berikut adalah beberapa rekomendasi yang dapat dilakukan. Rekomendasi ini dapat disesuaikan berdasarkan hasil penilaian tiap komponen serta disesuaikan dengan kondisi peserta didik dan satuan pendidikan masing-masing. Indikator Mulai Berkembng dan Berkembang Cakap Mahir Kemampuan menghitung anuitas serta menerapkannya dalam perencanaan keuangan. Memberikan latihan terstruktur untuk menghitung anuitas dengan variasi sederhana, seperti anuitas biasa dan majemuk. Menggunakan alat bantu kalkulator untuk memperkuat pemahaman tentang"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "bagaimana faktor - faktor seperti suku bunga dan jangka waktu mempengaruhi perhitungan. Menyajikan studi kasus yang melibatkan perencanaan keuangan yang meliputi penggunaan anuitas dalam situasi pensiun, pendidikan, atau manajemen risiko. Meminta peserta untuk menyusun rencana perencanaan keuangan yang memasukkan strategi anuitas berdasarkan pada tujuan keuangan klien yang spesifik. Mengarahkan peserta untuk mengembangkan dan menyajikan proyek penelitian atau kasus studi mandiri tentang penggunaan anuitas dalam skenario keuangan yang sangat spesifik dan kompleks. Memberikan umpan balik dan bimbingan intensif untuk memastikan bahwa pro yek ini menunjukkan penerapan anuitas secara efektif dalam pengambilan keputusan keuangan. Kemampuan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "kerjasama Memberikan bimbingan lebih intensif dalam setiap kegiatan kelompok. Mengadakan sesi refleksi dan evaluasi setelah kegiatan kelompok untuk memberikan umpan balik. Mendorong peserta didik untuk mengambil peran aktif dalam diskusi kelompok dengan memberikan Mengadakan proyek kelompok yang lebih menantang untuk meningkatkan keterampilan kolaboratif. Memberikan umpan balik konstruktif secara berkala untuk memperkuat kemampuan kerjasama. Mendorong peserta didik untuk memimpin diskusi kelompok atau Menugaskan peran sebagai fasilitator atau pemimpin proyek dalam kelompok untuk mengasah keterampilan kepemimpinan. Mengajak peserta didik untuk mengikuti kegiatan eksternal yang membutuhkan kerjasama, seperti kompetisi atau proyek komunitas."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P07-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "Memberikan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P08-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "tanggung jawab kecil yang jelas dan terukur. proyek kecil sebagai latihan kepemimpinan. Melibatkan peserta didik dalam kegiatan kolaboratif lintas kelompok untuk memperluas kemampuan interaksi sosial. tantangan kolaboratif yang kompleks untuk mendorong kreativitas dan inovasi dalam kelompok. Mendorong peserta didik untuk menjadi mentor bagi anggota kelompok yang masih dalam tahap berkembang atau cakap. Kemampuan menunjukkan inisiatif dan bekerja secara mandiri Memberikan bimbingan dan arahan lebih intensif untuk setiap tugas yang diberikan. Memberikan tugas- tugas kecil yang dapat dikerjakan secara mandiri dengan supervisi minimal. Mendorong peserta didik untuk membuat rencana kerja harian atau mingguan. Memberikan umpan balik dan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P08-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "penghargaan atas inisiatif yang diambil, meskipun masih sederhana. Memberikan proyek atau tugas yang memerlukan inisiatif lebih besar dan kemandirian dalam pengerjaannya. Mendorong peserta didik untuk mengidentifikasi dan menyelesaikan masalah secara mandiri sebelum meminta bantuan. Mengadakan sesi diskusi untuk membahas pengalaman peserta didik dalam mengambil inisiatif dan bekerja mandiri. Memberikan penghargaan yang lebi h signifikan untuk inisiatif dan kemandirian yang ditunjukkan. Menyediakan proyek atau tugas yang kompleks yang memerlukan tingkat inisiatif dan kemandirian tinggi. Mengajak peserta didik untuk berbagi pengalaman dan strategi mereka dalam forum kelompok. Memberikan tanggung jawab sebagai mentor atau pembimbing bagi"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P08-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "18. Guru mengakhiri pembelajaran dengan mengucapkan salam.",
+        "statement": "pe serta didik lain yang masih dalam tahap berkembang atau cakap. Mengadakan kegiatan eksternal yang memerlukan inisiatif dan kemandirian tinggi, seperti penelitian lapangan atau proyek komunitas. Kemampuan mengajukan pertanyaan Memberikan contoh-contoh pertanyaan yang baik dan relevan. Mengadakan sesi latihan mengajukan Memberikan tugas yang mendorong peserta didik untuk mengajukan pertanyaan kritis dan analitis. Menugaskan peserta didik untuk memimpin diskusi dengan mengajukan pertanyaan- pertanyaan kunci."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "pertanyaan dalam kelompok kecil. Memberikan umpan balik langsung dan konstruktif pada setiap pertanyaan yang diajukan. Mendorong peserta didik untuk menulis pertanyaan sebelum mengajukan secara lisan. Mengadakan diskusi kelas yang menekankan pentingnya pertanyaan yang mendalam. Memberikan penghargaan dan umpan balik positif untuk pertanyaan yang baik. Mendorong peserta didik untuk mengajukan pertanyaan yang memicu diskusi dan eksplorasi lebih lanjut. Mengajak peserta didik untuk mengajukan pertanyaan penelitian atau proyek yang kompleks. Mengadakan sesi tanya jawab interaktif dengan narasumber eksternal untuk mengasah kemampuan mengajukan pertanyaan. Memberikan penghargaan khusus bagi peserta didik yang consistently mengajukan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "pertanyaan yang sangat baik. Refleksi Pembelajaran"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "1. Refleksi Guru Refleksi untuk guru dalam kegiatan pembelajaran adalah proses introspeksi dan evaluasi diri yang dilakukan oleh guru untuk menganalisis efektivitas pengajaran dan pembelajaran yang telah berlangsung. Refleksi ini bertujuan untuk mengidentifikasi aspek-aspek yang berhasil, serta menemukan area yang memerlukan perbaikan. No Pertanyaan Jawaban"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "1. Apakah saya telah merencanakan pelajaran dengan baik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "2. Apakah tujuan pembelajaran saya jelas dan terukur?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "3. Apakah bahan dan sumber belajar yang saya gunakan sudah sesuai dengan kebutuhan peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "4. Apakah saya sudah mempertimbangkan berbagai gaya belajar peserta didik dalam perencanaan saya?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "5. Apakah saya memulai pelajaran dengan cara yang menarik dan memotivasi peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "6. Bagaimana saya mengelola waktu selama kegiatan pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P09-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "7. Apakah saya memberikan instruksi yang jelas dan",
+        "statement": "7. Apakah saya memberikan instruksi yang jelas dan mudah dipahami oleh peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "8. Bagaimana saya mengatur dinamika kelas dan menjaga perhatian peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "9. Apakah metode pengajaran yang saya gunakan efektif dalam membantu peserta didik memahami materi?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "10. Bagaimana saya memastikan semua peserta didik terlibat aktif dalam pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "11. Bagaimana cara saya menjalin hubungan yang positif dengan peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "12. Apakah saya mendengarkan dan merespon pertanyaan dan komentar peserta didik dengan baik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "13. Bagaimana saya menangani peserta didik yang mengalami kesulitan dalam memahami materi?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "14. Apakah saya memberikan umpan balik yang konstruktif dan tepat waktu kepada peserta didik?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "15. Apakah metode penilaian yang saya gunakan sudah sesuai dengan tujuan pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "16. Bagaimana saya mengukur pemahaman dan keterampilan peserta didik secara adil dan akurat?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "17. Apakah saya menggunakan hasil penilaian untuk memperbaiki pembelajaran di masa mendatang?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "18. Bagaimana saya memberi kesempatan kepada peserta didik untuk melakukan refleksi diri atas pembelajaran mereka?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A012",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "19. Apa saja tantangan utama yang saya hadapi selama pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A013",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "20. Bagaimana saya mengatasi masalah yang muncul selama kegiatan pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A014",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "21. Apa yang bisa saya lakukan berbeda di masa mendatang untuk mengatasi tantangan ini?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A015",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "22. Apa yang telah saya pelajari dari pengalaman mengajar kali ini?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A016",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "23. Bagaimana saya bisa meningkatkan kompetensi profesional saya lebih lanjut?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A017",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "24. Apakah ada strategi atau metode baru yang ingin saya coba di pembelajaran berikutnya?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A018",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "25. Bagaimana saya bisa berkolaborasi dengan rekan sejawat untuk meningkatkan kualitas pengajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A019",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "26. Apa yang paling saya nikmati dari pembelajaran hari ini?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A020",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "27. Bagaimana perasaan saya selama dan setelah pembelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A021",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "28. Apa yang bisa saya lakukan untuk menjaga motivasi dan semangat saya sebagai guru?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P10-A022",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 10,
+        "section": "29. Bagaimana saya bisa menjadi lebih baik sebagai",
+        "statement": "29. Bagaimana saya bisa menjadi lebih baik sebagai pendidik untuk peserta didik saya?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "2. Refleksi Peserta Didik Lembar Refleksi"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "1. Apa yang saya pelajari hari ini?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "2. Bagian mana dari pelajaran yang paling mudah saya pahami?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "3. Bagian mana dari pelajaran yang paling sulit saya pahami? Mengapa?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "4. Apakah ada hal yang saya belum mengerti? Apa itu?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "5. Strategi apa yang saya gunakan untuk memahami materi?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "6. Apakah saya mencoba teknik belajar baru? Jika ya, apakah itu efektif?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "7. Apa tantangan terbesar yang saya hadapi selama pelajaran?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "8. Bagaimana saya mencoba mengatasi kesulitan tersebut?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P11-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 11,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P12-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 12,
+        "section": "9. Apa yang membuat saya merasa bersemangat atau termotivasi dalam belajar?",
+        "statement": "Lembar Kerja Peserta Didik Studi Kasus: Pinjaman Rumah dengan Skema Anuitas Anda adalah seorang yang baru saja memutuskan untuk membeli rumah impian Anda. Anda telah mengajukan pinjaman sebesar Rp 1.000.000.000,00 dengan skema anuitas untuk membayar dalam jangka waktu 20 tahun dengan suku bunga tahunan 8%. Tujuan: Peserta didik akan menghitung besarnya cicilan bulanan (anuitas) yang harus dibayar oleh individu tersebut selama 20 tahun untuk melunasi pinjaman rumah dengan skema anuitas."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P13-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Bagian 3: Menentukan Total Jumlah Pembayaran",
+        "statement": "Langkah-langkah Penyelesaian Lembar Kerja"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P13-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Bagian 3: Menentukan Total Jumlah Pembayaran",
+        "statement": "Bagian 1: Konversi Bunga Tahunan ke Bulanan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P13-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Bagian 3: Menentukan Total Jumlah Pembayaran",
+        "statement": "Bagian 2: Menghitung Cicilan Bulanan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P13-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 13,
+        "section": "Bagian 3: Menentukan Total Jumlah Pembayaran",
+        "statement": "Bagian 3: Menentukan Total Jumlah Pembayaran Kesimpulan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P14-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "4. Kesimpulan",
+        "statement": "Kunci Jawaban LKPD"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P14-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "4. Kesimpulan",
+        "statement": "1. Konversi bunga tahunan ke bulanan 𝑖 = 0 , 08 12 = 0 , 0067"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P14-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "4. Kesimpulan",
+        "statement": "2. Cicilan bulanan dengan skema anuitas 𝑀 = 𝑃 × 𝑖 1 − ( 1 + 𝑖 ) − 𝑛 ➢ M adalah cicilan bulanan ➢ P adalah jumlah pinjaman (Rp 1.000.000.000,00) ➢ i adalah suku bunga bulanan ( 0,08 12 =0,00667) ➢ n adalah jumlah total cicilan (20 × 12 = 240 bulan) 𝑀 = 1 . 000 . 000 . 000 × 0 , 00667 1 − ( 1 + 0 , 00667 ) − 240 ≈ 𝑅𝑝 8 . 364 . 706"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P14-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "4. Kesimpulan",
+        "statement": "3. Total P embayaran Total jumlah pembayaran = 𝑀 × 240 ≈ 𝑅𝑝 8 . 364 . 706 × 240 ≈ 𝑅𝑝 2 . 007 . 529 . 440"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P14-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 14,
+        "section": "4. Kesimpulan",
+        "statement": "4. Kesimpulan Membeli rumah impian dengan pinjaman Rp 1.000.0000.000 menggunakan skema anuitas dengan suku bunga tahunan 8% dan jangka waktu 20 tahun berarti individu tersebut akan membayar cicilan tetap sekitar Rp 8.364.706 per bulan . Total biaya yang dikeluarkan selama 20 tahun akan mencapai sekitar Rp 2.007.529.440. Keputusan ini membutuhkan perencanaan keuangan yang matang dan komitmen jangka panjang terhadap pembayaran cicilan."
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "SOAL ASESMEN SUMATIF Bentuk Asesmen : Tes Tertulis No soal Soal"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "1. Jelaskan apa yang dimaksud dengan anuitas. Sertakan dalam penjelasan Anda dua jenis anuitas yang umum digunakan dalam perencanaan keuangan!"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "2. Seorang individu meminjam uang sebesar Rp 200.000.000 dengan tingkat bunga tahunan 6% dan durasi pinjaman 15 tahun. Hitunglah besarnya cicilan bulanan (anuitas) yang harus dibayar!"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "3. Bagaimana skema anuitas mempengaruhi jumlah total pembayaran yang harus dilakukan selama masa pinjaman dibandingkan dengan skema bunga sederhana? Jelaskan dengan menggunakan contoh yang sesuai!"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "4. Seorang individu ingin membeli mobil dengan harga Rp 150.000.000 dan berencana untuk membayar dengan skema anuitas selama 5 tahun dengan tingkat bunga tahunan 10%. Buatlah perencanaan keuangan yang mencakup jumlah cicilan bulanan dan total pembayaran yang harus dilakukan selama masa pinjaman!"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P15-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 15,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan pinjaman dengan tingkat bunga tahunan 8% dan durasi 10 tahun, sementara Bank B menawarkan tingkat bunga tahunan 7,5% dengan durasi 12 tahun. Jika Anda meminjam Rp 300.000.000, bank mana yang akan memberikan cicilan bulanan lebih rendah? Hitung dan bandingkan cicilan bulanan dari kedua bank tersebut! Rubrik penilaian Soal 1 Kriteria Deskripsi Skor Pemahaman Konsep M enyebutkan dua jenis anuitas (anuitas tetap dan anuitas variabel). 10 Penjelasan Jenis Anuitas Memberikan penjelasan rinci tentang masing-masing jenis anuitas. 20 Total Skor 30"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P16-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 16,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "Soal 2 Kriteria Deskripsi Skor Identifikasi Variabel Mengidentifikasi jumlah pinjaman, tingkat bunga bulanan, dan durasi pinjaman dengan benar. 10 Perhitungan Tingkat Bunga Bulanan Menghitung tingkat bunga bulanan dengan benar. 10 Perhitungan Cicilan Bulanan Menggunakan rumus anuitas dengan benar untuk menghitung cicilan bulanan. 20 Total Skor 40 Soal 3 Kriteria Deskripsi Skor Pemahaman Skema Anuitas Menjelaskan dengan jelas bagaimana skema anuitas mempengaruhi total pembayaran. 10 Penggunaan Contoh Menyediakan contoh yang relevan dan jelas untuk membandingkan skema anuitas dengan skema bunga sederhana. 20 Total Skor 30 Soal 4 Kriteria Deskripsi Skor Identifikasi Variabel Mengidentifikasi harga mobil, tingkat bunga tahunan, dan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P16-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 16,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "durasi pinjaman dengan benar. 10 Perhitungan Tingkat Bunga Bulanan Menghitung tingkat bunga bulanan dengan benar. 10 Perhitungan Cicilan Bulanan Menggunakan rumus anuitas dengan benar untuk menghitung cicilan bulanan. 20 Total Pembayaran Menghitung total pembayaran selama masa pinjaman dengan benar. 10 Total Skor 50 Soal 5 Kriteria Deskripsi Skor Identifikasi Variabel Mengidentifikasi jumlah pinjaman, tingkat bunga bulanan, dan durasi pinjaman dengan benar untuk kedua bank. 10 Perhitungan Cicilan Bulanan Bank A Menggunakan rumus anuitas dengan benar untuk menghitung cicilan bulanan Bank A. 20 Perhitungan Cicilan Bulanan Bank B Menggunakan rumus anuitas dengan benar untuk menghitung cicilan bulanan Bank B. 20 Perbandingan Cicilan"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P16-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 16,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "Membandingkan cicilan bulanan dari kedua bank dan menentukan bank dengan cicilan lebih rendah. 10 Total Skor 60"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P17-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 17,
+        "section": "5. Dua bank menawarkan pinjaman dengan skema anuitas. Bank A menawarkan",
+        "statement": "Total Skor Keseluruhan Soal Skor Maksimal 1 30 2 40 3 30 4 50 5 60 Total 210 𝑵𝒊𝒍𝒂𝒊 = 𝑻𝒐𝒕𝒂𝒍 𝑺𝒌𝒐𝒓 𝑺𝒌𝒐𝒓 𝑴𝒂𝒌𝒔𝒊𝒎𝒖𝒎 𝒙𝟏𝟎𝟎 Lembar Penilaian Tes Tertulis (Asesmen Sumatif) Nama Peserta Didik Nilai Akhir Catatan Rencana Tindak lanjut"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P18-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 18,
+        "section": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s :",
+        "statement": "Asesmen Awal Soal"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P18-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 18,
+        "section": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s :",
+        "statement": "1. Diberikan barisan geometri dengan suku pertama adalah 3 dan memiliki rasio 2. Hitung 5 suku pertama dari barisan tersebut !"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P18-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 18,
+        "section": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s :",
+        "statement": "2. Hitung jumlah 4 suku pertama dari deret geometri dengan suku pertama 5, dan rasio 3 !"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P18-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 18,
+        "section": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s :",
+        "statement": "3. Diberikan barisan geometri dengan suku kedua adalah 8 dan suku ketiga adalah 24. Hitung rasio dari barisan ini ! Kunci Jawaban: No Jawaban"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P18-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 18,
+        "section": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s :",
+        "statement": "1. Untuk barisan geometri, suku ke - n dapat dihitung dengan menggunakan rumu s : 𝑎 𝑛 = 𝑎 1 × 𝑟 ( 𝑛 − 1 ) • 𝑎 1 = suku pertama (3) • r = rasio (2) • n = banyak suku Hitung suku-suku sebagai berikut: 1. 𝑎 1 = 3 2. 𝑎 2 = 3 × 2 ( 2 − 1 ) = 3 × 2 = 6 3. 𝑎 3 = 3 × 2 ( 3 − 1 ) = 3 × 4 = 12 4. 𝑎 4 = 3 × 2 ( 4 − 1 ) = 3 × 8 = 24 5. 𝑎 5 = 3 × 2 ( 5 − 1 ) = 3 × 16 = 48 Jadi, 5 suku pertama adalah : 3, 6, 12, 24, 48 2. 𝑆 𝑛 = 𝑎 × 𝑟 𝑛 − 1 𝑟 − 1 a = suku pertama (5) r = rasio (3) n = banyaknya suku (4) 𝑆 4 = 5 × 3 4 − 1 3 − 1 𝑆 4 = 5 × 81 − 1 2"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P19-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 19,
+        "section": "3. Untuk barisan geometri, rasio dapat dihitung dengan :",
+        "statement": "𝑆 4 = 5 × 80 2 𝑆 4 = 5 × 40 𝑆 4 = 200 Jadi, jumlah 4 suku pertama adalah 200"
+      },
+      {
+        "atom_id": "MOD-MTK-ANUITAS-P19-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 19,
+        "section": "3. Untuk barisan geometri, rasio dapat dihitung dengan :",
+        "statement": "3. Untuk barisan geometri, rasio dapat dihitung dengan : 𝑟 = 𝑎 𝑛 𝑎 𝑛−1 𝑟 = 𝑎 3 𝑎 3−1 𝑟 = 24 8 = 3 Jadi, rasio adalah 3"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 19,
+      "total_atoms": 106,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

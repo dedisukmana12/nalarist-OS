@@ -1,0 +1,48 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-ASM-CERPEN-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Contoh Asesmen Penulisan Cerpen",
+      "filename": "ASM-CERPEN.pdf",
+      "total_pdf_pages": 1,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 558,
+        "atom_ids": [
+          "ASM-CERPEN-P01-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "No ASPEK PERTANYAAN PEMANDU RENTANG SKOR BOBOT SKOR MAKSIMAL 1 Keotentikan isi Apakah ide cerpen tidak mencontoh (orisinal) dan diangkat dari pengalam sendiri/ oarng lain? 13-30 1 30 2 Keutuhan struktur isi ● apakah cerpen sudah mencantumka"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "ASM-CERPEN-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "No ASPEK PERTANYAAN PEMANDU RENTANG SKOR BOBOT SKOR MAKSIMAL 1 Keotentikan isi Apakah ide cerpen tidak mencontoh (orisinal) dan diangkat dari pengalam sendiri/ oarng lain? 13-30 1 30 2 Keutuhan struktur isi ● apakah cerpen sudah mencantumkan judul? ● apakah antara judul da nisi sesuai? ● apakah ada tahap perkenalan? ● apakah tahap perkenalan ditampilkan dengan cara menarik? ● apakah ada tahap komplikasi? 7-20 1 20 3 Pilihan kata dan gaya bahasa Apakah kata yang digunakan dapat menimbulkan asosiasi/ imajinasi? 7-20 1 20 RUBRIK PENILAIAN PENULISAN CERPEN"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 1,
+      "total_atoms": 1,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

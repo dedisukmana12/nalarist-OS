@@ -1,0 +1,296 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-CP-GEO-F-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Capaian Pembelajaran Geografi Fase F",
+      "filename": "CP-GEO-F.pdf",
+      "total_pdf_pages": 7,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1631,
+        "atom_ids": [
+          "CP-GEO-F-P01-A001",
+          "CP-GEO-F-P01-A002",
+          "CP-GEO-F-P01-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Secara umum keterampilan proses pada mata pelajaran Sejarah dilakukan dengan cara berikut. ● Mengamati: murid mencermati fenomena sejarah terkait materi pelajaran. ● Menanya: murid menyusun pertanyaan tentang hal yang ingin diketahui dan ma"
+      },
+      {
+        "page": 2,
+        "source_character_count": 2165,
+        "atom_ids": [
+          "CP-GEO-F-P02-A001",
+          "CP-GEO-F-P02-A002",
+          "CP-GEO-F-P02-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "berikut, yaitu (1) Keimanan dan Ketakwaan terhadap Tuhan YME, (2) Kewargaan, (3) Penalaran Kritis, (4) Kreativitas, (5) Kolaborasi, (6) Kemandirian, (7) Kesehatan, dan (8) Komunikasi. Dimensi profil lulusan merupakan kompetensi utuh yang ha"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1831,
+        "atom_ids": [
+          "CP-GEO-F-P03-A001",
+          "CP-GEO-F-P03-A002",
+          "CP-GEO-F-P03-A003",
+          "CP-GEO-F-P03-A004",
+          "CP-GEO-F-P03-A005",
+          "CP-GEO-F-P03-A006",
+          "CP-GEO-F-P03-A007"
+        ],
+        "atom_count": 7,
+        "page_synthesis": "Dengan mempelajari geografi, murid dapat mendeskripsikan, meneliti, menganalisis, dan menjelaskan berbagai relasi antara manusia dan alam. Relasi manusia dengan lingkungannya tidak hanya dikaji dari fenomena yang kasat mata seperti persebar"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1946,
+        "atom_ids": [
+          "CP-GEO-F-P04-A001",
+          "CP-GEO-F-P04-A002",
+          "CP-GEO-F-P04-A003",
+          "CP-GEO-F-P04-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "5. mengenal cara mitigasi dan adaptasi terhadap bencana alam di lingkungan tempat tinggal dan lingkup nasional; dan 6. menganalisis secara spasial fenomena geografis dalam kehidupan sehari-hari dan menarik manfaat. C. Karakteristik Mata pel"
+      },
+      {
+        "page": 5,
+        "source_character_count": 1801,
+        "atom_ids": [
+          "CP-GEO-F-P05-A001",
+          "CP-GEO-F-P05-A002",
+          "CP-GEO-F-P05-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "tentang interaksi keruangan antara lingkungan dan manusia melalui analisis spasial dalam rangka perencanaan, pengelolaan, dan pemanfaatan ruang secara berkelanjutan. Dari penjelasan tersebut, mata pelajaran Geografi mudah dipahami karena me"
+      },
+      {
+        "page": 6,
+        "source_character_count": 1273,
+        "atom_ids": [
+          "CP-GEO-F-P06-A001",
+          "CP-GEO-F-P06-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Elemen Deskripsi memanfaatkan pengetahuan geografi dan teknologi geospasial berupa peta, penginderaan jauh, dan sistem informasi geografis dalam menganalisis permasalahan atau fenomena geografis. Murid mampu memahami keuntungan dari posisi "
+      },
+      {
+        "page": 7,
+        "source_character_count": 1607,
+        "atom_ids": [
+          "CP-GEO-F-P07-A001",
+          "CP-GEO-F-P07-A002",
+          "CP-GEO-F-P07-A003",
+          "CP-GEO-F-P07-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "Elemen Deskripsi mengklasifikasikan data, menganalisis data untuk menarik kesimpulan, mengomunikasikan hasil dalam berbagai format, merefleksi proses untuk evaluasi, dan merencanakan pengembangan atau projek lanjutan yang berorientasi kewar"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "CP-GEO-F-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "Secara umum keterampilan proses pada mata pelajaran Sejarah dilakukan dengan cara berikut. ● Mengamati: murid mencermati fenomena sejarah terkait materi pelajaran. ● Menanya: murid menyusun pertanyaan tentang hal yang ingin diketahui dan masalah yang sedang diselidiki dengan rumus 5W 1H (apa, siapa, kapan, dimana, mengapa, dan bagaimana) dan memperkirakan jawaban atas pertanyaan. ● Mengumpulkan informasi (heuristik): murid mencari informasi dari sumber sejarah (sumber primer dan sekunder) melalui studi pustaka, studi dokumen/arsip, wawancara, observasi, kuesioner, dan lain-lain. ● Menganalisis informasi (kritik sumber): murid menyeleksi sumber, memverifikasi, triangulasi/cek silang akurasi data dan fakta sejarah,"
+      },
+      {
+        "atom_id": "CP-GEO-F-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "menginterpretasi/menafsirkan data dan fakta sejarah. ● Menarik kesimpulan: murid menarasikan temuan hasil investigasi terhadap permasalahan terkait materi pelajaran Sejarah. ● Mengomunikasikan: murid menyajikan informasi sejarah secara lisan, tulisan, dan dan/atau media lain dalam bentuk digital atau nondigital. ● Merefleksikan dan merencanakan projek lanjutan secara kolaboratif: murid mengevaluasi pengalaman belajar dan merencanakan projek lanjutan lintas mata pelajaran secara kolaboratif. XIV. CAPAIAN PEMBELAJARAN GEOGRAFI A. Rasional Mata pelajaran Geografi diharapkan dapat mengantarkan murid mencapai kemampuan mengidentifikasi, memahami, mengelola dan menganalisis serta mengevaluasi secara keruangan tentang"
+      },
+      {
+        "atom_id": "CP-GEO-F-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "berbagai fenomena geografi fisik dan sosial, termasuk perubahan iklim. Berdasarkan kebijakan yang berlaku saat ini, Profil Lulusan yang diterapkan terdiri atas 8 (delapan) dimensi sebagai"
+      },
+      {
+        "atom_id": "CP-GEO-F-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "berikut, yaitu (1) Keimanan dan Ketakwaan terhadap Tuhan YME, (2) Kewargaan, (3) Penalaran Kritis, (4) Kreativitas, (5) Kolaborasi, (6) Kemandirian, (7) Kesehatan, dan (8) Komunikasi. Dimensi profil lulusan merupakan kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan pembelajaran dan pendidikan. Mata pelajaran Geografi memiliki kedudukan yang penting sebagai salah satu mata pelajaran yang dapat membentuk profil lulusan dengan menguasai konsep dan teori ilmu geografi serta memanfaatkan teknologi geospasial. Materi esensial geografi telah dipilih sedemikian rupa sehingga dapat secara langsung memberi pemahaman yang baik kepada murid untuk menguasai dimensi profil lulusan Kewargaan, Penalaran"
+      },
+      {
+        "atom_id": "CP-GEO-F-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "Kritis, Kreativitas, dan Kesehatan. Materi esensial mata pelajaran Geografi yang dipelajari murid memiliki potensi yang besar dalam membentuk profil lulusan. Kajian geografi yang meliputi litosfer, pedosfer, atmosfer, hidrosfer, biosfer, dan antroposfer merupakan pengetahuan yang relevan untuk mempelajari hubungan kausal berbagai gejala dan peristiwa di permukaan bumi. Konsep geografi menghubungkan fenomena serta gejala alam dan sosial menjadi suatu gagasan yang dapat meningkatkan penalaran kritis dan kreativitas murid untuk mengenali diri dan tempat tinggalnya dalam skala lokal, nasional, regional, maupun global. Pada lingkup nasional dan global, materi esensial geografi diarahkan untuk menganalisis"
+      },
+      {
+        "atom_id": "CP-GEO-F-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "Pembukaan",
+        "statement": "keuntungan posisi strategis Indonesia secara keruangan (sosial, ekonomi, dan budaya) dan sumber daya alam sehingga berkontribusi secara langsung dalam pembentukan rasa cinta tanah air sebagai bagian dari profil Kewargaan. Geografi sebagai ilmu yang menjembatani rumpun ilmu alam dan ilmu sosial merupakan disiplin ilmu dengan karakteristik yang khas. Kajian geografi tentang fenomena geospasial tidak dapat dipisahkan dari kajian kehidupan manusia dan makhluk hidup lainnya. Hal-hal tersebut dikaji secara bersamaan sehingga menumbuhkan rasa ingin tahu dan daya tarik bagi murid untuk belajar. Dengan pembelajaran mendalam, pendidik dapat mengelaborasi, dan merefleksikan materi geografi untuk mengembangkan dimensi profil lulusan."
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "Dengan mempelajari geografi, murid dapat mendeskripsikan, meneliti, menganalisis, dan menjelaskan berbagai relasi antara manusia dan alam. Relasi manusia dengan lingkungannya tidak hanya dikaji dari fenomena yang kasat mata seperti persebaran lahan pertanian, pemukiman, migrasi penduduk, atau tata ruang kota, tetapi juga dikaji dari fenomena yang tidak langsung dapat diamati seperti dampak kerusakan hutan terhadap berkurangnya plasma nutfah dari tumbuhan obat-obatan dan pemanasan global yang mengakibatkan peningkatan intensitas banjir rob di wilayah pesisir. Kompleksitas relasi antara lingkungan alam dan kehidupan manusia merupakan masalah yang perlu diketahui oleh murid. Mereka adalah pewaris masa"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "depan planet Bumi yang wajib memiliki kesadaran untuk memelihara Bumi. Hal ini termasuk dalam profil lulusan Kewargaan. Dalam mempelajari kompleksitas relasi keruangan antara alam dan manusia, geografi memiliki tiga pendekatan utama yaitu (1) analisis spasial; (2) analisis ekologis; dan (3) analisis kompleks regional. Ketiga pendekatan tersebut dapat digunakan untuk memahami hubungan antara berbagai variabel yang berpengaruh terhadap pola interaksi, interelasi, dan interdependensi keuangan. Dengan penerapan pembelajaran mendalam serta pendekatan geografi melalui pembelajaran aktif, geografi dapat berkontribusi secara signifikan dalam mengatasi berbagai permasalahan di tingkat lokal, regional, maupun global. B. Tujuan"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "Mata pelajaran Geografi bertujuan agar murid dapat:"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "1. memahami wilayah tempat tinggal dan lingkungan sekitar (karakteristik, keunikan, serta persamaan dan perbedaan wilayah);"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "2. memahami proses yang mempengaruhi lingkungan fisik dan sosial;"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "3. memahami interaksi antara fenomena alam dan aktivitas manusia yang berdampak bagi kehidupan;"
+      },
+      {
+        "atom_id": "CP-GEO-F-P03-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "4. memahami dan menggunakan data dan informasi",
+        "statement": "4. memahami dan menggunakan data dan informasi geospasial;"
+      },
+      {
+        "atom_id": "CP-GEO-F-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "5. mengenal cara mitigasi dan adaptasi terhadap bencana alam di lingkungan tempat tinggal dan lingkup nasional; dan"
+      },
+      {
+        "atom_id": "CP-GEO-F-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "6. menganalisis secara spasial fenomena geografis dalam kehidupan sehari-hari dan menarik manfaat. C. Karakteristik Mata pelajaran Geografi berorientasi pada penguatan keilmuan geografi dan wawasan kewilayahan Negara Kesatuan Republik Indonesia dengan mengedepankan pembentukan karakter, proses berpikir ilmiah, serta memahami anugerah Tuhan yang memberikan kelimpahan sumber daya alam dengan ragam perbedaan wilayah dalam perspektif keruangan. Bidang ilmu geografi pada dasarnya mempelajari berbagai komponen fisik serta makhluk hidup (tumbuhan, hewan, dan manusia) di permukaan bumi ditinjau dari persamaan dan perbedaan wilayah yang terbentuk akibat proses interaksi dan interelasi. Untuk mempermudah mempelajarinya, para ahli geografi"
+      },
+      {
+        "atom_id": "CP-GEO-F-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "merumuskan berbagai persoalan keruangan (spatial problems) melalui serangkaian pertanyaan sebagai berikut. Apa jenis fenomenanya? Kapan terjadinya? Di mana fenomena tersebut terjadi? Bagaimana dan mengapa fenomena tersebut terjadi di suatu wilayah dan tidak terjadi di wilayah lain? Dalam ranah keilmuan, geografi adalah ilmu yang mempelajari variasi keruangan, proses, dan penyebab perbedaan antara suatu tempat dengan tempat lain di permukaan bumi. Dari perspektif interaksi keruangan, geografi didefinisikan sebagai ilmu yang mengkaji permukaan bumi dan fenomena kehidupan yang berada di atasnya serta interaksi di antara keduanya dalam perspektif spasial yang membentuk pola, struktur, proses, serta"
+      },
+      {
+        "atom_id": "CP-GEO-F-P04-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "pengorganisasian dalam ruang dan waktu. Dengan demikian, geografi dapat ditempatkan sebagai ilmu yang mempelajari perbedaan karakteristik ruang di permukaan bumi yang perlu diatur pemanfaatannya agar dapat mendukung kehidupan berbagai makhluk hidup secara berkelanjutan. Lebih lanjut, dalam konteks pendidikan, geografi adalah disiplin ilmu yang membekali murid dengan pemahaman mendalam"
+      },
+      {
+        "atom_id": "CP-GEO-F-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "tentang interaksi keruangan antara lingkungan dan manusia melalui analisis spasial dalam rangka perencanaan, pengelolaan, dan pemanfaatan ruang secara berkelanjutan. Dari penjelasan tersebut, mata pelajaran Geografi mudah dipahami karena mengkaji tentang fenomena keseharian yang dialami murid. Jika Geografi hanya diajarkan menggunakan metode ceramah, murid akan merasa bosan dan kurang termotivasi. Materi pelajaran yang sudah dikenali oleh murid akan lebih tepat jika dipelajari menggunakan metode pembelajaran aktif untuk meningkatkan pemahaman lebih lanjut. Metode pembelajaran aktif, seperti diskusi, studi kasus, proyek, dan observasi lapangan akan lebih efektif untuk meningkatkan keterampilan berpikir kritis murid-murid."
+      },
+      {
+        "atom_id": "CP-GEO-F-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "Mata pelajaran Geografi akan menarik jika pendidik mengajak murid untuk menggunakan pengetahuan yang telah dimiliki sesuai prinsip pembelajaran mendalam. Pada elemen pemahaman konsep, secara eksplisit telah dijelaskan bahwa untuk menganalisis permasalahan atau fenomena geografis, sebaiknya murid memanfaatkan pengetahuan geografi dan teknologi geospasial berupa peta, penginderaan jauh, dan Sistem Informasi Geografis. Hal ini dapat dilakukan untuk memperoleh pemahaman yang akurat mengenai pola, proses, dan dinamika pada wilayah kajian. Selain itu, pada elemen keterampilan proses juga ditegaskan bahwa pembelajaran diarahkan untuk mencari dan menemukan jawaban dari suatu masalah. Berikut ini adalah elemen pada mata pelajaran Geografi dan"
+      },
+      {
+        "atom_id": "CP-GEO-F-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "deskripsinya. Elemen dan deskripsi elemen mata pelajaran Geografi adalah sebagai berikut. Elemen Deskripsi Pemahaman Konsep Pemahaman konsep merupakan pemahaman terhadap Geografi yang berhubungan dengan konsep-konsep ilmu geografi dan fenomena geografi keseharian yang bercirikan keruangan, kewilayahan, dan kebhinekaan. Murid"
+      },
+      {
+        "atom_id": "CP-GEO-F-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "Elemen Deskripsi memanfaatkan pengetahuan geografi dan teknologi geospasial berupa peta, penginderaan jauh, dan sistem informasi geografis dalam menganalisis permasalahan atau fenomena geografis. Murid mampu memahami keuntungan dari posisi strategis wilayah Indonesia dari sisi astronomis, geografis, geologis, dan pemanfaatan sumber daya alam. Murid memahami pola keanekaragaman hayati Indonesia dan dunia. Murid memahami karakteristik geografi penduduk di wilayah Indonesia. Murid memahami perubahan iklim, kebencanaan, dan lingkungan hidup sebagai bagian yang tak terpisahkan dari kondisi alam Indonesia. Murid juga memahami peran studi keruangan dalam menganalisis konsep kewilayahan, pembangunan, dan kerja sama antarnegara. Keterampilan Proses"
+      },
+      {
+        "atom_id": "CP-GEO-F-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "6. menganalisis secara spasial fenomena geografis dalam",
+        "statement": "Merupakan elemen yang menekankan pada tindakan aktif dan kreatif murid dalam mencari dan menemukan jawaban melalui pendekatan ilmiah. Pembelajaran ini berfokus pada pengembangan keterampilan berpikir kritis dan analitis sehingga memungkinkan murid merumuskan dan menyelesaikan permasalahan secara mandiri. Elemen keterampilan proses sains meliputi mengamati fenomena, menanya dengan cara merumuskan pertanyaan ilmiah, mengumpulkan data/informasi melalui observasi, pengukuran, dan/atau kajian pustaka, mengorganisasikan dan"
+      },
+      {
+        "atom_id": "CP-GEO-F-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "Elemen Deskripsi mengklasifikasikan data, menganalisis data untuk menarik kesimpulan, mengomunikasikan hasil dalam berbagai format, merefleksi proses untuk evaluasi, dan merencanakan pengembangan atau projek lanjutan yang berorientasi kewargaan secara kolaboratif. D. Capaian Pembelajaran"
+      },
+      {
+        "atom_id": "CP-GEO-F-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "Fase F (Umumnya untuk Kelas XI dan XII SMA/MA/Program Paket C) Pada akhir fase F, murid memiliki kemampuan sebagai berikut."
+      },
+      {
+        "atom_id": "CP-GEO-F-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "1. Pemahaman Konsep Menganalisis keuntungan dari posisi strategis wilayah Indonesia dari sisi astronomis, geografis, geologis dan pemanfaatan sumber daya alam yang ada; memahami pola keanekaragaman hayati Indonesia dan dunia; memahami karakteristik geografi penduduk di wilayah Indonesia; memahami perubahan iklim, kebencanaan, dan lingkungan hidup sebagai bagian yang tak terpisahkan dari kondisi alam Indonesia; dan memahami kewilayahan dan pembangunan serta kerja sama antarnegara."
+      },
+      {
+        "atom_id": "CP-GEO-F-P07-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "2. Keterampilan Proses",
+        "statement": "2. Keterampilan Proses Mengamati fenomena di Indonesia dan/atau dunia untuk memahami pola dan karakteristik, serta membuat pertanyaan ilmiah guna menggali informasi secara mendalam; mengumpulkan data melalui observasi langsung dan/atau kajian pustaka, mendokumentasikan data secara sistematis, menganalisis data dengan pendekatan ilmiah, dan menyimpulkan hasil analisis untuk menjawab pertanyaan; mengomunikasikan hasil analisis dalam berbagai media, seperti peta, grafik, tabel, infografis, dan aplikasi digital, serta merefleksi proses serta hasil yang diperoleh untuk menyempurnakan pemahaman dan merencanakan pengembangan lebih lanjut; dan membuat projek kolaboratif tentang fenomena geografi di Indonesia"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 7,
+      "total_atoms": 26,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

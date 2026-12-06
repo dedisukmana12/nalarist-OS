@@ -1,0 +1,617 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-PERM21-2022-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Permendikbudristek Nomor 21 Tahun 2022 tentang Standar Penilaian Pendidikan",
+      "filename": "PERM21-2022.pdf",
+      "total_pdf_pages": 9,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1155,
+        "atom_ids": [
+          "PERM21-2022-P01-A001",
+          "PERM21-2022-P01-A002",
+          "PERM21-2022-P01-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "SALINAN PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA NOMOR 21 TAHUN 2022 TENTANG STANDAR PENILAIAN PENDIDIKAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH DEN"
+      },
+      {
+        "page": 2,
+        "source_character_count": 1472,
+        "atom_ids": [
+          "PERM21-2022-P02-A001",
+          "PERM21-2022-P02-A002",
+          "PERM21-2022-P02-A003",
+          "PERM21-2022-P02-A004",
+          "PERM21-2022-P02-A005",
+          "PERM21-2022-P02-A006",
+          "PERM21-2022-P02-A007"
+        ],
+        "atom_count": 7,
+        "page_synthesis": "- 2 - 3. Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916); 4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Sta"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1642,
+        "atom_ids": [
+          "PERM21-2022-P03-A001",
+          "PERM21-2022-P03-A002",
+          "PERM21-2022-P03-A003",
+          "PERM21-2022-P03-A004",
+          "PERM21-2022-P03-A005",
+          "PERM21-2022-P03-A006",
+          "PERM21-2022-P03-A007"
+        ],
+        "atom_count": 7,
+        "page_synthesis": "- 3 - 2. Penilaian adalah proses pengumpulan dan pengolahan informasi untuk mengetahui kebutuhan belajar dan capaian perkembangan atau hasil belajar peserta didik. 3. Peserta Didik adalah anggota masyarakat yang berusaha mengembangkan poten"
+      },
+      {
+        "page": 4,
+        "source_character_count": 1177,
+        "atom_ids": [
+          "PERM21-2022-P04-A001",
+          "PERM21-2022-P04-A002",
+          "PERM21-2022-P04-A003",
+          "PERM21-2022-P04-A004",
+          "PERM21-2022-P04-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "- 4 - Pasal 3 (1) Prosedur Penilaian hasil belajar Peserta Didik meliputi: a. perumusan tujuan Penilaian; b. pemilihan dan/atau pengembangan instrumen Penilaian; c. pelaksanaan Penilaian; d. pengolahan hasil Penilaian; dan e. pelaporan hasi"
+      },
+      {
+        "page": 5,
+        "source_character_count": 1508,
+        "atom_ids": [
+          "PERM21-2022-P05-A001",
+          "PERM21-2022-P05-A002",
+          "PERM21-2022-P05-A003",
+          "PERM21-2022-P05-A004",
+          "PERM21-2022-P05-A005",
+          "PERM21-2022-P05-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "- 5 - Pasal 7 Pengolahan hasil Penilaian sebagaimana dimaksud dalam Pasal 3 ayat (1) huruf d dilakukan dengan menganalisis secara kuantitatif dan/atau kualitatif terhadap data hasil pelaksanaan Penilaian yang berupa angka dan/atau deskripsi"
+      },
+      {
+        "page": 6,
+        "source_character_count": 1646,
+        "atom_ids": [
+          "PERM21-2022-P06-A001",
+          "PERM21-2022-P06-A002",
+          "PERM21-2022-P06-A003",
+          "PERM21-2022-P06-A004"
+        ],
+        "atom_count": 4,
+        "page_synthesis": "- 6 - (4) Penilaian formatif sebagaimana dimaksud pada ayat (1) huruf a bertujuan untuk memantau dan memperbaiki proses pembelajaran serta mengevaluasi pencapaian tujuan pembelajaran. (5) Penilaian formatif sebagaimana dimaksud pada ayat (4"
+      },
+      {
+        "page": 7,
+        "source_character_count": 1546,
+        "atom_ids": [
+          "PERM21-2022-P07-A001",
+          "PERM21-2022-P07-A002",
+          "PERM21-2022-P07-A003",
+          "PERM21-2022-P07-A004",
+          "PERM21-2022-P07-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "- 7 - belajar yang mencerminkan pencapaian Peserta Didik pada semua mata pelajaran dan ekstrakurikuler serta prestasi lain pada: a. kelas V dan kelas VI untuk sekolah dasar atau bentuk lain yang sederajat; dan b. setiap tingkatan kelas untu"
+      },
+      {
+        "page": 8,
+        "source_character_count": 610,
+        "atom_ids": [
+          "PERM21-2022-P08-A001",
+          "PERM21-2022-P08-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "- 8 - Kebudayaan Nomor 34 Tahun 2018 tentang Standar Nasional Pendidikan Sekolah Menengah Kejuruan/Madrasah Aliyah Kejuruan (Berita Negara Republik Indonesia Tahun 2018 Nomor 1689); dan e. ketentuan mengenai ujian yang diselenggarakan Satua"
+      },
+      {
+        "page": 9,
+        "source_character_count": 695,
+        "atom_ids": [
+          "PERM21-2022-P09-A001"
+        ],
+        "atom_count": 1,
+        "page_synthesis": "- 9 - Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia. Ditetapkan di Jakarta pada tanggal 26 April 2022 MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "PERM21-2022-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem",
+        "statement": "SALINAN PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA NOMOR 21 TAHUN 2022 TENTANG STANDAR PENILAIAN PENDIDIKAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH DENGAN RAHMAT TUHAN YANG MAHA ESA MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA, Menimbang : bahwa untuk melaksanakan ketentuan Pasal 19 Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan, perlu menetapkan Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi tentang Standar"
+      },
+      {
+        "atom_id": "PERM21-2022-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem",
+        "statement": "Penilaian Pendidikan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah; Mengingat : 1. Pasal 17 ayat (3) Undang-Undang Dasar Negara Republik Indonesia Tahun 1945;"
+      },
+      {
+        "atom_id": "PERM21-2022-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "2. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem",
+        "statement": "2. Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Lembaran Negara Republik Indonesia Tahun 2003 Nomor 78, Tambahan Lembaran Negara Republik Indonesia Nomor 4301); jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "- 2 -"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "3. Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916);"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "4. Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 87, Tambahan Lembaran Negara Republik Indonesia Nomor 6676) sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2022 Nomor 14, Tambahan Lembaran Negara Republik Indonesia Nomor 6762);"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "5. Peraturan Presiden Nomor 62 Tahun 2021 tentang Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 156);"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "6. Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 28 Tahun 2021 tentang Organisasi dan Tata Kerja Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi (Berita Negara Republik Indonesia Tahun 2021 Nomor 963); MEMUTUSKAN: Menetapkan : PERATURAN MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI TENTANG STANDAR PENILAIAN PENDIDIKAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH."
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "Pasal 1 Dalam Peraturan Menteri ini yang dimaksud dengan:"
+      },
+      {
+        "atom_id": "PERM21-2022-P02-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 2,
+        "section": "1. Standar Penilaian Pendidikan adalah kriteria minimal",
+        "statement": "1. Standar Penilaian Pendidikan adalah kriteria minimal mengenai mekanisme penilaian hasil belajar peserta didik. jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "- 3 -"
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "2. Penilaian adalah proses pengumpulan dan pengolahan informasi untuk mengetahui kebutuhan belajar dan capaian perkembangan atau hasil belajar peserta didik."
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "3. Peserta Didik adalah anggota masyarakat yang berusaha mengembangkan potensi diri melalui proses pembelajaran yang tersedia pada jalur, jenjang, dan jenis pendidikan tertentu."
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "4. Pendidik adalah tenaga kependidikan yang berkualifikasi sebagai guru, pamong belajar, tutor, instruktur, dan sebutan lain yang sesuai dengan kekhususannya, serta berpartisipasi dalam menyelenggarakan pendidikan."
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "5. Satuan Pendidikan Anak Usia Dini, Pendidikan Dasar, dan Pendidikan Menengah yang selanjutnya disebut Satuan Pendidikan adalah kelompok layanan pendidikan yang menyelenggarakan pendidikan pada jalur formal dan nonformal pada pendidikan anak usia dini, pendidikan dasar, dan pendidikan menengah."
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "Pasal 2 (1) Penilaian hasil belajar Peserta Didik dilakukan sesuai dengan tujuan Penilaian secara berkeadilan, objektif, dan edukatif. (2) Penilaian hasil belajar secara berkeadilan sebagaimana dimaksud pada ayat (1) merupakan Penilaian yang tidak bias oleh latar belakang, identitas, atau kebutuhan khusus Peserta Didik. (3) Penilaian hasil belajar secara objektif sebagaimana dimaksud pada ayat (1) merupakan Penilaian yang didasarkan pada informasi faktual atas pencapaian perkembangan atau hasil belajar Peserta Didik. (4) Penilaian hasil belajar secara edukatif sebagaimana dimaksud pada ayat (1) merupakan Penilaian yang hasilnya digunakan sebagai umpan balik bagi Pendidik, Peserta Didik, dan orang tua untuk meningkatkan proses"
+      },
+      {
+        "atom_id": "PERM21-2022-P03-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 3,
+        "section": "Pasal 2",
+        "statement": "pembelajaran dan hasil belajar. jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 6",
+        "statement": "- 4 -"
+      },
+      {
+        "atom_id": "PERM21-2022-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 6",
+        "statement": "Pasal 3 (1) Prosedur Penilaian hasil belajar Peserta Didik meliputi: a. perumusan tujuan Penilaian; b. pemilihan dan/atau pengembangan instrumen Penilaian; c. pelaksanaan Penilaian; d. pengolahan hasil Penilaian; dan e. pelaporan hasil Penilaian. (2) Prosedur Penilaian hasil belajar sebagaimana dimaksud pada ayat (1) disesuaikan dengan karakteristik jalur, jenjang, dan jenis Satuan Pendidikan."
+      },
+      {
+        "atom_id": "PERM21-2022-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 6",
+        "statement": "Pasal 4 (1) Perumusan tujuan Penilaian sebagaimana dimaksud dalam Pasal 3 ayat (1) huruf a memperhatikan keselarasan dengan tujuan pembelajaran yang merujuk pada kurikulum yang digunakan Satuan Pendidikan. (2) Hasil perumusan tujuan Penilaian sebagaimana dimaksud pada ayat (1) dimuat dalam perencanaan pembelajaran."
+      },
+      {
+        "atom_id": "PERM21-2022-P04-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 6",
+        "statement": "Pasal 5 Pemilihan dan/atau pengembangan instrumen Penilaian sebagaimana dimaksud dalam Pasal 3 ayat (1) huruf b dilaksanakan oleh Pendidik dengan: a. mempertimbangkan karakteristik kebutuhan Peserta Didik; dan b. berdasarkan rencana Penilaian yang termuat dalam perencanaan pembelajaran."
+      },
+      {
+        "atom_id": "PERM21-2022-P04-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 4,
+        "section": "Pasal 6",
+        "statement": "Pasal 6 Pelaksanaan Penilaian sebagaimana dimaksud dalam Pasal 3 ayat (1) huruf c dapat dilakukan sebelum, pada saat, dan/atau setelah pembelajaran. jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "- 5 -"
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "Pasal 7 Pengolahan hasil Penilaian sebagaimana dimaksud dalam Pasal 3 ayat (1) huruf d dilakukan dengan menganalisis secara kuantitatif dan/atau kualitatif terhadap data hasil pelaksanaan Penilaian yang berupa angka dan/atau deskripsi."
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "Pasal 8 (1) Pelaporan hasil Penilaian sebagaimana dimaksud dalam"
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "Pasal 3 ayat (1) huruf e dituangkan dalam bentuk laporan kemajuan belajar. (2) Laporan kemajuan belajar sebagaimana dimaksud pada ayat (1) berupa laporan hasil belajar yang disusun berdasarkan pengolahan hasil Penilaian. (3) Laporan hasil belajar sebagaimana dimaksud pada ayat (2) paling sedikit memuat informasi mengenai pencapaian hasil belajar Peserta Didik. (4) Selain memuat informasi sebagaimana dimaksud pada ayat (3), laporan hasil belajar untuk pendidikan anak usia dini juga memuat informasi mengenai pertumbuhan dan perkembangan anak. (5) Laporan hasil belajar sebagaimana dimaksud pada ayat (3) dan ayat (4) tertuang dalam rapor atau bentuk laporan hasil Penilaian lainnya."
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "Pasal 9 (1) Penilaian hasil belajar Peserta Didik dengan prosedur sebagaimana dimaksud dalam Pasal 3 sampai dengan"
+      },
+      {
+        "atom_id": "PERM21-2022-P05-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 5,
+        "section": "Pasal 8 berbentuk:",
+        "statement": "Pasal 8 berbentuk: a. Penilaian formatif; dan b. Penilaian sumatif. (2) Penilaian formatif sebagaimana dimaksud pada ayat (1) huruf a dilaksanakan pada pendidikan anak usia dini, jenjang pendidikan dasar, dan jenjang pendidikan menengah. (3) Penilaian sumatif sebagaimana dimaksud pada ayat (1) huruf b dilaksanakan pada jenjang pendidikan dasar dan jenjang pendidikan menengah. jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 9 ayat (7) huruf a dilakukan dengan",
+        "statement": "- 6 - (4) Penilaian formatif sebagaimana dimaksud pada ayat (1) huruf a bertujuan untuk memantau dan memperbaiki proses pembelajaran serta mengevaluasi pencapaian tujuan pembelajaran. (5) Penilaian formatif sebagaimana dimaksud pada ayat (4) dilakukan dengan mengumpulkan informasi mengenai: a. Peserta Didik yang mengalami hambatan atau kesulitan belajar; dan b. perkembangan belajar Peserta Didik. (6) Informasi sebagaimana dimaksud pada ayat (5) digunakan sebagai umpan balik bagi: a. Peserta Didik untuk mengembangkan kemampuan dalam memonitor proses dan kemajuan belajar sebagai"
+      },
+      {
+        "atom_id": "PERM21-2022-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 9 ayat (7) huruf a dilakukan dengan",
+        "statement": "bagian dari keterampilan belajar sepanjang hayat; dan b. Pendidik untuk merefleksikan dan meningkatkan efektivitas pembelajaran. (7) Penilaian sumatif pada jenjang pendidikan dasar dan jenjang pendidikan menengah sebagaimana dimaksud pada ayat (3) bertujuan untuk menilai pencapaian hasil belajar Peserta Didik sebagai dasar penentuan: a. kenaikan kelas; dan b. kelulusan dari Satuan Pendidikan. (8) Penilaian pencapaian hasil belajar Peserta Didik sebagaimana dimaksud pada ayat (7) dilakukan dengan membandingkan pencapaian hasil belajar Peserta Didik dengan kriteria ketercapaian tujuan pembelajaran."
+      },
+      {
+        "atom_id": "PERM21-2022-P06-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 9 ayat (7) huruf a dilakukan dengan",
+        "statement": "Pasal 10 (1) Penentuan kenaikan kelas sebagaimana dimaksud dalam"
+      },
+      {
+        "atom_id": "PERM21-2022-P06-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 6,
+        "section": "Pasal 9 ayat (7) huruf a dilakukan dengan",
+        "statement": "Pasal 9 ayat (7) huruf a dilakukan dengan mempertimbangkan laporan kemajuan belajar yang mencerminkan pencapaian Peserta Didik pada semua mata pelajaran dan ekstrakurikuler serta prestasi lain selama 1 (satu) tahun ajaran. (2) Penentuan kelulusan dari Satuan Pendidikan sebagaimana dimaksud dalam Pasal 9 ayat (7) huruf b dilakukan dengan mempertimbangkan laporan kemajuan jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Pasal 13",
+        "statement": "- 7 - belajar yang mencerminkan pencapaian Peserta Didik pada semua mata pelajaran dan ekstrakurikuler serta prestasi lain pada: a. kelas V dan kelas VI untuk sekolah dasar atau bentuk lain yang sederajat; dan b. setiap tingkatan kelas untuk sekolah menengah pertama atau bentuk lain yang sederajat dan sekolah menengah atas atau bentuk lain yang sederajat."
+      },
+      {
+        "atom_id": "PERM21-2022-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Pasal 13",
+        "statement": "Pasal 11 Satuan Pendidikan menetapkan mekanisme penentuan kenaikan kelas dan kelulusan dari Satuan Pendidikan berdasarkan pedoman yang ditetapkan oleh kepala unit utama yang membidangi kurikulum dan asesmen."
+      },
+      {
+        "atom_id": "PERM21-2022-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Pasal 13",
+        "statement": "Pasal 12 Pedoman penyusunan prosedur dan bentuk Penilaian hasil belajar Peserta Didik ditetapkan oleh kepala unit utama yang membidangi kurikulum dan asesmen."
+      },
+      {
+        "atom_id": "PERM21-2022-P07-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Pasal 13",
+        "statement": "Pasal 13 Pada saat Peraturan Menteri ini mulai berlaku: a. ketentuan mengenai Standar Penilaian Pendidikan yang diatur dalam Peraturan Menteri Pendidikan dan Kebudayaan Nomor 137 Tahun 2014 tentang Standar Nasional Pendidikan Anak Usia Dini (Berita Negara Republik Indonesia Tahun 2014 Nomor 1668); b. Peraturan Menteri Pendidikan dan Kebudayaan Nomor 53 Tahun 2015 tentang Penilaian Hasil Belajar oleh Pendidik dan Satuan Pendidikan pada Pendidikan Dasar dan Pendidikan Menengah (Berita Negara Republik Indonesia Tahun 2015 Nomor 1868); c. Peraturan Menteri Pendidikan dan Kebudayaan Nomor 23 Tahun 2016 tentang Standar Penilaian Pendidikan (Berita Negara Republik Indonesia Tahun 2016 Nomor 897);"
+      },
+      {
+        "atom_id": "PERM21-2022-P07-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 7,
+        "section": "Pasal 13",
+        "statement": "d. ketentuan mengenai Standar Penilaian Pendidikan yang diatur dalam Peraturan Menteri Pendidikan dan jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P08-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 14",
+        "statement": "- 8 - Kebudayaan Nomor 34 Tahun 2018 tentang Standar Nasional Pendidikan Sekolah Menengah Kejuruan/Madrasah Aliyah Kejuruan (Berita Negara Republik Indonesia Tahun 2018 Nomor 1689); dan e. ketentuan mengenai ujian yang diselenggarakan Satuan Pendidikan yang diatur dalam Peraturan Menteri Pendidikan dan Kebudayaan Nomor 43 Tahun 2019 tentang Penyelenggaraan Ujian yang Diselenggarakan Satuan Pendidikan dan Ujian Nasional (Berita Negara Republik Indonesia Tahun 2019 Nomor 1590), dicabut dan dinyatakan tidak berlaku."
+      },
+      {
+        "atom_id": "PERM21-2022-P08-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 8,
+        "section": "Pasal 14",
+        "statement": "Pasal 14 Peraturan Menteri ini mulai berlaku pada tanggal diundangkan. jdih.kemdikbud.go.id"
+      },
+      {
+        "atom_id": "PERM21-2022-P09-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 9,
+        "section": "Pasal 14",
+        "statement": "- 9 - Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia. Ditetapkan di Jakarta pada tanggal 26 April 2022 MENTERI PENDIDIKAN, KEBUDAYAAN, RISET, DAN TEKNOLOGI REPUBLIK INDONESIA, ttd. NADIEM ANWAR MAKARIM Diundangkan di Jakarta pada tanggal 28 April 2022 DIREKTUR JENDERAL PERATURAN PERUNDANG-UNDANGAN KEMENTERIAN HUKUM DAN HAK ASASI MANUSIA REPUBLIK INDONESIA, ttd. BENNY RIYANTO BERITA NEGARA REPUBLIK INDONESIA TAHUN 2022 NOMOR 460 Salinan sesuai dengan aslinya, Kepala Biro Hukum Kementerian Pendidikan, Kebudayaan, Riset, dan Teknologi, ttd. Dian Wahyuni NIP 196210221988032001 jdih.kemdikbud.go.id"
+      }
+    ],
+    "relations": [
+      {
+        "relation_id": "REL-0001",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P01-A001",
+        "target_legal_location": "Pasal 19",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0002",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P01-A002",
+        "target_legal_location": "Pasal 17 ayat (3)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0003",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P02-A006",
+        "target_legal_location": "Pasal 1",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0004",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P03-A006",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0005",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A002",
+        "target_legal_location": "Pasal 3",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0006",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A003",
+        "target_legal_location": "Pasal 4",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0007",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A003",
+        "target_legal_location": "Pasal 3 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0008",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A004",
+        "target_legal_location": "Pasal 5",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0009",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A004",
+        "target_legal_location": "Pasal 3 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0010",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A005",
+        "target_legal_location": "Pasal 6",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0011",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P04-A005",
+        "target_legal_location": "Pasal 3 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0012",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A002",
+        "target_legal_location": "Pasal 7",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0013",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A002",
+        "target_legal_location": "Pasal 3 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0014",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A003",
+        "target_legal_location": "Pasal 8",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0015",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A004",
+        "target_legal_location": "Pasal 3 ayat (1)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0016",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A005",
+        "target_legal_location": "Pasal 9",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0017",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A005",
+        "target_legal_location": "Pasal 3",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0018",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P05-A006",
+        "target_legal_location": "Pasal 8",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0019",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P06-A003",
+        "target_legal_location": "Pasal 10",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0020",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P06-A004",
+        "target_legal_location": "Pasal 9 ayat (7)",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0021",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P07-A002",
+        "target_legal_location": "Pasal 11",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0022",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P07-A003",
+        "target_legal_location": "Pasal 12",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0023",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P07-A004",
+        "target_legal_location": "Pasal 13",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0024",
+        "relation_type": "REFERS_TO",
+        "from_atom": "PERM21-2022-P08-A002",
+        "target_legal_location": "Pasal 14",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      }
+    ],
+    "validation": {
+      "total_pages_extracted": 9,
+      "total_atoms": 40,
+      "total_relations": 24,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

@@ -1,0 +1,56 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-ASM-PORTOFOLIO-v1.0",
+    "created_at": "2026-12-06",
+    "source": {
+      "title": "Contoh Asesmen Portofolio",
+      "filename": "ASM-PORTOFOLIO.pdf",
+      "total_pdf_pages": 1,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1108,
+        "atom_ids": [
+          "ASM-PORTOFOLIO-P01-A001",
+          "ASM-PORTOFOLIO-P01-A002"
+        ],
+        "atom_count": 2,
+        "page_synthesis": "Berikut contoh rubrik penilaian portofolio: No Nama Peserta Didik Tugas Skor Tersimpan lengkap,benar, tepat waktu Tersimpan, kurang lengkap, sebagian benar, tepat waktu Tersimpan, sebagian besar salah, kurang lengkap. Tidak tepat waktu Ters"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "ASM-PORTOFOLIO-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "Berikut contoh rubrik penilaian portofolio: No Nama Peserta Didik Tugas Skor Tersimpan lengkap,benar, tepat waktu Tersimpan, kurang lengkap, sebagian benar, tepat waktu Tersimpan, sebagian besar salah, kurang lengkap. Tidak tepat waktu Tersimpan, salah, kurang lengkap, tidak dikumpulkan tepat waktu Tidak tersimpan, tidak pernah mengumpulkan tugas. 1 dst No Kriteria yang dinilai Skor Maksimal 1 Peserta didik menyimpan semua tugas yang telah dikerjakan dengan lengkap, dan tugas dikerjakan dengan benar, serta dikumpulkan tepat waktu 1 2 Peserta didik menyimpan tugas-tugas yang telah dikerjakan, dan sebagian besar benar tapi kurang lengkap, serta dikumpulkan tepat waktu 2 3 Peserta didik menyimpan tugas-tugas"
+      },
+      {
+        "atom_id": "ASM-PORTOFOLIO-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "page": 1,
+        "section": "Pembukaan",
+        "statement": "yang telah dikerjakan, namun sebagian besar salah, kurang lengkap, dan tidak dikumpulkan tepat waktu 3 4 Peserta didik menyimpan tugas-tugas yang telah dikerjakan, namun tugas yang dikerjakan salah, dan kurang lengkap, serta tidak dikumpulkan tepat waktu 4 5 Peserta didik tidak menyimpan satu pun tugas-tugas yang diberikan karena tidak pernah mengumpulkan tugas 5 Rubrik Penilaian Portofolio"
+      }
+    ],
+    "relations": [],
+    "validation": {
+      "total_pages_extracted": 1,
+      "total_atoms": 2,
+      "total_relations": 0,
+      "extractor": "pdfjs-dist canonical atomic extractor v1.0"
+    }
+  }
+}

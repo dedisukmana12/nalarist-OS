@@ -16,7 +16,9 @@ function check(string $name, bool $cond): void {
 }
 
 $manifest = $loader->manifest();
-check('manifest loaded with 55 files', count($manifest['files'] ?? []) === 55);
+check('manifest loaded with 70 files', count($manifest['files'] ?? []) === 70);
+check('extracted Permendikdasmen 26/2025 atomic KB has atoms', count($loader->loadJson('01-regulasi/Permendikdasmen_26_2025_Standar_Pengelolaan_Atomic.json')['knowledge_base']['atoms'] ?? []) > 50);
+check('extracted CP Fisika Fase F atomic KB has atoms', count($loader->loadJson('02-cp-tp-atp/KB_Fisika_Fase_F_Atomic.json')['knowledge_base']['atoms'] ?? []) > 10);
 check('kko_bloom.json loads non-empty array', !empty($loader->kkoBloom()));
 check('metodologi_panca_cinta.json loads non-empty array', !empty($loader->pancaCinta()));
 check('cp-rag-database-v2.1.json loads non-empty array', !empty($loader->cpRagDatabase()));
