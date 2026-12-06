@@ -64,7 +64,10 @@ interface LandingPackage extends SaasLeadPackage {
 }
 type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[]}
 
+const DEMO_AUTH_URL = String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth')
+
 export default function SaasLandingPage() {
+
   const [legal, setLegal] = useState<'privacy' | 'terms' | 'portability' | null>(null)
   const [previewRole, setPreviewRole] = useState(rolePreviews[0].id)
   const [annualPricing, setAnnualPricing] = useState(false)
@@ -135,7 +138,7 @@ export default function SaasLandingPage() {
             </nav>
             <div className="hidden shrink-0 items-center gap-2 sm:flex">
               <a href="/app/public/mitra" className="rounded-lg border border-teal-500/50 px-3 py-2 text-sm font-semibold text-teal-300 transition hover:bg-teal-950/40">Portal &amp; Daftar Mitra</a>
-              <a href="https://demo.nalarist-os.duckdns.org/auth" className="rounded-lg border border-slate-500 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Coba Tampilan Demo</a>
+              <a href={DEMO_AUTH_URL} className="rounded-lg border border-slate-500 px-3 py-2 text-sm font-semibold text-slate-200 transition hover:bg-white/10">Coba Tampilan Demo</a>
               <a href="#demo-form" className="rounded-lg bg-teal-nos px-3 py-2 text-sm font-bold text-white transition hover:bg-emerald-nos">Jadwalkan Demo Gratis</a>
             </div>
           </div>
@@ -144,7 +147,7 @@ export default function SaasLandingPage() {
           </nav>
           <div className="mt-2 flex gap-2 sm:hidden">
             <a href="/app/public/mitra" className="flex-1 rounded-lg border border-teal-500/50 px-2 py-2 text-center text-xs font-semibold text-teal-300">Daftar Mitra</a>
-            <a href="https://demo.nalarist-os.duckdns.org/auth" className="flex-1 rounded-lg border border-slate-500 px-2 py-2 text-center text-xs font-semibold text-slate-200">Demo</a>
+            <a href={DEMO_AUTH_URL} className="flex-1 rounded-lg border border-slate-500 px-2 py-2 text-center text-xs font-semibold text-slate-200">Demo</a>
             <a href="#demo-form" className="flex-1 rounded-lg bg-teal-nos px-2 py-2 text-center text-xs font-bold text-white">Jadwalkan Demo</a>
           </div>
         </div>
@@ -162,7 +165,7 @@ export default function SaasLandingPage() {
                 <div className="mt-7 flex flex-wrap gap-3">
                   <a href="#demo-form" className="inline-flex items-center gap-2 rounded-xl bg-teal-nos px-5 py-3 text-sm font-extrabold text-white transition hover:bg-emerald-nos">Jadwalkan Demo Gratis <ArrowRight size={16} /></a>
                   <a href={whatsappUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Tanya via WhatsApp</a>
-                  <a href="https://demo.nalarist-os.duckdns.org/auth" className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Coba Tampilan Demo</a>
+                  <a href={DEMO_AUTH_URL} className="inline-flex items-center gap-2 rounded-xl border border-white/30 px-5 py-3 text-sm font-bold text-white transition hover:bg-white/10">Coba Tampilan Demo</a>
                 </div>
                 <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
                   <span><strong className="text-white">{data.stats.modules}+</strong> modul terintegrasi</span>

@@ -148,7 +148,7 @@ export default function SaasOwnerPage(){
             </div>}
           </div>
         </Card>
-        <div className="mt-6 text-center text-xs text-slate-400"><p>Demo sekolah: <a href="https://demo.nalarist-os.duckdns.org/auth" className="font-semibold text-teal-nos hover:underline">demo.nalarist-os.duckdns.org</a></p><p className="mt-2"><a href="https://nalarist-os.duckdns.org/app/public/landing" className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p></div>
+        <div className="mt-6 text-center text-xs text-slate-400"><p>Demo sekolah: <a href={String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth')} className="font-semibold text-teal-nos hover:underline">{String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth').replace(/^https?:\/\//, '').replace(/\/auth$/, '')}</a></p><p className="mt-2"><a href={String(import.meta.env.VITE_PLATFORM_URL || 'https://nalarist-os.duckdns.org') + '/app/public/landing'} className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p></div>
       </div>
     </main>
   }

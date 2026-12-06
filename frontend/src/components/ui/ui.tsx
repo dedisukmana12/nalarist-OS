@@ -144,3 +144,28 @@ export function PageHeader({ title, description, actions }: {
     </div>
   )
 }
+
+export function FormField({ label, error, hint, children }: {
+  label: React.ReactNode
+  error?: string
+  hint?: string
+  children: React.ReactNode
+}) {
+  return (
+    <label className="block space-y-1 text-xs">
+      <span className="font-semibold">{label}</span>
+      {children}
+      {hint && !error && <p className="text-[11px] text-[var(--muted)]">{hint}</p>}
+      {error && <p className="text-[11px] font-medium text-red-600 dark:text-red-400">{error}</p>}
+    </label>
+  )
+}
+
+export function QueryError({ message, onRetry }: { message?: string; onRetry?: () => void }) {
+  return (
+    <Card className="flex flex-wrap items-center justify-between gap-3 border-red-500/30 bg-red-500/5 p-4 text-sm text-red-700 dark:text-red-300">
+      <span>{message || 'Gagal memuat data.'}</span>
+      {onRetry && <Button size="sm" variant="outline" onClick={onRetry}>Coba Lagi</Button>}
+    </Card>
+  )
+}

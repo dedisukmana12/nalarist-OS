@@ -25,6 +25,11 @@ export interface Terminology {
   narrative_report: string | null
 }
 
+export function isKemenagSchool(networkPreset?: string | null, jenjang?: string | null): boolean {
+  if ((networkPreset || '').toLowerCase().includes('kemenag')) return true
+  return ['mi', 'mts', 'ma'].includes((jenjang || '').toLowerCase())
+}
+
 export function terminologyFor(jenjang: string, network: string): Terminology {
   const level = (Object.keys(jenjangOptions) as Jenjang[]).includes(jenjang as Jenjang) ? jenjang as Jenjang : 'sd'
   const preset = (Object.keys(networkOptions) as NetworkPreset[]).includes(network as NetworkPreset) ? network as NetworkPreset : 'umum'
