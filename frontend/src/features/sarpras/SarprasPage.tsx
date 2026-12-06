@@ -282,6 +282,16 @@ export default function SarprasPage() {
           <label className="space-y-1 text-xs font-semibold"><span>Nama Peminjam *</span><Input required minLength={2} value={String(forms.peminjaman.peminjam_nama ?? '')} onChange={(event) => setField('peminjaman', 'peminjam_nama', event.target.value)} /></label>
           <label className="space-y-1 text-xs font-semibold"><span>Keperluan *</span><Textarea required minLength={3} rows={2} value={String(forms.peminjaman.keperluan ?? '')} onChange={(event) => setField('peminjaman', 'keperluan', event.target.value)} /></label>
           <div className="grid gap-3 sm:grid-cols-4"><label className="space-y-1 text-xs font-semibold"><span>Tgl Pinjam</span><Input type="date" value={String(forms.peminjaman.tanggal_pinjam ?? '')} onChange={(event) => setField('peminjaman', 'tanggal_pinjam', event.target.value)} /></label><label className="space-y-1 text-xs font-semibold"><span>Tgl Kembali</span><Input type="date" value={String(forms.peminjaman.tanggal_kembali ?? '')} onChange={(event) => setField('peminjaman', 'tanggal_kembali', event.target.value)} /></label><label className="space-y-1 text-xs font-semibold"><span>Jumlah</span><Input type="number" min={1} value={Number(forms.peminjaman.jumlah ?? 1)} onChange={(event) => setField('peminjaman', 'jumlah', Number(event.target.value))} /></label><Select label="Status" value={forms.peminjaman.status ?? ''} onChange={(value) => setField('peminjaman', 'status', value)}><option value="diajukan">Diajukan</option><option value="dipinjam">Dipinjam</option><option value="dikembalikan">Dikembalikan</option></Select></div>
+          {forms.peminjaman.status === 'dikembalikan' && (
+            <div className="grid gap-3 rounded-xl border border-amber-500/30 bg-amber-500/5 p-3 sm:grid-cols-2">
+              <Select label="Kondisi Saat Kembali (otomatis buat tiket perawatan jika rusak)" value={forms.peminjaman.kondisi_kembali ?? 'baik'} onChange={(value) => setField('peminjaman', 'kondisi_kembali', value)}>
+                <option value="baik">Baik</option>
+                <option value="rusak_ringan">Rusak Ringan</option>
+                <option value="rusak_berat">Rusak Berat</option>
+              </Select>
+              <label className="space-y-1 text-xs font-semibold"><span>Catatan Pengembalian / Kerusakan</span><Input value={String(forms.peminjaman.catatan ?? '')} onChange={(event) => setField('peminjaman', 'catatan', event.target.value)} placeholder="Opsional" /></label>
+            </div>
+          )}
         </>}
         {activeResource === 'usulan' && <>
           <div className="grid gap-3 sm:grid-cols-2"><Select label="Jenis Usulan" value={forms.usulan.jenis ?? ''} onChange={(value) => setField('usulan', 'jenis', value)}><option value="pengadaan">Pengadaan</option><option value="penghapusan">Penghapusan Aset</option></Select><label className="space-y-1 text-xs font-semibold"><span>Nomor Dokumen</span><Input value={String(forms.usulan.nomor_dokumen ?? '')} onChange={(event) => setField('usulan', 'nomor_dokumen', event.target.value)} /></label></div>
