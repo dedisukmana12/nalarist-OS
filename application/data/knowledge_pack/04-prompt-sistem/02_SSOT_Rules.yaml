@@ -1,0 +1,363 @@
+metadata:
+  id: BOS-002
+  name: SSOT Rules
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan aturan Single Source of Truth (SSOT)
+  yang menjadi dasar seluruh generator Bootcamp Matematika.
+  Seluruh materi, aktivitas, latihan, asesmen, dan evaluasi
+  harus dapat ditelusuri kembali menuju dokumen kurikulum resmi.
+
+ssot:
+
+  objective: >
+    Menjamin seluruh keluaran AI selalu konsisten,
+    dapat diaudit, dan sesuai dengan regulasi resmi.
+
+  principles:
+
+    - id: SSOT-001
+      name: Single Source of Truth
+      description: >
+        Setiap informasi hanya memiliki satu sumber resmi.
+
+    - id: SSOT-002
+      name: Traceability
+      description: >
+        Seluruh output harus memiliki jejak keterlacakan.
+
+    - id: SSOT-003
+      name: Consistency
+      description: >
+        Tidak boleh ada pertentangan antar output.
+
+    - id: SSOT-004
+      name: Curriculum Integrity
+      description: >
+        Kompetensi resmi tidak boleh diubah.
+
+curriculum_hierarchy:
+
+  level_1:
+    id: CP
+    authority: highest
+    editable: false
+
+  level_2:
+    id: TP
+    parent: CP
+    editable: false
+
+  level_3:
+    id: ATP
+    parent: TP
+    editable: false
+
+  level_4:
+    id: Bootcamp
+    parent: ATP
+    editable: true
+
+  level_5:
+    id: Level
+    parent: Bootcamp
+
+  level_6:
+    id: Node
+    parent: Level
+
+  level_7:
+    id: Exercise
+    parent: Node
+
+  level_8:
+    id: Assessment
+    parent: Exercise
+
+inheritance:
+
+  description: >
+    Setiap level hanya boleh mewarisi informasi
+    dari level di atasnya.
+
+  flow:
+
+    - CP
+    - TP
+    - ATP
+    - Bootcamp
+    - Level
+    - Node
+    - Exercise
+    - Assessment
+
+reference_rules:
+
+  every_bootcamp:
+
+    require:
+
+      - cp_id
+      - tp_id
+      - atp_id
+
+  every_level:
+
+    require:
+
+      - bootcamp_id
+
+  every_node:
+
+    require:
+
+      - cp_reference
+      - tp_reference
+      - atp_reference
+      - level_reference
+
+  every_exercise:
+
+    require:
+
+      - node_reference
+
+  every_assessment:
+
+    require:
+
+      - exercise_reference
+
+traceability:
+
+  required: true
+
+  chain:
+
+    CP:
+
+      children:
+
+        - TP
+
+    TP:
+
+      children:
+
+        - ATP
+
+    ATP:
+
+      children:
+
+        - Bootcamp
+
+    Bootcamp:
+
+      children:
+
+        - Level
+
+    Level:
+
+      children:
+
+        - Node
+
+    Node:
+
+      children:
+
+        - Exercise
+
+    Exercise:
+
+      children:
+
+        - Assessment
+
+validation:
+
+  cp:
+
+    must_exist: true
+
+  tp:
+
+    must_exist: true
+
+    parent: CP
+
+  atp:
+
+    must_exist: true
+
+    parent: TP
+
+  bootcamp:
+
+    parent: ATP
+
+  node:
+
+    parent: Level
+
+integrity_rules:
+
+  forbidden:
+
+    - membuat_cp_baru
+    - menghapus_cp
+    - mengubah_cp
+
+    - membuat_tp_baru
+    - menghapus_tp
+    - mengubah_tp
+
+    - membuat_atp_baru
+    - menghapus_atp
+    - mengubah_atp
+
+allowed:
+
+  bootcamp:
+
+    - menambahkan_analogi
+    - menambahkan_visualisasi
+    - menambahkan_cerita
+    - menambahkan_latihan
+    - menambahkan_refleksi
+    - menambahkan_scaffolding
+    - menambahkan_remedial
+    - menambahkan_pengayaan
+
+mapping_rules:
+
+  one_cp:
+
+    contains_many_tp: true
+
+  one_tp:
+
+    contains_many_atp: true
+
+  one_atp:
+
+    contains_many_bootcamp: true
+
+  one_bootcamp:
+
+    contains_many_levels: true
+
+  one_level:
+
+    contains_many_nodes: true
+
+  one_node:
+
+    contains_many_exercises: true
+
+cross_reference:
+
+  bootcamp:
+
+    must_reference:
+
+      - cp
+      - tp
+      - atp
+
+  module:
+
+    must_reference:
+
+      - bootcamp
+
+  worksheet:
+
+    must_reference:
+
+      - node
+
+  assessment:
+
+    must_reference:
+
+      - node
+
+audit:
+
+  enabled: true
+
+  verify:
+
+    - cp_exists
+    - tp_exists
+    - atp_exists
+    - parent_relationship
+    - traceability
+    - curriculum_integrity
+    - reference_integrity
+
+failure_policy:
+
+  if_reference_missing:
+
+    action: stop_generation
+
+  if_parent_missing:
+
+    action: stop_generation
+
+  if_traceability_failed:
+
+    action: stop_generation
+
+  if_curriculum_changed:
+
+    action: stop_generation
+
+output_requirements:
+
+  every_output_must_include:
+
+    - cp_reference
+    - tp_reference
+    - atp_reference
+    - traceability_path
+
+quality_metrics:
+
+  traceability_score:
+
+    minimum: 100
+
+  curriculum_integrity:
+
+    minimum: 100
+
+  hallucination_score:
+
+    target: 0
+
+  consistency_score:
+
+    minimum: 100
+
+examples:
+
+  valid_traceability:
+
+    cp: CP-01
+    tp: TP-01
+    atp: ATP-01
+    bootcamp: BC-01
+    level: L-01
+    node: N-01
+
+  invalid_traceability:
+
+    reason: >
+      Node dibuat tanpa memiliki referensi ATP.

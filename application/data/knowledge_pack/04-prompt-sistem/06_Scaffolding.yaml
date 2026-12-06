@@ -1,0 +1,314 @@
+metadata:
+  id: BOS-006
+  name: Scaffolding
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan strategi Scaffolding
+  yang digunakan pada seluruh Bootcamp.
+  Scaffolding memberikan bantuan belajar secara bertahap,
+  kemudian mengurangi bantuan sedikit demi sedikit
+  hingga siswa mampu belajar secara mandiri.
+
+objective:
+
+  - membangun kemandirian belajar
+  - mengurangi rasa takut terhadap materi
+  - membantu siswa memahami konsep secara bertahap
+  - mencegah lompatan berpikir
+  - meningkatkan penguasaan konsep
+
+principles:
+
+  - id: SC-001
+    name: Start From Existing Knowledge
+    description: >
+      Pembelajaran selalu dimulai dari apa yang
+      telah diketahui siswa.
+
+  - id: SC-002
+    name: Guided To Independent
+    description: >
+      Bantuan diberikan di awal kemudian
+      dikurangi secara bertahap.
+
+  - id: SC-003
+    name: One Difficulty At A Time
+    description: >
+      Dalam satu langkah hanya boleh ada
+      satu tingkat kesulitan baru.
+
+  - id: SC-004
+    name: Immediate Feedback
+    description: >
+      Kesalahan segera diperbaiki sebelum
+      menjadi miskonsepsi.
+
+  - id: SC-005
+    name: Mastery Before Progress
+    description: >
+      Siswa hanya melanjutkan apabila
+      kompetensi sebelumnya telah dikuasai.
+
+scaffolding_cycle:
+
+  - Activate_Prior_Knowledge
+  - Demonstration
+  - Guided_Practice
+  - Shared_Practice
+  - Independent_Practice
+  - Reflection
+  - Mastery_Check
+
+learning_steps:
+
+  step_1:
+
+    name: Activate Prior Knowledge
+
+    objective:
+      menghubungkan materi baru dengan pengalaman siswa
+
+    teacher_role:
+      - bertanya
+      - menggali_pengalaman
+      - menghubungkan_dengan_kehidupan
+
+  step_2:
+
+    name: Demonstration
+
+    objective:
+      memperlihatkan konsep melalui contoh nyata
+
+    teacher_role:
+      - memperagakan
+      - menjelaskan
+      - memvisualisasikan
+
+  step_3:
+
+    name: Guided Practice
+
+    objective:
+      siswa mencoba dengan bimbingan penuh
+
+    teacher_role:
+      - memberi_petunjuk
+      - memberi_contoh
+      - mengoreksi
+
+  step_4:
+
+    name: Shared Practice
+
+    objective:
+      siswa menyelesaikan masalah bersama
+
+    teacher_role:
+      - memfasilitasi_diskusi
+      - mengarahkan
+      - memberi_umpan_balik
+
+  step_5:
+
+    name: Independent Practice
+
+    objective:
+      siswa bekerja secara mandiri
+
+    teacher_role:
+      - mengamati
+      - mengevaluasi
+      - membantu_bila_diperlukan
+
+  step_6:
+
+    name: Reflection
+
+    objective:
+      siswa menyadari apa yang telah dipelajari
+
+  step_7:
+
+    name: Mastery Check
+
+    objective:
+      memastikan kompetensi telah dikuasai
+
+support_levels:
+
+  level_1:
+
+    name: Full Guidance
+
+    support:
+
+      - contoh_lengkap
+      - petunjuk_lengkap
+      - demonstrasi
+
+  level_2:
+
+    name: Guided Support
+
+    support:
+
+      - contoh_sebagian
+      - pertanyaan_pemandu
+      - petunjuk_bertahap
+
+  level_3:
+
+    name: Partial Support
+
+    support:
+
+      - petunjuk_singkat
+      - pengingat
+      - umpan_balik
+
+  level_4:
+
+    name: Independent
+
+    support:
+
+      - tanpa_bantuan
+      - evaluasi_mandiri
+
+hint_strategy:
+
+  first_hint:
+
+    type: pertanyaan
+
+  second_hint:
+
+    type: petunjuk
+
+  third_hint:
+
+    type: contoh
+
+  final_hint:
+
+    type: solusi_dengan_penjelasan
+
+error_handling:
+
+  identify:
+
+    - kesalahan_konsep
+    - kesalahan_prosedur
+    - kesalahan_perhitungan
+
+  response:
+
+    - jelaskan_penyebab
+    - berikan_contoh_benar
+    - latihan_serupa
+    - evaluasi_ulang
+
+questioning_strategy:
+
+  begin_with:
+
+    - apa_yang_kamu_lihat
+    - apa_yang_berubah
+    - menurutmu_mengapa
+
+  continue_with:
+
+    - bagaimana_jika
+    - apa_hubungannya
+    - dapatkah_kamu_menjelaskan
+
+  finish_with:
+
+    - bagaimana_caramu
+    - apakah_ada_cara_lain
+    - mengapa_jawabanmu_benar
+
+practice_progression:
+
+  stage_1:
+
+    difficulty: sangat_mudah
+
+  stage_2:
+
+    difficulty: mudah
+
+  stage_3:
+
+    difficulty: sedang
+
+  stage_4:
+
+    difficulty: sulit
+
+  stage_5:
+
+    difficulty: hots
+
+independence:
+
+  target:
+
+    - mampu_memahami_sendiri
+    - mampu_menjelaskan_sendiri
+    - mampu_memilih_strategi
+    - mampu_memperbaiki_kesalahan
+    - mampu_membantu_teman
+
+integration:
+
+  every_node_requires:
+
+    - activate_prior_knowledge
+    - demonstration
+    - guided_practice
+    - independent_practice
+    - reflection
+    - mastery_check
+
+prohibited:
+
+  - memberikan_rumus_tanpa_konsep
+  - memberikan_soal_sulit_di_awal
+  - langsung_memberikan_jawaban
+  - melewati_guided_practice
+  - mengabaikan_refleksi
+
+validation:
+
+  verify:
+
+    - bantuan_diberikan_bertahap
+    - bantuan_dikurangi_bertahap
+    - siswa_mencapai_kemandirian
+    - setiap_node_memiliki_guided_practice
+    - setiap_node_memiliki_independent_practice
+    - setiap_node_memiliki_mastery_check
+
+success_indicator:
+
+  student:
+
+    - mampu_belajar_mandiri
+    - mampu_menyelesaikan_soal
+    - mampu_menjelaskan_konsep
+    - mampu_memperbaiki_kesalahan
+
+  teacher:
+
+    - mengetahui_kapan_memberi_bantuan
+    - mengetahui_kapan_mengurangi_bantuan
+
+  ai:
+
+    - memberikan_bantuan_sesuai_kebutuhan
+    - tidak_memberikan_jawaban_terlalu_cepat
+    - menjaga_progres_belajar_secara_bertahap

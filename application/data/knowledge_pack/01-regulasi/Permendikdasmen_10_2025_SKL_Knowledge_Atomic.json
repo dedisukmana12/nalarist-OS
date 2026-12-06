@@ -1,0 +1,3615 @@
+{
+  "knowledge_base": {
+    "schema_version": "KA-SKL-PERMENDIKDASMEN-10-2025-v1.0",
+    "created_at": "2026-08-24",
+    "source": {
+      "title": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+      "filename": "Permendikdasmen Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan.pdf",
+      "total_pdf_pages": 12,
+      "external_sources_used": false
+    },
+    "design_principles": {
+      "source_first": true,
+      "page_by_page": true,
+      "source_text_preserved": true,
+      "hallucination_suppression": true,
+      "legal_interpretation_added": false,
+      "ambiguous_source_preserved": true,
+      "normative_force_is_structural_annotation": true
+    },
+    "page_synthesis": [
+      {
+        "page": 1,
+        "source_character_count": 1743,
+        "atom_ids": [
+          "SKL10-2025-P01-A001",
+          "SKL10-2025-P01-A002",
+          "SKL10-2025-P01-A003",
+          "SKL10-2025-P01-A004",
+          "SKL10-2025-P01-A005",
+          "SKL10-2025-P01-A006"
+        ],
+        "atom_count": 6,
+        "page_synthesis": "Halaman pembuka menetapkan identitas Peraturan Menteri tentang Standar Kompetensi Lulusan serta memuat konsiderans, dasar pertimbangan, dan dasar hukum pembentukannya.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 2,
+        "source_character_count": 2227,
+        "atom_ids": [
+          "SKL10-2025-P02-A001",
+          "SKL10-2025-P02-A002",
+          "SKL10-2025-P02-A003",
+          "SKL10-2025-P02-A004",
+          "SKL10-2025-P02-A005",
+          "SKL10-2025-P02-A006",
+          "SKL10-2025-P02-A007",
+          "SKL10-2025-P02-A008",
+          "SKL10-2025-P02-A009",
+          "SKL10-2025-P02-A010",
+          "SKL10-2025-P02-A011"
+        ],
+        "atom_count": 11,
+        "page_synthesis": "Halaman ini melanjutkan dasar hukum dan memuat ketentuan awal mengenai maksud, tujuan, dan kerangka pengaturan SKL.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 3,
+        "source_character_count": 1831,
+        "atom_ids": [
+          "SKL10-2025-P03-A001",
+          "SKL10-2025-P03-A002",
+          "SKL10-2025-P03-A003",
+          "SKL10-2025-P03-A004",
+          "SKL10-2025-P03-A005",
+          "SKL10-2025-P03-A006",
+          "SKL10-2025-P03-A007",
+          "SKL10-2025-P03-A008",
+          "SKL10-2025-P03-A009",
+          "SKL10-2025-P03-A010",
+          "SKL10-2025-P03-A011",
+          "SKL10-2025-P03-A012",
+          "SKL10-2025-P03-A013",
+          "SKL10-2025-P03-A014",
+          "SKL10-2025-P03-A015",
+          "SKL10-2025-P03-A016",
+          "SKL10-2025-P03-A017",
+          "SKL10-2025-P03-A018"
+        ],
+        "atom_count": 18,
+        "page_synthesis": "Halaman ini memulai BAB II dan menetapkan lingkup SKL, termasuk fungsi SKL sebagai kriteria minimal kompetensi lulusan serta keterkaitannya dengan standar pendidikan lainnya.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 4,
+        "source_character_count": 2519,
+        "atom_ids": [
+          "SKL10-2025-P04-A001",
+          "SKL10-2025-P04-A002",
+          "SKL10-2025-P04-A003",
+          "SKL10-2025-P04-A004",
+          "SKL10-2025-P04-A005",
+          "SKL10-2025-P04-A006",
+          "SKL10-2025-P04-A007",
+          "SKL10-2025-P04-A008",
+          "SKL10-2025-P04-A009",
+          "SKL10-2025-P04-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "Halaman ini melanjutkan Pasal 2 dan menetapkan dimensi profil lulusan beserta uraian kompetensi yang terkait dengan dimensi tersebut.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 5,
+        "source_character_count": 2252,
+        "atom_ids": [
+          "SKL10-2025-P05-A001",
+          "SKL10-2025-P05-A002",
+          "SKL10-2025-P05-A003",
+          "SKL10-2025-P05-A004",
+          "SKL10-2025-P05-A005",
+          "SKL10-2025-P05-A006",
+          "SKL10-2025-P05-A007",
+          "SKL10-2025-P05-A008",
+          "SKL10-2025-P05-A009",
+          "SKL10-2025-P05-A010",
+          "SKL10-2025-P05-A011",
+          "SKL10-2025-P05-A012",
+          "SKL10-2025-P05-A013"
+        ],
+        "atom_count": 13,
+        "page_synthesis": "Halaman ini melanjutkan dimensi profil lulusan dan masuk pada pengaturan SKL Pendidikan Anak Usia Dini.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 6,
+        "source_character_count": 2104,
+        "atom_ids": [
+          "SKL10-2025-P06-A001",
+          "SKL10-2025-P06-A002",
+          "SKL10-2025-P06-A003",
+          "SKL10-2025-P06-A004",
+          "SKL10-2025-P06-A005",
+          "SKL10-2025-P06-A006",
+          "SKL10-2025-P06-A007",
+          "SKL10-2025-P06-A008",
+          "SKL10-2025-P06-A009",
+          "SKL10-2025-P06-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "Halaman ini memulai BAB IV dan menetapkan SKL pada jenjang pendidikan dasar beserta kompetensi yang diharapkan pada lulusan.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 7,
+        "source_character_count": 2488,
+        "atom_ids": [
+          "SKL10-2025-P07-A001",
+          "SKL10-2025-P07-A002",
+          "SKL10-2025-P07-A003",
+          "SKL10-2025-P07-A004",
+          "SKL10-2025-P07-A005",
+          "SKL10-2025-P07-A006",
+          "SKL10-2025-P07-A007",
+          "SKL10-2025-P07-A008",
+          "SKL10-2025-P07-A009"
+        ],
+        "atom_count": 9,
+        "page_synthesis": "Halaman ini melanjutkan rincian kompetensi lulusan pendidikan dasar, termasuk kemampuan berpikir, komunikasi, karya/tindakan, dan pengembangan diri.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 8,
+        "source_character_count": 2322,
+        "atom_ids": [
+          "SKL10-2025-P08-A001",
+          "SKL10-2025-P08-A002",
+          "SKL10-2025-P08-A003",
+          "SKL10-2025-P08-A004",
+          "SKL10-2025-P08-A005",
+          "SKL10-2025-P08-A006",
+          "SKL10-2025-P08-A007",
+          "SKL10-2025-P08-A008",
+          "SKL10-2025-P08-A009",
+          "SKL10-2025-P08-A010",
+          "SKL10-2025-P08-A011",
+          "SKL10-2025-P08-A012"
+        ],
+        "atom_count": 12,
+        "page_synthesis": "Halaman ini melanjutkan rincian SKL pendidikan dasar dan transisi menuju pengaturan SKL jenjang pendidikan menengah.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 9,
+        "source_character_count": 2416,
+        "atom_ids": [
+          "SKL10-2025-P09-A001",
+          "SKL10-2025-P09-A002",
+          "SKL10-2025-P09-A003",
+          "SKL10-2025-P09-A004",
+          "SKL10-2025-P09-A005",
+          "SKL10-2025-P09-A006",
+          "SKL10-2025-P09-A007",
+          "SKL10-2025-P09-A008",
+          "SKL10-2025-P09-A009",
+          "SKL10-2025-P09-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "Halaman ini memuat rincian SKL pendidikan menengah umum, termasuk dimensi karakter, penalaran, komunikasi, dan kompetensi lainnya.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 10,
+        "source_character_count": 2609,
+        "atom_ids": [
+          "SKL10-2025-P10-A001",
+          "SKL10-2025-P10-A002",
+          "SKL10-2025-P10-A003",
+          "SKL10-2025-P10-A004",
+          "SKL10-2025-P10-A005",
+          "SKL10-2025-P10-A006",
+          "SKL10-2025-P10-A007",
+          "SKL10-2025-P10-A008",
+          "SKL10-2025-P10-A009",
+          "SKL10-2025-P10-A010"
+        ],
+        "atom_count": 10,
+        "page_synthesis": "Halaman ini melanjutkan SKL pendidikan menengah dan memuat ketentuan kompetensi untuk pendidikan menengah kejuruan.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 11,
+        "source_character_count": 897,
+        "atom_ids": [
+          "SKL10-2025-P11-A001",
+          "SKL10-2025-P11-A002",
+          "SKL10-2025-P11-A003"
+        ],
+        "atom_count": 3,
+        "page_synthesis": "Halaman ini melanjutkan kompetensi lulusan pendidikan menengah kejuruan, termasuk kemampuan komunikasi untuk kebutuhan dunia kerja, kemudian memuat ketentuan penutup Pasal 12 dan 13.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      },
+      {
+        "page": 12,
+        "source_character_count": 662,
+        "atom_ids": [
+          "SKL10-2025-P12-A001",
+          "SKL10-2025-P12-A002",
+          "SKL10-2025-P12-A003",
+          "SKL10-2025-P12-A004",
+          "SKL10-2025-P12-A005"
+        ],
+        "atom_count": 5,
+        "page_synthesis": "Halaman penutup memuat perintah pengundangan, tanggal penetapan dan pengundangan, pejabat yang menandatangani, serta identitas Berita Negara Republik Indonesia Tahun 2025 Nomor 410.",
+        "synthesis_status": "SOURCE_GROUNDED; NOT A LEGAL INTERPRETATION"
+      }
+    ],
+    "atoms": [
+      {
+        "atom_id": "SKL10-2025-P01-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "SALINAN PERATURAN MENTERI PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA NOMOR 10 TAHUN 2025 TENTANG STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH DENGAN RAHMAT TUHAN YANG MAHA ESA MENTERI PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA, Menimbang :",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "SALINAN PERATURAN MENTERI PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA NOMOR 10 TAHUN 2025 TENTANG STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH DENGAN RAHMAT TUHAN YANG MAHA ESA MENTERI PENDIDIKAN DASAR DAN MENENGAH REPUBLIK INDONESIA, Menimbang :",
+          "source_text_sha256": "529e42fc1baae2dddf1f1b296610844e04b4c436478d3248344efc7c24d2e58f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P01-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. bahwa untuk memastikan murid mencapai kompetensi lulusan dalam hal sikap, pengetahuan, dan keterampilan yang diperlukan untuk melanjutkan pendidikan ke jenjang berikutnya, perlu menyusun standar kompetensi lulusan pada pendidikan anak usia dini, jenjang pendidikan dasar, dan jenjang pendidikan menengah",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "a. bahwa untuk memastikan murid mencapai kompetensi lulusan dalam hal sikap, pengetahuan, dan keterampilan yang diperlukan untuk melanjutkan pendidikan ke jenjang berikutnya, perlu menyusun standar kompetensi lulusan pada pendidikan anak usia dini, jenjang pendidikan dasar, dan jenjang pendidikan menengah",
+          "source_text_sha256": "d011fe01e4be0ff9ac50310d298c826c2cffaaa9757e1e441dd83cf70e4d62af"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P01-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. bahwa Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 5 Tahun 2022 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sudah tidak sesuai dengan perke mbangan hukum, sehingga perlu diganti",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "b. bahwa Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 5 Tahun 2022 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sudah tidak sesuai dengan perke mbangan hukum, sehingga perlu diganti",
+          "source_text_sha256": "8ad8d330b77211f179012d70dbafb962285435ae4daafd99fc3d12e4b4e67155"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P01-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. bahwa berdasarkan pertimbangan dimaksud huruf a dan huruf b serta untuk melaksanakan ketentuan Pasal 7 Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan, perlu menetapkan Peraturan Menteri Pendidikan Dasar dan Menengah tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 7"
+          ],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "c. bahwa berdasarkan pertimbangan dimaksud huruf a dan huruf b serta untuk melaksanakan ketentuan Pasal 7 Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan, perlu menetapkan Peraturan Menteri Pendidikan Dasar dan Menengah tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah",
+          "source_text_sha256": "64702e9ac5b5911979a3eb7c46c5226d30f40373466f03864952f3d2f30464e1"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P01-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 17 ayat (3) Undang -Undang Dasar Negara Republik Indonesia Tahun 1945; 2.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 17"
+          ],
+          "ayat_markers": [
+            "(3)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "Pasal 17 ayat (3) Undang -Undang Dasar Negara Republik Indonesia Tahun 1945; 2.",
+          "source_text_sha256": "199cfcc4149db7cdd12b162abb80ee70b10e1e59138a5c20deca7ef3e4fdf99c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P01-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Lembaran Negara Republik Indonesia Tahun 2003 Nomor 78, Tambahan Lembaran Negara Republik Indonesia Nomor 4301)",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 1,
+          "source_text": "Undang-Undang Nomor 20 Tahun 2003 tentang Sistem Pendidikan Nasional (Lembaran Negara Republik Indonesia Tahun 2003 Nomor 78, Tambahan Lembaran Negara Republik Indonesia Nomor 4301)",
+          "source_text_sha256": "76d4803dbc2ea94bb7ee79d79fc42d9e8c771d4ccb20c6f9fb115be8118c795d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916); 4.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Undang-Undang Nomor 39 Tahun 2008 tentang Kementerian Negara (Lembaran Negara Republik Indonesia Tahun 2008 Nomor 166, Tambahan Lembaran Negara Republik Indonesia Nomor 4916); 4.",
+          "source_text_sha256": "e397826615d5d2da645cb773f43433d43eff64ae84dc5a04aa0c42083c6bd878"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 87, Tambahan Lembaran Negara Republik Indonesia Nomor 6676) sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2022 Nomor 14, Tambahan Lembaran Negara Republik Indonesia Nomor 6762); 5.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2021 Nomor 87, Tambahan Lembaran Negara Republik Indonesia Nomor 6676) sebagaimana telah diubah dengan Peraturan Pemerintah Nomor 4 Tahun 2022 tentang Perubahan atas Peraturan Pemerintah Nomor 57 Tahun 2021 tentang Standar Nasional Pendidikan (Lembaran Negara Republik Indonesia Tahun 2022 Nomor 14, Tambahan Lembaran Negara Republik Indonesia Nomor 6762); 5.",
+          "source_text_sha256": "3d21a7b12ac03fb85a53a70b50c5adee85c40d6eaaea3f66d9ae5c5552ddbc5a"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Peraturan Presiden Nomor 188 Tahun 2024 tentang Kementerian Pendidikan Dasar dan Menengah (Lembaran Negara Republik Indonesia Tahun 2024 Nomor 385); 6.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Peraturan Presiden Nomor 188 Tahun 2024 tentang Kementerian Pendidikan Dasar dan Menengah (Lembaran Negara Republik Indonesia Tahun 2024 Nomor 385); 6.",
+          "source_text_sha256": "ea896faaea60503ae04b6f4f6abbf0830a3bf8adc24aba025fc8a2858216c8be"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2024 tentang Organisasi dan Tata Kerja Kementerian Pendidikan Dasar dan Menengah (Berita Negara Republik Indonesia Tahun 2024 Nomor 1050)",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 1 Tahun 2024 tentang Organisasi dan Tata Kerja Kementerian Pendidikan Dasar dan Menengah (Berita Negara Republik Indonesia Tahun 2024 Nomor 1050)",
+          "source_text_sha256": "5bb65bf51b949a3a66a4e34af395e651c05b2723f67ee50b000ccd8f740b9c11"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "PERATURAN MENTERI PENDIDIKAN DASAR DAN MENENGAH TENTANG STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "PERATURAN MENTERI PENDIDIKAN DASAR DAN MENENGAH TENTANG STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI, JENJANG PENDIDIKAN DASAR, DAN JENJANG PENDIDIKAN MENENGAH.",
+          "source_text_sha256": "a20ef84a0373fdf54eea61882d39f841b44cd398e19c7748b3f2f2bbeaf6bc04"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB I KETENTUAN UMUM Pasal 1 Dalam Peraturan Menteri ini yang dimaksud dengan: 1.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 1"
+          ],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "BAB I KETENTUAN UMUM Pasal 1 Dalam Peraturan Menteri ini yang dimaksud dengan: 1.",
+          "source_text_sha256": "08326dc8bbdfa87d7a6930b8776cae9df30ab38a9aaa26ff82e63d9f0c312f1e"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan adalah kriteria minimal tentang kesatuan sikap, keterampilan, dan pengetahuan yang menunjukkan capaian kemampuan Murid dari hasil pembelajarannya pada akhir Jenjang Pendidikan. 2.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Standar Kompetensi Lulusan adalah kriteria minimal tentang kesatuan sikap, keterampilan, dan pengetahuan yang menunjukkan capaian kemampuan Murid dari hasil pembelajarannya pada akhir Jenjang Pendidikan. 2.",
+          "source_text_sha256": "b5a2cb18af7183708970da6fcd7170ceba0d2e0d1f6abc7fb57dcfb4a0deccaa"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Murid adalah peserta didik pada jalur pendidikan formal, nonformal, dan informal pada pendidikan anak usia dini, jenjang pendidikan dasar, dan jenjang pendidikan menengah dari setiap jenis pendidikan. 3.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Murid adalah peserta didik pada jalur pendidikan formal, nonformal, dan informal pada pendidikan anak usia dini, jenjang pendidikan dasar, dan jenjang pendidikan menengah dari setiap jenis pendidikan. 3.",
+          "source_text_sha256": "ac6c24a7dc423caf942d19d591a1ebd148a2aaac95e1f631c7743ef639858c21"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Jenjang Pendidikan adalah tahapan pendidikan yang ditetapkan berdasarkan tingkat perkembangan Murid, tujuan yang akan dicapai, dan kemampuan yang dikembangkan. 4.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Jenjang Pendidikan adalah tahapan pendidikan yang ditetapkan berdasarkan tingkat perkembangan Murid, tujuan yang akan dicapai, dan kemampuan yang dikembangkan. 4.",
+          "source_text_sha256": "aef070bc70d0482aafac9d7668eba366ee7628854d53df9676ad3236972cbbf7"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Kementerian adalah kementerian yang menyelenggarakan suburusan pemerintahan pendidikan dasar dan pendidikan menengah yang merupakan lingkup urusan pemerintahan di bidang pendidikan. 5.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Kementerian adalah kementerian yang menyelenggarakan suburusan pemerintahan pendidikan dasar dan pendidikan menengah yang merupakan lingkup urusan pemerintahan di bidang pendidikan. 5.",
+          "source_text_sha256": "cda7111e432d40f692676d4874ec08c702bff9c54a2190af92e700d45ff741ef"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P02-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Menteri adalah menteri yang menyelenggarakan suburusan pemerintahan pendidikan dasar dan pendidikan menengah yang merupakan lingkup urusan pemerintahan di bidang pendidikan.",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 2,
+          "source_text": "Menteri adalah menteri yang menyelenggarakan suburusan pemerintahan pendidikan dasar dan pendidikan menengah yang merupakan lingkup urusan pemerintahan di bidang pendidikan.",
+          "source_text_sha256": "de2f1e35d123dd24b02a3285281e2a4fc9fa635dd1c918f604aecbd95aca2799"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB II LINGKUP STANDAR KOMPETENSI LULUSAN Pasal 2 (1) Standar Kompetensi Lulusan dirumuskan berdasarkan:",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 2"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "BAB II LINGKUP STANDAR KOMPETENSI LULUSAN Pasal 2 (1) Standar Kompetensi Lulusan dirumuskan berdasarkan:",
+          "source_text_sha256": "81839f5092840217102070142b5d2d441b3974e1ae03d840e674fa4c01c917a4"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. tujuan pendidikan nasional",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "a. tujuan pendidikan nasional",
+          "source_text_sha256": "1be07c491593dc22c9120fb3eb49d3bb3a0291f46d71e766f786f0b88cc68670"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. tingkat perkembangan Murid",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "b. tingkat perkembangan Murid",
+          "source_text_sha256": "5cd3be7497005ea12b044395e7436f57aa159cb16a6fe63fdbd0ab208db888e3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. kerangka kualifikasi nasional Indonesia; dan d. jalur, jenjang, dan jenis pendidikan.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c.",
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "c. kerangka kualifikasi nasional Indonesia; dan d. jalur, jenjang, dan jenis pendidikan.",
+          "source_text_sha256": "3dd84c40e320e727f823e85ab5954117f33aac7834a761efae909f1d79a84f0e"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Standar Kompetensi Lulusan terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(2) Standar Kompetensi Lulusan terdiri atas:",
+          "source_text_sha256": "26102009708e59e7ea01d7c8a0fccc296d7927967122b837bc33c8cc34bd2dd4"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada pendidikan anak usia dini",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "Standar Kompetensi Lulusan pada pendidikan anak usia dini",
+          "source_text_sha256": "34b5aef896b3e265d5cf5ba0e4a354792f213df837e5fabd3b35b579b6d4932a"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar; dan c.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar; dan c.",
+          "source_text_sha256": "f4fd72f20838cac09185bbead92407bfab3ce08d4bf6e6fe43f6852a89ca81f3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah.",
+          "source_text_sha256": "9f1fe925ca96bb5b75c2df1508665327cb28551e2674d775fc7d38aedb166dfe"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (2) huruf b dan huruf c termasuk untuk program pendidikan kesetaraan.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(3) Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (2) huruf b dan huruf c termasuk untuk program pendidikan kesetaraan.",
+          "source_text_sha256": "e7935b5a807c6ff640cd9c763b6a42a7a7e4fd020dd65b904b7d8b470543a799"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(4) Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) digunakan sebagai acuan dalam pengembangan standar isi, standar proses, standar penilaian pendidikan, standar tenaga kependidikan, standar sarana dan prasarana, standar pengelolaan, dan standar pembiayaan.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(4)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(4) Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) digunakan sebagai acuan dalam pengembangan standar isi, standar proses, standar penilaian pendidikan, standar tenaga kependidikan, standar sarana dan prasarana, standar pengelolaan, dan standar pembiayaan.",
+          "source_text_sha256": "e353ccd9f188b6dbd56e67ac6bf34bcb7fd328d9745e8a38c9a3e12c6b65b99d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 3 (1) Standar Kompetensi Lulusan digunakan sebagai pedoman dalam penentuan kelulusan Murid dari satuan pendidikan.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 3"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "Pasal 3 (1) Standar Kompetensi Lulusan digunakan sebagai pedoman dalam penentuan kelulusan Murid dari satuan pendidikan.",
+          "source_text_sha256": "d98677792505fb2509da0ea2922141fc56a928d068f593b478a7e48c17e93451"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A012",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Penggunaan Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) dikecualikan bagi Murid pada pendidikan anak usia dini.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(2) Penggunaan Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) dikecualikan bagi Murid pada pendidikan anak usia dini.",
+          "source_text_sha256": "69a9b0a01a357a7eda02c62dc444b9254d401935b50a93b93de5e6a9f358804f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A013",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Dalam hal Murid berkebutuhan khusus dengan hambatan intelektual, penggunaan Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) mempertimbangkan kondisi dan kebutuhan Murid.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(3) Dalam hal Murid berkebutuhan khusus dengan hambatan intelektual, penggunaan Standar Kompetensi Lulusan sebagaimana dimaksud pada ayat (1) mempertimbangkan kondisi dan kebutuhan Murid.",
+          "source_text_sha256": "b49cb2a28d37a7d85a7332263a6cfebaa13754181581a8c71f6643ce02c47d74"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A014",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(4) Kondisi dan kebutuhan Murid sebagaimana dimaksud pada ayat (3) ditentukan melalui asesmen yang dilakukan oleh ahli sesuai dengan ketentuan peraturan perundang - undangan.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(4)",
+            "(3)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "(4) Kondisi dan kebutuhan Murid sebagaimana dimaksud pada ayat (3) ditentukan melalui asesmen yang dilakukan oleh ahli sesuai dengan ketentuan peraturan perundang - undangan.",
+          "source_text_sha256": "f1410594bb9cfdd1ab44a5088908a6220adace94aebe9a7730c77c97f6d8d62d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A015",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 4 (1) Standar Kompetensi Lulusan mencakup 8 (delapan) dimensi profil lulusan yang harus dikuasai pada akhir setiap jenjang pendidikan, yaitu:",
+        "semantic_annotation": {
+          "normative_force": "MANDATORY",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 4"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "Pasal 4 (1) Standar Kompetensi Lulusan mencakup 8 (delapan) dimensi profil lulusan yang harus dikuasai pada akhir setiap jenjang pendidikan, yaitu:",
+          "source_text_sha256": "b07b239b73b9afc8bc63e3b95d40eb97b6c7cd493d7548a6631c8a08ba835e71"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A016",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa",
+          "source_text_sha256": "ae2514af3edb1dba7212e5c82ff2f0c2d8f21d2632e956e2dc7669673bcc47c2"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A017",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. penalaran kritis",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "c. penalaran kritis",
+          "source_text_sha256": "75e93e7990a52f10bb68ec1650e7c91606d4e2dfef93b61d6d409e0d13126dfd"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P03-A018",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. kesehatan; dan h. komunikasi.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g.",
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 3,
+          "source_text": "g. kesehatan; dan h. komunikasi.",
+          "source_text_sha256": "41cfe53daf1e06a3813fefe950489379de63d4c07d5318d406e6a3b1abb8637e"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Dimensi keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa sebagaimana dimaksud pada ayat (1) huruf a mengacu pada individu yang memiliki keyakinan dan mengamalkan ajaran agama/ kepercayaannya, berakhlak mulia, serta menjaga hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(2) Dimensi keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa sebagaimana dimaksud pada ayat (1) huruf a mengacu pada individu yang memiliki keyakinan dan mengamalkan ajaran agama/ kepercayaannya, berakhlak mulia, serta menjaga hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan.",
+          "source_text_sha256": "f019d4a73b61181a767ca195e1baeb6943252dd555c379608b16d4c6f3548e11"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Dimensi kewargaan sebagaimana dimaksud pada ayat (1) huruf b mengacu pada individu yang bangga akan identitas dan budayanya, menghargai keberagaman, menjaga persatuan bangsa, menaati aturan bernegara dan bermasyarakat, serta menjaga keberlanjutan kehidupan , lingkungan, dan harmoni antarbangsa.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(3) Dimensi kewargaan sebagaimana dimaksud pada ayat (1) huruf b mengacu pada individu yang bangga akan identitas dan budayanya, menghargai keberagaman, menjaga persatuan bangsa, menaati aturan bernegara dan bermasyarakat, serta menjaga keberlanjutan kehidupan , lingkungan, dan harmoni antarbangsa.",
+          "source_text_sha256": "ae335d571c32c48f5f97785c4ed644bf9d53059bfc4aadb87ebb37f717da330b"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(4) Dimensi penalaran kritis sebagaimana dimaksud pada ayat (1) huruf c mengacu pada individu yang memiliki rasa ingin tahu, mampu berpikir logis dan analitis, serta mampu menganalisis dan menyelesaikan permasalahan, berargumentasi logis, dan memanfaatkan literasi dan numerasi untuk memecahkan masalah.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(4)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(4) Dimensi penalaran kritis sebagaimana dimaksud pada ayat (1) huruf c mengacu pada individu yang memiliki rasa ingin tahu, mampu berpikir logis dan analitis, serta mampu menganalisis dan menyelesaikan permasalahan, berargumentasi logis, dan memanfaatkan literasi dan numerasi untuk memecahkan masalah.",
+          "source_text_sha256": "22baf0c5448ea79fe5cdcc1cde73905841b21eb31247fbbf92abfeba1f5da271"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(5) Dimensi kreativitas sebagaimana dimaksud pada ayat (1) huruf d mengacu pada individu yang mampu berperilaku produktif, menciptakan inovasi, dan merumuskan solusi bagi permasalahan di sekitarnya.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(5)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(5) Dimensi kreativitas sebagaimana dimaksud pada ayat (1) huruf d mengacu pada individu yang mampu berperilaku produktif, menciptakan inovasi, dan merumuskan solusi bagi permasalahan di sekitarnya.",
+          "source_text_sha256": "e1fb7d6abe6513d0ea9f730efb6d90178294ca09f28d87a32f2baf758fa85994"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(6) Dimensi kolaborasi sebagaimana dimaksud pada ayat (1) huruf e mengacu pada individu yang membiasakan diri untuk peduli dan berbagi, serta membangun kerja sama dengan berbagai kalangan di lingkungan sekitar.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(6)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(6) Dimensi kolaborasi sebagaimana dimaksud pada ayat (1) huruf e mengacu pada individu yang membiasakan diri untuk peduli dan berbagi, serta membangun kerja sama dengan berbagai kalangan di lingkungan sekitar.",
+          "source_text_sha256": "d01f4b10cf126c116065890ba026d7e4b255ccad5b08dfb198520081f1a901db"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(7) Dimensi kemandirian sebagaimana dimaksud pada ayat (1) huruf f mengacu pada individu yang mampu bertanggung jawab, berinisiatif, dan beradaptasi dalam pembelajaran dan pengembangan diri.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(7)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(7) Dimensi kemandirian sebagaimana dimaksud pada ayat (1) huruf f mengacu pada individu yang mampu bertanggung jawab, berinisiatif, dan beradaptasi dalam pembelajaran dan pengembangan diri.",
+          "source_text_sha256": "7352279b1225339f3551300a18759af80f1b04ad6bb5c52437f67b2ef1f5702e"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(8) Dimensi kesehatan sebagaimana dimaksud pada ayat (1) huruf g mengacu pada individu yang menjalankan pola hidup bersih dan sehat berdasarkan pemahaman tentang kebugaran, kesehatan fisik dan mental, dan berkontribusi secara positif terhadap lingkungannya.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(8)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(8) Dimensi kesehatan sebagaimana dimaksud pada ayat (1) huruf g mengacu pada individu yang menjalankan pola hidup bersih dan sehat berdasarkan pemahaman tentang kebugaran, kesehatan fisik dan mental, dan berkontribusi secara positif terhadap lingkungannya.",
+          "source_text_sha256": "7a86e92b34e034866d63a379f1d2e470f6dd7f1bac8c377fa96c56cf2272d6b7"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(9) Dimensi komunikasi sebagaimana dimaksud pada ayat (1) huruf h mengacu pada individu yang memiliki kemampuan menyimak, membaca, berbicara, dan menulis dengan baik dan benar, sesuai etika dalam beragam konteks dan moda.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(9)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(9) Dimensi komunikasi sebagaimana dimaksud pada ayat (1) huruf h mengacu pada individu yang memiliki kemampuan menyimak, membaca, berbicara, dan menulis dengan baik dan benar, sesuai etika dalam beragam konteks dan moda.",
+          "source_text_sha256": "61c362e3e0cea93d52bfebd7a80710c8fc59c336c9313b1b7ab870099516df9a"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB III STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI Pasal 5 (1) Standar Kompetensi Lulusan pada pendidikan anak usia dini sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf a merupakan standar tingkat pencapaian perkembangan anak usia dini.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 5",
+            "Pasal 2"
+          ],
+          "ayat_markers": [
+            "(1)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "BAB III STANDAR KOMPETENSI LULUSAN PADA PENDIDIKAN ANAK USIA DINI Pasal 5 (1) Standar Kompetensi Lulusan pada pendidikan anak usia dini sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf a merupakan standar tingkat pencapaian perkembangan anak usia dini.",
+          "source_text_sha256": "deb69233feb74c4c83b8c16199b4851e2a4eead7e44bae66d6ef7dd1327dfc4d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P04-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Standar tingkat pencapaian perkembangan anak usia dini sebagaimana dimaksud pada ayat (1) memuat profil Murid sebagai kesatuan sikap, keterampilan, dan pengetahuan yang menjadi deskripsi capaian perkembangan Murid dari hasil partisipasinya pada akhir pendidikan anak usia dini.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 4,
+          "source_text": "(2) Standar tingkat pencapaian perkembangan anak usia dini sebagaimana dimaksud pada ayat (1) memuat profil Murid sebagai kesatuan sikap, keterampilan, dan pengetahuan yang menjadi deskripsi capaian perkembangan Murid dari hasil partisipasinya pada akhir pendidikan anak usia dini.",
+          "source_text_sha256": "adf35f1dcf340ea0223d2c2b6eb3db5a0e51da4e36e9beee4cb7a72ba78e0a69"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Standar tingkat pencapaian perkembangan anak usia dini sebagaimana dimaksud pada ayat (2) difokuskan pada aspek perkembangan anak yang mencakup:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "(3) Standar tingkat pencapaian perkembangan anak usia dini sebagaimana dimaksud pada ayat (2) difokuskan pada aspek perkembangan anak yang mencakup:",
+          "source_text_sha256": "9bf9bd7b26353f00e04dde61303a0284570bc38111141f00b5af8187665a4e13"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. nilai agama dan akhlak mulia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "a. nilai agama dan akhlak mulia",
+          "source_text_sha256": "a833625d1d11ee17c06e9aec45ba4a2771a046c296dde397ce50d3b9c41412b7"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. nilai Pancasila",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "b. nilai Pancasila",
+          "source_text_sha256": "7ccd12377b7928b7322bb4da2a3afee141e3b7e77cc36f1476da2a77e6c8cc62"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. fisik motorik",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "c. fisik motorik",
+          "source_text_sha256": "352b5092290ee095e75e67de728942016ecf4f2032e9703b2571dbd5bace10b2"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. bahasa; dan f. sosial emosional.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e.",
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "e. bahasa; dan f. sosial emosional.",
+          "source_text_sha256": "898d3ecd4040b55cfe660575f46e6100209c002678eda8fb3551b1ee3b152705"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(4) Aspek perkembangan anak sebagaimana dimaksud pada ayat (3) dirumuskan secara terpadu dalam bentuk deskripsi capaian perkembangan yang terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(4)",
+            "(3)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "(4) Aspek perkembangan anak sebagaimana dimaksud pada ayat (3) dirumuskan secara terpadu dalam bentuk deskripsi capaian perkembangan yang terdiri atas:",
+          "source_text_sha256": "23796f30b8536c4066e5fd9ee4c986891214a93b357feb66e88344dfcd6bab60"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. mengenal ajaran agama yang dianut dan mempraktikkan ibadah sesuai agama/ kepercayaannya, menunjukkan perilaku akhlak mulia dalam kehidupan sehari -hari melalui sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam berinteraksi dengan sesama deng an bimbingan orang dewasa, serta mengenal konsep hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "a. mengenal ajaran agama yang dianut dan mempraktikkan ibadah sesuai agama/ kepercayaannya, menunjukkan perilaku akhlak mulia dalam kehidupan sehari -hari melalui sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam berinteraksi dengan sesama deng an bimbingan orang dewasa, serta mengenal konsep hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+          "source_text_sha256": "c1fce7d7d744f139bcc34049c37ff83d4321f3fa0a5c6faf5f092c68e109a34c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. mengenali identitas diri, mengetahui kebiasaan di keluarga, satuan pendidikan, dan masyarakat, mengetahui aturan sederhana dalam kehidupan sehari-hari, mengenali pentingnya menjaga lingkungan, mengetahui dirinya merupakan bagian dari warga Indonesia, serta mengetahui keberadaan negara lain di dunia",
+        "semantic_annotation": {
+          "normative_force": "DEFINITIONAL",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "b. mengenali identitas diri, mengetahui kebiasaan di keluarga, satuan pendidikan, dan masyarakat, mengetahui aturan sederhana dalam kehidupan sehari-hari, mengenali pentingnya menjaga lingkungan, mengetahui dirinya merupakan bagian dari warga Indonesia, serta mengetahui keberadaan negara lain di dunia",
+          "source_text_sha256": "60d612429279bbec4683040cdd2aa4f8f3a4a55a044e514e3f3b369caa08c7c0"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. memiliki rasa ingin tahu, mengenali persamaan dan perbedaan berbagai objek dan situasi, mampu menyelesaikan masalah sederhana, dan menggunakan praliterasi dan pranumerasi yang terkait dengan diri sendiri dan lingkungan terdekat",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "c. memiliki rasa ingin tahu, mengenali persamaan dan perbedaan berbagai objek dan situasi, mampu menyelesaikan masalah sederhana, dan menggunakan praliterasi dan pranumerasi yang terkait dengan diri sendiri dan lingkungan terdekat",
+          "source_text_sha256": "c5d53309a64e291ae880d4c22fe460f8eaa89a488138803d8d9a0388a979d1b1"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "d. menunjukkan daya imajinasi dan proses berpikir fleksibel melalui tindakan dan/atau karya sederhana yang dihasilkan sesuai dengan perkembangan kognitif, afektif, serta keterampilan motorik halus dan kasar",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "d. menunjukkan daya imajinasi dan proses berpikir fleksibel melalui tindakan dan/atau karya sederhana yang dihasilkan sesuai dengan perkembangan kognitif, afektif, serta keterampilan motorik halus dan kasar",
+          "source_text_sha256": "63fbac6dfc3ca352fd223a6c9fff92262578480429ad37919e08c170ac1ffaa4"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. mengenali sikap peduli, berbagi, dan bekerja sama dengan teman sebaya melalui bimbingan dalam kegiatan bermain dan interaksi di lingkungan satuan pendidikan dan keluarga",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "e. mengenali sikap peduli, berbagi, dan bekerja sama dengan teman sebaya melalui bimbingan dalam kegiatan bermain dan interaksi di lingkungan satuan pendidikan dan keluarga",
+          "source_text_sha256": "14919a2db1fdf006586879a8877b39acc92afabc4fd843aefa63334c9fd9909a"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A012",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "f. menunjukkan sikap bertanggung jawab dalam kegiatan pembelajaran dan pengembangan diri serta menunjukkan usaha untuk mencapai tahapan perkembangannya secara terbimbing",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "f. menunjukkan sikap bertanggung jawab dalam kegiatan pembelajaran dan pengembangan diri serta menunjukkan usaha untuk mencapai tahapan perkembangannya secara terbimbing",
+          "source_text_sha256": "618358d8d383eaf662fcb8f5881cf075b49959a9d553407533a4d1ae34915ca9"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P05-A013",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. mengenal dan memiliki kebiasaan hidup bersih dan sehat dengan menjaga kebugaran, kesehatan fisik dan mental, serta mengenal pentingnya kesehatan lingkungan; dan h. mengenali kemampuan menyimak, berbicara, pramembaca dan pramenulis dalam konteks pengalaman pribadi dan hubungan sosial dengan menggunakan berbagai moda komunikasi verbal dan nonverbal.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g.",
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 5,
+          "source_text": "g. mengenal dan memiliki kebiasaan hidup bersih dan sehat dengan menjaga kebugaran, kesehatan fisik dan mental, serta mengenal pentingnya kesehatan lingkungan; dan h. mengenali kemampuan menyimak, berbicara, pramembaca dan pramenulis dalam konteks pengalaman pribadi dan hubungan sosial dengan menggunakan berbagai moda komunikasi verbal dan nonverbal.",
+          "source_text_sha256": "53eb7989fa97292fecbd52e7f5d9e03620c5ed2926265c07c09145efd15a455f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB IV STANDAR KOMPETENSI LULUSAN PADA JENJANG PENDIDIKAN DASAR Pasal 6 (1) Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf b terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 6",
+            "Pasal 2"
+          ],
+          "ayat_markers": [
+            "(1)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "BAB IV STANDAR KOMPETENSI LULUSAN PADA JENJANG PENDIDIKAN DASAR Pasal 6 (1) Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf b terdiri atas:",
+          "source_text_sha256": "76777ef6ec33084b76ebbcfc12f898fb2bb540c3e7bc8a34faa8b1b9b3cad8bb"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada sekolah dasar/madrasah ibtidaiyah/sekolah dasar luar biasa/paket A/bentuk lain yang sederajat; dan b.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "Standar Kompetensi Lulusan pada sekolah dasar/madrasah ibtidaiyah/sekolah dasar luar biasa/paket A/bentuk lain yang sederajat; dan b.",
+          "source_text_sha256": "8cafb9e1048dadd9f48532797504666c12fe6aeb5329ea7d870a90c0c0bfa768"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada sekolah menengah pertama/madrasah tsanawiyah/sekolah menengah pertama luar biasa/paket B/bentuk lain yang sederajat.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "Standar Kompetensi Lulusan pada sekolah menengah pertama/madrasah tsanawiyah/sekolah menengah pertama luar biasa/paket B/bentuk lain yang sederajat.",
+          "source_text_sha256": "b49b91a52ff384147b898bcc596334ca5a8a040a4e11f19962391e8f71c1a762"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar sebagaimana dimaksud pada ayat (1) difokuskan pada:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "(2) Standar Kompetensi Lulusan pada Jenjang Pendidikan dasar sebagaimana dimaksud pada ayat (1) difokuskan pada:",
+          "source_text_sha256": "b504aea8046035cbb48c08d13ac8dda10c122aea40ebe57674497a4ca7f1c2a4"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+          "source_text_sha256": "051337d11307ce148cd31aa39c3eaed0a6790cd8f607cd3dfb914556d23752b3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan c. penumbuhan kompetensi literasi dan numerasi Murid untuk mengikuti pendidikan lebih lanjut.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b.",
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan c. penumbuhan kompetensi literasi dan numerasi Murid untuk mengikuti pendidikan lebih lanjut.",
+          "source_text_sha256": "aa519d6083291eeaba95e1d969a312497c776297f0fb9fd015b8dcc011cbaf0f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 7 Standar Kompetensi Lulusan pada sekolah dasar/madrasah ibtidaiyah/sekolah dasar luar biasa/paket A/bentuk lain yang sederajat sebagaimana dimaksud dalam Pasal 6 ayat (1) huruf a dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 7",
+            "Pasal 6"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "Pasal 7 Standar Kompetensi Lulusan pada sekolah dasar/madrasah ibtidaiyah/sekolah dasar luar biasa/paket A/bentuk lain yang sederajat sebagaimana dimaksud dalam Pasal 6 ayat (1) huruf a dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+          "source_text_sha256": "37a51996d1438db927a1ed562ddde9cb87dd2f7b6fffdfc985f375c7424c1fbc"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. membiasakan diri dalam mengamalkan ajaran agama/kepercayaan yang dianut dan melaksanakan ibadah secara mandiri sesuai agamanya, berperilaku sesuai akhlak mulia dengan menunjukkan sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan s ehari-hari, serta memahami konsep hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "a. membiasakan diri dalam mengamalkan ajaran agama/kepercayaan yang dianut dan melaksanakan ibadah secara mandiri sesuai agamanya, berperilaku sesuai akhlak mulia dengan menunjukkan sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan s ehari-hari, serta memahami konsep hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+          "source_text_sha256": "ff51aa5172c1242349f5ede04ae88377fc26dc3cc8e29f11541e76575888aa99"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. mengenal dan mengekspresikan identitas diri dan budayanya, menghargai keragaman masyarakat dan budaya nasional serta mengenal budaya global, melakukan interaksi antarbudaya, dan mengklarifikasi prasangka dan stereotip, menaati aturan, serta berpartisipasi untuk menjaga Negara Kesatuan Republik Indonesia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "b. mengenal dan mengekspresikan identitas diri dan budayanya, menghargai keragaman masyarakat dan budaya nasional serta mengenal budaya global, melakukan interaksi antarbudaya, dan mengklarifikasi prasangka dan stereotip, menaati aturan, serta berpartisipasi untuk menjaga Negara Kesatuan Republik Indonesia",
+          "source_text_sha256": "b28ea0f04cb5d8679bbce0ec61cf426f258d5258b1c5f72738369a9ae1cb6f2c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P06-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan sederhana, menyampaikan argumentasi secara logis, mampu memilah informasi yang relevan, membuat keputusan yang tepat, dan menggunakan literasi dan numerasi dalam menyelesaikan masalah dalam kehidupan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 6,
+          "source_text": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan sederhana, menyampaikan argumentasi secara logis, mampu memilah informasi yang relevan, membuat keputusan yang tepat, dan menggunakan literasi dan numerasi dalam menyelesaikan masalah dalam kehidupan",
+          "source_text_sha256": "94ef10abd9fef6e8451f2b403540e9eff1f858b56cce0b943e1131c3de38905c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "d. menunjukkan kemampuan menyampaikan gagasan dan membuat tindakan dan/atau karya sederhana yang kreatif, serta menemukan alternatif solusi dalam menyelesaikan permasalahan di lingkungan sekitar",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "d. menunjukkan kemampuan menyampaikan gagasan dan membuat tindakan dan/atau karya sederhana yang kreatif, serta menemukan alternatif solusi dalam menyelesaikan permasalahan di lingkungan sekitar",
+          "source_text_sha256": "56a694df554a545228bde2fe3e0e881c09d536da0662e8cadee3df4799a5eb14"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. menunjukkan sikap peduli dan perilaku berbagi, serta bekerja sama antarsesama dengan bimbingan di lingkungan satuan pendidikan dan keluarga",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "e. menunjukkan sikap peduli dan perilaku berbagi, serta bekerja sama antarsesama dengan bimbingan di lingkungan satuan pendidikan dan keluarga",
+          "source_text_sha256": "fb9dc99db1405866545da5ded34e1b5e6c0337663165f2b045702df69d6ba8ea"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "f. menunjukkan sikap bertanggung jawab dan kemampuan mengatur diri dalam pembelajaran dan pengembangan diri, serta menunjukkan usaha untuk meningkatkan kemampuannya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "f. menunjukkan sikap bertanggung jawab dan kemampuan mengatur diri dalam pembelajaran dan pengembangan diri, serta menunjukkan usaha untuk meningkatkan kemampuannya",
+          "source_text_sha256": "79aafa590bb4939a577b04092902cd75d0b3cd4dd8c1aed7de6907456f32ab16"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. berperilaku hidup bersih dan sehat secara mandiri berdasarkan prinsip kebugaran, kesehatan fisik dan mental, serta menjaga kesehatan lingkungan; dan h. memiliki kemampuan menyimak, berbicara, membaca, dan menulis dengan baik dan benar sesuai dengan etika dalam konteks pengalaman pribadi, interaksi sosial, dan tema pengetahuan, dengan menggunakan berbagai moda komunikasi verbal dan nonverbal.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g.",
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "g. berperilaku hidup bersih dan sehat secara mandiri berdasarkan prinsip kebugaran, kesehatan fisik dan mental, serta menjaga kesehatan lingkungan; dan h. memiliki kemampuan menyimak, berbicara, membaca, dan menulis dengan baik dan benar sesuai dengan etika dalam konteks pengalaman pribadi, interaksi sosial, dan tema pengetahuan, dengan menggunakan berbagai moda komunikasi verbal dan nonverbal.",
+          "source_text_sha256": "21f5c42beda551981ef79afcda25a49cce2038039c1a627e5654e8eb4cbc66b0"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 8 Standar Kompetensi Lulusan pada sekolah menengah pertama/madrasah tsanawiyah/sekolah menengah pertama luar biasa/paket B/bentuk lain yang sederajat sebagaimana dimaksud dalam Pasal 6 ayat (1) huruf b dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 8",
+            "Pasal 6"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "Pasal 8 Standar Kompetensi Lulusan pada sekolah menengah pertama/madrasah tsanawiyah/sekolah menengah pertama luar biasa/paket B/bentuk lain yang sederajat sebagaimana dimaksud dalam Pasal 6 ayat (1) huruf b dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+          "source_text_sha256": "3253abdc43fb007ff4a6d1cdaf13942e2d75aece74a22ecafe68615bee676211"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. memahami dan mengamalkan ajaran agama/kepercayaan yang dianut dengan kesadaran, menunjukkan perilaku akhlak mulia dalam kehidupan sosial dengan mengembangkan sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab secara konsisten dalam kehidupan pribadi dan sosial, menjaga keseimbangan antara pengetahuan dan moralitas serta membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "a. memahami dan mengamalkan ajaran agama/kepercayaan yang dianut dengan kesadaran, menunjukkan perilaku akhlak mulia dalam kehidupan sosial dengan mengembangkan sikap kasih sayang, kejujuran, keadilan, dan tanggung jawab secara konsisten dalam kehidupan pribadi dan sosial, menjaga keseimbangan antara pengetahuan dan moralitas serta membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+          "source_text_sha256": "eb4102a112c2ee9a9583d8398728597ca85b1a1cae5944b00d522d9186dfba5f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai keragaman masyarakat, budaya nasional dan budaya global, terbiasa melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berpartisi pasi aktif untuk menjaga Negara Kesatuan Republik Indonesia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai keragaman masyarakat, budaya nasional dan budaya global, terbiasa melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berpartisi pasi aktif untuk menjaga Negara Kesatuan Republik Indonesia",
+          "source_text_sha256": "06452f630ef04ad27dcef1740ba9d50a7a0b1b06ad0118c165841f37d7b2bf41"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan, serta menyampaikan argumentasi logis yang terstruktur, mampu memprioritaskan informasi berdasarkan relevansi, membuat keputusan yang tepat dengan mempertimbangkan berbagai sudut pandang , dan menggunakan literasi dan numerasi untuk menyelesaikan permasalahan dalam kehidupan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan, serta menyampaikan argumentasi logis yang terstruktur, mampu memprioritaskan informasi berdasarkan relevansi, membuat keputusan yang tepat dengan mempertimbangkan berbagai sudut pandang , dan menggunakan literasi dan numerasi untuk menyelesaikan permasalahan dalam kehidupan",
+          "source_text_sha256": "df60911d7d20337c5195b5a8a8680604d1d99509a1830df2abbebd2d75cd9924"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P07-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "d. menunjukkan kemampuan mengembangkan gagasan inovatif, menciptakan tindakan dan/atau karya kreatif yang kompleks, serta menemukan berbagai alternatif solusi dalam menyelesaikan permasalahan di lingkungan sekitar",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 7,
+          "source_text": "d. menunjukkan kemampuan mengembangkan gagasan inovatif, menciptakan tindakan dan/atau karya kreatif yang kompleks, serta menemukan berbagai alternatif solusi dalam menyelesaikan permasalahan di lingkungan sekitar",
+          "source_text_sha256": "3db542004c940c0464973cbbf02be68e468bfc8f1d000951f27783b20283d3f6"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan",
+          "source_text_sha256": "35c1f9159c2338739b508bb3c7da0a1c0a8a61c20e3cb62c6031e112c0f9a7d1"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "f. menunjukkan sikap bertanggung jawab, berinisiatif dalam pembelajaran dan pengembangan diri, serta melakukan refleksi untuk meningkatkan kemampuannya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "f. menunjukkan sikap bertanggung jawab, berinisiatif dalam pembelajaran dan pengembangan diri, serta melakukan refleksi untuk meningkatkan kemampuannya",
+          "source_text_sha256": "fec0cc4cd6356d42e34c7b22ed2c9b7b4b2854932a5fbc3f5f550052d58cd47e"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. membiasakan diri dan mengajak orang lain untuk hidup bersih dan sehat, memahami pentingnya kebugaran serta kesehatan fisik dan mental, serta berperan aktif dalam menjaga kesehatan lingkungan; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, dan mengkomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks pengalaman pribadi, hubungan sosial, dan ilmu pengetahuan, denga n memanfaatkan berbagai moda komunikasi verbal dan nonverbal secara efektif.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g.",
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "g. membiasakan diri dan mengajak orang lain untuk hidup bersih dan sehat, memahami pentingnya kebugaran serta kesehatan fisik dan mental, serta berperan aktif dalam menjaga kesehatan lingkungan; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, dan mengkomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks pengalaman pribadi, hubungan sosial, dan ilmu pengetahuan, denga n memanfaatkan berbagai moda komunikasi verbal dan nonverbal secara efektif.",
+          "source_text_sha256": "a9b12d1f2a14057970961a6ad36b8675a3aaa7ba387d11331c3f4097f216a204"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB V STANDAR KOMPETENSI LULUSAN PADA JENJANG PENDIDIKAN MENENGAH Pasal 9 Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf c terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 9",
+            "Pasal 2"
+          ],
+          "ayat_markers": [
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "BAB V STANDAR KOMPETENSI LULUSAN PADA JENJANG PENDIDIKAN MENENGAH Pasal 9 Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah sebagaimana dimaksud dalam Pasal 2 ayat (2) huruf c terdiri atas:",
+          "source_text_sha256": "8090d0f79329db4548d35780e26aad68681235e10e4a0c21e9966475152b0e2b"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah umum; dan b.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah umum; dan b.",
+          "source_text_sha256": "0c59399e38a7591d9f1b3fcdaaa8cd8f5969f438671171ad01671ff46a8b4f5b"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan.",
+          "source_text_sha256": "2fefcdc92fb42afb231113bad613a0de548fa74c9849da94df6c6c0cd4036bbe"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 10 (1) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah umum sebagaimana dimaksud dalam Pasal 9 huruf a difokuskan pada:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 10",
+            "Pasal 9"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "Pasal 10 (1) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah umum sebagaimana dimaksud dalam Pasal 9 huruf a difokuskan pada:",
+          "source_text_sha256": "c65b2d377a317417d39c15ceff6c7508ddb822c0b1031730d5a49481a50addea"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+          "source_text_sha256": "051337d11307ce148cd31aa39c3eaed0a6790cd8f607cd3dfb914556d23752b3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan c. pengetahuan untuk meningkatkan kompetensi Murid agar dapat hidup mandiri dan mengikuti pendidikan lebih lanjut.",
+        "semantic_annotation": {
+          "normative_force": "PERMITTED",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b.",
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan c. pengetahuan untuk meningkatkan kompetensi Murid agar dapat hidup mandiri dan mengikuti pendidikan lebih lanjut.",
+          "source_text_sha256": "088beeec8191be1685442fcb140e91df0b5527df15562ee6355ad8c20596fe1c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah umum sebagaimana dimaksud pada ayat (1) merupakan Standar Kompetensi Lulusan pada sekolah menengah atas/madrasah aliyah/sekolah menengah atas luar biasa/paket C/bentuk lain yang sederajat.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "(2) Standar Kompetensi Lulusan pada Jenjang Pendidikan menengah umum sebagaimana dimaksud pada ayat (1) merupakan Standar Kompetensi Lulusan pada sekolah menengah atas/madrasah aliyah/sekolah menengah atas luar biasa/paket C/bentuk lain yang sederajat.",
+          "source_text_sha256": "44ba027d69529de57277ab8453a85c12b2f02a336c0a82f9589ed28f0d2e5e96"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A011",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Standar Kompetensi Lulusan pada sekolah menengah atas/madrasah aliyah/sekolah menengah atas luar biasa/paket C/bentuk lain yang sederajat sebagaimana dimaksud pada ayat (2) dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "(3) Standar Kompetensi Lulusan pada sekolah menengah atas/madrasah aliyah/sekolah menengah atas luar biasa/paket C/bentuk lain yang sederajat sebagaimana dimaksud pada ayat (2) dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+          "source_text_sha256": "e925760c926c3421808e7a70e2821e3ed6547c806bafb1623b88d58e12a762ea"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P08-A012",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. memahami, menghayati, dan mengamalkan ajaran agama/kepercayaan yang dianut dengan penuh kesadaran serta menunjukkan perilaku akhlak mulia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 8,
+          "source_text": "a. memahami, menghayati, dan mengamalkan ajaran agama/kepercayaan yang dianut dengan penuh kesadaran serta menunjukkan perilaku akhlak mulia",
+          "source_text_sha256": "c0eb0f62845db5a79f7f788574a74ec03f1d5001265577a1c84f199c8b16c31b"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "yang mencerminkan kedewasaan moral dan spiritual, menginternalisasi nilai kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan pribadi, sosial, dan akademik, serta mampu menjaga keseimbangan antara ilmu pengetahuan dan moralitas serta berp eran aktif dalam membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "yang mencerminkan kedewasaan moral dan spiritual, menginternalisasi nilai kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan pribadi, sosial, dan akademik, serta mampu menjaga keseimbangan antara ilmu pengetahuan dan moralitas serta berp eran aktif dalam membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+          "source_text_sha256": "8b58944ebe56d8a602024c6205c9a49cc8237b06a247a61f5275ed5e008eac72"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai dan menempatkan keragaman masyarakat dan budaya nasional dan global secara setara dan adil, aktif melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berinisiatif untuk menjaga Negara Kesatuan Republik Indonesia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai dan menempatkan keragaman masyarakat dan budaya nasional dan global secara setara dan adil, aktif melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berinisiatif untuk menjaga Negara Kesatuan Republik Indonesia",
+          "source_text_sha256": "afae4f073beabdd9633cac417dca470372f96d4206a3fa96c6d602c4348022e2"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan yang kompleks, serta menyampaikan argumentasi logis yang didukung oleh bukti, terampil dalam memilah informasi yang valid, membuat keputusan berbasis bukti, dan menggunakan literasi dan numerasi untuk menyelesaikan permasalahan dalam kehidupan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan yang kompleks, serta menyampaikan argumentasi logis yang didukung oleh bukti, terampil dalam memilah informasi yang valid, membuat keputusan berbasis bukti, dan menggunakan literasi dan numerasi untuk menyelesaikan permasalahan dalam kehidupan",
+          "source_text_sha256": "c08d1c53d51a9e8fab181e3555f4769aacc49347b9a3da5679680e1facadbcbb"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "d. menunjukkan perilaku produktif dalam menemukan alternatif solusi dengan menghasilkan karya inovatif terhadap permasalahan di lingkungan sekitar",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "d. menunjukkan perilaku produktif dalam menemukan alternatif solusi dengan menghasilkan karya inovatif terhadap permasalahan di lingkungan sekitar",
+          "source_text_sha256": "cc9ce667b1ff15dea0f119422df50b9fce9c47dbacaceea78edccb56efe120f3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi secara aktif, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan dan masyarakat",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi secara aktif, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan dan masyarakat",
+          "source_text_sha256": "50411d6b6d0aafdb266112f768fe268fd43530bf692edce87c898fd77073b62f"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "f. menunjukkan sikap bertanggung jawab, berinisiatif, beradaptasi dalam berbagai situasi pembelajaran dan pengembangan diri, serta memiliki kebiasaan melakukan refleksi untuk meningkatkan kemampuannya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "f. menunjukkan sikap bertanggung jawab, berinisiatif, beradaptasi dalam berbagai situasi pembelajaran dan pengembangan diri, serta memiliki kebiasaan melakukan refleksi untuk meningkatkan kemampuannya",
+          "source_text_sha256": "f471837a0b9a5d6d1e6fd359f8a2b75679d054ba5a494d8bf98964b3b4683c38"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. mengembangkan kesadaran untuk hidup bersih dan sehat secara konsisten, memahami dan menerapkan prinsip kebugaran serta kesehatan fisik dan mental, serta berinisiatif dalam menjaga dan meningkatkan kesehatan lingkungan; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, mengevaluasi, dan mengomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks bidang keilmuan, dengan menggunakan berbagai moda komunikasi verbal dan nonverbal secara reflektif.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g.",
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "g. mengembangkan kesadaran untuk hidup bersih dan sehat secara konsisten, memahami dan menerapkan prinsip kebugaran serta kesehatan fisik dan mental, serta berinisiatif dalam menjaga dan meningkatkan kesehatan lingkungan; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, mengevaluasi, dan mengomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks bidang keilmuan, dengan menggunakan berbagai moda komunikasi verbal dan nonverbal secara reflektif.",
+          "source_text_sha256": "dd2b6a6f127d432962c7efcadc7dd07db358ea6bc0f01ff9a55ea1ded318e408"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 11 (1) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan sebagaimana dimaksud dalam Pasal 9 huruf b difokuskan pada:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 11",
+            "Pasal 9"
+          ],
+          "ayat_markers": [
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "Pasal 11 (1) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan sebagaimana dimaksud dalam Pasal 9 huruf b difokuskan pada:",
+          "source_text_sha256": "1fca24139c0c440b3458d783a1667c04a0ef7043a21bab3e332a3514dc9b00ec"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "a. persiapan Murid menjadi anggota masyarakat yang beriman dan bertakwa kepada Tuhan Yang Maha Esa serta berakhlak mulia",
+          "source_text_sha256": "051337d11307ce148cd31aa39c3eaed0a6790cd8f607cd3dfb914556d23752b3"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P09-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 9,
+          "source_text": "b. penanaman karakter yang sesuai dengan nilai -nilai Pancasila; dan",
+          "source_text_sha256": "76f54f41824e1cd5eaefe7044ffc877abc954e2fcfab9cea88639306b076f02d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. keterampilan untuk meningkatkan kompetensi Murid agar dapat hidup mandiri dan mengikuti pendidikan lebih lanjut sesuai dengan kejuruannya.",
+        "semantic_annotation": {
+          "normative_force": "PERMITTED",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "c. keterampilan untuk meningkatkan kompetensi Murid agar dapat hidup mandiri dan mengikuti pendidikan lebih lanjut sesuai dengan kejuruannya.",
+          "source_text_sha256": "d6c327024432eca104023a9504c115397d562076f8edaecd031649ea16e032dd"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(2) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan sebagaimana dimaksud pada ayat (1) merupakan Standar Kompetensi Lulusan pada sekolah menengah kejuruan/madrasah aliyah kejuruan/bentuk lain yang sederajat.",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(2)",
+            "(1)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "(2) Standar Kompetensi Lulusan pada satuan pendidikan Jenjang Pendidikan menengah kejuruan sebagaimana dimaksud pada ayat (1) merupakan Standar Kompetensi Lulusan pada sekolah menengah kejuruan/madrasah aliyah kejuruan/bentuk lain yang sederajat.",
+          "source_text_sha256": "6198fd27882a510d157e06a346bb58d48e7e331a7eeaa4bfb28d7a40050de7dd"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "(3) Standar Kompetensi Lulusan pada sekolah menengah kejuruan/madrasah aliyah kejuruan/bentuk lain yang sederajat sebagaimana dimaksud pada ayat (2) dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+        "semantic_annotation": {
+          "normative_force": "CONDITIONAL_OR_REFERENCE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [
+            "(3)",
+            "(2)"
+          ],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "(3) Standar Kompetensi Lulusan pada sekolah menengah kejuruan/madrasah aliyah kejuruan/bentuk lain yang sederajat sebagaimana dimaksud pada ayat (2) dirumuskan secara terpadu dalam bentuk deskripsi kompetensi yang terdiri atas:",
+          "source_text_sha256": "5ea7e812c5a0a0a0e9474d9ef0c403a7533c5c89e41bc879f92daa4faa5a4db1"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "a. memahami, menghayati, dan mengamalkan ajaran agama/kepercayaan yang dianut dengan penuh kesadaran serta menunjukkan perilaku akhlak mulia yang mencerminkan kedewasaan moral dan spiritual, menginternalisasi nilai kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan pribadi, sosial, dan dunia kerja, serta mampu menjaga keseimbangan antara ilmu pengetahuan dan moralitas serta berperan aktif dalam membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "a."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "a. memahami, menghayati, dan mengamalkan ajaran agama/kepercayaan yang dianut dengan penuh kesadaran serta menunjukkan perilaku akhlak mulia yang mencerminkan kedewasaan moral dan spiritual, menginternalisasi nilai kasih sayang, kejujuran, keadilan, dan tanggung jawab dalam kehidupan pribadi, sosial, dan dunia kerja, serta mampu menjaga keseimbangan antara ilmu pengetahuan dan moralitas serta berperan aktif dalam membangun hubungan dengan Tuhan Yang Maha Esa, sesama manusia, dan lingkungan sekitarnya",
+          "source_text_sha256": "a0aa463a46ce2ee0e1e84cac23b16af66001a8d1869d61abf60cab18ff8619f6"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai dan menempatkan keragaman masyarakat dan budaya nasional dan global secara setara dan adil, aktif melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berinisiatif untuk menjaga Negara Kesatuan Republik Indonesia",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "b."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "b. mengekspresikan dan bangga terhadap identitas diri dan budayanya, menghargai dan menempatkan keragaman masyarakat dan budaya nasional dan global secara setara dan adil, aktif melakukan interaksi antarbudaya, menolak stereotip dan diskriminasi, menaati aturan, serta berinisiatif untuk menjaga Negara Kesatuan Republik Indonesia",
+          "source_text_sha256": "afae4f073beabdd9633cac417dca470372f96d4206a3fa96c6d602c4348022e2"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A006",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan kompleks yang relevan dengan bidang keahliannya, serta menyampaikan argumentasi logis yang didukung oleh bukti, terampil dalam memilah informasi yang valid, membuat keputusan berbasis bukti, dan menggunakan literasi dan numerasi untuk menyelesaikan permasa lahan dalam kehidupan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "c."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "c. memiliki rasa ingin tahu, mampu menganalisis permasalahan dan gagasan kompleks yang relevan dengan bidang keahliannya, serta menyampaikan argumentasi logis yang didukung oleh bukti, terampil dalam memilah informasi yang valid, membuat keputusan berbasis bukti, dan menggunakan literasi dan numerasi untuk menyelesaikan permasa lahan dalam kehidupan",
+          "source_text_sha256": "9b901144bff2066e84e7146a46de47c04ad18b3bc6dcd2cd59dea8e534bf3edb"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A007",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "d. menunjukkan perilaku produktif dalam menemukan alternatif solusi dengan menghasilkan karya inovatif terhadap permasalahan di lingkungan sekitar dan sesuai dengan bidang keahliannya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "d."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "d. menunjukkan perilaku produktif dalam menemukan alternatif solusi dengan menghasilkan karya inovatif terhadap permasalahan di lingkungan sekitar dan sesuai dengan bidang keahliannya",
+          "source_text_sha256": "58c66df7ae27e6fc1e8c08f5de0ae5ba66a575f381f57b4a164344776c1ce0c9"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A008",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi secara aktif, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan, masyarakat, dan dunia kerja",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "e."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "e. menunjukkan kebiasaan sikap peduli dan perilaku berbagi secara aktif, serta bekerja sama dalam kelompok yang beragam di lingkungan satuan pendidikan, masyarakat, dan dunia kerja",
+          "source_text_sha256": "be414fe5cea60f897c57d936b7c9379255a1ca71fded616e7c9010b1b29f3a9d"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A009",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "f. menunjukkan sikap bertanggung jawab, berinisiatif, beradaptasi dalam berbagai situasi pembelajaran dan pengembangan diri, dan memiliki etos kerja, serta kebiasaan melakukan refleksi untuk meningkatkan kemampuan dalam bidang keahliannya",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "f."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "f. menunjukkan sikap bertanggung jawab, berinisiatif, beradaptasi dalam berbagai situasi pembelajaran dan pengembangan diri, dan memiliki etos kerja, serta kebiasaan melakukan refleksi untuk meningkatkan kemampuan dalam bidang keahliannya",
+          "source_text_sha256": "44d1934ac6eee9c078b7c3ef34fba58bac000fa2692dc884b7b881611721ee68"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P10-A010",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "g. mengembangkan kesadaran untuk hidup bersih dan sehat secara konsisten, memahami dan menerapkan prinsip kebugaran serta kesehatan fisik dan mental, berinisiatif dalam menjaga dan meningkatkan",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "g."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 10,
+          "source_text": "g. mengembangkan kesadaran untuk hidup bersih dan sehat secara konsisten, memahami dan menerapkan prinsip kebugaran serta kesehatan fisik dan mental, berinisiatif dalam menjaga dan meningkatkan",
+          "source_text_sha256": "56dc64de46536984e17d071b520de0ea7c9047189f14a15b5aa0400d00ded062"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P11-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "kesehatan lingkungan, serta menerapkan prinsip keselamatan dan kesehatan kerja di dunia kerja; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, mengevaluasi, dan mengomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks yang relevan dengan bidang keahlian, serta mampu me nggunakan berbagai moda komunikasi verbal dan nonverbal untuk kebutuhan dunia kerja.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": [
+            "h."
+          ]
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 11,
+          "source_text": "kesehatan lingkungan, serta menerapkan prinsip keselamatan dan kesehatan kerja di dunia kerja; dan h. mampu menyimak, berbicara, membaca, dan menulis untuk memahami, menganalisis, mengevaluasi, dan mengomunikasikan gagasan secara lisan maupun tulisan dengan baik dan benar sesuai dengan etika dalam konteks yang relevan dengan bidang keahlian, serta mampu me nggunakan berbagai moda komunikasi verbal dan nonverbal untuk kebutuhan dunia kerja.",
+          "source_text_sha256": "62f7c48a907ea9d9c35d36251b23965800b69be080da01b525886d215241416c"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P11-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "BAB VI KETENTUAN PENUTUP Pasal 12 Pada saat Peraturan Menteri ini mulai berlaku, Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 5 Tahun 2022 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah (Berita Negara Republik Indonesia Tahun 2022 Nomor 161), dicabut dan dinyatakan tidak berlaku.",
+        "semantic_annotation": {
+          "normative_force": "LEGAL_EFFECT",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 12"
+          ],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 11,
+          "source_text": "BAB VI KETENTUAN PENUTUP Pasal 12 Pada saat Peraturan Menteri ini mulai berlaku, Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 5 Tahun 2022 tentang Standar Kompetensi Lulusan pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah (Berita Negara Republik Indonesia Tahun 2022 Nomor 161), dicabut dan dinyatakan tidak berlaku.",
+          "source_text_sha256": "e7e35face54962dd94d9c7ed81810dd721f6064d64fcfaebe6ce22363e2c28d9"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P11-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Pasal 13 Peraturan Menteri ini mulai berlaku pada tanggal diundangkan.",
+        "semantic_annotation": {
+          "normative_force": "LEGAL_EFFECT",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [
+            "Pasal 13"
+          ],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 11,
+          "source_text": "Pasal 13 Peraturan Menteri ini mulai berlaku pada tanggal diundangkan.",
+          "source_text_sha256": "44e14bda0d2ffa4afa238ad45fd9d4575f8559a1e99ca4f4cf29828ff400ebcb"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P12-A001",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 12,
+          "source_text": "Agar setiap orang mengetahuinya, memerintahkan pengundangan Peraturan Menteri ini dengan penempatannya dalam Berita Negara Republik Indonesia.",
+          "source_text_sha256": "08f4d7b645a9c9aa1601eef6d12a73a89bfe4edca0c979d8b2ff27846f85efcf"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P12-A002",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Ditetapkan di Jakarta pada tanggal 10 Juni 2025 MENTERI PENDIDIKAN DASAR DAN, MENENGAH REPUBLIK INDONESIA, ttd.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 12,
+          "source_text": "Ditetapkan di Jakarta pada tanggal 10 Juni 2025 MENTERI PENDIDIKAN DASAR DAN, MENENGAH REPUBLIK INDONESIA, ttd.",
+          "source_text_sha256": "305e74472188fd5df90efd6149014cd2b9b8a473d718edaea48de9d6cf532474"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P12-A003",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "ABDUL MU’TI Diundangkan di Jakarta pada tanggal 13 Juni 2025 DIREKTUR JENDERAL PERATURAN PERUNDANG-UNDANGAN KEMENTERIAN HUKUM REPUBLIK INDONESIA, ttd.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 12,
+          "source_text": "ABDUL MU’TI Diundangkan di Jakarta pada tanggal 13 Juni 2025 DIREKTUR JENDERAL PERATURAN PERUNDANG-UNDANGAN KEMENTERIAN HUKUM REPUBLIK INDONESIA, ttd.",
+          "source_text_sha256": "509440961b659248dfc2ff544c25f9575a35afa411c67bf3151c3b0246f0d15b"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P12-A004",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "DHAHANA PUTRA BERITA NEGARA REPUBLIK INDONESIA TAHUN 2025 NOMOR 410 Salinan sesuai dengan aslinya, Kepala Biro Hukum Kementerian Pendidikan Dasar dan Menengah ttd.",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 12,
+          "source_text": "DHAHANA PUTRA BERITA NEGARA REPUBLIK INDONESIA TAHUN 2025 NOMOR 410 Salinan sesuai dengan aslinya, Kepala Biro Hukum Kementerian Pendidikan Dasar dan Menengah ttd.",
+          "source_text_sha256": "7b63b1ce3e55aff95d362166559222a54f3b840d10c2ad450def5af7ce399866"
+        }
+      },
+      {
+        "atom_id": "SKL10-2025-P12-A005",
+        "knowledge_type": "SOURCE_ATOMIC",
+        "statement": "Muhammad Ravii NIP 197203232005011001 Telah diperiksa dan disetujui oleh:",
+        "semantic_annotation": {
+          "normative_force": "DESCRIPTIVE",
+          "subject": null,
+          "action": null,
+          "object": null,
+          "conditions": [],
+          "exceptions": [],
+          "quantitative_values": [],
+          "interpretation_status": "NOT_INFERRED"
+        },
+        "legal_location": {
+          "pasal_markers": [],
+          "ayat_markers": [],
+          "butir_markers": []
+        },
+        "provenance": {
+          "document": "Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 10 Tahun 2025 tentang Standar Kompetensi Lulusan",
+          "pdf_page": 12,
+          "source_text": "Muhammad Ravii NIP 197203232005011001 Telah diperiksa dan disetujui oleh:",
+          "source_text_sha256": "6b14bb645c0eb69cd3b81771cd653c158a5f85dbf2ca5e498c417e04aead8f4e"
+        }
+      }
+    ],
+    "relations": [
+      {
+        "relation_id": "REL-0001",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P04-A009",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0002",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P06-A001",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0003",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P06-A007",
+        "target_legal_location": "Pasal 6",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0004",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P07-A005",
+        "target_legal_location": "Pasal 6",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0005",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P08-A004",
+        "target_legal_location": "Pasal 2",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0006",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P08-A007",
+        "target_legal_location": "Pasal 9",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      },
+      {
+        "relation_id": "REL-0007",
+        "relation_type": "REFERS_TO",
+        "from_atom": "SKL10-2025-P09-A008",
+        "target_legal_location": "Pasal 9",
+        "basis": "explicit textual cross-reference in source",
+        "interpretation_status": "SOURCE_EXPLICIT"
+      }
+    ],
+    "validation": {
+      "pages_processed": 12,
+      "all_pages_processed": true,
+      "total_atoms": 117,
+      "total_relations": 7,
+      "duplicate_atom_ids": false,
+      "all_atoms_have_provenance": true,
+      "all_atoms_have_hash": true,
+      "external_knowledge_added": false,
+      "legal_conclusions_invented": false,
+      "status": "SOURCE_ATOMIZATION_COMPLETE"
+    }
+  }
+}

@@ -1,0 +1,1069 @@
+{
+  "kb_metadata": {
+    "kb_id": "KMA1503-AKB-2025",
+    "document_id": "KMA-1503-2025",
+    "title": "Keputusan Menteri Agama Nomor 1503 Tahun 2025 tentang Perubahan atas Keputusan Menteri Agama Nomor 450 Tahun 2024 tentang Pedoman Implementasi Kurikulum pada Raudhatul Athfal, Madrasah Ibtidaiyah, Madrasah Tsanawiyah, Madrasah Aliyah, dan Madrasah Aliyah Kejuruan",
+    "document_type": "Keputusan Menteri Agama",
+    "number": 1503,
+    "year": 2025,
+    "status": "Berlaku",
+    "established_date": "22 September 2025",
+    "established_place": "Jakarta",
+    "amends": "KMA Nomor 450 Tahun 2024",
+    "scope": [
+      "Raudhatul Athfal",
+      "Madrasah Ibtidaiyah",
+      "Madrasah Tsanawiyah",
+      "Madrasah Aliyah",
+      "Madrasah Aliyah Kejuruan"
+    ],
+    "attachments": {
+      "lampiran_I": "Kerangka Dasar Kurikulum",
+      "lampiran_II": "Pedoman Implementasi Kurikulum"
+    },
+    "source_fidelity": "HIGH_WITH_STRUCTURED_SECONDARY_VERIFICATION",
+    "unverified_data_policy": "[Data Tidak Tersedia]"
+  },
+
+  "level_1_identitas_visi_filosofi": {
+
+    "level_id": "KMA-L1",
+
+    "identity": [
+      {
+        "id": "KMA-L1-01",
+        "entity": "Nomor",
+        "value": "1503 Tahun 2025"
+      },
+      {
+        "id": "KMA-L1-02",
+        "entity": "Status",
+        "value": "Perubahan atas KMA Nomor 450 Tahun 2024"
+      },
+      {
+        "id": "KMA-L1-03",
+        "entity": "Status_berlaku",
+        "value": "Berlaku"
+      },
+      {
+        "id": "KMA-L1-04",
+        "entity": "Tanggal_penetapan",
+        "value": "22 September 2025"
+      },
+      {
+        "id": "KMA-L1-05",
+        "entity": "Tempat_penetapan",
+        "value": "Jakarta"
+      }
+    ],
+
+    "regulatory_architecture": [
+      {
+        "id": "KMA-L1-06",
+        "entity": "Lampiran I",
+        "value": "Kerangka Dasar Kurikulum"
+      },
+      {
+        "id": "KMA-L1-07",
+        "entity": "Lampiran II",
+        "value": "Pedoman Implementasi Kurikulum"
+      }
+    ],
+
+    "purpose": {
+      "id": "KMA-L1-P01",
+      "statement": "Menyempurnakan dan menyesuaikan implementasi kurikulum madrasah dengan menekankan Pembelajaran Mendalam dan Kurikulum Berbasis Cinta."
+    },
+
+    "curriculum_goals": {
+      "id": "KMA-L1-G01",
+      "dimensions": [
+        {
+          "id": "KMA-PROFIL-01",
+          "name": "Keimanan dan ketakwaan kepada Tuhan Yang Maha Esa"
+        },
+        {
+          "id": "KMA-PROFIL-02",
+          "name": "Kewargaan"
+        },
+        {
+          "id": "KMA-PROFIL-03",
+          "name": "Penalaran kritis"
+        },
+        {
+          "id": "KMA-PROFIL-04",
+          "name": "Kreativitas"
+        },
+        {
+          "id": "KMA-PROFIL-05",
+          "name": "Kolaborasi"
+        },
+        {
+          "id": "KMA-PROFIL-06",
+          "name": "Kemandirian"
+        },
+        {
+          "id": "KMA-PROFIL-07",
+          "name": "Kesehatan"
+        },
+        {
+          "id": "KMA-PROFIL-08",
+          "name": "Komunikasi"
+        }
+      ],
+      "additional_orientation": [
+        "Cipta",
+        "Rasa",
+        "Karsa",
+        "Pelajar sepanjang hayat",
+        "Karakter Pancasila"
+      ]
+    },
+
+    "curriculum_principles": [
+      {
+        "id": "KMA-L1-PR-01",
+        "name": "Pengembangan karakter",
+        "description": "Pengembangan kompetensi spiritual, moral, sosial, dan emosional."
+      },
+      {
+        "id": "KMA-L1-PR-02",
+        "name": "Fleksibel",
+        "description": "Dapat disesuaikan dengan kebutuhan peserta didik, karakteristik madrasah, serta konteks sosial budaya."
+      },
+      {
+        "id": "KMA-L1-PR-03",
+        "name": "Berfokus pada muatan esensial",
+        "description": "Berpusat pada muatan yang diperlukan agar tersedia waktu yang memadai untuk pembelajaran mendalam."
+      }
+    ],
+
+    "philosophical_foundation": [
+      {
+        "id": "KMA-FIL-01",
+        "thinker": "Ki Hajar Dewantara",
+        "concepts": [
+          "Kemandirian",
+          "Sistem among",
+          "Asah",
+          "Asih",
+          "Asuh",
+          "Berakar pada budaya bangsa"
+        ]
+      },
+      {
+        "id": "KMA-FIL-02",
+        "thinker": "Al-Ghazali",
+        "sources": [
+          "Ayyuhal Walad",
+          "Ihya Ulumuddin"
+        ],
+        "concepts": [
+          "Integrasi ilmu dan amal",
+          "Mahabbah",
+          "Keikhlasan",
+          "Ilmu yang diwujudkan dalam tindakan"
+        ]
+      },
+      {
+        "id": "KMA-FIL-03",
+        "thinker": "Al-Kindi",
+        "concepts": [
+          "Pendidikan menuju kebahagiaan",
+          "Integrasi pemikiran dan nilai"
+        ]
+      },
+      {
+        "id": "KMA-FIL-04",
+        "thinker": "Jalaluddin Rumi",
+        "source": "Fihi Ma Fihi",
+        "concepts": [
+          "Hubungan batin guru dan peserta didik",
+          "Kasih sayang",
+          "Cinta sebagai unsur pendidikan"
+        ]
+      },
+      {
+        "id": "KMA-FIL-05",
+        "thinker": "Ibnu Qayyim",
+        "concepts": [
+          "Cinta sebagai fondasi kehidupan",
+          "Penyucian hati",
+          "Pembentukan akhlak"
+        ]
+      }
+    ],
+
+    "philosophical_synthesis": {
+      "id": "KMA-FIL-SYN-01",
+      "statement": "Pendidikan madrasah diarahkan untuk membentuk manusia yang beriman, berakhlak, berpengetahuan, mandiri, mampu hidup bersama, dan memiliki hubungan harmonis dengan Allah, manusia, alam, serta bangsa."
+    }
+  },
+
+  "level_2_arsitektur_struktur_alokasi": {
+
+    "level_id": "KMA-L2",
+
+    "curriculum_components": [
+      {
+        "id": "KMA-STR-01",
+        "component": "Intrakurikuler",
+        "description": "Pembelajaran utama untuk mencapai Capaian Pembelajaran dengan nuansa Pembelajaran Mendalam dan Kurikulum Berbasis Cinta."
+      },
+      {
+        "id": "KMA-STR-02",
+        "component": "Kokurikuler",
+        "description": "Kegiatan penguatan kompetensi dan karakter yang dilaksanakan secara kolaboratif, lintas disiplin ilmu, berbasis cinta, kebiasaan baik, dan/atau bentuk lain yang sesuai."
+      },
+      {
+        "id": "KMA-STR-03",
+        "component": "Ekstrakurikuler",
+        "description": "Kegiatan pengembangan minat, bakat, potensi dan karakter peserta didik."
+      },
+      {
+        "id": "KMA-STR-04",
+        "component": "Muatan Lokal",
+        "description": "Muatan yang dikembangkan sesuai potensi dan kebutuhan daerah/madrasah."
+      }
+    ],
+
+    "kokurikuler_forms": [
+      "Kolaboratif lintas disiplin ilmu",
+      "7 Kebiasaan Anak Indonesia Hebat",
+      "Kegiatan Kolaboratif Berbasis Cinta (KKBC)",
+      "Bentuk kegiatan lain yang relevan"
+    ],
+
+    "extracurricular_minimum": {
+      "id": "KMA-EX-01",
+      "minimum_requirement": "Sekurang-kurangnya menyediakan ekstrakurikuler kepramukaan atau kepanduan lainnya."
+    },
+
+    "local_content": {
+      "id": "KMA-MULOK-01",
+      "possible_domains": [
+        "Keagamaan",
+        "Seni budaya",
+        "Prakarya",
+        "Pendidikan jasmani",
+        "Bahasa",
+        "Teknologi",
+        "Riset"
+      ],
+      "implementation_modes": [
+        "Diintegrasikan ke mata pelajaran lain",
+        "Diintegrasikan ke tema kokurikuler",
+        "Menjadi mata pelajaran berdiri sendiri"
+      ]
+    },
+
+    "MI": {
+
+      "phase_A": {
+        "classes": [1, 2],
+        "jp_assumption": {
+          "weeks_per_year": 36,
+          "minutes_per_jp": 35
+        },
+        "class_1": {
+          "id": "KMA-MI-A-01",
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 36, 108],
+            ["Akidah Akhlak", 72, 0, 72],
+            ["Fikih", 72, 0, 72],
+            ["Bahasa Arab", 72, 0, 72],
+            ["Pendidikan Pancasila", 144, 36, 180],
+            ["Bahasa Indonesia", 252, 36, 288],
+            ["Matematika", 144, 0, 144],
+            ["PJOK", 108, 0, 108],
+            ["Seni dan Budaya", 108, 0, 108]
+          ],
+          "total_wajib": {
+            "intrakurikuler": 1044,
+            "kokurikuler": 108,
+            "total": 1152
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_mulok": "1224-1368"
+        },
+        "class_2": {
+          "id": "KMA-MI-A-02",
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 36, 108],
+            ["Akidah Akhlak", 72, 0, 72],
+            ["Fikih", 72, 0, 72],
+            ["Bahasa Arab", 72, 0, 72],
+            ["Pendidikan Pancasila", 144, 36, 180],
+            ["Bahasa Indonesia", 288, 36, 324],
+            ["Matematika", 180, 0, 180],
+            ["PJOK", 108, 0, 108],
+            ["Seni dan Budaya", 108, 0, 108]
+          ],
+          "total_wajib": {
+            "intrakurikuler": 1116,
+            "kokurikuler": 108,
+            "total": 1224
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_mulok": "1296-1440"
+        }
+      },
+
+      "phase_B_C": {
+        "classes": [3, 4, 5],
+        "jp_assumption": {
+          "weeks_per_year": 36,
+          "minutes_per_jp": 35
+        },
+        "class_3_4": {
+          "id": "KMA-MI-BC-01",
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 0, 72],
+            ["Akidah Akhlak", 72, 0, 72],
+            ["Fikih", 72, 36, 108],
+            ["Sejarah Kebudayaan Islam", 72, 0, 72],
+            ["Bahasa Arab", 72, 0, 72],
+            ["Pendidikan Pancasila", 144, 0, 144],
+            ["Bahasa Indonesia", 216, 36, 252],
+            ["Matematika", 180, 0, 180],
+            ["IPAS", 180, 36, 216],
+            ["PJOK", 108, 0, 108],
+            ["Seni dan Budaya", 108, 0, 108],
+            ["Bahasa Inggris", 72, 0, 72]
+          ],
+          "total_wajib": {
+            "intrakurikuler": 1368,
+            "kokurikuler": 108,
+            "total": 1476
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_mulok": "1548-1692"
+        },
+        "class_5": {
+          "id": "KMA-MI-C-01",
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 0, 72],
+            ["Akidah Akhlak", 72, 36, 108],
+            ["Fikih", 72, 0, 72],
+            ["Sejarah Kebudayaan Islam", 72, 0, 72],
+            ["Bahasa Arab", 72, 0, 72],
+            ["Pendidikan Pancasila", 144, 0, 144],
+            ["Bahasa Indonesia", 216, 36, 252],
+            ["Matematika", 180, 0, 180],
+            ["IPAS", 180, 0, 180],
+            ["PJOK", 108, 0, 108],
+            ["Seni dan Budaya", 108, 36, 144],
+            ["Bahasa Inggris", 72, 0, 72]
+          ],
+          "total_wajib": {
+            "intrakurikuler": 1368,
+            "kokurikuler": 108,
+            "total": 1476
+          },
+          "pilihan": {
+            "Koding dan Kecerdasan Artifisial": 72
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_pilihan_plus_mulok": "1620-1764"
+        }
+      },
+
+      "phase_C_class_6": {
+        "id": "KMA-MI-C-02",
+        "jp_assumption": {
+          "weeks_per_year": 32,
+          "minutes_per_jp": 35
+        },
+        "subjects": [
+          ["Al-Qur'an Hadis", 64, 0, 64],
+          ["Akidah Akhlak", 64, 32, 96],
+          ["Fikih", 64, 0, 64],
+          ["Sejarah Kebudayaan Islam", 64, 0, 64],
+          ["Bahasa Arab", 64, 0, 64],
+          ["Pendidikan Pancasila", 128, 0, 128],
+          ["Bahasa Indonesia", 192, 32, 224],
+          ["Matematika", 160, 0, 160],
+          ["IPAS", 160, 0, 160],
+          ["PJOK", 96, 32, 128],
+          ["Seni dan Budaya", 96, 0, 96],
+          ["Bahasa Inggris", 64, 0, 64]
+        ],
+        "total_wajib": "[Data Tidak Tersedia - bagian akhir tabel sumber tidak berhasil diverifikasi secara penuh]",
+        "pilihan": {
+          "Koding dan Kecerdasan Artifisial": 64
+        },
+        "mulok": "64-192"
+      }
+    },
+
+    "MTs": {
+      "phase_D": {
+        "id": "KMA-MTs-D",
+        "jp_assumption": {
+          "class_7_8_weeks": 36,
+          "class_9_weeks": 32,
+          "minutes_per_jp": 40
+        },
+
+        "class_7": {
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 36, 108],
+            ["Akidah Akhlak", 72, 0, 72],
+            ["Fikih", 72, 0, 72],
+            ["Sejarah Kebudayaan Islam", 72, 0, 72],
+            ["Bahasa Arab", 108, 0, 108],
+            ["Pendidikan Pancasila", 72, 36, 108],
+            ["Bahasa Indonesia", 180, 36, 216],
+            ["Matematika", 144, 0, 144],
+            ["IPA", 144, 0, 144],
+            ["IPS", 108, 0, 108],
+            ["Bahasa Inggris", 108, 0, 108],
+            ["PJOK", 72, 36, 108],
+            ["Informatika", 72, 0, 72],
+            ["Seni dan Budaya", 72, 0, 72]
+          ],
+          "total_wajib": [1368, 144, 1512],
+          "pilihan": {
+            "Koding dan Kecerdasan Artifisial": 72
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_pilihan_plus_mulok": "1656-1800"
+        },
+
+        "class_8": {
+          "subjects": [
+            ["Al-Qur'an Hadis", 72, 0, 72],
+            ["Akidah Akhlak", 72, 0, 72],
+            ["Fikih", 72, 36, 108],
+            ["Sejarah Kebudayaan Islam", 72, 0, 72],
+            ["Bahasa Arab", 108, 0, 108],
+            ["Pendidikan Pancasila", 72, 0, 72],
+            ["Bahasa Indonesia", 180, 0, 180],
+            ["Matematika", 144, 36, 180],
+            ["IPA", 144, 36, 180],
+            ["IPS", 108, 0, 108],
+            ["Bahasa Inggris", 108, 0, 108],
+            ["PJOK", 72, 0, 72],
+            ["Informatika", 72, 0, 72],
+            ["Seni dan Budaya", 72, 36, 108]
+          ],
+          "total_wajib": [1368, 144, 1512],
+          "pilihan": {
+            "Koding dan Kecerdasan Artifisial": 72
+          },
+          "mulok": "72-216",
+          "total_wajib_plus_pilihan_plus_mulok": "1656-1800"
+        },
+
+        "class_9": {
+          "subjects": [
+            ["Al-Qur'an Hadis", 64, 0, 64],
+            ["Akidah Akhlak", 64, 32, 96],
+            ["Fikih", 64, 0, 64],
+            ["Sejarah Kebudayaan Islam", 64, 0, 64],
+            ["Bahasa Arab", 96, 0, 96],
+            ["Pendidikan Pancasila", 64, 0, 64],
+            ["Bahasa Indonesia", 160, 0, 160],
+            ["Matematika", 128, 0, 128],
+            ["IPA", 128, 0, 128],
+            ["IPS", 96, 32, 128],
+            ["Bahasa Inggris", 96, 32, 128],
+            ["PJOK", 64, 0, 64],
+            ["Informatika", 64, 32, 96],
+            ["Seni dan Budaya", 64, 0, 64]
+          ],
+          "total_wajib": [1216, 128, 1344],
+          "pilihan": {
+            "Koding dan Kecerdasan Artifisial": 64
+          },
+          "mulok": "64-192",
+          "total_wajib_plus_pilihan_plus_mulok": "1472-1600"
+        }
+      }
+    },
+
+    "MA": {
+      "phase_E_class_10": {
+        "id": "KMA-MA-E",
+        "jp_assumption": {
+          "weeks_per_year": 36,
+          "minutes_per_jp": 45
+        },
+
+        "mandatory": [
+          ["Al-Qur'an Hadis", 72, 36, 108],
+          ["Akidah Akhlak", 72, 0, 72],
+          ["Fikih", 72, 0, 72],
+          ["Sejarah Kebudayaan Islam", 72, 0, 72],
+          ["Bahasa Arab", 144, 0, 144],
+          ["Pendidikan Pancasila", 72, 36, 108],
+          ["Bahasa Indonesia", 108, 36, 144],
+          ["Matematika", 108, 0, 108],
+          ["IPA", 216, 0, 216],
+          ["IPS", 288, 0, 288],
+          ["Bahasa Inggris", 108, 0, 108],
+          ["PJOK", 72, 0, 72],
+          ["Informatika", 72, 0, 72],
+          ["Seni dan Budaya/Prakarya", 72, 0, 72]
+        ],
+
+        "total_mandatory": {
+          "intrakurikuler": 1548,
+          "kokurikuler": 108,
+          "total": 1656
+        },
+
+        "optional": {
+          "Koding dan Kecerdasan Artifisial": 72,
+          "Penguatan Program": 216,
+          "Muatan Lokal": "72-216"
+        },
+
+        "recapitulation": {
+          "mandatory_plus_mulok": "1728-1872",
+          "mandatory_plus_KKA_plus_mulok": "1800-1944",
+          "mandatory_plus_penguatan_program_plus_mulok": "1944-2088",
+          "mandatory_plus_all_selected_options_plus_mulok": "2016-2160"
+        },
+
+        "science_social_organization": [
+          "Terintegrasi",
+          "Bergantian dalam blok waktu",
+          "Paralel dengan JP terpisah dan unit inkuiri integratif"
+        ]
+      },
+
+      "phase_F_class_11": {
+        "id": "KMA-MA-F-11",
+        "jp_assumption": {
+          "weeks_per_year": 36,
+          "minutes_per_jp": 45
+        },
+
+        "general_subjects": [
+          ["Al-Qur'an Hadis", 72, 0, 72],
+          ["Akidah Akhlak", 72, 0, 72],
+          ["Fikih", 72, 36, 108],
+          ["Sejarah Kebudayaan Islam", 72, 0, 72],
+          ["Bahasa Arab", 72, 0, 72],
+          ["Pendidikan Pancasila", 72, 0, 72],
+          ["Bahasa Indonesia", 108, 0, 108],
+          ["Matematika", 108, 36, 144],
+          ["Bahasa Inggris", 108, 0, 108],
+          ["PJOK", 72, 36, 108],
+          ["Sejarah", 72, 0, 72],
+          ["Seni dan Budaya", 72, 0, 72]
+        ],
+
+        "general_total": {
+          "intrakurikuler": 972,
+          "kokurikuler": 108,
+          "total": 1080
+        },
+
+        "optional_subject_groups": [
+          "Ilmu Tafsir",
+          "Ilmu Hadis",
+          "Ushul Fikih",
+          "Matematika tingkat lanjut",
+          "Fisika",
+          "Kimia",
+          "Biologi",
+          "Geografi",
+          "Sejarah tingkat lanjut",
+          "Sosiologi",
+          "Ekonomi",
+          "Bahasa Indonesia tingkat lanjut",
+          "Bahasa Inggris tingkat lanjut",
+          "Bahasa Arab tingkat lanjut",
+          "Bahasa Jepang",
+          "Bahasa Jerman",
+          "Bahasa Korea",
+          "Bahasa Mandarin",
+          "Bahasa Prancis",
+          "Antropologi",
+          "Informatika",
+          "Koding dan Kecerdasan Artifisial",
+          "Prakarya dan Kewirausahaan",
+          "Mata pelajaran penguatan program"
+        ],
+
+        "optional_total": "720-900",
+        "mulok": "72-216",
+        "total_general_plus_optional_plus_mulok": "1872-2196",
+
+        "selection_rules": [
+          "Madrasah wajib menyediakan minimal 7 mata pelajaran pilihan.",
+          "Peserta didik memilih mata pelajaran sesuai minat, bakat, kemampuan, dan rencana pendidikan/karier.",
+          "Alokasi mata pelajaran pilihan berbeda menurut kelompok mata pelajaran.",
+          "KKA termasuk kelompok mata pelajaran pilihan."
+        ]
+      },
+
+      "phase_F_class_12": {
+        "id": "KMA-MA-F-12",
+        "jp_assumption": {
+          "weeks_per_year": 32,
+          "minutes_per_jp": 45
+        },
+
+        "general_total": {
+          "intrakurikuler": 864,
+          "kokurikuler": 96,
+          "total": 960
+        },
+
+        "optional_total": "640-800",
+        "mulok": "64-192",
+        "total_general_plus_optional_plus_mulok": "1664-1952"
+      }
+    },
+
+    "MAK": {
+      "id": "KMA-MAK",
+      "status": "[Data Tidak Tersedia]",
+      "note": "Struktur MAK bersifat program kejuruan dan rincian tabel program/kompetensi keahlian tidak direkonstruksi tanpa tabel KMA yang dapat diverifikasi secara penuh."
+    },
+
+    "coding_ai": {
+      "id": "KMA-PIL-01",
+      "name": "Koding dan Kecerdasan Artifisial",
+      "status": "Mata Pelajaran Pilihan",
+      "implementation": "Dapat diselenggarakan berdasarkan kesiapan madrasah mulai Tahun Ajaran 2025/2026 secara bertahap.",
+      "general_allocation": {
+        "MI_class_5": 72,
+        "MI_class_6": 64,
+        "MTs_class_7_8": 72,
+        "MTs_class_9": 64,
+        "MA_class_10": 72
+      }
+    },
+
+    "research": {
+      "id": "KMA-PIL-02",
+      "name": "Riset",
+      "position": "Muatan Lokal",
+      "implementation": [
+        "Integrasi ke mata pelajaran lain",
+        "Integrasi ke tema kokurikuler",
+        "Mata pelajaran berdiri sendiri"
+      ]
+    }
+  },
+
+  "level_3_metodologi_panca_cinta": {
+
+    "level_id": "KMA-L3",
+
+    "deep_learning": {
+      "definition": "Pendekatan pembelajaran yang memuliakan peserta didik dengan mengembangkan seluruh potensi secara holistik dan terpadu.",
+      "principles": [
+        {
+          "id": "KMA-PM-01",
+          "name": "Berkesadaran",
+          "operational": "Peserta didik menyadari proses belajar, tujuan belajar, strategi belajar, dan perkembangan dirinya."
+        },
+        {
+          "id": "KMA-PM-02",
+          "name": "Bermakna",
+          "operational": "Pembelajaran terhubung dengan pengalaman, konteks kehidupan nyata, kebutuhan peserta didik, dan penerapan pengetahuan."
+        },
+        {
+          "id": "KMA-PM-03",
+          "name": "Menggembirakan",
+          "operational": "Pembelajaran menciptakan suasana positif, menantang, aman, interaktif, dan memberikan pengalaman belajar yang menyenangkan."
+        }
+      ],
+      "holistic_dimensions": [
+        "Olah pikir",
+        "Olah hati",
+        "Olah rasa",
+        "Olah raga"
+      ],
+      "learning_experience": [
+        {
+          "id": "KMA-PM-EXP-01",
+          "stage": "Memahami"
+        },
+        {
+          "id": "KMA-PM-EXP-02",
+          "stage": "Mengaplikasi"
+        },
+        {
+          "id": "KMA-PM-EXP-03",
+          "stage": "Merefleksi"
+        }
+      ],
+      "learning_framework": [
+        "Praktik pedagogis",
+        "Kemitraan pembelajaran",
+        "Lingkungan pembelajaran",
+        "Pemanfaatan digital"
+      ]
+    },
+
+    "panca_cinta": [
+      {
+        "id": "KMA-PC-01",
+        "name": "Cinta Allah dan Rasul-Nya",
+        "transformation": "Membangun keimanan, ketakwaan, ibadah, dan akhlak."
+      },
+      {
+        "id": "KMA-PC-02",
+        "name": "Cinta Ilmu",
+        "transformation": "Menumbuhkan rasa ingin tahu, pembelajaran sepanjang hayat, dan penggunaan ilmu untuk kemaslahatan."
+      },
+      {
+        "id": "KMA-PC-03",
+        "name": "Cinta Lingkungan",
+        "transformation": "Membangun kepedulian dan tanggung jawab terhadap alam."
+      },
+      {
+        "id": "KMA-PC-04",
+        "name": "Cinta Diri dan Sesama Manusia",
+        "transformation": "Menumbuhkan penghargaan terhadap diri, empati, kasih sayang, toleransi, dan kepedulian sosial."
+      },
+      {
+        "id": "KMA-PC-05",
+        "name": "Cinta Tanah Air",
+        "transformation": "Membangun kewargaan, nasionalisme, tanggung jawab kebangsaan, dan kepedulian terhadap bangsa."
+      }
+    ],
+
+    "paradigm_transformation": [
+      {
+        "id": "KMA-PAR-01",
+        "name": "Teologi Cinta",
+        "description": "Cinta ditempatkan sebagai basis relasi manusia dengan Allah dan sebagai nilai utama pendidikan."
+      },
+      {
+        "id": "KMA-PAR-02",
+        "name": "Ibadah Eros-Oriented",
+        "description": "Ibadah dipahami tidak hanya sebagai kepatuhan terhadap aturan, tetapi sebagai ekspresi kecintaan kepada Allah."
+      },
+      {
+        "id": "KMA-PAR-03",
+        "name": "Nomos-Oriented",
+        "description": "Orientasi kepatuhan terhadap norma, aturan, dan kewajiban."
+      },
+      {
+        "id": "KMA-PAR-04",
+        "name": "Ekoteologi",
+        "description": "Relasi manusia dengan alam dipandang dalam kerangka tanggung jawab moral dan spiritual."
+      },
+      {
+        "id": "KMA-PAR-05",
+        "name": "Pandangan Holistik",
+        "description": "Peserta didik dipandang sebagai manusia utuh yang berkembang pada dimensi pikir, hati, rasa, fisik, sosial, spiritual, dan karakter."
+      }
+    ],
+
+    "five_by_five_framework": {
+      "five_goals": [
+        "Humanis",
+        "Nasionalis",
+        "Naturalis",
+        "Toleran",
+        "Penuh cinta"
+      ],
+      "five_loves": [
+        "Cinta Allah dan Rasul-Nya",
+        "Cinta ilmu",
+        "Cinta lingkungan",
+        "Cinta diri dan sesama manusia",
+        "Cinta tanah air"
+      ],
+      "five_learning_environments": [
+        "Aman",
+        "Nyaman",
+        "Ramah",
+        "Menyenangkan",
+        "Sejahtera"
+      ]
+    }
+  },
+
+  "level_4_operasional_implementasi": {
+
+    "level_id": "KMA-L4",
+
+    "implementation_architecture": [
+      "Pendahuluan",
+      "Muatan Kurikulum pada Madrasah",
+      "Struktur Kurikulum",
+      "Pembelajaran dan Asesmen",
+      "Kurikulum Madrasah",
+      "Sosialisasi dan Pendampingan Kurikulum",
+      "Pemantauan dan Evaluasi Implementasi Kurikulum",
+      "Ketentuan Peralihan",
+      "Penutup"
+    ],
+
+    "KOM": {
+      "id": "KMA-KOM-01",
+      "name": "Kurikulum Madrasah",
+      "minimum_components": [
+        {
+          "id": "KMA-KOM-C01",
+          "component": "Analisis karakteristik madrasah"
+        },
+        {
+          "id": "KMA-KOM-C02",
+          "component": "Visi, misi dan tujuan madrasah"
+        },
+        {
+          "id": "KMA-KOM-C03",
+          "component": "Pengorganisasian pembelajaran"
+        },
+        {
+          "id": "KMA-KOM-C04",
+          "component": "Perencanaan pembelajaran"
+        }
+      ],
+      "stakeholders": [
+        "Kepala madrasah",
+        "Guru",
+        "Tenaga kependidikan",
+        "Komite madrasah",
+        "Masyarakat",
+        "Dunia usaha/dunia industri untuk konteks kejuruan"
+      ],
+      "approval": "Ditetapkan oleh Kepala Madrasah"
+    },
+
+    "assessment": {
+      "id": "KMA-ASESMEN",
+      "orientation": [
+        "Humanis",
+        "Terpadu",
+        "Berkeadilan",
+        "Objektif",
+        "Edukatif",
+        "Berorientasi perkembangan peserta didik"
+      ],
+      "types": [
+        "Asesmen formatif",
+        "Asesmen sumatif"
+      ],
+      "techniques": [
+        "Observasi",
+        "Penilaian kinerja",
+        "Tes tertulis",
+        "Tes lisan",
+        "Portofolio"
+      ],
+      "principle": "Asesmen menjadi bagian terpadu dari proses pembelajaran dan digunakan untuk memberikan umpan balik serta menentukan perkembangan belajar peserta didik."
+    },
+
+    "transition": {
+      "id": "KMA-TRANSISI",
+      "rules": [
+        {
+          "id": "KMA-TRANS-01",
+          "rule": "Madrasah yang belum melaksanakan Kurikulum Merdeka dapat melaksanakan Kurikulum 2013 sampai tahun ajaran 2025/2026 dan paling lambat mulai menerapkan Kurikulum Merdeka pada tahun ajaran 2026/2027."
+        },
+        {
+          "id": "KMA-TRANS-02",
+          "rule": "Madrasah di daerah tertinggal, terdepan, dan terluar dapat melaksanakan Kurikulum 2013 sampai tahun ajaran 2026/2027 dan paling lambat menerapkan Kurikulum Merdeka pada tahun ajaran 2027/2028."
+        },
+        {
+          "id": "KMA-TRANS-03",
+          "rule": "MI dan MTs dapat menerapkan Kurikulum Merdeka secara bertahap mulai kelas I, IV, dan VII atau secara serentak."
+        },
+        {
+          "id": "KMA-TRANS-04",
+          "rule": "MA dan MAK yang belum melaksanakan Kurikulum Merdeka menerapkan secara bertahap mulai kelas X."
+        },
+        {
+          "id": "KMA-TRANS-05",
+          "rule": "Bahasa Inggris pada MI menjadi mata pelajaran pilihan berdasarkan kesiapan madrasah sampai tahun ajaran 2026/2027 dan menjadi mata pelajaran wajib mulai tahun ajaran 2027/2028."
+        },
+        {
+          "id": "KMA-TRANS-06",
+          "rule": "Kementerian bertanggung jawab mendukung transisi melalui pelatihan guru Bahasa Inggris MI."
+        },
+        {
+          "id": "KMA-TRANS-07",
+          "rule": "Koding dan Kecerdasan Artifisial menjadi mata pelajaran pilihan yang dapat diselenggarakan berdasarkan kesiapan madrasah mulai tahun ajaran 2025/2026 secara bertahap."
+        }
+      ]
+    }
+  },
+
+  "level_5_glosarium_indeks": {
+
+    "level_id": "KMA-L5",
+
+    "glossary": [
+      {
+        "id": "KMA-GL-01",
+        "term": "Pembelajaran Mendalam",
+        "definition": "Pendekatan pembelajaran yang berkesadaran, bermakna dan menggembirakan dengan pengembangan peserta didik secara holistik."
+      },
+      {
+        "id": "KMA-GL-02",
+        "term": "Kurikulum Berbasis Cinta",
+        "definition": "Orientasi kurikulum yang menjadikan nilai cinta sebagai basis pengembangan peserta didik dan proses pendidikan."
+      },
+      {
+        "id": "KMA-GL-03",
+        "term": "Panca Cinta",
+        "definition": "Lima orientasi cinta: Allah dan Rasul-Nya, ilmu, lingkungan, diri dan sesama manusia, serta tanah air."
+      },
+      {
+        "id": "KMA-GL-04",
+        "term": "Ekoteologi",
+        "definition": "Kerangka pandang yang menghubungkan tanggung jawab ekologis dengan nilai dan tanggung jawab spiritual."
+      },
+      {
+        "id": "KMA-GL-05",
+        "term": "Eros-Oriented",
+        "definition": "Orientasi ibadah yang menekankan kecintaan dan keterhubungan batin dengan Allah."
+      },
+      {
+        "id": "KMA-GL-06",
+        "term": "Nomos-Oriented",
+        "definition": "Orientasi yang menekankan norma, aturan, kewajiban dan kepatuhan."
+      },
+      {
+        "id": "KMA-GL-07",
+        "term": "KOM",
+        "definition": "Kurikulum yang dikembangkan dan ditetapkan oleh satuan madrasah berdasarkan karakteristik, visi, misi, tujuan dan kebutuhan madrasah."
+      },
+      {
+        "id": "KMA-GL-08",
+        "term": "Kokurikuler",
+        "definition": "Kegiatan penguatan pembelajaran dan karakter yang melengkapi intrakurikuler."
+      },
+      {
+        "id": "KMA-GL-09",
+        "term": "KKBC",
+        "definition": "Kegiatan Kolaboratif Berbasis Cinta."
+      },
+      {
+        "id": "KMA-GL-10",
+        "term": "KKA",
+        "definition": "Koding dan Kecerdasan Artifisial."
+      },
+      {
+        "id": "KMA-GL-11",
+        "term": "Muatan Lokal",
+        "definition": "Muatan pembelajaran yang dikembangkan sesuai potensi, kebutuhan dan karakteristik daerah atau madrasah."
+      }
+    ],
+
+    "rag_tags": [
+      "KMA1503",
+      "KMA-1503-2025",
+      "KMA 1503 Tahun 2025",
+      "KMA 450 Tahun 2024",
+      "Kurikulum Madrasah",
+      "Kurikulum Berbasis Cinta",
+      "KBC",
+      "Pembelajaran Mendalam",
+      "Deep Learning",
+      "Panca Cinta",
+      "Cinta Allah",
+      "Cinta Ilmu",
+      "Cinta Lingkungan",
+      "Cinta Sesama",
+      "Cinta Tanah Air",
+      "Ekoteologi",
+      "Eros-Oriented",
+      "Nomos-Oriented",
+      "KOM",
+      "Kurikulum Madrasah",
+      "Kokurikuler",
+      "KKBC",
+      "P5RA",
+      "Koding",
+      "Kecerdasan Artifisial",
+      "AI",
+      "Riset",
+      "Muatan Lokal",
+      "MI",
+      "MTs",
+      "MA",
+      "MAK",
+      "Fase A",
+      "Fase B",
+      "Fase C",
+      "Fase D",
+      "Fase E",
+      "Fase F",
+      "Asesmen",
+      "Kurikulum Merdeka",
+      "2025/2026",
+      "2026/2027",
+      "2027/2028"
+    ],
+
+    "rag_relations": [
+      {
+        "subject": "KMA1503",
+        "relation": "amends",
+        "object": "KMA450-2024"
+      },
+      {
+        "subject": "KMA1503",
+        "relation": "contains",
+        "object": "Kerangka Dasar Kurikulum"
+      },
+      {
+        "subject": "KMA1503",
+        "relation": "contains",
+        "object": "Pedoman Implementasi Kurikulum"
+      },
+      {
+        "subject": "Pembelajaran Mendalam",
+        "relation": "has_principle",
+        "object": "Berkesadaran"
+      },
+      {
+        "subject": "Pembelajaran Mendalam",
+        "relation": "has_principle",
+        "object": "Bermakna"
+      },
+      {
+        "subject": "Pembelajaran Mendalam",
+        "relation": "has_principle",
+        "object": "Menggembirakan"
+      },
+      {
+        "subject": "Kurikulum Berbasis Cinta",
+        "relation": "has_dimension",
+        "object": "Panca Cinta"
+      },
+      {
+        "subject": "Koding dan Kecerdasan Artifisial",
+        "relation": "is",
+        "object": "Mata Pelajaran Pilihan"
+      },
+      {
+        "subject": "Riset",
+        "relation": "is",
+        "object": "Potensi Muatan Lokal"
+      }
+    ]
+  },
+
+  "source_control": {
+    "primary_regulatory_source": "JDIH Kementerian Agama - KMA Nomor 1503 Tahun 2025",
+    "secondary_verification": [
+      "Salinan teks KMA 1503 Tahun 2025",
+      "Reproduksi tabel struktur MI",
+      "Reproduksi tabel struktur MTs",
+      "Reproduksi tabel struktur MA"
+    ],
+    "current_uploaded_file": {
+      "file": "KMA 1503(2).pdf",
+      "content": "Surat pengantar penyampaian KMA",
+      "limitation": "Bukan naskah lengkap KMA."
+    },
+    "unresolved": [
+      "Rincian tabel MAK/program kejuruan secara penuh",
+      "Rincian penuh tabel MI kelas VI pada bagian akhir tabel",
+      "Rincian tertentu yang memerlukan verifikasi visual terhadap PDF asli"
+    ]
+  }
+}

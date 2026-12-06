@@ -1,0 +1,2378 @@
+{
+  "metadata": {
+    "title": "Database Capaian Pembelajaran Kurikulum Merdeka Lintas Fase (A-F)",
+    "regulatory_source": "Keputusan Kepala BSKAP No. 046/H/KR/2025",
+    "description": "Basis data kurikulum terstruktur yang dioptimalkan untuk RAG (Retrieval-Augmented Generation) AI. Mencakup seluruh fase dari Fase Fondasi (PAUD), Fase A-D, hingga Fase E (Kelas X) dan Fase F (Kelas XI-XII/XIII) secara komprehensif, termasuk seluruh mata pelajaran umum, peminatan, tingkat lanjut, serta rumpun program keahlian vokasional SMK/MAK tanpa ada yang terlewat.",
+    "version": "1.1_Full_A-F_Ready",
+    "last_updated": "2026-08-31",
+    "publisher": "Gemini Notebook Curriculum Sync"
+  },
+  "phases": {
+    "Fase_Fondasi": {
+      "name": "Fase Fondasi",
+      "level": "PAUD",
+      "grades": "Taman Kanak-Kanak / RA / KB / TPA / Bentuk Lain Sederajat",
+      "age_range": "Anak Usia Dini (0-8 tahun dalam lajur perkembangan)",
+      "transitional_context": "Menjadi dasar atau fondasi sebelum membangun kemampuan yang lebih kompleks pada jenjang pendidikan selanjutnya. RujukanWell-being murid dimaknai sebagai keadaan fisik, mental, dan sosial emosional yang sehat, bahagia, aman, dan nyaman.",
+      "core_principles": [
+        "Bermain adalah belajar - proses belajar holistik tanpa penyekatan kaku berdasarkan rentang usia.",
+        "Pendekatan konstruktivistik - murid memposisikan diri sebagai individu yang aktif mengonstruksi pengetahuannya sendiri.",
+        "Kesiapan bersekolah dibangun bertahap dari PAUD hingga akhir Fase A."
+      ],
+      "capabilities": [
+        {
+          "id": "FF-AG-01",
+          "element": "Nilai Agama dan Budi Pekerti",
+          "scope": [
+            "Nilai Agama",
+            "Budi Pekerti"
+          ],
+          "description": "Mengenal konsep hubungan dengan Tuhan Yang Esa, kebiasaan praktik ibadah, budi pekerti/perilaku akhlak mulia terhadap dirinya, sesama, alam, dan lingkungan sekitar."
+        },
+        {
+          "id": "FF-JD-01",
+          "element": "Jati Diri",
+          "scope": [
+            "Kematangan Emosi",
+            "Keterampilan Sosial-Bahasa",
+            "Motorik dan Perawatan Diri"
+          ],
+          "description": "Kematangan emosi berkegiatan di lingkungan belajar; keterampilan sosial dan bahasa yang memadai untuk interaksi sehat; keterampilan motorik kasar, halus, taktil; serta kemandirian merawat diri harian."
+        },
+        {
+          "id": "FF-LMS-01",
+          "element": "Dasar-Dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni",
+          "scope": [
+            "Literasi",
+            "Matematika",
+            "Sains",
+            "Teknologi",
+            "Rekayasa",
+            "Seni"
+          ],
+          "description": "Komunikasi lisan/tertulis; number sense, pola, analisis data, klasifikasi, konsep waktu; sebab akibat, hukum alam, pemecahan masalah; bentuk dan fungsi benda buatan manusia; rekayasa/design-thinking sederhana; imajinasi, eksplorasi, apresiasi karya seni."
+        }
+      ]
+    },
+    "Fase_A": {
+      "name": "Fase A",
+      "level": "SD / MI / Paket A / SDLB",
+      "grades": "Kelas I sampai Kelas II",
+      "age_range": "Usia mental < 7 Tahun (khusus SDLB)",
+      "transitional_context": "Disusun selaras dengan Fase Fondasi (PAUD) guna memastikan transisi pembelajaran berkesinambungan dan ramah anak, mengacu pada 6 kemampuan fondasi untuk memitigasi miskonsepsi calistung instan.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Al-Qur'an Hadis",
+              "text": "Memahami huruf hijaiah berharakat, huruf hijaiah bersambung, Surah al-Fātiḥah, beberapa surah pendek Al-Qur'an, dan hadis tentang kebersihan."
+            },
+            {
+              "element_name": "Akidah",
+              "text": "Memahami rukun iman, iman kepada Allah Swt., beberapa asmaulhusna, dan iman kepada malaikat."
+            },
+            {
+              "element_name": "Akhlak",
+              "text": "Memahami akhlak terhadap Allah Swt. dengan menyucikan dan memuji-Nya, serta akhlak terhadap diri sendiri."
+            },
+            {
+              "element_name": "Fikih",
+              "text": "Memahami rukun Islam, syahadatain, tata cara bersuci (thaharah), salat fardu, azan, ikamah, zikir, dan berdoa setelah salat."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami kisah keteladanan beberapa nabi dan rasul."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Allah Berkarya (Pencipta)",
+              "text": "Memahami Allah menciptakan dirinya sebagai pribadi yang istimewa dan membangun interaksi dengan lingkungan terdekat."
+            },
+            {
+              "element_name": "Allah Berkarya (Pemelihara)",
+              "text": "Memahami pemeliharaan Allah pada dirinya melalui kehadiran keluarga."
+            },
+            {
+              "element_name": "Manusia & Nilai-nilai Kristiani (Hakikat Manusia)",
+              "text": "Memahami diri sebagai pribadi yang bertumbuh dan berkembang."
+            },
+            {
+              "element_name": "Manusia & Nilai-nilai Kristiani (Nilai Kristiani)",
+              "text": "Memahami makna kebaikan, ramah, dan sopan di rumah dan di sekolah."
+            },
+            {
+              "element_name": "Gereja & Masyarakat (Tugas Panggilan)",
+              "text": "Memahami keberadaan gereja sebagai wadah berkumpul dan beribadah serta kewajiban berdoa dan memuji Tuhan."
+            },
+            {
+              "element_name": "Gereja & Masyarakat (Masyarakat Majemuk)",
+              "text": "Memahami keragaman suku bangsa sebagai anugerah Allah."
+            },
+            {
+              "element_name": "Alam & Lingkungan Hidup (Alam Ciptaan)",
+              "text": "Memahami alam dan lingkungan hidup sebagai ciptaan Allah."
+            },
+            {
+              "element_name": "Alam & Lingkungan Hidup (Tanggung Jawab)",
+              "text": "Memahami tugas memelihara alam dan lingkungan hidup di rumah dan di sekolah."
+            }
+          ],
+          "catatan_gaps": "Subelemen Allah Penyelamat & Pembaru tidak dijabarkan muatan kompetensi khusus pada Fase A (-)."
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami dirinya sebagai pribadi yang dicintai Tuhan, memiliki anggota tubuh yang berguna, memahami cara merawat tubuhnya; serta memahami teman, lingkungan rumah, dan sekolah sebagai tempat mengembangkan diri dengan berdoa pujian, syukur, dan permohonan."
+            },
+            {
+              "element_name": "Masyarakat",
+              "text": "Memahami lingkungan keluarga dan teman-teman, memiliki kebiasaan bekerja sama; serta memahami iman di tengah masyarakat melalui kebiasaan hidup rukun dengan tetangga dan bergotong royong merawat lingkungan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Hindu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Kitab Suci Weda",
+              "text": "Memahami kitab Ramayana dan Mahabharata."
+            },
+            {
+              "element_name": "Sraddha dan Bhakti",
+              "text": "Memahami Hyang Widhi Wasa sebagai pencipta dan sumber hidup."
+            },
+            {
+              "element_name": "Susila",
+              "text": "Memahami Subha dan Asubha Karma, serta Tri Kaya Parisudha."
+            },
+            {
+              "element_name": "Acara",
+              "text": "Memahami Dainika Upasana dan sarana persembahyangan."
+            },
+            {
+              "element_name": "Sejarah Agama Hindu",
+              "text": "Memahami tokoh-tokoh kerajaan Hindu di Indonesia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Memahami identitas diri dan keluarga, menghargai perbedaan identitas/budaya teman, serta mengamalkan sifat kehidupan para Bodhisattva, para Buddha, siswa Buddha, atau tokoh Buddhis."
+            },
+            {
+              "element_name": "Ritual",
+              "text": "Memahami doa Buddhis sederhana, menghargai keberagaman cara berdoa, serta menunjukkan keteladanan fisik moral."
+            },
+            {
+              "element_name": "Etika",
+              "text": "Memahami aturan dan sopan santun di rumah, sekolah, dan rumah ibadah, serta mengamalkan cinta kasih."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci",
+              "text": "Memahami riwayat dan keluarga Nabi Kongzi (孔子), kisah keteladanan bakti para tokoh, dan sifat solidaritas sesama sahabat."
+            },
+            {
+              "element_name": "Kitab Suci",
+              "text": "Memahami ayat-ayat suci dalam kitab Bakti (Xiaojing), Sishu (四书), dan kitab suci lainnya."
+            },
+            {
+              "element_name": "Perilaku Junzi (君子)",
+              "text": "Memahami sikap bakti dan hormat kepada orang tua, pembiasaan berdoa, toleransi, dan tanggung jawab terhadap kebutuhan diri."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pancasila",
+              "text": "Mengenal bendera negara, lagu kebangsaan, simbol dan sila-sila Pancasila dalam lambang negara Garuda Pancasila; menerapkan nilai Pancasila di keluarga."
+            },
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Mengenal aturan di lingkungan keluarga dan sekolah; menceritakan contoh sikap patuh aturan."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Mengenal karakteristik fisik dan non-fisik diri sendiri, keluarga, teman, serta keragaman sosial."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Mengenal identitas diri dan tempat tinggalnya sebagai bagian dari wilayah Indonesia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Memahami informasi dari teks nonsastra berbentuk teks aural (dibacakan/didengarkan) berupa percakapan diri, keluarga, dan lingkungan; serta memahami pesan teks sastra berbentuk teks aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Membaca kata-kata sederhana dengan fasih; memahami isi bacaan/tayangan visual/audiovisual mengenai diri, keluarga, kesehatan, dan lingkungan sekitar."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Merespons dengan bertanya, menjawab, menanggapi dengan santun; mengungkapkan perasaan/gagasan secara lisan; menceritakan kembali berbagai tipe teks."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis permulaan dengan benar di atas kertas/media digital; tulisan tangan rapi; menulis beberapa kalimat sederhana tentang diri, keluarga, dan lingkungan sekitar."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Pemahaman number sense bilangan cacah sampai 100; membaca, menulis, nilai tempat, membandingkan, komposisi/dekomposisi; penjumlahan/pengurangan konkret s.d. 20; pecahan setengah (1/2) dan seperempat (1/4)."
+            },
+            {
+              "element_name": "Aljabar",
+              "text": "Memahami simbol matematika '=' dalam penjumlahan/pengurangan cacah s.d. 20; mengenali, meniru, dan melanjutkan pola bukan bilangan (gambar, warna, bunyi/suara)."
+            },
+            {
+              "element_name": "Pengukuran",
+              "text": "Membandingkan panjang/berat secara langsung dan durasi waktu; mengukur/mengestimasi panjang/berat menggunakan satuan tidak baku."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Mengenal bangun datar (segitiga, segiempat, segi banyak, lingkaran) dan bangun ruang (balok, kubus, kerucut, bola); komposisi/dekomposisi bangun datar; menentukan posisi benda terhadap benda lain."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Mengurutkan, menyortir, mengelompokkan, menyajikan data benda konkret menggunakan turus dan piktogram untuk maksimal 4 kategori."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Rupa",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami",
+              "text": "Mengenali dan menyebutkan unsur rupa dasar dalam benda di sekitar/karya seni rupa."
+            },
+            {
+              "element_name": "Merefleksikan",
+              "text": "Merefleksikan dan menghargai/mengapresiasi karya seni yang dibuat diri sendiri."
+            },
+            {
+              "element_name": "Berpikir dan Bekerja Artistik",
+              "text": "Mengenali dan menguji coba penggunaan alat dan/atau bahan berkarya yang dimiliki."
+            },
+            {
+              "element_name": "Menciptakan",
+              "text": "Membuat karya seni rupa sederhana berdasarkan pengalaman pribadi dan hasil pengamatan terhadap lingkungan sekitar."
+            },
+            {
+              "element_name": "Berdampak",
+              "text": "Menghasilkan karya seni rupa yang memberikan pengaruh/dampak emosi positif pada perasaan dirinya."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Terampil Bergerak",
+              "text": "Mempraktikkan keterampilan gerak fundamental dan menerapkannya dalam berbagai situasi gerak berbeda; mengeksplorasi strategi dan konsep gerak serta menyimpulkan efektivitasnya."
+            },
+            {
+              "element_name": "Belajar Melalui Gerak",
+              "text": "Menaati peraturan untuk menumbuhkan fair play di dalam berbagai aktivitas jasmani; menerapkan strategi kolaborasi saat berpartisipasi."
+            },
+            {
+              "element_name": "Bergaya Hidup Aktif",
+              "text": "Berpartisipasi di dalam berbagai aktivitas jasmani dan mengidentifikasi manfaatnya."
+            },
+            {
+              "element_name": "Memilih Hidup yang Menyehatkan",
+              "text": "Mengenali gaya hidup aktif dan sehat; komponen makanan bergizi seimbang; potensi risiko kesehatan dan keselamatan, serta strategi mencari bantuan orang dewasa tepercaya."
+            }
+          ]
+        }
+      ],
+      "catatan_gaps_atau_regulasi": {
+        "Bahasa Inggris": "Tidak wajib/tidak diajarkan pada Fase A agar murid fokus pada pemantapan kemampuan literasi Bahasa Indonesia.",
+        "Informatika": "CP tidak ditetapkan secara mandiri; muatan Berpikir Komputasional dan Literasi Digital diintegrasikan secara terpadu di mapel lain.",
+        "IPAS": "Mulai wajib diajarkan secara mandiri di Fase B (Kelas III), tidak ada muatan CP IPAS di Fase A.",
+        "Prakarya": "Seluruh aspek Prakarya baru mulai diajarkan di jenjang SMP (Fase D)."
+      }
+    },
+    "Fase_B": {
+      "name": "Fase B",
+      "level": "SD / MI / Paket A / SDLB",
+      "grades": "Kelas III sampai Kelas IV",
+      "age_range": "Usia mental ± 7 Tahun (khusus SDLB)",
+      "transitional_context": "Memperluas pemahaman konsep dasar Fase A dan memperkenalkan mata pelajaran baru yang lebih integratif dan spesifik seperti IPAS dan Bahasa Inggris lisan dasar.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Al-Qur'an Hadis",
+              "text": "Memahami beberapa surah pendek, ayat Al-Qur'an, dan hadis tentang kewajiban salat dan menjaga hubungan baik dengan sesama."
+            },
+            {
+              "element_name": "Akidah",
+              "text": "Memahami sifat-sifat Allah Swt., beberapa asmaulhusna, iman kepada kitab-kitab Allah Swt. dan rasul-rasul Allah Swt."
+            },
+            {
+              "element_name": "Akhlak",
+              "text": "Memahami akhlak terhadap Allah Swt. dengan berbaik sangka kepada-Nya, akhlak terhadap orang tua, keluarga, dan pendidik."
+            },
+            {
+              "element_name": "Fikih",
+              "text": "Memahami puasa, salat jumat, salat sunah, serta balig dan tanggung jawab yang menyertainya (taklīf)."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami kisah Nabi Muhammad saw. sebelum dan sesudah menjadi rasul periode Makkah."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Manusia dan Nilai-nilai Kristiani",
+              "text": "Memahami sikap disiplin di rumah dan di sekolah."
+            },
+            {
+              "element_name": "Gereja dan Masyarakat Majemuk",
+              "text": "Memahami tugas panggilan gereja untuk bersekutu, bersaksi, dan melayani; memahami keragaman budaya dan agama sebagai anugerah Allah."
+            },
+            {
+              "element_name": "Alam dan Lingkungan Hidup",
+              "text": "Memahami Allah hadir dalam berbagai fenomena alam; memahami upaya memelihara alam dan lingkungan sekitarnya."
+            }
+          ],
+          "catatan_gaps": "Sebagian besar subelemen Allah Berkarya terpotong/tidak tercantum eksplisit."
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami dirinya sebagai pribadi yang tumbuh, memiliki kebiasaan menghormati milik orang lain."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Hindu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Kitab Suci Weda",
+              "text": "Memahami kitab Purana."
+            },
+            {
+              "element_name": "Sraddha dan Bhakti",
+              "text": "Memahami Hyang Widhi Wasa sebagai Tri Murti dan Cadu Sakti."
+            },
+            {
+              "element_name": "Susila",
+              "text": "Memahami Tri Parartha dan Catur Paramitha."
+            },
+            {
+              "element_name": "Acara",
+              "text": "Memahami Hari Suci dan Tempat Suci agama Hindu sesuai kearifan lokal."
+            },
+            {
+              "element_name": "Sejarah Agama Hindu",
+              "text": "Memahami tokoh-tokoh kerajaan Hindu di Indonesia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Memahami identitas Buddha Sakyamuni, meneladan tindakan-Nya menghargai sesama dan menyelesaikan masalah pergaulan di sekolah dan rumah ibadah."
+            },
+            {
+              "element_name": "Ritual",
+              "text": "Memahami doa Buddhis dalam harian; menghargai identitas aliran/tradisi Buddha dan bersatu dalam perbedaan."
+            },
+            {
+              "element_name": "Etika",
+              "text": "Mengamalkan Pancasila Buddhis berlandaskan Hukum Sebab Akibat, mengamalkan parami, tolong menolong, kebersihan, kelestarian lingkungan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci",
+              "text": "Memahami tentang watak sejati (xing 性) menurut pendapat Mengzi dan sikap teladan dari murid-murid Nabi Kongzi."
+            },
+            {
+              "element_name": "Tata Ibadah",
+              "text": "Memahami tata cara dan pembiasaan berdoa (bao xin bade 抱心八德), serta tata cara/pelaksanaan ibadah di litang, miao, kelenteng."
+            },
+            {
+              "element_name": "Perilaku Junzi (君子)",
+              "text": "Memahami perilaku luhur Nabi Kongzi, menghargai waktu, berhati-hati, mengasihi sesama, 8 kebajikan (bade 八德), mudah bergaul, dan berani memperbaiki diri."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pancasila",
+              "text": "Mengidentifikasi makna sila-sila Pancasila dan penerapannya; karakter perumus Pancasila; bangga menjadi anak Indonesia dengan bahasa Indonesia sebagai bahasa persatuan."
+            },
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Mengidentifikasi dan melaksanakan aturan di rumah dan sekolah; hak dan kewajiban anak."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Mengidentifikasi keragaman sosial, budaya, dan suku bangsa di lingkungan sekitar; menerapkan persatuan dan kesatuan."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Mengenal perangkat desa/kelurahan, kecamatan, kota/kabupaten di lingkungan sekitar; menerapkan gotong royong."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Memahami ide pokok suatu informasi dari teks nonsastra berbentuk teks aural; serta memahami isi teks sastra berbentuk teks aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Membaca kata-kata baru dengan fasih; memahami ide pokok, ide pendukung, pesan, dan informasi teks sastra/nonsastra berbentuk cetak/elektronik."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Menyajikan pendapat dengan pilihan kata dan gestur yang sesuai, volume/intonasi tepat; menanggapi diskusi; menceritakan kembali isi/informasi teks."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis berbagai tipe teks sederhana dengan rangkaian kalimat beragam; menggunakan kaidah kebahasaan dan kosakata makna denotatif sesuai konteks."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Pemahaman number sense cacah s.d. 10.000; membaca, menulis, membandingkan, mengurutkan, nilai tempat, komposisi/dekomposisi; penjumlahan/pengurangan cacah s.d. 1.000; perkalian/pembagian cacah s.d. 100 dengan bantuan konkret/gambar/simbol; kelipatan/faktor; perbandingan pecahan pembilang satu/penyebut sama; pecahan senilai; desimal dan persen."
+            },
+            {
+              "element_name": "Aljabar",
+              "text": "Menemukan nilai tak diketahui dalam kalimat matematika penjumlahan/pengurangan cacah s.d. 100; mengidentifikasi, meniru, mengembangkan pola gambar/objek."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Menyusun (komposisi) dan mengurai (dekomposisi) berbagai bangun datar dengan lebih dari satu cara jika memungkinkan."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Mengurutkan, membandingkan, menyajikan, menganalisis, menginterpretasikan data dalam bentuk tabel, diagram gambar, piktogram, dan diagram batang (skala satu satuan)."
+            }
+          ],
+          "catatan_gaps": "Elemen Pengukuran untuk Fase B terpotong/tidak terdapat di dalam naskah sumber saat ini."
+        },
+        {
+          "subject_name": "Bahasa Inggris",
+          "category": "Kelompok Umum (Wajib Mulai Fase B)",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami dan merespon teks lisan atau teks multimodal sederhana tentang kehidupan sehari-hari baik secara verbal atau nonverbal sesuai konteks."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Memahami teks tulis pendek sederhana atau teks multimodal tentang kehidupan sehari-hari dan meresponsnya secara verbal atau non-verbal sesuai konteks."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan tentang topik sehari-hari dalam teks tulis pendek atau teks multimodal sesuai konteks."
+            }
+          ],
+          "metadata": {
+            "level_kompetensi": "Setara Level A1 CEFR",
+            "target_kosakata": "Menguasai sekitar 1000 high-frequency words"
+          }
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Alam dan Sosial (IPAS)",
+          "category": "Kelompok Umum (Mulai Fase B)",
+          "elements": [
+            {
+              "element_name": "Pemahaman IPAS",
+              "text": "Menjelaskan bentuk dan fungsi pancaindra; siklus hidup makhluk hidup dan pelestariannya; solusi pelestarian SDA mitigasi perubahan iklim; wujud zat dan perubahannya; sumber, bentuk, dan proses perubahan energi harian; jenis gaya dan pengaruhnya; peran, tugas, tanggung jawab sosial di tempat tinggal dan sekolah; letak kabupaten/kota dan provinsi menggunakan peta; bentang alam dan keterkaitan dengan profesi, budaya, pelestarian; sejarah masyarakat lingkungan; nilai mata uang dan kelola keuangan bijak."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan keterampilan proses yang meliputi: Mengamati (mencatat hasil sederhana), Mempertanyakan dan Memprediksi secara mandiri, Merencanakan dan Melakukan Penyelidikan (observasi alat bantu sederhana dipandu pendidik), Memproses dan Menganalisis Data (organisasi turus dan diagram gambar), Mengevaluasi dan Refleksi, serta Mengomunikasikan Hasil penyelidikan secara lisan dan tertulis."
+            }
+          ]
+        }
+      ],
+      "catatan_gaps_atau_regulasi": {
+        "Informatika": "Tidak diajarkan mandiri pada Fase B. Diintegrasikan secara penuh di mapel lainnya (Pancasila, Bahasa Indonesia, Matematika, IPAS).",
+        "Prakarya": "Tidak diselenggarakan pada Fase B; baru dimulai di Fase D (SMP)."
+      }
+    },
+    "Fase_C": {
+      "name": "Fase C",
+      "level": "SD / MI / Paket A / SDLB",
+      "grades": "Kelas V sampai Kelas VI",
+      "age_range": "Usia mental ± 8 Tahun (khusus SDLB)",
+      "transitional_context": "Mematangkan pemahaman konsep, kemampuan analisis kritis, kolaborasi, serta mempersiapkan murid menghadapi masa transisi menuju jenjang pendidikan menengah.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Al-Qur'an Hadis",
+              "text": "Memahami beberapa surah pendek dan ayat Al-Qur'an serta hadis tentang keragaman."
+            },
+            {
+              "element_name": "Akidah",
+              "text": "Memahami beberapa asmaulhusna, iman kepada hari akhir, serta qadāʾ dan qadr."
+            },
+            {
+              "element_name": "Akhlak",
+              "text": "Memahami akhlak terhadap Allah Swt. dengan berdoa dan bertawakal kepada-Nya, serta akhlak terhadap teman, tetangga, non-muslim, hewan, dan tumbuhan."
+            },
+            {
+              "element_name": "Fikih",
+              "text": "Memahami puasa sunah, zakat, infak, sedekah, hadiah, serta makanan dan minuman yang halal dan haram."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami kisah keteladanan Nabi Muhammad saw. periode Madinah dan para khulafaurasyidin."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Allah Berkarya",
+              "text": "Memahami Allah Pencipta berkarya melalui keluarga, sekolah, dan masyarakat; memahami Allah memelihara seluruh umat manusia termasuk berkebutuhan khusus; memahami karya penyelamatan melalui Yesus Kristus; memahami Allah membarui hidup manusia."
+            },
+            {
+              "element_name": "Manusia dan Nilai-nilai Kristiani",
+              "text": "Memahami bahwa manusia adalah makhluk terbatas; memahami buah Roh dalam interaksi antarsesama."
+            },
+            {
+              "element_name": "Gereja dan Masyarakat Majemuk",
+              "text": "Memahami pelayanan terhadap sesama sebagai tanggung jawab orang beriman; memahami hidup rukun dan toleransi dalam masyarakat majemuk."
+            },
+            {
+              "element_name": "Alam dan Lingkungan Hidup",
+              "text": "Memahami Allah hadir melalui alam ciptaan; memahami tanggung jawab orang beriman dalam memelihara alam dan lingkungan hidup."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami diri sebagai perempuan atau laki-laki sebagai citra Allah yang sederajat dan saling melengkapi; memahami hak/kewajiban diri sebagai warga negara dan bangga sebagai bangsa Indonesia; memahami diri sebagai warga dunia."
+            },
+            {
+              "element_name": "Yesus Kristus",
+              "text": "Memahami perjuangan tokoh-tokoh Kitab Suci: Daud sebagai pemimpin yang tangguh, serta Salomo."
+            },
+            {
+              "element_name": "Masyarakat",
+              "text": "Mewujudkan iman kristiani dengan melakukan dialog antarumat beragama di tengah masyarakat."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Hindu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Kitab Suci Weda",
+              "text": "Memahami Weda Sruti dan Weda Smerti."
+            },
+            {
+              "element_name": "Sraddha dan Bhakti",
+              "text": "Memahami Bhuana Agung dan Bhuana Alit."
+            },
+            {
+              "element_name": "Susila",
+              "text": "Memahami ajaran Catur Guru dan Catur Asrama."
+            },
+            {
+              "element_name": "Acara",
+              "text": "Memahami Panca Yadnya dan Manggalaning Yadnya."
+            },
+            {
+              "element_name": "Sejarah Agama Hindu",
+              "text": "Memahami Sejarah Perkembangan Agama Hindu di Indonesia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Meneladani kehidupan Buddha Sakyamuni dalam menghadapi hambatan meraih kesuksesan, menyelesaikan masalah kehidupan individu dan sosial, serta konsep dasar musyawarah mufakat."
+            },
+            {
+              "element_name": "Ritual",
+              "text": "Memahami keragaman upacara puja dan sarana puja dari berbagai aliran/tradisi, melaksanakan meditasi pernapasan (anapanasati) dan cinta kasih (mettabhavana)."
+            },
+            {
+              "element_name": "Etika",
+              "text": "Mengamalkan Pancasila Buddhis, menghargai aturan, kelestarian lingkungan, dsb. melalui pembelajaran ramah anak."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci & Kitab Suci",
+              "text": "Memahami esensi iman dan perilaku yang ditujukan kepada Tiāndìrén 天地人 (Tuhan, Bumi, dan Manusia)."
+            },
+            {
+              "element_name": "Perilaku Junzi (君子)",
+              "text": "Menerapkan prinsip empat pantangan (sìwù 四勿) dan lima hubungan kemasyarakatan (wŭlún 五伦) dalam kehidupan sehari-hari."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pancasila",
+              "text": "Memahami kronologi sejarah kelahiran Pancasila; meneladani sikap perumus Pancasila; menghubungkan sila-sila dalam kesatuan utuh; menguraikan Pancasila sebagai dasar negara & pandangan hidup."
+            },
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Menyajikan hasil identifikasi norma, aturan, hak dan kewajiban warga negara; mempraktikkan musyawarah mufakat."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Mempresentasikan keragaman suku, sosial, budaya, adat istiadat; gotong royong; melestarikan keragaman budaya bingkai Bhinneka Tunggal Ika."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Mengenal wilayah kabupaten/kota dan provinsi bagian NKRI; bergotong royong menjaga persatuan di sekolah dan sekitar sebagai wujud bela negara."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Menganalisis informasi dari teks nonsastra berbentuk teks aural, serta menganalisis isi teks sastra berbentuk teks aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Membaca berbagai pola kombinasi huruf secara fasih; menganalisis informasi serta nilai-nilai dalam teks sastra dan nonsastra berwujud teks visual/audiovisual."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Mempresentasikan gagasan teks dengan efektif dan santun; menyampaikan perasaan berdasarkan fakta/imajinasi secara indah/menarik menggunakan kosakata kreatif."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis berbagai tipe teks sederhana berdasarkan gagasan/pengamatan/imajinasi dengan rangkaian kalimat kompleks secara kreatif/indah; menggunakan kaidah kebahasaan dan kosakata baru denotatif/konotatif."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Number sense cacah s.d. 1.000.000; membaca, menulis, nilai tempat, membandingkan, mengurutkan, komposisi/dekomposisi; menyelesaikan masalah uang, KPK dan FPB; penjumlahan, pengurangan, perkalian, pembagian cacah s.d. 100.000; membandingkan/mengurutkan berbagai pecahan (termasuk campuran), penjumlahan/pengurangan pecahan, perkalian/pembagian pecahan dengan bilangan asli; konversi pecahan; membandingkan/mengurutkan desimal (satu angka di belakang koma)."
+            },
+            {
+              "element_name": "Aljabar",
+              "text": "Menemukan nilai belum diketahui dalam kalimat matematika penjumlahan/pengurangan/perkalian/pembagian cacah s.d. 1.000; pola bilangan membesar/mengecil (perkalian/pembagian); bernalar proporsional menyelesaikan rasio satuan; menyelesaikan masalah proporsi harian."
+            },
+            {
+              "element_name": "Pengukuran",
+              "text": "Menentukan keliling dan luas berbagai bentuk bangun datar (segitiga, segiempat, segi banyak) dan gabungannya; menghitung durasi waktu; mengukur besar sudut bangun datar/dua garis berpotongan."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Mengkonstruksi dan mengurai bangun ruang (kubus, balok, gabungannya), visualisasi spasial (depan, atas, samping); membandingkan karakteristik bangun datar dan ruang; menentukan lokasi pada peta sistem berpetak."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Mengurutkan, membandingkan, menyajikan, dan menganalisis data banyak benda dan data hasil pengukuran dalam bentuk gambar, piktogram, diagram batang, dan tabel frekuensi; menentukan kejadian dengan kemungkinan yang lebih besar/kecil."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Inggris",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami alur informasi keseluruhan, gagasan utama, dan informasi rinci dari beragam teks lisan/multimodal tentang topik sehari-hari menggunakan kalimat pendek secara verbal sesuai konteks."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Memahami alur informasi, gagasan utama, dan detail dari beragam teks pendek atau teks multimodal tentang topik sehari-hari, merespons sesuai konteks."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan dan pengalaman sederhana secara tertulis atau multimodal menggunakan struktur kalimat sederhana secara runut."
+            }
+          ],
+          "metadata": {
+            "level_kompetensi": "Setara Level A1 CEFR",
+            "target_kosakata": "Menguasai sekitar 1000 high-frequency words"
+          }
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Alam dan Sosial (IPAS)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pemahaman IPAS",
+              "text": "Merefleksikan sistem organ tubuh manusia (cara menjaga kesehatan); hubungan biotik-abiotik pengaruh terhadap ekosistem; gelombang bunyi dan cahaya; solusi penghematan energi dan energi alternatif sebagai upaya mitigasi perubahan iklim; tata surya, rotasi dan revolusi bumi; letak geografis Indonesia menggunakan peta; sejarah pahlawan lokal; keragaman budaya nasional bhinneka kearifan lokal; kegiatan ekonomi masyarakat sekitar."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan keterampilan proses dinamis: Mengamati (mencatat, mencari persamaan/perbedaan), Mempertanyakan dan Memprediksi ilmiah dipandu, Merencanakan dan Melakukan Penyelidikan (operasional mandiri, observasi alat ukur sederhana), Memproses serta Menganalisis Data (mengolah tabel/grafik, membandingkan prediksi berbasis bukti), Mengevaluasi dan Refleksi (saran perbaikan), Mengomunikasikan Hasil secara utuh ditunjang argumen logis."
+            }
+          ]
+        },
+        {
+          "subject_name": "Koding & Kecerdasan Artifisial (KA)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Berpikir Komputasional",
+              "text": "Memahami permasalahan sederhana kehidupan harian, menerapkan pemecahan secara sistematis, menuliskan instruksi logis-terstruktur menggunakan sekumpulan kosakata/simbol."
+            },
+            {
+              "element_name": "Literasi Digital",
+              "text": "Memahami konsep dasar, manfaat, dampak teknologi; sistem komputer pradasar; menerapkan pengamanan informasi pribadi komunikasi daring; memanfaatkan internet; memproduksi/mendiseminasi konten teks dan gambar."
+            },
+            {
+              "element_name": "Literasi dan Etika Kecerdasan Artifisial",
+              "text": "Memahami konsep KA sederhana, manfaat/dampaknya; prinsip KA sebagai alat bantu manusia; perbedaan manusia dan komputer dalam penginderaan, mesin cerdas vs non-cerdas; etika dasar empati/tidak menyakiti."
+            },
+            {
+              "element_name": "Pemanfaatan dan Pengembangan Kecerdasan Artifisial",
+              "text": "Menyimulasikan secara sederhana kerja KA mengenali pola, mengklasifikasi benda konkret, mengetahui pengaruh input pada prediksi sistem KA."
+            }
+          ]
+        }
+      ],
+      "catatan_gaps_atau_regulasi": {
+        "Informatika": "Tidak diajarkan mandiri di Fase C. Berpikir Komputasional dan Literasi Digital diintegrasikan di Pancasila, Bahasa Indonesia, Matematika, dan Sains.",
+        "Prakarya": "Aspek kerajinan, budi daya, pengolahan, dan rekayasa baru mulai diajarkan secara terpisah pada jenjang SMP mulai Fase D."
+      }
+    },
+    "Fase_D": {
+      "name": "Fase D",
+      "level": "SMP / MTs / Paket B / SMPLB",
+      "grades": "Kelas VII sampai Kelas IX",
+      "age_range": "Usia mental ± 9 Tahun (khusus SMPLB)",
+      "transitional_context": "Pemberlakuan Informatika secara mandiri dan transisi subjek IPAS menjadi mata pelajaran Ilmu Pengetahuan Alam (IPA Terpadu) dan Ilmu Pengetahuan Sosial (IPS Terpadu) yang terpisah.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Al-Qur'an Hadis",
+              "text": "Memahami ayat Al-Qur'an dan hadis tentang pentingnya iman, takwa, toleransi, dan cinta tanah air."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami sejarah perkembangan Islam pada masa Daulat Umayyah, Daulat Abbasiyyah, Fatimiyah, Turki Usmani, Syafawi, dan Mughal."
+            }
+          ],
+          "catatan_gaps": "Elemen Akidah, Akhlak, dan Fikih untuk PAI Fase D tidak termuat secara rinci dalam petikan halaman dokumen sumber."
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Alam & Lingkungan Hidup (Tanggung Jawab)",
+              "text": "Memahami bahwa manusia diberi tugas oleh Allah untuk mengolah serta memelihara alam dan lingkungan hidup."
+            }
+          ],
+          "catatan_gaps": "Elemen Allah Berkarya, Manusia & Nilai-nilai Kristiani, serta Gereja & Masyarakat Majemuk untuk Fase D tidak terdokumentasi secara utuh dalam petikan sumber."
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami manusia sebagai citra Allah yang unik, laki-laki dan perempuan; kemampuan dan keterbatasan; diri yang tumbuh berkembang karena keluarga, teman, sekolah, gereja."
+            },
+            {
+              "element_name": "Yesus Kristus",
+              "text": "Memahami pribadi Yesus yang berbelas kasih, pengampun, pendoa."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Hindu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Kitab Suci Weda",
+              "text": "Memahami Upaweda, Wedangga, dan Nibhanda."
+            },
+            {
+              "element_name": "Sraddha dan Bhakti",
+              "text": "Memahami Atman, Asta Aiswarya, dan Catur Marga."
+            },
+            {
+              "element_name": "Susila",
+              "text": "Memahami Tri Hita Karana, Catur Purusa Artha, serta Panca Yama Brata dan Panca Niyama Brata."
+            },
+            {
+              "element_name": "Acara",
+              "text": "Memahami Upakara, Dharma Gita, serta Budaya Hidup Bersih dan Sehat menurut Weda."
+            },
+            {
+              "element_name": "Sejarah Agama Hindu",
+              "text": "Memahami Sejarah Perkembangan Agama Hindu di Asia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Memahami sifat-sifat Buddha Sakyamuni, penyokong, siswa utama, tokoh inspiratif, peristiwa monumental pasca-Parinibbana untuk diteladan/dilestarikan harian."
+            },
+            {
+              "element_name": "Etika",
+              "text": "Memahami hukum karma, kelahiran kembali, hak/kewajiban moral, mewujudkan keharmonisan (kesetaraan gender, pergaulan remaja) melalui pembelajaran ramah anak."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci",
+              "text": "Memahami rangkaian wahyu dalam agama Khonghucu dari nabi purba, raja suci sampai Nabi Kongzi (孔子), keteladanan murid, orang besar, perkembangan bernegara di Indonesia."
+            },
+            {
+              "element_name": "Perilaku Junzi (君子)",
+              "text": "Memahami peran/kewajiban diri bagian keluarga, masyarakat, bangsa, negara, dunia berpedoman dizigui (弟子规), wuchang (五常), dan bade (八德)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Memahami aturan dan hukum yang berlaku di Indonesia; menggunakan hak dan menerapkan kewajiban sebagai warga negara; memahami sejarah, fungsi, UUD NRI 1945; mempraktikkan kemerdekaan berpendapat era keterbukaan."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Memahami pelestarian tradisi, kearifan lokal, budaya daerah sebagai identitas nasional; menumbuhkan sikap tanggung jawab melestarikan tradisi masyarakat global."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Memahami Proklamasi Kemerdekaan; wilayah NKRI konteks wawasan nusantara; berpartisipasi aktif menjaga keutuhan wilayah."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Menganalisis gagasan, pandangan, arahan, pesan dari teks nonsastra berbentuk teks aural (teks dibacakan/didengarkan); menganalisis unsur intrinsik sastra aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Menganalisis informasi berupa gagasan, pandangan, arahan, pesan berbagai teks visual/audiovisual menemukan makna tersurat/tersirat; interpretasi kepedulian/pendapat pro-kontra; mengevaluasi kualitas/kredibilitas menggunakan sumber lain."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Mempresentasikan gagasan, pandangan, arahan, pesan tujuan usul dan solusi bentuk monolog/dialog logis secara kritis/kreatif; menyajikan ungkapan kepedulian teks harian/multimodal."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis gagasan, pandangan, arahan, pesan, pengalaman, imajinasi berbagai tipe teks secara logis, kritis, kreatif, menarik; menulis ungkapan kepedulian/pendapat pro-kontra bentuk teks multimodal; menggunakan kosakata denotatif, konotatif, kiasan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Membaca, menulis, membandingkan bilangan bulat, rasional, desimal, pangkat bulat/akar, notasi ilmiah; menerapkan aritmetika real, estimasi masalah (literasi finansial); menggunakan rasio (skala, proporsi, laju perubahan)."
+            },
+            {
+              "element_name": "Aljabar",
+              "text": "Mengenali, memprediksi, menggeneralisasi pola susunan benda/bilangan; menyatakan situasi ke bentuk aljabar; sifat operasi aljabar ekuivalen; relasi fungsi diagram panah, tabel, pasangan berurutan, grafik; fungsi linear vs nonlinear; persamaan/pertidaksamaan linear satu variabel; SPLDV."
+            },
+            {
+              "element_name": "Pengukuran",
+              "text": "Menentukan keliling, luas, panjang busur, sudut, luas juring lingkaran, menyelesaikan masalah terkait."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Menjelaskan cara menentukan jumlah besar sudut segitiga dan sudut tak diketahui; sifat kekongruenan/kesebangunan segitiga/segiempat; Teorema Pythagoras (bilangan irasional, jarak Kartesius); transformasi tunggal (refleksi, translasi, rotasi, dilatasi) Kartesius."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Merumuskan pertanyaan, mengumpulkan, menyajikan, menganalisis data; diagram batang/lingkaran; sampel populasi harian; rerata (mean), median, modus, jangkauan (range) membandingkan kelompok, keputusan; peluang dan frekuensi relatif kejadian percobaan sederhana."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Inggris",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami alur informasi keseluruhan teks dibahas menggunakan kalimat sederhana dan majemuk secara formal maupun informal sesuai konteks."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Memahami alur informasi, tersurat/tersirat berbagai teks tertulis/multimodal tentang topik harian atau minat, merespon sesuai konteks."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan/pengalaman berbagai teks tertulis/multimodal; mulai menggunakan kalimat sederhana/majemuk, struktur tepat; mengungkapkan pendapat & mempertahankan argumen terkait isu harian."
+            }
+          ],
+          "metadata": {
+            "level_kompetensi": "Setara Level A2 CEFR",
+            "target_kosakata": "Menguasai sekitar 2000 high-frequency words"
+          },
+          "catatan_gaps": "Deskripsi detail per elemen Menyimak-Berbicara, Membaca-Memirsa, dan Menulis-Mempresentasikan khusus Fase D tidak tercantum dalam potongan dokumen sumber."
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Alam (IPA Terpadu)",
+          "category": "Kelompok Umum (Pecahan IPAS)",
+          "elements": [
+            {
+              "element_name": "Pemahaman IPA",
+              "text": "Menelaah hasil identifikasi makhluk hidup; klasifikasi, sifat, perubahan materi; sistem organisasi kehidupan, fungsi/gangguan sistem organ; interaksi makhluk hidup-lingkungan mitigasi perubahan iklim; pewarisan sifat; bioteknologi konvensional; pengukuran aspek fisis harian; ragam gerak, gaya, tekanan; hubungan usaha & energi; pengaruh kalor; gelombang & pemanfaatan; gejala kemagnetan & kelistrikan harian; relatif bumi-bulan-matahari sistem tata surya; zat aditif/adiktif membahayakannya."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan keterampilan proses dinamis: Mengamati (mencatat karakteristik objek), Mempertanyakan dan Memprediksi, Merencanakan dan Melakukan Penyelidikan (alat bantu ukur akurat), Memproses dan Menganalisis Data (mengolah tabel/grafik/model, bukti kesimpulan), Mengevaluasi dan Refleksi (kualitas data), mengomunikasikan hasil sistematis utuh argumen logis."
+            }
+          ]
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Sosial (IPS Terpadu)",
+          "category": "Kelompok Umum (Pecahan IPAS)",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep",
+              "text": "Menjelaskan keberagaman geografis Indonesia, konektivitas ruang pelestarian potensi daerah, aktivitas manusia perubahan iklim, potensi bencana; memprediksi dampak iklim, adaptasi, mitigasi SDGs lokal/global; memenuhi kebutuhan via ekonomi, harga, pasar, lembaga keuangan, perdagangan; peran masyarakat/negara pertumbuhan ekonomi digital, potensi maju; interaksi sosial, lembaga, dinamika, perubahan sistem budaya NKRI; konsep dasar sejarah (manusia, ruang, waktu, kronologi, perubahan), hubungan masa lampau, kini, depan via sejarah lokal/toponimi, asal nenek moyang, jalur rempah."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan pemahaman konsep via keterampilan proses: mengamati sistematis, menanya penyebab fenomena sosial dan memprediksi, mengumpulkan informasi kolaboratif (sumber primer), mengolah informasi, menguji konsep via eksperimen/simulasi/studi kasus, mengevaluasi/refleksi perbaikan, mengomunikasikan hasil via media tepat, rencana tindak lanjut kolaboratif."
+            }
+          ]
+        },
+        {
+          "subject_name": "Koding & Kecerdasan Artifisial (KA)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Berpikir Komputasional",
+              "text": "Menerapkan pengelolaan data, memecahkan masalah sederhana di masyarakat secara sistematis, dan menuliskan instruksi koding logis."
+            },
+            {
+              "element_name": "Literasi Digital",
+              "text": "Memproduksi dan mendiseminasi konten digital kreatif berupa audio, video, slide, dan infografis secara bertanggung jawab."
+            },
+            {
+              "element_name": "Literasi dan Etika Kecerdasan Artifisial",
+              "text": "Memahami perbedaan cara manusia dan sistem KA menggabungkan informasi dari berbagai sumber; serta menganalisis konten manipulatif (deep fake) berupa gambar, audio, atau video."
+            },
+            {
+              "element_name": "Pemanfaatan dan Pengembangan Kecerdasan Artifisial",
+              "text": "Menggunakan perangkat KA sederhana dengan kritis dan menuliskan input (prompt) bermakna ke dalam sistem KA."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Musik",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami",
+              "text": "Mengenali dan menerapkan unsur musik (nada, irama, melodi) dengan alat musik berbasis teknologi; serta mengidentifikasi karakteristik genre dan era musik."
+            },
+            {
+              "element_name": "Merefleksikan",
+              "text": "Melakukan umpan balik kemampuan bermain musik diri sendiri atau orang lain sesuai genre menggunakan istilah musik yang tepat."
+            },
+            {
+              "element_name": "Berpikir dan Bekerja Artistik",
+              "text": "Menerapkan seluruh proses berpraktik musik untuk perbaikan mutu; serta menyajikan musik sederhana daerah, Nusantara, dan karya musik modern Indonesia (secara individu/kelompok)."
+            },
+            {
+              "element_name": "Menciptakan",
+              "text": "Mengenali dan menghasilkan lagu sederhana dengan mengembangkan irama dan melodi menggunakan berbagai alat musik."
+            },
+            {
+              "element_name": "Berdampak",
+              "text": "Menunjukkan minat, empati, dan kepedulian terhadap isu lingkungan sekitar melalui musik."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Teater",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Merefleksikan",
+              "text": "Menjelaskan pengalaman bermain peran dan dampaknya pada diri; serta memberi apresiasi dan umpan balik logis."
+            },
+            {
+              "element_name": "Berpikir dan Bekerja Artistik",
+              "text": "Mengeksplorasi dan merancang tata artistik panggung menggunakan bahan sekitar dan teknologi digital."
+            },
+            {
+              "element_name": "Menciptakan",
+              "text": "Mengidentifikasi karakter cerita, menyusun alur cerita sederhana yang jelas, memainkan lakon gaya sederhana, serta mementaskannya secara sederhana di kelas."
+            },
+            {
+              "element_name": "Berdampak",
+              "text": "Membuat pertunjukan teater yang relevan dengan kehidupan murid sehari-hari."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Budi Daya",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Eksplorasi dan Observasi",
+              "text": "Menjelaskan aspek penting budi daya berdasarkan observasi; serta menjelaskan produk budi daya dan modifikasinya sesuai potensi lingkungan/kearifan lokal."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Menyusun rencana kegiatan budi daya serta modifikasi bahan, alat, dan teknik sesuai kearifan lokal."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Menghasilkan produk budi daya yang aman berbasis potensi lingkungan dalam kemasan sederhana."
+            },
+            {
+              "element_name": "Evaluasi dan Refleksi",
+              "text": "Mengevaluasi dan merefleksikan proses serta produk budi daya yang dihasilkan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Kerajinan",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Eksplorasi dan Observasi",
+              "text": "Memahami proses observasi dan eksplorasi kerajinan berdasarkan bentuk, bahan, alat, teknik, dan prosedur pembuatan khas daerah."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Merancang desain produk kerajinan menggunakan modifikasi bahan/teknik dengan mempertimbangkan kearifan lokal."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Membuat produk kerajinan sesuai rancangan dan menampilkan melalui displai produk yang sesuai."
+            },
+            {
+              "element_name": "Evaluasi dan Refleksi",
+              "text": "Merefleksikan proses observasi, eksplorasi, desain, serta mengevaluasi produk kerajinan hasil karyanya."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Pengolahan",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Observasi dan Eksplorasi",
+              "text": "Mengidentifikasi dan mengomunikasikan karakteristik bahan, alat, teknik pengolahan, pengemasan, dan penyajian produk pangan/nonpangan sesuai potensi lingkungan."
+            },
+            {
+              "element_name": "Perencanaan",
+              "text": "Merancang rencana modifikasi bahan, alat, teknik pengolahan, serta pengemasan produk pangan/nonpangan."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Membuat, mengemas, dan menyajikan produk olahan pangan/nonpangan hasil modifikasi dengan menerapkan standar K3."
+            },
+            {
+              "element_name": "Refleksi dan Evaluasi",
+              "text": "Mengevaluasi dan merefleksi setiap tahapan kegiatan produksi pengolahan hasil modifikasi."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Rekayasa",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Eksplorasi dan Observasi",
+              "text": "Menganalisis aspek penting dalam pengembangan rekayasa; serta mengeksplorasi produk rekayasa teknologi tepat guna yang kreatif, inovatif, dan ergonomis."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Merancang desain produk rekayasa teknologi tepat guna yang bernilai ergonomis melalui modifikasi bahan, alat, teknik, atau prosedur pembuatan."
+            }
+          ],
+          "catatan_gaps": "Elemen Produksi dan Evaluasi/Refleksi Rekayasa Fase D terpotong di dalam naskah sumber."
+        },
+        {
+          "subject_name": "Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Terampil Bergerak",
+              "text": "Menerapkan keterampilan gerak serta mentransfernya ke dalam berbagai situasi gerak; serta memperagakan strategi gerak untuk meningkatkan capaian keterampilan."
+            },
+            {
+              "element_name": "Belajar Melalui Gerak",
+              "text": "Membuktikan strategi gerak yang paling efektif; menginvestigasi modifikasi peraturan permainan yang mendukung fair play dan partisipasi inklusif; serta menerapkan kepemimpinan, kolaborasi, dan pengambilan keputusan kelompok."
+            },
+            {
+              "element_name": "Memilih Hidup yang Menyehatkan",
+              "text": "Mempraktikkan prosedur pertolongan pertama untuk menangani cedera yang berisiko terhadap kesehatan dan keselamatan."
+            }
+          ],
+          "catatan_gaps": "Elemen Bergaya Hidup Aktif untuk PJOK Fase D terpotong di dalam petikan halaman sumber."
+        }
+      ]
+    },
+    "Fase_E": {
+      "name": "Fase E",
+      "level": "SMA / MA / SMK / MAK / Paket C / SMALB",
+      "grades": "Kelas X",
+      "age_range": "Usia mental ± 10 tahun (SMALB)",
+      "transitional_context": "Bertindak sebagai jembatan penting untuk mengukuhkan dasar-dasar pengetahuan umum sebelum murid melakukan peminatan atau pendalaman materi yang lebih spesifik di Fase F.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Al-Qur'an Hadis",
+              "text": "Memahami ayat Al-Qur'an dan hadis tentang perintah berlomba-lomba dalam kebaikan (fastabiqul khairat), larangan pergaulan bebas, dan zina."
+            },
+            {
+              "element_name": "Akidah",
+              "text": "Memahami beberapa cabang iman (syu'ab al-iman) serta keterkaitan antara iman, Islam, dan ihsan."
+            },
+            {
+              "element_name": "Akhlak",
+              "text": "Memahami manfaat menghindari penyakit hati."
+            },
+            {
+              "element_name": "Fikih",
+              "text": "Memahami sumber hukum Islam dan pentingnya menjaga lima prinsip dasar hukum Islam (al-kulliyyat al-khams)."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami sejarah masuknya Islam ke Indonesia dan peran tokoh ulama dalam penyebarannya."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Elemen Allah Berkarya (Subelemen Pencipta)",
+              "text": "Memahami manusia diberi kemampuan untuk mengembangkan rasio dan kepekaan hati nurani."
+            },
+            {
+              "element_name": "Elemen Allah Berkarya (Subelemen Pemelihara)",
+              "text": "Memahami bentuk-bentuk pemeliharaan Allah dalam setiap situasi kehidupan."
+            },
+            {
+              "element_name": "Elemen Alam & Lingkungan Hidup (Subelemen Alam Ciptaan)",
+              "text": "Memahami alam dan lingkungan hidup ciptaan Allah dan perubahan iklim serta pemanasan global yang mengancam hidup manusia dan alam."
+            },
+            {
+              "element_name": "Elemen Alam & Lingkungan Hidup (Subelemen Tanggung Jawab)",
+              "text": "Memahami berbagai bentuk pencegahan dan pelestarian alam demi keberlanjutan hidup manusia dan alam."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami dirinya sebagai pribadi yang unik, laki-laki dan perempuan, yang memiliki kemampuan dan keterbatasan, serta menyadari diri sebagai ciptaan Allah."
+            },
+            {
+              "element_name": "Yesus Kristus",
+              "text": "Memahami Kitab Suci, Tradisi Suci, dan Magisterium sebagai sumber ajaran kristiani."
+            },
+            {
+              "element_name": "Masyarakat",
+              "text": "Memahami hidup berpola pada pribadi Yesus  Kristus dalam mewujudkan imannya di tengah masyarakat."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Hindu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Kitab Suci Weda",
+              "text": "Memahami Dharmasastra."
+            },
+            {
+              "element_name": "Sraddha dan Bhakti",
+              "text": "Memahami Karmaphala dan Punarbhawa."
+            },
+            {
+              "element_name": "Susila",
+              "text": "Memahami ajaran Catur Warna."
+            },
+            {
+              "element_name": "Acara",
+              "text": "Memahami Yadnya dalam Ramayana dan Mahabharata."
+            },
+            {
+              "element_name": "Sejarah Agama Hindu",
+              "text": "Memahami Corak Keagamaan Hindu di dunia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Memahami penyiaran Agama Buddha dan meneladan perjuangan pelaku sejarah Agama Buddha masa kini."
+            },
+            {
+              "element_name": "Ritual",
+              "text": "Memahami meditasi ketenangan batin dengan keyakinan."
+            },
+            {
+              "element_name": "Etika",
+              "text": "Memahami nilai-nilai moderasi beragama berdasarkan Buddhadharma sebagai dasar dalam memaknai fenomena dan masalah kehidupan; memahami IPTEK berdasarkan nilai-nilai agama Buddha; memahami nilai-nilai Hukum Kebenaran Mutlak melalui pembelajaran ramah anak serta mencerminkan kehidupan yang moderat."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci",
+              "text": "Memahami karya dan nilai keteladanan para nabi, raja suci, dan tokoh Khonghucu, kisah hidup murid Nabi Kongzi (孔子)."
+            },
+            {
+              "element_name": "Kitab Suci",
+              "text": "Memahami fase perkembangan kitab-kitab suci agama Khonghucu dan bagian-bagian Kitab Wujing (五经)."
+            },
+            {
+              "element_name": "Keimanan",
+              "text": "Memahami kebesaran jalan suci Tian (Tiandao 天道), kekuasaan hukum suci Tian (Tianli 天理), makna diturunkannya wahyu Tian dalam agama Khonghucu, konsep dasar dan prinsip yinyang (阴阳)."
+            },
+            {
+              "element_name": "Tata Ibadah",
+              "text": "Memahami hakikat dan makna ibadah persembahyangan kepada Tian (天)."
+            },
+            {
+              "element_name": "Perilaku Junzi (君子)",
+              "text": "Memahami hakikat dan sifat dasar manusia, serta sikap moderasi beragama."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pancasila",
+              "text": "Menganalisis cara pandang para perumus Pancasila tentang dasar negara; menganalisis kedudukan Pancasila sebagai dasar negara, pandangan hidup bangsa, dan ideologi negara."
+            },
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Menerapkan perilaku taat hukum berdasarkan peraturan yang berlaku untuk mewujudkan harmoni dengan sesama manusia dan lingkungan; menganalisis tata urutan peraturan perundang-undangan di Indonesia; menganalisis makna kedudukan Pancasila sebagai sumber dari segala sumber hukum negara."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Menyajikan makna semboyan Bhinneka Tunggal Ika sebagai modal sosial; dan memahami prinsip gotong royong sebagai perwujudan sistem ekonomi Pancasila yang inklusif dan berkeadilan."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Memahami peran dan kedudukannya sebagai warga Negara Indonesia; memahami sistem pertahanan dan keamanan negara; menganalisis peran Indonesia dalam hubungan antarnegara; serta memahami nilai-nilai Pancasila dalam konteks pembangunan nasional."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Mengevaluasi gagasan, pandangan, arahan, dan/atau pesan dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan); serta mengevaluasi unsur intrinsik dan ekstrinsik teks sastra berbentuk teks aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Mengevaluasi informasi berupa gagasan, pandangan, arahan, dan/atau pesan dari teks fiksi dan nonfiksi tertulis atau teks multimodal tentang topik harian atau isu terkini (terpotong di akhir halaman pada naskah fisik)."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Mempresentasikan gagasan, pandangan, arahan, and/atau pesan berbagai tipe teks berbentuk monolog, dialog, dan/atau gelar wicara secara sistematis, kritis, dan/atau kreatif; serta mengungkapkan kepedulian dari berbagai tipe teks secara kreatif."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis gagasan, pandangan, arahan, pesan, dan/atau imajinasi dalam berbagai tipe teks secara logis, kritis, dan kreatif; serta mempublikasikan hasil karya di media cetak, elektronik, dan/atau digital."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Menggeneralisasi sifat-sifat bilangan berpangkat (termasuk bilangan pangkat pecahan), dan menggunakannya untuk menyelesaikan masalah."
+            },
+            {
+              "element_name": "Aljabar dan Fungsi",
+              "text": "Menyelesaikan masalah yang berkaitan dengan sistem pertidaksamaan linear dua variabel; menyelesaikan masalah yang berkaitan dengan persamaan dan fungsi kuadrat (termasuk akar imajiner), serta persamaan eksponensial (berbasis/bilangan pokok sama) dan fungsi eksponensial."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Mengaplikasikan perbandingan trigonometri (sinus, cosinus, tangen) dari sudut lancip."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Merepresentasikan dan menginterpretasi data dengan cara menentukan jangkauan kuartil dan interkuartil; membuat dan menginterpretasi diagram box plot, histogram, and dot plot sesuai natur data; menggunakan diagram pencar untuk hubungan bivariat; mengevaluasi laporan statistika di media termasuk bentuk matriks."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Inggris",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami alur informasi secara keseluruhan, gagasan utama dan detail dalam teks lisan fiksi dan nonfiksi mengenai berbagai macam topik yang relevan dengan topik sehari-hari atau isu terkini; serta menggunakan bahasa Inggris untuk mengungkapkan pendapat dan mempertahankan argumen tentang topik yang dibahas. Setara Level B1 CEFR (3000 kata)."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Memahami alur informasi secara keseluruhan, menganalisis dan menyimpulkan informasi tersurat dan tersirat dari berbagai jenis teks fiksi dan nonfiksi tertulis atau teks multimodal tentang topik sehari-hari atau isu terkini."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan dan pengalaman secara tertulis atau multimodal dalam berbagai jenis teks fiksi dan nonfiksi dengan menggunakan berbagai media presentasi (cetak atau digital) untuk mencapai tujuan tertentu dengan struktur teks dan unsur kebahasaan yang tepat; serta mengungkapkan pendapat dan mempertahankan argumen tentang topik harian atau isu terkini."
+            }
+          ]
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Alam (IPA Terpadu)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pemahaman IPA",
+              "text": "Menggunakan pendekatan unit of inquiry (projek terintegrasi) memecahkan masalah lingkungan dari sudut pandang fisika, kimia, biologi. Menerapkan klasifikasi & strategi pelestarian keanekaragaman hayati; mendeskripsikan peranan virus, bakteri, jamur; menganalisis interaksi ekosistem."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Mengamati fenomena sekitar; Mempertanyakan & Memprediksi; Merencanakan & Melakukan Penyelidikan (kontrol variabel, alat ukur akurat); Memproses, Menganalisis Data & Informasi (tabel, grafik, kesimpulan); Mengevaluasi & Refleksi (sumber ketidakpastian, kualitas data); Mengomunikasikan Hasil ilmiah terintegrasi."
+            }
+          ]
+        },
+        {
+          "subject_name": "Ilmu Pengetahuan Sosial (IPS Terpadu)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep",
+              "text": "Menjelaskan konsep dasar geografi fisik (litosfer, atmosfer, hidrosfer) & teknologi geospasial (peta, penginderaan jauh, SIG); hakikat ilmu ekonomi, kelangkaan, produk keuangan bank/nonbank, laporan keuangan pribadi; fungsi sosiologi, status/peran individu, gejala sosial, multikultural; sejarah masa kerajaan Hindu-Buddha s.d. Islam di Indonesia."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Mengamati fenomena kehidupan manusia dalam dimensi ruang & waktu; membuat pertanyaan mandiri; mengumpulkan informasi dari sumber primer/sekunder; menarik kesimpulan; mengomunikasikan hasil bentuk media digital/nondigital; merefleksikan hasil & rencana tindak lanjut."
+            }
+          ]
+        },
+        {
+          "subject_name": "Koding & Kecerdasan Artifisial (KA)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Berpikir Komputasional",
+              "text": "Menerapkan berpikir komputasional untuk memecahkan permasalahan sehari-hari yang kompleks."
+            },
+            {
+              "element_name": "Literasi Digital",
+              "text": "Menerapkan produksi dan diseminasi konten digital dalam bentuk sajian multimedia."
+            },
+            {
+              "element_name": "Algoritma Pemrograman",
+              "text": "Membandingkan beberapa algoritma dan menerapkan algoritma pemrograman untuk menghasilkan aplikasi."
+            },
+            {
+              "element_name": "Analisis Data",
+              "text": "Memahami konsep dasar basis data dan menerapkan pengolahan data pada basis data."
+            },
+            {
+              "element_name": "Literasi dan Etika Kecerdasan Artifisial",
+              "text": "Memahami bagaimana KA mengenali pola citra dan suara, dan memahami profesi di bidang KA; memahami bahwa manusia harus memikul tanggung jawab etika dan hukum atas penggunaan KA sehingga pada kondisi tertentu pengambilan keputusan tidak sepenuhnya diserahkan pada KA."
+            },
+            {
+              "element_name": "Pemanfaatan dan Pengembangan Kecerdasan Artifisial",
+              "text": "Menerapkan prompt engineering pada KA generatif, mengevaluasi konten berbasis KA, dan memahami AI system design melalui proses design thinking."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Rupa",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami",
+              "text": "Mengeksplorasi unsur rupa dan prinsip desain dalam benda-benda di sekitar maupun pada karya seni rupa."
+            },
+            {
+              "element_name": "Menciptakan",
+              "text": "Membuat karya seni rupa berdasarkan pengalaman dan/atau hasil pengamatan terhadap lingkungan sekitar, dengan mempertimbangkan fungsi, menggunakan gaya atau teknik yang dipilih."
+            },
+            {
+              "element_name": "Berdampak",
+              "text": "Menghasilkan karya seni rupa untuk mengajak orang lain, merespon pengalaman sehari-hari, dan mengekspresikan perasaan atau minat."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Musik",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami",
+              "text": "Mengidentifikasi dan menjelaskan unsur-unsur musik berupa nada, irama, melodi, harmoni, timbre, tempo, dan dinamika menggunakan alat musik dengan teknologi yang sesuai dengan kondisi setempat, serta menganalisis musik dari berbagai genre, era, dan instrumen yang digunakan."
+            },
+            {
+              "element_name": "Merefleksikan",
+              "text": "Menjelaskan hasil analisis kemampuan bermain musik dan karya musik diri sendiri atau orang lain, sesuai dengan teknik dan genre menggunakan istilah musik yang tepat."
+            },
+            {
+              "element_name": "Berpikir dan Bekerja Artistik",
+              "text": "Menjalani proses praktik musik dengan penuh kesadaran untuk perbaikan dan perkembangan keterampilan bermusik."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Budi Daya",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Eksplorasi dan Observasi",
+              "text": "Menganalisis keragaman teknik budi daya tanaman, jamur, ternak, atau ikan yang bernilai ekonomis."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Menyusun rencana kegiatan budi daya dan kelayakannya berdasarkan analisis kebutuhan pasar dan/atau potensi sumber daya yang tersedia."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Melakukan kegiatan budi daya berbasis nilai ekonomi produk/kebutuhan pasar dan/atau sumber daya yang tersedia dan pengemasan yang menarik."
+            },
+            {
+              "element_name": "Evaluasi dan Refleksi",
+              "text": "Mengevaluasi dan merefleksi proses serta produk budi daya bernilai ekonomis yang dihasilkan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Kerajinan",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Observasi dan Eksplorasi",
+              "text": "Mengeksplorasi beragam produk kerajinan nusantara berdasarkan aspek ergonomis dan nilai ekonomis dari berbagai sumber."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Membuat rancangan/desain produk kerajinan nusantara melalui modifikasi bahan, alat, teknik, dan prosedur pembuatan berdasarkan analisis kebutuhan pasar dan/atau potensi sumber daya yang tersedia."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Membuat produk kerajinan nusantara bernilai ekonomis berdasarkan desain yang dibuat dan ditampilkan dengan displai dan/atau kemasan produk."
+            },
+            {
+              "element_name": "Refleksi dan Evaluasi",
+              "text": "Menggunakan hasil refleksi dari observasi, eksplorasi, desain, dan produksi untuk mengevaluasi produk kerajinan dan memberikan saran perbaikan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Pengolahan",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Observasi dan Eksplorasi",
+              "text": "Menganalisis dan menginformasikan bahan, alat, dan teknik pengolahan, pengemasan, dan penyajian produk olahan pangan nusantara dan atau nonpangan."
+            },
+            {
+              "element_name": "Perencanaan",
+              "text": "Merancang pengembangan produk olahan pangan nusantara dan atau nonpangan secara sistematis dan kreatif."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Membuat, mengemas, dan menyajikan produk olahan pangan nusantara dan atau nonpangan hasil rancangan pengembangan secara kreatif dan inovatif."
+            },
+            {
+              "element_name": "Refleksi dan Evaluasi",
+              "text": "Mengevaluasi dan merefleksi setiap tahapan pengembangan produk olahan pangan nusantara dan atau nonpangan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya Rekayasa",
+          "category": "Kelompok Prakarya (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Observasi dan Eksplorasi",
+              "text": "Menganalisis aspek-aspek yang penting diobservasi dalam pengembangan produk rekayasa teknologi terapan; mengeksplorasi karakteristik bahan, alat, teknik, prosedur pembuatan produk prototipe/dummy/model rekayasa teknologi terapan berdasarkan analisis kebutuhan, kelayakan fungsi, atau nilai ekonomis."
+            },
+            {
+              "element_name": "Desain/Perencanaan",
+              "text": "Membuat rancangan prototipe/dummy/model rekayasa teknologi terapan dari hasil mengeksplorasi bahan, teknik, alat, dan prosedur pembuatan, serta memperhatikan potensi budaya, kearifan lokal dan teknologi yang siap dikembangkan."
+            },
+            {
+              "element_name": "Produksi",
+              "text": "Membuat produk rekayasa teknologi terapan sesuai dengan kebutuhan lingkungan melalui modifikasi bahan, alat, teknik, dan prosedur pembuatan yang berdampak pada lingkungan maupun kehidupan sehari-hari."
+            },
+            {
+              "element_name": "Refleksi dan Evaluasi",
+              "text": "Memberi penilaian dan saran perbaikan produk rekayasa teknologi terapan karya diri sendiri, teman sebaya, maupun dari sumber yang lain; merefleksikan proses dan hasil observasi, eksplorasi, desain, dan evaluasi produk berdasarkan kajian ilmiah terhadap fungsi dan nilai guna."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Terampil Bergerak",
+              "text": "Menerapkan keterampilan gerak spesifik di dalam berbagai situasi gerak yang menantang; serta mengembangkan strategi gerak untuk mendapatkan keberhasilan capaian keterampilan gerak melintasi berbagai situasi gerak yang menantang."
+            },
+            {
+              "element_name": "Belajar Melalui Gerak",
+              "text": "Merefleksikan transfer strategi gerak yang telah dikuasai dalam situasi gerak yang berbeda; memperagakan fair play dan mengevaluasi pengaruh perilaku etis terhadap capaian aktivitas jasmani bagi individu dan kelompok; serta menerapkan strategi pengambilan keputusan dalam kerja tim yang mempertunjukkan keterampilan kepemimpinan dan kolaborasi."
+            },
+            {
+              "element_name": "Bergaya Hidup Aktif",
+              "text": "Berpartisipasi dalam aktivitas kebugaran dan menginvestigasi dampak partisipasi yang teratur terhadap kesehatan; serta merancang strategi peningkatan aktivitas kebugaran untuk kesehatan."
+            },
+            {
+              "element_name": "Memilih Hidup yang Menyehatkan",
+              "text": "Mengevaluasi risiko kesehatan akibat gaya hidup dan tindakan pencegahan melalui aktivitas jasmani serta mempromosikannya menggunakan berbagai media; mengevaluasi pola makan sehat berdasarkan analisis kandungan gizi sesuai kebutuhan aktivitas jasmani; serta mempraktikkan pertolongan pertama."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Pengembangan Perangkat Lunak dan Gim (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Pengembangan Perangkat Lunak dan Gim",
+              "text": "Menganalisis langkah-langkah kerja dalam pengembangan perangkat lunak dan gim dengan metode yang menerapkan prinsip sesuai kebutuhan pelanggan; menganalisis perkembangan teknologi di bidang perangkat lunak, jaringan komputer, cloud computing, dan gim; menganalisis berbagai profesi serta peluang kewirausahaan di bidang tersebut; serta menyimpulkan pentingnya personal branding untuk membangun rencana karier."
+            },
+            {
+              "element_name": "Kecakapan Kerja, K3, dan Budaya Kerja",
+              "text": "Menerapkan prinsip K3, budaya kerja, prosedur kerja, dan pencegahan kecelakaan kerja, pengelolaan penggunaan tools pengembangan perangkat lunak dan gim, pengelolaan aset, pengembangan antarmuka pengguna (User Interface), serta menganalisis algoritma pemrograman dalam proses pengembangan dengan tepat dan efisien."
+            },
+            {
+              "element_name": "Teknologi Jaringan Komputer",
+              "text": "Menerapkan dasar-dasar jaringan komputer; menganalisis perangkat keras komputer; membandingkan jenis topologi dan perangkat jaringan; serta menyusun dan memecahkan masalah dasar dalam pengaturan konektivitas jaringan."
+            },
+            {
+              "element_name": "Pemrograman Terstruktur",
+              "text": "Menerapkan prinsip-prinsip pemrograman terstruktur dalam proyek sederhana pengembangan perangkat lunak dan gim serta menganalisis dan memecahkan masalah terkait logika program."
+            },
+            {
+              "element_name": "Pemrograman Berorientasi Objek",
+              "text": "Menerapkan konsep dasar pemrograman berorientasi objek pada proyek sederhana pengembangan perangkat lunak dan gim, serta menganalisis dan memecahkan masalah dengan memanfaatkan prinsip enkapsulasi, pewarisan, dan polimorfisme."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Elektronika (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Dunia Kerja Bidang Elektronika",
+              "text": "Menganalisis proses produksi mulai dari perancangan produk, supply chain, proses produksi, quality control, dan pengemasan pada industri manufaktur dan rekayasa elektronik; menerapkan perawatan peralatan produksi, serta pengelolaan sumber daya manusia; menganalisis revolusi industri 4.0, teknologi digital, product life cycle, isu pemanasan global, waste control, perubahan iklim, dan profil technopreneurship."
+            },
+            {
+              "element_name": "Konsep Dasar Kelistrikan dan Elektronika",
+              "text": "Menganalisis konsep dasar materi dan atom, jenis-jenis bahan listrik, besaran dan karakteristik listrik dasar, hukum dasar kelistrikan (hukum ohm, daya), rangkaian seri, paralel dan campuran, menerapkan instalasi listrik dasar, serta menganalisis rangkaian aplikasi elektronika dasar dan elektronika optik."
+            },
+            {
+              "element_name": "Komponen Elektronika Aktif dan Pasif",
+              "text": "Menganalisis jenis, kode kemasan (packaging), karakteristik, dan sistem kode nilai komponen elektronika pasif yaitu: RLC (Resistor, Induktor dan Kapasitor), komponen aktif yaitu: Diode, Transistor dan IC; menerapkan komponen pasif dan aktif dalam rangkaian DC/AC sederhana."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Mesin (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Bidang Teknik Mesin",
+              "text": "Menjelaskan perkembangan proses produksi industri manufaktur, Internet of Things (IoT), wawasan hijau (green skill), proses produksi dan perawatan mesin berbantuan kecerdasan buatan (AI)."
+            },
+            {
+              "element_name": "Teknik Dasar Proses Produksi",
+              "text": "Menerapkan teknologi cutting dan non-cutting terkini, alat ukur, perkakas tangan, perkakas bertenaga, pemesinan dasar, dan pengelasan dasar."
+            },
+            {
+              "element_name": "Pengetahuan Bahan (Material Science) & Sistem Mekanik",
+              "text": "Menganalisis jenis-jenis, sifat-sifat, dan fungsi bahan dalam proses manufaktur; menerapkan dasar sistem mekanik (sambungan, transmisi, dll)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Otomotif (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Dunia Otomotif",
+              "text": "Menjelaskan wawasan dunia usaha, dunia industri, dunia kerja bidang otomotif, perkembangan teknologi pada berbagai komponen dan jenis produk otomotif (bensin, diesel, listrik, hibrida) serta isu-isu global."
+            },
+            {
+              "element_name": "Dasar Kelistrikan, Elektronika & Komponen Otomotif",
+              "text": "Menguasai dasar kelistrikan/elektronika otomotif, menganalisis komponen utama konversi energi, mesin otomotif, konversi energi otomotif, serta mengoperasikan sistem hidrolik dan pneumatik dasar."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Ketenagalistrikan (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Dunia Kerja Bidang Ketenagalistrikan",
+              "text": "Menganalisis sistem tenaga listrik, aktivitas pekerjaan pada bidang teknik ketenagalistrikan, perkembangan industri ketenagalistrikan menuju Revolusi Industri 4.0, digitalisasi, Internet of Things, dan peralatan-peralatan cerdas, SCADA dan HMI, profesi dan kewirausahaan (job-profile dan technopreneurship), serta peluang usaha."
+            },
+            {
+              "element_name": "Dasar Listrik dan Elektronika",
+              "text": "Menerapkan teori dasar listrik AC/DC dan komponen elektronika dasar untuk menyelesaikan permasalahan kelistrikan harian."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Pengelasan dan Fabrikasi Logam (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Pengelasan",
+              "text": "Menganalisis perkembangan teknologi pada bidang pengelasan dan fabrikasi logam di berbagai bidang aktivitas pekerjaan industri konstruksi dan manufaktur (pengelasan otomatis, robotik, dll); serta memahami profesi dan technopreneurship."
+            },
+            {
+              "element_name": "Kecakapan Kerja Dasar dan Pengelasan SMAW",
+              "text": "Menerapkan K3LH, menggunakan perkakas tangan, perkakas bertenaga, gambar teknik, pengelasan dasar, CAD, dan menerapkan pengelasan pelat baja karbon posisi di bawah tangan sesuai dengan WPS las SMAW."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Logistik (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Logistik",
+              "text": "Menganalisis proses bisnis (rangkaian aktivitas dan tugas) pada bidang logistik atau teknik industri secara menyeluruh, perkembangan teknik logistik, pergudangan dasar, administrasi pengadaan barang, serta basic job skills."
+            },
+            {
+              "element_name": "Pengelolaan Gudang & Distribusi",
+              "text": "Menerapkan dasar pengelolaan gudang (penerimaan, penyimpanan, pengeluaran barang berbasis Kaizen) dan teknik distribusi dasar."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Energi Terbarukan (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Energi Terbarukan",
+              "text": "Menganalisis aktivitas industri energi terbarukan, perkembangan teknologi pembangkit listrik (hidro, bayu, surya, biomassa), gambar teknik, serta dasar-dasar perhitungan konversi energi."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Geologi Pertambangan (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Geologi Pertambangan",
+              "text": "Menganalisis aktivitas pertambangan, K3LH, dasar geologi (mineral, batuan, gaya geologi, bentang alam), membuat gambar teknik pemodelan geologi manual/aplikasi, serta memahami tahapan metode penambangan (eksplorasi, eksploitasi, pengolahan)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknik Perminyakan (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Teknik Perminyakan",
+              "text": "Menganalisis operasi pemboran (mobilisasi, rig-up, pemboran, casing), penyelesaian sumur produksi, separasi fluida reservoir, pengukuran cairan tangki timbun migas harian."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Teknologi Farmasi (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Teknologi Farmasi",
+              "text": "Memahami peran farmasi dalam kesehatan; menerapkan K3LH di laboratorium; sediaan farmasi (CDOB, CPOB); serta mengidentifikasi jenis tanaman obat simplisia beserta fungsi empirisnya."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Kuliner (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Kuliner",
+              "text": "Menganalisis bisnis industri kuliner, CHSE, kandungan gizi menu, teknik persiapan pengolahan (basic cooking preparation), dan metode memasak dasar (basic cooking method)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Desain Komunikasi Visual (DKV) (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang DKV & Grafika",
+              "text": "Menganalisis peran profesi DKV dalam ekonomi kreatif, K3LH, tipografi dasar, sketsa, ilustrasi, fotografi dasar (exposure, indoor/outdoor), komputer grafis vektor & bitmap (RGB/CMYK)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Desain dan Produksi Kriya (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Seni Kriya",
+              "text": "Menganalisis sejarah kriya, perkembangan proses kriya modern berbasis pasar digital, K3LH, gambar manual/digital, penyusunan design brief, riset pasar, dan pembuatan prototype."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Animasi (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Animasi",
+              "text": "Mengevaluasi teknologi produksi animasi tradisional hingga IoT/AI; HAKI; quality control; prinsip rupa visual (komposisi, warna); serta dasar pergerakan objek digital dan penulisan cerita visual."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Busana (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Bidang Industri Busana (Fesyen)",
+              "text": "Menganalisis ekosistem mode, model bisnis fesyen, sustainable fashion, jahit 5R, ilustrasi anatomi tubuh, warna, desain sesuai tema (six basic style), serta proses konstruksi busana (pengukuran, pola dasar, pemotongan, menjahit dasar)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Dasar-Dasar Usaha Pertanian Terpadu (SMK Kejuruan)",
+          "category": "Kelompok Dasar Program Keahlian (SMK)",
+          "elements": [
+            {
+              "element_name": "Wawasan Kerja Pertanian Terpadu",
+              "text": "Menganalisis pertanian berkelanjutan (otomatisasi/IoT), K3LH terpadu, konsep pertanian terpadu 4F (food, feed, fuel, fiber/fertilizer) ditambah 1F (finance)."
+            }
+          ]
+        }
+      ],
+      "catatan_gaps_atau_regulasi": "Bahasa Inggris ditingkatkan ke Level B1 CEFR (3000 kata). Fisika, Kimia, dan Biologi diajarkan terintegrasi sebagai IPA Terpadu (Unit of Inquiry) sebelum dipecah menjadi subjek mandiri di Fase F. IPS diajarkan terintegrasi/disiplin ilmu terpisah (Sejarah, Geografi, Sosiologi, Ekonomi). Informatika diajarkan terpadu atau mandiri via pilihan Koding & KA. Dasar-Dasar Program Keahlian SMK Fase E berfokus pada pengenalan etos kerja industri, K3LH, dan penumbuhan renjana (passion)."
+    },
+    "Fase_F": {
+      "name": "Fase F",
+      "level": "SMA / MA / SMK / MAK / Paket C / SMALB",
+      "grades": "Kelas XI s.d. XII (Program 3 Tahun) atau Kelas XI s.d. XIII (SMK Program 4 Tahun)",
+      "age_range": "Usia mental ± 10 tahun (SMALB)",
+      "transitional_context": "Menandai tahapan pematangan kemampuan berpikir abstrak, logis, analitis, mandiri, serta penguasaan keterampilan vokasional spesifik dan kesiapan memasuki dunia kerja atau jenjang pendidikan tinggi.",
+      "subjects": [
+        {
+          "subject_name": "Pendidikan Agama Islam (PAI) dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Akhlak",
+              "text": "Memahami manfaat menghindari penyakit sosial, serta menerapkan adab bermasyarakat dan etika digital dalam Islam."
+            },
+            {
+              "element_name": "Fikih",
+              "text": "Memahami ketentuan khotbah, tablig, dakwah, muamalah, munakahat, dan mawaris (hukum waris)."
+            },
+            {
+              "element_name": "Sejarah Peradaban Islam (SPI)",
+              "text": "Memahami peran tokoh ulama dalam perkembangan peradaban Islam di dunia serta peran organisasi-organisasi Islam di Indonesia."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Kristen dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Elemen Allah Berkarya",
+              "text": "Subelemen Pencipta: Memahami kepelbagaian ras, etnis, dan gender sebagai anugerah Allah. Subelemen Pemelihara: Memahami talenta pemberian Allah serta menggunakannya untuk kepentingan gereja, bangsa, negara. Subelemen Penyelamat: Memahami karya penyelamatan Allah melalui peran masyarakat/bangsa mewujudkan demokrasi/HAM. Subelemen Pembaru: Memahami bahwa Roh Kudus membarui dan memulihkan kehidupan gereja, bangsa, negara."
+            },
+            {
+              "element_name": "Elemen Manusia dan Nilai-Nilai Kristiani",
+              "text": "Subelemen Hakikat Manusia: Memahami pertumbuhan diri dan tanggung jawab sebagai pribadi dewasa serta keadilan sebagai dasar demokrasi dan HAM. Subelemen Nilai-Nilai Kristiani: Memahami prinsip damai sejahtera sebagai landasan hidup berkeluarga dan bermasyarakat."
+            },
+            {
+              "element_name": "Elemen Gereja dan Masyarakat Majemuk",
+              "text": "Subelemen Tugas Panggilan Gereja: Memahami keteladanan tokoh-tokoh agama yang mengabdikan hidupnya bagi persaudaraan dan solidaritas serta isu-isu ras, etnis, kesetaraan gender dalam rangka mewujudkan keadilan. Subelemen Masyarakat Majemuk: Memahami transformasi sosial pada lingkup masyarakat majemuk dalam rangka penguatan moderasi beragama."
+            },
+            {
+              "element_name": "Elemen Alam dan Lingkungan Hidup",
+              "text": "Subelemen Alam Ciptaan Allah: Memahami prinsip pemeliharaan dan pelestarian alam serta keutuhan ciptaan Allah. Subelemen Tanggung Jawab Manusia Terhadap Alam: Memahami sikap ugahari serta bijak dan adil dalam memanfaatkan dan melestarikan sumber daya alam demi kelestarian alam."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Katolik dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Pribadi Peserta Didik",
+              "text": "Memahami makna panggilan hidup berkeluarga, membiara, klerus, serta karya/profesi."
+            },
+            {
+              "element_name": "Gereja",
+              "text": "Memahami gereja sebagai umat Allah; memahami sifat-sifat gereja; memahami peran hierarki dan awam; serta memahami karya pastoral gereja yang meliputi Kerygma (pewartaan), Koinonia (persekutuan), Liturgia (liturgi), Diakonia (pelayanan), dan Martyria (kesaksian)."
+            },
+            {
+              "element_name": "Masyarakat",
+              "text": "Memahami hubungan gereja dan dunia, ajaran sosial gereja, serta hak asasi manusia (HAM) dalam terang Kitab Suci; memahami budaya kasih dan menghargai hidup; memahami makna kejujuran, keadilan, kebenaran, dan pelestarian lingkungan hidup; memahami keberagaman masyarakat Indonesia dan moderasi beragama dalam konteks dialog dan kerja sama; serta memahami peran aktif umat Katolik dalam membangun bangsa dan negara."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Buddha dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah",
+              "text": "Memahami sikap tokoh pendukung Agama Buddha, pelaku sejarah Buddhis lokal, nasional, dan dunia masa kini; memahami budaya Buddhis, keragaman agama, maupun bangsa; serta menerapkan komunikasi lintas budaya, lintas aliran, atau tradisi agama Buddha dengan bersikap bijaksana dan terbuka."
+            },
+            {
+              "element_name": "Ritual",
+              "text": "Melaksanakan Upacara keagamaan disertai keyakinan dan kebijaksanaan serta menghargai orang lain yang melakukan ritual keagamaan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Agama Khonghucu dan Budi Pekerti",
+          "category": "Kelompok Agama & Budi Pekerti",
+          "elements": [
+            {
+              "element_name": "Sejarah Suci (Potongan)",
+              "text": "Memahami tatanan masyarakat agung (datong 大同) (rincian elemen lainnya terpotong di naskah sumber)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Pendidikan Pancasila",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pancasila",
+              "text": "Mendeskripsikan rumusan dan keterkaitan sila-sila dalam Pancasila; menganalisis peluang dan tantangan penerapan nilai-nilai Pancasila dalam kehidupan global dalam konteks Pancasila sebagai ideologi negara; serta membiasakan perilaku yang sesuai dengan nilai-nilai Pancasila sebagai identitas nasional dalam kehidupan sehari-hari."
+            },
+            {
+              "element_name": "Undang-Undang Dasar Negara Republik Indonesia Tahun 1945",
+              "text": "Menganalisis dinamika pemberlakuan Undang-Undang Dasar 1945; menunjukkan sikap demokratis berdasarkan UUD NRI Tahun 1945 dalam era keterbukaan informasi; menganalisis kasus pelanggaran hak dan pengingkaran kewajiban warga negara serta merumuskan solusi dari permasalahan tersebut sebagai upaya perlindungan hukum; dan menganalisis makna kesatuan Pancasila dengan UUD NRI Tahun 1945."
+            },
+            {
+              "element_name": "Bhinneka Tunggal Ika",
+              "text": "Menganalisis potensi konflik dan memberikan solusi yang berkeadilan terhadap permasalahan keberagaman di masyarakat; serta merancang kegiatan bersama dengan prinsip gotong royong dalam praktik hidup sehari-hari."
+            },
+            {
+              "element_name": "Negara Kesatuan Republik Indonesia",
+              "text": "Mendemonstrasikan praktik demokrasi berlandaskan Pancasila dalam kehidupan berbangsa dan bernegara; menganalisis dan merumuskan solusi terkait ancaman, tantangan, hambatan, dan gangguan (ATHG) yang dihadapi Indonesia; serta menganalisis sistem pemerintahan Indonesia dan peran lembaga-lembaga negara dalam bidang politik, ekonomi, sosial, budaya, pertahanan, dan keamanan."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Mengevaluasi gagasan, perasaan, pandangan, arahan, dan/atau pesan dari teks nonsastra berbentuk teks aural (teks yang dibacakan dan/atau didengarkan); serta mengapresiasi teks sastra berbentuk teks aural."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Mengevaluasi informasi berupa gagasan, perasaan, pandangan, arahan, dan/atau pesan dari berbagai tipe teks berwujud teks visual dan/atau audiovisual untuk menemukan makna yang tersurat dan tersirat berdasarkan kaidah logika berpikir; merefleksi gagasan dan pandangan berdasarkan kaidah logika berpikir; serta mengapresiasi berbagai tipe teks."
+            },
+            {
+              "element_name": "Berbicara dan Mempresentasikan",
+              "text": "Mempresentasikan gagasan, perasaan, pandangan, arahan, pesan, dan/atau kreativitas berbahasa dalam berbagai tipe teks berbentuk monolog, dialog, dan/atau gelar wicara secara logis, sistematis, kritis, dan kreatif sesuai dengan norma kesopanan dan budaya Indonesia; menyajikan karya sastra secara kreatif dan menarik; serta mempertahankan hasil penelitian dengan argumentasi."
+            },
+            {
+              "element_name": "Menulis",
+              "text": "Menulis gagasan, pandangan, imajinasi, dan/atau pengetahuan metakognisi dalam berbagai tipe teks secara logis, kritis, dan kreatif; serta mempublikasikan hasil karya di media cetak, elektronik, dan/atau digital."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Indonesia Tingkat Lanjut (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Menyimak",
+              "text": "Mengevaluasi teks nonsastra berbentuk teks aural yang digunakan dalam konteks sosial, akademis, dan dunia kerja; serta mengapresiasi teks sastra Indonesia dan teks sastra dunia berbentuk teks aural dan teks audio."
+            },
+            {
+              "element_name": "Membaca dan Memirsa",
+              "text": "Mengevaluasi berbagai teks yang digunakan dalam konteks sosial, akademis, dan/atau dunia kerja berbentuk cetak atau digital; serta mengapresiasi teks sastra Indonesia dan teks sastra dunia yang dibaca dan dipirsa."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika (Umum)",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Bilangan",
+              "text": "Menjelaskan barisan dan deret (aritmetika dan geometri), menerapkannya pada beragam masalah terutama masalah bunga tunggal dan majemuk, memodelkan pinjaman dan investasi dengan bunga majemuk dan anuitas, serta menyelidiki pengaruh parameter (suku bunga, periode pembayaran) secara numerik atau grafis."
+            },
+            {
+              "element_name": "Aljabar dan Fungsi",
+              "text": "Menentukan fungsi invers, komposisi fungsi, dan transformasi fungsi untuk memodelkan situasi dunia nyata menggunakan fungsi yang sesuai."
+            }
+          ]
+        },
+        {
+          "subject_name": "Matematika Tingkat Lanjut (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Aljabar dan Fungsi",
+              "text": "Melakukan operasi aritmetika pada polinomial (suku banyak), menentukan faktor polinomial, dan menggunakan identitas polinomial untuk menyelesaikan masalah; melakukan operasi aljabar pada matriks dan menerapkannya dalam transformasi geometri; menyatakan fungsi trigonometri menggunakan lingkaran satuan, memodelkan fenomena periodik dengan fungsi trigonometri, dan membuktikan serta menerapkan identitas trigonometri dan aturan cosinus dan sinus; mengenal berbagai fungsi (termasuk fungsi rasional, fungsi akar, fungsi eksponensial, fungsi logaritma, fungsi nilai mutlak, fungsi tangga, dan fungsi piecewise) dan menggunakannya untuk memodelkan berbagai fenomena."
+            },
+            {
+              "element_name": "Geometri",
+              "text": "Menyatakan vektor pada bidang datar, melakukan operasi aljabar pada vektor; melakukan pembuktian geometris menggunakan vektor; serta menyatakan sifat-sifat geometri dari persamaan lingkaran, elips, dan persamaan garis singgung."
+            },
+            {
+              "element_name": "Analisis Data dan Peluang",
+              "text": "Memahami variabel acak diskrit (distribusi binomial) and fungsi peluang (distribusi normal), dan menggunakannya dalam memodelkan data; menginterpretasi parameter distribusi data secara statistik, menghitung nilai harapan distribusi binomial dan normal, dan menggunakannya dalam penyelesaian masalah."
+            },
+            {
+              "element_name": "Kalkulus",
+              "text": "Memahami laju perubahan dan laju perubahan rata-rata, serta laju perubahan sesaat sebagai konsep kunci derivatif (turunan), baik secara geometris maupun aljabar; menentukan turunan dari fungsi polinomial, eksponensial, dan trigonometri, dan menerapkan derivatif untuk membuat sketsa kurva, menghitung gradien dan menentukan persamaan garis singgung, menentukan kecepatan sesaat dan menyelesaikan soal optimasi; serta memahami konsep dasar integral."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Inggris",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami alur informasi secara keseluruhan dari teks lisan fiksi dan non fiksi tentang isu terkini atau topik terkait mata pelajaran lain; menggunakan bahasa Inggris untuk mengungkapkan pendapat dan mempertahankan argumen tentang topik yang dibahas (Setara level B2 CEFR, 4000 kata)."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Mengevaluasi informasi tersurat dan tersirat dari berbagai jenis teks fiksi dan non fiksi tertulis atau teks multimodal tentang isu terkini atau topik yang terkait mata pelajaran lain."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan atau pengalaman secara tertulis atau multimodal dalam berbagai jenis teks fiksi dan nonfiksi dengan struktur teks dan unsur kebahasaan yang tepat dan kompleks dengan menggunakan berbagai media presentasi (cetak dan digital) untuk mencapai tujuan yang berbeda-beda; menunjukkan strategi koreksi dalam kaidah menulis baik dengan bantuan pendidik maupun mandiri; mengungkapkan pendapat dan mempertahankan argumen tentang isu terkini atau topik yang terkait mata pelajaran lain."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Inggris Tingkat Lanjut (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Menyimak - Berbicara (Listening - Speaking)",
+              "text": "Memahami alur cerita atau informasi dari teks narasi, eksposisi, dan diskusi tentang isu terkini atau topik terkait mata pelajaran lain secara lisan atau multimodal; serta menggunakan bahasa Inggris untuk mengungkapkan pendapat dan mempertahankan argumen tentang topik yang dibahas. Setara level B2 CEFR."
+            },
+            {
+              "element_name": "Membaca - Memirsa (Reading - Viewing)",
+              "text": "Mengevaluasi dan merefleksi informasi tersurat dan tersirat dari teks narasi, eksposisi, dan diskusi tentang isu terkini baik nasional maupun global, atau topik yang terkait mata pelajaran lain secara tertulis atau multimodal."
+            },
+            {
+              "element_name": "Menulis - Mempresentasikan (Writing - Presenting)",
+              "text": "Mengomunikasikan gagasan atau pengalaman secara tertulis atau multimodal dalam teks narasi, eksposisi, dan diskusi tentang berbagai topik dengan struktur teks dan unsur kebahasaan yang tepat, jelas, dan detail dengan menggunakan berbagai media presentasi (cetak atau digital); menulis cerita pendek, pendapat atau pandangan tentang suatu topik atau isu dengan mengungkapkan argumen yang didukung dengan data dan fakta."
+            }
+          ]
+        },
+        {
+          "subject_name": "Fisika (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Fisika",
+              "text": "Menganalisis hubungan gerak dan gaya serta pemanfaatannya untuk menjelaskan fenomena alam, desain, atau rekayasa struktur; membuat karya yang menunjukkan penerapan hukum fluida dalam kehidupan sehari-hari; menganalisis konsep kalor dan termodinamika serta penerapannya untuk mengidentifikasi fenomena perubahan iklim; menganalisis gejala gelombang dan penerapannya dalam kehidupan sehari-hari; mengevaluasi rangkaian listrik; menganalisis fenomena elektromagnetik; menganalisis teori dasar fisika modern dan pengaruhnya terhadap perkembangan teknologi; serta menerapkan teori dasar digital dalam kehidupan sehari-hari."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan keterampilan proses yang mencakup: Mengamati detail fenomena ilmiah; Mempertanyakan dan Memprediksi merumuskan pertanyaan ilmiah tentang hubungan antar variabel; Merencanakan dan Melakukan Penyelidikan (mengendalikan variabel, alat ukur akurat); Memproses, Menganalisis Data dan Informasi (tabel, grafik, model, kesimpulan); Mengevaluasi dan Refleksi (sumber ketidakpastian, kualitas data); Mengomunikasikan hasil kerja laboratorium secara ilmiah."
+            }
+          ]
+        },
+        {
+          "subject_name": "Kimia (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Kimia",
+              "text": "Menganalisis hubungan struktur atom dengan sistem periodik unsur; membandingkan jenis ikatan kimia serta kaitannya dengan bentuk molekul dan gaya intermolekuler dalam memprediksi sifat fisik materi; mengaitkan perubahan entalpi standar dari suatu reaksi kimia dengan sumber energi yang ada di lingkungan sekitar; menganalisis faktor-faktor yang mempengaruhi laju reaksi; menganalisis kesetimbangan kimia, sel elektrokimia, senyawa karbon, dan makromolekul."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Mengembangkan keterampilan penyelidikan ilmiah yang meliputi: mengamati; mempertanyakan dan memprediksi; merencanakan dan melakukan penyelidikan; memproses, menganalisis data dan informasi; mengevaluasi dan refleksi; serta mengomunikasikan hasil kerja laboratorium kimia secara terbuka."
+            }
+          ]
+        },
+        {
+          "subject_name": "Biologi (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Biologi",
+              "text": "Mengaitkan hubungan antara struktur dan fungsi organel di dalam sel; menerapkan prinsip-prinsip bioproses yang terjadi di dalam sel; menganalisis keterkaitan antar sistem organ dalam tubuh untuk merespons stimulus internal dan eksternal; menganalisis biologi reproduksi, pewarisan sifat, teori evolusi, pertumbuhan dan perkembangan, serta bioteknologi modern."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Terampil melaksanakan langkah-langkah investigasi ilmiah di lapangan maupun laboratorium secara mandiri atau kolaboratif (mengamati, menanya, merencanakan eksperimen, menganalisis data kualitatif/kuantitatif, refleksi, dan komunikasi hasil ilmiah)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Informatika (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Berpikir Komputasional",
+              "text": "Memahami alur proses pengembangan program atau produk teknologi digital; menganalisis persoalan yang bisa menghasilkan lebih dari satu solusi dengan pemahamannya terhadap beberapa strategi algoritmik untuk menghasilkan beberapa alternatif solusi dari satu persoalan dengan memberikan justifikasi efisiensi, kelebihan, dan keterbatasan dari setiap alternatif solusi; mampu memilih dan menerapkan solusi terbaik, paling efisien, dan optimal dengan merancang struktur data yang lebih kompleks dan abstrak; serta mengenali berbagai model jaringan komputer serta mampu melakukan pengiriman data antar perangkat dalam jaringan komputer dan troubleshooting permasalahan jaringan komputer."
+            },
+            {
+              "element_name": "Literasi Digital",
+              "text": "Memahami penggunaan mesin pencari untuk melakukan riset; mengevaluasi kebenaran konten menggunakan verifikasi teks, gambar, dan video; menggunakan cara membaca lateral untuk mengevaluasi informasi digital yang kompleks; merancang kebutuhan sistem komputer sesuai kebutuhan pengguna; memahami konsep dan penerapan serta konfigurasi keamanan lanjut untuk konektivitas jaringan data lokal and internet baik kabel maupun nirkabel; mengkreasi konten digital dengan peralatan dan metode yang bervariasi; memahami hukum dan perundang-undangan terkait isu digital di Indonesia; memahami pemanfaatan teknologi digital dalam demokrasi; menerapkan pengelolaan kata sandi dengan manajer kata sandi dan autentikasi dua langkah dengan beragam moda; serta memahami pemanfaatan platform loka pasar, perbankan digital, dompet digital beserta aspek keamanannya."
+            },
+            {
+              "element_name": "Analisis Data & Pemrograman",
+              "text": "Memanfaatkan sumber data yang terbuka, terpercaya, dan legal untuk mengolah data untuk pengambilan keputusan dan prediksi secara efektif, efisien, dan optimal tanpa atau dengan komputer. Memahami konsep strategi algoritmik; serta mengembangkan program komputer terstruktur dalam notasi algoritma atau notasi lain berdasarkan strategi algoritmik yang tepat."
+            }
+          ]
+        },
+        {
+          "subject_name": "Sejarah",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep",
+              "text": "Menjelaskan sejarah pada Masa Penjajahan Bangsa Barat, Perlawanan Rakyat Daerah Terhadap Penjajah, Pergerakan Kebangsaan Indonesia, Pendudukan Jepang, Proklamasi Kemerdekaan Indonesia, Mempertahankan Kemerdekaan Indonesia, Masa Pemerintahan Sukarno, Masa Pemerintahan Suharto, dan Reformasi; menerapkan proses berpikir sejarah, melakukan literasi sejarah, penelitian sejarah, dan menunjukkan kesadaran sejarah melalui proses inkuiri; serta mengevaluasi nilai-nilai yang terkandung dalam sejarah untuk dapat dikontekstualisasikan dalam kehidupan masa sekarang."
+            },
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Menerapkan keterampilan riset sejarah (mengamati, menanya dengan rumus 5W 1H, mengumpulkan sumber/heuristik dari dokumen/arsip/wawancara, kritik sumber/triangulasi data, menarik kesimpulan naratif, mengomunikasikan lisan/tulis digital atau nondigital, serta merefleksikan projek kolaboratif)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Sejarah Tingkat Lanjut (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep",
+              "text": "Murid mampu menunjukkan kesadaran sejarah melalui proses berpikir sejarah, pemahaman yang empatik melalui kegiatan literasi sejarah, meneliti dan menulis sejarah, serta mengaplikasikan sejarah dunia berwawasan global yang dikaitkan dengan sejarah Indonesia untuk menghasilkan projek sejarah dalam bentuk produk digital atau nondigital. Kompetensi tersebut dikuasai setelah murid mempelajari sejarah dunia mulai dari asal usul manusia, peradaban-peradaban besar dunia, pemikiran-pemikiran besar dunia, revolusi-revolusi besar dunia, perang dunia I dan perang dunia II, perang dingin, dan peristiwa-peristiwa kontemporer dunia sampai abad-21."
+            }
+          ]
+        },
+        {
+          "subject_name": "Geografi (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep & Keterampilan Proses",
+              "text": "Menganalisis keuntungan posisi strategis Indonesia dari sisi astronomis, geografis, geologis, dan pemanfaatan SDA; memahami pola keanekaragaman hayati Indonesia dan dunia; memahami karakteristik geografi penduduk Indonesia; memahami perubahan iklim, kebencanaan, dan lingkungan hidup; kewilayahan, pembangunan, serta kerja sama antarnegara. Keterampilan proses meliputi merancang projek kolaboratif menggunakan teknologi geospasial (peta, penginderaan jauh, SIG)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Sosiologi (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep & Keterampilan Proses",
+              "text": "Menganalisis berbagai permasalahan sosial, konflik, dan integrasi sosial yang terjadi di masyarakat; menyusun pemecahan masalah sosial dalam perspektif pemberdayaan, menerapkan prinsip kesetaraan dalam perbedaan sosial yang digunakan untuk mewujudkan masyarakat multikultural; serta menganalisis hubungan perubahan sosial pada kelompok atau komunitas dan globalisasi. Keterampilan proses mencakup mengamati, merekam, mengolah, menyajikan, melaporkan, dan mengomunikasikan fenomena sosial baik riil maupun digital."
+            }
+          ]
+        },
+        {
+          "subject_name": "Antropologi (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Pemahaman Konsep",
+              "text": "Menjelaskan konsep dasar Antropologi sebagai disiplin keilmuan, termasuk sejarah perkembangan, ruang lingkup, dan prinsip-prinsip seperti native's point of view (pendekatan emik), relativisme budaya, thick description (penjelasan mendalam), dan holistik, serta mengintegrasikannya secara bermakna (terpotong di naskah sumber)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Ekonomi (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Keterampilan Proses",
+              "text": "Mengamati fenomena ekonomi harian; mempertanyakan dan memprediksi masalah ekonomi; mengumpulkan informasi ekonomi regional/nasional; memvalidasi dan menganalisis data keuangan/ekonomi; menarik kesimpulan dan menawarkan solusi inovatif berbasis bukti; mengomunikasikan solusi; merefleksikan kemanfataan bagi masyarakat; serta merencanakan projek lanjutan secara kolaboratif."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Musik (Pilihan)",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami",
+              "text": "Menyimak dan mengeksplorasi unsur-unsur musik (nada, irama, melodi, harmoni, timbre, tempo, dan dinamika) menggunakan alat musik dengan teknologi yang sesuai dengan kondisi setempat; serta mengevaluasi karya-karya musik secara musikal dan bertanggung jawab."
+            },
+            {
+              "element_name": "Merefleksikan & Artistik",
+              "text": "Menerapkan hasil evaluasi praktik bermain musik baik sendiri maupun kelompok. Menjalani dan mendokumentasikan kebiasaan bermusik secara mandiri atau berkolaborasi; serta menyajikan ansambel musik remaja menggunakan karya musik mancanegara."
+            },
+            {
+              "element_name": "Menciptakan & Berdampak",
+              "text": "Menciptakan, menyajikan, dan mendokumentasikan karya kolaborasi dengan menerapkan manajemen pementasan. Menghayati kegiatan bermusik yang kolaboratif dan kompleks, memperluas pengalaman, meningkatkan keterampilan bermain musik, serta penerapannya harian."
+            }
+          ]
+        },
+        {
+          "subject_name": "Seni Teater (Pilihan)",
+          "category": "Kelompok Seni (Pilihan)",
+          "elements": [
+            {
+              "element_name": "Mengalami & Merefleksikan",
+              "text": "Menerapkan teknik keaktoran melalui bahasa tubuh, mimik wajah, dan vokal untuk menunjukkan kepekaan terhadap persoalan sosial; melakukan pengamatan teater profesional sebagai inspirasi. Mengapresiasi dan memberikan umpan balik mengenai pesan, kualitas akting, tata artistik, teknologi, dan elaborasi genre teater."
+            },
+            {
+              "element_name": "Berpikir, Menciptakan & Berdampak",
+              "text": "Merancang tata artistik berdasarkan peran/cerita. Menciptakan peran baru, naskah orisinal, menyusun kembali cerita panggung/digital. Menghasilkan naskah/pertunjukan berdasarkan minat, aktual, empati, kreativitas, respons sosial berdampak positif bagi lingkungan."
+            }
+          ]
+        },
+        {
+          "subject_name": "PJOK",
+          "category": "Kelompok Umum",
+          "elements": [
+            {
+              "element_name": "Terampil Bergerak",
+              "text": "Mengevaluasi keterampilan gerak spesifik di dalam berbagai situasi gerak yang menantang untuk meningkatkan kinerja gerak; serta mengevaluasi strategi gerak untuk mendapatkan keberhasilan capaian keterampilan gerak melintasi berbagai situasi gerak yang menantang."
+            },
+            {
+              "element_name": "Belajar Melalui Gerak",
+              "text": "Mengevaluasi strategi gerak yang telah dikuasai dalam situasi gerak baru yang menantang; mengevaluasi fair play dan merefleksikan pengaruh perilaku etis terhadap capaian aktivitas jasmani bagi individu dan kelompok; serta mengevaluasi strategi pengambilan keputusan dalam kerja tim yang mempertunjukkan keterampilan kepemimpinan dan kolaborasi."
+            },
+            {
+              "element_name": "Bergaya Hidup Aktif & Menyehatkan",
+              "text": "Berpartisipasi dalam aktivitas kebugaran dan mengevaluasi dampak partisipasi yang teratur terhadap kesehatan; serta mengevaluasi efektivitas strategi peningkatan aktivitas kebugaran untuk kesehatan. Mengadvokasi gaya hidup aktif dan sehat melalui aktivitas jasmani menggunakan berbagai media; serta mengadvokasi pola makan sehat dan seimbang."
+            }
+          ]
+        },
+        {
+          "subject_name": "Bahasa Pilihan (Arab, Jerman, Korea, Mandarin, Prancis)",
+          "category": "Kelompok Pilihan Bahasa Asing",
+          "elements": [
+            {
+              "element_name": "Bahasa Arab",
+              "text": "Menyimak (al-Istima'): Menganalisis informasi dalam teks lisan sederhana berbahasa Arab tentang kehidupan sehari-hari (al-hayat al-yaumiyyah) dan lingkungan sekitar (al-bi'ah). Berbicara (al-Kalam): Mengomunikasikan informasi dalam teks lisan sederhana berbahasa Arab dengan baik, santun, dan sesuai dengan pemahaman lintas budaya (tafahum tsaqafi). Membaca (al-Qira'ah) & Menulis (al-Kitabah): Menganalisis teks tulis sederhana Arab; menyusun teks tertulis secara tepat."
+            },
+            {
+              "element_name": "Bahasa Jerman & Korea",
+              "text": "Jerman: Menyimak informasi umum, selektif, terperinci tentang harian & lingkungan (terpotong di naskah sumber). Korea: Menyimak, Berbicara, Membaca teks lisan/multimodal sederhana tentang harian, lingkungan, lintas budaya setara TOPIK I Level 1 (Menulis terpotong di naskah sumber)."
+            },
+            {
+              "element_name": "Bahasa Mandarin & Prancis",
+              "text": "Mandarin: Menyimak (听), Berbicara (说), Membaca (读) teks lisan/tulis sederhana sesuai standar HSK 1 (Menulis terpotong). Prancis: Menyimak informasi umum terperinci dari teks lisan pendek perkenalan & aktivitas harian setara Level A1-A2.2 CECRL (Lainnya terpotong)."
+            }
+          ]
+        },
+        {
+          "subject_name": "Koding dan Kecerdasan Artifisial (Pilihan)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Berpikir Komputasional",
+              "text": "Murid mampu menerapkan berpikir komputasional untuk memecahkan permasalahan kompleks di kehidupan masyarakat dan melakukan prediksi."
+            },
+            {
+              "element_name": "Algoritma Pemrograman & Analisis Data",
+              "text": "Memahami algoritma dan menerapkan pemrograman berorientasi objek (PBO), menerapkan engineering process, dan mengembangkan aplikasi untuk perangkat IoT atau aplikasi kompleks lainnya. Memahami data encoding, menerapkan basis data dalam pengembangan aplikasi, dan memahami mahadata (big data)."
+            },
+            {
+              "element_name": "Kecerdasan Artifisial (KA) Tingkat Lanjut",
+              "text": "Memahami dampak KA terhadap ketenagakerjaan, prinsip human-centered & etika. Memahami dasar-dasar algoritma Machine Learning, dasar-dasar Natural Language Processing (NLP), mengembangkan model KA sederhana, mengembangkan aplikasi dengan menggunakan model KA yang sudah ada."
+            }
+          ]
+        },
+        {
+          "subject_name": "Prakarya dan Kewirausahaan (Pilihan - Budi Daya, Kerajinan, Pengolahan, Rekayasa)",
+          "category": "Kelompok Pilihan",
+          "elements": [
+            {
+              "element_name": "Aspek Budi Daya & Rekayasa",
+              "text": "Budi Daya: Menganalisis peluang usaha produk budi daya berdasarkan potensi internal/eksternal (Lainnya terpotong). Rekayasa: Menganalisis aspek penting pengembangan produk rekayasa teknologi terapan, eksplorasi bahan/alat/prosedur (Lainnya terpotong)."
+            },
+            {
+              "element_name": "Aspek Kerajinan",
+              "text": "Mengevaluasi produk kerajinan serta merefleksikan proses perencanaan (proposal usaha), produksi (pembuatan & pengemasan), dan pemasaran dalam kegiatan wirausaha berbasis peluang usaha."
+            },
+            {
+              "element_name": "Aspek Pengolahan",
+              "text": "Menganalisis produk olahan pangan/nonpangan berdasarkan peluang usaha; merancang proposal usaha; membuat, mengemas, menyajikan, dan memasarkan produk sesuai proposal; serta mengevaluasi kualitas produk & proses produksi."
+            }
+          ]
+        },
+        {
+          "subject_name": "Konsentrasi Keahlian SMK Kejuruan (Rumpun Teknik, Manufaktur, Rekayasa & Energi)",
+          "category": "Kelompok Konsentrasi Keahlian (SMK - Fase F)",
+          "elements": [
+            {
+              "element_name": "Teknik Perawatan Gedung & Konstruksi KJIJ",
+              "text": "Perawatan Gedung: Menilai kerusakan bangunan, merancang RAB, volume, upah kerja, jadwal (time schedule, NWP, kurva S). Konstruksi Jalan, Irigasi, Jembatan: Pengukuran survei topografi, mekanika teknik keandalan struktur, pemeliharaan berkala jalan/irigasi/jembatan, BoQ/NWP/kurva S."
+            },
+            {
+              "element_name": "Desain Pemodelan Bangunan BIM, Desain Interior & Furnitur",
+              "text": "Desain Pemodelan: Membuat gambar 2D/3D struktur/utilitas/plumbing, real cost estimate menggunakan BIM (Building Information Modelling). Interior & Furnitur: Konsep interior hunian/publik, gambar teknik furnitur CAD/CNC, finishing oles/semprot/laminasi."
+            },
+            {
+              "element_name": "Teknik Pemesinan, Teknik Sepeda Motor, Teknik Alat Berat",
+              "text": "Teknik Pemesinan: Gambar manufaktur CAD, pembubutan eksentrik/profil, pengefraisan presisi, gerinda, CNC/CAM. Sepeda Motor: katup/lubrikasi, rem/sasis, kelistrikan, motor listrik/hybrid controller/BLDC/baterai, EMS, K3LH. Alat Berat: Engine unit, kelistrikan, hidrolik, undercarriage, pemeliharaan s.d. 1000 jam."
+            },
+            {
+              "element_name": "Teknik Pengendalian Produksi, Mekatronika, Elektronika Industri",
+              "text": "Pengendalian Produksi: Perencanaan/forecasting, penjadwalan job order, persediaan FIFO/LIFO/EOQ/ROP/JIT, SPC/PDCA/7QC Tools. Mekatronika: motor listrik, PLC/Mikrokontroler, HMI, networking, DCS, CAD, pneumatik/hidrolik, robotics. Elektronika Industri: Op-Amp, pengendali analog/digital, embedded, OOP, relay logic/PLC/HMI."
+            },
+            {
+              "element_name": "Otomasi Industri, Elektronika Komunikasi, Instrumentasi Medik",
+              "text": "Otomasi Industri: elektromekanik, elektronika daya, sensor/aktuator, elektro pneumatik/hidrolik, PLC/HMI/SCADA, robotics. Elektronika Komunikasi: SMPS/UPS, embedded IoT/OOP, gelombang/satelit, fiber optik, TV digital/CCTV, perbaikan HP. Instrumentasi Medik: transduser/sensor, biopotensial, kalibrator matematika, block/wiring diagram/POS, embedded, AR/VR/AI."
+            },
+            {
+              "element_name": "Desain Rancang Bangun & Konstruksi Kapal, Ketenagalistrikan",
+              "text": "Rancang Bangun Kapal: dasar gaya/konstruksi, rencana umum, permesinan/interior, CAD. Konstruksi Kapal Baja: lambung/hull, marking/bending/forming/fairing, las SMAW/FCAW/GMAW/SAW/GTAW, assembly block. Instalasi Listrik: K2/K3LH, inverter/PLC/Smart Building/IoT, penerangan/tenaga/motor. Pembangkit: internal pembangkit, alat utama, proteksi, PLTS. Jaringan: APP 1 & 3 phase, PHB-TR/SUTR, gardu/SUTM/SKTM/trafo, transmisi, FCO/relai."
+            },
+            {
+              "element_name": "Teknik Energi Terbarukan, Energi Biomassa, Geologi Pertambangan, Produksi Migas",
+              "text": "Energi Terbarukan: PLTS, PLTMH, PLTB, PLT Hybrid. Energi Biomassa: reaktor biogas, biofuel (bioetanol/biodiesel), pirolisis/biobriket, PLTBg/BioCNG. Geologi Pertambangan: batuan/mineral/bahan galian, topografi 3D, pemetaan geologi, eksplorasi/eksploitasi/pengolahan. Produksi Migas: sumur produksi sembur alam (natural flow)/artificial lift, separasi, crude oil/gas/water treatment, tangki timbun."
+            },
+            {
+              "element_name": "Rekayasa Perangkat Lunak (RPL) & SIJA, Jaringan Akses",
+              "text": "RPL: SQL, terstruktur, PBO, GUI, web server/client-side, mobile API. SIJA: kabel/nirkabel, firewall/least privilege, virtualisasi/cloud monitoring, client-server RESTful API, IoT. Komputer Jaringan: topologi/arsitektur, subnetting/CIDR/VLSM, twisted pair/fiber optik, host hardening/DMZ/kriptografi, routing statis/dinamis/NAT, server. Jaringan Akses: perkakas/grounding, komputer/IoT, FTTx, VSAT pointing/link budget, radio akses, customer premise."
+            }
+          ]
+        },
+        {
+          "subject_name": "Konsentrasi Keahlian SMK Kejuruan (Rumpun Layanan Kesehatan, Farmasi, Pekerjaan Sosial, Pertanian & Kemaritiman)",
+          "category": "Kelompok Konsentrasi Keahlian (SMK - Fase F)",
+          "elements": [
+            {
+              "element_name": "Layanan Penunjang Kesehatan & Pekerjaan Sosial",
+              "text": "Keperawatan & Caregiving: penyakit umum/kejiwaan, caregiving holistik, personal hygiene/mobilisasi, buli-buli/kirbat/kompres, P3K. Dental Care: kesehatan gigi/mulut, KIE, pendaftaran, asistensi dental, pemeliharaan. Laboratorium Medik: pra analitik, pengelolaan/distribusi sampel, K3, logistik. Pekerjaan Sosial: relasi PPKS (anak, lansia, disabilitas, NAPZA), pengumpulan data, intervensi, evaluasi/terminasi/studi kasus."
+            },
+            {
+              "element_name": "Layanan Penunjang Kefarmasian & Farmasi Industri",
+              "text": "Kefarmasian Klinis: pelayanan resep, sediaan obat, farmakologi, farmakognosi jamu tradisional. Farmasi Industri: CPOB (personalia/bangunan/alat), sediaan padat/setengah padat/cair, manajemen mutu, pengujian sampel, pengemasan."
+            },
+            {
+              "element_name": "Agribisnis Pertanian Terpadu, Mekanisasi Pertanian, Perikanan & Kemaritiman",
+              "text": "Pertanian Terpadu: produksi pangan (tanaman, ternak, perikanan), pakan (produk samping), energi biomassa reaktor biogas, pupuk/pestisida organik, kelayakan usaha finance (4F+1F). Mekanisasi Pertanian: alat mesin budi daya, pascapanen, irigasi/pompa, workshop, kelistrikan/sensor. Perikanan Tangkap: mesin penggerak utama, mesin bantu, kelistrikan/kontrol, mesin pendingin, bahan bakar/pelumas, dinas jaga, CCRF."
+            }
+          ]
+        }
+      ],
+      "catatan_gaps_atau_regulasi": "Matematika tingkat lanjut dan sains (Fisika, Kimia, Biologi) ditawarkan sebagai mata pelajaran pilihan mandiri untuk memperkuat abstraksi kognitif. Bahasa Inggris ditingkatkan ke Level B2 CEFR (4000 kata). Pada jenjang SMK/MAK, Fase F berfokus penuh pada Konsentrasi Keahlian teknis (hard skills) dan etos kerja profesional (soft skills) berbasis standar industri nasional/internasional serta kepatuhan K3/K2."
+    }
+  }
+}

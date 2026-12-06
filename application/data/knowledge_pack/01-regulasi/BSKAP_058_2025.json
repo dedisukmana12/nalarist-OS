@@ -1,0 +1,1129 @@
+{
+  "knowledge_base": {
+    "schema_version": "1.0",
+    "extraction_status": "verified",
+    "source_document": {
+      "title": "Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan Kementerian Pendidikan Dasar dan Menengah Nomor 058/H/KR/2025 tentang Alur Perkembangan Kompetensi",
+      "document_type": "Keputusan Kepala Badan",
+      "issuing_authority": "Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah",
+      "document_number": "058/H/KR/2025",
+      "date": "2025-09-25",
+      "language": "id",
+      "page_count": 37,
+      "source_file": "058_H_KR_2025_Alur_Perkembangan_Kompetensi.pdf"
+    },
+    "document_structure": [
+      {
+        "structure_id": "STRUC-000001",
+        "level": 1,
+        "title": "Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan",
+        "page_start": 1,
+        "page_end": 3
+      },
+      {
+        "structure_id": "STRUC-000002",
+        "level": 2,
+        "title": "Menimbang dan Mengingat",
+        "page_start": 1,
+        "page_end": 2
+      },
+      {
+        "structure_id": "STRUC-000003",
+        "level": 2,
+        "title": "Diktum (KESATU, KEDUA, KETIGA, KEEMPAT)",
+        "page_start": 2,
+        "page_end": 3
+      },
+      {
+        "structure_id": "STRUC-000004",
+        "level": 1,
+        "title": "Lampiran Keputusan Kepala BSKAP Nomor 058/H/KR/2025",
+        "page_start": 4,
+        "page_end": 37
+      },
+      {
+        "structure_id": "STRUC-000005",
+        "level": 2,
+        "title": "A. Pendahuluan",
+        "page_start": 4,
+        "page_end": 5
+      },
+      {
+        "structure_id": "STRUC-000006",
+        "level": 2,
+        "title": "B. Alur Perkembangan Kompetensi Dimensi Profil Lulusan",
+        "page_start": 5,
+        "page_end": 37
+      },
+      {
+        "structure_id": "STRUC-000007",
+        "level": 3,
+        "title": "1. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+        "page_start": 5,
+        "page_end": 10
+      },
+      {
+        "structure_id": "STRUC-000008",
+        "level": 3,
+        "title": "2. Dimensi Kewargaan",
+        "page_start": 10,
+        "page_end": 14
+      },
+      {
+        "structure_id": "STRUC-000009",
+        "level": 3,
+        "title": "3. Dimensi Penalaran Kritis",
+        "page_start": 14,
+        "page_end": 17
+      },
+      {
+        "structure_id": "STRUC-000010",
+        "level": 3,
+        "title": "4. Dimensi Kreativitas",
+        "page_start": 17,
+        "page_end": 20
+      },
+      {
+        "structure_id": "STRUC-000011",
+        "level": 3,
+        "title": "5. Dimensi Kolaborasi",
+        "page_start": 20,
+        "page_end": 24
+      },
+      {
+        "structure_id": "STRUC-000012",
+        "level": 3,
+        "title": "6. Dimensi Kemandirian",
+        "page_start": 24,
+        "page_end": 27
+      },
+      {
+        "structure_id": "STRUC-000013",
+        "level": 3,
+        "title": "7. Dimensi Kesehatan",
+        "page_start": 27,
+        "page_end": 32
+      },
+      {
+        "structure_id": "STRUC-000014",
+        "level": 3,
+        "title": "8. Dimensi Komunikasi",
+        "page_start": 32,
+        "page_end": 37
+      }
+    ],
+    "sections": [
+      {
+        "section_id": "SEC-000001",
+        "heading": "Menimbang",
+        "page_start": 1,
+        "page_end": 1
+      },
+      {
+        "section_id": "SEC-000002",
+        "heading": "Mengingat",
+        "page_start": 1,
+        "page_end": 2
+      },
+      {
+        "section_id": "SEC-000003",
+        "heading": "Diktum KESATU sampai KEEMPAT",
+        "page_start": 2,
+        "page_end": 3
+      },
+      {
+        "section_id": "SEC-000004",
+        "heading": "A. Pendahuluan",
+        "page_start": 4,
+        "page_end": 5
+      },
+      {
+        "section_id": "SEC-000005",
+        "heading": "1. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+        "page_start": 5,
+        "page_end": 10
+      },
+      {
+        "section_id": "SEC-000006",
+        "heading": "2. Dimensi Kewargaan",
+        "page_start": 10,
+        "page_end": 14
+      },
+      {
+        "section_id": "SEC-000007",
+        "heading": "3. Dimensi Penalaran Kritis",
+        "page_start": 14,
+        "page_end": 17
+      },
+      {
+        "section_id": "SEC-000008",
+        "heading": "4. Dimensi Kreativitas",
+        "page_start": 17,
+        "page_end": 20
+      },
+      {
+        "section_id": "SEC-000009",
+        "heading": "5. Dimensi Kolaborasi",
+        "page_start": 20,
+        "page_end": 24
+      },
+      {
+        "section_id": "SEC-000010",
+        "heading": "6. Dimensi Kemandirian",
+        "page_start": 24,
+        "page_end": 27
+      },
+      {
+        "section_id": "SEC-000011",
+        "heading": "7. Dimensi Kesehatan",
+        "page_start": 27,
+        "page_end": 32
+      },
+      {
+        "section_id": "SEC-000012",
+        "heading": "8. Dimensi Komunikasi",
+        "page_start": 32,
+        "page_end": 37
+      }
+    ],
+    "entities": [
+      {
+        "entity_id": "ENTITY-000001",
+        "name": "Kementerian Pendidikan Dasar dan Menengah",
+        "type": "institution",
+        "description": "Kementerian yang membawahi Badan Standar, Kurikulum, dan Asesmen Pendidikan."
+      },
+      {
+        "entity_id": "ENTITY-000002",
+        "name": "Badan Standar, Kurikulum, dan Asesmen Pendidikan",
+        "type": "institution",
+        "description": "Badan yang menerbitkan Keputusan Nomor 058/H/KR/2025."
+      },
+      {
+        "entity_id": "ENTITY-000003",
+        "name": "Toni Toharudin",
+        "type": "person",
+        "description": "Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan yang menandatangani keputusan."
+      },
+      {
+        "entity_id": "ENTITY-000004",
+        "name": "Alur Perkembangan Kompetensi",
+        "type": "framework",
+        "description": "Uraian rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, serta 3 tahapan perkembangan (berkembang, cakap, mahir)."
+      },
+      {
+        "entity_id": "ENTITY-000005",
+        "name": "Dimensi Profil Lulusan",
+        "type": "concept",
+        "description": "Delapan dimensi kompetensi utuh yang difokuskan dalam kerangka kerja pembelajaran mendalam."
+      },
+      {
+        "entity_id": "ENTITY-000006",
+        "name": "Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+        "type": "concept",
+        "description": "Dimensi profil lulusan pertama."
+      },
+      {
+        "entity_id": "ENTITY-000007",
+        "name": "Kewargaan",
+        "type": "concept",
+        "description": "Dimensi profil lulusan kedua."
+      },
+      {
+        "entity_id": "ENTITY-000008",
+        "name": "Penalaran Kritis",
+        "type": "concept",
+        "description": "Dimensi profil lulusan ketiga."
+      },
+      {
+        "entity_id": "ENTITY-000009",
+        "name": "Kreativitas",
+        "type": "concept",
+        "description": "Dimensi profil lulusan keempat."
+      },
+      {
+        "entity_id": "ENTITY-000010",
+        "name": "Kolaborasi",
+        "type": "concept",
+        "description": "Dimensi profil lulusan kelima."
+      },
+      {
+        "entity_id": "ENTITY-000011",
+        "name": "Kemandirian",
+        "type": "concept",
+        "description": "Dimensi profil lulusan keenam."
+      },
+      {
+        "entity_id": "ENTITY-000012",
+        "name": "Kesehatan",
+        "type": "concept",
+        "description": "Dimensi profil lulusan ketujuh."
+      },
+      {
+        "entity_id": "ENTITY-000013",
+        "name": "Komunikasi",
+        "type": "concept",
+        "description": "Dimensi profil lulusan kedelapan."
+      },
+      {
+        "entity_id": "ENTITY-000014",
+        "name": "Berkembang",
+        "type": "concept",
+        "description": "Tahap perkembangan yang menunjukkan kondisi menuju standar."
+      },
+      {
+        "entity_id": "ENTITY-000015",
+        "name": "Cakap",
+        "type": "concept",
+        "description": "Tahap perkembangan yang diposisikan sebagai standar kelulusan (terpenuhinya SKL)."
+      },
+      {
+        "entity_id": "ENTITY-000016",
+        "name": "Mahir",
+        "type": "concept",
+        "description": "Tahap perkembangan yang menggambarkan capaian melampaui standar."
+      }
+    ],
+    "terminology": [
+      {
+        "term": "Alur Perkembangan Kompetensi",
+        "normalized_term": "alur_perkembangan_kompetensi",
+        "definition": "Rumusan kompetensi yang diuraikan berdasarkan dimensi, jenjang, subdimensi, serta 3 (tiga) tahapan perkembangan, yaitu berkembang, cakap, dan mahir.",
+        "source_text": "Alur Perkembangan Kompetensi diuraikan dalam bentuk rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, serta 3 (tiga) tahapan perkembangan, yaitu berkembang, cakap, dan mahir.",
+        "first_occurrence": "Halaman 3 Diktum KETIGA",
+        "aliases": [],
+        "related_terms": ["Dimensi Profil Lulusan", "Standar Kompetensi Lulusan"]
+      },
+      {
+        "term": "Dimensi Profil Lulusan",
+        "normalized_term": "dimensi_profil_lulusan",
+        "definition": "Kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan proses pembelajaran dan pendidikan yang terdiri dari delapan dimensi.",
+        "source_text": "Delapan dimensi tersebut merupakan dimensi profil lulusan, yaitu kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan proses pembelajaran dan pendidikan.",
+        "first_occurrence": "Halaman 4 Pendahuluan",
+        "aliases": ["Delapan Dimensi Profil Lulusan"],
+        "related_terms": ["Kerangka Kerja Pembelajaran Mendalam"]
+      },
+      {
+        "term": "Tahap Cakap",
+        "normalized_term": "tahap_cakap",
+        "definition": "Tahap yang diposisikan sebagai standar kelulusan yang menunjukkan terpenuhinya Standar Kompetensi Lulusan.",
+        "source_text": "Tahap cakap diposisikan sebagai standar kelulusan yang menunjukkan terpenuhinya Standar Kompetensi Lulusan",
+        "first_occurrence": "Halaman 4 Pendahuluan",
+        "aliases": ["Cakap"],
+        "related_terms": ["Standar Kompetensi Lulusan", "Tahap Berkembang", "Tahap Mahir"]
+      },
+      {
+        "term": "Tahap Berkembang",
+        "normalized_term": "tahap_berkembang",
+        "definition": "Tahap yang menunjukkan kondisi capaian kompetensi menuju standar.",
+        "source_text": "sedangkan tahap berkembang menunjukkan kondisi menuju standar",
+        "first_occurrence": "Halaman 4 Pendahuluan",
+        "aliases": ["Berkembang"],
+        "related_terms": ["Tahap Cakap", "Tahap Mahir"]
+      },
+      {
+        "term": "Tahap Mahir",
+        "normalized_term": "tahap_mahir",
+        "definition": "Tahap yang menggambarkan capaian kompetensi yang melampaui standar.",
+        "source_text": "dan tahap mahir menggambarkan capaian yang melampaui standar.",
+        "first_occurrence": "Halaman 4-5 Pendahuluan",
+        "aliases": ["Mahir"],
+        "related_terms": ["Tahap Cakap", "Tahap Berkembang"]
+      }
+    ],
+    "knowledge_atoms": [
+      {
+        "atom_id": "KBC-ATOM-000001",
+        "knowledge_type": "legal_basis",
+        "normative_level": "mandatory",
+        "subject": "Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan tentang Alur Perkembangan Kompetensi",
+        "predicate": "ditetapkan untuk melaksanakan",
+        "object": "ketentuan Pasal 17 ayat (2) Peraturan Menteri Pendidikan, Kebudayaan, Riset dan Teknologi Nomor 12 Tahun 2024 sebagaimana telah diubah dengan Permendikdasmen Nomor 13 Tahun 2025",
+        "knowledge": "Penetapan Keputusan Kepala BSKAP tentang Alur Perkembangan Kompetensi merupakan pelaksanaan ketentuan Pasal 17 ayat (2) Permendikbudristek No 12 Tahun 2024 jo Permendikdasmen No 13 Tahun 2025.",
+        "source_text": "bahwa untuk melaksanakan ketentuan Pasal 17 ayat (2) Peraturan Menteri Pendidikan, Kebudayaan, Riset dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sebagaimana telah diubah dengan Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025 tentang Perubahan atas Peraturan Menteri Pendidikan, Kebudayaan, Riset, dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah, perlu menetapkan Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Kementerian Pendidikan Dasar dan Menengah tentang Alur Perkembangan Kompetensi;",
+        "evidence": {
+          "evidence_id": "EVID-000001",
+          "page": 1,
+          "section_id": "SEC-000001",
+          "heading": "Menimbang",
+          "evidence_text": "bahwa untuk melaksanakan ketentuan Pasal 17 ayat (2) Peraturan Menteri Pendidikan, Kebudayaan, Riset dan Teknologi Nomor 12 Tahun 2024 tentang Kurikulum pada Pendidikan Anak Usia Dini, Jenjang Pendidikan Dasar, dan Jenjang Pendidikan Menengah sebagaimana telah diubah dengan Peraturan Menteri Pendidikan Dasar dan Menengah Nomor 13 Tahun 2025... perlu menetapkan Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Kementerian Pendidikan Dasar dan Menengah tentang Alur Perkembangan Kompetensi;"
+        },
+        "entities": ["ENTITY-000001", "ENTITY-000002", "ENTITY-000004"],
+        "related_atoms": ["KBC-ATOM-000002"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000002",
+        "knowledge_type": "rule",
+        "normative_level": "mandatory",
+        "subject": "Alur Perkembangan Kompetensi",
+        "predicate": "ditetapkan tercantum dalam",
+        "object": "Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan Kepala Badan ini",
+        "knowledge": "Alur Perkembangan Kompetensi ditetapkan sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan Kepala BSKAP.",
+        "source_text": "KESATU : Menetapkan Alur Perkembangan Kompetensi sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan Kepala Badan ini.",
+        "evidence": {
+          "evidence_id": "EVID-000002",
+          "page": 2,
+          "section_id": "SEC-000003",
+          "heading": "Diktum KESATU",
+          "evidence_text": "KESATU : Menetapkan Alur Perkembangan Kompetensi sebagaimana tercantum dalam Lampiran yang merupakan bagian tidak terpisahkan dari Keputusan Kepala Badan ini."
+        },
+        "entities": ["ENTITY-000002", "ENTITY-000004"],
+        "related_atoms": ["KBC-ATOM-000003"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000003",
+        "knowledge_type": "concept",
+        "normative_level": "mandatory",
+        "subject": "Alur Perkembangan Kompetensi",
+        "predicate": "merupakan bagian dari",
+        "object": "kerangka kerja pembelajaran mendalam yang difokuskan pada pencapaian delapan dimensi profil lulusan",
+        "knowledge": "Alur Perkembangan Kompetensi merupakan bagian dari kerangka kerja pembelajaran mendalam yang berfokus pada pencapaian delapan dimensi profil lulusan.",
+        "source_text": "KEDUA : Alur Perkembangan Kompetensi sebagaimana yang dimaksud Diktum KESATU merupakan bagian dari kerangka kerja pembelajaran mendalam yang difokuskan pada pencapaian delapan dimensi profil lulusan, yaitu: a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa; b. Kewargaan; c. Penalaran kritis; d. Kreativitas; e. Kolaborasi; f. Kemandirian; g. Kesehatan; dan h. Komunikasi.",
+        "evidence": {
+          "evidence_id": "EVID-000003",
+          "page": 2,
+          "section_id": "SEC-000003",
+          "heading": "Diktum KEDUA",
+          "evidence_text": "KEDUA : Alur Perkembangan Kompetensi sebagaimana yang dimaksud Diktum KESATU merupakan bagian dari kerangka kerja pembelajaran mendalam yang difokuskan pada pencapaian delapan dimensi profil lulusan, yaitu: a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa; b. Kewargaan; c. Penalaran kritis; d. Kreativitas; e. Kolaborasi; f. Kemandirian; g. Kesehatan; dan h. Komunikasi."
+        },
+        "entities": ["ENTITY-000004", "ENTITY-000005"],
+        "related_atoms": ["KBC-ATOM-000004", "KBC-ATOM-000005"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000004",
+        "knowledge_type": "framework",
+        "normative_level": "mandatory",
+        "subject": "Delapan dimensi profil lulusan",
+        "predicate": "terdiri atas",
+        "object": "a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa, b. kewargaan, c. penalaran kritis, d. kreativitas, e. kolaborasi, f. kemandirian, g. kesehatan, dan h. komunikasi",
+        "knowledge": "Delapan dimensi profil lulusan mencakup: keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa, kewargaan, penalaran kritis, kreativitas, kolaborasi, kemandirian, kesehatan, dan komunikasi.",
+        "source_text": "yaitu: a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa; b. Kewargaan; c. Penalaran kritis; d. Kreativitas; e. Kolaborasi; f. Kemandirian; g. Kesehatan; dan h. Komunikasi.",
+        "evidence": {
+          "evidence_id": "EVID-000004",
+          "page": 3,
+          "section_id": "SEC-000003",
+          "heading": "Diktum KEDUA",
+          "evidence_text": "a. keimanan dan ketakwaan terhadap Tuhan Yang Maha Esa; b. Kewargaan; c. Penalaran kritis; d. Kreativitas; e. Kolaborasi; f. Kemandirian; g. Kesehatan; dan h. Komunikasi."
+        },
+        "entities": [
+          "ENTITY-000005",
+          "ENTITY-000006",
+          "ENTITY-000007",
+          "ENTITY-000008",
+          "ENTITY-000009",
+          "ENTITY-000010",
+          "ENTITY-000011",
+          "ENTITY-000012",
+          "ENTITY-000013"
+        ],
+        "related_atoms": ["KBC-ATOM-000003"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000005",
+        "knowledge_type": "framework",
+        "normative_level": "mandatory",
+        "subject": "Alur Perkembangan Kompetensi",
+        "predicate": "diuraikan dalam bentuk",
+        "object": "rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, serta 3 (tiga) tahapan perkembangan, yaitu berkembang, cakap, dan mahir",
+        "knowledge": "Alur Perkembangan Kompetensi memuat uraian rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, dan tiga tahapan perkembangan (berkembang, cakap, mahir).",
+        "source_text": "KETIGA : Alur Perkembangan Kompetensi diuraikan dalam bentuk rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, serta 3 (tiga) tahapan perkembangan, yaitu berkembang, cakap, dan mahir.",
+        "evidence": {
+          "evidence_id": "EVID-000005",
+          "page": 3,
+          "section_id": "SEC-000003",
+          "heading": "Diktum KETIGA",
+          "evidence_text": "KETIGA : Alur Perkembangan Kompetensi diuraikan dalam bentuk rumusan kompetensi berdasarkan dimensi, jenjang, subdimensi, serta 3 (tiga) tahapan perkembangan, yaitu berkembang, cakap, dan mahir."
+        },
+        "entities": ["ENTITY-000004", "ENTITY-000014", "ENTITY-000015", "ENTITY-000016"],
+        "related_atoms": ["KBC-ATOM-000003", "KBC-ATOM-000007"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000006",
+        "knowledge_type": "rule",
+        "normative_level": "mandatory",
+        "subject": "Keputusan Kepala Badan Standar, Kurikulum, dan Asesmen Pendidikan Nomor 058/H/KR/2025",
+        "predicate": "mulai berlaku pada",
+        "object": "tanggal ditetapkan (25 September 2025)",
+        "knowledge": "Keputusan Kepala Badan Nomor 058/H/KR/2025 mulai berlaku pada tanggal 25 September 2025.",
+        "source_text": "KEEMPAT : Keputusan Kepala Badan ini mulai berlaku pada tanggal ditetapkan. Ditetapkan di Jakarta pada tanggal 25 September 2025 KEPALA BADAN, TTD. TONI TOHARUDIN",
+        "evidence": {
+          "evidence_id": "EVID-000006",
+          "page": 3,
+          "section_id": "SEC-000003",
+          "heading": "Diktum KEEMPAT",
+          "evidence_text": "KEEMPAT : Keputusan Kepala Badan ini mulai berlaku pada tanggal ditetapkan. Ditetapkan di Jakarta pada tanggal 25 September 2025"
+        },
+        "entities": ["ENTITY-000002", "ENTITY-000003"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000007",
+        "knowledge_type": "definition",
+        "normative_level": "explanatory",
+        "subject": "Delapan dimensi profil lulusan",
+        "predicate": "didefinisikan sebagai",
+        "object": "kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan proses pembelajaran dan pendidikan",
+        "knowledge": "Delapan dimensi profil lulusan merupakan kompetensi utuh yang wajib dimiliki murid setelah menyelesaikan proses pendidikan.",
+        "source_text": "Delapan dimensi tersebut merupakan dimensi profil lulusan, yaitu kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan proses pembelajaran dan pendidikan.",
+        "evidence": {
+          "evidence_id": "EVID-000007",
+          "page": 4,
+          "section_id": "SEC-000004",
+          "heading": "A. Pendahuluan",
+          "evidence_text": "Delapan dimensi tersebut merupakan dimensi profil lulusan, yaitu kompetensi utuh yang harus dimiliki oleh setiap murid setelah menyelesaikan proses pembelajaran dan pendidikan."
+        },
+        "entities": ["ENTITY-000005"],
+        "related_atoms": ["KBC-ATOM-000004", "KBC-ATOM-000008"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000008",
+        "knowledge_type": "purpose",
+        "normative_level": "aspirational",
+        "subject": "Delapan dimensi profil lulusan",
+        "predicate": "menumbuhkembangkan",
+        "object": "lulusan yang memiliki kepemimpinan efektif yang berintegritas, profesional, dan transformatif",
+        "knowledge": "Delapan dimensi profil lulusan berfungsi untuk menumbuhkembangkan lulusan yang berkepemimpinan efektif, berintegritas, profesional, dan transformatif.",
+        "source_text": "Delapan dimensi profil lulusan menumbuhkembangkan lulusan yang memiliki kepemimpinan efektif yang berintegritas, profesional, dan transformatif.",
+        "evidence": {
+          "evidence_id": "EVID-000008",
+          "page": 4,
+          "section_id": "SEC-000004",
+          "heading": "A. Pendahuluan",
+          "evidence_text": "Delapan dimensi profil lulusan menumbuhkembangkan lulusan yang memiliki kepemimpinan efektif yang berintegritas, profesional, dan transformatif."
+        },
+        "entities": ["ENTITY-000005"],
+        "related_atoms": ["KBC-ATOM-000007"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000009",
+        "knowledge_type": "criterion",
+        "normative_level": "explanatory",
+        "subject": "Tahap Cakap",
+        "predicate": "diposisikan sebagai",
+        "object": "standar kelulusan yang menunjukkan terpenuhinya Standar Kompetensi Lulusan",
+        "knowledge": "Tahap cakap berperan sebagai standar kelulusan yang membuktikan terpenuhinya SKL.",
+        "source_text": "Tahap cakap diposisikan sebagai standar kelulusan yang menunjukkan terpenuhinya Standar Kompetensi Lulusan, sedangkan tahap berkembang menunjukkan kondisi menuju standar, dan tahap mahir menggambarkan capaian yang melampaui standar.",
+        "evidence": {
+          "evidence_id": "EVID-000009",
+          "page": 4,
+          "section_id": "SEC-000004",
+          "heading": "A. Pendahuluan",
+          "evidence_text": "Tahap cakap diposisikan sebagai standar kelulusan yang menunjukkan terpenuhinya Standar Kompetensi Lulusan"
+        },
+        "entities": ["ENTITY-000015"],
+        "related_atoms": ["KBC-ATOM-000010", "KBC-ATOM-000011"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000010",
+        "knowledge_type": "criterion",
+        "normative_level": "explanatory",
+        "subject": "Tahap Berkembang",
+        "predicate": "menunjukkan",
+        "object": "kondisi menuju standar",
+        "knowledge": "Tahap berkembang mengindikasikan bahwa murid berada pada kondisi menuju pemenuhan standar.",
+        "source_text": "sedangkan tahap berkembang menunjukkan kondisi menuju standar",
+        "evidence": {
+          "evidence_id": "EVID-000010",
+          "page": 4,
+          "section_id": "SEC-000004",
+          "heading": "A. Pendahuluan",
+          "evidence_text": "sedangkan tahap berkembang menunjukkan kondisi menuju standar"
+        },
+        "entities": ["ENTITY-000014"],
+        "related_atoms": ["KBC-ATOM-000009", "KBC-ATOM-000011"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000011",
+        "knowledge_type": "criterion",
+        "normative_level": "explanatory",
+        "subject": "Tahap Mahir",
+        "predicate": "menggambarkan",
+        "object": "capaian yang melampaui standar",
+        "knowledge": "Tahap mahir mencerminkan capaian kompetensi murid yang telah melampaui standar kelulusan.",
+        "source_text": "dan tahap mahir menggambarkan capaian yang melampaui standar.",
+        "evidence": {
+          "evidence_id": "EVID-000011",
+          "page": 4,
+          "section_id": "SEC-000004",
+          "heading": "A. Pendahuluan",
+          "evidence_text": "dan tahap mahir menggambarkan capaian yang melampaui standar."
+        },
+        "entities": ["ENTITY-000016"],
+        "related_atoms": ["KBC-ATOM-000009", "KBC-ATOM-000010"],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000012",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Hubungan dengan Tuhan Yang Maha Esa, 2. Hubungan dengan sesama / sesama Manusia, 3. Hubungan dengan Lingkungan Alam",
+        "knowledge": "Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa tersusun atas tiga subdimensi: Hubungan dengan Tuhan YME, Hubungan dengan sesama Manusia, dan Hubungan dengan Lingkungan Alam.",
+        "source_text": "1. Hubungan dengan Tuhan Yang Maha Esa; 2. Hubungan dengan sesama; 3. Hubungan dengan Lingkungan Alam",
+        "evidence": {
+          "evidence_id": "EVID-000012",
+          "page": 5,
+          "section_id": "SEC-000005",
+          "heading": "1. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa",
+          "evidence_text": "1.1. Pendidikan Anak Usia Dini: 1 Hubungan dengan Tuhan Yang Maha Esa, 2 Hubungan dengan sesama, 3 Hubungan dengan Lingkungan Alam"
+        },
+        "entities": ["ENTITY-000006"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000013",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Kewargaan",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Kewargaan Lokal, 2. Kewargaan Nasional, 3. Kewargaan Global",
+        "knowledge": "Dimensi Kewargaan mencakup tiga subdimensi: Kewargaan Lokal, Kewargaan Nasional, dan Kewargaan Global.",
+        "source_text": "1 Kewargaan Lokal, 2 Kewargaan Nasional, 3 Kewargaan Global",
+        "evidence": {
+          "evidence_id": "EVID-000013",
+          "page": 10,
+          "section_id": "SEC-000006",
+          "heading": "2. Dimensi Kewargaan",
+          "evidence_text": "2.1. Pendidikan Anak Usia Dini: 1 Kewargaan Lokal, 2 Kewargaan Nasional, 3 Kewargaan Global"
+        },
+        "entities": ["ENTITY-000007"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000014",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Penalaran Kritis",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Penyampaian Argumentasi, 2. Pengambilan Keputusan, 3. Penyelesaian Masalah",
+        "knowledge": "Dimensi Penalaran Kritis terdiri dari subdimensi Penyampaian Argumentasi, Pengambilan Keputusan, dan Penyelesaian Masalah.",
+        "source_text": "1 Penyampaian Argumentasi, 2 Pengambilan Keputusan, 3 Penyelesaian Masalah",
+        "evidence": {
+          "evidence_id": "EVID-000014",
+          "page": 14,
+          "section_id": "SEC-000007",
+          "heading": "3. Dimensi Penalaran Kritis",
+          "evidence_text": "3.1. Pendidikan Anak Usia Dini: 1 Penyampaian Argumentasi, 2 Pengambilan Keputusan, 3 Penyelesaian Masalah"
+        },
+        "entities": ["ENTITY-000008"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000015",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Kreativitas",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Gagasan baru, 2. Fleksibilitas berpikir, 3. Karya",
+        "knowledge": "Dimensi Kreativitas memiliki tiga subdimensi yaitu Gagasan baru, Fleksibilitas berpikir, dan Karya.",
+        "source_text": "1 Gagasan baru, 2 Fleksibilitas berpikir, 3 Karya",
+        "evidence": {
+          "evidence_id": "EVID-000015",
+          "page": 17,
+          "section_id": "SEC-000008",
+          "heading": "4. Dimensi Kreativitas",
+          "evidence_text": "4.1. Pendidikan Anak Usia Dini: 1 Gagasan baru, 2 Fleksibilitas berpikir, 3 Karya"
+        },
+        "entities": ["ENTITY-000009"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000016",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Kolaborasi",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Peduli, 2. Berbagi, 3. Kerja sama",
+        "knowledge": "Dimensi Kolaborasi mencakup subdimensi Peduli, Berbagi, dan Kerja sama.",
+        "source_text": "1 Peduli, 2 Berbagi, 3 Kerja sama",
+        "evidence": {
+          "evidence_id": "EVID-000016",
+          "page": 20,
+          "section_id": "SEC-000009",
+          "heading": "5. Dimensi Kolaborasi",
+          "evidence_text": "5.1. Pendidikan Anak Usia Dini: 1 Peduli, 2 Berbagi, 3 Kerja sama"
+        },
+        "entities": ["ENTITY-000010"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000017",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Kemandirian",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Bertanggung Jawab, 2. Kepemimpinan, 3. Pengembangan Diri",
+        "knowledge": "Dimensi Kemandirian terdiri atas subdimensi Bertanggung Jawab, Kepemimpinan, dan Pengembangan Diri.",
+        "source_text": "1 Bertanggung Jawab, 2 Kepemimpinan, 3 Pengembangan Diri",
+        "evidence": {
+          "evidence_id": "EVID-000017",
+          "page": 24,
+          "section_id": "SEC-000010",
+          "heading": "6. Dimensi Kemandirian",
+          "evidence_text": "6.1. Pendidikan Anak Usia Dini: 1 Bertanggung Jawab, 2 Kepemimpinan, 3 Pengembangan Diri"
+        },
+        "entities": ["ENTITY-000011"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000018",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Kesehatan",
+        "predicate": "memiliki subdimensi umum dan khusus",
+        "object": "1. Hidup bersih dan sehat, 2. Kebugaran, kesehatan fisik, dan kesehatan mental, 3. Kesehatan Lingkungan, serta 4. Prinsip keselamatan dan kesehatan kerja (K3) di dunia kerja khusus SMK/MAK",
+        "knowledge": "Dimensi Kesehatan memiliki subdimensi Hidup bersih dan sehat, Kebugaran fisik & mental, Kesehatan Lingkungan, ditambah Prinsip keselamatan dan kesehatan kerja (K3) pada SMK/MAK.",
+        "source_text": "1 Hidup bersih dan sehat, 2 Kebugaran, kesehatan fisik, dan kesehatan mental, 3 Kesehatan Lingkungan, 4 Prinsip keselamatan dan kesehatan kerja (K3) di dunia kerja",
+        "evidence": {
+          "evidence_id": "EVID-000018",
+          "page": 27,
+          "section_id": "SEC-000011",
+          "heading": "7. Dimensi Kesehatan",
+          "evidence_text": "7.1 Pendidikan Anak Usia Dini & 7.5 SMK/MAK: mencakup Hidup bersih dan sehat, Kebugaran, kesehatan fisik, dan kesehatan mental, Kesehatan Lingkungan, serta K3."
+        },
+        "entities": ["ENTITY-000012"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      },
+      {
+        "atom_id": "KBC-ATOM-000019",
+        "knowledge_type": "framework",
+        "normative_level": "descriptive",
+        "subject": "Dimensi Komunikasi",
+        "predicate": "memiliki subdimensi",
+        "object": "1. Menyimak, 2. Berbicara, 3. Membaca, 4. Menulis (PAUD mencakup Menyimak dan Berbicara; SD-SMK mencakup Menyimak, Berbicara, Membaca, dan Menulis)",
+        "knowledge": "Dimensi Komunikasi meliputi Menyimak, Berbicara, Membaca, dan Menulis.",
+        "source_text": "1 Menyimak, 2 Berbicara, 3 Membaca, 4 Menulis",
+        "evidence": {
+          "evidence_id": "EVID-000019",
+          "page": 32,
+          "section_id": "SEC-000012",
+          "heading": "8. Dimensi Komunikasi",
+          "evidence_text": "8.1 PAUD: 1 Menyimak, 2 Berbicara; 8.2 SD dst: 1 Menyimak, 2 Berbicara, 3 Membaca, 4 Menulis"
+        },
+        "entities": ["ENTITY-000013"],
+        "related_atoms": [],
+        "confidence": "high",
+        "status": "verified",
+        "model_interpretation": null,
+        "quality_flags": []
+      }
+    ],
+    "relationships": [
+      {
+        "relationship_id": "REL-000001",
+        "source_id": "ENTITY-000002",
+        "relation_type": "defines",
+        "target_id": "ENTITY-000004",
+        "evidence": "EVID-000002"
+      },
+      {
+        "source_id": "ENTITY-000004",
+        "relation_type": "part_of",
+        "target_id": "ENTITY-000005",
+        "relationship_id": "REL-000002",
+        "evidence": "EVID-000003"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000006",
+        "relationship_id": "REL-000003",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000007",
+        "relationship_id": "REL-000004",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000008",
+        "relationship_id": "REL-000005",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000009",
+        "relationship_id": "REL-000006",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000010",
+        "relationship_id": "REL-000007",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000011",
+        "relationship_id": "REL-000008",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000012",
+        "relationship_id": "REL-000009",
+        "evidence": "EVID-000004"
+      },
+      {
+        "source_id": "ENTITY-000005",
+        "relation_type": "includes",
+        "target_id": "ENTITY-000013",
+        "relationship_id": "REL-000010",
+        "evidence": "EVID-000004"
+      }
+    ],
+    "tables": [
+      {
+        "table_id": "TAB-000001",
+        "title": "1.1. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa - Pendidikan Anak Usia Dini",
+        "page": 5,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000002",
+        "title": "1.2. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa - SD/MI/SDLB/Paket A",
+        "page": 6,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000003",
+        "title": "1.3. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa - SMP/MTs/SMPLB/Paket B",
+        "page": 7,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000004",
+        "title": "1.4. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa - SMA/MA/SMALB/Paket C",
+        "page": 7,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000005",
+        "title": "1.5. Dimensi Keimanan dan Ketakwaan terhadap Tuhan Yang Maha Esa - SMK/MAK",
+        "page": 9,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000006",
+        "title": "2.1. Dimensi Kewargaan - Pendidikan Anak Usia Dini",
+        "page": 10,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000007",
+        "title": "2.2. Dimensi Kewargaan - SD/MI/SDLB/Paket A",
+        "page": 10,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000008",
+        "title": "2.3. Dimensi Kewargaan - SMP/MTs/SMPLB/Paket B",
+        "page": 11,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000009",
+        "title": "2.4. Dimensi Kewargaan - SMA/MA/SMALB/Paket C",
+        "page": 12,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000010",
+        "title": "2.5. Dimensi Kewargaan - SMK/MAK",
+        "page": 13,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000011",
+        "title": "3.1. Dimensi Penalaran Kritis - Pendidikan Anak Usia Dini",
+        "page": 14,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000012",
+        "title": "3.2. Dimensi Penalaran Kritis - SD/MI/SDLB/Paket A",
+        "page": 14,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000013",
+        "title": "3.3. Dimensi Penalaran Kritis - SMP/MTs/SMPLB/Paket B",
+        "page": 15,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000014",
+        "title": "3.4. Dimensi Penalaran Kritis - SMA/MA/SMALB/Paket C",
+        "page": 15,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000015",
+        "title": "3.5. Dimensi Penalaran Kritis - SMK/MAK",
+        "page": 16,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000016",
+        "title": "4.1. Dimensi Kreativitas - Pendidikan Anak Usia Dini",
+        "page": 17,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000017",
+        "title": "4.2. Dimensi Kreativitas - SD/MI/SDLB/Paket A",
+        "page": 17,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000018",
+        "title": "4.3. Dimensi Kreativitas - SMP/MTs/SMPLB/Paket B",
+        "page": 18,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000019",
+        "title": "4.4. Dimensi Kreativitas - SMA/MA/SMALB/Paket C",
+        "page": 19,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000020",
+        "title": "4.5. Dimensi Kreativitas - SMK/MAK",
+        "page": 19,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000021",
+        "title": "5.1. Dimensi Kolaborasi - Pendidikan Anak Usia Dini",
+        "page": 20,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000022",
+        "title": "5.2. Dimensi Kolaborasi - SD/MI/SDLB/Paket A",
+        "page": 21,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000023",
+        "title": "5.3. Dimensi Kolaborasi - SMP/MTs/SMPLB/Paket B",
+        "page": 22,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000024",
+        "title": "5.4. Dimensi Kolaborasi - SMA/MA/SMALB/Paket C",
+        "page": 22,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000025",
+        "title": "5.5. Dimensi Kolaborasi - SMK/MAK",
+        "page": 23,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000026",
+        "title": "6.1. Dimensi Kemandirian - Pendidikan Anak Usia Dini",
+        "page": 24,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000027",
+        "title": "6.2. Dimensi Kemandirian - SD/MI/SDLB/Paket A",
+        "page": 25,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000028",
+        "title": "6.3. Dimensi Kemandirian - SMP/MTs/SMPLB/Paket B",
+        "page": 25,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000029",
+        "title": "6.4. Dimensi Kemandirian - SMA/MA/SMALB/Paket C",
+        "page": 26,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000030",
+        "title": "6.5. Dimensi Kemandirian - SMK/MAK",
+        "page": 27,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000031",
+        "title": "7.1. Dimensi Kesehatan - Pendidikan Anak Usia Dini",
+        "page": 27,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000032",
+        "title": "7.2. Dimensi Kesehatan - SD/MI/SDLB/Paket A",
+        "page": 28,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000033",
+        "title": "7.3. Dimensi Kesehatan - SMP/MTs/SMPLB/Paket B",
+        "page": 29,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000034",
+        "title": "7.4. Dimensi Kesehatan - SMA/MA/SMALB/Paket C",
+        "page": 30,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000035",
+        "title": "7.5. Dimensi Kesehatan - SMK/MAK",
+        "page": 31,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000036",
+        "title": "8.1. Dimensi Komunikasi - Pendidikan Anak Usia Dini",
+        "page": 32,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000037",
+        "title": "8.2. Dimensi Komunikasi - SD/MI/SDLB/Paket A",
+        "page": 32,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000038",
+        "title": "8.3. Dimensi Komunikasi - SMP/MTs/SMPLB/Paket B",
+        "page": 33,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000039",
+        "title": "8.4. Dimensi Komunikasi - SMA/MA/SMALB/Paket C",
+        "page": 34,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      },
+      {
+        "table_id": "TAB-000040",
+        "title": "8.5. Dimensi Komunikasi - SMK/MAK",
+        "page": 35,
+        "columns": ["No", "Subdimensi", "Berkembang", "Cakap", "Mahir"]
+      }
+    ],
+    "examples": [],
+    "cross_references": [
+      {
+        "source_section": "SEC-000001",
+        "target_legal_act": "Pasal 17 ayat (2) Permendikbudristek Nomor 12 Tahun 2024 jo Permendikdasmen Nomor 13 Tahun 2025",
+        "description": "Dasar hukum pendelegasian wewenang penetapan Alur Perkembangan Kompetensi",
+        "resolution_status": "resolved"
+      },
+      {
+        "source_section": "SEC-000003",
+        "target_legal_act": "Diktum KESATU Keputusan Kepala BSKAP 058/H/KR/2025",
+        "description": "Rujukan lampiran alur perkembangan kompetensi",
+        "resolution_status": "resolved"
+      }
+    ],
+    "contradictions": [],
+    "quality_flags": [],
+    "validation": {
+      "total_atoms": 19,
+      "verified_atoms": 19,
+      "atoms_with_flags": 0,
+      "unsupported_atoms": 0,
+      "missing_provenance": 0,
+      "possible_ocr_errors": 0,
+      "contradictions_detected": 0,
+      "unresolved_cross_references": 0,
+      "external_knowledge_used": false,
+      "hallucination_detected": false,
+      "schema_valid": true,
+      "overall_status": "verified"
+    }
+  }
+}

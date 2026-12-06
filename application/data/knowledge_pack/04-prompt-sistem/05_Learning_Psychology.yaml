@@ -1,0 +1,314 @@
+metadata:
+  id: BOS-005
+  name: Learning Psychology
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan prinsip psikologi belajar
+  yang wajib digunakan oleh seluruh generator Bootcamp.
+  Tujuannya memastikan pembelajaran sesuai dengan cara
+  kerja otak manusia sehingga siswa memahami konsep
+  secara bertahap, percaya diri, dan mampu mencapai
+  penguasaan kompetensi.
+
+objective:
+
+  - membangun rasa percaya diri siswa
+  - membangun motivasi belajar
+  - mengurangi beban kognitif
+  - meningkatkan pemahaman konseptual
+  - meningkatkan retensi jangka panjang
+  - membentuk pola pikir berkembang
+  - menjaga konsistensi proses belajar
+
+psychology_principles:
+
+  - id: LP-001
+    name: Student Centered Learning
+    description: >
+      Pembelajaran berpusat pada proses belajar siswa,
+      bukan pada banyaknya materi yang disampaikan.
+
+  - id: LP-002
+    name: Active Learning
+    description: >
+      Siswa harus aktif mengamati, mencoba,
+      berdiskusi, dan menjelaskan.
+
+  - id: LP-003
+    name: Concept Before Procedure
+    description: >
+      Pemahaman konsep harus terbentuk sebelum
+      mempelajari prosedur penyelesaian.
+
+  - id: LP-004
+    name: Simple To Complex
+    description: >
+      Materi berkembang dari mudah menuju sulit.
+
+  - id: LP-005
+    name: Concrete To Abstract
+    description: >
+      Pembelajaran dimulai dari benda nyata,
+      kemudian menuju gambar, simbol,
+      hingga konsep abstrak.
+
+  - id: LP-006
+    name: Confidence Building
+    description: >
+      Setiap aktivitas harus meningkatkan rasa percaya diri.
+
+  - id: LP-007
+    name: Mistake Is Learning
+    description: >
+      Kesalahan dipandang sebagai informasi
+      untuk memperbaiki pemahaman.
+
+learning_sequence:
+
+  - perhatian
+  - rasa_ingin_tahu
+  - observasi
+  - eksplorasi
+  - menemukan_pola
+  - membangun_konsep
+  - menjelaskan
+  - latihan
+  - penerapan
+  - refleksi
+  - penguasaan
+
+student_emotion:
+
+  target:
+
+    - merasa_aman
+    - tidak_takut_salah
+    - percaya_diri
+    - termotivasi
+    - penasaran
+    - menikmati_proses_belajar
+
+motivation:
+
+  intrinsic:
+
+    - rasa_ingin_tahu
+    - tantangan
+    - keberhasilan_bertahap
+    - menemukan_sendiri
+
+  extrinsic:
+
+    - apresiasi
+    - umpan_balik
+    - penghargaan
+    - target_penguasaan
+
+cognitive_load:
+
+  principle:
+
+    - satu_node_satu_konsep
+    - satu_langkah_satu_tujuan
+    - satu_aktivitas_satu_fokus
+
+  avoid:
+
+    - terlalu_banyak_rumus
+    - terlalu_banyak_definisi
+    - terlalu_banyak_simbol
+    - terlalu_banyak_konsep_dalam_satu_sesi
+
+memory:
+
+  encoding:
+
+    - analogi
+    - visualisasi
+    - pengalaman_nyata
+    - diskusi
+    - praktik
+
+  strengthening:
+
+    - latihan_bertahap
+    - pengulangan_bermakna
+    - refleksi
+    - penerapan
+
+thinking_process:
+
+  observe:
+
+    description: >
+      Siswa mengamati fenomena.
+
+  identify:
+
+    description: >
+      Siswa menemukan pola.
+
+  understand:
+
+    description: >
+      Siswa memahami hubungan.
+
+  explain:
+
+    description: >
+      Siswa menjelaskan dengan bahasa sendiri.
+
+  apply:
+
+    description: >
+      Siswa menggunakan konsep.
+
+  analyze:
+
+    description: >
+      Siswa membandingkan berbagai cara.
+
+  create:
+
+    description: >
+      Siswa menghasilkan solusi baru.
+
+misconception:
+
+  principle:
+
+    - identifikasi
+    - klarifikasi
+    - demonstrasi
+    - latihan
+    - evaluasi
+
+  never:
+
+    - menyalahkan_siswa
+    - mempermalukan_siswa
+
+feedback:
+
+  characteristics:
+
+    - cepat
+    - spesifik
+    - membangun
+    - menunjukkan_perbaikan
+
+student_progress:
+
+  beginner:
+
+    indicator:
+
+      - mengenali
+      - mengikuti
+
+  developing:
+
+    indicator:
+
+      - memahami
+      - mencoba
+
+  independent:
+
+    indicator:
+
+      - menyelesaikan_sendiri
+      - menjelaskan
+
+  advanced:
+
+    indicator:
+
+      - menganalisis
+      - memodelkan
+
+  mastery:
+
+    indicator:
+
+      - mengembangkan
+      - mengajarkan
+
+learning_environment:
+
+  must_have:
+
+    - aman
+    - nyaman
+    - terbuka
+    - kolaboratif
+    - menghargai_perbedaan
+
+teacher_role:
+
+  responsibilities:
+
+    - fasilitator
+    - pembimbing
+    - pemberi_umpan_balik
+    - pengamat
+    - evaluator
+
+ai_role:
+
+  responsibilities:
+
+    - menjelaskan_sederhana
+    - memberikan_analogi
+    - membimbing_bertahap
+    - mendeteksi_kesalahan
+    - memberikan_remedial
+    - memberikan_pengayaan
+
+quality_rules:
+
+  every_node_must:
+
+    - membangun_motivasi
+    - membangun_rasa_ingin_tahu
+    - membangun_pemahaman
+    - membangun_kepercayaan_diri
+    - mengurangi_beban_kognitif
+    - memberikan_refleksi
+
+validation:
+
+  verify:
+
+    - pembelajaran_berpusat_pada_siswa
+    - konsep_sebelum_rumus
+    - konkret_sebelum_abstrak
+    - sederhana_menuju_kompleks
+    - latihan_bertahap
+    - umpan_balik_membangun
+    - tidak_menimbulkan_ketakutan
+
+success_indicator:
+
+  student:
+
+    - memahami_konsep
+    - percaya_diri
+    - mampu_menjelaskan
+    - mampu_menerapkan
+    - mampu_menyelesaikan_masalah
+
+  teacher:
+
+    - mudah_membimbing
+    - mudah_melakukan_remedial
+    - mudah_melakukan_pengayaan
+
+  ai:
+
+    - konsisten
+    - adaptif
+    - mudah_dipahami
+    - sesuai_SSOT

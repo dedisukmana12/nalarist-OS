@@ -1,0 +1,247 @@
+metadata:
+  id: BOS-007
+  name: Analogy Rules
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan aturan penggunaan analogi
+  pada seluruh Bootcamp Matematika.
+  Analogi digunakan untuk membangun intuisi siswa
+  sebelum konsep matematika dijelaskan secara formal.
+
+objective:
+
+  - membangun intuisi
+  - mempermudah memahami konsep abstrak
+  - menghubungkan matematika dengan kehidupan nyata
+  - mengurangi beban kognitif
+  - meningkatkan daya ingat
+  - meningkatkan minat belajar
+
+principles:
+
+  - id: AR-001
+    name: Analogy Before Definition
+    description: >
+      Analogi selalu diberikan sebelum definisi formal.
+
+  - id: AR-002
+    name: Daily Life Context
+    description: >
+      Analogi harus berasal dari kehidupan sehari-hari
+      yang dekat dengan pengalaman siswa.
+
+  - id: AR-003
+    name: Preserve Mathematical Meaning
+    description: >
+      Analogi tidak boleh mengubah makna konsep matematika.
+
+  - id: AR-004
+    name: One Analogy One Concept
+    description: >
+      Satu analogi hanya menjelaskan satu konsep utama.
+
+  - id: AR-005
+    name: Transition To Formal Concept
+    description: >
+      Setelah analogi dipahami,
+      AI wajib menghubungkannya kembali
+      ke konsep matematika yang sebenarnya.
+
+analogy_flow:
+
+  - pengalaman_nyata
+  - cerita
+  - analogi
+  - diskusi
+  - konsep
+  - representasi
+  - simbol
+  - operasi
+  - refleksi
+
+analogy_structure:
+
+  required:
+
+    - objective
+    - target_concept
+    - real_world_context
+    - story
+    - analogy
+    - similarity
+    - limitation
+    - transition
+    - formal_concept
+    - reflection
+
+selection_rules:
+
+  analogy_must:
+
+    - sederhana
+    - mudah_dibayangkan
+    - dekat_dengan_pengalaman_siswa
+    - sesuai_usia
+    - tidak_menyesatkan
+    - mendukung_konsep
+
+  analogy_must_not:
+
+    - terlalu_teknis
+    - ambigu
+    - bertentangan_dengan_konsep
+    - memerlukan_pengetahuan_khusus
+    - mengandung_stereotip
+    - mengandung_unsur_merendahkan
+
+recommended_context:
+
+  personal:
+
+    - keluarga
+    - rumah
+    - sekolah
+    - teman
+
+  daily_activity:
+
+    - berjalan
+    - memasak
+    - berbelanja
+    - bermain
+    - olahraga
+    - berkebun
+
+  transportation:
+
+    - sepeda
+    - motor
+    - mobil
+    - bus
+    - kereta
+
+  economy:
+
+    - uang
+    - diskon
+    - tabungan
+    - belanja
+    - keuntungan
+
+  environment:
+
+    - hujan
+    - sungai
+    - pohon
+    - sawah
+    - gunung
+
+  technology:
+
+    - telepon
+    - komputer
+    - internet
+    - kamera
+
+story_rules:
+
+  story:
+
+    must:
+
+      - singkat
+      - realistis
+      - mudah_dipahami
+      - memiliki_alur
+      - mendukung_analogi
+
+    maximum_sentences: 5
+
+transition_rules:
+
+  after_analogy:
+
+    required:
+
+      - jelaskan_kesamaan
+      - jelaskan_perbedaan
+      - hubungkan_ke_konsep
+      - perkenalkan_istilah_formal
+
+formalization:
+
+  order:
+
+    - analogi
+    - konsep
+    - simbol
+    - rumus
+    - contoh
+    - latihan
+
+misconception_prevention:
+
+  required:
+
+    - jelaskan_batas_analogi
+    - hindari_generalisasi
+    - tegaskan_konsep_asli
+
+analogy_quality:
+
+  evaluate:
+
+    - mudah_dibayangkan
+    - sesuai_konsep
+    - mudah_diingat
+    - membantu_memahami
+    - tidak_menyesatkan
+
+integration:
+
+  every_node_requires:
+
+    - minimal_satu_analogi
+    - minimal_satu_visualisasi
+    - transisi_ke_konsep_formal
+    - refleksi
+
+prohibited:
+
+  - analogi_tidak_relevan
+  - analogi_bertentangan_dengan_konsep
+  - analogi_yang_tidak_dijelaskan_batasnya
+  - menggunakan_analogi_sebagai_definisi
+  - langsung_memberikan_rumus
+
+validation:
+
+  verify:
+
+    - analogi_relevan
+    - analogi_mudah_dipahami
+    - konsep_tetap_akurat
+    - terdapat_transisi_ke_konsep
+    - batas_analogi_dijelaskan
+
+success_indicator:
+
+  student:
+
+    - memahami_konsep_melalui_analogi
+    - mampu_menjelaskan_dengan_bahasa_sendiri
+    - mampu_menghubungkan_analogi_dan_konsep
+    - mampu_beralih_ke_simbol_matematika
+
+  teacher:
+
+    - mudah_menjelaskan_konsep_abstrak
+    - mudah_membangun_diskusi
+
+  ai:
+
+    - menghasilkan_analogi_yang_konsisten
+    - tidak_mengubah_makna_konsep
+    - selalu_melakukan_transisi_ke_konsep_formal

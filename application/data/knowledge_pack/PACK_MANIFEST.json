@@ -1,0 +1,336 @@
+{
+  "source": "Google Drive (01-REGULASI, 02-CP-TP-ATP, 03-MODUL-AJAR, 04-PROMPT-SISTEM)",
+  "synced_at": "2026-12-06",
+  "files": [
+    {
+      "folder": "01-regulasi",
+      "file": "BSKAP_058_2025.json",
+      "drive_id": "1QvLYRPGdDTsqLrXdv3fEmXcT_i_kRdPw",
+      "bytes": 48067
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Kepdirjen_Pendis_6077_2025_KBC_Knowledge_Atomic.json",
+      "drive_id": "1ahmIGfuf44gFmsaVR4T1tUmDWEkVHkDg",
+      "bytes": 298060
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Kepdirjen_Pendis_6077_2025_KBC_Knowledge_Atomic_QA.txt",
+      "drive_id": "1lYojjl7LShCa67oLsFzbMWcOmv6gj12u",
+      "bytes": 2099
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_10_2025_SKL_Knowledge_Atomic.json",
+      "drive_id": "1kj7VFCVYzelPVdVlxM3_Dl2tQr-So5VN",
+      "bytes": 166637
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_10_2025_SKL_Knowledge_Atomic_QA.txt",
+      "drive_id": "1veq4Tx3xLdRrEXfltsb8NMgLXc6e3Gc3",
+      "bytes": 2498
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "Permendikdasmen_13_2025_Knowledge_Atomic_QA.txt",
+      "drive_id": "1vy9OuwI9TvCx3W4epLXoy_yEamT3uFdx",
+      "bytes": 5139
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "kma105bk.md",
+      "drive_id": "1jX6b-LGpDuQ1PK4NVhJGF095XgrGx1uR",
+      "bytes": 18326
+    },
+    {
+      "folder": "01-regulasi",
+      "file": "kma1503basiskl.json",
+      "drive_id": "1adb9nMCKqtvrM5fP6iw4RWe0y7JsTvPT",
+      "bytes": 32986
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "00_CP_Biologi_Fase_F_BSKAP_046_2025.json",
+      "drive_id": "1ReQqkhGLbGb6MD8uNn9oa8FOCx_scvBV",
+      "bytes": 9512
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "ATP_Biologi_Fase_F_Holistik_Semester.md",
+      "drive_id": "1qy-65B41wlK2K3jJkss0VeVOuayI9RUr",
+      "bytes": 12239
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Bahasa_Inggris_atomic.json",
+      "drive_id": "1qKUBN2A0A5FfmBPkYYLcvymjqA42174o",
+      "bytes": 55369
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Grounding_System_Prompt.txt",
+      "drive_id": "1XhbnAWnZWQTiKhx9f2FJhs98FycUv5fp",
+      "bytes": 1150
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_INFORMATIKA_FASE_D-F.json",
+      "drive_id": "1tYFJsVBDDq-8wqEDZ09cL1aqPuFxQGqL",
+      "bytes": 89172
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_IPAS_Fase_B_C.json",
+      "drive_id": "1CpQw3cYuFX0pSqRH9jfggN2GkEoxPrIj",
+      "bytes": 52453
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_IPS_Fase_D_E_atomic.json",
+      "drive_id": "1ldIx7TCE26fEe_Os3_en8Kc-6IQNvM0c",
+      "bytes": 28900
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_MATEMATIKA_FASE_A_F_2025.json",
+      "drive_id": "1r95d8EBKbO8VsKA6G6dCLA1qgQ0j-sKx",
+      "bytes": 73507
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_PAI_BP_Fase_A-F_2026.json",
+      "drive_id": "1WnXkZIo6y6SZVczntMNjWMpstL_QjA86",
+      "bytes": 23113
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_PJOK_atomic.json",
+      "drive_id": "1wM7J3c4sUgcs-2rvCQWwdSy4VdvSQ8Z4",
+      "bytes": 100953
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Pendidikan_Pancasila_Fase_A-F.json",
+      "drive_id": "1WQ5kErg7mrWjQ7ZiaU1wNxpmr-JUGpY0",
+      "bytes": 45663
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Sejarah_Atomic.json",
+      "drive_id": "1ooccfMz8rJbsFBLQpGGU1x7qClkIDW7o",
+      "bytes": 35929
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "KB_Sosiologi_Fase_F_atomic_processed.json",
+      "drive_id": "1-DoeATR4w8jx8UpwEM1bRVkUSbfXNo2T",
+      "bytes": 16411
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "Panduan_KB_Kimia_Fase_F_2025.json",
+      "drive_id": "1gs0PWfol-otajxA5nqj5fe3BnsMq7Iwy",
+      "bytes": 35406
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "TP_Biologi_Fase_F_Panca_Cinta_DPL.md",
+      "drive_id": "1p90wurEgs8ZILjug4s7n2XA3XBvHeYMO",
+      "bytes": 11679
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "atomic_knowledge_base_bahasa_indonesia.json",
+      "drive_id": "1O-JPDNXv6Qhayt3H-yDu9NQbeVc8uLHC",
+      "bytes": 12183
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "cp-rag-database-v2.1.json",
+      "drive_id": "1pSZTFYItGQz_sq_kNwXDujeWVibnmyJr",
+      "bytes": 143236
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "ekon.json",
+      "drive_id": "1ZSM2HPkrY0dvHhfVkEMR4vxB9QZdc7s2",
+      "bytes": 1506
+    },
+    {
+      "folder": "02-cp-tp-atp",
+      "file": "kko_bloom.json",
+      "drive_id": "1GQgIMx8yYcd_GMRJ3DY873vvgdBTN24P",
+      "bytes": 20058
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Implementasi_Kurikulum_Berbasis_Cinta_di_Madrasah.md",
+      "drive_id": "19eEYfFfDe11BfwKk7c-6Ve5t3AY9pxnT",
+      "bytes": 7965
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "Panduan_Pembelajaran_dan_Asesmen_Kurikulum_Merdeka_Revisi_2025.md",
+      "drive_id": "1kCtnEXGPTNaGDCt75cwO3i1gXVlCvOwC",
+      "bytes": 8480
+    },
+    {
+      "folder": "03-modul-ajar",
+      "file": "modul_gen.md",
+      "drive_id": "13oB0FbAAt1o3cxLhIUr4X36eqpojXkuM",
+      "bytes": 4508
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "00_prompt_ekstraksi_CP.md",
+      "drive_id": "1OrBcwQ1xpe9I4v0DOyVCeNI7UHIr83CC",
+      "bytes": 3069
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "01_System_Constitution.yaml",
+      "drive_id": "1ZkJhTWI_AAu2GyrAlqnAlDLjT9Ip0TGP",
+      "bytes": 4365
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "02_SSOT_Rules.yaml",
+      "drive_id": "1tfeyooYm8hxuuzjLNJ5owlquqlmRFNNU",
+      "bytes": 4888
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "02_prompt_perumusan_TP.md",
+      "drive_id": "1zKBNhaZnahBKVUhVuw__iyhTcFd80rGJ",
+      "bytes": 2402
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "03_Bootcamp_Framework.yaml",
+      "drive_id": "160TC2fnbKfDnPec9sUhwBhCDl27ftvWv",
+      "bytes": 5119
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "03_prompt_perumusan_ATP.md",
+      "drive_id": "1UN3tRoNMpDFLK9TgRnaYKidPWRc4bVAw",
+      "bytes": 2214
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "04_Fractal_Web.yaml",
+      "drive_id": "1QkMAXYsniWN891JVb1tczo2aFsm_vddW",
+      "bytes": 5537
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "04_gen_modul_KBC.md",
+      "drive_id": "1Fq2yNQcvil8NJcHh8JVqJqnw_s9O_c1q",
+      "bytes": 4096
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "05_Learning_Psychology.yaml",
+      "drive_id": "1L1UAsIJ4bpWJ-qqt284Am_UbpFvo7Tm9",
+      "bytes": 5433
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "05_gen_kisi-kisi.md",
+      "drive_id": "1bfrMEu2WIdvEOCtTQQSL0MasN46SPqKG",
+      "bytes": 3465
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "06_Scaffolding.yaml",
+      "drive_id": "1kYSQIbQWlXR3a4G41-0FsWkJ6sd09Y3X",
+      "bytes": 5487
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "06_gen_soal.md",
+      "drive_id": "1iWOLKte-JguWq31CPiR6JedLLQF_3tiV",
+      "bytes": 3845
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "07_Analogy_Rules.yaml",
+      "drive_id": "1cQU-J39Wo6wxeU-m4wQzcMIQszpHdRzQ",
+      "bytes": 4364
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "08_Node_Template.yaml",
+      "drive_id": "1FbYCPKnjPA54BHr6aYU0124pTDnmold0",
+      "bytes": 5543
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "09_Assessment.yaml",
+      "drive_id": "1Sl1V7pwCURECC17mOktchj_-eji15X4b",
+      "bytes": 5412
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "10_Quality_Audit.yaml",
+      "drive_id": "1vENb3ibm3CA6Aaz_wSjsUWjU1L1P3upW",
+      "bytes": 5454
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "11_Output_Format.yaml",
+      "drive_id": "1rHSZsUQD8eEEOnUB_UigQJi_eglx3mFz",
+      "bytes": 3682
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "KNOWLEDGE_BASE_INVENTORY.md",
+      "drive_id": "1vrZ1zKaF87iBth8hUy-TgXrfF6CrSUOG",
+      "bytes": 47013
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "MASTER_CONTEXT_Knowledge_Atomic_Regulasi_Pendidikan.md",
+      "drive_id": "18tKPEHmZ6vRIlyjs7ch6rBBfkLbysmdO",
+      "bytes": 9773
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "Master_Prompt_V7.md",
+      "drive_id": "1sp6u7LyNBTCm5vnyL2q-07LW5iYQkAmD",
+      "bytes": 6936
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "Panduan_Strategis_Analisis_CP,_TP,_dan_ATP_Kurikulum_Merdeka.md",
+      "drive_id": "1iqOynx2D-KW1Ce_kx8UwJ2NTeYRQFyqX",
+      "bytes": 5096
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "SSOT_RAG_Knowledge_Base.md",
+      "drive_id": "1EcwzilVupMfYmXPFbV9kPUDDB7ocwf7N",
+      "bytes": 26523
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "Struktur_Kurikulum_Nasional_Dinas_Pendidikan_2025_2026.md",
+      "drive_id": "1ouN2Ch7_M96j6y4wahmmP19mFKpaeKvJ",
+      "bytes": 9494
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "Template_Administrasi_Guru_dan_Kurikulum_Madrasah_2025.md",
+      "drive_id": "1ZKacCQ4dfsnq1CRstuIAvuPsuS5xSojU",
+      "bytes": 32227
+    },
+    {
+      "folder": "04-prompt-sistem",
+      "file": "metodologi_panca_cinta.json",
+      "drive_id": "1Cs2pX8ZYkCSGI_YW3EtMVf0U3-__Pfoe",
+      "bytes": 4194
+    }
+  ]
+}

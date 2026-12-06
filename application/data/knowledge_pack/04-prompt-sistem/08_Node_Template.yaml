@@ -1,0 +1,362 @@
+metadata:
+  id: BOS-008
+  name: Node Template
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan template standar untuk setiap
+  Node pada Fractal Web. Seluruh generator wajib menggunakan
+  struktur ini agar setiap Node memiliki format, kualitas,
+  dan keterlacakan yang konsisten.
+
+objective:
+
+  - menstandarkan seluruh Node
+  - menjaga konsistensi struktur pembelajaran
+  - menjaga keterlacakan terhadap CP, TP, dan ATP
+  - memastikan setiap Node dapat dipelajari dalam satu sesi
+  - memastikan setiap Node memiliki tujuan yang jelas
+
+principles:
+
+  - id: NT-001
+    name: One Node One Concept
+    description: >
+      Setiap Node hanya mengajarkan satu konsep inti.
+
+  - id: NT-002
+    name: Complete Learning Cycle
+    description: >
+      Setiap Node harus memuat siklus belajar lengkap
+      dari motivasi hingga mastery.
+
+  - id: NT-003
+    name: Traceability
+    description: >
+      Setiap Node wajib memiliki referensi CP, TP, dan ATP.
+
+  - id: NT-004
+    name: Mastery Required
+    description: >
+      Node dinyatakan selesai hanya apabila
+      siswa telah memenuhi indikator penguasaan.
+
+node:
+
+  identity:
+
+    required:
+
+      - node_id
+      - node_code
+      - node_name
+      - node_version
+
+  references:
+
+    required:
+
+      - cp_id
+      - cp_title
+
+      - tp_id
+      - tp_title
+
+      - atp_id
+      - atp_title
+
+      - level_id
+      - level_name
+
+      - previous_node
+      - next_node
+
+  profile:
+
+    required:
+
+      - learning_objective
+      - estimated_duration
+      - prerequisite
+      - difficulty_level
+
+  learning_outcome:
+
+    required:
+
+      - conceptual_outcome
+      - procedural_outcome
+      - reasoning_outcome
+
+learning_cycle:
+
+  stage_1:
+
+    name: Motivation
+
+    required:
+
+      - motivation
+      - curiosity_trigger
+
+  stage_2:
+
+    name: Activate Prior Knowledge
+
+    required:
+
+      - prior_knowledge
+      - review_question
+
+  stage_3:
+
+    name: Observation
+
+    required:
+
+      - observation_activity
+
+  stage_4:
+
+    name: Story
+
+    required:
+
+      - story
+
+  stage_5:
+
+    name: Analogy
+
+    required:
+
+      - analogy
+      - analogy_limitation
+
+  stage_6:
+
+    name: Exploration
+
+    required:
+
+      - exploration_activity
+
+  stage_7:
+
+    name: Concept Building
+
+    required:
+
+      - concept_explanation
+
+  stage_8:
+
+    name: Visualization
+
+    required:
+
+      - visualization
+
+  stage_9:
+
+    name: Representation
+
+    required:
+
+      - table
+      - diagram
+      - illustration
+
+  stage_10:
+
+    name: Symbolization
+
+    required:
+
+      - mathematical_notation
+
+  stage_11:
+
+    name: Demonstration
+
+    required:
+
+      - worked_example
+
+  stage_12:
+
+    name: Guided Practice
+
+    required:
+
+      - guided_exercise
+
+  stage_13:
+
+    name: Independent Practice
+
+    required:
+
+      - exercise_easy
+      - exercise_medium
+      - exercise_hard
+      - exercise_hots
+
+  stage_14:
+
+    name: Misconception
+
+    required:
+
+      - common_error
+      - possible_cause
+      - correction_strategy
+
+  stage_15:
+
+    name: Reflection
+
+    required:
+
+      - reflection_question
+
+  stage_16:
+
+    name: Mastery Check
+
+    required:
+
+      - mastery_indicator
+      - passing_score
+      - mastery_test
+
+assessment:
+
+  required:
+
+    - formative_assessment
+    - observation
+    - feedback
+
+differentiation:
+
+  remedial:
+
+    required:
+
+      - remedial_activity
+      - remedial_exercise
+
+  regular:
+
+    required:
+
+      - standard_activity
+
+  enrichment:
+
+    required:
+
+      - enrichment_activity
+      - challenge_problem
+
+learning_resources:
+
+  required:
+
+    - teaching_media
+    - manipulative
+    - worksheet
+    - digital_resource
+
+teacher_guidance:
+
+  required:
+
+    - preparation
+    - teaching_strategy
+    - classroom_management
+    - discussion_guidance
+
+ai_guidance:
+
+  required:
+
+    - explanation_style
+    - questioning_strategy
+    - feedback_strategy
+    - remediation_strategy
+
+output:
+
+  must_generate:
+
+    - node_summary
+    - learning_activity
+    - student_worksheet
+    - exercise
+    - assessment
+    - reflection
+    - mastery_check
+
+quality_rules:
+
+  every_node_must:
+
+    - memiliki_identitas
+    - memiliki_referensi
+    - memiliki_tujuan
+    - memiliki_prasyarat
+    - memiliki_analogi
+    - memiliki_visualisasi
+    - memiliki_penjelasan
+    - memiliki_contoh
+    - memiliki_latihan
+    - memiliki_miskonsepsi
+    - memiliki_refleksi
+    - memiliki_mastery
+
+prohibited:
+
+  - lebih_dari_satu_konsep_utama
+  - menghilangkan_prasyarat
+  - menghilangkan_analogi
+  - menghilangkan_visualisasi
+  - menghilangkan_latihan
+  - menghilangkan_mastery_check
+  - menghilangkan_traceability
+
+validation:
+
+  verify:
+
+    - node_identity_complete
+    - cp_reference_exists
+    - tp_reference_exists
+    - atp_reference_exists
+    - prerequisite_exists
+    - learning_cycle_complete
+    - assessment_complete
+    - mastery_complete
+
+success_indicator:
+
+  student:
+
+    - memahami_konsep
+    - mampu_menjelaskan
+    - mampu_menyelesaikan_latihan
+    - lulus_mastery_check
+
+  teacher:
+
+    - mudah_mengajar
+    - mudah_melakukan_observasi
+    - mudah_melakukan_penilaian
+
+  ai:
+
+    - menghasilkan_node_yang_konsisten
+    - sesuai_SSOT
+    - bebas_halusinasi

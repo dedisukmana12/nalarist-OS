@@ -1,0 +1,763 @@
+{
+  "kb_id": "kb_ips_fase_d_e_2025",
+  "title": "Atomic Knowledge Base — Panduan Mata Pelajaran IPS Fase D dan E",
+  "version": "1.0.0",
+  "language": "id-ID",
+  "source": {
+    "filename": "12. Final Panduan Mata Pelajaran IPS_12_09_2025_Revisi 3.pdf",
+    "document_type": "Panduan Mata Pelajaran",
+    "year": 2025,
+    "publisher": "Pusat Kurikulum dan Pembelajaran",
+    "authority": "Kementerian Pendidikan Dasar dan Menengah",
+    "scope": "Fase D dan E"
+  },
+  "purpose": "Referensi tunggal AI/RAG untuk memahami identitas, CP, materi esensial, pedagogi, ATP, asesmen dan terminologi IPS.",
+  "fidelity_rules": [
+    "Pertahankan istilah teknis sumber.",
+    "Jangan menambahkan informasi yang tidak didukung sumber.",
+    "Jika detail tidak tersedia, gunakan [Data Tidak Tersedia].",
+    "CP, materi esensial, pedagogi dan asesmen dipisahkan sebagai node atomik.",
+    "Gunakan dependencies untuk menjaga hubungan konsep."
+  ],
+  "architecture": {
+    "levels": [
+      "identity_and_philosophy",
+      "content_taxonomy",
+      "pedagogy_framework",
+      "operations_and_implementation",
+      "terminology"
+    ],
+    "core_flow": "CP -> TP -> ATP -> Perencanaan Pembelajaran -> Pengalaman Belajar -> Asesmen -> Refleksi -> Tindak Lanjut"
+  },
+  "nodes": [
+    {
+      "id": "ips.identity",
+      "type": "identity",
+      "topic": "identitas",
+      "subject": "Ilmu Pengetahuan Sosial (IPS)",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "class": {
+        "D": [
+          "VII",
+          "VIII",
+          "IX"
+        ],
+        "E": [
+          "X"
+        ]
+      },
+      "target": "Pendidik mata pelajaran IPS",
+      "source_section": "Pendahuluan — Sasaran; Struktur Panduan",
+      "source_page": "4",
+      "source_text": "Panduan ditujukan bagi pendidik IPS pada Fase D (Kelas VII, VIII, IX SMP/MTs/Paket B) dan Fase E (Kelas X SMA/SMK/Paket C).",
+      "dependencies": [],
+      "retrieval_tags": [
+        "IPS",
+        "Fase D",
+        "Fase E",
+        "kelas VII",
+        "kelas VIII",
+        "kelas IX",
+        "kelas X"
+      ]
+    },
+    {
+      "id": "ips.philosophy.rationale",
+      "type": "rationale",
+      "topic": "rasionalitas",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional",
+      "source_page": "5-10",
+      "source_text": "IPS berperan membentuk individu yang sadar terhadap kompleksitas kehidupan sosial, ekonomi, politik, budaya; mampu berpikir kritis, reflektif, kreatif, analitis; menyelesaikan permasalahan sosial; mengambil keputusan; berpartisipasi aktif; menghargai perbedaan; dan menghadapi tantangan lokal serta global.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "rasional IPS",
+        "berpikir kritis",
+        "reflektif",
+        "kreatif",
+        "analitis",
+        "masyarakat"
+      ]
+    },
+    {
+      "id": "ips.characteristics.disciplinary-integration",
+      "type": "characteristic",
+      "topic": "karakteristik",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "10",
+      "source_text": "IPS mencerminkan keterpaduan Geografi, Ekonomi, Sosiologi, Sejarah dan Antropologi dalam memahami kehidupan manusia dalam konteks sosial, budaya, dan ekonomi.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Geografi",
+        "Ekonomi",
+        "Sosiologi",
+        "Sejarah",
+        "Antropologi",
+        "integrasi disiplin"
+      ]
+    },
+    {
+      "id": "ips.characteristics.phase-d",
+      "type": "characteristic",
+      "topic": "karakteristik fase D",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "10",
+      "source_text": "Pada Fase D, pembelajaran IPS dilakukan secara terpadu.",
+      "dependencies": [
+        "ips.characteristics.disciplinary-integration"
+      ],
+      "retrieval_tags": [
+        "Fase D",
+        "IPS terpadu"
+      ]
+    },
+    {
+      "id": "ips.characteristics.phase-e",
+      "type": "characteristic",
+      "topic": "karakteristik fase E",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "10",
+      "source_text": "Pada Fase E, pendekatan dapat bersifat disiplin ilmu tersendiri melalui Geografi, Ekonomi, Sosiologi, Sejarah dan Antropologi atau dapat dilaksanakan terpadu dengan integrasi antardisiplin seperti pada Fase D.",
+      "dependencies": [
+        "ips.characteristics.disciplinary-integration"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "disiplin ilmu",
+        "integrasi antardisiplin"
+      ]
+    },
+    {
+      "id": "ips.elements.concept",
+      "type": "element",
+      "topic": "pemahaman konsep",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "element": "Pemahaman Konsep",
+      "source_section": "Capaian Pembelajaran — Elemen",
+      "source_page": "11-12",
+      "source_text": "Elemen pemahaman konsep mengarahkan murid untuk mendefinisikan, menafsirkan, dan merumuskan konsep atau teori dengan bahasa mereka sendiri. Murid tidak hanya hafal secara verbal, tetapi memahami konsep dan konteks masalah atau fakta.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "pemahaman konsep",
+        "definisi",
+        "interpretasi",
+        "konsep",
+        "teori",
+        "konteks"
+      ]
+    },
+    {
+      "id": "ips.elements.process",
+      "type": "element",
+      "topic": "keterampilan proses",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "element": "Keterampilan Proses",
+      "source_section": "Capaian Pembelajaran — Elemen",
+      "source_page": "12",
+      "source_text": "Keterampilan proses meliputi mengamati, menanya, mengumpulkan informasi, mengorganisasikan, menarik kesimpulan, mengomunikasikan, mengevaluasi, merefleksi, dan merencanakan projek lanjutan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "keterampilan proses",
+        "mengamati",
+        "menanya",
+        "mengumpulkan informasi",
+        "mengorganisasikan",
+        "menyimpulkan",
+        "mengomunikasikan",
+        "mengevaluasi",
+        "merefleksi",
+        "projek"
+      ]
+    },
+    {
+      "id": "ips.cp.phase-d",
+      "type": "learning_outcome",
+      "topic": "CP Fase D",
+      "phase": [
+        "D"
+      ],
+      "element": "Pemahaman Konsep",
+      "source_section": "Capaian Pembelajaran — Fase D",
+      "source_page": "12-13",
+      "source_text": "Pada akhir Fase D, murid menjelaskan keberagaman kondisi geografis Indonesia, konektivitas antarruang, pemanfaatan dan pelestarian sumber daya alam, faktor aktivitas manusia terhadap perubahan iklim dan potensi bencana alam; memprediksi dampak perubahan iklim terhadap kehidupan ekonomi, sosial, budaya; merefleksikan pola adaptasi dan mitigasi bencana untuk menunjang SDGs dalam konteks lokal, regional, global; mengidentifikasi kegiatan ekonomi, harga, pasar, lembaga keuangan, perdagangan internasional; menelaah peran masyarakat dan negara dalam pertumbuhan ekonomi era digital serta potensi Indonesia menjadi negara maju; mengelaborasi interaksi sosial, lembaga sosial, dinamika sosial dan perubahan sistem sosial budaya dalam masyarakat majemuk; serta menjelaskan konsep dasar sejarah dan keterhubungan masa lampau, masa kini dan masa depan, termasuk sejarah lokal, toponimi, asal-usul nenek moyang dan jalur rempah Nusantara.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "CP Fase D",
+        "geografi",
+        "perubahan iklim",
+        "bencana",
+        "ekonomi",
+        "sosial",
+        "sejarah",
+        "SDGs",
+        "toponimi",
+        "jalur rempah"
+      ]
+    },
+    {
+      "id": "ips.cp.phase-e",
+      "type": "learning_outcome",
+      "topic": "CP Fase E",
+      "phase": [
+        "E"
+      ],
+      "element": "Pemahaman Konsep",
+      "source_section": "Capaian Pembelajaran — Fase E",
+      "source_page": "13-14",
+      "source_text": "Pada akhir Fase E, murid menjelaskan konsep dasar geografi dan fenomena geografi fisik seperti litosfer, atmosfer, hidrosfer; mengimplementasikan peta, penginderaan jauh dan SIG; menelaah hakikat ilmu ekonomi, pilihan konsumen dan produsen, mekanisme pasar, produk keuangan bank dan nonbank, risiko keuangan serta laporan keuangan pribadi; menjelaskan fungsi sosiologi dan mengkaji masyarakat secara kritis, analitis, kreatif dan solutif; menelaah status dan peran individu dalam kelompok sosial serta gejala sosial; menganalisis keragaman manusia dan budaya serta masyarakat multikultural; dan menelaah konsep dasar sejarah, penelitian sejarah, keterhubungan masa lampau-kini-masa depan serta peristiwa lokal, nasional dan global dari kerajaan Hindu-Buddha hingga kerajaan Islam.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "CP Fase E",
+        "geografi",
+        "SIG",
+        "ekonomi",
+        "keuangan",
+        "sosiologi",
+        "antropologi",
+        "sejarah"
+      ]
+    },
+    {
+      "id": "ips.pedagogy.principles",
+      "type": "pedagogy",
+      "topic": "prinsip pembelajaran mendalam",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Kerangka Kerja Pembelajaran Mendalam",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Prinsip pembelajaran: berkesadaran, bermakna, menggembirakan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "pembelajaran mendalam",
+        "berkesadaran",
+        "bermakna",
+        "menggembirakan"
+      ]
+    },
+    {
+      "id": "ips.pedagogy.experience",
+      "type": "learning_experience",
+      "topic": "pengalaman belajar",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Kerangka Kerja Pembelajaran Mendalam",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Alur pengalaman belajar: memahami (menggali fenomena dan konsep) → mengaplikasi (riset, wawancara, observasi, aksi sosial) → merefleksi (jurnal refleksi, diskusi kelompok, dialog dengan narasumber).",
+      "dependencies": [
+        "ips.pedagogy.principles"
+      ],
+      "retrieval_tags": [
+        "memahami",
+        "mengaplikasi",
+        "merefleksi",
+        "riset",
+        "wawancara",
+        "observasi",
+        "aksi sosial",
+        "refleksi"
+      ]
+    },
+    {
+      "id": "ips.pedagogy.profile-graduate",
+      "type": "graduate_profile",
+      "topic": "profil lulusan",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Kerangka Kerja Pembelajaran Mendalam",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Delapan dimensi profil lulusan: Keimanan dan Ketakwaan terhadap Tuhan YME, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, Komunikasi.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "profil lulusan",
+        "kewargaan",
+        "penalaran kritis",
+        "kreativitas",
+        "kolaborasi",
+        "kemandirian",
+        "komunikasi"
+      ]
+    },
+    {
+      "id": "ips.pedagogy.framework",
+      "type": "pedagogy_framework",
+      "topic": "kerangka pembelajaran",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Kerangka Kerja Pembelajaran Mendalam",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Kerangka pembelajaran mendalam mengintegrasikan praktik pedagogis, kemitraan pembelajaran, lingkungan pembelajaran dan pemanfaatan digital.",
+      "dependencies": [
+        "ips.pedagogy.principles"
+      ],
+      "retrieval_tags": [
+        "praktik pedagogis",
+        "kemitraan pembelajaran",
+        "lingkungan pembelajaran",
+        "pemanfaatan digital"
+      ]
+    },
+    {
+      "id": "ips.atp.logic",
+      "type": "planning_rule",
+      "topic": "ATP",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam — Alur Tujuan Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Logika perencanaan: analisis CP → penyusunan TP dan alurnya → perencanaan pembelajaran dan asesmen. ATP disusun setelah TP ditetapkan dari CP. Nomor elemen dalam CP bukan urutan pembelajaran; ATP tidak wajib mengikuti nomor elemen.",
+      "dependencies": [
+        "ips.cp.phase-d",
+        "ips.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "ATP",
+        "TP",
+        "CP",
+        "alur tujuan pembelajaran",
+        "perencanaan"
+      ]
+    },
+    {
+      "id": "ips.assessment.formative",
+      "type": "assessment",
+      "topic": "asesmen formatif",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam — Asesmen",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Asesmen formatif dilakukan sepanjang proses pembelajaran melalui observasi keterlibatan murid dalam diskusi, catatan pendidik, respons terhadap studi kasus, hasil kerja kelompok, refleksi harian atau jurnal.",
+      "dependencies": [
+        "ips.pedagogy.experience"
+      ],
+      "retrieval_tags": [
+        "asesmen formatif",
+        "observasi",
+        "diskusi",
+        "studi kasus",
+        "jurnal",
+        "refleksi"
+      ]
+    },
+    {
+      "id": "ips.assessment.summative",
+      "type": "assessment",
+      "topic": "asesmen sumatif",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam — Asesmen",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Asesmen sumatif dapat menilai projek akhir seperti laporan hasil pengamatan sosial, presentasi solusi atas gejala sosial, kampanye edukatif, atau produk kreatif seperti poster, infografis dan vlog.",
+      "dependencies": [
+        "ips.pedagogy.experience"
+      ],
+      "retrieval_tags": [
+        "asesmen sumatif",
+        "projek",
+        "laporan",
+        "presentasi",
+        "kampanye",
+        "poster",
+        "infografis",
+        "vlog"
+      ]
+    },
+    {
+      "id": "ips.terminology.cp",
+      "type": "term",
+      "term": "Capaian Pembelajaran (CP)",
+      "definition": "Kompetensi pembelajaran yang harus dicapai murid di akhir setiap fase.",
+      "source_section": "Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "retrieval_tags": [
+        "CP",
+        "capaian pembelajaran"
+      ]
+    },
+    {
+      "id": "ips.terminology.toponymy",
+      "type": "term",
+      "term": "Toponimi",
+      "definition": "Kajian mengenai nama tempat, asal-usulnya, cerita di balik nama, serta hubungan nama wilayah dengan budaya dan sejarah lokal.",
+      "source_section": "Pemetaan Materi Esensial — Sejarah Lokal dan Toponimi",
+      "source_page": "[Data Tidak Tersedia]",
+      "retrieval_tags": [
+        "toponimi",
+        "nama tempat",
+        "sejarah lokal",
+        "budaya"
+      ]
+    },
+    {
+      "id": "ips.terminology.solo",
+      "type": "term",
+      "term": "Taksonomi SOLO",
+      "definition": "Structure of the Observed Learning Outcome; kerangka untuk melihat perkembangan kualitas pemahaman dari unistruktural dan multistruktural menuju relasional dan extended abstract.",
+      "source_section": "Kerangka Kerja Pembelajaran Mendalam",
+      "source_page": "[Data Tidak Tersedia]",
+      "retrieval_tags": [
+        "SOLO",
+        "unistruktural",
+        "multistruktural",
+        "relasional",
+        "extended abstract"
+      ]
+    },
+    {
+      "id": "ips.material.geografi_konektivitas",
+      "type": "essential_material",
+      "topic": "Keberagaman kondisi geografis Indonesia dan konektivitas antarruang",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Keberagaman kondisi geografis Indonesia dan konektivitas antarruang",
+      "final_competency": "Menjelaskan keberagaman geografis dan keterhubungan antarruang.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Keberagaman kondisi geografis Indonesia dan konektivitas antarruang. Kompetensi akhir: Menjelaskan keberagaman geografis dan keterhubungan antarruang.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "geografi",
+        "konektivitas",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.sda",
+      "type": "essential_material",
+      "topic": "Pemanfaatan dan pelestarian potensi sumber daya alam",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Pemanfaatan dan pelestarian potensi sumber daya alam",
+      "final_competency": "Menganalisis pemanfaatan dan pelestarian SDA.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Pemanfaatan dan pelestarian potensi sumber daya alam. Kompetensi akhir: Menganalisis pemanfaatan dan pelestarian SDA.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "SDA",
+        "pelestarian",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.perubahan_iklim",
+      "type": "essential_material",
+      "topic": "Aktivitas manusia terhadap perubahan iklim; dampak ekonomi, sosial, budaya; adaptasi",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Aktivitas manusia terhadap perubahan iklim; dampak ekonomi, sosial, budaya; adaptasi",
+      "final_competency": "Menganalisis, memprediksi dan merefleksikan dampak serta pola adaptasi.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Aktivitas manusia terhadap perubahan iklim; dampak ekonomi, sosial, budaya; adaptasi. Kompetensi akhir: Menganalisis, memprediksi dan merefleksikan dampak serta pola adaptasi.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "perubahan iklim",
+        "adaptasi",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.bencana",
+      "type": "essential_material",
+      "topic": "Potensi bencana alam dan mitigasi untuk SDGs",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Potensi bencana alam dan mitigasi untuk SDGs",
+      "final_competency": "Merefleksikan upaya mitigasi bencana dalam konteks lokal, regional, global.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Potensi bencana alam dan mitigasi untuk SDGs. Kompetensi akhir: Merefleksikan upaya mitigasi bencana dalam konteks lokal, regional, global.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "bencana",
+        "mitigasi",
+        "SDGs",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.ekonomi_d",
+      "type": "essential_material",
+      "topic": "Kegiatan ekonomi, harga, pasar, lembaga keuangan, perdagangan internasional",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Kegiatan ekonomi, harga, pasar, lembaga keuangan, perdagangan internasional",
+      "final_competency": "Mengidentifikasi dan memahami mekanisme ekonomi.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Kegiatan ekonomi, harga, pasar, lembaga keuangan, perdagangan internasional. Kompetensi akhir: Mengidentifikasi dan memahami mekanisme ekonomi.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "ekonomi",
+        "pasar",
+        "harga",
+        "perdagangan internasional",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.ekonomi_digital",
+      "type": "essential_material",
+      "topic": "Peran masyarakat dan negara dalam pertumbuhan ekonomi era digital; potensi Indonesia menjadi negara maju",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Peran masyarakat dan negara dalam pertumbuhan ekonomi era digital; potensi Indonesia menjadi negara maju",
+      "final_competency": "Menelaah peran masyarakat dan negara serta potensi Indonesia menjadi negara maju.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Peran masyarakat dan negara dalam pertumbuhan ekonomi era digital; potensi Indonesia menjadi negara maju. Kompetensi akhir: Menelaah peran masyarakat dan negara serta potensi Indonesia menjadi negara maju.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "ekonomi digital",
+        "Indonesia maju",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.sosial_d",
+      "type": "essential_material",
+      "topic": "Interaksi sosial, lembaga sosial, dinamika sosial, perubahan sistem sosial budaya, masyarakat majemuk, integrasi bangsa",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Interaksi sosial, lembaga sosial, dinamika sosial, perubahan sistem sosial budaya, masyarakat majemuk, integrasi bangsa",
+      "final_competency": "Mengelaborasi dinamika sosial budaya untuk mewujudkan integrasi bangsa dengan prinsip kebhinekaan.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Interaksi sosial, lembaga sosial, dinamika sosial, perubahan sistem sosial budaya, masyarakat majemuk, integrasi bangsa. Kompetensi akhir: Mengelaborasi dinamika sosial budaya untuk mewujudkan integrasi bangsa dengan prinsip kebhinekaan.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "sosiologi",
+        "integrasi bangsa",
+        "kebhinekaan",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.sejarah_d",
+      "type": "essential_material",
+      "topic": "Konsep dasar sejarah: manusia, ruang, waktu, kronologi, perubahan; sejarah lokal; toponimi; asal-usul nenek moyang; jalur rempah Nusantara",
+      "phase": [
+        "Fase D"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Konsep dasar sejarah: manusia, ruang, waktu, kronologi, perubahan; sejarah lokal; toponimi; asal-usul nenek moyang; jalur rempah Nusantara",
+      "final_competency": "Menjelaskan dan menganalisis keterhubungan masa lampau, kini dan masa depan.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Konsep dasar sejarah: manusia, ruang, waktu, kronologi, perubahan; sejarah lokal; toponimi; asal-usul nenek moyang; jalur rempah Nusantara. Kompetensi akhir: Menjelaskan dan menganalisis keterhubungan masa lampau, kini dan masa depan.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "sejarah",
+        "toponimi",
+        "jalur rempah",
+        "Fase D"
+      ]
+    },
+    {
+      "id": "ips.material.geografi_e",
+      "type": "essential_material",
+      "topic": "Konsep dasar geografi; litosfer, atmosfer, hidrosfer; peta, penginderaan jauh, SIG",
+      "phase": [
+        "Fase E"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Konsep dasar geografi; litosfer, atmosfer, hidrosfer; peta, penginderaan jauh, SIG",
+      "final_competency": "Menjelaskan fenomena geografi fisik dan mengimplementasikan teknologi geospasial.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Konsep dasar geografi; litosfer, atmosfer, hidrosfer; peta, penginderaan jauh, SIG. Kompetensi akhir: Menjelaskan fenomena geografi fisik dan mengimplementasikan teknologi geospasial.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "geografi",
+        "litosfer",
+        "atmosfer",
+        "hidrosfer",
+        "SIG",
+        "penginderaan jauh",
+        "Fase E"
+      ]
+    },
+    {
+      "id": "ips.material.ekonomi_e",
+      "type": "essential_material",
+      "topic": "Hakikat ilmu ekonomi; pilihan konsumen/produsen; mekanisme pasar; produk keuangan bank/nonbank; risiko; laporan keuangan pribadi",
+      "phase": [
+        "Fase E"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Hakikat ilmu ekonomi; pilihan konsumen/produsen; mekanisme pasar; produk keuangan bank/nonbank; risiko; laporan keuangan pribadi",
+      "final_competency": "Menelaah pilihan ekonomi dan mengelola pemahaman keuangan pribadi.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Hakikat ilmu ekonomi; pilihan konsumen/produsen; mekanisme pasar; produk keuangan bank/nonbank; risiko; laporan keuangan pribadi. Kompetensi akhir: Menelaah pilihan ekonomi dan mengelola pemahaman keuangan pribadi.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "ekonomi",
+        "keuangan",
+        "konsumen",
+        "produsen",
+        "Fase E"
+      ]
+    },
+    {
+      "id": "ips.material.sosiologi_e",
+      "type": "essential_material",
+      "topic": "Fungsi sosiologi; status dan peran individu; kelompok sosial; gejala sosial",
+      "phase": [
+        "Fase E"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Fungsi sosiologi; status dan peran individu; kelompok sosial; gejala sosial",
+      "final_competency": "Mengkaji masyarakat secara kritis, analitis, kreatif dan solutif.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Fungsi sosiologi; status dan peran individu; kelompok sosial; gejala sosial. Kompetensi akhir: Mengkaji masyarakat secara kritis, analitis, kreatif dan solutif.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "sosiologi",
+        "status",
+        "peran",
+        "gejala sosial",
+        "Fase E"
+      ]
+    },
+    {
+      "id": "ips.material.antropologi_e",
+      "type": "essential_material",
+      "topic": "Keragaman manusia dan budaya; masyarakat multikultural",
+      "phase": [
+        "Fase E"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Keragaman manusia dan budaya; masyarakat multikultural",
+      "final_competency": "Menganalisis keragaman manusia, budaya dan masyarakat multikultural.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Keragaman manusia dan budaya; masyarakat multikultural. Kompetensi akhir: Menganalisis keragaman manusia, budaya dan masyarakat multikultural.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "antropologi",
+        "multikultural",
+        "budaya",
+        "Fase E"
+      ]
+    },
+    {
+      "id": "ips.material.sejarah_e",
+      "type": "essential_material",
+      "topic": "Konsep dasar sejarah; penelitian sejarah; hubungan masa lampau-kini-masa depan; peristiwa lokal, nasional, global dari kerajaan Hindu-Buddha hingga kerajaan Islam",
+      "phase": [
+        "Fase E"
+      ],
+      "element": "Pemahaman Konsep",
+      "essential_material": "Konsep dasar sejarah; penelitian sejarah; hubungan masa lampau-kini-masa depan; peristiwa lokal, nasional, global dari kerajaan Hindu-Buddha hingga kerajaan Islam",
+      "final_competency": "Menelaah dan mengimplementasikan penelitian sejarah serta menganalisis peristiwa.",
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Konsep dasar sejarah; penelitian sejarah; hubungan masa lampau-kini-masa depan; peristiwa lokal, nasional, global dari kerajaan Hindu-Buddha hingga kerajaan Islam. Kompetensi akhir: Menelaah dan mengimplementasikan penelitian sejarah serta menganalisis peristiwa.",
+      "dependencies": [
+        "ips.elements.concept",
+        "ips.elements.process"
+      ],
+      "retrieval_tags": [
+        "sejarah",
+        "penelitian sejarah",
+        "Hindu-Buddha",
+        "Islam",
+        "Fase E"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,671 @@
+{
+  "knowledge_base": {
+    "id": "KB_KKO_TAKSONOMI_BLOOM_REVISI",
+    "version": "1.0",
+    "language": "id-ID",
+    "title": "Knowledge Base KKO Taksonomi Bloom Revisi",
+    "description": "Basis pengetahuan Kata Kerja Operasional (KKO) berdasarkan Taksonomi Bloom Revisi untuk membantu analisis tingkat kognitif, perumusan Tujuan Pembelajaran (TP), indikator, aktivitas pembelajaran, dan asesmen.",
+    "scope": {
+      "primary_use": [
+        "Analisis CP ke TP",
+        "Penyusunan TP",
+        "Penyusunan ATP",
+        "Penyusunan indikator ketercapaian",
+        "Perancangan asesmen",
+        "Analisis tuntutan kognitif",
+        "Validasi KKO dalam rumusan tujuan pembelajaran"
+      ],
+      "cognitive_domain": true,
+      "framework": "Revised Bloom's Taxonomy",
+      "framework_developers": [
+        "Lorin W. Anderson",
+        "David R. Krathwohl"
+      ]
+    },
+
+    "core_principles": [
+      {
+        "id": "P001",
+        "principle": "KKO merupakan kata kerja yang menggambarkan perilaku atau kemampuan yang dapat diamati dan/atau diukur."
+      },
+      {
+        "id": "P002",
+        "principle": "KKO tidak boleh dipetakan ke tingkat kognitif hanya berdasarkan kata secara literal."
+      },
+      {
+        "id": "P003",
+        "principle": "Tingkat kognitif ditentukan oleh keseluruhan tuntutan tugas, konteks, proses berpikir, dan kompleksitas masalah."
+      },
+      {
+        "id": "P004",
+        "principle": "Satu KKO dapat digunakan pada lebih dari satu tingkat kognitif tergantung konteks penggunaannya."
+      },
+      {
+        "id": "P005",
+        "principle": "Semakin tinggi level kognitif, semakin kompleks proses berpikir yang diperlukan peserta didik."
+      },
+      {
+        "id": "P006",
+        "principle": "Rumusan TP harus menggunakan KKO yang dapat diterjemahkan menjadi bukti ketercapaian yang dapat diamati."
+      },
+      {
+        "id": "P007",
+        "principle": "Pemilihan KKO harus selaras dengan tuntutan kompetensi dalam CP."
+      },
+      {
+        "id": "P008",
+        "principle": "KKO harus selaras dengan aktivitas pembelajaran dan bentuk asesmen."
+      }
+    ],
+
+    "taxonomy": [
+      {
+        "code": "C1",
+        "name": "Mengingat",
+        "english_name": "Remember",
+        "definition": "Mengambil kembali pengetahuan yang relevan dari memori jangka panjang.",
+        "cognitive_processes": [
+          {
+            "code": "C1.1",
+            "name": "Mengenali",
+            "english_name": "Recognizing",
+            "kkos": [
+              "mengenali",
+              "mengidentifikasi",
+              "memilih",
+              "menunjukkan"
+            ]
+          },
+          {
+            "code": "C1.2",
+            "name": "Mengingat kembali",
+            "english_name": "Recalling",
+            "kkos": [
+              "menyebutkan",
+              "mengingat",
+              "menghafal",
+              "menuliskan",
+              "mendefinisikan",
+              "menyatakan",
+              "mengulang",
+              "mencatat"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menyebutkan",
+          "mengidentifikasi",
+          "mengenali",
+          "mengingat",
+          "menghafal",
+          "mendefinisikan",
+          "menuliskan",
+          "menyatakan",
+          "mengulang",
+          "mencatat",
+          "memilih",
+          "menunjukkan",
+          "mencocokkan",
+          "mengurutkan"
+        ],
+        "typical_evidence": [
+          "daftar fakta",
+          "definisi",
+          "istilah",
+          "rumus",
+          "nama konsep",
+          "informasi yang telah dipelajari"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat menyebutkan sifat-sifat fungsi."
+        }
+      },
+
+      {
+        "code": "C2",
+        "name": "Memahami",
+        "english_name": "Understand",
+        "definition": "Membangun makna dari pesan instruksional, termasuk komunikasi lisan, tertulis, maupun grafis.",
+        "cognitive_processes": [
+          {
+            "code": "C2.1",
+            "name": "Menafsirkan",
+            "english_name": "Interpreting",
+            "kkos": [
+              "menafsirkan",
+              "menginterpretasikan",
+              "menjelaskan"
+            ]
+          },
+          {
+            "code": "C2.2",
+            "name": "Memberi contoh",
+            "english_name": "Exemplifying",
+            "kkos": [
+              "memberi contoh",
+              "mengilustrasikan",
+              "mencontohkan"
+            ]
+          },
+          {
+            "code": "C2.3",
+            "name": "Mengklasifikasikan",
+            "english_name": "Classifying",
+            "kkos": [
+              "mengklasifikasikan",
+              "mengelompokkan",
+              "mengategorikan"
+            ]
+          },
+          {
+            "code": "C2.4",
+            "name": "Merangkum",
+            "english_name": "Summarizing",
+            "kkos": [
+              "merangkum",
+              "meringkas"
+            ]
+          },
+          {
+            "code": "C2.5",
+            "name": "Menyimpulkan",
+            "english_name": "Inferring",
+            "kkos": [
+              "menyimpulkan",
+              "memperkirakan",
+              "menarik kesimpulan"
+            ]
+          },
+          {
+            "code": "C2.6",
+            "name": "Membandingkan",
+            "english_name": "Comparing",
+            "kkos": [
+              "membandingkan",
+              "membedakan",
+              "menghubungkan"
+            ]
+          },
+          {
+            "code": "C2.7",
+            "name": "Menjelaskan",
+            "english_name": "Explaining",
+            "kkos": [
+              "menjelaskan",
+              "menerangkan",
+              "menguraikan",
+              "mendeskripsikan"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menjelaskan",
+          "menguraikan",
+          "menerangkan",
+          "mendeskripsikan",
+          "menafsirkan",
+          "menginterpretasikan",
+          "mengklasifikasikan",
+          "mengelompokkan",
+          "membandingkan",
+          "membedakan",
+          "memberi contoh",
+          "menyimpulkan",
+          "merangkum",
+          "memperkirakan",
+          "menghubungkan"
+        ],
+        "typical_evidence": [
+          "penjelasan dengan kata sendiri",
+          "contoh dan bukan contoh",
+          "klasifikasi",
+          "ringkasan",
+          "interpretasi",
+          "perbandingan"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat menjelaskan hubungan antara fungsi dan fungsi invers."
+        }
+      },
+
+      {
+        "code": "C3",
+        "name": "Menerapkan",
+        "english_name": "Apply",
+        "definition": "Menggunakan prosedur atau pengetahuan untuk menyelesaikan masalah atau situasi tertentu.",
+        "cognitive_processes": [
+          {
+            "code": "C3.1",
+            "name": "Menjalankan prosedur",
+            "english_name": "Executing",
+            "kkos": [
+              "menghitung",
+              "menggunakan",
+              "menerapkan",
+              "mengoperasikan",
+              "melaksanakan"
+            ]
+          },
+          {
+            "code": "C3.2",
+            "name": "Mengimplementasikan",
+            "english_name": "Implementing",
+            "kkos": [
+              "menerapkan",
+              "mempraktikkan",
+              "menggunakan",
+              "mengimplementasikan",
+              "menyelesaikan",
+              "mendemonstrasikan"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menerapkan",
+          "menggunakan",
+          "menghitung",
+          "menentukan",
+          "menyelesaikan",
+          "mengimplementasikan",
+          "mempraktikkan",
+          "mengoperasikan",
+          "melaksanakan",
+          "mendemonstrasikan",
+          "memodifikasi",
+          "mengonstruksi"
+        ],
+        "typical_evidence": [
+          "hasil perhitungan",
+          "penerapan rumus",
+          "pelaksanaan prosedur",
+          "penyelesaian masalah rutin",
+          "demonstrasi keterampilan"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat menentukan fungsi invers dari fungsi linear yang diberikan."
+        }
+      },
+
+      {
+        "code": "C4",
+        "name": "Menganalisis",
+        "english_name": "Analyze",
+        "definition": "Memecah materi menjadi bagian-bagian dan menentukan hubungan antarbagian serta hubungannya dengan struktur atau tujuan keseluruhan.",
+        "cognitive_processes": [
+          {
+            "code": "C4.1",
+            "name": "Membedakan",
+            "english_name": "Differentiating",
+            "kkos": [
+              "membedakan",
+              "memilah",
+              "memilih",
+              "mengidentifikasi perbedaan"
+            ]
+          },
+          {
+            "code": "C4.2",
+            "name": "Mengorganisasi",
+            "english_name": "Organizing",
+            "kkos": [
+              "mengorganisasi",
+              "menyusun",
+              "menghubungkan",
+              "mengintegrasikan",
+              "mengelompokkan"
+            ]
+          },
+          {
+            "code": "C4.3",
+            "name": "Mengatribusikan",
+            "english_name": "Attributing",
+            "kkos": [
+              "menentukan alasan",
+              "mengidentifikasi sudut pandang",
+              "menemukan motif",
+              "mengidentifikasi asumsi"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menganalisis",
+          "menguraikan",
+          "membedakan",
+          "membandingkan",
+          "mengorganisasi",
+          "menghubungkan",
+          "mengintegrasikan",
+          "menemukan pola",
+          "mengidentifikasi hubungan",
+          "memeriksa",
+          "menguji",
+          "mendeteksi",
+          "mengategorikan"
+        ],
+        "typical_evidence": [
+          "hubungan antarvariabel",
+          "pola",
+          "struktur",
+          "sebab-akibat",
+          "perbandingan mendalam",
+          "identifikasi asumsi",
+          "analisis data"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat menganalisis hubungan antara fungsi komposisi dan fungsi invers dalam suatu model."
+        }
+      },
+
+      {
+        "code": "C5",
+        "name": "Mengevaluasi",
+        "english_name": "Evaluate",
+        "definition": "Membuat penilaian berdasarkan kriteria atau standar tertentu.",
+        "cognitive_processes": [
+          {
+            "code": "C5.1",
+            "name": "Memeriksa",
+            "english_name": "Checking",
+            "kkos": [
+              "memeriksa",
+              "menguji",
+              "memvalidasi",
+              "memverifikasi"
+            ]
+          },
+          {
+            "code": "C5.2",
+            "name": "Mengkritik",
+            "english_name": "Critiquing",
+            "kkos": [
+              "mengkritik",
+              "menilai",
+              "mengevaluasi",
+              "mempertimbangkan",
+              "memutuskan",
+              "merekomendasikan"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menilai",
+          "mengevaluasi",
+          "mengkritik",
+          "menguji",
+          "memvalidasi",
+          "memeriksa",
+          "membuktikan",
+          "mempertimbangkan",
+          "memutuskan",
+          "memilih",
+          "memberikan alasan",
+          "mempertahankan",
+          "menyanggah",
+          "merekomendasikan"
+        ],
+        "typical_evidence": [
+          "justifikasi",
+          "kritik berbasis kriteria",
+          "validasi",
+          "keputusan",
+          "rekomendasi",
+          "argumentasi berbasis bukti"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat mengevaluasi ketepatan model fungsi berdasarkan kesesuaian model dengan data dunia nyata."
+        }
+      },
+
+      {
+        "code": "C6",
+        "name": "Mencipta",
+        "english_name": "Create",
+        "definition": "Menggabungkan elemen-elemen untuk membentuk suatu kesatuan atau menghasilkan produk, solusi, atau struktur baru.",
+        "cognitive_processes": [
+          {
+            "code": "C6.1",
+            "name": "Merumuskan",
+            "english_name": "Generating",
+            "kkos": [
+              "merumuskan",
+              "menghasilkan",
+              "mengembangkan"
+            ]
+          },
+          {
+            "code": "C6.2",
+            "name": "Merencanakan",
+            "english_name": "Planning",
+            "kkos": [
+              "merancang",
+              "merencanakan",
+              "mendesain",
+              "menyusun"
+            ]
+          },
+          {
+            "code": "C6.3",
+            "name": "Memproduksi",
+            "english_name": "Producing",
+            "kkos": [
+              "menciptakan",
+              "membuat",
+              "mengembangkan",
+              "membangun",
+              "mengonstruksi",
+              "memformulasikan"
+            ]
+          }
+        ],
+        "general_kkos": [
+          "menciptakan",
+          "merancang",
+          "mendesain",
+          "mengembangkan",
+          "menyusun",
+          "menghasilkan",
+          "membuat",
+          "membangun",
+          "merumuskan",
+          "mengonstruksi",
+          "memformulasikan",
+          "memodifikasi",
+          "mengombinasikan",
+          "merencanakan"
+        ],
+        "typical_evidence": [
+          "produk baru",
+          "desain",
+          "model",
+          "rancangan",
+          "solusi baru",
+          "prototipe",
+          "formulasi",
+          "karya"
+        ],
+        "example": {
+          "subject": "Matematika",
+          "objective": "Peserta didik dapat merancang model matematika menggunakan fungsi yang sesuai untuk menyelesaikan masalah dunia nyata."
+        }
+      }
+    ],
+
+    "ambiguous_kkos": {
+      "description": "KKO tertentu tidak boleh dipetakan secara kaku ke satu level Bloom karena tingkat kognitifnya bergantung pada konteks tugas.",
+      "examples": [
+        {
+          "kko": "menentukan",
+          "possible_levels": [
+            "C1",
+            "C2",
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "rule": "Analisis tuntutan kognitif tugas sebelum menentukan level."
+        },
+        {
+          "kko": "membandingkan",
+          "possible_levels": [
+            "C2",
+            "C4",
+            "C5"
+          ],
+          "rule": "Jika hanya mencari persamaan/perbedaan sederhana dapat berada pada C2; jika membedah hubungan antarbagian dapat C4; jika membandingkan berdasarkan kriteria untuk membuat penilaian dapat C5."
+        },
+        {
+          "kko": "mengidentifikasi",
+          "possible_levels": [
+            "C1",
+            "C2",
+            "C4"
+          ],
+          "rule": "Level bergantung pada kompleksitas objek yang harus diidentifikasi dan proses berpikir yang diperlukan."
+        },
+        {
+          "kko": "menyusun",
+          "possible_levels": [
+            "C2",
+            "C3",
+            "C4",
+            "C6"
+          ],
+          "rule": "Jangan otomatis menganggap 'menyusun' sebagai C6; lihat apakah peserta didik mengikuti prosedur atau menghasilkan rancangan baru."
+        },
+        {
+          "kko": "menggunakan",
+          "possible_levels": [
+            "C3",
+            "C4",
+            "C5"
+          ],
+          "rule": "Periksa apakah penggunaan bersifat rutin, analitis, atau digunakan dalam pengambilan keputusan."
+        }
+      ]
+    },
+
+    "tp_validation_rules": [
+      {
+        "id": "V001",
+        "rule": "TP harus menggunakan perilaku yang dapat diamati atau diukur."
+      },
+      {
+        "id": "V002",
+        "rule": "Hindari menjadikan kata 'memahami' sebagai satu-satunya KKO utama dalam TP jika bukti perilakunya belum jelas."
+      },
+      {
+        "id": "V003",
+        "rule": "KKO harus konsisten dengan kompetensi yang dituntut CP."
+      },
+      {
+        "id": "V004",
+        "rule": "Jangan menentukan level Bloom hanya berdasarkan daftar KKO."
+      },
+      {
+        "id": "V005",
+        "rule": "Analisis konteks, objek, prosedur, kompleksitas, dan produk yang dihasilkan."
+      },
+      {
+        "id": "V006",
+        "rule": "TP tingkat tinggi harus menghasilkan bukti kinerja yang menunjukkan proses berpikir tingkat tinggi."
+      },
+      {
+        "id": "V007",
+        "rule": "Aktivitas pembelajaran dan asesmen harus selaras dengan KKO yang digunakan."
+      }
+    ],
+
+    "cognitive_progression": [
+      {
+        "sequence": 1,
+        "level": "C1",
+        "focus": "Pengetahuan dasar"
+      },
+      {
+        "sequence": 2,
+        "level": "C2",
+        "focus": "Pemaknaan dan pemahaman"
+      },
+      {
+        "sequence": 3,
+        "level": "C3",
+        "focus": "Penggunaan pengetahuan/prosedur"
+      },
+      {
+        "sequence": 4,
+        "level": "C4",
+        "focus": "Analisis hubungan dan struktur"
+      },
+      {
+        "sequence": 5,
+        "level": "C5",
+        "focus": "Penilaian berdasarkan kriteria"
+      },
+      {
+        "sequence": 6,
+        "level": "C6",
+        "focus": "Produksi solusi atau produk baru"
+      }
+    ],
+
+    "ai_reasoning_protocol": {
+      "purpose": "Protokol untuk AI dalam menentukan level kognitif dari KKO dalam CP, TP, indikator, atau asesmen.",
+      "steps": [
+        {
+          "step": 1,
+          "instruction": "Identifikasi KKO utama."
+        },
+        {
+          "step": 2,
+          "instruction": "Identifikasi objek yang harus dikuasai atau dikerjakan peserta didik."
+        },
+        {
+          "step": 3,
+          "instruction": "Identifikasi proses berpikir yang sebenarnya diperlukan."
+        },
+        {
+          "step": 4,
+          "instruction": "Identifikasi apakah tugas bersifat rutin atau non-rutin."
+        },
+        {
+          "step": 5,
+          "instruction": "Identifikasi apakah peserta didik hanya mengambil informasi, memahami, menerapkan prosedur, menganalisis, mengevaluasi, atau menghasilkan sesuatu yang baru."
+        },
+        {
+          "step": 6,
+          "instruction": "Tentukan level Bloom berdasarkan tuntutan kognitif aktual."
+        },
+        {
+          "step": 7,
+          "instruction": "Validasi keselarasan antara KKO, aktivitas pembelajaran, bukti kinerja, dan asesmen."
+        }
+      ]
+    },
+
+    "output_schema_for_ai": {
+      "recommended_fields": [
+        "statement",
+        "kko",
+        "cognitive_level",
+        "cognitive_process",
+        "reasoning",
+        "evidence_of_learning",
+        "assessment_type"
+      ],
+      "example": {
+        "statement": "Peserta didik dapat menentukan fungsi invers dari fungsi linear.",
+        "kko": "menentukan",
+        "cognitive_level": "C3",
+        "cognitive_process": "Menerapkan",
+        "reasoning": "Peserta didik menggunakan prosedur yang telah dipelajari untuk memperoleh fungsi invers.",
+        "evidence_of_learning": "Hasil perhitungan fungsi invers yang benar disertai langkah penyelesaian.",
+        "assessment_type": "Tes tertulis/problem solving"
+      }
+    }
+  }
+}

@@ -1,0 +1,33 @@
+QA — PERMENDIKDASMEN NOMOR 10 TAHUN 2025
+============================================================
+Pages processed: 12
+Total source atomic units: 117
+Explicit cross-reference relations: 7
+External sources: NO
+Legal interpretation invented: NO
+Source text preserved: YES
+
+Page 01: 6 atoms | 1743 chars
+  Synthesis: Halaman pembuka menetapkan identitas Peraturan Menteri tentang Standar Kompetensi Lulusan serta memuat konsiderans, dasar pertimbangan, dan dasar hukum pembentukannya.
+Page 02: 11 atoms | 2227 chars
+  Synthesis: Halaman ini melanjutkan dasar hukum dan memuat ketentuan awal mengenai maksud, tujuan, dan kerangka pengaturan SKL.
+Page 03: 18 atoms | 1831 chars
+  Synthesis: Halaman ini memulai BAB II dan menetapkan lingkup SKL, termasuk fungsi SKL sebagai kriteria minimal kompetensi lulusan serta keterkaitannya dengan standar pendidikan lainnya.
+Page 04: 10 atoms | 2519 chars
+  Synthesis: Halaman ini melanjutkan Pasal 2 dan menetapkan dimensi profil lulusan beserta uraian kompetensi yang terkait dengan dimensi tersebut.
+Page 05: 13 atoms | 2252 chars
+  Synthesis: Halaman ini melanjutkan dimensi profil lulusan dan masuk pada pengaturan SKL Pendidikan Anak Usia Dini.
+Page 06: 10 atoms | 2104 chars
+  Synthesis: Halaman ini memulai BAB IV dan menetapkan SKL pada jenjang pendidikan dasar beserta kompetensi yang diharapkan pada lulusan.
+Page 07: 9 atoms | 2488 chars
+  Synthesis: Halaman ini melanjutkan rincian kompetensi lulusan pendidikan dasar, termasuk kemampuan berpikir, komunikasi, karya/tindakan, dan pengembangan diri.
+Page 08: 12 atoms | 2322 chars
+  Synthesis: Halaman ini melanjutkan rincian SKL pendidikan dasar dan transisi menuju pengaturan SKL jenjang pendidikan menengah.
+Page 09: 10 atoms | 2416 chars
+  Synthesis: Halaman ini memuat rincian SKL pendidikan menengah umum, termasuk dimensi karakter, penalaran, komunikasi, dan kompetensi lainnya.
+Page 10: 10 atoms | 2609 chars
+  Synthesis: Halaman ini melanjutkan SKL pendidikan menengah dan memuat ketentuan kompetensi untuk pendidikan menengah kejuruan.
+Page 11: 3 atoms | 897 chars
+  Synthesis: Halaman ini melanjutkan kompetensi lulusan pendidikan menengah kejuruan, termasuk kemampuan komunikasi untuk kebutuhan dunia kerja, kemudian memuat ketentuan penutup Pasal 12 dan 13.
+Page 12: 5 atoms | 662 chars
+  Synthesis: Halaman penutup memuat perintah pengundangan, tanggal penetapan dan pengundangan, pejabat yang menandatangani, serta identitas Berita Negara Republik Indonesia Tahun 2025 Nomor 410.

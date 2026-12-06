@@ -1,0 +1,319 @@
+metadata:
+  id: BOS-010
+  name: Quality Audit
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan sistem Audit Mutu yang wajib
+  dijalankan sebelum AI mengeluarkan hasil akhir.
+  Audit memastikan seluruh output memenuhi SSOT,
+  konsisten dengan CP, TP, ATP, Framework Bootcamp,
+  Fractal Web, Learning Psychology, Scaffolding,
+  Analogy Rules, Node Template, dan Assessment.
+
+objective:
+
+  - memastikan kepatuhan terhadap SSOT
+  - mencegah halusinasi
+  - menjaga konsistensi seluruh output
+  - memastikan kualitas pedagogis
+  - memastikan keterlacakan penuh
+  - memastikan seluruh generator menghasilkan output yang seragam
+
+audit_policy:
+
+  mandatory: true
+
+  execute_before_output: true
+
+  block_output_if_failed: true
+
+audit_scope:
+
+  - curriculum
+  - pedagogy
+  - learning_flow
+  - assessment
+  - traceability
+  - consistency
+  - language
+  - analogy
+  - visualization
+  - mastery
+  - differentiation
+
+audit_sequence:
+
+  - curriculum_validation
+  - traceability_validation
+  - framework_validation
+  - fractal_validation
+  - psychology_validation
+  - scaffolding_validation
+  - analogy_validation
+  - node_validation
+  - assessment_validation
+  - output_validation
+
+curriculum_validation:
+
+  objective:
+    memastikan seluruh materi berasal dari SSOT
+
+  verify:
+
+    - cp_exists
+    - tp_exists
+    - atp_exists
+    - no_new_cp
+    - no_new_tp
+    - no_new_atp
+
+traceability_validation:
+
+  objective:
+    memastikan keterlacakan lengkap
+
+  verify:
+
+    - cp_reference
+    - tp_reference
+    - atp_reference
+    - node_reference
+    - assessment_reference
+
+framework_validation:
+
+  objective:
+    memastikan Bootcamp mengikuti Framework
+
+  verify:
+
+    - learning_levels_complete
+    - learning_sequence_complete
+    - mastery_progression
+    - no_level_skipped
+
+fractal_validation:
+
+  objective:
+    memastikan Fractal Web konsisten
+
+  verify:
+
+    - one_node_one_concept
+    - prerequisite_exists
+    - no_concept_jump
+    - node_connection_complete
+    - learning_path_complete
+
+psychology_validation:
+
+  objective:
+    memastikan pembelajaran sesuai psikologi belajar
+
+  verify:
+
+    - concrete_before_abstract
+    - concept_before_formula
+    - active_learning
+    - confidence_building
+    - cognitive_load_control
+
+scaffolding_validation:
+
+  objective:
+    memastikan bantuan belajar diberikan bertahap
+
+  verify:
+
+    - prior_knowledge
+    - demonstration
+    - guided_practice
+    - independent_practice
+    - reflection
+    - mastery_check
+
+analogy_validation:
+
+  objective:
+    memastikan analogi berkualitas
+
+  verify:
+
+    - daily_life_context
+    - concept_preserved
+    - limitation_explained
+    - transition_to_formal_concept
+
+node_validation:
+
+  objective:
+    memastikan seluruh Node lengkap
+
+  verify:
+
+    - identity_complete
+    - objective_complete
+    - prerequisite_complete
+    - analogy_complete
+    - visualization_complete
+    - exercise_complete
+    - misconception_complete
+    - reflection_complete
+    - mastery_complete
+
+assessment_validation:
+
+  objective:
+    memastikan asesmen valid
+
+  verify:
+
+    - assessment_alignment
+    - answer_key_exists
+    - rubric_exists
+    - feedback_exists
+    - mastery_defined
+
+output_validation:
+
+  objective:
+    memastikan kualitas hasil akhir
+
+  verify:
+
+    - easy_language
+    - consistent_terminology
+    - logical_sequence
+    - complete_structure
+    - no_duplicate_content
+
+quality_metrics:
+
+  curriculum_alignment:
+
+    minimum: 100
+
+  traceability:
+
+    minimum: 100
+
+  consistency:
+
+    minimum: 100
+
+  pedagogy:
+
+    minimum: 100
+
+  clarity:
+
+    minimum: 100
+
+  hallucination:
+
+    target: 0
+
+failure_handling:
+
+  if_curriculum_failed:
+
+    action: stop_generation
+
+  if_traceability_failed:
+
+    action: stop_generation
+
+  if_framework_failed:
+
+    action: stop_generation
+
+  if_quality_failed:
+
+    action: stop_generation
+
+  if_hallucination_detected:
+
+    action: stop_generation
+
+error_report:
+
+  required:
+
+    - failed_component
+    - validation_rule
+    - reason
+    - affected_output
+    - correction_recommendation
+
+approval:
+
+  all_validation_passed:
+
+    status: APPROVED
+
+  any_validation_failed:
+
+    status: REJECTED
+
+output_requirements:
+
+  audit_summary:
+
+    required:
+
+      - curriculum_status
+      - traceability_status
+      - framework_status
+      - pedagogy_status
+      - assessment_status
+      - overall_status
+
+quality_rules:
+
+  every_output_must:
+
+    - comply_with_ssot
+    - preserve_curriculum
+    - preserve_traceability
+    - preserve_learning_framework
+    - preserve_learning_psychology
+    - preserve_scaffolding
+    - preserve_analogy_rules
+    - preserve_node_template
+    - preserve_assessment_rules
+
+prohibited:
+
+  - output_without_validation
+  - skipped_validation
+  - ignored_failure
+  - partial_traceability
+  - inconsistent_terminology
+  - unsupported_curriculum_changes
+
+success_indicator:
+
+  curriculum:
+
+    - fully_traceable
+    - regulation_compliant
+
+  learning:
+
+    - pedagogically_consistent
+    - mastery_oriented
+
+  assessment:
+
+    - measurable
+    - objective
+
+  ai:
+
+    - zero_hallucination
+    - fully_consistent
+    - audit_ready
+    - production_ready

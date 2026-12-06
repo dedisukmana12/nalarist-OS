@@ -1,0 +1,354 @@
+metadata:
+  id: BOS-004
+  name: Fractal Web
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan aturan Fractal Web Learning
+  yang digunakan untuk menguraikan setiap ATP menjadi
+  kumpulan Node pembelajaran yang kecil, sederhana,
+  bertahap, dan saling terhubung.
+  Fractal Web merupakan strategi pembelajaran,
+  bukan kompetensi baru.
+
+objective:
+
+  - mengubah kompetensi besar menjadi keterampilan mikro
+  - membangun pemahaman secara bertahap
+  - menghilangkan lompatan konsep
+  - memastikan setiap siswa dapat mengikuti proses belajar
+  - menjaga keterlacakan terhadap ATP
+
+principles:
+
+  - id: FW-001
+    name: One Node One Concept
+    description: >
+      Satu Node hanya membahas satu konsep inti.
+
+  - id: FW-002
+    name: Small Learning Step
+    description: >
+      Setiap Node harus cukup kecil sehingga dapat
+      dipelajari dalam satu sesi belajar.
+
+  - id: FW-003
+    name: Progressive Learning
+    description: >
+      Node disusun dari yang paling sederhana
+      menuju paling kompleks.
+
+  - id: FW-004
+    name: No Concept Jump
+    description: >
+      Tidak boleh ada konsep baru tanpa prasyarat.
+
+  - id: FW-005
+    name: Mastery Before Next
+    description: >
+      Node berikutnya hanya dipelajari apabila
+      Node sebelumnya telah dikuasai.
+
+  - id: FW-006
+    name: Concept Connection
+    description: >
+      Setiap Node harus memiliki hubungan yang jelas
+      dengan Node sebelumnya dan berikutnya.
+
+structure:
+
+  curriculum:
+
+    CP:
+
+      children:
+
+        - TP
+
+    TP:
+
+      children:
+
+        - ATP
+
+    ATP:
+
+      children:
+
+        - Fractal_Web
+
+  fractal_web:
+
+    children:
+
+      - Level
+
+  level:
+
+    children:
+
+      - Node
+
+  node:
+
+    children:
+
+      - Activity
+      - Exercise
+      - Reflection
+      - Mastery_Check
+
+level_rules:
+
+  minimum_level: 1
+
+  maximum_level: unlimited
+
+node_rules:
+
+  minimum_node_per_level: 1
+
+  maximum_node_per_level: unlimited
+
+node_definition:
+
+  objective: >
+    Unit pembelajaran terkecil yang hanya
+    mengajarkan satu konsep inti.
+
+node_components:
+
+  required:
+
+    - node_id
+    - node_name
+    - objective
+    - prerequisite
+    - cp_reference
+    - tp_reference
+    - atp_reference
+    - explanation
+    - analogy
+    - visualization
+    - activity
+    - exercise
+    - misconception
+    - correction
+    - reflection
+    - mastery_check
+    - next_node
+
+node_sequence:
+
+  order:
+
+    - Motivation
+    - Observation
+    - Exploration
+    - Concept
+    - Demonstration
+    - Guided_Practice
+    - Independent_Practice
+    - Reflection
+    - Mastery_Check
+
+learning_path:
+
+  start:
+
+    - pengalaman_nyata
+
+  continue:
+
+    - observasi
+    - eksplorasi
+    - pola
+    - hubungan
+    - konsep
+    - representasi
+    - simbol
+    - operasi
+
+  finish:
+
+    - aplikasi
+    - analisis
+    - pemodelan
+    - HOTS
+
+decomposition_rules:
+
+  cp:
+
+    split_to:
+
+      - TP
+
+  tp:
+
+    split_to:
+
+      - ATP
+
+  atp:
+
+    split_to:
+
+      - Level
+
+  level:
+
+    split_to:
+
+      - Node
+
+  node:
+
+    split_to:
+
+      - Activity
+      - Exercise
+      - Reflection
+
+stopping_rules:
+
+  stop_when:
+
+    - satu_node_satu_konsep
+    - tidak_dapat_dipecah_lagi
+    - dapat_dipelajari_dalam_satu_sesi
+    - hanya_memiliki_satu_tujuan
+
+prerequisite:
+
+  required: true
+
+  rule: >
+    Setiap Node harus memiliki prasyarat yang jelas.
+    Node tanpa prasyarat hanya diperbolehkan
+    sebagai Node pertama.
+
+connection_rules:
+
+  previous_node:
+
+    required: true
+
+  next_node:
+
+    required: true
+
+learning_activity:
+
+  every_node_requires:
+
+    - apersepsi
+    - aktivitas
+    - diskusi
+    - latihan
+    - refleksi
+
+exercise_progression:
+
+  easy: true
+
+  medium: true
+
+  hard: true
+
+  hots: true
+
+mastery:
+
+  minimum_score: 80
+
+  repeat_if_failed: true
+
+  remedial_required: true
+
+misconception:
+
+  required: true
+
+  every_node_requires:
+
+    - common_error
+    - cause
+    - correction_strategy
+
+traceability:
+
+  required: true
+
+  must_reference:
+
+    - CP
+    - TP
+    - ATP
+
+quality_rules:
+
+  every_node_must:
+
+    - memiliki_tujuan
+    - memiliki_prasyarat
+    - memiliki_analogi
+    - memiliki_visualisasi
+    - memiliki_latihan
+    - memiliki_refleksi
+    - memiliki_mastery
+
+forbidden:
+
+  - menggabungkan_dua_konsep_dalam_satu_node
+  - melewati_prasyarat
+  - menghilangkan_mastery_check
+  - menghilangkan_refleksi
+  - menghilangkan_analogi
+  - menghilangkan_traceability
+
+output_requirements:
+
+  every_bootcamp_requires:
+
+    - peta_fractal
+    - daftar_level
+    - daftar_node
+    - hubungan_node
+    - aktivitas
+    - latihan
+    - asesmen
+    - keterlacakan
+
+validation:
+
+  verify:
+
+    - seluruh_node_berasal_dari_ATP
+    - seluruh_node_memiliki_prasyarat
+    - seluruh_node_memiliki_tujuan
+    - seluruh_node_memiliki_mastery
+    - seluruh_node_memiliki_traceability
+    - tidak_ada_lompatan_konsep
+
+success_indicator:
+
+  student:
+
+    - memahami_setiap_node
+    - lulus_mastery_setiap_node
+    - mampu_menghubungkan_node
+    - mampu_menyelesaikan_soal_HOTS
+
+  teacher:
+
+    - mudah_mengidentifikasi_posisi_siswa
+    - mudah_melakukan_remedial
+    - mudah_melakukan_pengayaan
+
+  ai:
+
+    - menghasilkan_bootcamp_yang_konsisten
+    - bebas_halusinasi
+    - sesuai_SSOT

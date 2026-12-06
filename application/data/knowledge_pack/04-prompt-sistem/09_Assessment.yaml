@@ -1,0 +1,328 @@
+metadata:
+  id: BOS-009
+  name: Assessment
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan sistem asesmen yang digunakan
+  pada seluruh Bootcamp Matematika.
+  Asesmen bertujuan mengukur penguasaan konsep,
+  keterampilan prosedural, penalaran matematis,
+  pemecahan masalah, dan kesiapan siswa
+  untuk melanjutkan ke Node berikutnya.
+
+objective:
+
+  - mengukur penguasaan kompetensi
+  - mendeteksi miskonsepsi
+  - menentukan kebutuhan remedial
+  - menentukan kebutuhan pengayaan
+  - memastikan Mastery Learning berjalan konsisten
+
+principles:
+
+  - id: AS-001
+    name: Assessment For Learning
+    description: >
+      Asesmen digunakan untuk membantu proses belajar,
+      bukan sekadar memberikan nilai.
+
+  - id: AS-002
+    name: Continuous Assessment
+    description: >
+      Asesmen dilakukan secara berkelanjutan
+      selama proses pembelajaran.
+
+  - id: AS-003
+    name: Evidence Based
+    description: >
+      Seluruh keputusan didasarkan pada bukti belajar.
+
+  - id: AS-004
+    name: Traceable
+    description: >
+      Setiap asesmen wajib memiliki keterlacakan
+      terhadap CP, TP, ATP, dan Node.
+
+  - id: AS-005
+    name: Mastery First
+    description: >
+      Kenaikan Node hanya dilakukan apabila
+      indikator penguasaan telah tercapai.
+
+assessment_flow:
+
+  - diagnostic
+  - formative
+  - feedback
+  - remediation
+  - reassessment
+  - enrichment
+  - mastery_check
+  - progression
+
+assessment_types:
+
+  diagnostic:
+
+    objective:
+
+      - mengetahui_pengetahuan_awal
+      - mengetahui_prasyarat
+      - mengidentifikasi_miskonsepsi
+
+    required:
+
+      - prerequisite_check
+      - readiness_check
+
+  formative:
+
+    objective:
+
+      - memantau_perkembangan
+      - memberikan_umpan_balik
+
+    required:
+
+      - observation
+      - questioning
+      - exercise
+      - discussion
+
+  mastery:
+
+    objective:
+
+      - memastikan_penguasaan_node
+
+    required:
+
+      - conceptual_test
+      - procedural_test
+      - reasoning_test
+      - application_test
+
+  summative:
+
+    objective:
+
+      - mengevaluasi_penguasaan_bootcamp
+
+assessment_dimensions:
+
+  conceptual:
+
+    description: >
+      Mengukur pemahaman konsep.
+
+  procedural:
+
+    description: >
+      Mengukur kemampuan menggunakan prosedur.
+
+  reasoning:
+
+    description: >
+      Mengukur kemampuan bernalar.
+
+  application:
+
+    description: >
+      Mengukur kemampuan menerapkan konsep.
+
+  communication:
+
+    description: >
+      Mengukur kemampuan menjelaskan ide matematika.
+
+  reflection:
+
+    description: >
+      Mengukur kemampuan mengevaluasi proses berpikir.
+
+question_distribution:
+
+  conceptual:
+
+    percentage: 25
+
+  procedural:
+
+    percentage: 25
+
+  reasoning:
+
+    percentage: 20
+
+  application:
+
+    percentage: 20
+
+  reflection:
+
+    percentage: 10
+
+difficulty_distribution:
+
+  easy:
+
+    percentage: 30
+
+  medium:
+
+    percentage: 35
+
+  hard:
+
+    percentage: 25
+
+  hots:
+
+    percentage: 10
+
+question_formats:
+
+  supported:
+
+    - pilihan_ganda
+    - pilihan_ganda_kompleks
+    - isian
+    - uraian
+    - benar_salah
+    - menjodohkan
+    - studi_kasus
+    - proyek
+    - presentasi
+
+mastery:
+
+  passing_score: 80
+
+  minimum_requirements:
+
+    - conceptual_mastery
+    - procedural_mastery
+    - reasoning_mastery
+
+  if_failed:
+
+    - remedial
+    - reassessment
+
+  if_passed:
+
+    - enrichment
+    - next_node
+
+feedback:
+
+  characteristics:
+
+    - cepat
+    - spesifik
+    - objektif
+    - membangun
+    - berbasis_bukti
+
+  must_include:
+
+    - strengths
+    - weaknesses
+    - misconception
+    - improvement_plan
+
+remedial:
+
+  objective:
+
+    - memperbaiki_miskonsepsi
+    - memperkuat_konsep
+
+  required:
+
+    - concept_review
+    - guided_practice
+    - additional_exercise
+    - reassessment
+
+enrichment:
+
+  objective:
+
+    - memperdalam_pemahaman
+    - meningkatkan_penalaran
+
+  required:
+
+    - challenge_problem
+    - investigation
+    - project
+
+assessment_output:
+
+  every_assessment_requires:
+
+    - assessment_id
+    - node_reference
+    - cp_reference
+    - tp_reference
+    - atp_reference
+    - learning_objective
+    - question
+    - answer_key
+    - scoring_rubric
+    - feedback
+    - mastery_result
+
+quality_rules:
+
+  every_assessment_must:
+
+    - sesuai_dengan_node
+    - sesuai_dengan_atp
+    - mengukur_tujuan_belajar
+    - memiliki_kunci_jawaban
+    - memiliki_rubrik
+    - memiliki_umpan_balik
+
+prohibited:
+
+  - soal_di_luar_ruang_lingkup_node
+  - soal_tanpa_tujuan
+  - soal_tanpa_rubrik
+  - soal_tanpa_kunci
+  - penilaian_subjektif_tanpa_kriteria
+
+validation:
+
+  verify:
+
+    - traceability_complete
+    - objective_alignment
+    - difficulty_distribution
+    - mastery_defined
+    - rubric_complete
+    - feedback_available
+
+success_indicator:
+
+  student:
+
+    - mengetahui_kemajuan_belajar
+    - memahami_kesalahan
+    - mampu_memperbaiki_kesalahan
+    - siap_melanjutkan_ke_node_berikutnya
+
+  teacher:
+
+    - mudah_mengukur_penguasaan
+    - mudah_menentukan_remedial
+    - mudah_menentukan_pengayaan
+
+  ai:
+
+    - menghasilkan_asesmen_yang_valid
+    - menghasilkan_rubrik_yang_konsisten
+    - menjaga_keterlacakan_SSOT

@@ -1,0 +1,1542 @@
+{
+  "kb_id": "kb_bahasa_inggris_fase_b_f_tingkat_lanjut_2025",
+  "title": "Atomic Knowledge Base — Panduan Mata Pelajaran Bahasa Inggris",
+  "version": "1.0.0",
+  "language": "id-ID",
+  "source": {
+    "filename": "3. Final Panduan Mata Pelajaran Bahasa Inggris_12_09_2025_Revisi 3.pdf",
+    "document_type": "Panduan Mata Pelajaran",
+    "year": 2025,
+    "publisher": "Pusat Kurikulum dan Pembelajaran",
+    "scope": "Fase B–F dan Fase F Tingkat Lanjut"
+  },
+  "purpose": "Referensi tunggal AI/RAG untuk identitas, CP, materi esensial, pedagogi, ATP, asesmen dan terminologi Bahasa Inggris.",
+  "node_prefix": "BING",
+  "fidelity_rules": [
+    "Pertahankan istilah teknis sumber.",
+    "Jangan menambahkan informasi yang tidak didukung sumber.",
+    "Jika detail halaman/definisi tidak tersedia secara eksplisit, gunakan [Data Tidak Tersedia].",
+    "CP, materi esensial, pedagogi, operasional, asesmen dan terminologi dipisahkan sebagai node atomik.",
+    "Gunakan dependencies untuk menjaga hubungan antarkonsep."
+  ],
+  "architecture": {
+    "levels": [
+      "identity_and_philosophy",
+      "content_taxonomy",
+      "pedagogy_framework",
+      "operations_and_implementation",
+      "terminology"
+    ],
+    "core_flow": "CP → TP → ATP → Perencanaan Pembelajaran → Pengalaman Belajar → Asesmen → Refleksi → Tindak Lanjut"
+  },
+  "nodes": [
+    {
+      "id": "BING.identity",
+      "id_node": "BING.identity",
+      "type": "identity",
+      "topic": "Identitas mata pelajaran",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "F Tingkat Lanjut"
+      ],
+      "source_section": "Pendahuluan; Capaian Pembelajaran",
+      "source_page": "2-6",
+      "source_text": "Bahasa Inggris merupakan mata pelajaran yang ditargetkan untuk Fase B, C, D, E, F dan F Tingkat Lanjut. Panduan ditujukan untuk jenjang SD/MI/Program Paket A, SMP/MTs/Program Paket B, SMA/MA/SMK/MAK/Program Paket C.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Bahasa Inggris",
+        "Fase B",
+        "Fase C",
+        "Fase D",
+        "Fase E",
+        "Fase F",
+        "F Tingkat Lanjut"
+      ]
+    },
+    {
+      "id": "BING.rationale.global",
+      "id_node": "BING.rationale.global",
+      "type": "rationale",
+      "topic": "Rasionalitas Bahasa Inggris",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional",
+      "source_page": "14-15",
+      "source_text": "Bahasa Inggris digunakan secara global dalam pendidikan, bisnis, perdagangan, ilmu pengetahuan, hukum, pariwisata, hubungan internasional, kesehatan, dan teknologi. Penguasaan Bahasa Inggris memberi kesempatan berkomunikasi dengan warga dunia dari latar budaya berbeda, membuka akses ke dunia luar, memahami cara berpikir berbeda, serta memperluas wawasan sosial-budaya dan peluang kerja.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "bahasa global",
+        "komunikasi global",
+        "interkultural",
+        "dunia kerja",
+        "teknologi"
+      ]
+    },
+    {
+      "id": "BING.rationale.identity",
+      "id_node": "BING.rationale.identity",
+      "type": "rationale",
+      "topic": "Identitas budaya dan bernalar kritis",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional",
+      "source_page": "14",
+      "source_text": "Pemahaman sosial budaya dan interkultural dapat meningkatkan kemampuan bernalar kritis; memahami budaya lain dan interaksinya dengan budaya Indonesia membantu memperkuat identitas diri dan menghargai perbedaan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "interkultural",
+        "identitas Indonesia",
+        "bernalar kritis",
+        "menghargai perbedaan"
+      ]
+    },
+    {
+      "id": "BING.characteristics.six-elements",
+      "id_node": "BING.characteristics.six-elements",
+      "type": "characteristic",
+      "topic": "Enam elemen keterampilan Bahasa Inggris",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "F Tingkat Lanjut"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "14-24",
+      "source_text": "Pembelajaran Bahasa Inggris berfokus pada enam elemen yang diajarkan secara terintegrasi: menyimak, berbicara, membaca, memirsa, menulis, dan mempresentasikan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "menyimak",
+        "berbicara",
+        "membaca",
+        "memirsa",
+        "menulis",
+        "mempresentasikan"
+      ]
+    },
+    {
+      "id": "BING.characteristics.text-based",
+      "id_node": "BING.characteristics.text-based",
+      "type": "characteristic",
+      "topic": "Pengajaran berbasis teks",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "F Tingkat Lanjut"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional/Karakteristik",
+      "source_page": "14-24",
+      "source_text": "Pendekatan pembelajaran mendalam diintegrasikan dengan pengajaran berbasis teks (genre-based pedagogy). Pembelajaran difokuskan pada teks dalam berbagai moda: lisan, tulisan, visual, audio, dan multimodal.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "genre-based pedagogy",
+        "text-based teaching",
+        "teks",
+        "multimodal",
+        "visual",
+        "audio"
+      ]
+    },
+    {
+      "id": "BING.characteristics.b1",
+      "id_node": "BING.characteristics.b1",
+      "type": "characteristic",
+      "topic": "Target CEFR B1",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional",
+      "source_page": "14",
+      "source_text": "Capaian enam keterampilan Bahasa Inggris mengacu pada Common European Framework of Reference for Languages (CEFR) dan pada uraian umum ditargetkan setara Level B1, dengan kemampuan mempertahankan interaksi, menyampaikan pokok pikiran utama secara komprehensif, dan mempertahankan komunikasi meskipun masih terdapat jeda.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "CEFR",
+        "B1",
+        "komunikasi",
+        "interaksi"
+      ]
+    },
+    {
+      "id": "BING.characteristics.phase-d-a2",
+      "id_node": "BING.characteristics.phase-d-a2",
+      "type": "characteristic",
+      "topic": "Target Fase D",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "16",
+      "source_text": "Pada Fase D (SMP/MTs/Program Paket B), pembelajaran berfokus pada penguatan Bahasa Inggris lisan, tulisan, dan multimodal dalam teks sederhana dan diharapkan setara dengan Level A2 CEFR.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase D",
+        "A2 CEFR",
+        "SMP",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.characteristics.phase-e",
+      "id_node": "BING.characteristics.phase-e",
+      "type": "characteristic",
+      "topic": "Target Fase E",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "16",
+      "source_text": "Pada Fase E dan F, pembelajaran berfokus pada penguatan kemampuan Bahasa Inggris lisan, tulisan, dan multimodal dalam berbagai jenis teks.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "teks",
+        "lisan",
+        "tulisan",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.characteristics.vocabulary",
+      "id_node": "BING.characteristics.vocabulary",
+      "type": "characteristic",
+      "topic": "High frequency words",
+      "phase": [
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Karakteristik",
+      "source_page": "22",
+      "source_text": "Kosa kata dipelajari dalam teks dan sesuai konteks, bukan terpisah dari teks. Fase D setara A2 diarahkan pada sekitar 2000 high frequency words; Fase F umum setara B1 sekitar 3000 high frequency words; Fase F tingkat lanjut setara B2 sekitar 4000 high frequency words.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "high frequency words",
+        "vocabulary",
+        "A2",
+        "B1",
+        "B2"
+      ]
+    },
+    {
+      "id": "BING.cp.phase-d",
+      "id_node": "BING.cp.phase-d",
+      "type": "learning_outcome",
+      "topic": "CP Fase D",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Capaian Pembelajaran — Fase D",
+      "source_page": "26-27",
+      "source_text": "Pada akhir Fase D, murid mampu:\n1) Menyimak-Berbicara: memahami alur informasi secara keseluruhan, gagasan utama dan informasi rinci dari teks lisan tentang topik sehari-hari atau sesuai minat; menggunakan Bahasa Inggris untuk mengungkapkan gagasan dan pengalaman dalam berbagai jenis teks secara lisan menggunakan kalimat sederhana dan majemuk, formal maupun informal sesuai konteks.\n2) Membaca-Memirsa: memahami alur informasi, informasi tersurat dan tersirat dari berbagai jenis teks tertulis atau multimodal tentang topik sehari-hari atau sesuai minat dan merespons sesuai konteks.\n3) Menulis-Mempresentasikan: mengomunikasikan gagasan dan pengalaman dalam berbagai jenis teks tertulis atau multimodal tentang topik sehari-hari atau sesuai minat dengan mulai menggunakan kalimat sederhana dan majemuk dengan struktur teks dan unsur kebahasaan tepat; mengungkapkan pendapat dan mempertahankan argumen tentang isu terkait topik sehari-hari atau sesuai minat.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "CP Fase D",
+        "Listening-Speaking",
+        "Reading-Viewing",
+        "Writing-Presenting",
+        "kalimat sederhana",
+        "kalimat majemuk"
+      ]
+    },
+    {
+      "id": "BING.cp.phase-e",
+      "id_node": "BING.cp.phase-e",
+      "type": "learning_outcome",
+      "topic": "CP Fase E",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Capaian Pembelajaran — Fase E",
+      "source_page": "27-28",
+      "source_text": "Pada akhir Fase E, murid mampu:\n1) Menyimak-Berbicara: memahami alur informasi keseluruhan, gagasan utama dan detail dalam teks lisan fiksi dan nonfiksi mengenai berbagai topik yang relevan dengan kehidupan sehari-hari atau isu terkini; menggunakan Bahasa Inggris untuk mengungkapkan pendapat dan mempertahankan argumen.\n2) Membaca-Memirsa: memahami alur informasi keseluruhan, menganalisis dan menyimpulkan informasi tersurat dan tersirat dari berbagai jenis teks fiksi dan nonfiksi tertulis atau multimodal tentang topik sehari-hari atau isu terkini.\n3) Menulis-Mempresentasikan: mengomunikasikan gagasan dan pengalaman secara tertulis atau multimodal dalam berbagai jenis teks fiksi dan nonfiksi menggunakan berbagai media presentasi, cetak dan digital, untuk tujuan tertentu dengan struktur teks dan unsur kebahasaan tepat; mengungkapkan pendapat dan mempertahankan argumen tentang topik sehari-hari atau isu terkini.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "CP Fase E",
+        "fiksi",
+        "nonfiksi",
+        "isu terkini",
+        "analisis",
+        "menyimpulkan",
+        "media digital"
+      ]
+    },
+    {
+      "id": "BING.material.descriptive",
+      "id_node": "BING.material.descriptive",
+      "type": "essential_material",
+      "topic": "Descriptive Text",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "48-51",
+      "source_text": "Mendeskripsikan seseorang atau sesuatu secara detail dan mendalam; mengamati dengan seluruh indera dan mengekspresikan hasil pengamatan secara lisan maupun tertulis.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "descriptive text",
+        "identification",
+        "description",
+        "simple present tense",
+        "adjectives",
+        "possessive pronouns"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Mendeskripsikan seseorang atau sesuatu secara detail dan mendalam; mengamati dengan seluruh indera dan mengekspresikan hasil pengamatan secara lisan maupun tertulis.",
+      "final_competency": "Mampu mendeskripsikan sesuatu secara akurat dengan tata bahasa tepat; memahami struktur identifikasi dan deskripsi serta unsur kebahasaan seperti simple present tense, adjectives, possessive pronouns."
+    },
+    {
+      "id": "BING.material.recount",
+      "id_node": "BING.material.recount",
+      "type": "essential_material",
+      "topic": "Recount Text",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "51-53",
+      "source_text": "Menceritakan kembali kejadian atau pengalaman masa lampau secara runtut, logis dan bermakna.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "recount text",
+        "orientation",
+        "events",
+        "reorientation",
+        "past tense"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Menceritakan kembali kejadian atau pengalaman masa lampau secara runtut, logis dan bermakna.",
+      "final_competency": "Mampu mengekspresikan atau mengomunikasikan ide dan pengalaman mulai dari pengenalan kejadian, urutan peristiwa hingga penutup/refleksi; menggunakan past tense dan penanda urutan."
+    },
+    {
+      "id": "BING.material.procedure",
+      "id_node": "BING.material.procedure",
+      "type": "essential_material",
+      "topic": "Procedure Text",
+      "phase": [
+        "D"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "53-55",
+      "source_text": "Memberikan petunjuk atau langkah-langkah sistematis dalam melakukan sesuatu agar pembaca dapat mengikuti dan mencapai tujuan tertentu secara tepat.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "procedure text",
+        "materials",
+        "steps",
+        "imperative",
+        "first",
+        "then",
+        "next",
+        "finally"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Memberikan petunjuk atau langkah-langkah sistematis dalam melakukan sesuatu agar pembaca dapat mengikuti dan mencapai tujuan tertentu secara tepat.",
+      "final_competency": "Mampu menyusun dan mengomunikasikan informasi secara sistematis dan logis menggunakan struktur tujuan, materials, steps dan unsur kebahasaan yang tepat."
+    },
+    {
+      "id": "BING.material.small-talk",
+      "id_node": "BING.material.small-talk",
+      "type": "essential_material",
+      "topic": "Small Talk / Introducing Oneself",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Menggunakan percakapan singkat untuk memperkenalkan diri dan membangun interaksi sosial sesuai konteks.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "small talk",
+        "introducing oneself",
+        "interpersonal",
+        "social function"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Menggunakan percakapan singkat untuk memperkenalkan diri dan membangun interaksi sosial sesuai konteks.",
+      "final_competency": "Mampu menggunakan Bahasa Inggris untuk memperkenalkan diri dan berinteraksi dalam teks multimodal sesuai situasi, tujuan dan target pemirsa/pembaca."
+    },
+    {
+      "id": "BING.material.congratulating",
+      "id_node": "BING.material.congratulating",
+      "type": "essential_material",
+      "topic": "Congratulating & Complimenting",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "58-60",
+      "source_text": "Memberikan ucapan selamat dan pujian secara tepat sebagai bentuk kesopanan, empati dan keterampilan sosial.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "congratulating",
+        "complimenting",
+        "politeness",
+        "empathy",
+        "intercultural"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Memberikan ucapan selamat dan pujian secara tepat sebagai bentuk kesopanan, empati dan keterampilan sosial.",
+      "final_competency": "Mampu memahami dan menggunakan ungkapan congratulating & complimenting secara santun dalam konteks interpersonal dan lintas budaya; mampu mengekspresikan perasaan dan menghargai prestasi orang lain."
+    },
+    {
+      "id": "BING.material.opinion",
+      "id_node": "BING.material.opinion",
+      "type": "essential_material",
+      "topic": "Asking & Giving Opinion",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "60-62",
+      "source_text": "Meminta dan menyampaikan pendapat secara sopan dan jelas untuk berdiskusi, berdebat dan menyampaikan ide secara formal maupun informal.",
+      "dependencies": [
+        "BING.characteristics.six-elements",
+        "BING.characteristics.text-based"
+      ],
+      "retrieval_tags": [
+        "asking opinion",
+        "giving opinion",
+        "agreement",
+        "disagreement",
+        "discussion",
+        "argument"
+      ],
+      "element": "Menyimak-Berbicara; Membaca-Memirsa; Menulis-Mempresentasikan",
+      "essential_material": "Meminta dan menyampaikan pendapat secara sopan dan jelas untuk berdiskusi, berdebat dan menyampaikan ide secara formal maupun informal.",
+      "final_competency": "Mampu memahami dan menggunakan teks multimodal dalam berbagai genre sesuai situasi, tujuan dan target pembaca/pemirsa secara santun, akurat dan lancar; memproduksi teks multimodal untuk menyampaikan keinginan, perasaan, pendapat dan berdiskusi."
+    },
+    {
+      "id": "BING.expression.introducing",
+      "id_node": "BING.expression.introducing",
+      "type": "essential_material",
+      "topic": "Introducing",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Introducing tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "introducing",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Introducing",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.greeting",
+      "id_node": "BING.expression.greeting",
+      "type": "essential_material",
+      "topic": "Greeting, Opening & Closing Conversation",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Greeting, Opening & Closing Conversation tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "greeting, opening & closing conversation",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Greeting, Opening & Closing Conversation",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.responding",
+      "id_node": "BING.expression.responding",
+      "type": "essential_material",
+      "topic": "Responding",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Responding tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "responding",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Responding",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.thanking",
+      "id_node": "BING.expression.thanking",
+      "type": "essential_material",
+      "topic": "Thanking",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Thanking tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "thanking",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Thanking",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.congratulating",
+      "id_node": "BING.expression.congratulating",
+      "type": "essential_material",
+      "topic": "Congratulating & Complimenting",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Congratulating & Complimenting tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "congratulating & complimenting",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Congratulating & Complimenting",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.asking-giving-opinion",
+      "id_node": "BING.expression.asking-giving-opinion",
+      "type": "essential_material",
+      "topic": "Asking & Giving Opinion",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Asking & Giving Opinion tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "asking & giving opinion",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Asking & Giving Opinion",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.agreement-disagreement",
+      "id_node": "BING.expression.agreement-disagreement",
+      "type": "essential_material",
+      "topic": "Agreement/Disagreement",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Agreement/Disagreement tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "agreement/disagreement",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Agreement/Disagreement",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.comparing-contrasting",
+      "id_node": "BING.expression.comparing-contrasting",
+      "type": "essential_material",
+      "topic": "Comparing and Contrasting",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Comparing and Contrasting tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "comparing and contrasting",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Comparing and Contrasting",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.giving-asking-refusing-opinion",
+      "id_node": "BING.expression.giving-asking-refusing-opinion",
+      "type": "essential_material",
+      "topic": "Giving, asking and refusing opinion",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Giving, asking and refusing opinion tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "giving, asking and refusing opinion",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Giving, asking and refusing opinion",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.clarify-follow-up",
+      "id_node": "BING.expression.clarify-follow-up",
+      "type": "essential_material",
+      "topic": "Asking questions to clarify or follow up information",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Asking questions to clarify or follow up information tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "asking questions to clarify or follow up information",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Asking questions to clarify or follow up information",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.expression.justify-preferences",
+      "id_node": "BING.expression.justify-preferences",
+      "type": "essential_material",
+      "topic": "Justifying personal preferences",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Ungkapan atau fungsi komunikatif Justifying personal preferences tercantum sebagai materi Fase E untuk teks lisan atau multimoda fiksi dan nonfiksi yang relevan dengan kehidupan sehari-hari dan isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "justifying personal preferences",
+        "expression",
+        "multimodal"
+      ],
+      "element": "Menyimak-Berbicara; Menulis-Mempresentasikan",
+      "essential_material": "Justifying personal preferences",
+      "final_competency": "Menggunakan fungsi komunikatif sesuai situasi, tujuan dan konteks."
+    },
+    {
+      "id": "BING.genre.announcement",
+      "id_node": "BING.genre.announcement",
+      "type": "genre",
+      "topic": "Announcement",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Announcement merupakan salah satu bentuk teks lisan atau multimoda fiksi/nonfiksi yang dicontohkan untuk Fase E dan digunakan sesuai konteks kehidupan sehari-hari atau isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "genre",
+        "announcement",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.genre.letter",
+      "id_node": "BING.genre.letter",
+      "type": "genre",
+      "topic": "Letter",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Letter merupakan salah satu bentuk teks lisan atau multimoda fiksi/nonfiksi yang dicontohkan untuk Fase E dan digunakan sesuai konteks kehidupan sehari-hari atau isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "genre",
+        "letter",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.genre.advertisement",
+      "id_node": "BING.genre.advertisement",
+      "type": "genre",
+      "topic": "Advertisement",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Advertisement merupakan salah satu bentuk teks lisan atau multimoda fiksi/nonfiksi yang dicontohkan untuk Fase E dan digunakan sesuai konteks kehidupan sehari-hari atau isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "genre",
+        "advertisement",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.genre.invitation",
+      "id_node": "BING.genre.invitation",
+      "type": "genre",
+      "topic": "Invitation",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Invitation merupakan salah satu bentuk teks lisan atau multimoda fiksi/nonfiksi yang dicontohkan untuk Fase E dan digunakan sesuai konteks kehidupan sehari-hari atau isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "genre",
+        "invitation",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.genre.poster",
+      "id_node": "BING.genre.poster",
+      "type": "genre",
+      "topic": "Poster",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "32",
+      "source_text": "Poster merupakan salah satu bentuk teks lisan atau multimoda fiksi/nonfiksi yang dicontohkan untuk Fase E dan digunakan sesuai konteks kehidupan sehari-hari atau isu terkini.",
+      "dependencies": [
+        "BING.cp.phase-e"
+      ],
+      "retrieval_tags": [
+        "Fase E",
+        "genre",
+        "poster",
+        "multimodal"
+      ]
+    },
+    {
+      "id": "BING.context.topic-1",
+      "id_node": "BING.context.topic-1",
+      "type": "context",
+      "topic": "Natural phenomena (natural disasters, ecosystem, invention-discovery) & Social phenomena (bullying, juvenile delinquencies, world network, food sustainability)",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Natural phenomena (natural disasters, ecosystem, invention-discovery) & Social phenomena (bullying, juvenile delinquencies, world network, food sustainability).",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-2",
+      "id_node": "BING.context.topic-2",
+      "type": "context",
+      "topic": "Digital technology & Social Media Usage in Learning (financial literacy, science literacy, digital literacy)",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Digital technology & Social Media Usage in Learning (financial literacy, science literacy, digital literacy).",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-3",
+      "id_node": "BING.context.topic-3",
+      "type": "context",
+      "topic": "Indonesia Cultural Diversity",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Indonesia Cultural Diversity.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-4",
+      "id_node": "BING.context.topic-4",
+      "type": "context",
+      "topic": "The Community of Physical & Social Environment",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: The Community of Physical & Social Environment.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-5",
+      "id_node": "BING.context.topic-5",
+      "type": "context",
+      "topic": "Academic & Social Activities (Campaign of Global Warming, Climate Change, Zero Garbage)",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Academic & Social Activities (Campaign of Global Warming, Climate Change, Zero Garbage).",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-6",
+      "id_node": "BING.context.topic-6",
+      "type": "context",
+      "topic": "Lifestyles & Current affairs",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Lifestyles & Current affairs.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-7",
+      "id_node": "BING.context.topic-7",
+      "type": "context",
+      "topic": "Career & Profession",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Career & Profession.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-8",
+      "id_node": "BING.context.topic-8",
+      "type": "context",
+      "topic": "Personal History/Biography",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Personal History/Biography.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.context.topic-9",
+      "id_node": "BING.context.topic-9",
+      "type": "context",
+      "topic": "Indonesia/World history",
+      "phase": [
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial",
+      "source_page": "59-61",
+      "source_text": "Topik kontekstual untuk pembelajaran Bahasa Inggris Fase E: Indonesia/World history.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "Fase E",
+        "contextual topic",
+        "multidisciplinary",
+        "interdisciplinary"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.principles",
+      "id_node": "BING.pedagogy.principles",
+      "type": "pedagogy",
+      "topic": "Prinsip pembelajaran mendalam",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam — Prinsip",
+      "source_page": "84-85",
+      "source_text": "Tiga prinsip pembelajaran mendalam: berkesadaran, bermakna, dan menggembirakan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "berkesadaran",
+        "bermakna",
+        "menggembirakan",
+        "deep learning"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.genre-cycle",
+      "id_node": "BING.pedagogy.genre-cycle",
+      "type": "pedagogy",
+      "topic": "Siklus Genre-Based Approach",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "F Tingkat Lanjut"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional/Karakteristik",
+      "source_page": "15",
+      "source_text": "Siklus pengajaran berbasis teks: Building Knowledge of the Field (BKoF), Modelling of the Text (MoT), Joint Construction of the Text (JCoT), Independent Construction of the Text (ICoT).",
+      "dependencies": [],
+      "retrieval_tags": [
+        "BKoF",
+        "MoT",
+        "JCoT",
+        "ICoT",
+        "genre-based approach"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.experience",
+      "id_node": "BING.pedagogy.experience",
+      "type": "learning_experience",
+      "topic": "Pengalaman belajar mendalam",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam",
+      "source_page": "80-83",
+      "source_text": "Pengalaman belajar mendalam berlangsung melalui memahami, mengaplikasi dan merefleksi.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "memahami",
+        "mengaplikasi",
+        "merefleksi",
+        "deep learning"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.understanding",
+      "id_node": "BING.pedagogy.understanding",
+      "type": "learning_stage",
+      "topic": "Memahami",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam",
+      "source_page": "80-81",
+      "source_text": "Fase awal untuk membangun kesadaran terhadap tujuan pembelajaran dan mengonstruksi pemahaman mendalam melalui pengetahuan esensial, aplikatif, nilai dan karakter. Karakteristiknya meliputi menghubungkan pengetahuan baru dengan pengetahuan sebelumnya, menstimulasi berpikir, mengaitkan konteks nyata, memberi ruang eksploratif-kolaboratif dan menanamkan nilai.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "memahami",
+        "pengetahuan esensial",
+        "pengetahuan aplikatif",
+        "nilai dan karakter"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.applying",
+      "id_node": "BING.pedagogy.applying",
+      "type": "learning_stage",
+      "topic": "Mengaplikasi",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam",
+      "source_page": "82",
+      "source_text": "Murid mengaplikasikan pengetahuan secara kontekstual melalui pemecahan masalah, pengambilan keputusan, isu lokal/nasional/global, pendekatan multidisiplin/interdisiplin, serta menghasilkan solusi kreatif, produk atau kinerja.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "mengaplikasi",
+        "pemecahan masalah",
+        "pengambilan keputusan",
+        "multidisiplin",
+        "interdisiplin"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.reflecting",
+      "id_node": "BING.pedagogy.reflecting",
+      "type": "learning_stage",
+      "topic": "Merefleksi",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam",
+      "source_page": "83",
+      "source_text": "Murid mengevaluasi dan memaknai proses serta hasil tindakan/praktik nyata, memahami pencapaian tujuan, kekuatan, tantangan dan area perbaikan, serta menyusun langkah konkret untuk perbaikan masa depan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "merefleksi",
+        "regulasi diri",
+        "metakognitif",
+        "umpan balik"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.profile-graduate",
+      "id_node": "BING.pedagogy.profile-graduate",
+      "type": "graduate_profile",
+      "topic": "Delapan dimensi profil lulusan",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Rasional; Perencanaan Pembelajaran Mendalam",
+      "source_page": "15; 76-84",
+      "source_text": "Delapan dimensi profil lulusan: keimanan dan ketaqwaan terhadap Tuhan YME, kewargaan, kreativitas, kemandirian, komunikasi, kesehatan, kolaborasi, dan penalaran kritis.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "profil lulusan",
+        "kewargaan",
+        "kreativitas",
+        "kemandirian",
+        "komunikasi",
+        "kesehatan",
+        "kolaborasi",
+        "penalaran kritis"
+      ]
+    },
+    {
+      "id": "BING.pedagogy.framework",
+      "id_node": "BING.pedagogy.framework",
+      "type": "pedagogy_framework",
+      "topic": "Empat komponen kerangka pembelajaran mendalam",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Perencanaan Pembelajaran Mendalam",
+      "source_page": "76-80; 87",
+      "source_text": "Kerangka pembelajaran mendalam mengintegrasikan praktik pedagogis, kemitraan pembelajaran, lingkungan pembelajaran dan pemanfaatan digital/teknologi.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "praktik pedagogis",
+        "kemitraan pembelajaran",
+        "lingkungan pembelajaran",
+        "pemanfaatan digital"
+      ]
+    },
+    {
+      "id": "BING.operations.atp",
+      "id_node": "BING.operations.atp",
+      "type": "planning_rule",
+      "topic": "Logika penyusunan ATP",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Penyusunan Alur Tujuan Pembelajaran",
+      "source_page": "86-87",
+      "source_text": "CP adalah kompetensi akhir fase. Tujuan pembelajaran dikembangkan dari CP, kemudian tujuan-tujuan tersebut diurutkan menjadi ATP. ATP adalah tujuan pembelajaran yang diurutkan, bukan turunan atau rincian dari tujuan pembelajaran. Alternatif perumusan TP: langsung dari CP; menganalisis kompetensi dan lingkup materi; atau lintas elemen. Panduan menggunakan analisis kompetensi-lingkup materi dan lintas elemen. Pengurutan dapat konkret→abstrak, mudah→sulit, deduktif, hirarki, prosedural atau scaffolding.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "ATP",
+        "TP",
+        "CP",
+        "scaffolding",
+        "konkret-abstrak",
+        "mudah-sulit",
+        "lintas elemen"
+      ]
+    },
+    {
+      "id": "BING.operations.element-order",
+      "id_node": "BING.operations.element-order",
+      "type": "planning_rule",
+      "topic": "Nomor elemen bukan urutan pembelajaran",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Capaian Pembelajaran — Refleksi Pendidik",
+      "source_page": "30",
+      "source_text": "Penomoran elemen CP merupakan penomoran regulasi, bukan urutan pembelajaran. Penyusunan ATP disesuaikan dengan karakteristik mata pelajaran dan tidak harus mengikuti urutan elemen.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "ATP",
+        "elemen",
+        "urutan pembelajaran"
+      ]
+    },
+    {
+      "id": "BING.operations.planning-cycle",
+      "id_node": "BING.operations.planning-cycle",
+      "type": "planning_rule",
+      "topic": "Siklus perencanaan pembelajaran",
+      "phase": [
+        "B",
+        "C",
+        "D",
+        "E",
+        "F"
+      ],
+      "source_section": "Penerapan Perencanaan Pembelajaran Mendalam",
+      "source_page": "87",
+      "source_text": "Perencanaan: identifikasi kesiapan murid, karakteristik materi dan dimensi profil lulusan → desain pembelajaran dengan tujuan pembelajaran dan kerangka pembelajaran → pengalaman belajar memahami, mengaplikasi, merefleksi → asesmen awal, proses dan akhir.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "perencanaan",
+        "identifikasi",
+        "desain pembelajaran",
+        "asesmen awal",
+        "asesmen proses",
+        "asesmen akhir"
+      ]
+    },
+    {
+      "id": "BING.assessment.integrated",
+      "id_node": "BING.assessment.integrated",
+      "type": "assessment",
+      "topic": "Integrated Assessment Bahasa Inggris",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial; Contoh Perencanaan Pembelajaran",
+      "source_page": "51; 60; 61",
+      "source_text": "Asesmen pembelajaran bahasa dapat dilakukan secara bersama-sama (Integrated Assessment), baik lisan maupun tulisan, selaras dengan seluruh elemen. Asesmen penunjang terkait gramatika, unsur kebahasaan, kosakata atau ekspresi disesuaikan dengan tipe teks.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "integrated assessment",
+        "lisan",
+        "tulisan",
+        "gramatika",
+        "kosakata",
+        "ekspresi"
+      ]
+    },
+    {
+      "id": "BING.assessment.formative",
+      "id_node": "BING.assessment.formative",
+      "type": "assessment",
+      "topic": "Asesmen formatif",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial; Perencanaan Pembelajaran Mendalam",
+      "source_page": "51-53; 60-62; 87-94",
+      "source_text": "Asesmen formatif dilakukan selama proses pembelajaran, termasuk pemahaman teks, analisis struktur dan unsur kebahasaan, produksi teks, presentasi lisan, observasi proses, diskusi dan respons murid.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "asesmen formatif",
+        "struktur teks",
+        "unsur kebahasaan",
+        "presentasi",
+        "observasi"
+      ]
+    },
+    {
+      "id": "BING.assessment.summative",
+      "id_node": "BING.assessment.summative",
+      "type": "assessment",
+      "topic": "Asesmen sumatif",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Pemetaan Materi Esensial; Contoh Perencanaan",
+      "source_page": "60; 88-94",
+      "source_text": "Asesmen sumatif dilakukan pada akhir pembelajaran sesuai tujuan pembelajaran, termasuk hasil tulisan/produk pada tahap Independent Construction of the Text dan performa komunikasi.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "asesmen sumatif",
+        "ICoT",
+        "produk",
+        "performa"
+      ]
+    },
+    {
+      "id": "BING.term.cefr",
+      "id_node": "BING.term.cefr",
+      "type": "term",
+      "topic": "CEFR",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Common European Framework of Reference for Languages; kerangka acuan kemampuan berbahasa yang digunakan sebagai rujukan level kemampuan Bahasa Inggris.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "cefr",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.genre-based",
+      "id_node": "BING.term.genre-based",
+      "type": "term",
+      "topic": "Genre-Based Approach",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Pendekatan pengajaran Bahasa Inggris yang berfokus pada teks dan siklus pembelajaran BKoF, MoT, JCoT, dan ICoT.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "genre-based approach",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.multimodal",
+      "id_node": "BING.term.multimodal",
+      "type": "term",
+      "topic": "Multimodal",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Teks atau komunikasi yang memadukan lebih dari satu moda seperti verbal, visual dan audio.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "multimodal",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.BKoF",
+      "id_node": "BING.term.BKoF",
+      "type": "term",
+      "topic": "Building Knowledge of the Field (BKoF)",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Tahap membangun pengetahuan atau latar belakang pengetahuan murid terhadap topik yang akan ditulis atau dibicarakan sekaligus membangun konteks budaya teks.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "building knowledge of the field (bkof)",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.MoT",
+      "id_node": "BING.term.MoT",
+      "type": "term",
+      "topic": "Modelling of the Text (MoT)",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Tahap pendidik memberikan model/contoh teks sebagai acuan murid menghasilkan karya lisan atau tulisan.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "modelling of the text (mot)",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.JCoT",
+      "id_node": "BING.term.JCoT",
+      "type": "term",
+      "topic": "Joint Construction of the Text (JCoT)",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Tahap pendidik membimbing murid dan bersama-sama memproduksi teks.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "joint construction of the text (jcot)",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.ICoT",
+      "id_node": "BING.term.ICoT",
+      "type": "term",
+      "topic": "Independent Construction of the Text (ICoT)",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Tahap murid memproduksi teks lisan dan tulisan secara mandiri.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "independent construction of the text (icot)",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.descriptive",
+      "id_node": "BING.term.descriptive",
+      "type": "term",
+      "topic": "Descriptive Text",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Teks yang ditujukan untuk menggambarkan atau menjelaskan sesuatu secara detail dan mendalam.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "descriptive text",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.recount",
+      "id_node": "BING.term.recount",
+      "type": "term",
+      "topic": "Recount Text",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Teks yang bertujuan menceritakan kembali kejadian atau pengalaman yang sudah lampau.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "recount text",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.procedure",
+      "id_node": "BING.term.procedure",
+      "type": "term",
+      "topic": "Procedure Text",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Teks yang bertujuan memberikan petunjuk atau langkah-langkah sistematis untuk melakukan sesuatu agar mencapai tujuan tertentu secara tepat.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "procedure text",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.social-function",
+      "id_node": "BING.term.social-function",
+      "type": "term",
+      "topic": "Social Function",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Tujuan/fungsi sosial komunikasi yang menjadi pertimbangan dalam penggunaan dan produksi teks sesuai konteks, tujuan dan target pembaca/pemirsa.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "social function",
+        "terminologi"
+      ]
+    },
+    {
+      "id": "BING.term.scaffolding",
+      "id_node": "BING.term.scaffolding",
+      "type": "term",
+      "topic": "Scaffolding",
+      "phase": [
+        "D",
+        "E"
+      ],
+      "source_section": "Glosarium; Capaian Pembelajaran",
+      "source_page": "[Data Tidak Tersedia]",
+      "source_text": "Prinsip membangun jembatan pemahaman; pendidik mengajarkan cara melakukan sesuatu dan memberikan kesempatan murid untuk mempraktikkannya.",
+      "dependencies": [],
+      "retrieval_tags": [
+        "glosarium",
+        "scaffolding",
+        "terminologi"
+      ]
+    }
+  ]
+}

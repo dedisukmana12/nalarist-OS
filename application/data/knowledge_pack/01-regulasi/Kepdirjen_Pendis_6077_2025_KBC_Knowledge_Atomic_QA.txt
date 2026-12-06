@@ -1,0 +1,30 @@
+{
+  "qa_id": "QA-KBC-6077-2025",
+  "document": "Keputusan Direktur Jenderal Pendidikan Islam Nomor 6077 Tahun 2025 tentang Panduan Kurikulum Berbasis Cinta",
+  "source_file": "pendis 6077 Panduan Kurikulum Berbasis Cinta 2025.pdf",
+  "source_pages": 59,
+  "processing_scope": "Pages 1-59",
+  "atom_count": 192,
+  "relation_count": 21,
+  "table_count": 1,
+  "knowledge_type_distribution": {
+    "SOURCE_FACT": 192,
+    "DERIVED_RELATION": 21
+  },
+  "audit": {
+    "source_test": "PASS — setiap atom memiliki source.document_title, document_number, year, page dan source_text.",
+    "context_test": "PASS — atom statements dibatasi pada isi dokumen; tidak ditambahkan kebijakan eksternal.",
+    "normative_test": "PASS_WITH_CAVEAT — normative_force digunakan sebagai klasifikasi struktural; panduan sendiri menyatakan sebagian isi/indikator adalah contoh dan bukan ketentuan mutlak.",
+    "scope_test": "PASS — scope pendidikan diisi hanya ketika eksplisit; field kosong dipertahankan bila sumber tidak menetapkan.",
+    "quantity_test": "PASS — rentang/tanggal/angka yang eksplisit dipertahankan; tidak dilakukan konversi.",
+    "exception_test": "PASS — fleksibilitas dan status contoh dicatat pada atom KBC-033/KBC-034.",
+    "inference_test": "PASS_WITH_LIMITATION — relations diberi label DERIVED_RELATION dan hanya dibuat untuk hubungan struktural yang dapat ditelusuri dari sumber."
+  },
+  "known_limitations": [
+    "Nomor pasal/ayat tidak tersedia untuk sebagian besar isi panduan; field section/item/letter digunakan bila lokasi eksplisit tersedia.",
+    "Beberapa bagian dokumen bersifat konseptual/teoretis, sehingga normative_force tidak berarti ketentuan hukum yang mengikat.",
+    "OCR pada beberapa istilah di PDF tampak memiliki kesalahan tipografis; source_text mengikuti hasil parsing yang tersedia dan tidak dikoreksi diam-diam.",
+    "Daftar pustaka tidak diatomisasi menjadi klaim substantif karena berfungsi sebagai referensi, bukan isi normatif utama.",
+    "Atomisasi ini merupakan Knowledge Atomic berbasis sumber, bukan harmonisasi dengan regulasi lain."
+  ]
+}

@@ -1,0 +1,93 @@
+PERMENDIKDASMEN NO. 13 TAHUN 2025 — KNOWLEDGE ATOMIC QA
+======================================================================
+PDF pages processed: 75
+Prose/clause atoms: 858
+Table rows atomized: 636
+Tables detected: 66
+Total atoms: 1494
+All pages have extractable text: True
+Duplicate atom IDs: False
+Semantic inference: NOT PERFORMED
+External sources: NOT USED
+
+PAGE-BY-PAGE COUNTS
+Page 01:   4 prose/clause atoms,  1778 extracted characters
+Page 02:  10 prose/clause atoms,  2318 extracted characters
+Page 03:  18 prose/clause atoms,  1859 extracted characters
+Page 04:  12 prose/clause atoms,  1615 extracted characters
+Page 05:  10 prose/clause atoms,  1827 extracted characters
+Page 06:   5 prose/clause atoms,   606 extracted characters
+Page 07:  12 prose/clause atoms,  2446 extracted characters
+Page 08:  22 prose/clause atoms,  3161 extracted characters
+Page 09:  23 prose/clause atoms,  3502 extracted characters
+Page 10:  19 prose/clause atoms,  3303 extracted characters
+Page 11:  20 prose/clause atoms,  3224 extracted characters
+Page 12:  17 prose/clause atoms,  3180 extracted characters
+Page 13:  24 prose/clause atoms,  2942 extracted characters
+Page 14:  14 prose/clause atoms,  2180 extracted characters
+Page 15:   9 prose/clause atoms,  1923 extracted characters
+Page 16:   8 prose/clause atoms,  1287 extracted characters
+Page 17:   8 prose/clause atoms,  1287 extracted characters
+Page 18:   8 prose/clause atoms,  1295 extracted characters
+Page 19:   5 prose/clause atoms,   959 extracted characters
+Page 20:   8 prose/clause atoms,  1316 extracted characters
+Page 21:  14 prose/clause atoms,  2011 extracted characters
+Page 22:   5 prose/clause atoms,  1494 extracted characters
+Page 23:  12 prose/clause atoms,  1556 extracted characters
+Page 24:   9 prose/clause atoms,   954 extracted characters
+Page 25:  16 prose/clause atoms,  2434 extracted characters
+Page 26:   6 prose/clause atoms,  1488 extracted characters
+Page 27:  15 prose/clause atoms,  2042 extracted characters
+Page 28:   7 prose/clause atoms,  1715 extracted characters
+Page 29:   5 prose/clause atoms,   693 extracted characters
+Page 30:   4 prose/clause atoms,  1700 extracted characters
+Page 31:   5 prose/clause atoms,   760 extracted characters
+Page 32:   5 prose/clause atoms,  1792 extracted characters
+Page 33:  21 prose/clause atoms,  2402 extracted characters
+Page 34:   5 prose/clause atoms,  1007 extracted characters
+Page 35:   4 prose/clause atoms,  1613 extracted characters
+Page 36:   3 prose/clause atoms,  1331 extracted characters
+Page 37:   3 prose/clause atoms,  1398 extracted characters
+Page 38:   1 prose/clause atoms,  1194 extracted characters
+Page 39:  10 prose/clause atoms,  2130 extracted characters
+Page 40:  20 prose/clause atoms,  2035 extracted characters
+Page 41:  11 prose/clause atoms,   904 extracted characters
+Page 42:   6 prose/clause atoms,  1305 extracted characters
+Page 43:  10 prose/clause atoms,  1112 extracted characters
+Page 44:   9 prose/clause atoms,  1017 extracted characters
+Page 45:   7 prose/clause atoms,  1309 extracted characters
+Page 46:  11 prose/clause atoms,   923 extracted characters
+Page 47:   4 prose/clause atoms,  1330 extracted characters
+Page 48:  12 prose/clause atoms,  1164 extracted characters
+Page 49:   8 prose/clause atoms,  1158 extracted characters
+Page 50:  27 prose/clause atoms,   930 extracted characters
+Page 51:   5 prose/clause atoms,  1553 extracted characters
+Page 52:  21 prose/clause atoms,   945 extracted characters
+Page 53:  12 prose/clause atoms,   798 extracted characters
+Page 54:   4 prose/clause atoms,  1651 extracted characters
+Page 55:  26 prose/clause atoms,   637 extracted characters
+Page 56:   8 prose/clause atoms,  1476 extracted characters
+Page 57:  11 prose/clause atoms,  1152 extracted characters
+Page 58:  24 prose/clause atoms,   922 extracted characters
+Page 59:   4 prose/clause atoms,  1631 extracted characters
+Page 60:  27 prose/clause atoms,   936 extracted characters
+Page 61:   7 prose/clause atoms,  1405 extracted characters
+Page 62:   6 prose/clause atoms,   866 extracted characters
+Page 63:  27 prose/clause atoms,   928 extracted characters
+Page 64:   7 prose/clause atoms,  2130 extracted characters
+Page 65:  27 prose/clause atoms,  2813 extracted characters
+Page 66:  12 prose/clause atoms,  2622 extracted characters
+Page 67:   1 prose/clause atoms,   999 extracted characters
+Page 68:   2 prose/clause atoms,  1142 extracted characters
+Page 69:   2 prose/clause atoms,   857 extracted characters
+Page 70:   5 prose/clause atoms,  1499 extracted characters
+Page 71:  15 prose/clause atoms,  1020 extracted characters
+Page 72:  14 prose/clause atoms,  2231 extracted characters
+Page 73:  22 prose/clause atoms,  2827 extracted characters
+Page 74:  24 prose/clause atoms,  2475 extracted characters
+Page 75:  14 prose/clause atoms,  1496 extracted characters
+
+IMPORTANT QA LIMITATIONS
+- Source-preserving atomization is complete for all 75 PDF pages.
+- Complex merged-cell tables should receive a visual audit before high-stakes automated use.
+- No external knowledge or inferred legal interpretation was added.

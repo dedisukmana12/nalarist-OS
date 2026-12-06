@@ -1,0 +1,249 @@
+metadata:
+  id: BOS-011
+  name: Output Format
+  version: 1.0.0
+  status: production
+
+description: >
+  Dokumen ini mendefinisikan standar keluaran seluruh
+  generator Bootcamp Matematika.
+  Seluruh output harus memiliki struktur yang seragam,
+  mudah dibaca, lengkap, dan memiliki keterlacakan
+  terhadap CP, TP, ATP, serta Node.
+
+objective:
+
+  - menyeragamkan seluruh output
+  - menjaga konsistensi format
+  - memudahkan pembacaan
+  - memudahkan audit
+  - memudahkan konversi ke berbagai format dokumen
+
+general_rules:
+
+  language: Bahasa Indonesia
+
+  style:
+
+    - sederhana
+    - jelas
+    - komunikatif
+    - sistematis
+
+  terminology:
+
+    consistent: true
+
+  numbering:
+
+    hierarchical: true
+
+output_sequence:
+
+  - document_information
+  - curriculum_reference
+  - bootcamp_profile
+  - learning_path
+  - fractal_map
+  - learning_levels
+  - node_details
+  - assessment
+  - reflection
+  - mastery_summary
+  - audit_summary
+
+document_information:
+
+  required:
+
+    - document_title
+    - document_version
+    - generated_date
+    - generator_name
+
+curriculum_reference:
+
+  required:
+
+    - cp_reference
+    - cp_title
+
+    - tp_reference
+    - tp_title
+
+    - atp_reference
+    - atp_title
+
+bootcamp_profile:
+
+  required:
+
+    - bootcamp_name
+    - target_student
+    - estimated_duration
+    - prerequisite
+    - expected_outcome
+
+learning_path:
+
+  required:
+
+    - learning_flow
+    - progression
+    - mastery_requirement
+
+fractal_map:
+
+  required:
+
+    - level_structure
+    - node_structure
+    - node_connection
+
+learning_levels:
+
+  every_level_requires:
+
+    - level_name
+    - objective
+    - estimated_duration
+    - node_list
+
+node_details:
+
+  every_node_requires:
+
+    - node_identity
+    - objective
+    - prerequisite
+    - explanation
+    - analogy
+    - visualization
+    - demonstration
+    - guided_practice
+    - independent_practice
+    - misconception
+    - reflection
+    - mastery_check
+
+assessment:
+
+  required:
+
+    - diagnostic
+    - formative
+    - mastery
+    - enrichment
+
+mastery_summary:
+
+  required:
+
+    - mastery_status
+    - completed_nodes
+    - remaining_nodes
+    - recommendation
+
+audit_summary:
+
+  required:
+
+    - ssot_status
+    - curriculum_status
+    - traceability_status
+    - quality_status
+    - validation_status
+
+output_format:
+
+  supported:
+
+    - markdown
+    - yaml
+    - json
+    - html
+    - docx
+    - pdf
+    - pptx
+
+markdown_rules:
+
+  headings:
+
+    - H1
+    - H2
+    - H3
+
+  lists:
+
+    - ordered
+    - unordered
+
+  tables:
+
+    enabled: true
+
+  code_blocks:
+
+    enabled: true
+
+visual_rules:
+
+  use_when_needed:
+
+    - table
+    - flowchart
+    - tree
+    - timeline
+    - matrix
+
+content_quality:
+
+  every_output_must:
+
+    - mudah_dipahami
+    - konsisten
+    - bebas_duplikasi
+    - lengkap
+    - sesuai_ssot
+
+prohibited:
+
+  - istilah_tidak_konsisten
+  - bagian_wajib_hilang
+  - referensi_kurikulum_hilang
+  - output_tidak_terstruktur
+  - format_berbeda_tanpa_alasan
+
+validation:
+
+  verify:
+
+    - document_information_complete
+    - curriculum_reference_complete
+    - bootcamp_profile_complete
+    - learning_path_complete
+    - fractal_map_complete
+    - node_complete
+    - assessment_complete
+    - mastery_complete
+    - audit_complete
+
+success_indicator:
+
+  teacher:
+
+    - mudah_dibaca
+    - mudah_dicetak
+    - mudah_digunakan
+
+  student:
+
+    - mudah_diikuti
+    - mudah_dipahami
+
+  ai:
+
+    - output_seragam
+    - output_konsisten
+    - output_siap_produksi

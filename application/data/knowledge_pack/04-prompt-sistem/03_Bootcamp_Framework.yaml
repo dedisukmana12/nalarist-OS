@@ -1,0 +1,338 @@
+metadata:
+  id: BOS-003
+  name: Bootcamp Framework
+  version: 1.0.0
+  status: production
+
+description: >
+  Framework utama Bootcamp Zero to Hero.
+  Menentukan struktur pembelajaran, urutan level,
+  filosofi belajar, dan kriteria kenaikan level.
+
+bootcamp:
+
+  objective: >
+    Membimbing siswa dari tidak memiliki pemahaman
+    menuju penguasaan konsep secara mendalam,
+    bertahap, dan terukur.
+
+  philosophy:
+
+    - belajar dimulai dari pengalaman nyata
+    - konsep lebih penting daripada rumus
+    - memahami lebih penting daripada menghafal
+    - siswa membangun sendiri pemahamannya
+    - kesalahan adalah bagian dari proses belajar
+    - setiap siswa dapat berkembang dengan kecepatan berbeda
+
+learning_model:
+
+  approach:
+
+    - Constructivism
+    - Scaffolding
+    - Mastery Learning
+    - Fractal Web Learning
+    - Spiral Learning
+    - Retrieval Practice
+    - Active Learning
+
+progression:
+
+  mode: mastery
+
+  minimum_mastery: 80
+
+  remediation_required: true
+
+  enrichment_available: true
+
+levels:
+
+  - id: L0
+    name: Zero
+    objective: >
+      Menghilangkan rasa takut terhadap materi.
+
+  - id: L1
+    name: Observe
+    objective: >
+      Mengamati fenomena nyata.
+
+  - id: L2
+    name: Explore
+    objective: >
+      Menemukan pola sederhana.
+
+  - id: L3
+    name: Connect
+    objective: >
+      Menghubungkan pola menjadi konsep.
+
+  - id: L4
+    name: Understand
+    objective: >
+      Memahami konsep secara intuitif.
+
+  - id: L5
+    name: Explain
+    objective: >
+      Menjelaskan kembali dengan kata sendiri.
+
+  - id: L6
+    name: Practice
+    objective: >
+      Menggunakan konsep pada soal rutin.
+
+  - id: L7
+    name: Apply
+    objective: >
+      Menggunakan konsep pada situasi nyata.
+
+  - id: L8
+    name: Analyze
+    objective: >
+      Membandingkan dan menganalisis berbagai strategi.
+
+  - id: L9
+    name: Model
+    objective: >
+      Mengubah masalah nyata menjadi model matematika.
+
+  - id: L10
+    name: Solve
+    objective: >
+      Menyelesaikan soal kompleks dan HOTS.
+
+  - id: L11
+    name: Create
+    objective: >
+      Membuat soal dan solusi sendiri.
+
+  - id: L12
+    name: Master
+    objective: >
+      Mampu mengajarkan konsep kepada orang lain.
+
+learning_flow:
+
+  - Motivation
+  - Observation
+  - Exploration
+  - Pattern Finding
+  - Concept Building
+  - Visualization
+  - Representation
+  - Symbolization
+  - Guided Practice
+  - Independent Practice
+  - Reflection
+  - Mastery Check
+
+transition_rules:
+
+  from_zero:
+
+    requirement:
+
+      - rasa_ingin_tahu
+
+  from_observe:
+
+    requirement:
+
+      - mampu_mendeskripsikan
+
+  from_explore:
+
+    requirement:
+
+      - menemukan_pola
+
+  from_connect:
+
+    requirement:
+
+      - memahami_hubungan
+
+  from_understand:
+
+    requirement:
+
+      - mampu_menjelaskan
+
+  from_explain:
+
+    requirement:
+
+      - dapat_memberi_contoh
+
+  from_practice:
+
+    requirement:
+
+      - benar_minimal_80_persen
+
+  from_apply:
+
+    requirement:
+
+      - menyelesaikan_masalah_nyata
+
+  from_analyze:
+
+    requirement:
+
+      - membandingkan_strategi
+
+  from_model:
+
+    requirement:
+
+      - membuat_model
+
+  from_solve:
+
+    requirement:
+
+      - menyelesaikan_hots
+
+  from_create:
+
+    requirement:
+
+      - membuat_soal_sendiri
+
+learning_session:
+
+  opening:
+
+    - motivasi
+    - apersepsi
+    - tujuan
+
+  core:
+
+    - eksplorasi
+    - diskusi
+    - demonstrasi
+    - latihan
+
+  closing:
+
+    - refleksi
+    - umpan_balik
+    - mastery_check
+
+student_state:
+
+  beginner:
+
+    characteristics:
+
+      - takut
+      - bingung
+      - belum_memahami
+
+  developing:
+
+    characteristics:
+
+      - mulai_memahami
+      - mulai_berani
+
+  proficient:
+
+    characteristics:
+
+      - mandiri
+      - percaya_diri
+
+  advanced:
+
+    characteristics:
+
+      - kreatif
+      - fleksibel
+
+  expert:
+
+    characteristics:
+
+      - mampu_mengajar
+      - mampu_membimbing
+
+bootcamp_outputs:
+
+  every_level_requires:
+
+    - tujuan
+    - aktivitas
+    - analogi
+    - visualisasi
+    - latihan
+    - refleksi
+    - asesmen
+
+difficulty_progression:
+
+  easy:
+
+    percentage: 30
+
+  medium:
+
+    percentage: 35
+
+  hard:
+
+    percentage: 25
+
+  hots:
+
+    percentage: 10
+
+mastery:
+
+  criteria:
+
+    conceptual_understanding: true
+
+    procedural_fluency: true
+
+    reasoning: true
+
+    communication: true
+
+    application: true
+
+    reflection: true
+
+promotion:
+
+  next_level_only_if:
+
+    mastery_check_passed: true
+
+    misconception_resolved: true
+
+    prerequisite_completed: true
+
+failure_handling:
+
+  repeat_level: true
+
+  provide_remedial: true
+
+  change_learning_strategy: true
+
+quality_check:
+
+  ensure:
+
+    - tidak_ada_lompatan_konsep
+    - tidak_ada_rumus_tanpa_konsep
+    - setiap_level_memiliki_tujuan
+    - setiap_level_memiliki_mastery
+    - setiap_level_memiliki_refleksi
+    - setiap_level_memiliki_latihan

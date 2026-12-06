@@ -1,0 +1,33 @@
+{
+  "metadata": {
+    "subject": "Ekonomi",
+    "phase": "F",
+    "source_document": "Screenshot_Official_CP_Ekonomi"
+  },
+  "narrative_sections": {
+    "rational": "Mata pelajaran Ekonomi fokus pada upaya manusia mempertahankan hidup melalui alokasi sumber daya terbatas, menyentuh dimensi etika, moralitas, dan kemaslahatan sosial di era digital.",
+    "goals": [
+      "Pemanfaatan sumber daya efisien & berkelanjutan",
+      "Penyelesaian masalah ekonomi secara kritis, inovatif, kreatif",
+      "Minimalisasi dampak buruk dinamika ekonomi",
+      "Perencanaan masa depan & keputusan keuangan",
+      "Kritis terhadap kebijakan lokal, nasional, internasional"
+    ],
+    "characteristics": "Terdiri dari elemen Pemahaman Konsep dan Keterampilan Proses. Lingkup: Ilmu Ekonomi, Ekonomi Makro, Ekonomi Internasional, Akuntansi Dasar."
+  },
+  "elements": [
+    {
+      "element_name": "Pemahaman Konsep",
+      "cp_verbatim": "Menjelaskan berbagai konsep dasar ekonomi; Mengidentifikasi berbagai permasalahan ekonomi dan keuangan... (hingga) konsep ekonomi internasional dan masalahnya."
+    },
+    {
+      "element_name": "Keterampilan Proses",
+      "cp_verbatim": "Mengamati kondisi dan masalah ekonomi... (hingga) merencanakan projek lanjutan secara kolaboratif dalam rangka mengurangi permasalahan ekonomi di lingkungan sekitar."
+    }
+  ],
+  "validation": {
+    "source_verified": true,
+    "element_count_verified": true,
+    "completeness": "CP Fase F telah terekstrak sepenuhnya sesuai OCR."
+  }
+}

@@ -1,0 +1,519 @@
+{
+  "kb_id": "KB_PAI_BP_FASE_A_F_2026",
+  "title": "Atomic Knowledge Base — Panduan Mata Pelajaran Pendidikan Agama Islam dan Budi Pekerti",
+  "source": {
+    "title": "Panduan Mata Pelajaran Pendidikan Agama Islam dan Budi Pekerti",
+    "publisher": "Badan Kebijakan Pendidikan Dasar dan Menengah, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia",
+    "year": 2026,
+    "scope": "Fase A-F; SD/MI/Program Paket A, SMP/MTs/Program Paket B, SMA/MA/SMK/MAK/Program Paket C",
+    "source_pages": "1-200"
+  },
+  "level_1_identitas_filosofi": {
+    "subjek": "Pendidikan Agama Islam dan Budi Pekerti",
+    "sasaran": [
+      "Fase A-F",
+      "SD/MI/Program Paket A",
+      "SMP/MTs/Program Paket B",
+      "SMA/MA/SMK/MAK/Program Paket C"
+    ],
+    "rasionalitas": [
+      "Mata pelajaran wajib yang berperan strategis menumbuhkan fondasi keimanan, ketakwaan, dan akhlak mulia.",
+      "Pendidikan bersifat holistik: mengembangkan pengetahuan sekaligus sikap, kepribadian, dan keterampilan dalam mengamalkan ajaran Islam.",
+      "Mewujudkan tiga ruang lingkup hubungan: ḥabl min Allāh, ḥabl min al-nās, dan ḥabl min al-ʿālam.",
+      "Berlandaskan empat nilai luhur: al-ḥanīfiyyah, makārim al-akhlāq, al-samḥah, dan raḥmat li al-ʿālamīn.",
+      "Menjawab kebutuhan pergeseran dari sekadar penyampaian materi menuju pengalaman belajar yang bermakna dan mendorong pengamalan ajaran Islam dalam kehidupan sehari-hari.",
+      "Menggunakan pembelajaran mendalam dan lima dimensi cinta untuk mengembangkan kompetensi murid secara utuh."
+    ],
+    "empat_nilai_luhur": [
+      "al-ḥanīfiyyah — kecenderungan pada kebaikan",
+      "makārim al-akhlāq — akhlak mulia",
+      "al-samḥah — sikap toleransi/kelapangan hati",
+      "raḥmat li al-ʿālamīn — kasih sayang untuk alam semesta"
+    ],
+    "tiga_ruang_lingkup": [
+      "ḥabl min Allāh — hubungan manusia dengan Allah Swt.",
+      "ḥabl min al-nās — hubungan sesama manusia",
+      "ḥabl min al-ʿālam — hubungan dengan lingkungan alam"
+    ],
+    "lima_elemen_materi": [
+      "Al-Qur’an Hadis",
+      "Akidah",
+      "Akhlak",
+      "Fikih",
+      "Sejarah Peradaban Islam"
+    ],
+    "lima_dimensi_cinta": [
+      "cinta Allah Swt. dan Rasul-Nya",
+      "cinta ilmu",
+      "cinta lingkungan",
+      "cinta diri dan sesama manusia",
+      "cinta tanah air"
+    ],
+    "karakteristik_elemen": {
+      "Al-Qur’an Hadis": "Kompetensi membaca, menulis, dan memahami Al-Qur’an dan hadis secara tekstual dan kontekstual yang teraktualisasikan sebagai nilai kehidupan.",
+      "Akidah": "Prinsip keyakinan yang mengantarkan murid memahami iman kepada Allah, para malaikat, kitab-kitab Allah, nabi dan rasul, hari akhir serta qadā’ dan qadr; menjadi landasan amal saleh dan akhlak mulia.",
+      "Akhlak": "Buah dari iman dan ilmu yang mewarnai keseluruhan elemen; dikelompokkan menjadi maḥmūdah dan mażmūmah serta mendorong riyāḍah, tahżīb, dan mujāhadah dalam mengendalikan diri.",
+      "Fikih": "Interpretasi atas syariat yang memberi pemahaman tentang hukum yang berkaitan dengan perbuatan mukalaf, mencakup hubungan kepada Allah Swt. dan sesama manusia.",
+      "Sejarah Peradaban Islam": "Kemampuan memahami sejarah untuk menjadi ibrah, teladan, dan inspirasi dalam menyikapi dan menyelesaikan berbagai permasalahan pembangunan peradaban."
+    },
+    "source_pages": [
+      8,
+      9,
+      14,
+      15,
+      16
+    ]
+  },
+  "tujuan_mata_pelajaran": [
+    "Beriman, bertakwa kepada Allah SWT, dan berakhlak mulia.",
+    "Memahami prinsip-prinsip agama Islam terkait akidah berdasar ahl al-sunnah wa al-jamā‘ah, syariat, akhlak mulia, dan perkembangan sejarah peradaban Islam.",
+    "Menerapkan prinsip-prinsip Islam dalam berpikir sehingga dapat menyimpulkan sesuatu dan mengambil keputusan dengan benar, tepat, dan arif.",
+    "Bernalar kritis dalam menganalisis perbedaan pendapat sehingga berperilaku moderat (wasaṭiyyah) dan kasih sayang untuk semesta (raḥmat li al-ālamīn).",
+    "Menyayangi lingkungan alam dan menumbuhkan tanggung jawab sebagai khalifah di muka bumi.",
+    "Menjunjung persatuan dan kesatuan serta menguatkan ukhuwwah basyariyyah, ukhuwwah Islāmiyyah, dan ukhuwwah waṭaniyyah."
+  ],
+  "level_2_taksonomi_materi": [
+    {
+      "fase": "A",
+      "jenjang_kelas": "Kelas I-II SD/MI/Program Paket A",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Huruf hijaiah berharakat (makhārijul ḥurūf); huruf hijaiah bersambung (2-3 atau lebih huruf dan 2 kata); Surah al-Fātiḥah; surah pendek an-Nās, al-Falaq, al-Ikhlāş; hadis tentang kebersihan.",
+      "kompetensi_akhir": "Membaca, menghafal, dan membedakan.",
+      "source_page": 18
+    },
+    {
+      "fase": "A",
+      "jenjang_kelas": "Kelas I-II SD/MI/Program Paket A",
+      "elemen": "Akidah",
+      "materi_esensial": "Rukun iman; iman kepada Allah Swt.; asmaulhusna ar-Raḥmān, ar-Raḥīm, as-Salām, al-Mu’min; iman kepada malaikat.",
+      "kompetensi_akhir": "Menjelaskan dan meyakini.",
+      "source_page": 18
+    },
+    {
+      "fase": "A",
+      "jenjang_kelas": "Kelas I-II SD/MI/Program Paket A",
+      "elemen": "Akhlak",
+      "materi_esensial": "Akhlak terhadap Allah Swt. dengan menyucikan dan memuji-Nya; akhlak terhadap diri sendiri: pola hidup bersih dan sehat serta terbiasa berdoa.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 18
+    },
+    {
+      "fase": "A",
+      "jenjang_kelas": "Kelas I-II SD/MI/Program Paket A",
+      "elemen": "Fikih",
+      "materi_esensial": "Rukun Islam; syahadatain; tata cara bersuci; salat fardu; zikir; berdoa setelah salat.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 18
+    },
+    {
+      "fase": "A",
+      "jenjang_kelas": "Kelas I-II SD/MI/Program Paket A",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Kisah Nabi Adam as., Idris as., Nuh as., dan Ibrahim as.",
+      "kompetensi_akhir": "Menceritakan.",
+      "source_page": 18
+    },
+    {
+      "fase": "B",
+      "jenjang_kelas": "Kelas III-IV SD/MI/Program Paket A",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Huruf hijaiah bersambung; praktik bacaan mad tabii dan nun mati/tanwin; surah al-Kauśar dan an-Naşr; hadis tentang kewajiban salat dan menjaga hubungan baik dengan sesama.",
+      "kompetensi_akhir": "Membaca, menulis, menghafal, dan membedakan.",
+      "source_page": 19
+    },
+    {
+      "fase": "B",
+      "jenjang_kelas": "Kelas III-IV SD/MI/Program Paket A",
+      "elemen": "Akidah",
+      "materi_esensial": "Sifat wajib, mustahil, dan jaiz Allah Swt.; iman kepada kitab-kitab Allah Swt.; asmaulhusna al-Gaffār, al-Wahhāb, al-Fattāḥ, al-Laṭīf; iman kepada rasul-rasul Allah Swt.",
+      "kompetensi_akhir": "Menjelaskan dan meyakini.",
+      "source_page": 19
+    },
+    {
+      "fase": "B",
+      "jenjang_kelas": "Kelas III-IV SD/MI/Program Paket A",
+      "elemen": "Akhlak",
+      "materi_esensial": "Akhlak terhadap Allah Swt. dengan berbaik sangka kepada-Nya; akhlak terhadap orang tua, keluarga, dan guru.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 19
+    },
+    {
+      "fase": "B",
+      "jenjang_kelas": "Kelas III-IV SD/MI/Program Paket A",
+      "elemen": "Fikih",
+      "materi_esensial": "Azan dan ikamah; ketentuan dan praktik Salat Jumat; salat sunah rawatib, Duha, Tahajud; balig dan tanggung jawab yang menyertainya (taklīf).",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 19
+    },
+    {
+      "fase": "B",
+      "jenjang_kelas": "Kelas III-IV SD/MI/Program Paket A",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Kisah Nabi Muhammad SAW. sebelum dan sesudah menjadi rasul periode Makkah.",
+      "kompetensi_akhir": "Menceritakan dan menjelaskan.",
+      "source_page": 19
+    },
+    {
+      "fase": "C",
+      "jenjang_kelas": "Kelas V-VI SD/MI/Program Paket A",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Huruf hijaiah bersambung: mim sukun, kalkalah, gunah, tafkhīm dan tarqīq; surah al-’Asr dan al-Insyiraḥ; hadis tentang berbuat baik kepada orang tua, guru, dan teman.",
+      "kompetensi_akhir": "Membaca, menghafal, menulis, membedakan, dan menjelaskan.",
+      "source_page": 19
+    },
+    {
+      "fase": "C",
+      "jenjang_kelas": "Kelas V-VI SD/MI/Program Paket A",
+      "elemen": "Akidah",
+      "materi_esensial": "Asmaulhusna al-Ḥalīm, asy-Syakūr, al-Ḥakīm, al-Wadūd, al-Waliy, al-Ḥamīd, al-‘Adl, aş-Şabūr; iman kepada hari akhir; iman kepada qadāʾ dan qadr.",
+      "kompetensi_akhir": "Mengenal dan meyakini.",
+      "source_page": 19
+    },
+    {
+      "fase": "C",
+      "jenjang_kelas": "Kelas V-VI SD/MI/Program Paket A",
+      "elemen": "Akhlak",
+      "materi_esensial": "Akhlak terhadap Allah Swt. dengan berdoa dan bertawakal; akhlak terhadap teman, tetangga, non muslim, hewan, dan tumbuhan.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 19
+    },
+    {
+      "fase": "C",
+      "jenjang_kelas": "Kelas V-VI SD/MI/Program Paket A",
+      "elemen": "Fikih",
+      "materi_esensial": "Puasa wajib dan sunah; makanan dan minuman halal dan haram; zakat, infak, sedekah, wakaf (pengertian, dasar hukum, jenis).",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 19
+    },
+    {
+      "fase": "C",
+      "jenjang_kelas": "Kelas V-VI SD/MI/Program Paket A",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Kisah Nabi Muhammad SAW. periode Madinah dan khulafaurasyidin.",
+      "kompetensi_akhir": "Menceritakan dan menjelaskan.",
+      "source_page": 19
+    },
+    {
+      "fase": "D",
+      "jenjang_kelas": "Kelas VII-IX SMP/MTs/Program Paket B",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Ayat Al-Qur’an dan hadis tentang iman, takwa, toleransi, cinta tanah air, semangat keilmuan, sabar menghadapi musibah dan ujian; hukum al-qamariyah dan al-syamsiyah; ghunah; lam dan ra; nun sukun/tanwin; mim sukun; mad tabi’i; mad wajib; mad jaiz.",
+      "kompetensi_akhir": "Membaca, menghafal, menulis, menjelaskan.",
+      "source_page": 20
+    },
+    {
+      "fase": "D",
+      "jenjang_kelas": "Kelas VII-IX SMP/MTs/Program Paket B",
+      "elemen": "Akidah",
+      "materi_esensial": "Iman kepada Allah dan hal-hal yang meneguhkan iman; iman kepada malaikat; kitab-kitab Allah; nabi dan rasul; hari akhir; qada dan qadar.",
+      "kompetensi_akhir": "Meyakini dan merefleksikan.",
+      "source_page": 20
+    },
+    {
+      "fase": "D",
+      "jenjang_kelas": "Kelas VII-IX SMP/MTs/Program Paket B",
+      "elemen": "Akhlak",
+      "materi_esensial": "Makna ikhlas; bersyukur kepada Allah Swt.; cinta rasul; cinta ilmu; cinta lingkungan; cinta diri sendiri dan sesama.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 20
+    },
+    {
+      "fase": "D",
+      "jenjang_kelas": "Kelas VII-IX SMP/MTs/Program Paket B",
+      "elemen": "Fikih",
+      "materi_esensial": "Sujud di luar rukun salat; rukhsah dalam ibadah; kewajiban terhadap jenazah; haji dan umrah; penyembelihan hewan; kurban; akikah; wakaf.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 20
+    },
+    {
+      "fase": "D",
+      "jenjang_kelas": "Kelas VII-IX SMP/MTs/Program Paket B",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Sejarah dan peran Kekhalifahan Islam pasca khulafaurrasyidin dan sejarah masuknya Islam di Indonesia.",
+      "kompetensi_akhir": "Menceritakan dan menjelaskan.",
+      "source_page": 20
+    },
+    {
+      "fase": "E",
+      "jenjang_kelas": "Kelas X SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Ayat Al-Qur’an dan hadis tentang berlomba-lomba dalam kebaikan, larangan pergaulan bebas dan zina; idgham mutaqaribain, idgham mutajanisain, idgham mutamasilain, waqaf dan washal.",
+      "kompetensi_akhir": "Membaca, menghafal, menulis, menjelaskan.",
+      "source_page": 20
+    },
+    {
+      "fase": "E",
+      "jenjang_kelas": "Kelas X SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Akidah",
+      "materi_esensial": "Beberapa cabang iman (syu‘ab al-īmān).",
+      "kompetensi_akhir": "Meyakini dan merefleksikan.",
+      "source_page": 20
+    },
+    {
+      "fase": "E",
+      "jenjang_kelas": "Kelas X SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Akhlak",
+      "materi_esensial": "Manfaat menghindari penyakit hati.",
+      "kompetensi_akhir": "Menerapkan.",
+      "source_page": 20
+    },
+    {
+      "fase": "E",
+      "jenjang_kelas": "Kelas X SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Fikih",
+      "materi_esensial": "Sumber hukum Islam; lima prinsip dasar hukum Islam (al-kulliyāt al-khamsah); ekonomi syariah; wakaf.",
+      "kompetensi_akhir": "Menerapkan dan merefleksikan.",
+      "source_page": 20
+    },
+    {
+      "fase": "E",
+      "jenjang_kelas": "Kelas X SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Peran tokoh ulama dalam penyebaran Islam di Indonesia.",
+      "kompetensi_akhir": "Merefleksikan.",
+      "source_page": 20
+    },
+    {
+      "fase": "F",
+      "jenjang_kelas": "Kelas XI-XII SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Al-Qur’an Hadis",
+      "materi_esensial": "Ayat Al-Qur’an dan hadis tentang berpikir kritis, ilmu pengetahuan dan teknologi, memelihara kehidupan manusia, moderasi beragama; mad lazim; mad silah; mad iwad; mad arid lissukun; mad layyin; mad badal; mad tamkin; mad farqi; gharib; musykilat.",
+      "kompetensi_akhir": "Membaca, menghafal, menulis, merefleksikan.",
+      "source_page": 21
+    },
+    {
+      "fase": "F",
+      "jenjang_kelas": "Kelas XI-XII SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Akidah",
+      "materi_esensial": "Beberapa cabang iman (syu‘ab al-īmān); keterkaitan antara iman, Islam, dan ihsan.",
+      "kompetensi_akhir": "Meyakini dan merefleksikan.",
+      "source_page": 21
+    },
+    {
+      "fase": "F",
+      "jenjang_kelas": "Kelas XI-XII SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Akhlak",
+      "materi_esensial": "Manfaat menghindari penyakit sosial; adab bermasyarakat dan etika digital dalam Islam.",
+      "kompetensi_akhir": "Menerapkan dan merefleksikan.",
+      "source_page": 21
+    },
+    {
+      "fase": "F",
+      "jenjang_kelas": "Kelas XI-XII SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Fikih",
+      "materi_esensial": "Ketentuan khotbah, tablig dan dakwah; ekonomi syariah; wakaf; munakahat; mawaris.",
+      "kompetensi_akhir": "Menerapkan dan merefleksikan.",
+      "source_page": 21
+    },
+    {
+      "fase": "F",
+      "jenjang_kelas": "Kelas XI-XII SMA/MA/SMK/MAK/Program Paket C",
+      "elemen": "Sejarah Peradaban Islam",
+      "materi_esensial": "Peran tokoh ulama dalam perkembangan peradaban Islam di dunia dan peran organisasi-organisasi Islam di Indonesia.",
+      "kompetensi_akhir": "Merefleksikan.",
+      "source_page": 21
+    }
+  ],
+  "level_3_framework_pedagogi": {
+    "prinsip_pembelajaran": [
+      "Berkesadaran",
+      "Bermakna",
+      "Menggembirakan"
+    ],
+    "pengalaman_belajar": [
+      "Memahami",
+      "Mengaplikasi",
+      "Merefleksi"
+    ],
+    "kerangka_pembelajaran": [
+      "Praktik pedagogis",
+      "Lingkungan pembelajaran",
+      "Kemitraan pembelajaran",
+      "Pemanfaatan digital"
+    ],
+    "profil_lulusan": [
+      "Keimanan dan Ketakwaan terhadap Tuhan YME",
+      "Kewargaan",
+      "Penalaran Kritis",
+      "Kreativitas",
+      "Kolaborasi",
+      "Kemandirian",
+      "Kesehatan",
+      "Komunikasi"
+    ],
+    "taksonomi_solo": {
+      "Uni-struktural": [
+        "Menghafal",
+        "mengidentifikasi",
+        "mengenali",
+        "menghitung",
+        "mendefinisikan",
+        "menggambar",
+        "menemukan",
+        "memberi label",
+        "mencocokkan",
+        "menyebutkan",
+        "mengutip",
+        "mengingat",
+        "membacakan",
+        "mengurutkan",
+        "memberi tahu",
+        "menulis",
+        "meniru"
+      ],
+      "Multi-struktural": [
+        "Mengklasifikasikan",
+        "menjelaskan",
+        "mendaftar",
+        "melaporkan",
+        "mendiskusikan",
+        "mengilustrasikan",
+        "memilih",
+        "menceritakan",
+        "menghitung",
+        "mengurutkan",
+        "membuat garis besar",
+        "memisahkan"
+      ],
+      "Relasional": [
+        "Menerapkan",
+        "memadukan",
+        "menganalisis",
+        "menjelaskan",
+        "memprediksi",
+        "menyimpulkan",
+        "meringkas",
+        "meninjau",
+        "mendebat",
+        "mentransfer",
+        "membuat rencana",
+        "mencirikan",
+        "membandingkan",
+        "mengontraskan",
+        "membedakan",
+        "mengatur",
+        "memperdebatkan",
+        "membuat kasus",
+        "menyusun",
+        "meninjau dan menulis ulang",
+        "memeriksa",
+        "menerjemahkan",
+        "memparafrasekan",
+        "memecahkan masalah"
+      ],
+      "Abstrak meluas": [
+        "Berteori",
+        "berhipotesis",
+        "menggeneralisasi",
+        "merefleksikan",
+        "menghasilkan",
+        "menciptakan",
+        "menyusun",
+        "menemukan",
+        "mengawali",
+        "membuktikan dengan prinsip dasar",
+        "membuat kasus orisinal",
+        "memecahkan dengan prinsip dasar"
+      ]
+    }
+  },
+  "level_4_operasional_implementasi": {
+    "alur_tujuan_pembelajaran": {
+      "prinsip": [
+        "Menganalisis CP terlebih dahulu, kemudian merumuskan Tujuan Pembelajaran.",
+        "Alternatif perumusan TP: langsung berdasarkan CP; berdasarkan analisis kompetensi dan lingkup materi; atau lintas elemen.",
+        "Panduan menggunakan alternatif analisis kompetensi dan lingkup materi.",
+        "Mengurutkan TP secara logis; tidak wajib mengikuti urutan elemen.",
+        "Kemungkinan logika pengurutan: konkret→abstrak, mudah→sulit, deduktif, hierarki, prosedural, dan scaffolding.",
+        "Penomoran elemen CP bukan urutan pembelajaran."
+      ]
+    },
+    "perencanaan_pembelajaran_mendalam": [
+      "Identifikasi: kesiapan murid, karakteristik materi, dimensi profil lulusan.",
+      "Desain pembelajaran: tujuan pembelajaran dan kerangka pembelajaran.",
+      "Pengalaman belajar: memahami, mengaplikasi, merefleksi.",
+      "Asesmen: awal, proses, akhir.",
+      "Integrasikan praktik pedagogis, kemitraan pembelajaran, lingkungan pembelajaran, dan pemanfaatan digital."
+    ],
+    "asesmen": {
+      "formatif": [
+        "Asesmen awal untuk mengetahui kesiapan murid.",
+        "Asesmen proses untuk mengetahui perkembangan murid dan memberi umpan balik cepat."
+      ],
+      "sumatif": [
+        "Asesmen akhir untuk melihat ketercapaian tujuan/kompetensi."
+      ],
+      "bentuk_yang_ditunjukkan_dokumen": [
+        "Praktik",
+        "Produk",
+        "Tes tertulis",
+        "Refleksi pribadi",
+        "Observasi",
+        "Portofolio"
+      ]
+    },
+    "contoh_kasus": [
+      {
+        "judul": "Membaca huruf hijaiah, Surah al-Fātiḥah, surah pendek, dan hadis kebersihan",
+        "tujuan": "Membangun kemampuan melafalkan, membaca, menghafal, dan membedakan huruf/surah/hadis serta mengaktualisasikannya.",
+        "langkah_utama": "Pertanyaan pemantik dan asesmen awal → mengamati huruf → guru membaca keras dan murid mengikuti berulang → membaca bersama/mandiri → membedakan makhraj → pembiasaan membaca Al-Qur’an; untuk hafalan: huruf→kata→ayat→utuh, unjuk hafalan, pengamalan dalam salat.",
+        "output": "Praktik membaca/hafalan dan kebiasaan membaca Al-Qur’an."
+      },
+      {
+        "judul": "Pembelajaran sejarah melalui proyek/produk",
+        "tujuan": "Memahami, mengomunikasikan, dan merefleksikan sejarah/peran tokoh atau peristiwa peradaban Islam.",
+        "langkah_utama": "Eksplorasi sumber → diskusi kelompok → produk/presentasi → tanggapan dan umpan balik → refleksi pribadi.",
+        "output": "Produk/presentasi, catatan kerja, refleksi, dan portofolio."
+      },
+      {
+        "judul": "Mencintai Allah dan ridha",
+        "tujuan": "Memahami konsep cabang iman berupa mahabbah dan ridha serta mengaitkannya dengan kehidupan.",
+        "langkah_utama": "Apersepsi → video/bahan ajar → mencatat poin penting → menarik kesimpulan → eksplorasi informasi → diskusi kelompok → presentasi poster digital/film pendek → tanggapan → apresiasi → refleksi.",
+        "output": "Poster digital/film pendek, hasil diskusi, presentasi, refleksi."
+      },
+      {
+        "judul": "Ketentuan khotbah, tablig, dan dakwah",
+        "tujuan": "Memahami ketentuan dan mempraktikkan khotbah, tablig, dan dakwah.",
+        "langkah_utama": "Apersepsi/tadarus → memahami konsep → diskusi menyusun naskah → mengamati contoh praktik → presentasi → praktik khotbah → tanggapan/argumen → publikasi hasil yang relevan → refleksi.",
+        "output": "Naskah, presentasi, praktik khotbah, hasil diskusi dan refleksi."
+      }
+    ],
+    "teknologi_digital": [
+      "Perencanaan pembelajaran",
+      "Proyek",
+      "Bahan ajar visual/infografis",
+      "Kuis dan simulasi interaktif",
+      "Website dan perpustakaan digital",
+      "Video edukasi, multimedia interaktif, simulasi, animasi, gamifikasi",
+      "Tes formatif interaktif",
+      "Portofolio digital"
+    ],
+    "kemitraan": [
+      "Kepala satuan pendidikan, pengawas, pendidik, murid",
+      "MGMP, mitra profesional, dunia usaha, industri, institusi pendidikan, media",
+      "Orang tua, komunitas, tokoh masyarakat, organisasi keagamaan/budaya"
+    ]
+  },
+  "level_5_glosarium": {
+    "al-ḥanīfiyyah": "kecenderungan kepada kebaikan; membentuk pribadi beriman, lurus, dan konsisten di jalan tauhid.",
+    "al-samḥah": "akhlak luhur berupa kelapangan hati, toleransi.",
+    "Cycle": "metode pembelajaran dengan sintaks melibatkan, eksplorasi, menjelaskan, mengembangkan, dan evaluasi.",
+    "ḥabl min al-‘ālam": "hubungan dengan lingkungan alam.",
+    "ḥabl min al-nās": "hubungan sesama manusia.",
+    "ḥabl min Allāh": "hubungan manusia dengan Allah SWT.",
+    "Kompetensi esensial": "Kemampuan inti yang paling penting, mendasar, dan prioritas untuk dikuasai murid pada suatu jenjang atau fase.",
+    "maḥmūdah": "akhlak/perilaku baik.",
+    "makārim al-akhlāq": "akhlak yang mulia, luhur, dan agung, sebagai bentuk puncak dari kesempurnaan moral manusia.",
+    "mażmūmah": "perilaku tercela.",
+    "mujāhadah": "upaya sungguh-sungguh dalam mengendalikan diri.",
+    "raḥmat li al-ālamīn": "kasih sayang untuk alam semesta.",
+    "Reading a Load": "metode belajar dengan membaca keras.",
+    "riyāḍah": "melatih diri.",
+    "tahżīb": "disiplin.",
+    "Taksonomi SOLO": "Structure of the Observed Learning Outcome; taksonomi yang menggambarkan perkembangan pemahaman siswa dari pengetahuan dangkal menuju pemahaman yang terintegrasi dan abstrak.",
+    "ukhuwwah basyariyyah": "persaudaraan sesama manusia.",
+    "ukhuwwah Islāmiyyah": "persaudaraan sesama muslim.",
+    "ukhuwwah waṭaniyyah": "persaudaraan setanah air.",
+    "wasaṭiyyah": "berperilaku moderat."
+  }
+}

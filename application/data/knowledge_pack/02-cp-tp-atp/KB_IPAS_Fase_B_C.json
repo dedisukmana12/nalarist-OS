@@ -1,0 +1,894 @@
+{
+  "metadata": {
+    "title": "Atomic Knowledge Base — Panduan Mata Pelajaran Ilmu Pengetahuan Alam dan Sosial (IPAS)",
+    "document": "7. Final Panduan Mata Pelajaran IPAS_03_10_2025_Revisi 4.pdf",
+    "publisher": "Badan Standar, Kurikulum, dan Asesmen Pendidikan — Pusat Kurikulum dan Pembelajaran",
+    "year": 2025,
+    "target": "SD/MI/SDLB/Program Paket A",
+    "phases": [
+      "B",
+      "C"
+    ],
+    "source_pages": "1–106",
+    "extraction_policy": "Source-grounded; information not supported by the document is marked [Data Tidak Tersedia]."
+  },
+  "level_1_identity_philosophy": {
+    "subject": "Ilmu Pengetahuan Alam dan Sosial (IPAS)",
+    "target": "SD/MI/SDLB/Program Paket A; Fase B dan C",
+    "rationale": [
+      "Mengembangkan pemahaman dan keterampilan ilmiah serta karakter untuk menghadapi tantangan masa depan.",
+      "Menjadi fondasi pengembangan IPTEK untuk masalah global seperti perubahan iklim, kesehatan, ketimpangan sosial, dan keberlanjutan lingkungan.",
+      "Berfokus pada pembelajaran mendalam tentang konsep dan proses sains, penggunaannya dalam kehidupan, dan kontribusi sains terhadap masyarakat.",
+      "Melatih berpikir kritis, analitis, dan kreatif dalam menyelesaikan masalah.",
+      "Mengintegrasikan pengetahuan alam dan sosial yang mempelajari interaksi antarmanusia, alam, dan lingkungannya."
+    ],
+    "purpose": [
+      "Mengembangkan rasa ingin tahu dan motivasi mengkaji fenomena sekitar, memahami alam semesta dan kaitannya dengan kehidupan manusia.",
+      "Memahami diri, lingkungan sosial, dan perubahan kehidupan manusia/masyarakat dari waktu ke waktu.",
+      "Mengembangkan pengetahuan dan pemahaman konsep IPAS serta menerapkannya dalam kehidupan sehari-hari.",
+      "Mengembangkan keterampilan proses untuk mengidentifikasi, merumuskan, hingga menyelesaikan masalah melalui aksi nyata.",
+      "Memahami keanggotaan dalam masyarakat, bangsa, dan dunia serta berkontribusi menyelesaikan permasalahan diri/lingkungan.",
+      "Berperan aktif memelihara, menjaga, melestarikan lingkungan alam serta mengelola sumber daya alam dan lingkungan dengan bijak."
+    ],
+    "characteristics": {
+      "elements": [
+        {
+          "name": "Pemahaman IPAS",
+          "description": "Pemahaman terhadap fakta, konsep, prinsip, hukum, teori, dan model pada materi makhluk hidup dan lingkungannya; zat dan perubahannya; energi dan perubahannya; bumi dan alam semesta; konektivitas antarruang dan waktu; interaksi, komunikasi, dan sosialisasi; institusi sosial; perilaku ekonomi dan kesejahteraan; serta perubahan dan keberlanjutan yang sesuai untuk menjelaskan serta memprediksi fenomena/fakta dan menerapkannya pada situasi baru."
+        },
+        {
+          "name": "Keterampilan Proses",
+          "description": "Keterampilan ilmiah yang digunakan untuk membelajarkan elemen pemahaman IPAS: mengamati; mempertanyakan dan memprediksi; merencanakan dan melakukan penyelidikan; memproses, menganalisis data dan informasi; mengevaluasi dan refleksi; mengomunikasikan hasil."
+        }
+      ],
+      "integration_rule": "Kedua elemen disampaikan sebagai satu kesatuan utuh; keterampilan proses adalah cara memperoleh pemahaman IPAS dan tidak diturunkan menjadi tujuan pembelajaran yang terpisah.",
+      "cp_design": "CP IPAS menggunakan Taksonomi SOLO untuk perkembangan pemahaman konseptual bertahap dari mengenali informasi hingga menghubungkan dan mentransfer pengetahuan ke konteks nyata."
+    },
+    "priority_issues": [
+      "pendidikan perubahan iklim",
+      "literasi finansial",
+      "kesehatan"
+    ]
+  },
+  "level_2_taxonomy": {
+    "notes": "Tabel berikut mempertahankan materi esensial yang dipetakan dalam panduan. Panduan menyatakan bahwa kedalaman/keluasan dapat bervariasi dan tidak menjabarkan seluruh materi CP.",
+    "columns": [
+      "Fase",
+      "Elemen",
+      "Materi Esensial",
+      "Kompetensi Akhir"
+    ],
+    "rows": [
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Bentuk dan fungsi pancaindra",
+        "kompetensi_akhir": "Menjelaskan bentuk dan fungsi pancaindra."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Siklus hidup makhluk hidup dan upaya pelestariannya",
+        "kompetensi_akhir": "Menganalisis siklus hidup makhluk hidup dan upaya pelestariannya."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Pelestarian sumber daya alam sebagai upaya mitigasi perubahan iklim",
+        "kompetensi_akhir": "Menghasilkan solusi untuk masalah yang berkaitan dengan pelestarian sumber daya alam sebagai upaya mitigasi perubahan iklim."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Proses perubahan wujud zat",
+        "kompetensi_akhir": "Menyimpulkan proses perubahan wujud zat."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Sumber dan bentuk energi serta perubahan bentuk energi",
+        "kompetensi_akhir": "Menjelaskan sumber dan bentuk energi, serta proses perubahan bentuk energi dalam kehidupan sehari-hari."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Jenis gaya dan pengaruhnya terhadap arah, gerak, dan bentuk benda",
+        "kompetensi_akhir": "Membedakan jenis gaya dan pengaruhnya terhadap arah, gerak, dan bentuk benda."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Peran, tugas, tanggung jawab, dan interaksi sosial",
+        "kompetensi_akhir": "Menjelaskan peran, tugas, dan tanggung jawab serta interaksi sosial yang terjadi di sekitar tempat tinggal dan sekolah."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Letak kabupaten/kota dan provinsi tempat tinggal menggunakan peta konvensional/digital",
+        "kompetensi_akhir": "Mengenali letak kabupaten/kota dan provinsi tempat tinggalnya dengan menggunakan peta konvensional/digital."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Ragam bentang alam, profesi masyarakat, ragam budaya, dan pelestariannya",
+        "kompetensi_akhir": "Mengklasifikasikan ragam bentang alam dan keterkaitannya dengan profesi masyarakat, ragam budaya serta upaya untuk melestarikannya."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Sejarah masyarakat di lingkungan tempat tinggal",
+        "kompetensi_akhir": "Menganalisis sejarah masyarakat di lingkungan tempat tinggal."
+      },
+      {
+        "fase": "B",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Nilai mata uang dan fungsinya serta pengelolaan keuangan secara bijak",
+        "kompetensi_akhir": "Menjelaskan nilai mata uang dan fungsinya, serta cara mengelola keuangan secara bijak."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Sistem organ tubuh manusia dan cara menjaga kesehatan",
+        "kompetensi_akhir": "Merefleksikan sistem organ tubuh manusia yang dikaitkan dengan cara menjaga kesehatan tubuhnya."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Hubungan komponen biotik dan abiotik serta pengaruhnya terhadap ekosistem",
+        "kompetensi_akhir": "Menganalisis hubungan antar komponen biotik dan abiotik, serta pengaruhnya terhadap ekosistem."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Fenomena gelombang bunyi dan cahaya",
+        "kompetensi_akhir": "Menjelaskan fenomena gelombang bunyi dan cahaya dalam kehidupan sehari-hari."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Penghematan energi dan pemanfaatan sumber energi alternatif untuk mitigasi perubahan iklim",
+        "kompetensi_akhir": "Menghasilkan upaya penghematan energi serta pemanfaatan sumber energi alternatif dari sumber daya di sekitar sebagai upaya mitigasi perubahan iklim."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Sistem tata surya serta rotasi dan revolusi bumi",
+        "kompetensi_akhir": "Menjelaskan sistem tata surya serta kaitannya dengan rotasi dan revolusi bumi."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Letak dan kondisi geografis Indonesia menggunakan peta konvensional/digital",
+        "kompetensi_akhir": "Menjelaskan letak dan kondisi geografis negara Indonesia dengan menggunakan peta konvensional/digital."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggal",
+        "kompetensi_akhir": "Meninjau sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggalnya."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Keragaman budaya nasional dalam konteks kebhinekaan dan kearifan lokal",
+        "kompetensi_akhir": "Menemukan keragaman budaya nasional dalam konteks kebhinekaan berdasarkan pemahaman terhadap nilai-nilai kearifan lokal yang berlaku di wilayah tempat tinggal."
+      },
+      {
+        "fase": "C",
+        "elemen": "Pemahaman IPAS",
+        "materi_esensial": "Kegiatan ekonomi masyarakat di lingkungan sekitar",
+        "kompetensi_akhir": "Menerapkan kegiatan ekonomi masyarakat di lingkungan sekitar."
+      }
+    ]
+  },
+  "level_3_pedagogy": {
+    "deep_learning_framework": [
+      "dimensi profil lulusan",
+      "prinsip pembelajaran",
+      "pengalaman belajar",
+      "kerangka pembelajaran"
+    ],
+    "principles": [
+      {
+        "name": "Berkesadaran",
+        "definition": "Murid menjadi pelajar aktif dan mampu meregulasi diri; memahami tujuan, termotivasi secara intrinsik, dan mengembangkan strategi belajar."
+      },
+      {
+        "name": "Bermakna",
+        "definition": "Murid menerapkan pengetahuan secara kontekstual; belajar terhubung dengan lingkungan dan isu nyata personal/lokal/nasional/global."
+      },
+      {
+        "name": "Menggembirakan",
+        "definition": "Suasana belajar positif, menantang, menyenangkan, dan memotivasi; mendorong rasa ingin tahu, kreativitas, dan keterlibatan aktif."
+      }
+    ],
+    "learning_experience": [
+      "Memahami",
+      "Mengaplikasi",
+      "Merefleksi"
+    ],
+    "holistic_education": [
+      "Olah pikir (intelektual)",
+      "Olah hati (etika)",
+      "Olah rasa (estetika)",
+      "Olah raga (kinestetik)"
+    ],
+    "graduate_profile": [
+      {
+        "id": "IPAS-PROFILE-01",
+        "name": "Keimanan dan Ketakwaan terhadap Tuhan YME",
+        "definition": "Keyakinan teguh akan keberadaan Tuhan serta penghayatan nilai spiritual dalam kehidupan sehari-hari; tercermin dalam akhlak mulia, kasih, dan tanggung jawab."
+      },
+      {
+        "id": "IPAS-PROFILE-02",
+        "name": "Kewargaan",
+        "definition": "Cinta tanah air, menaati aturan/norma sosial, kepedulian dan tanggung jawab sosial, serta komitmen menyelesaikan masalah nyata terkait keberlanjutan manusia dan lingkungan."
+      },
+      {
+        "id": "IPAS-PROFILE-03",
+        "name": "Penalaran Kritis",
+        "definition": "Berpikir logis, analitis, reflektif; menganalisis masalah, mengevaluasi argumen, menghubungkan gagasan relevan, dan merefleksikan proses berpikir dalam pengambilan keputusan."
+      },
+      {
+        "id": "IPAS-PROFILE-04",
+        "name": "Kreativitas",
+        "definition": "Berpikir inovatif, fleksibel, orisinal; melihat masalah dari berbagai sudut, menghasilkan banyak gagasan, serta menemukan dan mengembangkan alternatif solusi efektif."
+      },
+      {
+        "id": "IPAS-PROFILE-05",
+        "name": "Kolaborasi",
+        "definition": "Bekerja sama efektif secara gotong royong melalui pembagian peran/tanggung jawab, menghargai kontribusi anggota dan perbedaan pendapat/latar belakang."
+      },
+      {
+        "id": "IPAS-PROFILE-06",
+        "name": "Kemandirian",
+        "definition": "Bertanggung jawab atas proses/hasil belajar, mengambil inisiatif, mengatasi hambatan, menyelesaikan tugas, menentukan pilihan, menguasai diri, dan gigih mencapai tujuan."
+      },
+      {
+        "id": "IPAS-PROFILE-07",
+        "name": "Kesehatan",
+        "definition": "Sehat jasmani, menjalankan kebiasaan hidup sehat, bugar, serta menjaga keseimbangan kesehatan mental dan fisik untuk well-being."
+      },
+      {
+        "id": "IPAS-PROFILE-08",
+        "name": "Komunikasi",
+        "definition": "Menyampaikan ide, gagasan, informasi dengan jelas dan berinteraksi efektif; berbagi/ mempertahankan pendapat, menyampaikan sudut pandang beragam, dan aktif dalam interaksi dua arah."
+      }
+    ],
+    "learning_framework_components": [
+      "praktik pedagogis",
+      "lingkungan pembelajaran",
+      "kemitraan pembelajaran",
+      "pemanfaatan teknologi digital"
+    ]
+  },
+  "level_4_operational": {
+    "atp_rules": {
+      "cp_to_tp_methods": [
+        "Cara 1: merumuskan tujuan pembelajaran secara langsung dari CP.",
+        "Cara 2: merumuskan tujuan pembelajaran dengan menganalisis kompetensi dan konten pada ruang lingkup materi CP.",
+        "Cara 3: merumuskan tujuan pembelajaran lintas elemen CP."
+      ],
+      "sequencing": [
+        "konkret ke abstrak",
+        "deduktif",
+        "mudah ke lebih sulit",
+        "hierarki",
+        "prosedural",
+        "scaffolding"
+      ],
+      "important_rule": "Penomoran elemen CP bukan urutan pembelajaran; ATP disesuaikan dengan karakteristik mata pelajaran dan tidak harus mengikuti urutan elemen.",
+      "flexibility": "Contoh TP/ATP dalam panduan bukan satu-satunya; pendidik dapat menyesuaikan dengan karakteristik murid, kemampuan pendidik, kondisi sekolah, serta memilih keterampilan proses dan pengintegrasian materi."
+    },
+    "planning_sequence": [
+      "Identifikasi: kesiapan murid, karakteristik materi, dimensi profil lulusan.",
+      "Desain pembelajaran: tujuan pembelajaran dan kerangka pembelajaran (praktik pedagogis, kemitraan, lingkungan, digital).",
+      "Asesmen: awal, proses, akhir.",
+      "Pengalaman belajar: berkesadaran, bermakna, menggembirakan; memahami, mengaplikasi, merefleksi."
+    ],
+    "assessment_framework": "Panduan memberi contoh asesmen melalui observasi, laporan/tugas, tes tertulis, refleksi pribadi, portofolio, serta penilaian projek pada contoh tertentu. Asesmen dirancang pada awal, proses, dan akhir pembelajaran.",
+    "solo_taxonomy": {
+      "uni-struktural": [
+        "Menghafal",
+        "mengidentifikasi",
+        "mengenali",
+        "menghitung",
+        "mendefinisikan",
+        "menggambar",
+        "menemukan",
+        "memberi label",
+        "mencocokkan",
+        "menyebutkan",
+        "mengutip",
+        "mengingat",
+        "membacakan",
+        "mengurutkan",
+        "memberi tahu",
+        "menulis",
+        "meniru"
+      ],
+      "multi-struktural": [
+        "Mengklasifikasikan",
+        "menjelaskan",
+        "membuat daftar",
+        "melaporkan",
+        "mendiskusikan",
+        "mengilustrasikan",
+        "memilih",
+        "menceritakan",
+        "menghitung",
+        "mengurutkan",
+        "membuat garis besar",
+        "memisahkan"
+      ],
+      "relasional": [
+        "Menerapkan",
+        "memadukan",
+        "menganalisis",
+        "menjelaskan",
+        "memprediksi",
+        "menyimpulkan",
+        "meringkas",
+        "meninjau",
+        "mendebat",
+        "mentransfer",
+        "membuat rencana",
+        "mencirikan",
+        "membandingkan",
+        "mengontraskan",
+        "membedakan",
+        "mengatur",
+        "memperdebatkan",
+        "membuat kasus",
+        "menyusun",
+        "meninjau dan menulis ulang",
+        "memeriksa",
+        "menerjemahkan",
+        "memparafrasekan",
+        "memecahkan masalah"
+      ],
+      "abstrak_meluas": [
+        "Berteori",
+        "berhipotesis",
+        "menggeneralisasi",
+        "merefleksikan",
+        "menghasilkan",
+        "menciptakan",
+        "menyusun",
+        "menemukan",
+        "mengawali",
+        "membuktikan dengan prinsip dasar",
+        "membuat kasus orisinal",
+        "memecahkan dengan prinsip dasar"
+      ]
+    },
+    "example_cases": [
+      {
+        "id": "IPAS-CASE-B01",
+        "phase": "B",
+        "title": "Sehat Finansialku, Lestari Bumiku",
+        "goal": "Menjelaskan nilai/fungsi uang dan pengelolaan keuangan bijak serta menghasilkan solusi pelestarian sumber daya alam sebagai mitigasi perubahan iklim.",
+        "main_steps": [
+          "Simulasi uang dan fungsi uang",
+          "Toko Hijau dan keputusan bijak",
+          "Kebutuhan vs keinginan dan Rencana Dompet Cerdas",
+          "Perencanaan projek lingkungan dan anggaran",
+          "Pasarku, Pilihanku",
+          "Refleksi akhir"
+        ],
+        "output": "Produk ramah lingkungan, transaksi/presentasi, anggaran, laporan/refleksi; asesmen projek menilai penggunaan uang, pengelolaan keuangan, dan perancangan produk ramah lingkungan.",
+        "source_page": "70–83",
+        "source_section": "D — Contoh RPP IPAS Fase B Kelas IV"
+      },
+      {
+        "id": "IPAS-CASE-C01",
+        "phase": "C",
+        "title": "Jejakku di Ekonomi Hijau",
+        "goal": "Menghasilkan upaya penghematan energi/pemanfaatan energi alternatif sebagai mitigasi perubahan iklim dan menerapkan kegiatan ekonomi masyarakat sekitar.",
+        "main_steps": [
+          "Feel: energi di sekitar dan jejak energi",
+          "Imagine: audit dan rekomendasi hemat energi",
+          "Do: kampanye, analisis kebutuhan energi, energi alternatif, analisis asal barang dan energi",
+          "Share: pameran ide ekonomi hijau dan refleksi 3-2-1"
+        ],
+        "output": "Jurnal jejak energi, audit energi, rekomendasi/kampanye, analisis kebutuhan energi, ide ekonomi hijau, pameran dan refleksi.",
+        "source_page": "84–96",
+        "source_section": "D — RPP IPAS Fase C Kelas VI — Design for Change"
+      }
+    ]
+  },
+  "level_5_glossary": [
+    {
+      "term": "abstrak meluas",
+      "definition": "Menerapkan pemahaman dalam konteks baru."
+    },
+    {
+      "term": "advance organizer",
+      "definition": "Pembelajaran yang menggunakan konsep bahwa materi/konsep baru didahului pengenalan konsep awal; materi baru digambarkan secara umum agar orientasi materi diketahui murid dan struktur kognitif dibentuk terlebih dahulu."
+    },
+    {
+      "term": "aktualisasi diri",
+      "definition": "Hasrat untuk terus mewujudkan potensi diri atau keinginan untuk menjadi apa yang kita bisa."
+    },
+    {
+      "term": "deforestasi",
+      "definition": "Penebangan hutan."
+    },
+    {
+      "term": "e-wallet",
+      "definition": "Dompet digital atau metode untuk menyimpan uang dalam bentuk elektronik."
+    },
+    {
+      "term": "fisiologi",
+      "definition": "Kebutuhan manusia yang paling dasar yang merupakan kebutuhan untuk dapat hidup seperti pangan, sandang, papan."
+    },
+    {
+      "term": "fluktuasi",
+      "definition": "Ketaktetapan atau perubahan naik turun."
+    },
+    {
+      "term": "frekuensi suara",
+      "definition": "Jumlah getaran gelombang suara per detik."
+    },
+    {
+      "term": "gamifikasi",
+      "definition": "Proses menambahkan permainan pada tugas, pembelajaran, dan kegiatan lainnya untuk meningkatkan partisipasi."
+    },
+    {
+      "term": "intensitas cahaya",
+      "definition": "Keadaan tingkatan atau ukuran intensnya cahaya."
+    },
+    {
+      "term": "ketimpangan sosial",
+      "definition": "Kondisi di tengah masyarakat yang menunjukkan ketidakseimbangan akibat perbedaan aspek ekonomi, sosial, maupun budaya."
+    },
+    {
+      "term": "keberlanjutan lingkungan",
+      "definition": "Menjaga sistem alam yang mendukung kehidupan, baik sekarang maupun untuk generasi mendatang."
+    },
+    {
+      "term": "mitigasi",
+      "definition": "Tindakan mengurangi dampak bencana."
+    },
+    {
+      "term": "multi-struktural",
+      "definition": "Memahami beberapa aspek, tanpa menghubungkan."
+    },
+    {
+      "term": "paylater",
+      "definition": "Sistem pembayaran yang ditunda."
+    },
+    {
+      "term": "pembelajaran sinkron",
+      "definition": "Pembelajaran yang dilakukan secara langsung antara pendidik dan murid dalam waktu dan tempat yang sama."
+    },
+    {
+      "term": "pembelajaran asinkron",
+      "definition": "Pembelajaran yang dilakukan dalam waktu dan tempat yang berbeda antara pendidik dan murid."
+    },
+    {
+      "term": "perangkat wearable",
+      "definition": "Produk teknologi yang dikenakan di bagian tubuh atau badan manusia, seperti jam tangan pintar, kacamata pintar, topi pintar, dsb."
+    },
+    {
+      "term": "retensi jangka panjang",
+      "definition": "Kemampuan untuk menyimpan informasi dalam jangka panjang."
+    },
+    {
+      "term": "relasional",
+      "definition": "Menghubungkan berbagai aspek secara kohesif."
+    },
+    {
+      "term": "scaffolding",
+      "definition": "Metode pengurutan yang meningkatkan standar performa sekaligus mengurangi bantuan secara bertahap."
+    },
+    {
+      "term": "surface learning",
+      "definition": "Pembelajaran yang hanya menyentuh area permukaan."
+    },
+    {
+      "term": "uni-struktural",
+      "definition": "Memahami satu aspek."
+    }
+  ],
+  "atomic_nodes": [
+    {
+      "id_node": "IPAS-B-M01",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Bentuk dan fungsi pancaindra",
+      "essential_material": "Bentuk dan fungsi pancaindra; cara merawatnya dan akibat jika tidak merawatnya dengan benar; peranan pancaindra dalam membantu manusia berinteraksi dengan lingkungan; sistem kerja tubuh manusia dalam merasakan dan merespons rangsangan dari luar.",
+      "final_competency": "Menjelaskan bentuk dan fungsi pancaindra.",
+      "learning_experience": "Mengamati cara pancaindra bekerja; memprediksi fungsi dalam berbagai situasi; melakukan eksperimen pengaruh cahaya terhadap penglihatan, suhu terhadap indra peraba, dan uji beragam rasa; merefleksikan cara merawat pancaindra.",
+      "assessment": "Observasi praktikum; laporan eksperimen; tes tertulis tentang fungsi pancaindra; refleksi pribadi; portofolio tugas/eksperimen.",
+      "real_world_links": "Mengenali rasa, mendengar suara, melihat objek; isu gangguan mata dan pendengaran akibat paparan gawai/perangkat jemala; keterkaitan dengan Matematika, Bahasa Indonesia, dan Seni Budaya.",
+      "source_page": "22–23",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Bentuk dan Fungsi Pancaindra"
+    },
+    {
+      "id_node": "IPAS-B-M02",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Siklus hidup makhluk hidup dan upaya pelestariannya",
+      "essential_material": "Tahapan siklus hidup manusia, hewan, dan tumbuhan: kelahiran, pertumbuhan, perkembangbiakan, hingga kematian; tindakan pelestarian seperti menanam pohon, melindungi hewan, dan menjaga kesuburan tanah untuk keseimbangan ekosistem dan keberlanjutan kehidupan.",
+      "final_competency": "Menganalisis siklus hidup makhluk hidup dan upaya pelestariannya.",
+      "learning_experience": "Mengamati tumbuhan/hewan; memprediksi tahapan; menyelidiki pertumbuhan tanaman atau siklus hidup kupu-kupu; membandingkan tahap perkembangan; merefleksikan pentingnya menjaga makhluk hidup.",
+      "assessment": "Observasi; laporan eksperimen berisi langkah, hasil, kesimpulan; tes tertulis; refleksi pribadi; portofolio tugas/gambar siklus hidup.",
+      "real_world_links": "Pertumbuhan tanaman dan hewan peliharaan; kepunahan massal; keterkaitan dengan Matematika, Bahasa Indonesia, Pendidikan Pancasila, dan Seni Budaya.",
+      "source_page": "23–24",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Siklus Hidup Makhluk Hidup"
+    },
+    {
+      "id_node": "IPAS-B-M03",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Pelestarian sumber daya alam sebagai upaya mitigasi perubahan iklim",
+      "essential_material": "Jenis sumber daya alam; manfaat; masalah akibat eksploitasi berlebihan seperti pencemaran, deforestasi, dan perubahan iklim; identifikasi masalah lingkungan sekitar; solusi sederhana; peran individu dan komunitas dalam menjaga kelestarian alam.",
+      "final_competency": "Menghasilkan solusi untuk masalah yang berkaitan dengan pelestarian sumber daya alam sebagai upaya mitigasi perubahan iklim.",
+      "learning_experience": "Mengamati kondisi lingkungan; memprediksi dampak kerusakan; menyelidiki dampak sampah plastik atau penanaman pohon; membandingkan kondisi sebelum-sesudah tindakan pelestarian; merefleksikan kontribusi tindakan terhadap mitigasi perubahan iklim.",
+      "assessment": "Observasi kegiatan pelestarian; laporan eksperimen; tes tertulis; refleksi pribadi; portofolio projek/kegiatan.",
+      "real_world_links": "Sampah plastik, penanaman pohon, penebangan liar, kebakaran hutan gambut, pemanasan global dan cuaca ekstrem; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "25–26",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Pelestarian Sumber Daya Alam"
+    },
+    {
+      "id_node": "IPAS-B-M04",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Proses perubahan wujud zat",
+      "essential_material": "Wujud zat padat, cair, gas; perubahan fisika: mencair, membeku, menguap, mengembun, menyublim, mengkristal; fenomena perubahan wujud sehari-hari; faktor terutama suhu; hubungan perubahan suhu dengan perubahan wujud.",
+      "final_competency": "Menyimpulkan proses perubahan wujud zat.",
+      "learning_experience": "Mengamati es mencair/air menguap; memprediksi perubahan saat pemanasan; melakukan eksperimen pada zat berbeda; mencatat suhu dan waktu; menganalisis dan merefleksikan hasil.",
+      "assessment": "Observasi eksperimen; laporan eksperimen; tes tertulis tentang padat-cair-gas dan energi terkait; refleksi pribadi.",
+      "real_world_links": "Es mencair, lilin meleleh, hujan es, hilangnya es Puncak Jaya, es kutub/gletser; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila.",
+      "source_page": "26–27",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Proses Perubahan Wujud Zat"
+    },
+    {
+      "id_node": "IPAS-B-M05",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Sumber dan bentuk energi serta perubahan bentuk energi",
+      "essential_material": "Sumber energi: matahari, makanan, bahan bakar (minyak dan gas), listrik; bentuk energi: cahaya, panas, gerak (kinetik), listrik, bunyi; contoh perubahan bentuk energi dalam kehidupan sehari-hari; pemanfaatan energi secara bijak.",
+      "final_competency": "Menjelaskan sumber dan bentuk energi, serta proses perubahan bentuk energi dalam kehidupan sehari-hari.",
+      "learning_experience": "Mengamati sumber energi sekitar; memprediksi perubahan energi; eksperimen perubahan energi seperti pemanasan atau baterai-motor; mencatat perubahan; merefleksikan dampak penggunaan energi.",
+      "assessment": "Observasi; laporan eksperimen; tes tertulis; refleksi pribadi; portofolio projek/eksperimen.",
+      "real_world_links": "Peralatan rumah tangga, kendaraan, matahari/angin; kelangkaan gas, mobil listrik, transisi energi global; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila.",
+      "source_page": "28–29",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Sumber dan Bentuk Energi"
+    },
+    {
+      "id_node": "IPAS-B-M06",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Jenis gaya dan pengaruhnya terhadap arah, gerak, dan bentuk benda",
+      "essential_material": "Gaya dorong, tarik, gesek, gravitasi; pengaruh gaya terhadap arah benda; mempercepat, memperlambat, menghentikan benda; mengubah bentuk benda; pemanfaatan gaya dalam kehidupan sehari-hari.",
+      "final_competency": "Membedakan jenis gaya dan pengaruhnya terhadap arah, gerak, dan bentuk benda.",
+      "learning_experience": "Mengamati dorong/tarik; memprediksi efek gaya; menyelidiki gaya gesek pada permukaan berbeda dan perubahan gerak; mencatat data; merefleksikan penerapan gaya.",
+      "assessment": "Observasi; laporan eksperimen; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Mendorong meja, mengangkat barang, benda jatuh; kereta cepat, wearable, space tourism; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "29–30",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Jenis Gaya"
+    },
+    {
+      "id_node": "IPAS-B-M07",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Peran, tugas, tanggung jawab, dan interaksi sosial",
+      "essential_material": "Peran dan tugas individu dalam keluarga, lingkungan sekitar, sekolah; tanggung jawab sesuai peran; interaksi sosial berupa kerja sama, tolong-menolong, komunikasi, penyelesaian konflik secara damai; saling menghargai dan hubungan sosial harmonis.",
+      "final_competency": "Menjelaskan peran, tugas, dan tanggung jawab serta interaksi sosial yang terjadi di sekitar tempat tinggal dan sekolah.",
+      "learning_experience": "Mengamati peran/tanggung jawab; memprediksi kontribusi dalam kelompok; berdiskusi dan membagi tugas; menganalisis pengaruh interaksi sosial terhadap hasil kerja; merefleksikan tanggung jawab.",
+      "assessment": "Observasi, diskusi/produk tugas, tes tertulis, refleksi dan portofolio sesuai aktivitas.",
+      "real_world_links": "Kerja kelompok, membantu orang tua, interaksi teman; anti-sosial akibat media sosial dan interaksi melalui jejaring dunia maya; integrasi Bahasa Indonesia, Pendidikan Pancasila, Matematika.",
+      "source_page": "31–32",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Peran, Tugas, Tanggung Jawab, Interaksi Sosial"
+    },
+    {
+      "id_node": "IPAS-B-M08",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Letak kabupaten/kota dan provinsi tempat tinggal menggunakan peta konvensional/digital",
+      "essential_material": "Pengenalan letak wilayah tempat tinggal; penggunaan peta konvensional/digital untuk mengenali kabupaten/kota dan provinsi.",
+      "final_competency": "Mengenali letak kabupaten/kota dan provinsi tempat tinggalnya dengan menggunakan peta konvensional/digital.",
+      "learning_experience": "Mengamati peta; menggunakan peta konvensional/digital untuk menemukan lokasi; mengomunikasikan hasil pengamatan.",
+      "assessment": "Observasi penggunaan peta; tugas/peta; tes tertulis; refleksi; portofolio sesuai rancangan.",
+      "real_world_links": "Orientasi wilayah tempat tinggal dan pemanfaatan teknologi peta; rincian isu/interdisipliner yang lebih spesifik: [Data Tidak Tersedia pada potongan sumber yang digunakan].",
+      "source_page": "sekitar 32–33",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Letak Kabupaten/Kota dan Provinsi"
+    },
+    {
+      "id_node": "IPAS-B-M09",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Ragam bentang alam, profesi masyarakat, ragam budaya, dan pelestariannya",
+      "essential_material": "Ragam bentang alam; keterkaitannya dengan profesi masyarakat; ragam budaya; upaya melestarikan budaya.",
+      "final_competency": "Mengklasifikasikan ragam bentang alam dan keterkaitannya dengan profesi masyarakat, ragam budaya serta upaya untuk melestarikannya.",
+      "learning_experience": "Mengamati bentang alam dan aktivitas masyarakat; mengelompokkan; mengaitkan bentang alam dengan profesi dan budaya; merencanakan upaya pelestarian; mengomunikasikan hasil.",
+      "assessment": "Observasi; laporan/produk; tes tertulis; refleksi; portofolio sesuai aktivitas pembelajaran.",
+      "real_world_links": "Keragaman bentang alam dan profesi/budaya lokal; rincian isu spesifik: [Data Tidak Tersedia pada potongan sumber yang digunakan].",
+      "source_page": "sekitar 30–31",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Ragam Bentang Alam"
+    },
+    {
+      "id_node": "IPAS-B-M10",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Sejarah masyarakat di lingkungan tempat tinggal",
+      "essential_material": "Sejarah lokal masyarakat; perubahan sosial/peristiwa penting dari masa ke masa; tokoh, bangunan, cerita lokal; wawancara dengan orang tua/tokoh masyarakat; peta waktu/garis waktu; projek buku cerita/presentasi digital.",
+      "final_competency": "Menganalisis sejarah masyarakat di lingkungan tempat tinggal.",
+      "learning_experience": "Mengamati bangunan/tempat bersejarah; wawancara; menelusuri cerita lokal; membuat peta waktu; membuat buku cerita bergambar/presentasi digital; merefleksikan pentingnya sejarah lokal.",
+      "assessment": "Observasi; laporan wawancara/peta waktu/cerita sejarah; tes kronologi dan tokoh/peristiwa; refleksi; portofolio.",
+      "real_world_links": "Identitas dan sejarah komunitas lokal; keterkaitan dengan Bahasa Indonesia, Pendidikan Pancasila, dan seni.",
+      "source_page": "sekitar 30–31",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Sejarah Masyarakat"
+    },
+    {
+      "id_node": "IPAS-B-M11",
+      "phase": "B",
+      "class_scope": "III–IV",
+      "element": "Pemahaman IPAS",
+      "topic": "Nilai mata uang dan fungsinya serta pengelolaan keuangan secara bijak",
+      "essential_material": "Rupiah sebagai alat pembayaran resmi; pecahan uang kertas/logam dan nilainya; fungsi uang sebagai alat tukar, alat satuan hitung, alat penyimpan nilai; membedakan kebutuhan dan keinginan; perencanaan sederhana seperti menabung; hemat membelanjakan uang.",
+      "final_competency": "Menjelaskan nilai mata uang dan fungsinya, serta cara mengelola keuangan secara bijak.",
+      "learning_experience": "Mengamati penggunaan uang; memprediksi dampak pengelolaan bijak; membuat anggaran; membedakan kebutuhan/keinginan; simulasi pasar/perencanaan anggaran; refleksi.",
+      "assessment": "Observasi; laporan/tugas anggaran; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Transaksi, uang saku, kebutuhan vs keinginan; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "32–33; contoh implementasi 76–89",
+      "source_section": "C — Pemetaan Materi Esensial — Fase B — Nilai Mata Uang; D — Contoh RPP \"Sehat Finansialku, Lestari Bumiku\""
+    },
+    {
+      "id_node": "IPAS-C-M01",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Sistem organ tubuh manusia dan cara menjaga kesehatan",
+      "essential_material": "Sistem pernapasan, peredaran darah, pencernaan, rangka, dan otot; fungsi utama masing-masing sistem; keteraturan kerja organ; pola hidup sehat: makanan bergizi, olahraga, kebersihan diri/lingkungan, cukup istirahat; hubungan kebiasaan sehari-hari dengan fungsi tubuh.",
+      "final_competency": "Merefleksikan sistem organ tubuh manusia yang dikaitkan dengan cara menjaga kesehatan tubuhnya.",
+      "learning_experience": "Mengamati/menelaah sistem organ; memprediksi dampak gaya hidup; eksperimen detak jantung setelah berlari atau pengamatan sistem pernapasan/pencernaan melalui media; menganalisis hasil; refleksi.",
+      "assessment": "Observasi praktikum/diskusi; laporan tugas; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Pola makan, olahraga, kebersihan dan kesehatan; integrasi lintas mata pelajaran sesuai rancangan pembelajaran.",
+      "source_page": "34–35",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Sistem Organ Tubuh Manusia"
+    },
+    {
+      "id_node": "IPAS-C-M02",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Hubungan komponen biotik dan abiotik serta pengaruhnya terhadap ekosistem",
+      "essential_material": "Komponen biotik: tumbuhan, hewan, manusia; komponen abiotik: air, tanah, udara, cahaya matahari, suhu; interaksi keduanya membentuk ekosistem; keseimbangan ekosistem; dampak gangguan salah satu komponen.",
+      "final_competency": "Menganalisis hubungan antar komponen biotik dan abiotik, serta pengaruhnya terhadap ekosistem.",
+      "learning_experience": "Mengamati interaksi lingkungan; memprediksi dampak perubahan; menyelidiki kondisi ekosistem; mengolah data; membandingkan data dengan prediksi dan memberi alasan berdasarkan bukti; refleksi.",
+      "assessment": "Observasi; laporan/produk eksperimen; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Pencemaran sungai, kebakaran hutan, perubahan iklim dan pemutihan terumbu karang; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "35–36",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Biotik dan Abiotik"
+    },
+    {
+      "id_node": "IPAS-C-M03",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Fenomena gelombang bunyi dan cahaya",
+      "essential_material": "Sifat dasar gelombang bunyi dan cahaya; arah rambat, kecepatan, penyebaran; bunyi merambat melalui zat padat, cair, gas dan tidak di ruang hampa; cahaya merambat lurus, dapat dipantulkan dan dibiaskan; contoh gema, cermin, pembiasan air, kaca pembesar/lensa; peran bunyi dan cahaya dalam komunikasi, melihat, mendengar, teknologi sederhana.",
+      "final_competency": "Menjelaskan fenomena gelombang bunyi dan cahaya dalam kehidupan sehari-hari.",
+      "learning_experience": "Mengamati fenomena bunyi/cahaya; memprediksi; merencanakan dan melakukan penyelidikan; mengolah data; mengomunikasikan hasil dengan argumen.",
+      "assessment": "Observasi praktikum; laporan; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Gema, cermin, air, lensa; isu paparan gawai/perangkat jemala; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "36–38",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Gelombang Bunyi dan Cahaya"
+    },
+    {
+      "id_node": "IPAS-C-M04",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Penghematan energi dan pemanfaatan sumber energi alternatif untuk mitigasi perubahan iklim",
+      "essential_material": "Pentingnya energi; dampak negatif penggunaan energi fosil berlebihan; penghematan energi di rumah/sekolah; energi alternatif ramah lingkungan; pemanfaatan sumber daya alam secara bijak; tanggung jawab individu dan tindakan nyata untuk mitigasi perubahan iklim.",
+      "final_competency": "Menghasilkan upaya penghematan energi serta pemanfaatan sumber energi alternatif dari sumber daya di sekitar sebagai upaya mitigasi perubahan iklim.",
+      "learning_experience": "Mengamati penggunaan energi; memprediksi dampak; eksperimen/audit konsumsi energi; menganalisis data; membuat rekomendasi dan kampanye; merefleksikan komitmen.",
+      "assessment": "Observasi; laporan tugas; tes tertulis; refleksi; portofolio; pada contoh Fase C digunakan penilaian projek.",
+      "real_world_links": "Efisiensi alat listrik, cahaya matahari; kelangkaan gas, mobil listrik, transisi energi; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "38–39; contoh implementasi 90–96",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Penghematan Energi; D — RPP \"Jejakku di Ekonomi Hijau\""
+    },
+    {
+      "id_node": "IPAS-C-M05",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Sistem tata surya serta rotasi dan revolusi bumi",
+      "essential_material": "Matahari sebagai pusat; delapan planet termasuk Bumi; satelit, asteroid, komet; ciri umum dan urutan planet; rotasi bumi menyebabkan siang-malam; revolusi bumi menyebabkan perubahan musim dalam satu tahun.",
+      "final_competency": "Menjelaskan sistem tata surya serta kaitannya dengan rotasi dan revolusi bumi.",
+      "learning_experience": "Mengamati siang-malam/perubahan musim; memprediksi efek pergerakan bumi; membuat model tata surya atau menghitung waktu rotasi/revolusi; menganalisis; refleksi.",
+      "assessment": "Observasi praktikum; laporan tugas; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Aplikasi cuaca, pengamatan bulan baru untuk kalender/hari raya, fenomena Matahari; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila, Seni Budaya.",
+      "source_page": "39–41",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Sistem Tata Surya"
+    },
+    {
+      "id_node": "IPAS-C-M06",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Letak dan kondisi geografis Indonesia menggunakan peta konvensional/digital",
+      "essential_material": "Letak geografis dan astronomis Indonesia; di antara Asia–Australia dan Samudra Hindia–Pasifik; garis khatulistiwa; peta atlas/globe dan peta digital; batas wilayah dan sebaran pulau; pegunungan, pantai, dataran tinggi/rendah; iklim tropis; kekayaan alam; pengaruh geografis terhadap kehidupan sosial, ekonomi, budaya.",
+      "final_competency": "Menjelaskan letak dan kondisi geografis negara Indonesia dengan menggunakan peta konvensional/digital.",
+      "learning_experience": "Mengamati peta; membandingkan wilayah pesisir/pegunungan; merancang peta interaktif daerah tempat tinggal; menganalisis hubungan ruang dan kehidupan; mengomunikasikan hasil.",
+      "assessment": "Observasi; laporan kelompok; tes pilihan ganda/isian/esai; refleksi; portofolio.",
+      "real_world_links": "Bencana berdasarkan kondisi geografis, ketimpangan pembangunan antarwilayah, GIS untuk pemetaan/penanggulangan bencana; integrasi Matematika, Pendidikan Pancasila, Bahasa Indonesia.",
+      "source_page": "41–42",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Letak dan Kondisi Geografis Indonesia"
+    },
+    {
+      "id_node": "IPAS-C-M07",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggal",
+      "essential_material": "Tokoh/pahlawan lokal; latar belakang perjuangan; perjuangan pada masa penjajahan maupun setelah kemerdekaan; nilai keberanian, cinta tanah air, pengorbanan; dampak bagi masyarakat; rasa bangga, penghargaan terhadap jasa pahlawan, identitas dan semangat kebangsaan.",
+      "final_competency": "Meninjau sejarah perjuangan para pahlawan di lingkungan sekitar tempat tinggalnya.",
+      "learning_experience": "Mengamati sumber sejarah; wawancara/studi pustaka; menyusun biografi/buku mini/video/pameran; menganalisis nilai perjuangan; refleksi.",
+      "assessment": "Observasi; laporan/kliping; tes tertulis; refleksi; portofolio wawancara/observasi.",
+      "real_world_links": "Tokoh lokal, patriotisme dan kontribusi daerah; integrasi Bahasa Indonesia, Pendidikan Pancasila, Seni Rupa/Musik/Drama.",
+      "source_page": "43–44",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Sejarah Perjuangan Para Pahlawan"
+    },
+    {
+      "id_node": "IPAS-C-M08",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Keragaman budaya nasional dalam konteks kebhinekaan dan kearifan lokal",
+      "essential_material": "Bahasa daerah, tradisi, kesenian, pakaian adat, upacara adat, makanan khas; kebhinekaan sebagai kekayaan bangsa; nilai kearifan lokal seperti gotong royong, saling menghormati, menjaga alam; penghargaan perbedaan, persatuan, pelestarian warisan budaya.",
+      "final_competency": "Menemukan keragaman budaya nasional dalam konteks kebhinekaan berdasarkan pemahaman terhadap nilai-nilai kearifan lokal yang berlaku di wilayah tempat tinggal.",
+      "learning_experience": "Mengamati budaya lokal; melakukan penyelidikan budaya; menghubungkan nilai kearifan lokal dengan kebhinekaan; menyajikan laporan dalam tulisan/infografis/video; refleksi toleransi.",
+      "assessment": "Observasi; laporan kelompok; tes tertulis; refleksi pribadi; portofolio.",
+      "real_world_links": "Festival budaya; Noken sebagai warisan budaya dunia; integrasi dengan Bahasa Indonesia, Pendidikan Pancasila dan seni.",
+      "source_page": "45–46",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Keragaman Budaya Nasional"
+    },
+    {
+      "id_node": "IPAS-C-M09",
+      "phase": "C",
+      "class_scope": "V–VI",
+      "element": "Pemahaman IPAS",
+      "topic": "Kegiatan ekonomi masyarakat di lingkungan sekitar",
+      "essential_material": "Kegiatan ekonomi bertani, beternak, berdagang, berkebun, pengrajin; pemenuhan kebutuhan; kontribusi sosial-ekonomi; konsep produksi, distribusi, konsumsi barang/jasa tingkat lokal; inovasi dan kreativitas untuk peluang ekonomi.",
+      "final_competency": "Menerapkan kegiatan ekonomi masyarakat di lingkungan sekitar.",
+      "learning_experience": "Mengamati pasar/usaha/pertanian/jasa; wawancara pelaku usaha; menyusun laporan/poster/grafik/cerita bergambar; membandingkan kegiatan ekonomi; menyimpulkan pengaruh kondisi geografis, kebutuhan dan kreativitas.",
+      "assessment": "Observasi; laporan kelompok; presentasi tulisan/infografis/video; tes tertulis; refleksi; portofolio.",
+      "real_world_links": "Desa wisata, profesi/usaha lokal, ekonomi melalui media sosial; integrasi Matematika, Bahasa Indonesia, Pendidikan Pancasila.",
+      "source_page": "46–48",
+      "source_section": "C — Pemetaan Materi Esensial — Fase C — Kegiatan Ekonomi Masyarakat"
+    },
+    {
+      "id_node": "IPAS-P-01",
+      "name": "Mengamati",
+      "phase": "B",
+      "definition": "Mengamati fenomena/peristiwa secara sederhana dan mencatat hasil pengamatan.",
+      "phase_C": "Pada Fase C murid juga mencari persamaan dan perbedaan.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-P-02",
+      "name": "Mempertanyakan dan Memprediksi",
+      "phase": "B",
+      "definition": "Fase B: mandiri mengajukan pertanyaan dan membuat prediksi berdasarkan pengetahuan sebelumnya.",
+      "phase_C": "Fase C: dengan panduan pendidik mengidentifikasi pertanyaan yang dapat diselidiki secara ilmiah dan membuat prediksi.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-P-03",
+      "name": "Merencanakan dan Melakukan Penyelidikan",
+      "phase": "B",
+      "definition": "Fase B: dengan panduan pendidik membuat rencana, melakukan langkah operasional, dan observasi dengan alat bantu pengukuran sederhana.",
+      "phase_C": "Fase C: secara mandiri merencanakan dan melakukan langkah operasional serta observasi dengan alat bantu pengukuran sederhana.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-P-04",
+      "name": "Memproses serta Menganalisis Data dan Informasi",
+      "phase": "B",
+      "definition": "Fase B: mengorganisasikan data dalam turus dan diagram gambar, mengidentifikasi pola, membandingkan hasil pengamatan dengan prediksi, dan memberi penjelasan.",
+      "phase_C": "Fase C: mengolah data dalam tabel/grafik, menjelaskan hasil dan pola/hubungan, membandingkan dengan prediksi, dan memberi alasan berdasarkan bukti.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-P-05",
+      "name": "Mengevaluasi dan Refleksi",
+      "phase": "B",
+      "definition": "Melakukan refleksi terhadap penyelidikan yang sudah dilakukan.",
+      "phase_C": "Melakukan refleksi dan memberikan saran perbaikan terhadap penyelidikan yang sudah dilakukan.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-P-06",
+      "name": "Mengomunikasikan Hasil",
+      "phase": "B",
+      "definition": "Mengomunikasikan hasil penyelidikan secara lisan dan tertulis dalam berbagai media.",
+      "phase_C": "Mengomunikasikan hasil penyelidikan secara utuh yang ditunjang dengan argumen dalam berbagai media.",
+      "source_page": "10–11",
+      "source_section": "CP — Keterampilan Proses"
+    },
+    {
+      "id_node": "IPAS-PROFILE-01",
+      "type": "graduate_profile",
+      "topic": "Keimanan dan Ketakwaan terhadap Tuhan YME",
+      "definition": "Keyakinan teguh akan keberadaan Tuhan serta penghayatan nilai spiritual dalam kehidupan sehari-hari; tercermin dalam akhlak mulia, kasih, dan tanggung jawab.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-02",
+      "type": "graduate_profile",
+      "topic": "Kewargaan",
+      "definition": "Cinta tanah air, menaati aturan/norma sosial, kepedulian dan tanggung jawab sosial, serta komitmen menyelesaikan masalah nyata terkait keberlanjutan manusia dan lingkungan.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-03",
+      "type": "graduate_profile",
+      "topic": "Penalaran Kritis",
+      "definition": "Berpikir logis, analitis, reflektif; menganalisis masalah, mengevaluasi argumen, menghubungkan gagasan relevan, dan merefleksikan proses berpikir dalam pengambilan keputusan.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-04",
+      "type": "graduate_profile",
+      "topic": "Kreativitas",
+      "definition": "Berpikir inovatif, fleksibel, orisinal; melihat masalah dari berbagai sudut, menghasilkan banyak gagasan, serta menemukan dan mengembangkan alternatif solusi efektif.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-05",
+      "type": "graduate_profile",
+      "topic": "Kolaborasi",
+      "definition": "Bekerja sama efektif secara gotong royong melalui pembagian peran/tanggung jawab, menghargai kontribusi anggota dan perbedaan pendapat/latar belakang.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-06",
+      "type": "graduate_profile",
+      "topic": "Kemandirian",
+      "definition": "Bertanggung jawab atas proses/hasil belajar, mengambil inisiatif, mengatasi hambatan, menyelesaikan tugas, menentukan pilihan, menguasai diri, dan gigih mencapai tujuan.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-07",
+      "type": "graduate_profile",
+      "topic": "Kesehatan",
+      "definition": "Sehat jasmani, menjalankan kebiasaan hidup sehat, bugar, serta menjaga keseimbangan kesehatan mental dan fisik untuk well-being.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    },
+    {
+      "id_node": "IPAS-PROFILE-08",
+      "type": "graduate_profile",
+      "topic": "Komunikasi",
+      "definition": "Menyampaikan ide, gagasan, informasi dengan jelas dan berinteraksi efektif; berbagi/ mempertahankan pendapat, menyampaikan sudut pandang beragam, dan aktif dalam interaksi dua arah.",
+      "source_page": "51–52",
+      "source_section": "D — Kerangka Kerja Pembelajaran Mendalam — Dimensi Profil Lulusan"
+    }
+  ]
+}

@@ -1,0 +1,132 @@
+ {"level_3_metodologi_panca_cinta": {
+
+    "level_id": "KMA-L3",
+
+    "deep_learning": {
+      "definition": "Pendekatan pembelajaran yang memuliakan peserta didik dengan mengembangkan seluruh potensi secara holistik dan terpadu.",
+      "principles": [
+        {
+          "id": "KMA-PM-01",
+          "name": "Berkesadaran",
+          "operational": "Peserta didik menyadari proses belajar, tujuan belajar, strategi belajar, dan perkembangan dirinya."
+        },
+        {
+          "id": "KMA-PM-02",
+          "name": "Bermakna",
+          "operational": "Pembelajaran terhubung dengan pengalaman, konteks kehidupan nyata, kebutuhan peserta didik, dan penerapan pengetahuan."
+        },
+        {
+          "id": "KMA-PM-03",
+          "name": "Menggembirakan",
+          "operational": "Pembelajaran menciptakan suasana positif, menantang, aman, interaktif, dan memberikan pengalaman belajar yang menyenangkan."
+        }
+      ],
+      "holistic_dimensions": [
+        "Olah pikir",
+        "Olah hati",
+        "Olah rasa",
+        "Olah raga"
+      ],
+      "learning_experience": [
+        {
+          "id": "KMA-PM-EXP-01",
+          "stage": "Memahami"
+        },
+        {
+          "id": "KMA-PM-EXP-02",
+          "stage": "Mengaplikasi"
+        },
+        {
+          "id": "KMA-PM-EXP-03",
+          "stage": "Merefleksi"
+        }
+      ],
+      "learning_framework": [
+        "Praktik pedagogis",
+        "Kemitraan pembelajaran",
+        "Lingkungan pembelajaran",
+        "Pemanfaatan digital"
+      ]
+    },
+
+    "panca_cinta": [
+      {
+        "id": "KMA-PC-01",
+        "name": "Cinta Allah dan Rasul-Nya",
+        "transformation": "Membangun keimanan, ketakwaan, ibadah, dan akhlak."
+      },
+      {
+        "id": "KMA-PC-02",
+        "name": "Cinta Ilmu",
+        "transformation": "Menumbuhkan rasa ingin tahu, pembelajaran sepanjang hayat, dan penggunaan ilmu untuk kemaslahatan."
+      },
+      {
+        "id": "KMA-PC-03",
+        "name": "Cinta Lingkungan",
+        "transformation": "Membangun kepedulian dan tanggung jawab terhadap alam."
+      },
+      {
+        "id": "KMA-PC-04",
+        "name": "Cinta Diri dan Sesama Manusia",
+        "transformation": "Menumbuhkan penghargaan terhadap diri, empati, kasih sayang, toleransi, dan kepedulian sosial."
+      },
+      {
+        "id": "KMA-PC-05",
+        "name": "Cinta Tanah Air",
+        "transformation": "Membangun kewargaan, nasionalisme, tanggung jawab kebangsaan, dan kepedulian terhadap bangsa."
+      }
+    ],
+
+    "paradigm_transformation": [
+      {
+        "id": "KMA-PAR-01",
+        "name": "Teologi Cinta",
+        "description": "Cinta ditempatkan sebagai basis relasi manusia dengan Allah dan sebagai nilai utama pendidikan."
+      },
+      {
+        "id": "KMA-PAR-02",
+        "name": "Ibadah Eros-Oriented",
+        "description": "Ibadah dipahami tidak hanya sebagai kepatuhan terhadap aturan, tetapi sebagai ekspresi kecintaan kepada Allah."
+      },
+      {
+        "id": "KMA-PAR-03",
+        "name": "Nomos-Oriented",
+        "description": "Orientasi kepatuhan terhadap norma, aturan, dan kewajiban."
+      },
+      {
+        "id": "KMA-PAR-04",
+        "name": "Ekoteologi",
+        "description": "Relasi manusia dengan alam dipandang dalam kerangka tanggung jawab moral dan spiritual."
+      },
+      {
+        "id": "KMA-PAR-05",
+        "name": "Pandangan Holistik",
+        "description": "Peserta didik dipandang sebagai manusia utuh yang berkembang pada dimensi pikir, hati, rasa, fisik, sosial, spiritual, dan karakter."
+      }
+    ],
+
+    "five_by_five_framework": {
+      "five_goals": [
+        "Humanis",
+        "Nasionalis",
+        "Naturalis",
+        "Toleran",
+        "Penuh cinta"
+      ],
+      "five_loves": [
+        "Cinta Allah dan Rasul-Nya",
+        "Cinta ilmu",
+        "Cinta lingkungan",
+        "Cinta diri dan sesama manusia",
+        "Cinta tanah air"
+      ],
+      "five_learning_environments": [
+        "Aman",
+        "Nyaman",
+        "Ramah",
+        "Menyenangkan",
+        "Sejahtera"
+      ]
+    }
+  }
+}

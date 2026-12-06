@@ -1,0 +1,860 @@
+{
+  "metadata": {
+    "subject": "Informatika",
+    "document_title": "Panduan Mata Pelajaran Informatika Fase D - F",
+    "publisher": "Badan Standar, Kurikulum, dan Asesmen Pendidikan, Kementerian Pendidikan Dasar dan Menengah Republik Indonesia",
+    "year": 2025,
+    "target_levels": [
+      "SMP/MTs",
+      "SMA/MA/SMK/MAK"
+    ],
+    "target_phases": [
+      "D",
+      "E",
+      "F"
+    ],
+    "source_file": "32. Panduan Mata Pelajaran Informatika.pdf",
+    "source_pages": 146,
+    "extraction_policy": {
+      "fidelity": "Terminologi teknis dipertahankan; informasi yang tidak ditemukan ditandai [Data Tidak Tersedia].",
+      "administrative_filler_removed": true,
+      "source_page_tracking": true
+    }
+  },
+  "level_1_identitas_filosofi": {
+    "subject": "Informatika",
+    "sasaran": [
+      "SMP/MTs",
+      "SMA/MA/SMK/MAK"
+    ],
+    "phases": [
+      "D",
+      "E",
+      "F"
+    ],
+    "rasional": [
+      "Informatika berkembang pesat; komputasi menyebar pada perangkat digital dan berbagai aktivitas manusia.",
+      "Perkembangan Internet of Things, interaksi manusia-komputer yang semakin natural, serta pertumbuhan volume/kompleksitas data menjadi tantangan dan kebutuhan pembelajaran.",
+      "Mata pelajaran Informatika hadir untuk menyikapi, berkontribusi, mengembangkan, dan berperan aktif dalam transformasi digital serta menghindari ketertinggalan.",
+      "Informatika membangun kemampuan berpikir komputasional, kecakapan digital, problem solving, literasi digital, dan kemampuan berkarya digital.",
+      "Pembelajaran harus dapat diadaptasi terhadap kondisi pendidik, murid, geografis, serta sarana-prasarana; dapat dilakukan plugged maupun unplugged."
+    ],
+    "tujuan": [
+      "Mengantarkan murid menjadi well-being and wise digital citizen dan computationally literate creators yang menguasai konsep dan praktik Informatika.",
+      "Terampil berpikir komputasional untuk solusi logis, sistematis, kritis, analitis, dan kreatif.",
+      "Cakap dan bijak sebagai warga digital yang produktif, beretika, berbudaya, aman, nyaman, dan seimbang.",
+      "Berkarakter baik dalam berkomunikasi, berkreasi, berkolaborasi, dan berinteraksi di masyarakat digital serta peduli terhadap dampaknya.",
+      "Terampil berkarya menghasilkan gagasan solusi dalam rancangan atau implementasi dengan teknologi, proses rekayasa, dan integrasi bidang lain."
+    ],
+    "karakteristik": {
+      "engineering_process": true,
+      "integrated_components": [
+        "berpikir komputasional",
+        "literasi digital yang diperkaya TIK, sistem komputasi, jaringan komputer dan internet, serta dampak sosial Informatika",
+        "analisis data berbasis komputasi",
+        "algoritma dan pemrograman untuk karya digital kreatif/program"
+      ],
+      "elements": [
+        {
+          "id": "INF-ELEM-BK",
+          "name": "Berpikir Komputasional",
+          "description": "Kemampuan untuk menyelesaikan masalah secara sistematis dan berjenjang melalui pemodelan dan melalui simulasi untuk menghasilkan solusi efektif, efisien, dan optimal yang dapat dijalankan oleh manusia atau mesin meliputi penalaran logis, kritis, dan kreatif berdasarkan data, baik secara mandiri maupun berkolaborasi.",
+          "source_pages": "10"
+        },
+        {
+          "id": "INF-ELEM-LD",
+          "name": "Literasi Digital",
+          "description": "Kecakapan bermedia digital, berperilaku etis dan berbudaya di dunia digital, berkemampuan menjaga keamanan diri dan lingkungan, serta memiliki kenyamanan dan keseimbangan hidup di dunia nyata sekaligus dunia maya.",
+          "source_pages": "10"
+        },
+        {
+          "id": "INF-ELEM-AD",
+          "name": "Analisis Data",
+          "description": "Kemampuan untuk menstrukturkan, menginput, memproses (antara lain menganalisis, mengambil kesimpulan, membuat keputusan, dan memprediksi), dan menyajikan data dalam berbagai bentuk representasi, seperti teks, audio, gambar, dan video.",
+          "source_pages": "10"
+        },
+        {
+          "id": "INF-ELEM-AP",
+          "name": "Algoritma dan Pemrograman",
+          "description": "Mengembangkan solusi dari berbagai persoalan dengan membaca bermakna dan menulis teks algoritmik terstruktur (logis, sistematis, bertahap, konvergen, dan linier) menjadi kumpulan instruksi yang dapat dikerjakan orang lain atau komputer, berdasarkan paradigma pemrograman prosedural dengan ukuran dan kompleksitas program yang menaik secara bertahap dan berjenjang, dapat dikerjakan secara mandiri atau berkolaborasi dengan yang lain.",
+          "source_pages": "10"
+        }
+      ],
+      "source_pages": "6-11"
+    }
+  },
+  "level_2_taksonomi_materi": {
+    "cp": {
+      "D": [
+        [
+          "Berpikir Komputasional",
+          "Murid mampu menerapkan berpikir komputasional untuk problem dalam kehidupan sehari-hari maupun dalam menghadapi masalah komputasi; memahami konsep himpunan data terstruktur dalam kehidupan sehari-hari; memahami konsep lembar kerja pengolah data; menerapkan berpikir komputasional dalam menyelesaikan persoalan yang mengandung himpunan data berstruktur sederhana dengan volume kecil; serta menuliskan sekumpulan instruksi dengan menggunakan sekumpulan kosakata terbatas atau simbol dalam format pseudocode.",
+          "11-12"
+        ],
+        [
+          "Literasi Digital",
+          "Murid mampu memahami cara kerja dan penggunaan mesin pencari di internet; mengetahui kualitas informasi dan kredibilitas sumber informasi digital; mengenal ekosistem media pers digital; membedakan fakta, opini, dan hoaks; memahami pemanfaatan perangkat teknologi pengolah dokumen, lembar kerja, dan presentasi; mampu mendeskripsikan komponen, fungsi, dan cara kerja komputer; memahami konsep dan penerapan konektivitas jaringan lokal dan internet baik kabel maupun nirkabel; mengetahui jenis ruang publik virtual; memahami pemanfaatan perangkat teknologi digital untuk produksi dan diseminasi konten; memahami pentingnya menjaga rekam jejak digital, mengamalkan toleransi dan empati di dunia digital, memahami dampak perundungan digital, membuat kata sandi yang aman; memahami pengamanan perangkat dari berbagai jenis malware, memilah informasi yang bersifat privat dan publik, melindungi data pribadi dan identitas digital serta memiliki kesadaran penuh (mindfulness) dalam dunia digital.",
+          "11-12"
+        ]
+      ],
+      "E": [
+        [
+          "Berpikir Komputasional",
+          "Murid mampu memahami konsep struktur data dan algoritma standar; menerapkan proses komputasi yang dilakukan manusia secara mandiri atau berkelompok untuk mendapatkan data yang berkualitas; menerapkan algoritma dan struktur data standar untuk menghasilkan berbagai solusi dalam menyelesaikan persoalan; menuliskan solusi rancangan program sederhana dalam format pseudocode yang dekat dengan bahasa komputer; memahami model dan menyimulasikan dinamika Input-Process-Output dalam sebuah komputer Von Neumann, serta memahami peran sistem operasi.",
+          "12-13"
+        ],
+        [
+          "Literasi Digital",
+          "Murid mampu memahami penggunaan mesin pencari dengan variabel yang lebih banyak; mengetahui ekosistem periksa fakta untuk memilah fakta dan bukan; menggunakan cara membaca lateral untuk mengevaluasi berbagai informasi digital; memahami pemanfaatan perangkat teknologi yang lebih beragam untuk pengolah dokumen, lembar kerja, dan presentasi; memahami konsep dan penerapan serta konfigurasi keamanan dasar untuk konektivitas jaringan data lokal dan internet baik kabel maupun nirkabel; memahami pemanfaatan media digital untuk produksi dan diseminasi konten, partisipasi dan kolaborasi; menghargai hak atas kekayaan intelektual, mengenal profesi bidang Informatika, memahami penerapan digitalisasi budaya Indonesia, menyaring konten negatif di dunia digital; menerapkan pengelolaan kata sandi dengan manajer kata sandi, dan menerapkan autententikasi dua langkah secara sederhana, serta menerapkan konfigurasi privasi dan keamanan pada akun platform digital.",
+          "12-13"
+        ]
+      ],
+      "F": [
+        [
+          "Berpikir Komputasional",
+          "Murid mampu memahami alur proses pengembangan program atau produk teknologi digital; menganalisis persoalan yang bisa menghasilkan lebih dari satu solusi dengan pemahamannya terhadap beberapa strategi algoritmik untuk menghasilkan beberapa alternatif solusi dari satu persoalan dengan memberikan justifikasi efisiensi, kelebihan, dan keterbatasan dari setiap alternatif solusi; mampu memilih dan menerapkan solusi terbaik, paling efisien, dan optimal dengan merancang struktur data yang lebih kompleks dan abstrak; serta mengenali berbagai model jaringan komputer serta mampu melakukan pengiriman data antar perangkat dalam jaringan komputer dan troubleshooting permasalahan jaringan komputer.",
+          "13"
+        ],
+        [
+          "Literasi Digital",
+          "Murid mampu memahami penggunaan mesin pencari untuk melakukan riset; mengevaluasi kebenaran konten menggunakan verifikasi teks, gambar, dan video; menggunakan cara membaca lateral untuk mengevaluasi informasi digital yang kompleks; merancang kebutuhan sistem komputer sesuai kebutuhan pengguna; memahami konsep dan penerapan serta konfigurasi keamanan lanjut untuk konektivitas jaringan data lokal dan internet baik kabel maupun nirkabel; mengkreasi konten digital dengan peralatan dan metode yang bervariasi; memahami hukum dan perundang-undangan terkait isu digital di Indonesia; memahami pemanfaatan teknologi digital dalam demokrasi; menerapkan pengelolaan kata sandi dengan manajer kata sandi dan autententikasi dua langkah dengan beragam moda; serta memahami pemanfaatan platform loka pasar, perbankan digital, dompet digital beserta aspek keamanannya.",
+          "13-14"
+        ],
+        [
+          "Analisis Data",
+          "Murid mampu memanfaatkan sumber data yang terbuka, terpercaya, dan legal untuk mengolah data untuk pengambilan keputusan dan prediksi secara efektif, efisien, dan optimal tanpa atau dengan komputer.",
+          "14"
+        ],
+        [
+          "Algoritma dan Pemrograman",
+          "Murid mampu memahami konsep strategi algoritmik; mengembangkan program komputer terstruktur dalam notasi algoritma atau notasi lain berdasarkan strategi algoritmik yang tepat; mengembangkan, melakukan pemeliharaan, dan penyempurnaan algoritma standar ke dalam kode sumber program dengan memperhatikan kualitasnya; merancang dan mengimplementasikan sebuah program yang menggunakan struktur data kompleks dan tepat menggunakan library atau perangkat yang tersedia.",
+          "14"
+        ]
+      ]
+    },
+    "mapping": {
+      "D": [
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Analisis permasalahan dan problem solving",
+          "keywords": [
+            "Permasalahan",
+            "persoalan",
+            "problem solving",
+            "solusi",
+            "empat cornerstone: Dekomposisi, Abstraksi, Algoritma, Pola",
+            "solusi efektif, efisien, optimal",
+            "himpunan data terstruktur"
+          ],
+          "competency": "Menerapkan berpikir komputasional untuk problem kehidupan sehari-hari dan masalah komputasi.",
+          "source_pages": "16"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Himpunan Data Terstruktur",
+          "keywords": [
+            "himpunan data terstruktur bervolume kecil",
+            "list",
+            "queue",
+            "stack",
+            "tree",
+            "graf",
+            "contoh penggunaan data terstruktur"
+          ],
+          "competency": "Memahami konsep himpunan data terstruktur dalam kehidupan sehari-hari.",
+          "source_pages": "16-17"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Lembar kerja pengolah data",
+          "keywords": [
+            "baris",
+            "kolom",
+            "sel",
+            "range",
+            "pengalamatan absolut",
+            "pengalamatan relatif",
+            "retrieve",
+            "open",
+            "edit",
+            "save",
+            "sorting",
+            "filtering",
+            "peringkasan"
+          ],
+          "competency": "Memahami konsep lembar kerja pengolah data.",
+          "source_pages": "17"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Pengolahan himpunan data sederhana",
+          "keywords": [
+            "pengolahan data",
+            "himpunan data sederhana",
+            "volume kecil",
+            "berpikir komputasional"
+          ],
+          "competency": "Menerapkan berpikir komputasional pada persoalan yang mengandung himpunan data berstruktur sederhana dengan volume kecil.",
+          "source_pages": "17"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Dasar Pemrograman",
+          "keywords": [
+            "Kreasi Solusi Tertulis",
+            "instruksi prosedural",
+            "kosa kata terbatas",
+            "simbol visual programming",
+            "teks pseudocode"
+          ],
+          "competency": "Menuliskan sekumpulan instruksi dengan kosakata terbatas atau simbol dalam format pseudocode.",
+          "source_pages": "17"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Literasi Informasi dan mesin pencari",
+          "keywords": [
+            "mesin pencari Internet",
+            "cara kerja mesin pencari",
+            "informasi digital",
+            "kualitas informasi",
+            "kredibilitas sumber informasi",
+            "ekosistem media pers digital",
+            "fakta",
+            "opini",
+            "hoaks"
+          ],
+          "competency": "Memahami pencarian informasi dan menilai kualitas/kredibilitas informasi digital.",
+          "source_pages": "17-18"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Pemanfaatan Perangkat Teknologi Digital",
+          "keywords": [
+            "pengolah dokumen",
+            "lembar kerja",
+            "presentasi",
+            "produksi konten",
+            "diseminasi konten"
+          ],
+          "competency": "Memahami pemanfaatan perangkat teknologi digital.",
+          "source_pages": "18-19"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Sistem Komputer dan Jaringan Komputer",
+          "keywords": [
+            "komponen komputer",
+            "fungsi",
+            "cara kerja komputer",
+            "jaringan komputer",
+            "koneksi perangkat digital",
+            "kabel",
+            "nirkabel"
+          ],
+          "competency": "Mendeskripsikan komponen, fungsi, cara kerja komputer serta konektivitas jaringan lokal dan internet.",
+          "source_pages": "18"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Komunikasi dan Kolaborasi di Ruang Digital",
+          "keywords": [
+            "ruang publik virtual",
+            "etika digital",
+            "rekam jejak digital",
+            "toleransi",
+            "empati",
+            "perundungan digital",
+            "mindfulness"
+          ],
+          "competency": "Berkomunikasi, berkolaborasi, dan berperilaku etis serta sadar dalam ruang digital.",
+          "source_pages": "18-19"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Keamanan Digital",
+          "keywords": [
+            "kata sandi aman",
+            "malware",
+            "informasi publik",
+            "informasi privat",
+            "data pribadi",
+            "identitas digital",
+            "perlindungan data pribadi"
+          ],
+          "competency": "Menjaga keamanan perangkat, data pribadi, dan identitas digital.",
+          "source_pages": "19"
+        }
+      ],
+      "E": [
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Konsep dan Implementasi Dasar Struktur Data",
+          "keywords": [
+            "konsep struktur data",
+            "algoritma standar",
+            "pengolahan data",
+            "pemrosesan data untuk mendapatkan data berkualitas",
+            "list",
+            "tumpukan",
+            "antrian",
+            "search sekuensial",
+            "search biner",
+            "Bubble sort",
+            "Insertion sort"
+          ],
+          "competency": "Memahami dan menerapkan struktur data/algoritma standar untuk memperoleh data berkualitas dan menghasilkan solusi.",
+          "source_pages": "35-36"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Algoritma dan Pemrograman Dasar",
+          "keywords": [
+            "pseudocode",
+            "algoritma",
+            "program dalam bahasa komputer"
+          ],
+          "competency": "Menuliskan solusi rancangan program sederhana dalam pseudocode yang dekat dengan bahasa komputer.",
+          "source_pages": "35-36"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Model dan Simulasi Input-Proses-Output",
+          "keywords": [
+            "model komputer Von Neumann",
+            "Input-Process-Output",
+            "CPU",
+            "ALU",
+            "CU",
+            "memori internal",
+            "pengalamatan",
+            "sistem operasi",
+            "model lapisan bawang",
+            "pengelolaan memori",
+            "pengelolaan proses",
+            "multitasking",
+            "kernel hardware",
+            "user interface",
+            "file utility",
+            "CLI",
+            "GUI",
+            "SAP-Simple-As-Possible Computer"
+          ],
+          "competency": "Memahami dan menyimulasikan dinamika IPO dalam komputer Von Neumann serta memahami peran sistem operasi.",
+          "source_pages": "36-40"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Literasi Informasi",
+          "keywords": [
+            "mesin pencari dengan variabel lebih banyak",
+            "ekosistem periksa fakta",
+            "informasi digital",
+            "kualitas informasi",
+            "kredibilitas sumber",
+            "membaca lateral",
+            "membaca bermakna"
+          ],
+          "competency": "Mengevaluasi informasi digital dengan strategi pencarian dan verifikasi yang lebih kompleks.",
+          "source_pages": "36-37"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Komunikasi, Kolaborasi dan Keamanan Digital",
+          "keywords": [
+            "perangkat digital beragam",
+            "dasar keamanan jaringan",
+            "produksi konten digital",
+            "diseminasi konten digital",
+            "HaKI",
+            "profesi Informatika",
+            "digitalisasi budaya",
+            "filter konten negatif",
+            "manajer kata sandi",
+            "autentikasi dua langkah",
+            "konfigurasi privasi",
+            "keamanan akun"
+          ],
+          "competency": "Menggunakan teknologi digital secara produktif, aman, etis, dan kolaboratif.",
+          "source_pages": "37-38"
+        }
+      ],
+      "F": [
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Proses Rekayasa (engineering process)",
+          "keywords": [
+            "alur proses pengembangan produk teknologi digital",
+            "implementasi alur proses dalam projek",
+            "perencanaan",
+            "analisis dan desain",
+            "pengembangan",
+            "pengujian",
+            "deployment",
+            "refinement"
+          ],
+          "competency": "Memahami alur pengembangan program/produk teknologi digital dan mengimplementasikannya dalam projek.",
+          "source_pages": "50-54"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Strategi Algoritmik Dasar",
+          "keywords": [
+            "strategi algoritmik dasar",
+            "algoritma efektif",
+            "efisien",
+            "optimal",
+            "alternatif solusi",
+            "solusi tercepat",
+            "pemakaian memori minimal",
+            "greedy",
+            "knapsack",
+            "dynamic programming",
+            "rekursi"
+          ],
+          "competency": "Menganalisis persoalan multi-solusi, membandingkan trade-off, dan memberikan justifikasi solusi.",
+          "source_pages": "50-54;60-62"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Pengolahan Data Bervolume Besar",
+          "keywords": [
+            "data volume lebih besar",
+            "struktur data lebih kompleks",
+            "beberapa aplikasi"
+          ],
+          "competency": "Memilih dan menerapkan solusi efektif, efisien, optimal dengan struktur data lebih kompleks dan abstrak.",
+          "source_pages": "50"
+        },
+        {
+          "element": "Berpikir Komputasional",
+          "material": "Konsep Sistem dan Keamanan Jaringan Komputer",
+          "keywords": [
+            "model jaringan komputer",
+            "topologi",
+            "cloud computing",
+            "mekanisme pengiriman data",
+            "troubleshooting",
+            "keamanan konektivitas tingkat lanjut"
+          ],
+          "competency": "Mengenali model jaringan, mengirim data antarperangkat, dan melakukan troubleshooting.",
+          "source_pages": "50-52;63-65"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Riset dan verifikasi informasi",
+          "keywords": [
+            "mesin pencari untuk riset",
+            "KA/kecerdasan artifisial",
+            "verifikasi teks",
+            "gambar",
+            "video",
+            "membaca lateral kompleks"
+          ],
+          "competency": "Melakukan riset dan mengevaluasi kebenaran konten digital secara kritis.",
+          "source_pages": "51-52"
+        },
+        {
+          "element": "Literasi Digital",
+          "material": "Sistem komputer dan keamanan lanjut",
+          "keywords": [
+            "merancang kebutuhan sistem komputer",
+            "keamanan jaringan tingkat lanjut",
+            "tools/metode produksi konten",
+            "UU ITE",
+            "UU PDP",
+            "teknologi digital dalam demokrasi",
+            "pengelolaan kata sandi",
+            "autentikasi dua langkah",
+            "lokapasar",
+            "perbankan digital",
+            "dompet digital"
+          ],
+          "competency": "Merancang kebutuhan sistem, menerapkan keamanan lanjut, memahami hukum digital, dan menggunakan layanan digital secara aman.",
+          "source_pages": "51-53"
+        },
+        {
+          "element": "Analisis Data",
+          "material": "Pengolahan Data Bervolume Besar",
+          "keywords": [
+            "data",
+            "sumber data",
+            "terbuka",
+            "terpercaya",
+            "legal",
+            "pengolahan data bervolume besar",
+            "prediksi",
+            "pengambilan keputusan"
+          ],
+          "competency": "Mengolah sumber data yang terbuka, terpercaya, dan legal untuk prediksi dan pengambilan keputusan.",
+          "source_pages": "53"
+        },
+        {
+          "element": "Algoritma dan Pemrograman",
+          "material": "Implementasi Strategi Algoritmik Dasar dan Pemrograman Lanjut",
+          "keywords": [
+            "algoritma",
+            "strategi algoritmik",
+            "program terstruktur",
+            "modular",
+            "efektif",
+            "efisien",
+            "optimal",
+            "kualitas program",
+            "pemeliharaan",
+            "penyempurnaan",
+            "modul AI",
+            "library",
+            "struktur data kompleks",
+            "IoT",
+            "robot fisik"
+          ],
+          "competency": "Mengembangkan, memelihara, menyempurnakan, dan mengimplementasikan program terstruktur dengan strategi algoritmik dan struktur data kompleks.",
+          "source_pages": "53"
+        }
+      ]
+    }
+  },
+  "level_3_framework_pedagogi": {
+    "principles": [
+      "Pembelajaran mendalam: berkesadaran (mindful), bermakna (meaningful), dan menggembirakan (joyful).",
+      "Berpusat pada murid (student-centered learning).",
+      "Model yang disebutkan: inquiry-based learning, problem-based learning, project-based learning.",
+      "Praktik engineering process menjadi landasan pembelajaran Informatika.",
+      "Pembelajaran dapat plugged atau unplugged sesuai usia, konteks, dan sarana-prasarana.",
+      "Kasus/tema dapat ditentukan sesuai kondisi lokal.",
+      "Semua elemen dicakup, tetapi beban belajar tiap elemen tidak harus sama; kasus tematik dapat memetakan konsep dan praktik lintas elemen.",
+      "Konsep dan praktik inti dijalankan bersamaan; praktik inti mencakup identifikasi persoalan, merancang, mengimplementasi, menguji, menyempurnakan artefak/produk komputasional, dan mengomunikasikan produk/proses."
+    ],
+    "learning_experience": {
+      "memahami": "Fase awal untuk membangun kesadaran terhadap tujuan pembelajaran dan mengonstruksi pengetahuan secara mendalam dari berbagai sumber/konteks; mencakup pengetahuan esensial, aplikatif, serta nilai dan karakter.",
+      "mengaplikasi": "Menerapkan pengetahuan dalam situasi nyata atau bidang lain, mengeksplorasi lebih lanjut, berpikir kritis, dan membangun solusi kreatif/inovatif. Pendidik perlu secara eksplisit memfasilitasi konteks kapan/di mana pengetahuan dapat diterapkan.",
+      "merefleksi": "Mengevaluasi dan memaknai proses/hasil tindakan, menilai ketercapaian tujuan, mengenali kekuatan/tantangan/perbaikan, menggunakan regulasi diri, umpan balik, dan keterampilan metakognitif."
+    },
+    "profile_graduate": [
+      "Keimanan dan Ketakwaan terhadap Tuhan YME",
+      "Kewargaan",
+      "Penalaran Kritis",
+      "Kreativitas",
+      "Kolaborasi",
+      "Kemandirian",
+      "Kesehatan",
+      "Komunikasi"
+    ]
+  },
+  "level_4_operasional_implementasi": {
+    "atp": {
+      "rules": [
+        "Analisis CP adalah langkah pertama perencanaan pembelajaran.",
+        "TP dapat dirumuskan langsung dari CP; melalui analisis kompetensi dan konten; atau melalui perumusan TP lintas elemen CP.",
+        "Pertimbangkan ukuran/kompleksitas data dan/atau algoritma, sumber daya perangkat yang tersedia, dan lingkungan satuan pendidikan.",
+        "Urutan TP menjadi ATP.",
+        "ATP dapat diurutkan dari mudah ke sulit, dengan scaffolding, konkret ke abstrak, deduktif/induktif, hierarki konsep, prosedural, atau metode lain yang sesuai.",
+        "Penomoran elemen CP bukan urutan pembelajaran; ATP tidak harus mengikuti urutan elemen.",
+        "Semua elemen tetap harus dicakup sesuai CP, tetapi alokasi waktunya dapat berbeda."
+      ],
+      "example_D": [
+        "1.1 memahami konsep himpunan data terstruktur dalam kehidupan sehari-hari",
+        "1.2 memahami konsep lembar kerja pengolah data",
+        "1.3 menerapkan berpikir komputasional dalam menyelesaikan persoalan yang mengandung himpunan data berstruktur sederhana dengan volume kecil",
+        "1.4 menuliskan sekumpulan instruksi dengan kosakata terbatas atau simbol dalam format pseudocode"
+      ]
+    },
+    "assessment": {
+      "general": [
+        "Asesmen perlu dirancang holistik dan didasarkan pada tujuan pembelajaran.",
+        "Rubrik penilaian dan lembar refleksi murid digunakan sebagai dasar.",
+        "Asesmen dapat mencakup kognitif, keterampilan, dan afektif sesuai karakter materi.",
+        "Formatif dapat berupa observasi proses, umpan balik langsung, jurnal/refleksi, peer feedback, kuis/diskusi, dan dokumentasi proses.",
+        "Sumatif dapat berupa portofolio proyek, presentasi/demonstrasi, produk/artefak, dan ujian konseptual berbasis studi kasus."
+      ],
+      "material_examples": [
+        {
+          "material": "Analisis Permasalahan dan Problem Solving",
+          "formative": "Observasi proses menyusun pseudocode/kartu simbol blok; umpan balik lisan; laporan ringkas berisi masalah, diagram alir/potongan kode, dan refleksi.",
+          "summative": "[Data Tidak Tersedia secara eksplisit untuk satu format tunggal; asesmen diarahkan holistik dengan rubrik sesuai tujuan pembelajaran].",
+          "source_pages": "22-28"
+        },
+        {
+          "material": "Himpunan Data Terstruktur",
+          "formative": "Observasi pengumpulan/pengelompokan/penyajian data; umpan balik pada sorting, filtering, dan visualisasi.",
+          "summative": "Laporan survei, dokumentasi tabel/grafik, kuis struktur data, refleksi diri, portofolio.",
+          "source_pages": "23-25"
+        },
+        {
+          "material": "Literasi Informasi",
+          "formative": "Observasi penelusuran, perbandingan, dan pemeriksaan fakta; umpan balik strategi pencarian dan etika kolaborasi.",
+          "summative": "Laporan mini riset, kuis fakta-opini-hoaks/cara kerja mesin pencari, refleksi, portofolio ringkasan riset dan ulasan kritis.",
+          "source_pages": "26-28"
+        },
+        {
+          "material": "Pemodelan dan Simulasi",
+          "formative": "Observasi simulasi I-P-O dan tugas pengelolaan memori/proses; umpan balik langsung.",
+          "summative": "Laporan proyek diagram I-P-O dan analisis OS, kuis komponen Von Neumann/multitasking, refleksi, portofolio peta konsep/diagram/dokumentasi simulasi.",
+          "source_pages": "39-41"
+        },
+        {
+          "material": "Dasar Pemrograman",
+          "formative": "Observasi saat coding/kartu simbol blok/software tools; lembar observasi robot manusia; lembar kerja instruksi; tanya jawab.",
+          "summative": "Penilaian pemahaman konsep dan software tools; rubrik holistik dan refleksi.",
+          "source_pages": "34-35"
+        },
+        {
+          "material": "Proses Rekayasa",
+          "formative": "Jurnal belajar/log proyek, checklist observasi, peer feedback, kuis/diskusi.",
+          "summative": "Portofolio proyek, presentasi/demonstrasi, ujian konseptual/studi kasus; fokus kualitas produk, pemahaman proses, penalaran kritis, komunikasi-kolaborasi.",
+          "source_pages": "58-62"
+        },
+        {
+          "material": "Pengolahan Data Bervolume Besar",
+          "formative": "Observasi validasi/cleansing/anomali; umpan balik langsung.",
+          "summative": "Laporan projek, skrip/rekaman validasi, ringkasan cleansing, output visualisasi, kuis GIGO/format/verifikasi sumber, portofolio.",
+          "source_pages": "46-47"
+        },
+        {
+          "material": "Aspek Hukum dan Profesi/HaKI",
+          "formative": "Pengamatan aktivitas, pembuatan dan presentasi proyek.",
+          "summative": "Pertanyaan analisis, peta konsep HAKI, jurnal refleksi, penilaian diri/sejawat, observasi tanggung jawab.",
+          "source_pages": "48-50"
+        },
+        {
+          "material": "Strategi Algoritmik Dasar",
+          "formative": "Jurnal/log proyek, checklist observasi, peer feedback, kuis/diskusi.",
+          "summative": "Portofolio, presentasi/demonstrasi, ujian konseptual berbasis kasus.",
+          "source_pages": "60-63"
+        }
+      ]
+    },
+    "activities": [
+      {
+        "title": "Rute tercepat ke satuan pendidikan",
+        "purpose": "Menerapkan dekomposisi, pengenalan pola, abstraksi, dan algoritma untuk memilih solusi efektif/efisien.",
+        "steps": "Gunakan peta lingkungan; uraikan faktor seperti waktu tempuh dan kemacetan; susun algoritma pemilihan rute; hasilkan diagram keputusan/algoritma pilihan rute.",
+        "output": "Diagram keputusan atau algoritma pilihan rute.",
+        "source_pages": "21-22"
+      },
+      {
+        "title": "Jadwal belajar seimbang",
+        "purpose": "Menerapkan berpikir komputasional pada pengelolaan waktu belajar, bermain, dan istirahat.",
+        "steps": "Identifikasi persoalan; pecah kebutuhan waktu; susun langkah; buat bagan alir/pseudocode; refleksikan kesesuaian solusi.",
+        "output": "Bagan alir atau pseudocode jadwal belajar.",
+        "source_pages": "21-22"
+      },
+      {
+        "title": "Simulasi algoritma antarkelompok",
+        "purpose": "Menguji solusi melalui simulasi dan umpan balik.",
+        "steps": "Kelompok menyusun algoritma; bertukar algoritma dengan kelompok lain; mensimulasikan unplugged atau digital; memberi umpan balik.",
+        "output": "Algoritma yang diperbaiki dan catatan umpan balik.",
+        "source_pages": "22"
+      },
+      {
+        "title": "Mini proyek solusi digital",
+        "purpose": "Menghasilkan prototipe solusi sederhana berbasis teknologi.",
+        "steps": "Pilih persoalan; rancang solusi; susun kartu instruksi atau gunakan Scratch/Blockly/bahasa blok jika tersedia; uji dan refleksikan.",
+        "output": "Prototipe pengingat jadwal, kalkulator, siklus hidup binatang, atau sejenisnya.",
+        "source_pages": "22"
+      },
+      {
+        "title": "Survei dan visualisasi data",
+        "purpose": "Mengumpulkan, mengorganisasi, mengolah, dan menyajikan data.",
+        "steps": "Pilih topik; susun instrumen; kumpulkan data; buat tabel/grafik; analisis nilai tertinggi, terendah, jumlah responden, rerata; presentasikan.",
+        "output": "Tabel, grafik, dan analisis sederhana.",
+        "source_pages": "25"
+      },
+      {
+        "title": "Proyek analisis media sosial",
+        "purpose": "Mengevaluasi berita/konten digital secara kritis.",
+        "steps": "Pilih berita viral; cek sumber; nilai keaslian gambar; bedakan fakta/opini; buat ulasan kritis.",
+        "output": "Ulasan kritis berbasis bukti.",
+        "source_pages": "27-28"
+      },
+      {
+        "title": "Studi kasus hoaks atau fakta",
+        "purpose": "Menerapkan ekosistem periksa fakta.",
+        "steps": "Pendidik memilih isu/konten; murid menelusuri sumber; menggunakan situs cek fakta; mengklarifikasi status informasi.",
+        "output": "Hasil verifikasi dan alasan penilaian.",
+        "source_pages": "27-28"
+      },
+      {
+        "title": "Mini riset tiga sumber",
+        "purpose": "Melatih riset, evaluasi sumber, dan sintesis informasi.",
+        "steps": "Pilih topik; cari minimal tiga sumber; bandingkan; susun ringkasan dan kutipan.",
+        "output": "Ringkasan mini riset dengan minimal tiga sumber.",
+        "source_pages": "27-28"
+      },
+      {
+        "title": "Simulasi instruksi robot manusia",
+        "purpose": "Memahami urutan instruksi dan debugging dasar.",
+        "steps": "Satu murid menjadi robot; murid lain memberi instruksi langkah demi langkah; jalankan unplugged atau aplikasi; identifikasi instruksi yang kurang/tidak tepat; refleksi.",
+        "output": "Daftar instruksi terstruktur dan perbaikannya.",
+        "source_pages": "34-35"
+      },
+      {
+        "title": "Simulasi IPO Von Neumann",
+        "purpose": "Memahami alur input, memori, CPU, OS, dan output.",
+        "steps": "Modelkan input; simulasikan penyimpanan pada alamat memori; proses oleh CPU/OS; kirim ke output; dokumentasikan diagram.",
+        "output": "Diagram IPO dan dokumentasi simulasi.",
+        "source_pages": "39-41"
+      },
+      {
+        "title": "Proyek HAKI dan karya orisinal",
+        "purpose": "Memahami HAKI melalui pengalaman kreatif dan etika penggunaan karya.",
+        "steps": "Buat karya orisinal; riset penggunaan karya orang lain; diskusikan hak cipta/lisensi; presentasikan dan refleksikan.",
+        "output": "Karya orisinal dan penjelasan perlindungan/penggunaan etis.",
+        "source_pages": "48-50"
+      },
+      {
+        "title": "Studi kasus pelanggaran HAKI",
+        "purpose": "Menganalisis konsekuensi etis, hukum, dan sosial.",
+        "steps": "Analisis kasus; ambil peran penggugat/tergugat/hakim; lakukan debat/persidangan sederhana; simpulkan.",
+        "output": "Argumen dan keputusan berbasis kasus.",
+        "source_pages": "49"
+      },
+      {
+        "title": "Proyek pengembangan produk digital",
+        "purpose": "Menerapkan engineering process secara utuh.",
+        "steps": "Perencanaan dan kebutuhan; analisis/desain; development/koding; testing/debugging; deployment; refinement.",
+        "output": "Produk/prototipe digital beserta artefak proses.",
+        "source_pages": "54-55"
+      },
+      {
+        "title": "Strategi algoritmik Greedy/Knapsack/DP/Rekursi",
+        "purpose": "Membandingkan beberapa strategi algoritmik dan trade-off.",
+        "steps": "Eksplorasi konsep melalui permainan/studi kasus; simulasi unplugged/plugged; bandingkan efektivitas dan memori; refleksi trade-off.",
+        "output": "Solusi algoritmik, perbandingan strategi, dan refleksi.",
+        "source_pages": "60-62"
+      },
+      {
+        "title": "Troubleshooting jaringan",
+        "purpose": "Mengenali model jaringan dan menelusuri masalah konektivitas.",
+        "steps": "Modelkan topologi; telusuri simpul/koneksi; identifikasi titik masalah; uji alternatif; dokumentasikan hasil.",
+        "output": "Diagram jaringan dan laporan troubleshooting.",
+        "source_pages": "51-53;63-65"
+      }
+    ]
+  },
+  "level_5_terminologi": {
+    "glossary_page_chunks": [
+      {
+        "id": "INF-GLOSS-P120",
+        "page": 120,
+        "text": "114\nAbstraksi/abstraction\nAbstraksi adalah proses mengurangi hal-hal detail dan merangkum \ndeskripsi objek, sistem atau persoalan menjadi hal-hal penting \nterkait menjadi tujuan pemecahan persoalan. Dengan abstraksi, \nkita dapat lebih mudah memahami, memanipulasi, dan berinteraksi \ndengan objek atau sistem tersebut. Abstraksi dinyatakan dalam \nbentuk lain dari deskripsi semula, dikenal sebagai model, Abstraksi \nmewakili persoalan atau sesuatu dengan berfokus pada sudut \npandang tertentu yang dianggap penting. Contoh: gambar \ndenah atau maket rumah mewakili rumah, walaupun bukan wujud \nrumahnya.\nDalam konteks Berpikir komputasional, abstraksi adalah proses \nmenyaring – pada dasarnya mengabaikan – karakteristik \nmasalah yang tidak diperlukan agar dapat berkonsentrasi pada \nyang diperlukan untuk pemecahan masalah agar dapat tercipta \ngambaran tentang apa yang harus diselesaikan.\nAbstraksi memungkinkan kita menciptakan gambaran umum \ntentang apa masalahnya dan bagaimana menyelesaikannya. Proses \ntersebut memerintahkan kita untuk menghapus semua detail \nspesifik yang tidak akan membantu dalam pemecahan masalah. \ndengan abstraksi, kita sekaligus memperoleh pola persoalan. \nDeskripsi abstraksi sering menjadi model, yaitu representasi suatu \nbenda berwujud atau tidak berwujud dalam bentuk lain.\nAbstraksi benda \nberwujud/concrete \nobject abstraction\nMerupakan benda yang memiliki wujud fisik dan dapat diidentifikasi \nsecara langsung. Benda berwujud dalam bentuk digital dapat \nberupa angka, teks, gambar, video atau lainnya. misalnya sepatu/\nbuah/barang diwujudkan dalam bentuk gambar; atau ukuran \nsepatu dalam tabel gambar dan angka.\nAlgoritma/algorithm\nUrutan dari sejumlah langkah logis dan sistematis untuk \nmemecahkan suatu masalah tertentu, yang dapat dijalankan oleh \nmanusia atau oleh komputer.\nE"
+      },
+      {
+        "id": "INF-GLOSS-P121",
+        "page": 121,
+        "text": "115\nAlgoritma standar/\nstandard algorithm\nAlgoritma yang sudah baku dan dipakai bersama dan sebagai \nmodel/contoh \nbelajar, \nmisalnya \nalgoritma \nperhitungan, \npencetakan, pencarian. Untuk setiap kelompok umum tersebut \ntersedia satu atau lebih algoritma. Misalnya algoritma pencarian \nsecara berurutan (sequential sort), insertion sort, bubble sort dan \nmasih banyak lainnya. Tahukah anda bahwa ada ratusan cara untuk \nmengurutkan? Jika tertarik, dapat membaca salah satu bagian \nBuku karya Donald Knuth \"The Art of Computer Programming\" \nvolume 3 (Knuth, Donald, 1998)  tentang searching and sorting \nyang seiring dengan perkembangan zaman dan teknologi, saat ini \nsudah bertambah lagi dengan algoritma-algoritma searching dan \nsorting yang lebih canggih.\nAlternatif solusi/\nsolution alternatives\nPada kasus di mana sebuah problem yang sama dapat \nmenghasilkan lebih dari satu solusi, Setiap solusi adalah alternatif \nsolusi yang implementasinya berbeda, Alternatif solusi dapat \ndipilih berdasarkan kriteria yang ditentukan oleh yang akan \nmengimplementasinya: tercepat (efisien/optimal dari segi waktu), \nminimum memori yang dibutuhkan (dalam hal solusi berupa \nprogram) atau kriteria lain yang ditentukan oleh implementor \nsolusi.\nAutentikasi/ \nauthentication\nSuatu tindakan, proses, atau metode untuk menunjukkan/\nmembuktikan sesuatu (seperti identitas, karya seni, atau \ntransaksi keuangan) sebagai nyata, benar, atau asli. Dalam konteks \ninformatika, tindakan atau proses mengautentikasi pengguna \nyang akan memakai suatu perangkat, aplikasi atau fitur dengan \nmeminta pengguna memberikan kata sandi, sidik jari atau lainnya.\nBahasa komputer/\ncomputer language\nMerupakan mekanisme komunikasi manusia dan komputer yang \nmemungkinkan kita untuk memberikan perintah dan instruksi \nterstruktur yang ditulis untuk diproses oleh komputer. Beberapa \nyang paling umum diantaranya adalah JavaScript, Python, \nStructured Query Language (SQL), C, C++.\nBahasa sehari-hari/\ndaily native language\nBahasa ibu, bahasa natural atau bahasa yang dikenal dan \ndigunakan sehari hari sejak kecil. contohnya bahasa Indonesia, \nbahasa Inggris, bahasa Latin, bahasa Sunda, bahasa Jawa, bahasa \nbatak dan semua bahasa lokal di Indonesia."
+      },
+      {
+        "id": "INF-GLOSS-P122",
+        "page": 122,
+        "text": "116\nBenda berwujud/\nconcrete/real/\nmaterialized object\nBenda yang kelihatan nyata bentuknya, dapat disentuh dan \ndimanipulasi secara fisik. Berguna untuk melatih motorik dan \nmembumikan benda virtual. Benda virtual/maya adalah benda \nyang tidak kelihatan bentuknya namun ada, seperti sebuah file \nyang dapat dibuka, ditampilkan sesuai format tertentu, diedit, \ndisimpan namun bentuk penyimpanannya tidak nyata jika tidak \ndivisualisasikan.\nBerpikir komputasional/ \ncomputational thinking\nProses berpikir untuk memformulasikan persoalan dan solusinya, \nserta menuliskan solusinya untuk dapat dikerjakan oleh orang \nlain atau mesin komputasi. Berpikir Komputasional menjadi \ndasar dalam menghasilkan produk komputasi dan otomasi. Pada \nprakteknya, berpikir komputasional terjalin erat (inter twisted) \ndengan pendekatan berpikir kritis, sistemik (system thinking), \nberpikir desain yang fokus perhatiannya ke pengguna produk \n(design thinking) dan berpikir kreatif.\nBias\nprasangka yang disebabkan karena pemahaman yang salah. \nBanyak dipakai di konteks Kecerdasan Artificial. misalnya: Bias \ndalam kecerdasan artifisial dapat didefinisikan sebagai kesalahan \nyang menyebabkan keputusan yang tidak adil. Bias ini juga \ndapat disebut bias pembelajaran mesin (Machine Learning) \natau bias algoritmik, dan dapat terjadi karena berbagai sumber \nseperti pengumpulan data, desain algoritma, bias manusia, dan \nsebagainya [diterjemahkan dari Bias (n.d.)\nBug\nBug adalah kata dalam bahasa Inggris untuk menyatakan \nkesalahan pada sistem komputer, lahir sejak perangkat lunak \nmasih dikerjakan dengan punch card, kartu yang diinterpretasi \n0 untuk yang berlubang atau 1 jika tidak berlubang agar dapat \ndijalankan mesin. Seekor bug atau kutu menutup lubang punched \ncard sehingga kode 0 berubah menjadi 1\nPada sistem komputer terdapat beberapa jenis atau tipe bug, \ndiantaranya adalah runtime bug (kesalahan saat eksekusi), syntax \nbug (kesalahan sintaks), logic bug (kesalahan logika program), \narithmetic bug (kesalahan perhitungan aritmatika) atau interface \nbug (kesalahan akibat  inkompatibilitas pada sistem atau API yang \ndigunakan."
+      },
+      {
+        "id": "INF-GLOSS-P123",
+        "page": 123,
+        "text": "117\nDampak Sosial \nInformatika/Impact of \ncomputing\nKomputer dan alat berbasis teknologi digital lainnya berdampak \nkepada kehidupan sehari-hari manusia, baik secara pribadi, \ndalam keluarga, dan dalam bermasyarakat terutama dalam \nberkomunikasi, berkolaborasi dalam mengerjakan tugas maupun \npekerjaan. Teknologi komunikasi dan informatika yang merupakan \naspek teknis dari informatika, kemajuannya sangat pesat, sehingga \nmengakibatkan manusia perlu cepat beradaptasi, namun di lain \npihak semakin membantu dalam kehidupan sehari-hari.\nDekomposisi/ \ndecomposition\nDekomposisi sering disalah artikan dengan “memecahkan” sebuah \npersoalan. Makna sebenarnya dari melakukan proses dekomposisi \nadalah menjelaskan “struktur” dari sesuatu atau persoalan. Contoh: \n1. Dalam melakukan dekomposisi benda berwujud, misalnya rumah, \nkita akan mendapatkan komponen rumah seperti: lantai, dinding, \natap, pintu, jendela, dst. Dekomposisi kucing kita mendapatkan \nbahwa kucing punya 4 kaki, sebuah ekor, badan, mata, telinga, \nbulu, kumis, yang merupakan ciri kucing apapun. Ciri umum inilah \nyang membentuk “Pola” seekor kucing (yang normal tentunya)\n2. Dalam memecahkan persoalan, persoalan didekomposisi \nmenjadi sub persoalan agar jelas bagian-bagian mana yang \nmenjadi satu paket sehingga dapat dikerjakan oleh 1 orang \nsehingga mempermudah kolaborasi dan menambah efisiensi \ndalam kerja tim.\nHasil \npenarikan/penyimpulan \npola \nini \nakan \nmenambah \nperbendaharaan pola seseorang, yang dapat diacu kelak, atau \ndapat dijadikan pegangan dalam merujuk pola yang sudah \nditentukan. \nHasil dekomposisi dapat dinyatakan dalam bentuk abstraksi, \ndengan hanya menyertakan yang penting saja.\nDengan komputer/\nplugged\nMelakukan \nkegiatan \npembelajaran \ndengan \nmenggunakan \nperangkat teknologi digital, terutama komputer\nDigital/digital\nBerkaitan dengan \"digit\" 0 dan 1\nDiseminasi konten/\ncontent dissemination\nDalam konteks konten digital, adalah penyebarluasan ide, gagasan, \nproduk digital ke banyak orang melalui teknologi komunikasi dan \ninformasi, misalnya laman internet, media sosial, email, aplikasi dsb."
+      },
+      {
+        "id": "INF-GLOSS-P124",
+        "page": 124,
+        "text": "118\nDunia/ruang digital/\ndigital world\nDunia digital atau ruang digital adalah sebuah dunia/ruang maya \ndimana orang berkumpul tanpa tatap muka, untuk menaruh, \nmenyimpan, bekerja sama, berkomunikasi.\nEkosistem digital/digital \nenvironment\nSebuah lingkungan, \"tempat maya\" yang dimungkinkan dengan \nadanya teknologi dan perangkat digital., biasanya lewat internet. \nCatatan dan bukti interaksi individu dengan lingkungan digital \nmerupakan jejak digital mereka. Pada standard DigComp 2.2, istilah \nlingkungan digital digunakan sebagai latar belakang tindakan \ndigital tanpa menyebutkan teknologi atau alat tertentu. (DigComp \n2.2, 2022 )\nEkosistem media pers \ndigital/digital press \nmedia ecosystem\nMedia pers digital yang terverifikasi oleh Dewan Pers. Yang \ndimaksud dengan \"pers\" adalah medium penyiaran berita, seperti \nsurat kabar, majalah, radio, televisi, dan film dalam bentuk digital\nEkosistem \nadalah \nkeanekaragaman \nsuatu \nkomunitas \ndan \nlingkungannya yang berfungsi sebagai suatu satuan ekologi dalam \nalam. Pada konteks Informatika, ekosistem digital terbentuk di \nalam digital (dunia maya)\nEksperimen Sains/\nscience experiment\nSains (ilmu pengetahuan, Body of fact yang kemudian divalidasi \nmenjadi disiplin ilmu) yang didasari pembuktian kebenarannya \nmelalui percobaan, bukan hanya teoritis.\nFakta/fact\nFakta adalah sesuatu yang betul-betul terjadi\nHak atas kekayaan \nintelektual/intellectual \nproperty right\nHaKI atau Hak atas Kekayaan Intelektual adalah hak eksklusif yang \ndiberikan suatu hukum atau peraturan kepada seseorang atau \nsekelompok orang atas karya ciptanya.\nHimpunan data/dataset\nSuatu kumpulan data atau record untuk diproses, menggunakan \nkomputer (jika data dalam bentuk digital), atau di atas kertas/\nmedia lain jika manual.\nIlmu Komputer/\nComputer Science\nStudi tentang teori dan prinsip komputer, proses algoritmik, \ndesain perangkat keras dan perangkat lunak, implementasi, dan \ndampaknya terhadap masyarakat.\nInformasi digital/digital \ninformation\nInformasi digital adalah informasi yang terkandung dalam data \ndigital, yang disimpan dalam bentuk biner pada piranti digital dan \ndapat diakses melalui teknologi digital.\nInformatika/Informatics\nPadanan dari Ilmu komputer atau computing, cabang disiplin \nkeilmuan baru yang muncul dengan munculnya komputer."
+      },
+      {
+        "id": "INF-GLOSS-P125",
+        "page": 125,
+        "text": "119\nInstruksi/Instruction\nPerintah yang diberikan kepada komputer untuk melakukan \noperasi tertentu.\nInstruksi bersyarat/\nconditional instruction\nInstruksi bersyarat, instruksi kondisional yaitu instruksi yang hanya \ndijalankan jika syarat yang dituliskan dipenuhi. Eksekutor instruksi \nwajib memahami makna syarat yang ditulis dalam ekspresi \nboolean, dan memahami arti operator boolean {AND, OR, NOT), \noperator aritmatika dan operator relasional {=, <,>,<=, >=) serta \ndapat menentukan apakah kondisi/syarat dipenuhi atau tidak.\nInternet/internet\nJaringan komunikasi elektronik yang menghubungkan jaringan \nkomputer dan fasilitas komputer organisasi di seluruh dunia. \nBedakan dengan WWW (world wide web), bagian dari Internet \nyang diakses melalui antarmuka pengguna grafis dan berisi \ndokumen yang sering dihubungkan melalui hyperlink.\nInterpretasi data/data \ninterpretation\nMelakukan interpretasi (memaknai, memberi kesan, pendapat, \natau pandangan teoretis terhadap sesuatu; menafsirkan)\nIsu digital/cyber issues\nIsu terkait dengan dunia digital  (cyber, yaitu sistem yang  berkaitan \ndengan, atau melibatkan komputer atau jaringan komputer)\nJaringan komputer/\ncomputer network\nSekumpulan perangkat komputasi yang terhubung melalui saluran \nkomunikasi baik berupa kabel atau nirkabel\nKarya digital/digital \ncreation\nKarya digital adalah karya dalam bentuk produk yang dibuat \ndengan menggunakan perkakas berteknologi digital. Perbedaan \ndari karya digital dibanding dengan karya non digital adalah \nkemudahannya untuk diubah, disalin, disempurnakan dan saat \ndihapus tidak meninggalkan bekas. Karya digital dapat mempunyai \ndan memunculkan aspek dinamik, dan interaktif. Karya digital \nmerupakan sebuah \"software\", bukan \"hardware\" sehingga \nwujudnya hanya dapat dilihat jika ditampilkan atau dijalankan, \nnamun harus disimpan dalam sebuah hardware atau dititipkan di \ninternet dimana data dapat diakses dan disimpan melalui teknologi \nkomunikasi. Contoh karya digital adalah dokumen elektronik yang \nisinya data teks, numerik, gambar, video, rekaman musik, games, \nmedia interaktif, atau lainnya.\nKata sandi/password\nSebuah kode dalam bentuk teks yang memungkinkan seseorang \nuntuk memperoleh izin masuk aplikasi atau suatu ruangan digital."
+      },
+      {
+        "id": "INF-GLOSS-P126",
+        "page": 126,
+        "text": "120\nKeamanan dan \nkeselamatan di ruang \ndigital/security and \nsafety in the digital \nspace\nKeamanan dan keselamatan di ruang digital adalah keadaan di \nmana seseorang atau masyarakat yang sedang berada di ruang \npublik tersebut bebas dari bahaya, gangguan atau ancaman. Hal \nini dimungkinkan karena adanya kebijakan, praktik baik dan proses \nyang mengurangi para penjahat siber dapat melakukan kejahatan \nsiber yang dapat membahayakan sistem/ruang publik virtual \nmaupun orang yang sedang berada/bergabung di ruang publik \nvirtual tersebut.\nKecanduan digital/ \ndigital addiction \n(internet addiction, \ngadget addiction, games \nonline addiction); \nnomofobia (no-mobile-\nphone-phobia)\nAdiksi digital dapat dipahami sebagai kecanduan seseorang \nmengakses dunia digital secara berlebihan, hingga melupakan \ndimensi ruang dan waktu serta perannya\nKecerdasan buatan, \nKecerdasan artifisial/\nartificial intelligence\nProgram komputer dalam meniru kecerdasan manusia, seperti \nmengambil keputusan, menyediakan dasar penalaran, dan \nkarakteristik manusia lainnya\nKesadaran diri/\nmindfulness\nMindful, kesadaran diri (consciousness), yang terdiri dari sadar \nterjaga (awareness) dan perhatian (attention) terhadap proses \nkognitif, emosi serta pengalaman somatis dengan meningkatkan \nkemampuan non judgmental dan penerimaan dengan tanpa \nmenghakimi. \nIndividu \nyang \nmemiliki \nmindfulness \ndapat \nmengendalikan diri dan tidak merespon reaktif setiap bentuk \nkejadian baik positif, negatif, maupun netral, sehingga dapat \nmengatasi setiap perasaan yang tertekan dan menimbulkan \nkesejahteraan diri. \nKesejahteraan digital/\ndigital well-being\nDigital well being adalah merasa \"sejahtera\", nyaman, aman, tidak \ncanggung, tidak terganggu saat berada di dunia nyata dam dalam \nlingkungan dunia digital.\nKewaspadaan dan \nkeamanan di ruang \ndigital/vigilance and \nsecurity in the digital \nspace\nKewaspadaan dalam dunia digital adalah berhati-hati dan berjaga-\njaga; bersiap siaga jika ancaman di dunia maya:\nKeamanan (safety) dalam dunia maya  adalah kenyamanan, tidak \ndalam keadaan bahaya saat berada dalam dunia maya, sama \nhalnya dengan di dunia maya."
+      },
+      {
+        "id": "INF-GLOSS-P127",
+        "page": 127,
+        "text": "121\nKode program yang \nditulis dengan suatu \nnotasi yang lebih \ndipahami manusia/\npseudocode\nBahasa informal atau sederhana yang dapat digunakan untuk \nmewakili algoritma di luar lingkungan komputasi.\nKompleks, \nKompleksitas/\nComplexity\nJumlah minimum sumber daya, memori, waktu, atau pesan, yang \ndiperlukan untuk menyelesaikan masalah atau menjalankan \nalgoritma.\nComputing, \nKomputasi/computing, \ncomputation\nComputing dipakai sebagai padanan dari Informatika atau ilmu \nkomputer.\nKonektivitas/\nConnectivity\nSuatu program atau perangkat yang terhubung dengan program \natau perangkat lainnya.\nKonektivitas jaringan/\nnetwork connectivity\nKonektivitas jaringan adalah keterhubungan perangkat digital \ndalam suatu jaringan komputer.\nKonfigurasi keamanan/\nsafety configuration\nKonfigurasi keamanan dalam jaringan adalah bagaimana kita \nmengatur \"setting\" perangkat yang kita pakai untuk menjamin agar \nkoneksi ke jaringan komputer apapun (lokal, internet lewat kabel \nmaupun nirkabel) menjadi aman.\nKonfigurasi keamanan \nlanjut/advanced safety \nconfiguration\nPengaturan keamanan yang tidak sekedar tingkat dasar, tetapi \nlebih kompleks dan maju."
+      },
+      {
+        "id": "INF-GLOSS-P128",
+        "page": 128,
+        "text": "122\nKonsep inti, praktek \ninti/core concept, core \npractices\nKonsep inti (sebuah mata pelajaran) adalah materi esensial yang \nharus dicakup dalam sebuah mata pelajaran.\nKonsep praktek inti (sebuah mata pelajaran) adalah praktik/proses \nesensial yang harus dicakup dalam sebuah mata pelajaran.\nPada framework Informatika mengacu ke  k12cs.org Framework \n(n.d.)  didefinisikan: (1) 7 konsep inti yaitu Berpikir Komputasional, \nTeknologi Informasi dan Komunikasi, Sistem Komputer, Jaringan \nKomputer dan Internet, Analisis Data, Algoritma Pemrograman dan \nDampak Sosial Informatika dan (2) praktek inti yang mencakup \nsemua proses engineering pengembangan solusi dalam bentuk \nkarya kreatif yaitu: \n•\t berkolaborasi/bergotong-royong untuk mengidentifikasi persoalan, \n•\t merancang, \n•\t mengimplementasi, \n•\t menguji,\n•\t menyempurnakan artefak/produk komputasional,\n•\t mengomunikasikan (presentasi, dokumentasi) produk dan proses.\nKonsep dan praktek inti perlu dijalankan secara bersamaan dalam \nproses pembelajaran, dengan alokasi JP sesuai konteks dan \nkebutuhan.\nKonteks/context\nDikaitkan dengan  kurikulum, konteks artinya semua kondisi spesifik \nyang akan mendukung atau mempersulit implementasi/penerapan \nkurikulum, a.l kompetensi dan kecukupan pendidik pengajar, kondisi \nmurid, kondisi geografis, ketersediaan fasilitas TIK\nDikaitkan dengan bacaan, bagian suatu uraian atau kalimat yang \ndapat mendukung atau menambah kejelasan makna bahan \nbacaan tersebut.\nKredibilitas sumber \ninformasi digital/digital \ninformation credibility \nresources\nKredibel artinya  dapat dipercaya. Sumber informasi digital \nyang kredibel adalah website atau sumber data lain yang dapat \ndipercaya.\nKualitas data, data \nberkualitas\nKualitas data mengacu pada tingkat kebenaran, keakuratan, \nkelengkapan, konsistensi, keandalan, dan relevansi data dengan \ntujuan penggunaannya. Data berkualitas tinggi sangat penting \nuntuk pengambilan keputusan yang efektif, operasi yang efisien, \ndan pencapaian tujuan organisasi.\nLegal/legal\nLegal artinya absah, tidak melawan hukum"
+      },
+      {
+        "id": "INF-GLOSS-P129",
+        "page": 129,
+        "text": "123\nLembar kerja pengolah \ndata/spreadsheet\nLembar kerja pengolah data:lembar kertas atau file  berupa \nmatriks sel tunggal dalam program pengolah data yang dapat \ndikelompokkan dengan yang lain dalam buku kerja tertentu.\nLiterasi digital/digital \nliteracy\nLiterasi Digital adalah kemampuan mengakses, mengelola, \nmemahami, \nmengkomunikasikan \ndan \nmenciptakan \nkeamanan \ninformasi \nmelalui \nteknologi \ndigital \nuntuk \nketenagakerjaan, pekerjaan yang layak dan kewirausahaan. \nMengacu ke DigComp2.2 , kompetensi digital melibatkan \n\"penggunaan dan keterlibatan dengan teknologi digital secara \npercaya diri, kritis dan bertanggung jawab untuk pembelajaran, \ndi tempat kerja, dan untuk berpartisipasi dalam masyarakat. \nKompetensi ini didefinisikan sebagai kombinasi pengetahuan, \nketerampilan, dan sikap”.\nWalaupun digital literasi mempunyai definisi yang lebih terkait \ndengan praktik, Digital literasi mempunyai banyak keterkaitan \nbahkan beririsan dengan Informatika, dan dijalankan bersama.\nLokapasar/online \nmarketplace\nLokapasar adalah situs yang menerapkan konsep pasar tradisional \ndan dikemas secara daring.\nliterasi sains/scientific \nliteracy\nLiterasi sains mencakup literasi tertulis, numerik, dan digital yang \nberkaitan dengan pemahaman sains, metodologi, observasi, dan \nteorinya. Literasi sains terutama berkaitan dengan pemahaman \nmetode ilmiah, satuan dan metode pengukuran, empirisme dan \npemahaman statistik khususnya korelasi dan pengamatan kualitatif \nversus kuantitatif dan statistik agregat, serta pemahaman dasar \nbidang ilmiah inti, seperti fisik, kimia, biologi, ekologi, geologi dan \nkomputasi.\nLogis/logic\nLogis: sesuai dengan logika; benar menurut penalaran; masuk akal\nSalah satu cabang dari disiplin ilmu filsafat dan matematika.\nInformatika mengadaptasi konsep logika pada matematik, dan \nperlu pemahaman pernyataan logika (logical preposition) dan \naljabar boolean {benar,salah} dan operatornya {= < > <= > >=)} \nyang menjadi dasar sistem digital 0 dan 1."
+      },
+      {
+        "id": "INF-GLOSS-P130",
+        "page": 130,
+        "text": "124\nMasyarakat digital \nmadani/civilized \ndigital citizen, digital \ncitizenship\nPengertian \ndigital \ncitizenship \nmenurut \nsitus \nKementerian \nPendidikan Dasar dan Menengah: \"Digital citizenship adalah norma \ndan perilaku tanggung jawab yang diterapkan saat menggunakan \nteknologi informasi.\" Pengertian tersebut mengacu pada semua \nwarga negara yang bisa menggunakan internet secara teratur \njuga efektif. Baca juga: 9 Komponen Kewargaan Digital beserta \nContohnya agar bisa menyandang kewarganegaraan digital, \nseseorang harus memiliki keterampilan yang luas, pengetahuan, \njuga \nakses \ninternet \nmenggunakan \nperangkat \nteknologi. \nDigital citizenship adalah konsep dimana warga digital harus \nmenggunakan teknologi dengan baik dan bertanggung jawab. \nKesimpulannya, pengertian digital citizenship adalah norma dan \nperilaku tanggung jawab seseorang saat menggunakan perangkat \nteknologi informasi.\nMadani adalah terjemahan bahasa Indonesia dari civilized, \nartinya menjunjung tinggi nilai, norma, hukum yang ditopang oleh \npenguasaan iman, ilmu, dan teknologi yang berperadaban (KBBI)\nCivilized digital citizen artinya warganya sudah menjunjung tinggi \nnilai, norma, hukum yang ditopang oleh penguasaan iman, ilmu, \ndan teknologi yang berperadaban.\nMembaca lateral/lateral \nreading\nMembaca lateral adalah penerapan berpikir lateral dalam \nmembaca bermakna. Berpikir Lateral dikenalkan oleh Edward \nde Bono pada tahun 1967  seperti dijelaskan pada situ De Bono, \nEduard (n.d.) dan situs De Bono Group (n.d. )\nPada informatika, membaca lateral diterapkan pada sekumpulan \nbacaan untuk secara reflektif menyimpulkan: \nSiapa “dalang” atau penulis di balik informasi tsb?\nMengecek Fakta: Apakah ada bukti tentang informasi tersebut\nApa kata sumber lain?. Selalu terbuka untuk informasi lain dari \nsumber yang sedang dibaca.\nSelain berpikir lateral, de Bono juga memperkenalkan strategi \nberpikir tingkat tinggi lainnya (deBono grup n.d)\nMendisposisikan\nDisposisi dalam pendidikan artinya kesiapan/kesiagaan murid \ndalam  menerapkan konsep atau menjalankan praktik berdasarkan \nkonsep yang dipahaminya\nMengatasi masalah \natau kegagalan sistem/\ntroubleshooting\nPendekatan sistematis untuk pemecahan masalah yang sering \ndigunakan untuk menemukan dan menyelesaikan masalah dalam \nperangkat lunak atau sistem komputasi."
+      },
+      {
+        "id": "INF-GLOSS-P131",
+        "page": 131,
+        "text": "125\nMenyaring\nMemilih dan menentukan sejumlah data dari sebuah himpunan \ndata yang memenuhi syarat lolos \"saringan\" (kondisi, syarat tertentu \nyang ditetapkan penyaring. Misalnya dari semua data murid SMP X \n(kelas 7,8 dan 9)  hanya mengambil data murid Kelas 7.\nMerancang/design\nProses membuat abstraksi produk sebelum mengembangkan/\nmengimplementasinya\nMesin pencari/search \nengine\nAda dua istilah dalam bahasa Inggris yaitu web browser (peramban) \ndan search engine (mesin pencari)\nBrowser web adalah aplikasi untuk mengakses situs web. Ketika \npengguna meminta halaman web dari situs web tertentu, browser \nmengambil filenya dari server web dan kemudian menampilkan \nhalaman tersebut di layar pengguna. Browser digunakan di berbagai \nperangkat, termasuk desktop, laptop, tablet, dan ponsel cerdas. \nPada tahun 2020, diperkirakan 4,9 miliar orang telah menggunakan \nbrowser. Browser yang paling banyak digunakan adalah Google \nChrome, dengan 64% pangsa pasar global di semua perangkat, \ndiikuti oleh Safari dengan 19%.\nPeramban web tidak sama dengan mesin pencari, meskipun \nkeduanya seringkali membingungkan. Mesin pencari adalah situs \nweb yang menyediakan tautan ke situs web lain. Namun, untuk \nterhubung ke server situs web dan menampilkan halaman webnya, \npengguna harus menginstal browser web. Dalam beberapa konteks \nteknis, browser disebut sebagai agen pengguna.\nMesin Konseptual\nMesin konseptual adalah Mesin von-neumann yang dapat \ndiciptakan oleh murid karena hanya berupa model yang tidak \nada wujudnya dan disederhanakan, hanya berupa deskripsi: (a) \nkomponen internal yang tersedia pada sebuah komputer yang \ndiciptakan dan (b) sekumpulan instruksi yang dipahami. Pendidik \ndapat membuat definisi mesin konseptual dan memakainya \nuntuk kegiatan unplugged. Mesin konseptual untuk latihan Fase \nE dan/atau F adalah penyederhanaan dari model SAP (Simple As \nPossible) yang ditulis oleh Albert Paul Malvino dan Jerald A. Brown.\ndkk dalam buku Digital Computer Electronics SAP-Simple-As-\nPossible (n.d.)\nModel jaringan \nkomputer/computer \nnetwork model\nModel jaringan komputer, bagaimana simpul dan koneksi \ndiabstraksikan, dirancang dan diterapkan agar setiap komputer \ndapat berkomunikasi. Secara teknik, disebut dengan topologi \njaringan komputer."
+      },
+      {
+        "id": "INF-GLOSS-P132",
+        "page": 132,
+        "text": "126\nModul pustaka program \nsiap pakai/platform, \nplatform komputer\nModul siap pakai dalam pemrograman, yang mempermudah \npengembang dalam mengembangkan program terutama program \nberukuran besar, library bersifat black box, jelas pemakaiannya \ntanpa perlu tahu detail isi kodenya.\nOpini/opinion\nOpini adalah pendapat seseorang yang secara faktual belum tentu \nbenar.\nOrang yang \nmenyelesaikan masalah, \npenyelesaian masalah/\nproblem solver, problem \nsolving\nProblem solver adalah seseorang atau tim yang mempunyai \nkapabilitas problem solving dan menyelesaikan permasalahan \natau persoalan berdasarkan berpikir kritis, kreatif dan konstruktif, \nkemudian mengusulkan strategi dan implementasi solusinya yang \nefektif, efisien dan optima. PISA 2012 mendefinisikan kompetensi \nproblem solving sebagai kapasitas kognitif  individu untuk \nmemahami dan menyelesaikan situasi masalah di mana metode \npenyelesaiannya tidak segera terlihat, guna mencapai potensi \ndiri sebagai warga negara yang konstruktif dan reflektif. Untuk \nitu, OECD mendefinisikan dan menentukan  indikator PISA 2012 \nCreative problem solving menurut  OECD ( n.d (1.) dan PISA 2015 \nCollaborative problem solving  menurut  OECD, (n.d. (2 )\nParadigma \npemrograman/ \nprogramming paradigm\nSuatu sudut pandang atau fondasi berpikir utama yang mendasari \nkonstruksi program. Pada bidang informatika, dikenal beberapa \nparadigma paradigma pemrograman prosedural, fungsional, \ndeklaratif, relasional, logis. Untuk tingkatan pendidikan dasar dan \nmenengah, hanya diberikan paradigma prosedural yang merupakan \nparadigma yang paling dekat dengan mesin von Neumann.\nPembelajaran berbasis \ninkuiri/inquiry-based \nlearning\nPembelajaran berbasis inkuiri adalah suatu bentuk pembelajaran \naktif yang dimulai dengan mengajukan pertanyaan, masalah atau \nskenario. Model pembelajaran ini berbeda dengan pendidikan \ntradisional, yang umumnya mengandalkan pendidik untuk \nmenyajikan fakta dan pengetahuan mereka tentang mata pelajaran. \nPembelajaran berbasis inkuiri seringkali dibantu oleh fasilitator \ndibandingkan dosen. Penyelidik akan mengidentifikasi dan meneliti \nmasalah dan pertanyaan untuk mengembangkan pengetahuan \natau solusi. Pembelajaran berbasis inkuiri mencakup pembelajaran \nberbasis masalah, dan umumnya digunakan dalam penyelidikan dan \nproyek skala kecil, serta penelitian. Pembelajaran berbasis inkuiri \npada prinsipnya sangat erat kaitannya dengan pengembangan dan \npraktik keterampilan berpikir dan pemecahan masalah."
+      },
+      {
+        "id": "INF-GLOSS-P133",
+        "page": 133,
+        "text": "127\nPembelajaran berbasis \nmasalah/problem-\nbased learning\nPembelajaran berbasis masalah adalah pendekatan yang berpusat \npada murid dimana murid belajar tentang suatu subjek .dengan \nbekerja dalam kelompok untuk memecahkan masalah terbuka. \nMasalah inilah yang mendorong motivasi dan pembelajaran\nPembelajaran berbasis \nprojek/project-based \nlearning\nPembelajaran berbasis proyek (PjBL) melibatkan murid untuk \nmerancang, mengembangkan, dan membangun solusi langsung \nterhadap suatu masalah. Nilai pendidikan PjBL bertujuan untuk \nmembangun kapasitas kreatif murid untuk mengatasi masalah \nyang sulit atau tidak terstruktur, biasanya dalam tim kecil. PjBL \ndalam mata pelajaran informatika merupakan praktik inti, di mana \nmurid diminta untuk menghasilkan suatu produk komputasional \ndengan menjalankan proses rekayasa (engineering process)\nTergantung pada tujuan pembelajaran, ukuran dan ruang lingkup \nproyek bisa sangat bervariasi. Murid dapat menyelesaikan empat \nfase yang tercantum di atas selama beberapa minggu, atau bahkan \nbeberapa kali dalam satu periode kelas.\nKarena fokusnya pada kreativitas dan kolaborasi, PjBL ditingkatkan \nketika murid merasakan peluang untuk bekerja lintas disiplin ilmu, \nmenggunakan teknologi untuk membuat komunikasi dan realisasi \nproduk lebih efisien, atau untuk merancang solusi terhadap \nmasalah dunia nyata yang ditimbulkan oleh organisasi atau \nperusahaan luar. Proyek tidak perlu terlalu rumit agar murid dapat \nmemperoleh manfaat dari teknik PjBL. Seringkali, proyek yang \ncepat dan sederhana untuk sebuah elemen informatika sudah \ncukup dan perlu dilakukan sebelum mengerjakan projek yang lebih \nbesar, untuk memberikan murid peluang berharga untuk menjalin \nhubungan antara konten dan praktik.\nPembelajaran berpusat \npada murid\nSCL (Student Centered Learning) adalah suatu model, metode \natau pendekatan pembelajaran yang menempatkan  murid \nsebagai pusat dari proses belajar mengajar, sehingga akan \nmengembangkan minat, motivasi, dan kemampuan individu \nmenjadi lebih aktif, kreatif dan inovatif serta bertanggung jawab \nterhadap proses belajarnya sendiri.\nSCL berlawanan dengan Teacher Centered Learning, di mana \npendidik lebih banyak menyampaikan materi pembelajaran dan \nmurid hanya mendengarkan."
+      },
+      {
+        "id": "INF-GLOSS-P134",
+        "page": 134,
+        "text": "128\nPemeliharaan/ \nmaintenance\nSuatu produk berupa hardware atau software agar berfungsi dengan \nbaik perlu dipelihara (dirawat) secara berkala, untuk mengoreksi \nkerusakan, kesalahan, ketidak-cocokan. Proses merawat tersebut \ndisebut pemeliharaan atau maintenance. Contoh memelihara \naplikasi atau sebuah program adalah dengan menambah fitur, \nmengoreksi \"bug\" atau kesalahan yang baru ditemukan, Setiap \nkali dilakukan proses perawatan yang mengakibatkan perubahan \nhardware atau kode program harus dicatat dalam suatu sistem, \ndan dilacak melalui versinya. Perubahan program dapat dilakukan \ndengan cepat dan baik dengan membuat proses implementasi, \ndebugging dan testing secara otomatis.\nPemodelan dan \nsimulasi/modeling and \nsimulation\nModel adalah representasi sesuatu dalam bentuk lain yang \nbiasanya disederhanakan. Model dapat direpresentasikan dalam \nbentuk benda berwujud (misalnya patung yang memodelkan \nseseorang), diagram (misalnya pada model proses, model data, \nmodel mesin von Neumann), atau persamaan matematis yang \nmenunjukkan relasi antara suatu variabel dengan variabel lainnya. \nModel dapat merepresentasi sesuatu yang statik (tidak berubah \nseiring waktu), atau sistem dinamik yang berubah seiring waktu, \nModel yang dinamik dapat dipakai untuk memprediksi sesuatu \nyang belum terjadi. Jika model dinamik dijalankan maka istilahnya \ndisimulasi. Model dapat menjadi salah satu bentuk solusi suatu \npermasalahan.\nSimulasi dapat mempunyai makna lebih luas, misalnya simulasi \nkebakaran atau gempa yang dilakukan pada gedung bertingkat di \nmana orang dalam gedung dilatih untuk melakukan tindakan saat \nada kebakaran untuk bersiaga jika kebakaran gedung atau gempa \nbetul-betul terjadi.\nSimulasi adalah representasi tiruan dari eksekusi suatu proses \natau sistem yang mungkin ada di dunia nyata. Dalam pengertian \nluas ini, simulasi seringkali dapat digunakan secara bergantian \ndengan model. Terkadang ada perbedaan yang jelas antara kedua \nistilah tersebut, dimana simulasi memerlukan penggunaan model; \nmodel mewakili karakteristik atau perilaku utama dari sistem \natau proses yang dipilih, sedangkan simulasi mewakili evolusi \nmodel dari waktu ke waktu. Cara lain untuk membedakan istilah-\nistilah tersebut adalah dengan mendefinisikan simulasi sebagai \neksperimen dengan bantuan model. Definisi ini mencakup simulasi \nyang tidak tergantung waktu. Seringkali, komputer digunakan \nuntuk menjalankan simulasi, dalam hal ini model dijadikan program \nmenjadi program komputer."
+      },
+      {
+        "id": "INF-GLOSS-P135",
+        "page": 135,
+        "text": "129\nPengenalan pola/\npattern recognition\nPengenalan pola seringkali diartikan mengenali pola sebuah \npersoalan. Lebih penting adalah memanfaatkan pola sebuah \npersoalan untuk: (1)  merujuk ke pola persoalan yang sama yang \npernah kita selesaikan (2) membentuk tabungan pola persoalan \npada dirinya agar dapat dipakai kelak.\nSetelah mengenal pola persoalan, jika ada persoalan yang mirip \ndan mempunyai abstraksi yang sama, maka dengan lebih efisien \n(cepat) pemikir dapat menghasilkan solusi.\nPemikir kemudian “menabung” solusi ini berikut pola solusi yang \njuga akan mempercepat penyelesaian persoalan.\nPenyempurnaan kode \nsumber/source code \nrefinement\nRefining adalah proses menyempurnakan, memperbaiki suatu \nproduk. Software atau source code refinement adalah proses \nmenyempurnakan kode program yang sudah ada, dengan tujuan \nmenambah fitur, memperbaiki performansi, menghilangkan bugs \nyang masih tersisa, refinement termasuk dalam praktik inti mata \npelajaran informatika.\nPerangkat lunak \nberbahaya/malware\nMalware adalah perangkat lunak yang diciptakan untuk menyusup \natau merusak sistem komputer, server atau jejaring komputer \ntanpa izin dari pemilik.\nPerangkat teknologi \ndigital/digital device\nUnit fisik, perangkat keras, peralatan yang berisi komputer atau \nmikrokontroler. Saat ini, banyak sekali perangkat digital termasuk \nponsel pintar, tablet, dan jam tangan pintar. Sebaliknya, terdapat \nbanyak perangkat non-digital (analog), seperti termometer, kipas \nangin listrik, dan sepeda. Mobil, mesin cuci, dan banyak produk \nlainnya bersifat digital dan analog."
+      },
+      {
+        "id": "INF-GLOSS-P136",
+        "page": 136,
+        "text": "130\nPersoalan/problem\nProblem dalam bahasa inggris dapat diterjemahkan menjadi \npermasalahan atau persoalan yang perlu diselesaikan melalui \nproses problem solving. Dalam konteks mata pelajaran informatika, \nkemampuan \"problem solving\" merupakan kemampuan penting \nyang perlu untuk diintegrasikan dalam pencapaian pembelajaran. \nSecara umum problem solving adalah proses menghasilkan solusi \npermasalahan atau persoalan. Dalam bahasa Indonesia, khususnya \nuntuk bidang ilmu informatika yang memakai terminologi yang \ntepat, kata “problem” dalam bahasa inggris dapat diterjemahkan \nmenjadi permasalahan atau persoalan atau tantangan seperti \nyang dinyatakan dalam CP Berpikir Komputasional. Berikut ini \npenjelasan lebih rinci tentang 3 (tiga) istilah saling berkaitan yang \nsering dipakai dalam pembelajaran informatika, khususnya elemen \nBerpikir Komputasional.\nTantangan adalah suatu persoalan yang tidak harus dijawab.\nPermasalahan adalah gejala, persepsi, fenomena yang muncul ke \npermukaan dan dirasakan dampaknya. permasalahan dapat timbul \ndari berbagai penyebab (akar persoalan.). Untuk menyelesaikan \npermasalahan, diperlukan analisis sistematik, sebab akibat dan \nevaluasi akar persoalannya. Contoh permasalahan: pusing, udara \ntiba-tiba menjadi panas sekali di luar yang biasanya.\nPersoalan adalah pernyataan yang harus diselesaikan dan \nmenghasilkan solusi (jawaban, penjelasan). Satu persoalan \nterkadang dapat menghasilkan lebih dari satu solusi. Dalam hal \nini, problem solver perlu menentukan mana yang terbaik (paling \nefektif, efisien, optimal).\nTantangan, adalah suatu problem yang tidak harus dijawab, namun \nperlu ditanggapi oleh yang tertantang untuk mengusulkan solusi. \nJika tantangan dijawab, maka tantangan menjadi persoalan."
+      },
+      {
+        "id": "INF-GLOSS-P137",
+        "page": 137,
+        "text": "131\nPerundungan digital/\ncyber bullying\nCyberbullying \n(perundungan \ndunia \nmaya) \nialah \nbullying/\nperundungan dengan menggunakan teknologi digital. Hal ini dapat \nterjadi di media sosial, platform chatting, platform bermain game, \ndan ponsel. Adapun menurut Think Before Text, Unicef( n.d.), \ncyberbullying adalah perilaku agresif dan bertujuan yang dilakukan \nsuatu kelompok atau individu, menggunakan media elektronik, \nsecara berulang-ulang dari waktu ke waktu, terhadap seseorang \nyang dianggap tidak mudah melakukan perlawanan atas tindakan \ntersebut. Jadi, terdapat perbedaan kekuatan antara pelaku dan \nkorban. Perbedaan kekuatan dalam hal ini merujuk pada sebuah \npersepsi kapasitas fisik dan mental.\nCyberbullying merupakan perilaku berulang yang ditujukan untuk \nmenakuti, membuat marah, atau mempermalukan mereka yang \nmenjadi sasaran. Contohnya termasuk:\nMenyebarkan kebohongan tentang seseorang atau mengunggah \nfoto memalukan tentang seseorang di media sosial.\nMengirim pesan atau ancaman yang menyakitkan melalui platform \nchatting, menuliskan kata-kata menyakitkan pada kolom komentar \nmedia sosial, atau mengunggah sesuatu yang memalukan/\nmenyakitkan.\nMeniru atau mengatasnamakan seseorang (misalnya dengan akun \npalsu atau masuk melalui akun seseorang) dan mengirim pesan \njahat kepada orang lain atas nama mereka.\nTrolling - pengiriman pesan yang mengancam atau menjengkelkan \ndi jejaring sosial, ruang obrolan, atau game online.\nMengucilkan, mengecualikan, anak-anak dari game online, \naktivitas, atau grup pertemanan.\nMenyiapkan/membuat situs atau grup (group chat, room chat) \nyang berisi kebencian tentang seseorang atau dengan tujuan \nuntuk menebar kebencian terhadap seseorang.\nMenghasut anak-anak atau remaja lainnya untuk mempermalukan \nseseorang.\nMemberikan suara untuk atau menentang seseorang dalam jajak \npendapat yang melecehkan.\nMembuat akun palsu, membajak, atau mencuri identitas digital \nuntuk mempermalukan seseorang atau menyebabkan masalah \ndalam menggunakan nama mereka.\nMemaksa anak-anak agar mengirimkan gambar sensual atau \nterlibat dalam percakapan seksual.\nPesan digital/digital \nmessage\nPesan dalam bentuk digital, melalui aplikasi bertukar pesan, email, \nmedia, atau media sosial"
+      },
+      {
+        "id": "INF-GLOSS-P138",
+        "page": 138,
+        "text": "132\nPlatform/platform\nPlatform komputasi atau platform digital, atau platform perangkat \nlunak adalah sistem komputer di mana perangkat lunak dijalankan. \nIni mungkin perangkat keras atau sistem operasi (OS), bahkan \nbrowser web dan antarmuka pemrograman aplikasi terkait, atau \nperangkat lunak lain yang mendasarinya, selama kode program \ndijalankan dengannya. Platform komputasi memiliki tingkat \nabstraksi yang berbeda, termasuk arsitektur komputer, OS, atau \npustaka runtime. Program komputer dapat dijalankan di atas \nPlatform komputasi.\nPraktik baik/best \npractices\nSuatu prosedur yang telah ditunjukkan oleh penelitian dan \npengalaman untuk memberikan hasil yang optimal dan ditetapkan \natau diusulkan sebagai standar yang sesuai untuk diadopsi secara \nluas (merriam webster dictionary).\nPrediksi/prediction\nPrediksi adalah ramalan atau prakiraan. Pada mata pelajaran \ninformatika, meramal atau melakukan prakiraan dilakukan melalui \nanalisis data.\nProduk sistem \nkomputasi/ \ncomputation system \nproduct\nProduk berupa perangkat keras, perangkat lunak atau gabungan \nkeduanya, yang berfungsinya berdasarkan sistem komputasi.\nProgram komputer/\ncomputer program\nProgram Komputer adalah sederetan instruksi dalam bahasa \npemrograman tertentu yang dapat dijalankan oleh komputer. \nProgram komputer dapat berupa program dalam bahasa tingkat \nrendah, atau bahasa mesin dalam bentuk 0 dan 1, bahasa asembler \nyaitu bahasa yang masih dekat dengan manusia, atau bahasa \ntingkat tinggi yang mudah ditulis dan dipahami manusia\nProgram komputer \nterstruktur/structured \ncomputer program\nProgram Komputer yang terstruktur, ditulis dengan “baik”, bukan \n“spaghetti code” yaitu kode yang sulit ditelusuri karena aliran \neksekusinya tidak jelas ada instruksi GOTO yang memungkinkan \ndari satu instruksi pergi ke instruksi lain yang manapun. Bahasa \npemrograman modern lebih memaksa pemrogram membuat \nprogram terstruktur dengan mendefinisikan blok kode.\nProses komputasi/ \ncomputation process\nProses komputasi adalah proses yang dijalankan sesuai dengan \nfungsi komputer von Neumann."
+      },
+      {
+        "id": "INF-GLOSS-P139",
+        "page": 139,
+        "text": "133\nProses rekayasa/\nengineering process\nAlur proses pengembangan produk teknologi digital dengan \nmengadaptasi proses enjinering (engineering process), dilakukan \ndengan tahapan: Perencanaan, Analisis dan Desain, Pengembangan, \nPengujian, \nPeluncuran, \nPemeliharaan \ndan \nPenyempurnaan. \nKeseluruhan tahap dapat menjadi sebuah siklus kehidupan produk, \nsampai produk ditarik kembali atau dinyatakan mati.\nRuang publik virtual/\npublic virtual space \n(environment)\nSuatu lingkungan (environment) berupa ruang digital di dunia \nmaya yang dapat dimasuki oleh siapapun. Ruang virtual tidak \nberwujud, hanya merupakan media komunikasi. Di dalam sebuah \nruang virtual, pengguna dapat memanfaatkan semua konten \ndigital yang ada. Contoh ruang publik virtual adalah laman Web \nyang dapat diakses tanpa membutuhkan login.\nRiset\nRiset dalam konteks mata pelajaran pada  tingkat pendidikan \ndasar adalah penyelidikan (penelitian) suatu masalah secara \nbersistem, kritis, dan ilmiah untuk meningkatkan pengetahuan \ndan pengertian, mendapatkan fakta yang baru, atau melakukan \npenafsiran yang lebih baik\nSains komputasi/\ncomputational science\nIlmu komputasi, juga dikenal sebagai komputasi ilmiah, komputasi \nteknis, atau komputasi ilmiah (SC), adalah divisi ilmu yang \nmenggunakan kemampuan komputasi tingkat lanjut untuk \nmemahami dan memecahkan masalah fisik yang kompleks. Ini \ntermasuk:\nAlgoritma (numerik dan non-numerik): model matematika, model \nkomputasi, dan simulasi komputer yang dikembangkan untuk \nmemecahkan masalah sains (misalnya fisika, biologi, dan sosial), \nteknik, dan humaniora.\nPerangkat \nkeras \nkomputer \nyang \nmengembangkan \ndan \nmengoptimalkan perangkat keras sistem canggih, firmware, \njaringan, dan komponen manajemen data yang diperlukan untuk \nmemecahkan masalah yang menuntut komputasi.\nInfrastruktur komputasi yang mendukung pemecahan masalah \nilmu pengetahuan dan teknik serta perkembangan ilmu komputer \ndan informasi."
+      },
+      {
+        "id": "INF-GLOSS-P140",
+        "page": 140,
+        "text": "134\nSains rekayasa/\nengineering science\nIlmu teknik, juga disebut Fisika Teknik (engineering Physic) \nmengacu pada studi tentang gabungan disiplin ilmu fisika, \nmatematika, kimia, biologi, dan teknik, khususnya komputer, nuklir, \nlistrik, elektronik, dirgantara, material atau teknik mesin. Dengan \nberfokus pada metode ilmiah sebagai dasar yang kuat, ia mencari \ncara untuk menerapkan, merancang, dan mengembangkan solusi \nbaru di bidang teknik.\nSekumpulan kosakata \nterbatas/reserve words\nKumpulan kata/istilah (vocabulary) terbatas dan sintaks (aturan \npenulisan kalimat yang baku seperti halnya dalam bahasa \nIndonesia dikenal SPOK)\nContoh kosakata dan aturan penulisan kalimat instruksional yang \ndipakai pada mata pelajaran informatika adalah:\n•\t Lakukan…\n•\t Simpan nilai … pada variabel .....\n•\t Jika … maka….\n•\t Ulangi …\nSekumpulan kalimat instruksional akan membentuk sebuah proses \nyang dapat dijalankan oleh mesin atau oleh orang lain tergantung \nkepada kosa katanya yang ditentukan.\nSimbol/symbol\nSimbol adalah lambang berupa gambar yang merepresentasi \nsesuatu sesuai dan bermakna dengan konvensi pemakaiannya. \nMisalnya tanda lalu lintas dinyatakan dalam simbol-simbol yang \nstandar untuk seluruh dunia.\nSistem komputasi/\ncomputing system\nKumpulan satu atau lebih komputer atau perangkat komputasi, \nbersama dengan perangkat keras dan perangkat lunaknya, \nterintegrasi untuk tujuan menyelesaikan tugas bersama. Meskipun \nsistem komputasi dapat dibatasi pada satu komputer atau \nperangkat komputasi, itu lebih sering mengacu pada kumpulan \nbeberapa komputer, perangkat komputasi, dan perangkat keras \nyang terhubung.\nSistem komputer/\ncomputer system\nSebuah sistem yang bekerjanya berdasarkan komputasi, dan salah \nsatu komponen pentingnya adalah komputer.\nSistematis/systematic\nsistematis artinya teratur menurut sistem; memakai sistem; \ndengan cara yang diatur baik-baik (KBBI).\nBerkaitan dengan atau terdiri dari suatu sistem, disajikan atau \ndirumuskan sebagai kumpulan ide atau prinsip yang koheren \nberdasarkan pemikiran sistematis, ketelitian dan keteraturan dan \nberkaitan dengan klasifikasi (Merriam Webster dictionary)."
+      },
+      {
+        "id": "INF-GLOSS-P141",
+        "page": 141,
+        "text": "135\nSolusi/solution\nMengacu ke proses problem solving, solusi adalah jawaban \natau deskripsi penyelesaian suatu permasalahan. Solusi dapat \ndirepresentasi dalam berbagai bentuk, a.l. (1) deskripsi jawaban \npersoalan (2) model dan model yang dapat disimulasikan (3) \n\"program\" yang dapat dijalankan oleh orang lain atau mesin \nkomputer.\nSolusi sistemik/\nsystemic solution\nSolusi yang dirancang dengan menerapkan system thinking, yaitu \nberdasarkan analisis komponen-komponennya.\nStrategi algoritmik/\nalgorithmic strategy\nKumpulan metode/teknik untuk memecahkan masalah guna \nmencapai tujuan yang ditentukan, yang dalam hal ini deskripsi \nmetode atau teknik tersebut dinyatakan dalam suatu urutan \nlangkah-langkah penyelesaian.\nStruktur data/data \nstructure\nCara menyimpan dan mengatur data dalam program komputer \nagar sesuai dengan tujuan tertentu sehingga dapat diakses dan \ndikerjakan dengan cara yang tepat.\nStruktur lebih \nkompleks/complex data \nstructure\nStruktur data yang tidak sederhana karena banyak komponennya \natau rumit kaitan datanya satu sama lain, tidak hanya linier tapi \nhirarkis atau membentuk graf.\nSumber data/data \nsource\nSumber data adalah asal dari mana data diambil atau diacu, dapat \nberupa orang, file, atau website.\nTanpa komputer/\nunplugged\nBerlawanan dengan aktivitas \"plugged\", pada kegiatan unplugged, \nmurid melakukan kegiatan pembelajaran tanpa menggunakan \nperangkat teknologi digital, terutama komputer.\nDalam mata pelajaran informatika, moda pembelajaran unplugged \ndiwujudkan \ndalam \nbentuk \npersoalan \nyang \nmembutuhkan \npemikiran, permainan peran di mana semua aktivitas terutama \nmenjalankan \"program\". \nModa pembelajaran unplugged diperkenalkan oleh Tim Bell dan \nTimnya (team) sejak 1990 seperti dijelaskan pada csunplugged \n(n.d.)  dan selalu diperbarui sampai saat ini \nSelain situs tersebut, yang saat ini contoh-contoh kegiatan \nunplugged yang banyak diakses adalah di situs Code.org( n.d.) \nTata krama/manners\nSopan santun, selain perlu untuk kehidupan sehari-hari dalam \nberkomunikasi dan berkolaborasi dengan orang lain, juga perlu \nuntuk diterapkan saat bergaul di dunia digital."
+      },
+      {
+        "id": "INF-GLOSS-P142",
+        "page": 142,
+        "text": "136\nTeknologi digital/digital \ntechnology\nKata “digital” berasal dari bahasa Latin—digitus, jari—dan mengacu \npada salah satu alat penghitungan tertua. Ketika informasi \ndisimpan, dikirim, atau diteruskan dalam format digital, informasi \ntersebut diubah menjadi angka—di tingkat mesin paling dasar \nsebagai “mati  atau nyala”,  “nol atau satu” atau  (0 atau 1 ).\nDefinisi teknologi digital mengacu pada perangkat, sistem, dan \nsumber daya digital yang membantu membuat, menyimpan, \ndan mengelola data.. Aspek penting dari teknologi digital adalah \nteknologi informasi (TI) yang mengacu pada penggunaan komputer \nuntuk memproses data dan informasi.\nDalam konteks bab ini, istilah tersebut mewakili teknologi yang \nmengandalkan penggunaan mikroprosesor; karenanya, komputer \ndan aplikasi yang bergantung pada komputer seperti internet, \nserta perangkat lain seperti kamera video, dan perangkat seluler \nseperti telepon dan Personal-Digital Assistant (PDA).\nTeks data gambar suara/\nsound, audio, image \ndata text\nData suara (audio) atau gambar (image) yang ditranslasi menjadi \nteks tertulis. Merupakan fitur yang tersedia di banyak media sosial. \nMisalnya saat menonton suatu rekaman video, seiring dengan \nsuara yang diperdengarkan, secara otomatis akan keluar teks \ndalam bahasa Indonesia atau bahasa Inggris.\nValiditas sumber data/\ndata source validity\nSumber data yang valid artinya dapat dipercaya kebenarannya.\nVariabel/variable\nIstilah variabel dalam pemrograman, artinya adalah suatu nama \nyang akan diasosiasikan suatu alamat memori internal di komputer \nuntuk menyimpan sebuah nilai sesuai tipe data variabel tersebut \npada suatu saat. Nilai yang disimpan dapat diubah melalui \ninstruksi pemrograman, siklus hidup sebuah variabel dalam \nprogram adalah: pendeklarasian nama dan tipe data yang akan \ndisimpannya, inisialisasi isinya, dan perubahan nilainya karena \nditimpa dengan nilai lain melalui instruksi pembacaan/input atau \ninstruksi \"assignment\" (pengisian nilai dari variabel lain atau suatu \nnilai yang ditetapkan). Setelah program selesai dijalankan, nilai \nyang disimpan dalam variabel akan \"hilang\" tidak dapat dibaca lagi \nkarena program tidak berada dalam memori. Untuk menyimpan \nnilai variabel sebelum program berhenti, disediakan instruksi tulis/\noutput variabel ke suatu tempat penyimpanan eksternal/sekunder."
+      },
+      {
+        "id": "INF-GLOSS-P143",
+        "page": 143,
+        "text": "137\nVideo\nVideo adalah salah satu format konten digital, yang memadukan \nteks, audio dan gambar serta dapat dijalankan untuk ditonton.\nWarga digital/digital \ncitizen\nWarga digital, anggota masyarakat di dunia digital, seperti halnya \nwarga masyarakat di dunia nyata. Perlu dicek, apakah sudah ada \nlembaga yang menunjukkan kewarganegaraan di dunia digital. \nCatatan : Sophia adalah robot yang mendapatkan kewarganegaraan \nSaudi Arabia.\nWarga digital yang bijak \ndan sejahtera/well-\nbeing and wise digital \ncitizen\nDigital well being adalah merasa \"sejahtera\", nyaman, aman, tidak \ncanggung, tidak terganggu saat berada di dunia nyata dan dalam \nlingkungan dunia digital."
+      }
+    ]
+  }
+}
