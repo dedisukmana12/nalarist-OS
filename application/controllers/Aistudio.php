@@ -1391,6 +1391,11 @@ MD;
 
         if (!$bank) {
             $bankKode = strtoupper($mapelKode) . '-' . $proyek->tingkat . '-' . time();
+            $defaultKkm = 75;
+            if ($this->db->table_exists('rapor_admin_setting')) {
+                $kkmRow = $this->db->select('kkm_tunggal')->where(['id_tp' => $proyek->id_tp, 'id_smt' => $proyek->id_smt])->get('rapor_admin_setting')->row();
+                if ($kkmRow && (int)($kkmRow->kkm_tunggal ?? 0) > 0) $defaultKkm = (int)$kkmRow->kkm_tunggal;
+            }
             $this->db->insert('cbt_bank_soal', [
                 'bank_jenis_id'   => 1,
                 'bank_kode'       => $bankKode,
@@ -1400,7 +1405,7 @@ MD;
                 'bank_jurusan_id' => 0,
                 'bank_guru_id'    => $guruId,
                 'bank_nama'       => 'Bank Soal: ' . $proyek->judul_proyek,
-                'kkm'             => 75,
+                'kkm'             => $defaultKkm,
                 'jml_soal'        => 3,
                 'jml_esai'        => 1,
                 'tampil_pg'       => 3,

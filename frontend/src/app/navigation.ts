@@ -5,7 +5,8 @@ import {
   Sparkles, Trophy, Users, Wallet,
 } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
-import { canAccessModule, tenantFeatureEnabled } from './permissions'
+import { canAccessModule, moduleFeatures } from '../lib/permissions'
+import { tenantFeatureEnabled } from './permissions'
 
 export interface NavigationItem {
   module: PermissionModule
@@ -87,25 +88,7 @@ export interface AvailableNavigationItem extends NavigationItem {
   groupLabel: string
 }
 
-export const moduleFeatureKeyMap: Partial<Record<PermissionModule, string>> = {
-  sdm: 'sdm',
-  elearning: 'elearning',
-  presensi: 'presensi',
-  bk: 'bk',
-  kesiswaan: 'kesiswaan',
-  perpustakaan: 'perpustakaan',
-  sarpras: 'sarpras',
-  humas: 'humas',
-  operasional: 'operasional',
-  kurikulum: 'kurikulum',
-  cbt: 'cbt',
-  rapor: 'rapor',
-  ai_studio: 'ai_studio',
-  keuangan: 'keuangan',
-  keuangan_institusi: 'keuangan_institusi',
-  webprofile: 'webprofile',
-  eksekutif: 'eksekutif',
-}
+export const moduleFeatureKeyMap = moduleFeatures
 
 export function availableNavigation(boot: BootstrapData): AvailableNavigationItem[] {
   return navigationGroups.flatMap((group) => group.items
@@ -113,7 +96,7 @@ export function availableNavigation(boot: BootstrapData): AvailableNavigationIte
       ? item.abilities.some((ability) => canAccessModule(boot, item.module, ability))
       : canAccessModule(boot, item.module))
     .filter((item) => {
-      const feature = moduleFeatureKeyMap[item.module]
+      const feature = moduleFeatures[item.module]
       return !feature || tenantFeatureEnabled(boot, feature)
     })
     .map((item) => ({ ...item, groupKey: group.key, groupLabel: group.label })))

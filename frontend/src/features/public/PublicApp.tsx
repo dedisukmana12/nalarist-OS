@@ -8,11 +8,17 @@ import SuratVerificationPage from './SuratVerificationPage'
 import SaasLandingPage from './SaasLandingPage'
 import PartnerPortalPage from './PartnerPortalPage'
 
+const PLATFORM_HOSTS = String(
+  import.meta.env.VITE_PLATFORM_HOSTS || 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org',
+)
+  .split(',')
+  .map((h) => h.trim().toLowerCase())
+  .filter(Boolean)
+
 export default function PublicApp() {
   const isPlatformHost =
     typeof window !== 'undefined' &&
-    (window.location.hostname === 'nalarist-os.duckdns.org' ||
-      window.location.hostname === 'www.nalarist-os.duckdns.org')
+    PLATFORM_HOSTS.includes(window.location.hostname.toLowerCase())
 
   return (
     <Routes>

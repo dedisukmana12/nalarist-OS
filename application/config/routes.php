@@ -55,7 +55,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 $__nos_host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
 $__nos_owner_domain = defined('NOS_OWNER_DOMAIN') ? strtolower((string)NOS_OWNER_DOMAIN) : '';
-$route['default_controller'] = ($__nos_host === 'nalarist-os.duckdns.org' || $__nos_host === 'www.nalarist-os.duckdns.org')
+$__nos_platform_hosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', defined('NOS_PLATFORM_HOSTS') ? (string)NOS_PLATFORM_HOSTS : 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org')))));
+$route['default_controller'] = in_array($__nos_host, $__nos_platform_hosts, true)
     ? 'appspa/platformRoot'
     : (($__nos_owner_domain !== '' && $__nos_host === $__nos_owner_domain) ? 'appspa/saasownerRedirect' : 'auth');
 

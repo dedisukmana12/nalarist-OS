@@ -293,10 +293,15 @@ class Ai_studio_service
         $period = $this->period();
         $mapel = $this->ci->db->get_where('master_mapel', ['id_mapel' => (int)$project['id_mapel']])->row();
         $bankCode = 'AI-' . strtoupper(preg_replace('/[^A-Z0-9]+/', '-', (string)($mapel->kode ?? 'MAPEL'))) . '-' . $id . '-' . time();
+        $defaultKkm = 75;
+        if ($this->ci->db->table_exists('rapor_admin_setting')) {
+            $kkmRow = $this->ci->db->select('kkm_tunggal')->where(['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->get('rapor_admin_setting')->row();
+            if ($kkmRow && (int)($kkmRow->kkm_tunggal ?? 0) > 0) $defaultKkm = (int)$kkmRow->kkm_tunggal;
+        }
         $this->ci->db->insert('cbt_bank_soal', [
             'bank_jenis_id' => 1, 'bank_kode' => $bankCode, 'bank_level' => $project['tingkat'], 'bank_kelas' => serialize([$project['tingkat']]),
             'bank_mapel_id' => (int)$project['id_mapel'], 'bank_jurusan_id' => 0, 'bank_guru_id' => (int)$project['id_guru'],
-            'bank_nama' => 'Bank Soal AI: ' . $project['judul_proyek'], 'kkm' => 75, 'jml_soal' => 2, 'jml_esai' => 1,
+            'bank_nama' => 'Bank Soal AI: ' . $project['judul_proyek'], 'kkm' => $defaultKkm, 'jml_soal' => 2, 'jml_esai' => 1,
             'tampil_pg' => 2, 'tampil_esai' => 1, 'bobot_pg' => 70, 'bobot_esai' => 30, 'opsi' => 5,
             'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'status' => 1, 'status_soal' => 0,
         ]);

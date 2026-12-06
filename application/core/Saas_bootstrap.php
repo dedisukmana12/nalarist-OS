@@ -33,12 +33,13 @@
 
     $host = isset($_SERVER['HTTP_HOST']) ? strtolower(trim(explode(':', $_SERVER['HTTP_HOST'])[0])) : '';
     $isOwnerHost = defined('NOS_OWNER_DOMAIN') && $host !== '' && $host === strtolower(NOS_OWNER_DOMAIN);
-    $platformHosts = ['nalarist-os.duckdns.org', 'www.nalarist-os.duckdns.org'];
+    $rawPlatformHosts = defined('NOS_PLATFORM_HOSTS') ? NOS_PLATFORM_HOSTS : 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org';
+    $platformHosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $rawPlatformHosts)))));
 
-    $tenantCode   = 'mabojongjati';
+    $tenantCode   = defined('NOS_FALLBACK_TENANT_CODE') ? NOS_FALLBACK_TENANT_CODE : 'mabojongjati';
     $tenantDb     = $defaultDb;
     $tenantStatus = 'active';
-    $tenantName   = 'MA Bojongjati';
+    $tenantName   = defined('NOS_FALLBACK_TENANT_NAME') ? NOS_FALLBACK_TENANT_NAME : 'MA Bojongjati';
     $featuresJson = '{"akademik":true,"elearning":true,"cbt":true,"rapor":true,"presensi":true,"orangtua":true,"keuangan":true,"wakamad":true,"ai":true,"intelligence_prompt":false}';
     $maxSiswa     = 99999;
 
