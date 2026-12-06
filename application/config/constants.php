@@ -41,7 +41,11 @@ defined('APP_VERSION') OR define('APP_VERSION', '1.5.3');
 */
 
 // Master flag: Enable CBT V2 routing and features
-defined('NOS_CBT_V2_ENABLED') OR define('NOS_CBT_V2_ENABLED', _nos_getenv('NOS_CBT_V2_ENABLED') === 'true');
+if (!defined('NOS_CBT_V2_ENABLED')) {
+    $__cbtV2 = function_exists('_nos_getenv') ? _nos_getenv('NOS_CBT_V2_ENABLED') : (getenv('NOS_CBT_V2_ENABLED') ?: '');
+    define('NOS_CBT_V2_ENABLED', $__cbtV2 === 'true');
+    unset($__cbtV2);
+}
 
 // Phase flags (fine-grained control)
 defined('NOS_CBT_V2_QUESTION_BANK_ENABLED') OR define('NOS_CBT_V2_QUESTION_BANK_ENABLED', false); // Phase 2

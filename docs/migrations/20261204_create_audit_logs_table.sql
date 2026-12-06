@@ -1,48 +1,27 @@
 -- Migration: Create audit_logs table for GAP-009 compliance
--- Date: 2026-12-04
+-- Date: 2026-12-04 (reconciled 2026-12-06 with Audit_logger.php)
 -- Purpose: Enable comprehensive audit trail for security-sensitive operations
 
 -- Apply to: All tenant databases (nos_t_*)
--- Apply to: Core database (nos_core) if tracking cross-tenant operations
 
 CREATE TABLE IF NOT EXISTS `audit_logs` (
-  `id_log` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-  
-  -- Context: Who, When, Where
-  `school_id` INT UNSIGNED DEFAULT NULL COMMENT 'Tenant isolation (NULL for saasowner ops)',
-  `user_id` INT UNSIGNED DEFAULT NULL COMMENT 'User who performed action (NULL for system)',
-  `username` VARCHAR(100) DEFAULT NULL COMMENT 'Username for quick reference',
+  `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+  `user_id` INT NOT NULL COMMENT 'Who performed the action',
+  `school_id` INT NOT NULL COMMENT 'Which tenant',
+  `action` VARCHAR(60) NOT NULL COMMENT 'delete, update, void, promote, etc',
+  `target_type` VARCHAR(60) NOT NULL COMMENT 'student, transaction, grade, etc',
+  `target_id` VARCHAR(60) NOT NULL COMMENT 'ID of affected record',
+  `metadata_json` TEXT DEFAULT NULL COMMENT 'Additional context (before/after values)',
   `ip_address` VARCHAR(45) DEFAULT NULL COMMENT 'IPv4 or IPv6',
-  `user_agent` VARCHAR(255) DEFAULT NULL COMMENT 'Browser/client identifier',
-  `created_at` TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When action occurred',
-  
-  -- Action: What happened
-  `log_type` ENUM(
-    'auth',         -- Login, logout, password change, MFA
-    'data_change',  -- Create, update, delete records
-    'access',       -- Read sensitive data (PII, financial)
-    'system',       -- Configuration change, permission grant
-    'security'      -- Failed login, suspicious activity
-  ) NOT NULL DEFAULT 'data_change',
-  
-  `action` VARCHAR(50) NOT NULL COMMENT 'create, update, delete, read, login, etc',
-  
-  -- Target: What was affected
-  `target_type` VARCHAR(100) NOT NULL COMMENT 'Table name or resource type',
-  `target_id` VARCHAR(100) NOT NULL COMMENT 'Record ID or identifier',
-  
-  -- Details: Additional context (JSON)
-  `metadata` TEXT DEFAULT NULL COMMENT 'JSON: before/after, reason, errors, etc',
-  
-  -- Performance: indexed for fast queries
-  PRIMARY KEY (`id_log`),
-  KEY `idx_school_user` (`school_id`, `user_id`),
-  KEY `idx_created` (`created_at`),
+  `user_agent` TEXT DEFAULT NULL COMMENT 'Browser/client identifier',
+  `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT 'When action occurred',
+  PRIMARY KEY (`id`),
+  KEY `idx_user_action` (`user_id`, `action`),
   KEY `idx_target` (`target_type`, `target_id`),
-  KEY `idx_log_type` (`log_type`),
-  KEY `idx_action` (`action`)
+  KEY `idx_school_created` (`school_id`, `created_at`),
+  KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
-COMMENT='Audit trail for security-sensitive operations (GAP-009)';
+COMMENT='Audit trail for sensitive operations (compliance)';
 
 -- Example queries enabled by indexes:
 

@@ -295,9 +295,9 @@ class Ppdb_model extends CI_Model
 
         $this->db->trans_start();
 
-        // 1. Generate Username & Password Default Siswa
+        // 1. Generate Username & secure random initial password (HD-08)
         $username = !empty($peserta->nisn) ? $peserta->nisn : ('SW' . date('y') . str_pad($peserta->id, 4, '0', STR_PAD_LEFT));
-        $passRaw  = '123456';
+        $passRaw  = bin2hex(random_bytes(8));
         $password = password_hash($passRaw, PASSWORD_BCRYPT);
         $nis      = date('y') . str_pad($peserta->id, 4, '0', STR_PAD_LEFT);
 
