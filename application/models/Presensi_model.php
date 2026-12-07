@@ -163,13 +163,15 @@ class Presensi_model extends CI_Model
             `verifier_jabatan` VARCHAR(40) NULL,
             `topik` VARCHAR(255) NULL,
             `catatan_kbm` TEXT NULL,
+            `id_perangkat_modul` INT(11) NULL COMMENT 'FK to kurikulum_perangkat_ajar for Modul Ajar reference',
             `status` ENUM('hadir','terlambat','kosong','izin','tugas') NOT NULL DEFAULT 'hadir',
             `wa_reminder_sent` TINYINT(1) NOT NULL DEFAULT 0,
             `created_by` INT UNSIGNED NULL,
             `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (`id`),
             KEY `idx_tgl_kelas_jam` (`tanggal`,`id_kelas`,`jam_ke`),
-            KEY `idx_guru_tgl` (`id_guru`,`tanggal`)
+            KEY `idx_guru_tgl` (`id_guru`,`tanggal`),
+            KEY `idx_perangkat_modul` (`id_perangkat_modul`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
         $this->db->query("CREATE TABLE IF NOT EXISTS `presensi_kbm_siswa` (
@@ -1471,14 +1473,25 @@ class Presensi_model extends CI_Model
 
     public function getKbmJurnalDetail($idJurnal)
     {
-        $jurnal = $this->db->select('j.*, mk.nama_kelas, mm.nama_mapel, mg.nama_guru, vs.nama AS verifier_nama')
+        $modulJoin = '';
+        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
+            $modulJoin = ', modul.judul as modul_judul, modul.file_path as modul_file_path';
+        }
+        
+        $jurnal = $this->db->select('j.*, mk.nama_kelas, mm.nama_mapel, mg.nama_guru, vs.nama AS verifier_nama' . $modulJoin)
             ->from('presensi_kbm_jurnal j')
             ->join('master_kelas mk', 'mk.id_kelas = j.id_kelas', 'left')
             ->join('master_mapel mm', 'mm.id_mapel = j.id_mapel', 'left')
             ->join('master_guru mg', 'mg.id_guru = j.id_guru', 'left')
-            ->join('master_siswa vs', 'vs.id_siswa = j.verifier_siswa_id', 'left')
-            ->where('j.id', (int)$idJurnal)
+            ->join('master_siswa vs', 'vs.id_siswa = j.verifier_siswa_id', 'left');
+        
+        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
+            $jurnal = $jurnal->join('kurikulum_perangkat_ajar modul', 'modul.id = j.id_perangkat_modul', 'left');
+        }
+        
+        $jurnal = $jurnal->where('j.id', (int)$idJurnal)
             ->get()->row();
+            
         if (!$jurnal) return null;
 
         $siswaRows = $this->db->select('ks.*, ms.nama, ms.nis')
@@ -1503,15 +1516,53 @@ class Presensi_model extends CI_Model
         return $jurnal;
     }
 
-    public function saveKbmJurnalAndAbsensi($idJurnal, $topik, $catatanKbm, array $statuses, array $catatanSiswa = [])
+    /**
+     * Get Modul Ajar options for Jurnal KBM form dropdown
+     * Filtered by school_id from session for multi-tenant isolation
+     */
+    public function getModulAjarOptions(int $schoolId, int $idMapel = 0, string $levelId = ''): array
+    {
+        if (!$this->db->table_exists('kurikulum_perangkat_ajar')) {
+            return [];
+        }
+        
+        $this->db->select('pa.id, pa.judul, pa.tingkat, pa.fase, mm.nama_mapel')
+            ->from('kurikulum_perangkat_ajar pa')
+            ->join('master_mapel mm', 'pa.id_mapel = mm.id_mapel', 'left')
+            ->where('pa.jenis', 'modul_ajar')
+            ->where('pa.school_id', $schoolId)
+            ->where('pa.status_verifikasi !=', 'draft');
+        
+        if ($idMapel > 0) {
+            $this->db->where('pa.id_mapel', $idMapel);
+        }
+        if ($levelId !== '') {
+            $this->db->where('pa.tingkat', $levelId);
+        }
+        
+        return $this->db->order_by('mm.nama_mapel', 'ASC')
+            ->order_by('pa.tingkat', 'ASC')
+            ->order_by('pa.judul', 'ASC')
+            ->get()
+            ->result();
+    }
+
+    public function saveKbmJurnalAndAbsensi($idJurnal, $topik, $catatanKbm, array $statuses, array $catatanSiswa = [], $idPerangkatModul = null)
     {
         $jurnal = $this->db->get_where('presensi_kbm_jurnal', ['id' => (int)$idJurnal])->row();
         if (!$jurnal) return ['status' => false, 'message' => 'Jurnal tidak ditemukan.'];
 
-        $this->db->where('id', (int)$idJurnal)->update('presensi_kbm_jurnal', [
+        $updateData = [
             'topik'       => $topik,
             'catatan_kbm' => $catatanKbm,
-        ]);
+        ];
+        
+        // Add Modul Ajar link if provided
+        if ($idPerangkatModul !== null) {
+            $updateData['id_perangkat_modul'] = (int)$idPerangkatModul > 0 ? (int)$idPerangkatModul : null;
+        }
+
+        $this->db->where('id', (int)$idJurnal)->update('presensi_kbm_jurnal', $updateData);
 
         $bolosCount = 0;
         $validStatuses = ['hadir', 'sakit', 'izin', 'alfa', 'bolos', 'dispen'];

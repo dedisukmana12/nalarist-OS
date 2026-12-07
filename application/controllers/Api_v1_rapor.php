@@ -102,6 +102,23 @@ class Api_v1_rapor extends CI_Controller
         $this->respond(function () use ($user, $mapelId, $tingkat) { return $this->rapor_service->tpList($user, $mapelId, $tingkat); });
     }
 
+    public function atpOptions()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $schoolId = (int)$this->session->userdata('school_id');
+        $idMapel = (int)$this->input->get('id_mapel');
+        $levelId = trim((string)$this->input->get('level_id', true));
+        
+        if ($schoolId <= 0) {
+            $this->sendError(403, 'FORBIDDEN', 'School ID tidak valid.');
+            return;
+        }
+        
+        $this->load->model('Rapormerdeka_model', 'rapormerdeka');
+        $options = $this->rapormerdeka->getAtpOptions($schoolId, $idMapel, $levelId);
+        $this->sendSuccess(['atp_options' => $options], 'Daftar ATP berhasil dimuat.');
+    }
+
     public function saveTp()
     {
         $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();

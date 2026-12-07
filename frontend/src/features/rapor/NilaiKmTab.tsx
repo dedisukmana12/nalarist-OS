@@ -14,14 +14,38 @@ import type { RaporNilaiGrid, RaporOptions, RaporTp } from './types'
 const tpSchema = z.object({
   id_mapel: z.coerce.number().int().positive(), tingkat: z.string().min(1), fase: z.string().min(1),
   kode_tp: z.string().min(1), deskripsi_tp: z.string().min(3), kktp_nilai: z.coerce.number().min(0).max(100), urutan: z.coerce.number().min(1),
+  id_perangkat_atp: z.coerce.number().int().optional().nullable(),
 })
 type TpForm = z.infer<typeof tpSchema>
 
+interface AtpOption {
+  id: number
+  judul: string
+  tingkat: string
+  fase: string
+  nama_mapel: string
+}
+
 function TpDialog({ tp, options, onClose, onSaved }: { tp: RaporTp | null; options: RaporOptions; onClose: () => void; onSaved: () => void }) {
-  const { register, handleSubmit, formState: { errors } } = useForm<TpForm>({ resolver: zodResolver(tpSchema), defaultValues: tp ? { ...tp } : { id_mapel: options.mapel[0]?.id_mapel ?? 0, tingkat: options.kelas[0]?.level_id.toString() ?? '1', fase: 'D', kode_tp: '', deskripsi_tp: '', kktp_nilai: 75, urutan: 1 } })
+  const { register, handleSubmit, watch, formState: { errors } } = useForm<TpForm>({ resolver: zodResolver(tpSchema), defaultValues: tp ? { ...tp, id_perangkat_atp: (tp as any).id_perangkat_atp || null } : { id_mapel: options.mapel[0]?.id_mapel ?? 0, tingkat: options.kelas[0]?.level_id.toString() ?? '1', fase: 'D', kode_tp: '', deskripsi_tp: '', kktp_nilai: 75, urutan: 1, id_perangkat_atp: null } })
   const qc = useQueryClient(); const { toast } = useToast()
-  const save = useMutation({ mutationFn: (values: TpForm) => apiFetch('/rapor/tp/save', { method: 'POST', body: { ...values, id: tp?.id } }), onSuccess: () => { qc.invalidateQueries({ queryKey: ['rapor-grid'] }); onSaved(); onClose(); toast('TP/KKTP disimpan.', 'success') } })
-  return <Dialog open onClose={onClose} title={`${tp ? 'Edit' : 'Tambah'} TP / KKTP`}><form className="space-y-3" onSubmit={handleSubmit((values) => save.mutate(values))}><label className="block text-xs font-semibold">Mapel<select className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" {...register('id_mapel')}>{options.mapel.map((item) => <option key={item.id_mapel} value={item.id_mapel}>{item.nama_mapel}</option>)}</select></label><div className="grid grid-cols-3 gap-2"><label className="text-xs font-semibold">Tingkat<Input className="mt-1" {...register('tingkat')} /></label><label className="text-xs font-semibold">Fase<Input className="mt-1" {...register('fase')} /></label><label className="text-xs font-semibold">Urutan<Input className="mt-1" type="number" {...register('urutan')} /></label></div><label className="block text-xs font-semibold">Kode TP<Input className="mt-1" {...register('kode_tp')} />{errors.kode_tp && <span className="text-red-600">{errors.kode_tp.message}</span>}</label><label className="block text-xs font-semibold">Deskripsi TP<Textarea className="mt-1" {...register('deskripsi_tp')} />{errors.deskripsi_tp && <span className="text-red-600">{errors.deskripsi_tp.message}</span>}</label><label className="block text-xs font-semibold">KKTP<Input className="mt-1" type="number" min={0} max={100} {...register('kktp_nilai')} /></label><div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button type="submit" disabled={save.isPending}><Save size={14} /> Simpan</Button></div>{save.error && <div className="text-sm font-semibold text-red-600">{(save.error as Error).message}</div>}</form></Dialog>
+  
+  const idMapel = watch('id_mapel')
+  const tingkat = watch('tingkat')
+  
+  // Fetch ATP options when mapel or tingkat changes
+  const atpQuery = useQuery({ 
+    queryKey: ['atp-options', idMapel, tingkat], 
+    queryFn: async () => {
+      if (!idMapel) return { atp_options: [] }
+      return apiFetch<{ atp_options: AtpOption[] }>(`/rapor/atp-options?id_mapel=${idMapel}&level_id=${tingkat}`)
+    },
+    enabled: Boolean(idMapel)
+  })
+  
+  const save = useMutation({ mutationFn: (values: TpForm) => apiFetch('/rapor/tp/save', { method: 'POST', body: { ...values, id: tp?.id, id_perangkat_atp: values.id_perangkat_atp || null } }), onSuccess: () => { qc.invalidateQueries({ queryKey: ['rapor-grid'] }); onSaved(); onClose(); toast('TP/KKTP disimpan.', 'success') } })
+  
+  return <Dialog open onClose={onClose} title={`${tp ? 'Edit' : 'Tambah'} TP / KKTP`}><form className="space-y-3" onSubmit={handleSubmit((values) => save.mutate(values))}><label className="block text-xs font-semibold">Mapel<select className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" {...register('id_mapel')}>{options.mapel.map((item) => <option key={item.id_mapel} value={item.id_mapel}>{item.nama_mapel}</option>)}</select></label><div className="grid grid-cols-3 gap-2"><label className="text-xs font-semibold">Tingkat<Input className="mt-1" {...register('tingkat')} /></label><label className="text-xs font-semibold">Fase<Input className="mt-1" {...register('fase')} /></label><label className="text-xs font-semibold">Urutan<Input className="mt-1" type="number" {...register('urutan')} /></label></div><label className="block text-xs font-semibold">Sumber ATP (Opsional)<select className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" {...register('id_perangkat_atp')} disabled={atpQuery.isLoading}><option value="">-- Tidak terkait ATP / Input Manual --</option>{atpQuery.data?.data.atp_options.map((atp) => <option key={atp.id} value={atp.id}>{atp.judul} (Tingkat {atp.tingkat}, Fase {atp.fase})</option>)}</select>{atpQuery.isLoading && <span className="text-xs text-[var(--muted)]">Memuat daftar ATP...</span>}</label><label className="block text-xs font-semibold">Kode TP<Input className="mt-1" {...register('kode_tp')} />{errors.kode_tp && <span className="text-red-600">{errors.kode_tp.message}</span>}</label><label className="block text-xs font-semibold">Deskripsi TP<Textarea className="mt-1" {...register('deskripsi_tp')} />{errors.deskripsi_tp && <span className="text-red-600">{errors.deskripsi_tp.message}</span>}</label><label className="block text-xs font-semibold">KKTP<Input className="mt-1" type="number" min={0} max={100} {...register('kktp_nilai')} /></label><div className="flex justify-end gap-2"><Button type="button" variant="outline" onClick={onClose}>Batal</Button><Button type="submit" disabled={save.isPending}><Save size={14} /> Simpan</Button></div>{save.error && <div className="text-sm font-semibold text-red-600">{(save.error as Error).message}</div>}</form></Dialog>
 }
 
 type Draft = Record<string, { sumatif: Record<number, string>; formatif: Record<number, string>; sas: string }>

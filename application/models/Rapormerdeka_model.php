@@ -28,11 +28,13 @@ class Rapormerdeka_model extends CI_Model
                 `deskripsi_tp` TEXT NOT NULL,
                 `kktp_nilai` INT(11) NOT NULL DEFAULT 75,
                 `kktp_deskripsi` VARCHAR(255) DEFAULT NULL,
+                `id_perangkat_atp` INT(11) NULL COMMENT 'FK to kurikulum_perangkat_ajar for ATP source',
                 `urutan` INT(11) NOT NULL DEFAULT 1,
                 `created_by` INT(11) DEFAULT NULL,
                 `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY (`id`),
-                KEY `idx_rm_tp_ctx` (`id_tp`, `id_smt`, `id_mapel`, `tingkat`)
+                KEY `idx_rm_tp_ctx` (`id_tp`, `id_smt`, `id_mapel`, `tingkat`),
+                KEY `idx_perangkat_atp` (`id_perangkat_atp`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
 
@@ -137,9 +139,19 @@ class Rapormerdeka_model extends CI_Model
 
     public function getTpList(int $idTp, int $idSmt, int $idMapel = 0, string $tingkat = ''): array
     {
-        $this->db->select('t.*, m.nama_mapel, m.kode');
+        $atpJoin = '';
+        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
+            $atpJoin = ', atp.judul as atp_judul, atp.file_path as atp_file_path';
+        }
+        
+        $this->db->select('t.*, m.nama_mapel, m.kode' . $atpJoin);
         $this->db->from('rm_tp t');
         $this->db->join('master_mapel m', 'm.id_mapel = t.id_mapel', 'left');
+        
+        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
+            $this->db->join('kurikulum_perangkat_ajar atp', 'atp.id = t.id_perangkat_atp', 'left');
+        }
+        
         $this->db->where(['t.id_tp' => $idTp, 't.id_smt' => $idSmt]);
         if ($idMapel > 0) {
             $this->db->where('t.id_mapel', $idMapel);
@@ -157,17 +169,18 @@ class Rapormerdeka_model extends CI_Model
     {
         $id = (int)($data['id'] ?? 0);
         $payload = [
-            'id_tp'          => (int)$data['id_tp'],
-            'id_smt'         => (int)$data['id_smt'],
-            'id_mapel'       => (int)$data['id_mapel'],
-            'tingkat'        => trim((string)($data['tingkat'] ?? '7')),
-            'fase'           => trim((string)($data['fase'] ?? 'D')),
-            'kode_tp'        => trim((string)($data['kode_tp'] ?? 'TP-1')),
-            'deskripsi_tp'   => trim((string)($data['deskripsi_tp'] ?? '')),
-            'kktp_nilai'     => max(0, min(100, (int)($data['kktp_nilai'] ?? 75))),
-            'kktp_deskripsi' => trim((string)($data['kktp_deskripsi'] ?? '')),
-            'urutan'         => max(1, (int)($data['urutan'] ?? 1)),
-            'created_by'     => isset($data['created_by']) ? (int)$data['created_by'] : null,
+            'id_tp'              => (int)$data['id_tp'],
+            'id_smt'             => (int)$data['id_smt'],
+            'id_mapel'           => (int)$data['id_mapel'],
+            'tingkat'            => trim((string)($data['tingkat'] ?? '7')),
+            'fase'               => trim((string)($data['fase'] ?? 'D')),
+            'kode_tp'            => trim((string)($data['kode_tp'] ?? 'TP-1')),
+            'deskripsi_tp'       => trim((string)($data['deskripsi_tp'] ?? '')),
+            'kktp_nilai'         => max(0, min(100, (int)($data['kktp_nilai'] ?? 75))),
+            'kktp_deskripsi'     => trim((string)($data['kktp_deskripsi'] ?? '')),
+            'id_perangkat_atp'   => isset($data['id_perangkat_atp']) && (int)$data['id_perangkat_atp'] > 0 ? (int)$data['id_perangkat_atp'] : null,
+            'urutan'             => max(1, (int)($data['urutan'] ?? 1)),
+            'created_by'         => isset($data['created_by']) ? (int)$data['created_by'] : null,
         ];
         if ($id > 0) {
             unset($payload['created_by']);
@@ -176,6 +189,37 @@ class Rapormerdeka_model extends CI_Model
         }
         $this->db->insert('rm_tp', $payload);
         return (int)$this->db->insert_id();
+    }
+
+    /**
+     * Get ATP options for TP form dropdown
+     * Filtered by school_id from session for multi-tenant isolation
+     */
+    public function getAtpOptions(int $schoolId, int $idMapel = 0, string $levelId = ''): array
+    {
+        if (!$this->db->table_exists('kurikulum_perangkat_ajar')) {
+            return [];
+        }
+        
+        $this->db->select('pa.id, pa.judul, pa.tingkat, pa.fase, mm.nama_mapel')
+            ->from('kurikulum_perangkat_ajar pa')
+            ->join('master_mapel mm', 'pa.id_mapel = mm.id_mapel', 'left')
+            ->where('pa.jenis', 'atp')
+            ->where('pa.school_id', $schoolId)
+            ->where('pa.status_verifikasi !=', 'draft');
+        
+        if ($idMapel > 0) {
+            $this->db->where('pa.id_mapel', $idMapel);
+        }
+        if ($levelId !== '') {
+            $this->db->where('pa.tingkat', $levelId);
+        }
+        
+        return $this->db->order_by('mm.nama_mapel', 'ASC')
+            ->order_by('pa.tingkat', 'ASC')
+            ->order_by('pa.judul', 'ASC')
+            ->get()
+            ->result();
     }
 
     public function deleteTp(int $id): bool

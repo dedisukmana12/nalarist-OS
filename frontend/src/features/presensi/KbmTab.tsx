@@ -60,17 +60,39 @@ function JournalDialog({ open, onClose, journalId }: { open: boolean; onClose: (
   const { toast } = useToast()
   const [topic, setTopic] = useState('')
   const [note, setNote] = useState('')
+  const [idPerangkatModul, setIdPerangkatModul] = useState<number | null>(null)
   const [statuses, setStatuses] = useState<Record<number, string>>({})
   const query = useQuery({ queryKey: ['presensi-kbm-detail', journalId], queryFn: async () => (await apiFetch<KbmDetail>(`/presensi/kbm/detail?id_jurnal=${journalId}`)).data, enabled: open })
-  useEffect(() => { if (query.data) { setTopic(query.data.topik ?? ''); setNote(query.data.catatan_kbm ?? ''); setStatuses(Object.fromEntries(query.data.siswa_list.map((row) => [row.id_siswa, row.status]))) } }, [query.data])
+  
+  // Fetch Modul Ajar options when journal detail is loaded
+  const modulQuery = useQuery({
+    queryKey: ['modul-ajar-options', query.data?.id_mapel, query.data?.id_kelas],
+    queryFn: async () => {
+      if (!query.data?.id_mapel) return { modul_ajar_options: [] }
+      return apiFetch<{ modul_ajar_options: Array<{ id: number; judul: string; tingkat: string; fase: string; nama_mapel: string }> }>(
+        `/presensi/modul-ajar-options?id_mapel=${query.data.id_mapel}`
+      )
+    },
+    enabled: Boolean(query.data?.id_mapel)
+  })
+  
+  useEffect(() => { 
+    if (query.data) { 
+      setTopic(query.data.topik ?? ''); 
+      setNote(query.data.catatan_kbm ?? ''); 
+      setIdPerangkatModul((query.data as any).id_perangkat_modul || null);
+      setStatuses(Object.fromEntries(query.data.siswa_list.map((row) => [row.id_siswa, row.status]))) 
+    } 
+  }, [query.data])
+  
   const save = useMutation({
-    mutationFn: () => apiFetch('/presensi/kbm/save', { method: 'POST', body: { id_jurnal: journalId, topik: topic, catatan_kbm: note, status_siswa: statuses } }),
+    mutationFn: () => apiFetch('/presensi/kbm/save', { method: 'POST', body: { id_jurnal: journalId, topik: topic, catatan_kbm: note, status_siswa: statuses, id_perangkat_modul: idPerangkatModul } }),
     onSuccess: (response) => { qc.invalidateQueries({ queryKey: ['presensi-kbm-context'] }); qc.invalidateQueries({ queryKey: ['presensi-kbm-detail', journalId] }); toast(response.message, 'success'); onClose() },
     onError: (error: Error) => toast(error.message, 'error'),
   })
   return <Dialog open={open} onClose={onClose} wide title={`Jurnal KBM #${journalId}`}><div className="space-y-3">
     <QueryError error={query.error} />
-    {query.data && <><div className="text-xs text-[var(--muted)]">{query.data.nama_kelas} • {query.data.nama_mapel} • {query.data.nama_guru} • Jam {query.data.jam_ke}</div><FormField label="Topik / Materi"><Input value={topic} onChange={(event) => setTopic(event.target.value)} /></FormField><FormField label="Catatan KBM"><Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} /></FormField><DataTable rows={query.data.siswa_list} getRowKey={(row) => row.id_siswa} emptyTitle="Belum ada siswa" columns={[
+    {query.data && <><div className="text-xs text-[var(--muted)]">{query.data.nama_kelas} • {query.data.nama_mapel} • {query.data.nama_guru} • Jam {query.data.jam_ke}</div><FormField label="Modul Ajar Terkait (Opsional)"><select value={idPerangkatModul ?? ''} onChange={(event) => setIdPerangkatModul(event.target.value ? Number(event.target.value) : null)} className={selectClass} disabled={modulQuery.isLoading}><option value="">-- Tidak terkait Modul Ajar / Ad-hoc --</option>{modulQuery.data?.data.modul_ajar_options.map((modul) => <option key={modul.id} value={modul.id}>{modul.judul} (Tingkat {modul.tingkat}, Fase {modul.fase})</option>)}</select>{modulQuery.isLoading && <span className="text-xs text-[var(--muted)]">Memuat daftar Modul Ajar...</span>}</FormField><FormField label="Topik / Materi"><Input value={topic} onChange={(event) => setTopic(event.target.value)} /></FormField><FormField label="Catatan KBM"><Textarea value={note} onChange={(event) => setNote(event.target.value)} rows={3} /></FormField><DataTable rows={query.data.siswa_list} getRowKey={(row) => row.id_siswa} emptyTitle="Belum ada siswa" columns={[
       { key: 'nama', header: 'Siswa', render: (row) => <div><strong>{row.nama}</strong><div className="text-xs text-[var(--muted)]">{row.nis}</div></div> },
       { key: 'status', header: 'Kehadiran', render: (row) => <select value={statuses[row.id_siswa] ?? row.status} onChange={(event) => setStatuses((current) => ({ ...current, [row.id_siswa]: event.target.value }))} className={inputClass}><option value="hadir">Hadir</option><option value="sakit">Sakit</option><option value="izin">Izin</option><option value="alfa">Alfa</option><option value="bolos">Bolos</option><option value="dispen">Dispen</option></select> },
     ]} /><div className="flex justify-end"><Button onClick={() => save.mutate()} disabled={save.isPending}>Simpan Jurnal</Button></div></>}

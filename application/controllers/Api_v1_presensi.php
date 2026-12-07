@@ -267,6 +267,23 @@ class Api_v1_presensi extends CI_Controller
         ], 'Konteks check-in & jurnal KBM berhasil dimuat.');
     }
 
+    public function modulAjarOptions()
+    {
+        $user = $this->requireAuth();
+        $this->requirePermission('presensi', 'checkin');
+        $schoolId = (int)$this->session->userdata('school_id');
+        $idMapel = (int)$this->input->get('id_mapel');
+        $levelId = trim((string)$this->input->get('level_id', true));
+        
+        if ($schoolId <= 0) {
+            $this->sendError(403, 'FORBIDDEN', 'School ID tidak valid.');
+            return;
+        }
+        
+        $options = $this->presensi->getModulAjarOptions($schoolId, $idMapel, $levelId);
+        $this->sendSuccess(['modul_ajar_options' => $options], 'Daftar Modul Ajar berhasil dimuat.');
+    }
+
     public function kbmCheckin()
     {
         $user = $this->requirePostPermission('presensi', 'checkin');
@@ -292,7 +309,15 @@ class Api_v1_presensi extends CI_Controller
         $in = $this->getJsonInput();
         $jurnal = $this->db->get_where('presensi_kbm_jurnal', ['id' => (int)($in['id_jurnal'] ?? 0)])->row();
         $this->assertJurnalOwner($jurnal, $user);
-        $result = $this->presensi->saveKbmJurnalAndAbsensi((int)$jurnal->id, (string)($in['topik'] ?? ''), (string)($in['catatan_kbm'] ?? ''), (array)($in['status_siswa'] ?? []), (array)($in['catatan_siswa'] ?? []));
+        $idPerangkatModul = isset($in['id_perangkat_modul']) ? (int)$in['id_perangkat_modul'] : null;
+        $result = $this->presensi->saveKbmJurnalAndAbsensi(
+            (int)$jurnal->id, 
+            (string)($in['topik'] ?? ''), 
+            (string)($in['catatan_kbm'] ?? ''), 
+            (array)($in['status_siswa'] ?? []), 
+            (array)($in['catatan_siswa'] ?? []),
+            $idPerangkatModul
+        );
         if (empty($result['status'])) $this->sendError(422, 'VALIDATION_ERROR', $result['message']);
         $this->sendSuccess($result, $result['message']);
     }
