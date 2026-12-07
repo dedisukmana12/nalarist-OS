@@ -220,4 +220,27 @@ class Api_v1_rapor extends CI_Controller
         $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
         $this->respond(function () use ($user) { $this->rapor_wali->deleteKikd($user, $this->positiveId($this->getJsonInput()['id'] ?? 0, 'KD')); return ['deleted' => true]; }, 'KD dihapus.');
     }
+
+    // === Remedial Management ===
+
+    public function remedialList()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $kelasId = (int)$this->input->get('id_kelas');
+        $mapelId = (int)$this->input->get('id_mapel');
+        $status = $this->input->get('status') ?: 'menunggu';
+        
+        $this->respond(function () use ($user, $kelasId, $mapelId, $status) {
+            return $this->rapor_service->remedialList($user, $kelasId, $mapelId, $status);
+        });
+    }
+
+    public function saveRemedial()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        
+        $this->respond(function () use ($user) {
+            return $this->rapor_service->saveRemedial($user, $this->getJsonInput());
+        }, 'Nilai remedial disimpan.');
+    }
 }

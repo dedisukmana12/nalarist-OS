@@ -593,6 +593,27 @@ class Rapor_service
                     $tp = $tpById[$tpId]; $status = ($sum ?? $fmt) >= (int)$tp->kktp_nilai ? 'tercapai' : 'perlu_bimbingan';
                     $payload = ['id_kelas' => $classId, 'id_mapel' => $mapelId, 'nilai_formatif' => $fmt, 'nilai_sumatif' => $sum, 'status_kktp' => $status, 'updated_by' => (int)$user->id];
                     $this->assertDb($this->upsert('rm_nilai_tp', $tpWhere, $payload), 'Nilai TP gagal disimpan.');
+                    
+                    // Auto-create remedial record if status is perlu_bimbingan
+                    if ($status === 'perlu_bimbingan' && ($sum !== null || $fmt !== null)) {
+                        $remedialWhere = ['id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'], 'id_siswa' => $sid, 'id_rm_tp' => $tpId];
+                        $existingRemedial = $this->ci->db->where($remedialWhere)->get('remedial_siswa')->row();
+                        
+                        if (!$existingRemedial) {
+                            $remedialData = [
+                                'id_tp' => $period['id_tp'],
+                                'id_smt' => $period['id_smt'],
+                                'id_kelas' => $classId,
+                                'id_mapel' => $mapelId,
+                                'id_siswa' => $sid,
+                                'id_rm_tp' => $tpId,
+                                'nilai_sebelum' => $sum ?? $fmt,
+                                'status' => 'menunggu',
+                                'created_by' => (int)$user->id
+                            ];
+                            $this->ci->db->insert('remedial_siswa', $remedialData);
+                        }
+                    }
                     if ($sum !== null) { $sumScores[] = $sum; if ($highest === null || $sum > $highest['nilai']) $highest = ['nilai' => $sum, 'desc' => $tp->deskripsi_tp]; if ($lowest === null || $sum < $lowest['nilai']) $lowest = ['nilai' => $sum, 'desc' => $tp->deskripsi_tp]; if ($sum < (int)$tp->kktp_nilai) $below[] = $tp->deskripsi_tp; }
                     if ($fmt !== null) $fmtScores[] = $fmt;
                 }
@@ -754,5 +775,89 @@ class Rapor_service
             return $count;
         });
         return ['saved' => $saved];
+    }
+
+    // === Remedial Management ===
+
+    public function remedialList($user, int $kelasId, int $mapelId, string $status = 'menunggu'): array
+    {
+        $period = $this->auth->period();
+        
+        $this->ci->db->select('r.*, s.nama as nama_siswa, s.nis, tp.kode_tp, tp.deskripsi_tp, tp.kktp_nilai');
+        $this->ci->db->from('remedial_siswa r');
+        $this->ci->db->join('master_siswa s', 's.id_siswa = r.id_siswa', 'left');
+        $this->ci->db->join('rm_tp tp', 'tp.id = r.id_rm_tp', 'left');
+        $this->ci->db->where('r.id_tp', $period['id_tp']);
+        $this->ci->db->where('r.id_smt', $period['id_smt']);
+        
+        if ($kelasId > 0) {
+            $this->ci->db->where('r.id_kelas', $kelasId);
+        }
+        if ($mapelId > 0) {
+            $this->ci->db->where('r.id_mapel', $mapelId);
+        }
+        if ($status) {
+            $this->ci->db->where('r.status', $status);
+        }
+        
+        $this->ci->db->order_by('r.created_at', 'DESC');
+        
+        $items = $this->ci->db->get()->result();
+        
+        return ['items' => $items, 'total' => count($items)];
+    }
+
+    public function saveRemedial($user, array $input): array
+    {
+        $remedialId = $this->positiveInt($input['id'] ?? 0, 'Remedial');
+        $nilaiSesudah = isset($input['nilai_sesudah']) ? $this->score($input['nilai_sesudah'], 'Nilai Sesudah') : null;
+        $metode = $this->cleanText($input['metode'] ?? '');
+        $catatanGuru = $this->cleanText($input['catatan_guru'] ?? '');
+        $status = $input['status'] ?? 'selesai';
+        
+        if (!in_array($status, ['menunggu', 'selesai', 'batal'], true)) {
+            throw new Rapor_exception('Status remedial tidak valid.');
+        }
+        
+        return $this->transactional(function () use ($user, $remedialId, $nilaiSesudah, $metode, $catatanGuru, $status) {
+            $remedial = $this->ci->db->get_where('remedial_siswa', ['id' => $remedialId])->row();
+            
+            if (!$remedial) {
+                throw new Rapor_exception('Data remedial tidak ditemukan.', 404, 'NOT_FOUND');
+            }
+            
+            $payload = [
+                'nilai_sesudah' => $nilaiSesudah,
+                'metode' => $metode,
+                'catatan_guru' => $catatanGuru,
+                'status' => $status,
+                'tanggal_remedial' => date('Y-m-d'),
+                'updated_at' => date('Y-m-d H:i:s')
+            ];
+            
+            $this->ci->db->where('id', $remedialId)->update('remedial_siswa', $payload);
+            
+            // If status is selesai and nilai_sesudah provided, update rm_nilai_tp
+            if ($status === 'selesai' && $nilaiSesudah !== null) {
+                $tp = $this->ci->db->get_where('rm_tp', ['id' => $remedial->id_rm_tp])->row();
+                $kktp = $tp ? (int)$tp->kktp_nilai : 75;
+                $newStatus = $nilaiSesudah >= $kktp ? 'tercapai' : 'perlu_bimbingan';
+                
+                $this->ci->db->where([
+                    'id_tp' => $remedial->id_tp,
+                    'id_smt' => $remedial->id_smt,
+                    'id_siswa' => $remedial->id_siswa,
+                    'id_rm_tp' => $remedial->id_rm_tp
+                ])->update('rm_nilai_tp', [
+                    'nilai_sumatif' => $nilaiSesudah,
+                    'status_kktp' => $newStatus,
+                    'updated_at' => date('Y-m-d H:i:s')
+                ]);
+            }
+            
+            $this->audit($user, 'remedial_siswa', $remedialId, (int)$remedial->id_kelas, 'update', ['status' => $status]);
+            
+            return ['id' => $remedialId, 'status' => $status];
+        });
     }
 }

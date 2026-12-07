@@ -117,6 +117,30 @@ class Rapormerdeka_model extends CI_Model
                 KEY `idx_rm_p5_kelas` (`id_projek`, `id_kelas`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
         ");
+
+        $this->db->query("
+            CREATE TABLE IF NOT EXISTS `remedial_siswa` (
+                `id` INT(11) NOT NULL AUTO_INCREMENT,
+                `id_tp` INT(11) NOT NULL,
+                `id_smt` INT(11) NOT NULL,
+                `id_kelas` INT(11) NOT NULL,
+                `id_mapel` INT(11) NOT NULL,
+                `id_siswa` INT(11) NOT NULL,
+                `id_rm_tp` INT(11) NOT NULL COMMENT 'TP yang perlu remedial',
+                `nilai_sebelum` DECIMAL(5,2) NOT NULL COMMENT 'Nilai awal di bawah KKTP',
+                `tanggal_remedial` DATE NULL,
+                `metode` VARCHAR(100) NULL COMMENT 'Tugas tambahan, ujian ulang, dll',
+                `nilai_sesudah` DECIMAL(5,2) NULL COMMENT 'Nilai setelah remedial',
+                `status` ENUM('menunggu','selesai','batal') DEFAULT 'menunggu',
+                `catatan_guru` TEXT NULL,
+                `created_by` INT(11) DEFAULT NULL,
+                `created_at` DATETIME DEFAULT CURRENT_TIMESTAMP,
+                `updated_at` DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`id`),
+                UNIQUE KEY `uniq_remedial` (`id_tp`, `id_smt`, `id_siswa`, `id_rm_tp`),
+                KEY `idx_remedial_ctx` (`id_tp`, `id_smt`, `id_kelas`, `id_mapel`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4
+        ");
     }
 
     public function getStats(int $idTp, int $idSmt): array

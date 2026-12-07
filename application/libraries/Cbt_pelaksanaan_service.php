@@ -388,6 +388,19 @@ class Cbt_pelaksanaan_service
                 $this->assertDb((bool)$this->ci->db->insert('cbt_rekap_nilai', $payload), 'Rekap nilai siswa gagal dibuat.'); $count++;
             }
             $this->ci->db->where('id_jadwal', $scheduleId)->update('cbt_jadwal', ['rekap' => 1]);
+            
+            // Auto-transfer to Rapor Merdeka if TP mapping exists
+            $this->ci->load->library('Cbt_rapor_bridge', null, 'cbt_rapor_bridge');
+            try {
+                $transfer = $this->ci->cbt_rapor_bridge->transferScoresToRapor($scheduleId);
+                if (!($transfer['skipped'] ?? false)) {
+                    log_message('info', "CBT→Rapor auto-transfer: {$transfer['transferred']} students for jadwal {$scheduleId}");
+                }
+            } catch (Exception $e) {
+                // Non-fatal: CBT recap succeeds even if Rapor transfer fails
+                log_message('warning', "CBT→Rapor transfer gagal untuk jadwal {$scheduleId}: " . $e->getMessage());
+            }
+            
             return ['id_jadwal' => $scheduleId, 'jumlah_siswa' => $count];
         });
     }
