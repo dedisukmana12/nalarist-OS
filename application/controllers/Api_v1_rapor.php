@@ -317,4 +317,155 @@ class Api_v1_rapor extends CI_Controller
             return ['records' => $records, 'count' => count($records)];
         });
     }
+
+    // === Phase 2 HIGH: Ekstrakurikuler Management ===
+
+    /**
+     * Get list of active ekstrakurikuler
+     * GET /api/v1/rapor/ekstra/list
+     */
+    public function ekstraList()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($p) {
+            $list = $this->rapor_ekstra_service->getEkstraList(
+                (int)$p['id_tp'],
+                (int)$p['id_smt']
+            );
+            return ['list' => $list, 'count' => count($list)];
+        });
+    }
+
+    /**
+     * Get student's ekstrakurikuler enrollments with scores
+     * GET /api/v1/rapor/ekstra/siswa?id_siswa=X
+     */
+    public function ekstraSiswa()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $siswaId = $this->positiveId($this->input->get('id_siswa'), 'siswa');
+        
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($siswaId, $p) {
+            $list = $this->rapor_ekstra_service->getSiswaEkstraList(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $siswaId
+            );
+            return ['list' => $list, 'count' => count($list)];
+        });
+    }
+
+    /**
+     * Get ekstrakurikuler nilai grid for pembina
+     * GET /api/v1/rapor/ekstra/grid?id_ekstra=X
+     */
+    public function ekstraGrid()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $ekstraId = $this->positiveId($this->input->get('id_ekstra'), 'ekstra');
+        
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($ekstraId, $p) {
+            $grid = $this->rapor_ekstra_service->getEkstraNilaiGrid(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $ekstraId
+            );
+            return ['grid' => $grid, 'count' => count($grid)];
+        });
+    }
+
+    /**
+     * Get ekstrakurikuler nilai by class (wali kelas view)
+     * GET /api/v1/rapor/ekstra/kelas?id_kelas=X
+     */
+    public function ekstraKelas()
+    {
+        $user = $this->requireAuth(); $this->requireWali();
+        $kelasId = $this->positiveId($this->input->get('id_kelas'), 'kelas');
+        
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($kelasId, $p) {
+            $data = $this->rapor_ekstra_service->getEkstraNilaiByKelas(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $kelasId
+            );
+            return ['data' => $data, 'count' => count($data)];
+        });
+    }
+
+    /**
+     * Save ekstrakurikuler nilai
+     * POST /api/v1/rapor/ekstra/save
+     */
+    public function ekstraSave()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        
+        $input = $this->getJsonInput();
+        $siswaId = $this->positiveId($input['id_siswa'] ?? 0, 'siswa');
+        $ekstraId = $this->positiveId($input['id_ekstra'] ?? 0, 'ekstra');
+        $predikat = trim((string)($input['predikat'] ?? ''));
+        $deskripsi = trim((string)($input['deskripsi'] ?? ''));
+        
+        if (!in_array($predikat, ['Sangat Baik', 'Baik', 'Cukup'], true)) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Predikat tidak valid');
+        }
+        
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($siswaId, $ekstraId, $predikat, $deskripsi, $p, $user) {
+            $this->rapor_ekstra_service->saveEkstraNilai(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $siswaId,
+                $ekstraId,
+                $predikat,
+                $deskripsi ?: null,
+                (int)$user->id
+            );
+            return ['id_siswa' => $siswaId, 'id_ekstra' => $ekstraId];
+        }, 'Nilai ekstrakurikuler disimpan.', 200);
+    }
+
+    /**
+     * Delete ekstrakurikuler nilai
+     * POST /api/v1/rapor/ekstra/delete
+     */
+    public function ekstraDelete()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        
+        $input = $this->getJsonInput();
+        $siswaId = $this->positiveId($input['id_siswa'] ?? 0, 'siswa');
+        $ekstraId = $this->positiveId($input['id_ekstra'] ?? 0, 'ekstra');
+        
+        $this->load->library('Rapor_ekstra_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($siswaId, $ekstraId, $p) {
+            $deleted = $this->rapor_ekstra_service->deleteEkstraNilai(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $siswaId,
+                $ekstraId
+            );
+            if (!$deleted) {
+                throw new Exception('Nilai ekstrakurikuler tidak ditemukan');
+            }
+            return ['deleted' => true];
+        }, 'Nilai ekstrakurikuler dihapus.', 200);
+    }
 }
