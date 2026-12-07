@@ -243,4 +243,78 @@ class Api_v1_rapor extends CI_Controller
             return $this->rapor_service->saveRemedial($user, $this->getJsonInput());
         }, 'Nilai remedial disimpan.');
     }
+
+    // === Phase 2 HIGH: Legger Nilai Management ===
+
+    /**
+     * Get Legger grid for class and mapel
+     * GET /api/v1/rapor/legger?id_kelas=X&id_mapel=Y
+     */
+    public function legger()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $kelasId = $this->positiveId($this->input->get('id_kelas'), 'kelas');
+        $mapelId = $this->positiveId($this->input->get('id_mapel'), 'mapel');
+        
+        $this->load->library('Rapor_legger_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($kelasId, $mapelId, $p) {
+            $grid = $this->rapor_legger_service->getLeggerGrid(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $kelasId,
+                $mapelId
+            );
+            return ['grid' => $grid, 'count' => count($grid)];
+        });
+    }
+
+    /**
+     * Generate/regenerate Legger for class and mapel
+     * POST /api/v1/rapor/legger/regenerate
+     */
+    public function leggerRegenerate()
+    {
+        $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();
+        
+        $input = $this->getJsonInput();
+        $kelasId = $this->positiveId($input['id_kelas'] ?? 0, 'kelas');
+        $mapelId = $this->positiveId($input['id_mapel'] ?? 0, 'mapel');
+        
+        $this->load->library('Rapor_legger_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($kelasId, $mapelId, $p) {
+            $result = $this->rapor_legger_service->generateLegger(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $kelasId,
+                $mapelId
+            );
+            return $result;
+        }, 'Legger nilai berhasil di-generate.', 200);
+    }
+
+    /**
+     * Get Legger by student (all mapel)
+     * GET /api/v1/rapor/legger/siswa?id_siswa=X
+     */
+    public function leggerSiswa()
+    {
+        $user = $this->requireAuth(); $this->requireView();
+        $siswaId = $this->positiveId($this->input->get('id_siswa'), 'siswa');
+        
+        $this->load->library('Rapor_legger_service');
+        $p = $this->rapor_auth->period();
+        
+        $this->respond(function () use ($siswaId, $p) {
+            $records = $this->rapor_legger_service->getLeggerBySiswa(
+                (int)$p['id_tp'],
+                (int)$p['id_smt'],
+                $siswaId
+            );
+            return ['records' => $records, 'count' => count($records)];
+        });
+    }
 }
