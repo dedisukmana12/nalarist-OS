@@ -557,15 +557,32 @@ class Api_v1_kurikulum extends CI_Controller
         if ($existing && $existing->status_verifikasi === 'disahkan') $requestedStatus = 'diajukan';
         if (!$manage && in_array($requestedStatus, ['revisi', 'disahkan'], true)) $this->sendError(403, 'FORBIDDEN', 'Guru tidak dapat menyahkan atau meminta status revisi verifikator.');
         if (in_array($requestedStatus, ['revisi', 'disahkan'], true)) $this->sendError(422, 'VALIDATION_ERROR', 'Gunakan endpoint verifikasi untuk status revisi atau disahkan.');
+        
+        // Phase 2 HIGH: Validate PROTA/PROSEM → ATP consistency
+        $jenis = in_array($in['jenis'] ?? '', ['atp', 'prota', 'promes', 'modul_ajar', 'kktp'], true) ? $in['jenis'] : 'modul_ajar';
+        $tingkat = mb_substr(trim((string)($in['tingkat'] ?? 'X')), 0, 10);
+        $idAtpRujukan = !empty($in['id_atp_rujukan']) ? (int)$in['id_atp_rujukan'] : null;
+        
+        if (in_array($jenis, ['prota', 'promes'])) {
+            $this->load->library('Kurikulum_service');
+            $validation = $this->kurikulum_service->validatePerangkatAjarConsistency(
+                $jenis, $mapelId, $tingkat, $idAtpRujukan, $p['id_tp']
+            );
+            if (!$validation['valid']) {
+                $this->sendError(422, 'ATP_CONSISTENCY_ERROR', $validation['error']);
+            }
+        }
+        
         $file = $this->uploadPerangkat();
         $data = [
             'id_tp' => $p['id_tp'], 'id_smt' => $p['id_smt'], 'id_guru' => $guruId, 'id_mapel' => $mapelId,
             'fase' => in_array($in['fase'] ?? '', ['E', 'F'], true) ? $in['fase'] : 'E',
-            'tingkat' => mb_substr(trim((string)($in['tingkat'] ?? 'X')), 0, 10),
-            'jenis' => in_array($in['jenis'] ?? '', ['atp', 'prota', 'promes', 'modul_ajar', 'kktp'], true) ? $in['jenis'] : 'modul_ajar',
+            'tingkat' => $tingkat,
+            'jenis' => $jenis,
             'judul' => mb_substr($judul, 0, 255), 'ringkasan' => $this->html_sanitizer->clean((string)($in['ringkasan'] ?? '')),
             'pendekatan_dl' => !empty($in['pendekatan_dl']) ? 1 : 0, 'insersi_kbc' => !empty($in['insersi_kbc']) ? 1 : 0,
             'status_verifikasi' => $requestedStatus,
+            'id_atp_rujukan' => $idAtpRujukan, // Phase 2 HIGH: Store ATP reference
         ];
         if ($file) $data['file_path'] = $file;
         $newId = $this->kurikulum->savePerangkat(array_merge($data, ['id' => $id]));
@@ -929,5 +946,42 @@ class Api_v1_kurikulum extends CI_Controller
             'deep_learning_principles' => $pcRoot['deep_learning']['principles'] ?? [],
             'master_prompt_v7_ready' => $this->pack_loader->masterPromptV7() !== '',
         ]);
+    }
+
+    /**
+     * API: Get ATP options for PROTA/PROSEM dropdown
+     * Phase 2 HIGH: PROTA/PROSEM → ATP Consistency
+     * 
+     * GET /api/v1/kurikulum/atp-options?id_mapel=X&tingkat=Y
+     * Returns: List of approved ATP documents for the same mapel+tingkat
+     */
+    public function atpOptions()
+    {
+        $this->requireView();
+        $this->load->library('Kurikulum_service');
+        
+        $p = $this->periode();
+        $idMapel = (int)$this->input->get('id_mapel');
+        $tingkat = trim((string)$this->input->get('tingkat', true));
+
+        if ($idMapel <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'ID Mapel wajib diisi');
+        }
+
+        if ($tingkat === '') {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Tingkat wajib diisi');
+        }
+
+        $options = $this->kurikulum_service->getAtpOptions(
+            (int)$p['id_tp'],
+            (int)$p['id_smt'],
+            $idMapel,
+            $tingkat
+        );
+
+        $this->sendSuccess([
+            'options' => $options,
+            'count' => count($options)
+        ], 'ATP options berhasil dimuat');
     }
 }
