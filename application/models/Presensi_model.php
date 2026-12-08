@@ -174,6 +174,10 @@ class Presensi_model extends CI_Model
             KEY `idx_perangkat_modul` (`id_perangkat_modul`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
 
+        if ($this->db->table_exists('presensi_kbm_jurnal') && !$this->db->field_exists('id_perangkat_modul', 'presensi_kbm_jurnal')) {
+            $this->db->query("ALTER TABLE `presensi_kbm_jurnal` ADD COLUMN `id_perangkat_modul` INT(11) NULL COMMENT 'FK to kurikulum_perangkat_ajar for Modul Ajar reference' AFTER `catatan_kbm`, ADD KEY `idx_perangkat_modul` (`id_perangkat_modul`)");
+        }
+
         $this->db->query("CREATE TABLE IF NOT EXISTS `presensi_kbm_siswa` (
             `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             `id_jurnal` INT UNSIGNED NOT NULL,
@@ -1473,19 +1477,17 @@ class Presensi_model extends CI_Model
 
     public function getKbmJurnalDetail($idJurnal)
     {
-        $modulJoin = '';
-        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
-            $modulJoin = ', modul.judul as modul_judul, modul.file_path as modul_file_path';
-        }
-        
+        $hasModulLink = $this->db->table_exists('kurikulum_perangkat_ajar') && $this->db->field_exists('id_perangkat_modul', 'presensi_kbm_jurnal');
+        $modulJoin = $hasModulLink ? ', modul.judul as modul_judul, modul.file_path as modul_file_path' : '';
+
         $jurnal = $this->db->select('j.*, mk.nama_kelas, mm.nama_mapel, mg.nama_guru, vs.nama AS verifier_nama' . $modulJoin)
             ->from('presensi_kbm_jurnal j')
             ->join('master_kelas mk', 'mk.id_kelas = j.id_kelas', 'left')
             ->join('master_mapel mm', 'mm.id_mapel = j.id_mapel', 'left')
             ->join('master_guru mg', 'mg.id_guru = j.id_guru', 'left')
             ->join('master_siswa vs', 'vs.id_siswa = j.verifier_siswa_id', 'left');
-        
-        if ($this->db->table_exists('kurikulum_perangkat_ajar')) {
+
+        if ($hasModulLink) {
             $jurnal = $jurnal->join('kurikulum_perangkat_ajar modul', 'modul.id = j.id_perangkat_modul', 'left');
         }
         
@@ -1518,28 +1520,29 @@ class Presensi_model extends CI_Model
 
     /**
      * Get Modul Ajar options for Jurnal KBM form dropdown
-     * Filtered by school_id from session for multi-tenant isolation
+     * Scoped by active tenant DB and period (id_tp, id_smt)
      */
-    public function getModulAjarOptions(int $schoolId, int $idMapel = 0, string $levelId = ''): array
+    public function getModulAjarOptions(int $idTp, int $idSmt, int $idMapel = 0, string $levelId = ''): array
     {
         if (!$this->db->table_exists('kurikulum_perangkat_ajar')) {
             return [];
         }
-        
+
         $this->db->select('pa.id, pa.judul, pa.tingkat, pa.fase, mm.nama_mapel')
             ->from('kurikulum_perangkat_ajar pa')
             ->join('master_mapel mm', 'pa.id_mapel = mm.id_mapel', 'left')
             ->where('pa.jenis', 'modul_ajar')
-            ->where('pa.school_id', $schoolId)
+            ->where('pa.id_tp', $idTp)
+            ->where('pa.id_smt', $idSmt)
             ->where('pa.status_verifikasi !=', 'draft');
-        
+
         if ($idMapel > 0) {
             $this->db->where('pa.id_mapel', $idMapel);
         }
         if ($levelId !== '') {
             $this->db->where('pa.tingkat', $levelId);
         }
-        
+
         return $this->db->order_by('mm.nama_mapel', 'ASC')
             ->order_by('pa.tingkat', 'ASC')
             ->order_by('pa.judul', 'ASC')
@@ -1556,9 +1559,9 @@ class Presensi_model extends CI_Model
             'topik'       => $topik,
             'catatan_kbm' => $catatanKbm,
         ];
-        
-        // Add Modul Ajar link if provided
-        if ($idPerangkatModul !== null) {
+
+        // Add Modul Ajar link if provided and column exists
+        if ($idPerangkatModul !== null && $this->db->field_exists('id_perangkat_modul', 'presensi_kbm_jurnal')) {
             $updateData['id_perangkat_modul'] = (int)$idPerangkatModul > 0 ? (int)$idPerangkatModul : null;
         }
 

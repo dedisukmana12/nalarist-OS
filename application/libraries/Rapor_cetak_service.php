@@ -3,6 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/Rapor_exception.php';
 require_once __DIR__ . '/Rapor_authorization.php';
 require_once __DIR__ . '/SimpleXlsxWriter.php';
+require_once __DIR__ . '/Rdm_template_writer.php';
 
 /** Print-ready report, leger/DKN payloads and native RDM/e-Rapor exports. */
 class Rapor_cetak_service
@@ -183,10 +184,90 @@ class Rapor_cetak_service
         return preg_match('/^[=+\-@]/', $text) ? "'" . $text : $text;
     }
 
+    /**
+     * Read-only lookup of RDM internal siswa_id from rdm_db.e_siswa by NISN or NIS.
+     *
+     * @param array $students
+     * @return array<int,int> Map of NOS id_siswa => RDM siswa_id
+     */
+    protected function resolveRdmStudentIds(array $students): array
+    {
+        $nisnList = [];
+        $nisList = [];
+        foreach ($students as $student) {
+            $nisn = trim((string)($student->nisn ?? ''));
+            if ($nisn !== '') {
+                $nisnList[$nisn] = true;
+                $digits = preg_replace('/[^0-9]/', '', $nisn);
+                if ($digits !== '') {
+                    $nisnList[$digits] = true;
+                    $nisnList[str_pad($digits, 10, '0', STR_PAD_LEFT)] = true;
+                }
+            }
+            $nis = trim((string)($student->nis ?? ''));
+            if ($nis !== '') {
+                $nisList[$nis] = true;
+            }
+        }
+        if (!$nisnList && !$nisList) {
+            return [];
+        }
+
+        try {
+            $byNisn = [];
+            $byNis = [];
+            $this->ci->db->select('siswa_id, siswa_nis, siswa_nisn')->from('rdm_db.e_siswa');
+            $this->ci->db->group_start();
+            if ($nisnList) {
+                $this->ci->db->where_in('siswa_nisn', array_keys($nisnList));
+            }
+            if ($nisList) {
+                if ($nisnList) {
+                    $this->ci->db->or_where_in('siswa_nis', array_keys($nisList));
+                } else {
+                    $this->ci->db->where_in('siswa_nis', array_keys($nisList));
+                }
+            }
+            $this->ci->db->group_end();
+            foreach ($this->ci->db->get()->result() as $row) {
+                $rdmId = (int)$row->siswa_id;
+                $rNisn = trim((string)($row->siswa_nisn ?? ''));
+                $rNis = trim((string)($row->siswa_nis ?? ''));
+                if ($rNisn !== '') {
+                    $byNisn[$rNisn] = $rdmId;
+                }
+                if ($rNis !== '') {
+                    $byNis[$rNis] = $rdmId;
+                }
+            }
+
+            $map = [];
+            foreach ($students as $student) {
+                $sid = (int)$student->id_siswa;
+                $nisn = trim((string)($student->nisn ?? ''));
+                $digits = preg_replace('/[^0-9]/', '', $nisn);
+                $padded = $digits !== '' ? str_pad($digits, 10, '0', STR_PAD_LEFT) : '';
+                $nis = trim((string)($student->nis ?? ''));
+
+                if ($nisn !== '' && isset($byNisn[$nisn])) {
+                    $map[$sid] = $byNisn[$nisn];
+                } elseif ($padded !== '' && isset($byNisn[$padded])) {
+                    $map[$sid] = $byNisn[$padded];
+                } elseif ($nis !== '' && isset($byNis[$nis])) {
+                    $map[$sid] = $byNis[$nis];
+                }
+            }
+            return $map;
+        } catch (Throwable $e) {
+            log_message('debug', 'RDM siswa_id lookup skipped: ' . $e->getMessage());
+            return [];
+        }
+    }
+
     protected function rdmDataset($user, int $classId, int $mapelId, string $source, string $format): array
     {
         if (!in_array($source, ['gabungan', 'rapor', 'cbt', 'km'], true)) throw new Rapor_exception('Sumber nilai RDM tidak valid.');
-        if (!in_array($format, ['rdm_pas', 'rdm_harian', 'erapor_km', 'rdm_master_siswa'], true)) throw new Rapor_exception('Format RDM tidak valid.');
+        if (!in_array($format, ['rdm_pas', 'rdm_harian', 'rdm_keterampilan', 'erapor_km', 'rdm_master_siswa'], true)) throw new Rapor_exception('Format RDM tidak valid.');
         if ($format === 'rdm_master_siswa') {
             if (!$this->auth->globalManager($user) && !in_array($classId, $this->auth->waliClassIds($user), true)) throw new Rapor_exception('Ekspor master siswa hanya untuk Admin/Kepala/Wakil atau wali kelas.', 403, 'FORBIDDEN');
         } else $this->assertClassAccess($user, $classId, $mapelId);
@@ -203,7 +284,10 @@ class Rapor_cetak_service
             $rows = $this->ci->db->query('SELECT cn.id_siswa, AVG(COALESCE(cn.pg_nilai,0)+COALESCE(cn.kompleks_nilai,0)+COALESCE(cn.jodohkan_nilai,0)+COALESCE(cn.isian_nilai,0)+COALESCE(cn.essai_nilai,0)) AS nilai FROM cbt_nilai cn JOIN cbt_jadwal cj ON cj.id_jadwal=cn.id_jadwal JOIN cbt_bank_soal cb ON cb.id_bank=cj.id_bank WHERE cb.bank_mapel_id=? AND cj.id_tp=? AND cj.id_smt=? GROUP BY cn.id_siswa', [$mapelId, $period['id_tp'], $period['id_smt']])->result();
             foreach ($rows as $row) if (in_array((int)$row->id_siswa, $ids, true)) $cbt[(int)$row->id_siswa] = round((float)$row->nilai, 2);
         }
+        $isRdmNative = in_array($format, ['rdm_harian', 'rdm_pas', 'rdm_keterampilan'], true);
+        $rdmIds = $isRdmNative ? $this->resolveRdmStudentIds($students) : [];
         $data = [];
+        $templateRows = [];
         foreach ($students as $index => $student) {
             $sid = (int)$student->id_siswa; $nisn = preg_replace('/[^0-9]/', '', (string)$student->nisn); $nisn = $nisn !== '' ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : '';
             $base = [$index + 1, $nisn, $student->nis, $student->nama];
@@ -215,22 +299,77 @@ class Rapor_cetak_service
             if ($source === 'cbt') { $harianNilai = $ptsNilai = $pasNilai = $final = $cbtNilai ?? ''; }
             elseif ($source === 'gabungan' && $final === '' && $cbtNilai !== null) $final = $cbtNilai;
             $description = $format === 'erapor_km' && $kmRow ? ($kmRow->deskripsi_tertinggi ?? '') : ($h->p_deskripsi ?? '');
-            if ($format === 'rdm_harian') $data[] = array_merge($base, [$h ? $h->p1 : '', $h ? $h->p2 : '', $h ? $h->p3 : '', $h ? $h->p4 : '', $harianNilai, $description]);
-            elseif ($format === 'erapor_km') $data[] = [$index + 1, $nisn, $student->nama, $final, $description, $final !== '' && $final < 75 ? 'Perlu bimbingan lebih lanjut.' : '-'];
+            if ($isRdmNative) {
+                $rdmId = $rdmIds[$sid] ?? '';
+                if ($format === 'rdm_keterampilan') {
+                    $kNilai = $h && is_numeric($h->k_rata_rata ?? null) ? (float)$h->k_rata_rata : ($harianNilai !== '' ? $harianNilai : $final);
+                    $data[] = [$index + 1, $rdmId, $student->nis, $nisn, $student->nama, $kNilai, '', ''];
+                    $templateRows[] = [
+                        'A' => ['v' => $index + 1, 't' => 'n'],
+                        'B' => ['v' => $rdmId, 't' => $rdmId !== '' ? 'n' : 's'],
+                        'C' => ['v' => (string)$student->nis, 't' => 's'],
+                        'D' => ['v' => $nisn, 't' => 's'],
+                        'E' => ['v' => (string)$student->nama, 't' => 's'],
+                        'F' => ['v' => $kNilai, 't' => is_numeric($kNilai) ? 'n' : 's'],
+                        'G' => ['v' => '', 't' => 's'],
+                        'H' => ['v' => '', 't' => 's'],
+                    ];
+                } else {
+                    $scoreVal = $format === 'rdm_harian'
+                        ? ($harianNilai !== '' ? $harianNilai : $final)
+                        : ($final !== '' ? $final : $pasNilai);
+                    $data[] = [$index + 1, $rdmId, $student->nis, $nisn, $student->nama, $scoreVal];
+                    $templateRows[] = [
+                        'A' => ['v' => $index + 1, 't' => 'n'],
+                        'B' => ['v' => $rdmId, 't' => $rdmId !== '' ? 'n' : 's'],
+                        'C' => ['v' => (string)$student->nis, 't' => 's'],
+                        'D' => ['v' => $nisn, 't' => 's'],
+                        'E' => ['v' => (string)$student->nama, 't' => 's'],
+                        'F' => ['v' => $scoreVal, 't' => is_numeric($scoreVal) ? 'n' : 's'],
+                    ];
+                }
+            } elseif ($format === 'erapor_km') $data[] = [$index + 1, $nisn, $student->nama, $final, $description, $final !== '' && $final < 75 ? 'Perlu bimbingan lebih lanjut.' : '-'];
             else $data[] = array_merge($base, [$harianNilai, $ptsNilai, $pasNilai, $final, $this->predikat($final), $description]);
         }
         $setting = $this->ci->dashboard->getSetting(); $school = $setting->sekolah ?? 'Madrasah'; $className = $class->nama_kelas ?? 'Kelas'; $subjectName = $mapel->nama_mapel ?? 'Mapel';
-        $headers = $format === 'rdm_harian' ? ['No', 'NISN', 'NIS', 'Nama Siswa', 'PH-1', 'PH-2', 'PH-3', 'PH-4', 'Rata-Rata Harian', 'Keterangan'] : ($format === 'erapor_km' ? ['No', 'NISN', 'Nama Peserta Didik', 'Nilai Akhir', 'Capaian Kompetensi Tertinggi', 'Capaian Perlu Bimbingan'] : ($format === 'rdm_master_siswa' ? ['No', 'NISN', 'NIS', 'Nama Lengkap', 'L/P', 'Tempat Lahir', 'Tanggal Lahir', 'Rombel / Kelas', 'No HP Ortu'] : ['No', 'NISN', 'NIS', 'Nama Siswa', 'Nilai Harian', 'Nilai PTS', 'Nilai PAS', 'Nilai Akhir', 'Predikat', 'Deskripsi Capaian']));
+        $headers = $format === 'rdm_keterampilan'
+            ? ['No', 'ID Siswa', 'NIS', 'Nisn', 'Nama', 'Portofolio', 'Praktek', 'Proyek']
+            : ($isRdmNative
+                ? ['No', 'ID Siswa', 'NIS', 'Nisn', 'Nama', 'Nilai']
+                : ($format === 'erapor_km'
+                    ? ['No', 'NISN', 'Nama Peserta Didik', 'Nilai Akhir', 'Capaian Kompetensi Tertinggi', 'Capaian Perlu Bimbingan']
+                    : ['No', 'NISN', 'NIS', 'Nama Lengkap', 'L/P', 'Tempat Lahir', 'Tanggal Lahir', 'Rombel / Kelas', 'No HP Ortu']));
         $meta = [["EXPOR RDM / E-RAPOR — {$school}"], ["Kelas: {$className}", "Mata Pelajaran: {$subjectName}", "TP: {$period['tahun']}", "Semester: {$period['semester']}", 'Sumber: ' . strtoupper($source)], ['']];
-        $sheet = $format === 'rdm_harian' ? 'RDM Nilai Harian' : ($format === 'erapor_km' ? 'e-Rapor KM' : ($format === 'rdm_master_siswa' ? 'Master Siswa RDM' : 'RDM Nilai PAS'));
-        $prefix = $format === 'rdm_harian' ? 'RDM_Nilai_Harian' : ($format === 'erapor_km' ? 'eRapor_KM' : ($format === 'rdm_master_siswa' ? 'Master_Siswa_RDM' : 'RDM_Nilai_PAS'));
+        $teacherName = (string)($user->nama_guru ?? $user->nama ?? $user->username ?? $school);
+        $materiLabel = $format === 'rdm_harian'
+            ? "Nilai Harian {$subjectName} ({$period['tahun']} {$period['semester']})"
+            : ($format === 'rdm_keterampilan'
+                ? "Nilai Keterampilan {$subjectName} ({$period['tahun']} {$period['semester']})"
+                : "Nilai Akhir / PAS {$subjectName} ({$period['tahun']} {$period['semester']})");
+        $templateMeta = [
+            'B2' => $teacherName,
+            'E2' => "{$className} / {$subjectName}",
+            'B3' => $materiLabel,
+        ];
+        $sheet = $format === 'rdm_harian' ? 'RDM Nilai Harian' : ($format === 'rdm_keterampilan' ? 'RDM Keterampilan' : ($format === 'erapor_km' ? 'e-Rapor KM' : ($format === 'rdm_master_siswa' ? 'Master Siswa RDM' : 'RDM Nilai PAS')));
+        $prefix = $format === 'rdm_harian' ? 'RDM_Nilai_Harian' : ($format === 'rdm_keterampilan' ? 'RDM_Keterampilan' : ($format === 'erapor_km' ? 'eRapor_KM' : ($format === 'rdm_master_siswa' ? 'Master_Siswa_RDM' : 'RDM_Nilai_PAS')));
         $filename = preg_replace('/[^A-Za-z0-9_\-]/', '_', "{$prefix}_{$className}_{$subjectName}_" . date('Ymd'));
-        return compact('headers', 'data', 'meta', 'sheet', 'filename');
+        return compact('headers', 'data', 'meta', 'sheet', 'filename', 'isRdmNative', 'templateMeta', 'templateRows');
     }
 
     public function exportRdm($user, int $classId, int $mapelId, string $source, string $format): array
     {
         $dataset = $this->rdmDataset($user, $classId, $mapelId, $source, $format);
+        if (!empty($dataset['isRdmNative'])) {
+            $tplFile = $format === 'rdm_keterampilan' ? 'template_keterampilan.xlsx' : 'template_nilai.xlsx';
+            $tplPath = FCPATH . 'assets/templates/rdm/' . $tplFile;
+            $writer = new Rdm_template_writer();
+            return [
+                'bytes' => $writer->fill($tplPath, $dataset['templateMeta'], $dataset['templateRows'], 7),
+                'filename' => $dataset['filename'] . '.xlsx',
+                'mime' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            ];
+        }
         $writer = new SimpleXlsxWriter(); $typed = [];
         foreach ($dataset['data'] as $row) {
             $typedRow = [];

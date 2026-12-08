@@ -41,8 +41,16 @@ export interface EvaluasiItem {
 
 export interface CpBankItem {
   id: number; sumber_regulasi: 'BSKAP_046_2025' | 'PENDIS_9941_2025'; id_mapel: number; fase: 'A' | 'B' | 'C' | 'D' | 'E' | 'F'
-  kode_cp: string | null; elemen: string; narasi_cp: string; insersi_kbc: string | null; aktif: number
+  tingkat_kelas?: string | null; kode_cp: string | null; elemen: string; narasi_cp: string; insersi_kbc: string | null; aktif: number
   nama_mapel: string | null; kode_mapel: string | null
+}
+
+export interface CpAssignedScope {
+  restricted: boolean
+  mapel_ids: number[]
+  fases: string[]
+  levels: number[]
+  summary: string[]
 }
 
 export interface PerangkatAjar {

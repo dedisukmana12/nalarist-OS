@@ -482,8 +482,13 @@ class Rapor_service
     public function tpList($user, int $mapelId = 0, string $tingkat = ''): array
     {
         $period = $this->auth->period();
-        $this->ci->db->select('t.*,m.nama_mapel,m.kode')->from('rm_tp t')->join('master_mapel m', 'm.id_mapel=t.id_mapel', 'left')
-            ->where(['t.id_tp' => $period['id_tp'], 't.id_smt' => $period['id_smt']]);
+        $hasAtpLink = $this->ci->db->table_exists('kurikulum_perangkat_ajar') && $this->ci->db->field_exists('id_perangkat_atp', 'rm_tp');
+        $select = 't.*,m.nama_mapel,m.kode' . ($hasAtpLink ? ',atp.judul as atp_judul,atp.file_path as atp_file_path' : '');
+        $this->ci->db->select($select)->from('rm_tp t')->join('master_mapel m', 'm.id_mapel=t.id_mapel', 'left');
+        if ($hasAtpLink) {
+            $this->ci->db->join('kurikulum_perangkat_ajar atp', 'atp.id=t.id_perangkat_atp', 'left');
+        }
+        $this->ci->db->where(['t.id_tp' => $period['id_tp'], 't.id_smt' => $period['id_smt']]);
         if ($mapelId > 0) $this->ci->db->where('t.id_mapel', $mapelId);
         if ($tingkat !== '') $this->ci->db->where('t.tingkat', $tingkat);
         if (!$this->auth->globalManager($user)) {
@@ -516,6 +521,10 @@ class Rapor_service
             'deskripsi_tp' => $desc, 'kktp_nilai' => max(0, min(100, (int)($input['kktp_nilai'] ?? 75))),
             'kktp_deskripsi' => $this->cleanText($input['kktp_deskripsi'] ?? ''), 'urutan' => max(1, (int)($input['urutan'] ?? 1)),
         ];
+        if (array_key_exists('id_perangkat_atp', $input) && $this->ci->db->field_exists('id_perangkat_atp', 'rm_tp')) {
+            $atpId = (int)$input['id_perangkat_atp'];
+            $payload['id_perangkat_atp'] = $atpId > 0 ? $atpId : null;
+        }
         return $this->transactional(function () use ($user, $id, $payload, $period) {
             $isNew = $id <= 0;
             if ($id > 0) $this->assertDb((bool)$this->ci->db->where(['id' => $id, 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->update('rm_tp', $payload), 'TP gagal diperbarui.');
@@ -853,6 +862,42 @@ class Rapor_service
                     'status_kktp' => $newStatus,
                     'updated_at' => date('Y-m-d H:i:s')
                 ]);
+
+                // Recalculate rm_nilai_akhir so rapor & leger reflect the updated remedial score
+                $tpScores = $this->ci->db->where([
+                    'id_tp' => $remedial->id_tp,
+                    'id_smt' => $remedial->id_smt,
+                    'id_mapel' => $remedial->id_mapel,
+                    'id_siswa' => $remedial->id_siswa,
+                ])->get('rm_nilai_tp')->result();
+                $sumVals = [];
+                foreach ($tpScores as $row) {
+                    if ($row->nilai_sumatif !== null && $row->nilai_sumatif !== '') {
+                        $sumVals[] = (float)$row->nilai_sumatif;
+                    }
+                }
+                if ($sumVals) {
+                    $avgSum = round(array_sum($sumVals) / count($sumVals), 2);
+                    $settings = $this->settings();
+                    $finalWhere = [
+                        'id_tp' => $remedial->id_tp,
+                        'id_smt' => $remedial->id_smt,
+                        'id_mapel' => $remedial->id_mapel,
+                        'id_siswa' => $remedial->id_siswa,
+                    ];
+                    $existingAkhir = $this->ci->db->get_where('rm_nilai_akhir', $finalWhere)->row();
+                    $sas = ($existingAkhir && $existingAkhir->nilai_sas !== null && $existingAkhir->nilai_sas !== '') ? (float)$existingAkhir->nilai_sas : null;
+                    $finalScore = $sas !== null
+                        ? round(($avgSum * (int)$settings['bobot_km_sumatif'] + $sas * (int)$settings['bobot_km_sas']) / 100, 2)
+                        : $avgSum;
+                    $this->upsert('rm_nilai_akhir', $finalWhere, [
+                        'id_kelas' => (int)$remedial->id_kelas,
+                        'nilai_sumatif_lingkup' => $avgSum,
+                        'nilai_sas' => $sas,
+                        'nilai_akhir' => $finalScore,
+                        'updated_by' => (int)$user->id,
+                    ]);
+                }
             }
             
             $this->audit($user, 'remedial_siswa', $remedialId, (int)$remedial->id_kelas, 'update', ['status' => $status]);

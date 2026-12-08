@@ -121,8 +121,7 @@ class Cbt_rapor_bridge
                 // Update existing record
                 $this->ci->db->where('id', $existing->id)->update('rm_nilai_tp', $data);
             } else {
-                // Insert new record
-                $data['created_at'] = date('Y-m-d H:i:s');
+                // Insert new record (rm_nilai_tp has updated_at, no created_at column)
                 $this->ci->db->insert('rm_nilai_tp', $data);
             }
             

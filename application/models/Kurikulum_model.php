@@ -160,6 +160,11 @@ class Kurikulum_model extends CI_Model
             $ownerColumn = $this->db->query("SHOW COLUMNS FROM `kurikulum_mgmp_log` LIKE 'id_guru'")->row();
             if (!$ownerColumn) $this->db->query("ALTER TABLE `kurikulum_mgmp_log` ADD COLUMN `id_guru` INT NULL AFTER `id_smt`, ADD KEY `idx_mgmp_guru` (`id_guru`)");
         }
+
+        if ($this->db->table_exists('kurikulum_cp_bank') && !$this->db->field_exists('tingkat_kelas', 'kurikulum_cp_bank')) {
+            $this->db->query("ALTER TABLE `kurikulum_cp_bank` ADD COLUMN `tingkat_kelas` VARCHAR(20) NULL COMMENT 'Tingkat/kelas sasaran (misal: 1-2, 7-9, 10, 11-12)' AFTER `fase`, ADD KEY `idx_cp_fase_tingkat` (`fase`, `tingkat_kelas`)");
+            $this->db->query("UPDATE `kurikulum_cp_bank` SET `tingkat_kelas` = CASE `fase` WHEN 'A' THEN '1-2' WHEN 'B' THEN '3-4' WHEN 'C' THEN '5-6' WHEN 'D' THEN '7-9' WHEN 'E' THEN '10' WHEN 'F' THEN '11-12' ELSE NULL END WHERE `tingkat_kelas` IS NULL OR `tingkat_kelas` = ''");
+        }
     }
 
     /**
@@ -1494,9 +1499,12 @@ PROMPT
     // SUBMENU 3: BANK CP (BSKAP 046/2025 & PENDIS 9941/2025) & PERANGKAT AJAR
     // =========================================================================
 
-    public function getCpBankList(?string $sumber = null, ?int $idMapel = null, ?string $fase = null): array
+    public function getCpBankList(?string $sumber = null, ?int $idMapel = null, ?string $fase = null, ?string $tingkatKelas = null, ?array $allowedPairs = null): array
     {
         if (!$this->db->table_exists('kurikulum_cp_bank')) {
+            return [];
+        }
+        if ($allowedPairs !== null && empty($allowedPairs)) {
             return [];
         }
         $this->db->select('cp.*, mm.nama_mapel, mm.kode as kode_mapel')
@@ -1514,28 +1522,89 @@ PROMPT
             $this->db->where('cp.fase', $fase);
         }
 
-        return $this->db
+        $rows = $this->db
             ->order_by('cp.sumber_regulasi', 'DESC')
             ->order_by('mm.nama_mapel', 'ASC')
             ->order_by('cp.fase', 'ASC')
             ->order_by('cp.id', 'ASC')
             ->get()
             ->result();
+
+        $faseDefaults = ['A' => '1-2', 'B' => '3-4', 'C' => '5-6', 'D' => '7-9', 'E' => '10', 'F' => '11-12'];
+        foreach ($rows as $row) {
+            if (empty($row->tingkat_kelas)) {
+                $row->tingkat_kelas = $faseDefaults[(string)($row->fase ?? '')] ?? '';
+            }
+        }
+
+        if ($allowedPairs !== null) {
+            $rows = array_values(array_filter($rows, function ($row) use ($allowedPairs) {
+                $rowMapel = (int)$row->id_mapel;
+                $rowFase = (string)$row->fase;
+                $rowTingkat = (string)($row->tingkat_kelas ?? '');
+                foreach ($allowedPairs as $pair) {
+                    if ((int)$pair['id_mapel'] === $rowMapel && (string)$pair['fase'] === $rowFase) {
+                        if (empty($pair['level_id']) || $this->tingkatMatchesLevel($rowTingkat, (int)$pair['level_id'])) {
+                            return true;
+                        }
+                    }
+                }
+                return false;
+            }));
+        }
+
+        if ($tingkatKelas !== null && $tingkatKelas !== '') {
+            $targetLevel = (int)preg_replace('/[^0-9]/', '', $tingkatKelas);
+            $rows = array_values(array_filter($rows, function ($row) use ($tingkatKelas, $targetLevel) {
+                $rowTingkat = (string)($row->tingkat_kelas ?? '');
+                if ($targetLevel > 0) {
+                    return $this->tingkatMatchesLevel($rowTingkat, $targetLevel);
+                }
+                return stripos($rowTingkat, $tingkatKelas) !== false;
+            }));
+        }
+
+        return $rows;
+    }
+
+    protected function tingkatMatchesLevel(string $tingkatRange, int $levelId): bool
+    {
+        $clean = trim($tingkatRange);
+        if ($clean === '' || $levelId <= 0) {
+            return true;
+        }
+        if (preg_match('/^(\d+)\s*-\s*(\d+)$/', $clean, $m)) {
+            return $levelId >= (int)$m[1] && $levelId <= (int)$m[2];
+        }
+        $parts = array_filter(array_map('intval', preg_split('/[^0-9]+/', $clean)));
+        if (!$parts) {
+            return true;
+        }
+        return in_array($levelId, $parts, true);
     }
 
     public function saveCpBank(array $data): int
     {
         $id = (int)($data['id'] ?? 0);
+        $fase = in_array($data['fase'] ?? '', ['A', 'B', 'C', 'D', 'E', 'F'], true) ? $data['fase'] : 'E';
+        $faseDefaults = ['A' => '1-2', 'B' => '3-4', 'C' => '5-6', 'D' => '7-9', 'E' => '10', 'F' => '11-12'];
+        $tingkatKelas = trim((string)($data['tingkat_kelas'] ?? ''));
+        if ($tingkatKelas === '') {
+            $tingkatKelas = $faseDefaults[$fase] ?? '';
+        }
         $payload = [
             'sumber_regulasi' => in_array($data['sumber_regulasi'] ?? '', ['BSKAP_046_2025', 'PENDIS_9941_2025'], true) ? $data['sumber_regulasi'] : 'BSKAP_046_2025',
             'id_mapel'        => (int)($data['id_mapel'] ?? 0),
-            'fase'            => in_array($data['fase'] ?? '', ['A', 'B', 'C', 'D', 'E', 'F'], true) ? $data['fase'] : 'E',
+            'fase'            => $fase,
             'kode_cp'         => trim((string)($data['kode_cp'] ?? '')),
             'elemen'          => trim((string)($data['elemen'] ?? '')),
             'narasi_cp'       => trim((string)($data['narasi_cp'] ?? '')),
             'insersi_kbc'     => trim((string)($data['insersi_kbc'] ?? '')),
             'aktif'           => 1,
         ];
+        if ($this->db->field_exists('tingkat_kelas', 'kurikulum_cp_bank')) {
+            $payload['tingkat_kelas'] = $tingkatKelas;
+        }
 
         if ($id > 0) {
             $this->db->where('id', $id)->update('kurikulum_cp_bank', $payload);
