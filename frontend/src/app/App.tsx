@@ -30,6 +30,7 @@ const MyReferralPage = lazy(() => import('../features/ppdb/MyReferralPage'))
 const OperasionalPage = lazy(() => import('../features/operasional/OperasionalPage'))
 const WebprofilePage = lazy(() => import('../features/webprofile/WebprofilePage'))
 const SettingsHubPage = lazy(() => import('../features/settings/SettingsHubPage'))
+const SupportHelpPage = lazy(() => import('../features/settings/SupportHelpPage'))
 const PublicApp = lazy(() => import('../features/public/PublicApp'))
 const SiswaPortal = lazy(() => import('../features/siswa/SiswaPortal'))
 const OrangtuaPortal = lazy(() => import('../features/orangtua/OrangtuaPortal'))
@@ -158,6 +159,10 @@ function AuthenticatedApp() {
         <Route
           path="pengaturan"
           element={guarded('settings', <Suspense fallback={<PageFallback />}><SettingsHubPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="bantuan"
+          element={<Suspense fallback={<PageFallback />}><SupportHelpPage boot={data} /></Suspense>}
         />
         <Route path="siswa/ujian/:idJadwal" element={guarded('siswa', <Suspense fallback={<PageFallback />}><SiswaPortal boot={data} /></Suspense>)} />
         <Route path="siswa/*" element={guarded('siswa', <Suspense fallback={<PageFallback />}><SiswaPortal boot={data} /></Suspense>)} />

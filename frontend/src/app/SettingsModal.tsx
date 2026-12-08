@@ -29,6 +29,15 @@ const MODAL_TABS: Array<{ key: SettingsModalTab; label: string; icon: typeof Bui
   { key: 'integrasi', label: 'API & Web Publik', icon: Globe2 },
 ]
 
+const JENJANG_LABEL_BY_CODE: Record<string, string> = {
+  paud: 'PAUD/TK/RA',
+  sd: 'SD/MI',
+  smp: 'SMP/MTs',
+  sma: 'SMA/MA',
+  smk: 'SMK/MAK',
+  bimbel: 'Bimbel',
+}
+
 export default function SettingsModal({
   open,
   initialTab = 'profil',
@@ -107,8 +116,8 @@ export default function SettingsModal({
       nama_aplikasi: p.nama_aplikasi ?? 'NOS',
       npsn: p.npsn ?? '',
       nss: p.nss ?? '',
-      naungan: p.naungan ?? '',
-      jenjang_label: p.jenjang_label ?? '',
+      naungan: p.naungan || p.naungan_options?.[0] || 'Kemendikdasmen',
+      jenjang_label: p.jenjang_label || JENJANG_LABEL_BY_CODE[p.jenjang_code] || p.jenjang_options?.[0] || 'SD/MI',
       jenjang_code: p.jenjang_code ?? '',
       network_preset: p.network_preset ?? 'umum',
       kepsek: p.kepsek ?? '',
@@ -124,13 +133,20 @@ export default function SettingsModal({
 
   const saveMutation = useMutation({
     mutationFn: async () => {
+      const p = profileQuery.data
       const payload = {
         ...form,
-        kode_sekolah: profileQuery.data?.kode_sekolah ?? '',
+        kode_sekolah: p?.kode_sekolah ?? '',
+        desa: p?.desa ?? '',
+        kecamatan: p?.kecamatan ?? '',
+        kabupaten: p?.kabupaten ?? '',
+        kota: p?.kota ?? '',
+        provinsi: p?.provinsi ?? '',
+        kode_pos: p?.kode_pos ?? '',
       }
-      return apiFetch<SchoolProfile>('/settings/profile', {
+      return apiFetch<SchoolProfile>('/settings/profile/save', {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: payload,
       })
     },
     onSuccess: () => {
@@ -257,14 +273,14 @@ export default function SettingsModal({
                     <InputField label="Alamat Lengkap" value={form.alamat} onChange={(v) => setForm({ ...form, alamat: v })} />
                     <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-black/[0.02] p-3 dark:bg-white/[0.02]">
                       <div className="text-xs text-[var(--muted)]">
-                        Unggah <strong>Logo, Kop Surat, dan Stempel</strong> tersedia di editor aset lengkap.
+                        Unggah <strong>Logo, Kop Surat, dan Stempel</strong> dikelola di halaman Pengaturan Profil lengkap (<code className="text-[11px]">/pengaturan?tab=profile</code>).
                       </div>
                       <button
                         type="button"
                         onClick={() => goAndClose('/pengaturan?tab=profile')}
                         className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border)] px-3 py-1.5 text-xs font-semibold text-[var(--text)] hover:bg-black/5 dark:hover:bg-white/10"
                       >
-                        <span>Kelola Aset Digital</span>
+                        <span>Unggah Logo / Kop / Stempel</span>
                         <ExternalLink size={13} />
                       </button>
                     </div>
@@ -288,14 +304,18 @@ export default function SettingsModal({
                       <SelectField
                         label="Jenjang Pendidikan"
                         value={form.jenjang_code}
-                        onChange={(v) => setForm({ ...form, jenjang_code: v })}
+                        onChange={(v) => setForm({
+                          ...form,
+                          jenjang_code: v,
+                          jenjang_label: JENJANG_LABEL_BY_CODE[v] ?? form.jenjang_label,
+                        })}
                         options={Object.entries(profile?.jenjang_code_options ?? { sd: 'SD/MI', smp: 'SMP/MTs', sma: 'SMA/MA', smk: 'SMK/MAK' })}
                       />
                       <SelectField
                         label="Naungan"
                         value={form.naungan}
                         onChange={(v) => setForm({ ...form, naungan: v })}
-                        options={(profile?.naungan_options ?? ['Kemendikdasmen', 'Kemenag', 'Yayasan']).map((n) => [n, n])}
+                        options={(profile?.naungan_options ?? ['Kemendikdasmen', 'Kemenag', 'Yayasan/Mandiri']).map((n) => [n, n])}
                       />
                     </div>
                     <div className="rounded-xl border border-[var(--border)] bg-black/[0.02] p-3.5 text-xs leading-relaxed text-[var(--muted)] dark:bg-white/[0.02]">

@@ -81,12 +81,35 @@ class Saas_public_service
             ];
         }, $rows);
         $tenantCount = $this->master ? (int)$this->master->count_all('saas_tenants') : 0;
+        $baseDomain = defined('NOS_SAAS_BASE_DOMAIN') && trim((string)NOS_SAAS_BASE_DOMAIN) !== ''
+            ? trim((string)NOS_SAAS_BASE_DOMAIN)
+            : 'localhost';
+        $platformUrl = defined('NOS_PLATFORM_URL') && trim((string)NOS_PLATFORM_URL) !== ''
+            ? rtrim(trim((string)NOS_PLATFORM_URL), '/')
+            : ('https://' . (defined('NOS_LANDING_DOMAIN') && trim((string)NOS_LANDING_DOMAIN) !== '' ? trim((string)NOS_LANDING_DOMAIN) : $baseDomain));
+        $demoHost = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
+            ? trim((string)NOS_DEMO_HOST)
+            : (defined('NOS_DEMO_URL') && trim((string)NOS_DEMO_URL) !== ''
+                ? (string)(parse_url((string)NOS_DEMO_URL, PHP_URL_HOST) ?: ('demo.' . $baseDomain))
+                : ('demo.' . $baseDomain));
+        $demoUrl = defined('NOS_DEMO_URL') && trim((string)NOS_DEMO_URL) !== ''
+            ? trim((string)NOS_DEMO_URL)
+            : ('https://' . $demoHost . '/auth');
+        $rawHosts = defined('NOS_PLATFORM_HOSTS') && trim((string)NOS_PLATFORM_HOSTS) !== ''
+            ? (string)NOS_PLATFORM_HOSTS
+            : (defined('NOS_LANDING_DOMAIN') ? (string)NOS_LANDING_DOMAIN : '');
+        $platformHosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $rawHosts)))));
         return [
             'packages' => $packages,
             'stats' => [
                 'tenants' => $tenantCount,
                 'modules' => 18,
-                'uptime' => '99.9%',
+            ],
+            'urls' => [
+                'platform_url' => $platformUrl,
+                'demo_url' => $demoUrl,
+                'demo_host' => $demoHost,
+                'platform_hosts' => $platformHosts,
             ],
         ];
     }
@@ -104,6 +127,15 @@ class Saas_public_service
         $range = $this->sec->enumValue($input['rentang_siswa'] ?? '150 - 300 siswa', ['< 150 siswa', '150 - 300 siswa', '301 - 600 siswa', '601 - 1.000 siswa', '> 1.000 siswa'], 'Rentang siswa', '150 - 300 siswa');
         $estimate = ['< 150 siswa' => 120, '150 - 300 siswa' => 250, '301 - 600 siswa' => 450, '601 - 1.000 siswa' => 800, '> 1.000 siswa' => 1200];
         $ref = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)($input['ref'] ?? 'landing_page')) ?: 'landing_page';
+        $partnerId = null;
+        $referralCode = null;
+        if ($ref !== 'landing_page' && $this->master->table_exists('saas_partners')) {
+            $partner = $this->master->select('id, code')->where('code', $ref)->where('active', 1)->limit(1)->get('saas_partners')->row();
+            if ($partner) {
+                $partnerId = (int)$partner->id;
+                $referralCode = (string)$partner->code;
+            }
+        }
         $payload = [
             'nama_sekolah' => $school,
             'jenjang' => $level,
@@ -119,6 +151,14 @@ class Saas_public_service
             'sumber_lead' => mb_substr($ref, 0, 60),
             'catatan' => $this->sec->optionalText($input['catatan'] ?? '', 2000),
         ];
+        if ($partnerId !== null) {
+            if ($this->master->field_exists('partner_id', 'saas_leads')) {
+                $payload['partner_id'] = $partnerId;
+            }
+            if ($this->master->field_exists('referral_code', 'saas_leads')) {
+                $payload['referral_code'] = $referralCode;
+            }
+        }
         $ok = $this->master->insert('saas_leads', $payload);
         if (!$ok) throw new Public_exception('Permintaan gagal disimpan. Silakan coba lagi.', 500, 'LEAD_SAVE_FAILED');
         return [

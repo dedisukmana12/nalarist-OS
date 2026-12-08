@@ -81,6 +81,52 @@ if (!function_exists('saas_check_student_quota')) {
     }
 }
 
+if (!function_exists('saas_can_add_siswa')) {
+    function saas_can_add_siswa(int $currentActiveCount, int $adding = 1): array
+    {
+        $current = max(0, $currentActiveCount);
+        $add = max(0, $adding);
+        $max = saas_max_siswa();
+        $projected = $current + $add;
+
+        if ($max <= 0) {
+            return [
+                'allowed' => true,
+                'soft_warning' => false,
+                'current' => $current,
+                'max' => $max,
+                'hard_limit' => 0,
+                'usage_percent' => 0.0,
+                'message' => 'Kuota siswa tidak dibatasi.',
+            ];
+        }
+
+        $softThreshold = (int)ceil($max * 0.9);
+        $hardLimit = max($max, (int)floor($max * 1.10));
+        $usagePercent = round(($projected / $max) * 100, 2);
+        $softWarning = $projected >= $softThreshold;
+        $allowed = $projected <= $hardLimit;
+
+        if (!$allowed) {
+            $message = "Kuota siswa melampaui batas maksimal paket ({$projected}/{$hardLimit} maks toleransi 110% dari {$max} siswa). Hubungi tim NOS untuk upgrade paket.";
+        } elseif ($softWarning) {
+            $message = "Peringatan kuota siswa mendekati batas paket ({$projected}/{$max} siswa, {$usagePercent}%).";
+        } else {
+            $message = 'OK';
+        }
+
+        return [
+            'allowed' => $allowed,
+            'soft_warning' => $softWarning,
+            'current' => $current,
+            'max' => $max,
+            'hard_limit' => $hardLimit,
+            'usage_percent' => $usagePercent,
+            'message' => $message,
+        ];
+    }
+}
+
 if (!function_exists('saas_tenant_is_soft_readonly')) {
     function saas_tenant_is_soft_readonly(): bool
     {

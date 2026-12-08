@@ -38,14 +38,14 @@ class Saas_backoffice_service
     {
         $this->ensureMasterSchemaVersionTable();
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-        if ($version && (int)$version->version >= 12) return;
+        if ($version && (int)$version->version >= 14) return;
         $lockName='nos_saas_backoffice_schema';
         $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS backoffice tidak tersedia.');
         try{
             $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
             $currentVersion=(int)($version->version??0);
-            if($currentVersion>=12)return;
+            if($currentVersion>=14)return;
             if($currentVersion<1)$this->migrateMasterSchema();
             $this->migratePackagesSchema();
             $this->ensureAuditAndAiCreditSchema();
@@ -60,7 +60,7 @@ class Saas_backoffice_service
             $this->ensureTenantModuleFlagsSchema();
             if(!$this->master->replace('saas_master_schema_versions', [
                 'component' => 'backoffice',
-                'version' => 12,
+                'version' => 14,
                 'applied_at' => date('Y-m-d H:i:s'),
             ]))throw new RuntimeException('Versi skema SaaS backoffice gagal dicatat.');
         }finally{
@@ -134,6 +134,10 @@ class Saas_backoffice_service
         foreach ([
             'package_credits_used' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER credits_used',
             'topup_credits_used' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER package_credits_used',
+            'prompt_tokens' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER topup_credits_used',
+            'completion_tokens' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER prompt_tokens',
+            'total_tokens' => 'INT UNSIGNED NOT NULL DEFAULT 0 AFTER completion_tokens',
+            'estimated_cost_idr' => 'DECIMAL(12,4) NOT NULL DEFAULT 0 AFTER total_tokens',
         ] as $field => $definition) {
             if (!$this->master->field_exists($field, 'saas_ai_usage_logs')
                 && !$this->master->query("ALTER TABLE saas_ai_usage_logs ADD COLUMN {$field} {$definition}")) {
@@ -305,6 +309,9 @@ class Saas_backoffice_service
         if(!$index&&!$this->master->query('ALTER TABLE saas_packages ADD UNIQUE KEY uq_saas_packages_package_code(package_code)')){
             throw new RuntimeException('Indeks unik kode paket gagal dibuat.');
         }
+        $this->master->query("UPDATE saas_packages SET setup_fee=0,setup_amount=0 WHERE (package_code='rintisan' AND setup_fee=1500000) OR (package_code IN ('tumbuh','maju','unggulan') AND setup_fee=2500000)");
+        $this->master->query("UPDATE saas_packages SET include_custom_domain=1 WHERE package_code IN ('maju','unggulan') AND include_custom_domain=0");
+        $this->master->query("UPDATE saas_packages SET is_highlighted=1 WHERE package_code='maju' AND is_highlighted=0");
         $this->master->query("UPDATE saas_packages SET kode=package_code,nama=package_name,harga_bulanan=price_monthly,harga_tahunan=price_annual,setup_amount=setup_fee,exam_browser=include_exambrowser,active=is_active");
         if((int)$this->master->count_all('saas_packages')===0)$this->seedDefaultPackages();
     }
@@ -312,10 +319,10 @@ class Saas_backoffice_service
     protected function seedDefaultPackages(): void
     {
         $defaults=[
-            ['rintisan','Paket Rintisan','Untuk sekolah kecil',250000,2500000,1500000,100,30,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
-            ['tumbuh','Paket Tumbuh','Untuk sekolah berkembang',450000,4500000,2500000,300,60,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
-            ['maju','Paket Maju','Untuk sekolah menengah',750000,7500000,2500000,600,150,0,1,['Akademik dan operasional sekolah','ExamBrowser']],
-            ['unggulan','Paket Unggulan','Untuk sekolah besar',1200000,12000000,2500000,1200,300,0,1,['Akademik dan operasional sekolah','ExamBrowser']],
+            ['rintisan','Paket Rintisan','Untuk sekolah kecil',250000,2500000,0,100,30,0,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
+            ['tumbuh','Paket Tumbuh','Untuk sekolah berkembang',450000,4500000,0,300,60,0,0,0,['Akademik dan operasional sekolah','Subdomain platform']],
+            ['maju','Paket Maju','Untuk sekolah menengah',750000,7500000,0,600,150,1,1,1,['Akademik dan operasional sekolah','Custom Domain','ExamBrowser']],
+            ['unggulan','Paket Unggulan','Untuk sekolah besar',1200000,12000000,0,1200,300,1,1,0,['Akademik dan operasional sekolah','Custom Domain','ExamBrowser']],
         ];
         foreach($defaults as$order=>$item){
             $row=[
@@ -323,7 +330,8 @@ class Saas_backoffice_service
                 'price_monthly'=>$item[3],'price_annual'=>$item[4],'setup_fee'=>$item[5],
                 'max_siswa'=>$item[6],'ai_quota_monthly'=>$item[7],
                 'include_custom_domain'=>$item[8],'include_exambrowser'=>$item[9],
-                'features_json'=>json_encode($item[10],JSON_UNESCAPED_UNICODE),
+                'is_highlighted'=>$item[10],
+                'features_json'=>json_encode($item[11],JSON_UNESCAPED_UNICODE),
                 'is_active'=>1,'sort_order'=>$order+1,
                 'kode'=>$item[0],'nama'=>$item[1],'harga_bulanan'=>$item[3],
                 'harga_tahunan'=>$item[4],'setup_amount'=>$item[5],
@@ -1016,7 +1024,7 @@ class Saas_backoffice_service
     public function aiCreditOverview(?int $tenantId=null): array
     {
         $ym=date('Y-m');
-        $query=$this->master->select('t.id,t.kode_tenant,t.nama_sekolah,t.status,t.ai_used_this_month,p.ai_quota_monthly')
+        $query=$this->master->select('t.id,t.kode_tenant,t.nama_sekolah,t.status,t.ai_used_this_month,p.ai_quota_monthly,p.price_monthly')
             ->from('saas_tenants t')
             ->join('saas_packages p','p.id=t.package_id','left')
             ->where('t.status','active');
@@ -1045,6 +1053,31 @@ class Saas_backoffice_service
                 'description'=>$row['description'],'created_at'=>$row['created_at'],
             ];
         }
+        $usageStats=[];
+        if($this->master->table_exists('saas_ai_usage_logs')&&$this->master->field_exists('estimated_cost_idr','saas_ai_usage_logs')){
+            $usageRows=$this->master->select('tenant_id, COALESCE(SUM(prompt_tokens),0) AS prompt_tokens, COALESCE(SUM(completion_tokens),0) AS completion_tokens, COALESCE(SUM(total_tokens),0) AS total_tokens, COALESCE(SUM(estimated_cost_idr),0) AS total_ai_cogs_idr',false)
+                ->from('saas_ai_usage_logs')
+                ->where_in('tenant_id',$ids)
+                ->where('ym',$ym)
+                ->group_by('tenant_id')
+                ->get()->result_array();
+            foreach($usageRows as$uRow){
+                $usageStats[(int)$uRow['tenant_id']]=$uRow;
+            }
+        }
+        $paidRevenueByTenant=[];
+        if($this->master->table_exists('saas_invoices_b2b')){
+            $revRows=$this->master->select('tenant_id, COALESCE(SUM(paid_amount),0) AS rev',false)
+                ->from('saas_invoices_b2b')
+                ->where_in('tenant_id',$ids)
+                ->where('status','paid')
+                ->like('paid_at',$ym,'after')
+                ->group_by('tenant_id')
+                ->get()->result_array();
+            foreach($revRows as$rRow){
+                $paidRevenueByTenant[(int)$rRow['tenant_id']]=(float)$rRow['rev'];
+            }
+        }
         $items=[];
         foreach($tenants as$tenant){
             $id=(int)$tenant['id'];$balance=$balances[$id]??['package_monthly'=>0,'package_remaining'=>0,'package_has_grant'=>false,'topup'=>0];
@@ -1052,11 +1085,21 @@ class Saas_backoffice_service
             $remaining=$balance['package_has_grant']?max(0,min($monthly,(int)$balance['package_remaining'])):max(0,$monthly-(int)($tenant['ai_used_this_month']??0));
             $used=max(0,$monthly-$remaining);
             $topup=max(0,(int)$balance['topup']);
+            $uStat=$usageStats[$id]??[];
+            $promptTokens=(int)($uStat['prompt_tokens']??0);
+            $completionTokens=(int)($uStat['completion_tokens']??0);
+            $totalTokens=(int)($uStat['total_tokens']??0);
+            $cogsIdr=round((float)($uStat['total_ai_cogs_idr']??0),2);
+            $monthlyRevIdr=round($paidRevenueByTenant[$id]??(float)($tenant['price_monthly']??0),2);
+            $grossMarginIdr=round($monthlyRevIdr-$cogsIdr,2);
             $items[]=[
                 'tenant_id'=>$id,'kode_tenant'=>$tenant['kode_tenant'],'nama_sekolah'=>$tenant['nama_sekolah'],
                 'package_quota_monthly'=>$monthly,'package_quota_used'=>$used,
                 'package_quota_remaining'=>$remaining,'topup_balance'=>$topup,
                 'total_available_credits'=>$remaining+$topup,'ai_credit_ledger'=>$history[$id]??[],
+                'prompt_tokens'=>$promptTokens,'completion_tokens'=>$completionTokens,
+                'total_tokens'=>$totalTokens,'total_ai_cogs_idr'=>$cogsIdr,
+                'monthly_revenue_idr'=>$monthlyRevIdr,'gross_margin_idr'=>$grossMarginIdr,
             ];
         }
         return$items;
@@ -1552,6 +1595,18 @@ class Saas_backoffice_service
         if(!in_array($payoutMode,['direct','saved'],true))throw new RuntimeException('Mode dompet mitra tidak valid.');
         $savingGoal=mb_substr(trim((string)($input['saving_goal_label']??$existing->saving_goal_label??'')),0,120);
         if($payoutMode==='saved'&&$savingGoal==='')throw new RuntimeException('Label target tabungan wajib diisi untuk mode Ditabung.');
+        $hasVerificationCol=$this->master->field_exists('verification_status','saas_partners');
+        $explicitStatus=array_key_exists('verification_status',$input)?strtolower(trim((string)$input['verification_status'])):null;
+        if($explicitStatus!==null&&!in_array($explicitStatus,['pending_verification','approved','rejected'],true)){
+            throw new RuntimeException('Status verifikasi mitra tidak valid.');
+        }
+        if($explicitStatus!==null){
+            $active=array_key_exists('active',$input)?(!empty($input['active'])?1:0):($explicitStatus==='approved'?1:0);
+            $verificationStatus=$explicitStatus;
+        }else{
+            $active=array_key_exists('active',$input)?(!empty($input['active'])?1:0):((int)($existing->active??1));
+            $verificationStatus=$active===1?'approved':(string)($existing->verification_status??'approved');
+        }
         $name=mb_substr(trim((string)($input['nama']??($existing->nama??''))),0,160);
         $payload=[
             'code'=>$code,
@@ -1567,12 +1622,13 @@ class Saas_backoffice_service
             'payout_delay_days'=>$delay,
             'payout_mode'=>$payoutMode,
             'saving_goal_label'=>$savingGoal?:null,
-            'active'=>array_key_exists('active',$input)?(!empty($input['active'])?1:0):((int)($existing->active??1)),
+            'active'=>$active,
         ];
+        if($hasVerificationCol)$payload['verification_status']=$verificationStatus;
         if($code===''||$name==='')throw new RuntimeException('Kode dan nama mitra wajib diisi.');
         if($id>0)$this->master->where('id',$id)->update('saas_partners',$payload);else{$this->master->insert('saas_partners',$payload);$id=(int)$this->master->insert_id();}
-        $this->audit($actor,'partner_save','partner',(string)$id,'');
-        return['id'=>$id];
+        $this->audit($actor,'partner_save','partner',(string)$id,'',['active'=>$active,'verification_status'=>$verificationStatus]);
+        return['id'=>$id,'active'=>$active,'verification_status'=>$verificationStatus];
     }
 
     protected function normalizeTierRates($value): string
@@ -1803,7 +1859,7 @@ class Saas_backoffice_service
             'exp'=>$expiresAt,
         ];
         $encoded=rtrim(strtr(base64_encode(json_encode($payload,JSON_UNESCAPED_SLASHES|JSON_THROW_ON_ERROR)),'+/','-_'),'=');
-        $signature=rtrim(strtr(base64_encode(hash_hmac('sha256',$encoded,$this->impersonationHmacKey(),true)),'+/','-_'),'=');
+        $signature=rtrim(strtr(base64_encode(hash_hmac('sha256',$encoded,$this->impersonationHmacKey($dbName),true)),'+/','-_'),'=');
         $token=$encoded.'.'.$signature;
         if(!$this->master->insert('saas_impersonation_handoffs',[
             'token_hash'=>hash('sha256',$token),
@@ -1821,11 +1877,15 @@ class Saas_backoffice_service
         ];
     }
 
-    public function impersonationHmacKey(): string
+    public function impersonationHmacKey(?string $dbName=null): string
     {
-        $secret=trim((string)(getenv('NOS_IMPERSONATION_HMAC_SECRET')?:$this->ci->config->item('encryption_key')));
-        if(strlen($secret)<32)throw new RuntimeException('Kunci HMAC impersonasi minimal 32 karakter dan belum dikonfigurasi.');
-        return hash_hmac('sha256','saas-owner-impersonation-v1',$secret,true);
+        $secret=defined('NOS_IMPERSONATION_HMAC_SECRET')&&NOS_IMPERSONATION_HMAC_SECRET!==''
+            ?(string)NOS_IMPERSONATION_HMAC_SECRET
+            :(string)getenv('NOS_IMPERSONATION_HMAC_SECRET');
+        $secret=trim($secret);
+        if(strlen($secret)<32)throw new RuntimeException('Kunci HMAC impersonasi (NOS_IMPERSONATION_HMAC_SECRET) minimal 32 karakter dan belum dikonfigurasi.');
+        $context='saas-owner-impersonation-v1'.($dbName!==null&&$dbName!==''?'|'.$dbName:'');
+        return hash_hmac('sha256',$context,$secret,true);
     }
 
     public function migrationRun(object $actor,array $input): array
@@ -2374,6 +2434,19 @@ class Saas_backoffice_service
         }
     }
 
+    protected function defaultPlatformUrl(): string
+    {
+        if (defined('NOS_PLATFORM_URL') && trim((string)NOS_PLATFORM_URL) !== '') {
+            return rtrim(trim((string)NOS_PLATFORM_URL), '/');
+        }
+        foreach (['NOS_LANDING_DOMAIN', 'NOS_SAAS_BASE_DOMAIN'] as $const) {
+            if (defined($const) && trim((string)constant($const)) !== '') {
+                return 'https://' . trim((string)constant($const));
+            }
+        }
+        return function_exists('base_url') ? rtrim((string)base_url(), '/') : 'https://localhost';
+    }
+
     protected function ensurePhase1EbossSchema(): void
     {
         if(!$this->master->query("CREATE TABLE IF NOT EXISTS saas_company_profile (
@@ -2409,7 +2482,7 @@ class Saas_backoffice_service
                 'phone'=>'+62 851-7521-2285',
                 'whatsapp'=>'6285175212285',
                 'email'=>'halo@nalarist.id',
-                'website'=>'https://nalarist-os.duckdns.org',
+                'website'=>$this->defaultPlatformUrl(),
                 'logo_url'=>'',
                 'bank_name'=>'Bank Mandiri / BCA',
                 'bank_account_no'=>'—',
@@ -3266,7 +3339,7 @@ class Saas_backoffice_service
         $compName=$esc($profile['company_name']??'Nalarist OS - Integrated School Information System');
         $legalEntity=$esc($profile['legal_entity_name']??'PT Nalarist Digital Edukasi');
         $compAddr=$esc($profile['address']??'Indonesia');
-        $compContact=$esc('Telp/WA: '.($profile['phone']??'+62 851-7521-2285').' | Email: '.($profile['email']??'halo@nalarist.id').' | Web: '.($profile['website']??'https://nalarist-os.duckdns.org'));
+        $compContact=$esc('Telp/WA: '.($profile['phone']??'+62 851-7521-2285').' | Email: '.($profile['email']??'halo@nalarist.id').' | Web: '.($profile['website']??$this->defaultPlatformUrl()));
 
         $kopHtml='<div class="letterhead">'
             .'<div class="lh-brand">'.$compName.'</div>'
@@ -4787,7 +4860,8 @@ class Saas_backoffice_service
                 'bank_name' => 'ADD COLUMN bank_name VARCHAR(80) NULL AFTER saving_goal_label',
                 'bank_account_no' => 'ADD COLUMN bank_account_no VARCHAR(80) NULL AFTER bank_name',
                 'bank_account_holder' => 'ADD COLUMN bank_account_holder VARCHAR(150) NULL AFTER bank_account_no',
-                'registration_source' => "ADD COLUMN registration_source ENUM('cockpit','self_register') NOT NULL DEFAULT 'cockpit' AFTER active",
+                'verification_status' => "ADD COLUMN verification_status ENUM('pending_verification','approved','rejected') NOT NULL DEFAULT 'approved' AFTER active",
+                'registration_source' => "ADD COLUMN registration_source ENUM('cockpit','self_register') NOT NULL DEFAULT 'cockpit' AFTER verification_status",
             ];
             foreach ($alter as $col => $sql) {
                 if (!isset($cols[$col])) {
@@ -4870,17 +4944,20 @@ class Saas_backoffice_service
             'bank_name' => mb_substr(trim((string)($payload['bank_name'] ?? '')), 0, 80) ?: null,
             'bank_account_no' => mb_substr(trim((string)($payload['bank_account_no'] ?? '')), 0, 80) ?: null,
             'bank_account_holder' => mb_substr(trim((string)($payload['bank_account_holder'] ?? '')), 0, 150) ?: null,
-            'active' => 1,
+            'active' => 0,
+            'verification_status' => 'pending_verification',
             'registration_source' => 'self_register',
         ]);
         $id = (int)$this->master->insert_id();
-        $this->audit(null, 'partner_self_register', 'saas_partner', (string)$id, 'Mitra mendaftar mandiri: ' . $code, ['partner_type' => $type, 'username' => $username]);
+        $this->audit(null, 'partner_self_register', 'saas_partner', (string)$id, 'Mitra mendaftar mandiri (pending verifikasi): ' . $code, ['partner_type' => $type, 'username' => $username, 'verification_status' => 'pending_verification']);
         return [
             'id' => $id,
             'code' => $code,
             'username' => $username,
             'nama' => mb_substr($nama, 0, 160),
             'partner_type' => $type,
+            'status' => 'pending_verification',
+            'verification_status' => 'pending_verification',
         ];
     }
 
@@ -4889,7 +4966,11 @@ class Saas_backoffice_service
         $this->ensureMasterSchema();
         $idKey = strtolower(trim($identifier));
         if ($idKey === '' || $password === '') return null;
-        $row = $this->master->where('active', 1)
+        $query = $this->master->where('active', 1);
+        if ($this->master->field_exists('verification_status', 'saas_partners')) {
+            $query->where('verification_status', 'approved');
+        }
+        $row = $query
             ->group_start()
             ->where('username', $idKey)
             ->or_where('code', strtoupper(trim($identifier)))
@@ -4907,8 +4988,12 @@ class Saas_backoffice_service
     public function partnerPortalDashboard(int $partnerId): array
     {
         $this->ensureMasterSchema();
+        $where = ['id' => $partnerId, 'active' => 1];
+        if ($this->master->field_exists('verification_status', 'saas_partners')) {
+            $where['verification_status'] = 'approved';
+        }
         $partner = $this->master->select('id,code,username,nama,partner_type,contact_name,no_wa,email,setup_rate,recurring_rate,payout_mode,saving_goal_label,bank_name,bank_account_no,bank_account_holder,active,created_at')
-            ->get_where('saas_partners', ['id' => $partnerId, 'active' => 1])
+            ->get_where('saas_partners', $where)
             ->row_array();
         if (!$partner) throw new RuntimeException('UNAUTHENTICATED');
 
@@ -4963,7 +5048,11 @@ class Saas_backoffice_service
     public function partnerSubmitLead(int $partnerId, array $payload): array
     {
         $this->ensureMasterSchema();
-        $partner = $this->master->get_where('saas_partners', ['id' => $partnerId, 'active' => 1])->row();
+        $where = ['id' => $partnerId, 'active' => 1];
+        if ($this->master->field_exists('verification_status', 'saas_partners')) {
+            $where['verification_status'] = 'approved';
+        }
+        $partner = $this->master->get_where('saas_partners', $where)->row();
         if (!$partner) throw new RuntimeException('UNAUTHENTICATED');
 
         $namaSekolah = trim((string)($payload['nama_sekolah'] ?? ''));

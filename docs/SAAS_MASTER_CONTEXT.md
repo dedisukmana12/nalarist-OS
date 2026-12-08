@@ -8,21 +8,22 @@ Dokumen ini menyimpan keputusan bisnis, arsitektur teknis Multi-Tenant, strategi
 - **Model:** *Single Codebase, Database-per-Tenant*.
 - **Konfigurasi Lingkungan:** `/var/www/nos/.env` (`NOS_SAAS_ENABLED=true`, `NOS_MASTER_DB=nos_saas_master`, `NOS_DEFAULT_DB=nos_staging`).
 - **Router Tenant:** `application/core/Saas_bootstrap.php` (dimuat di `index.php`), memetakan `$_SERVER['HTTP_HOST']` via `nos_saas_master.saas_domains` ke database tenant (`nos_staging` untuk pilot `mabojongjati`, `nos_t_{kode}` untuk sekolah baru), mengisolasi `sess_cookie_name` (`nos_sess_{kode}`), `cache/sessions/{kode}/`, dan `uploads/tenants/{kode}/`.
-- **Nginx Wildcard & Dual-Domain:** `/etc/nginx/sites-available/nos` menggunakan `server_name nos.mabojongjati.duckdns.org *.nos.mabojongjati.duckdns.org;`. Custom domain klien diarahkan via **CNAME** ke domain induk agar pindah VPS cukup ubah 1 IP DNS.
+- **Nginx Wildcard & Env-Configurable Domain:** `/etc/nginx/sites-available/nos` menggunakan domain dari konfigurasi `.env` (`NOS_SAAS_BASE_DOMAIN`, `NOS_PLATFORM_HOSTS`, `NOS_PLATFORM_URL`, `NOS_DEMO_URL`, `NOS_DEMO_HOST`). Custom domain klien diarahkan via **CNAME** ke domain induk agar pindah VPS cukup ubah 1 IP DNS dan konfigurasi `.env`.
 - **Panel SaaS Owner:** `/saasowner/login` (`Saasowner.php`, `Saasowner_model.php`) dengan *1-Click Provisioning* sekolah baru + *Billing Gate* (`suspended`/`expired` -> HTTP 503).
 - **Multi-Tenant WA Bridge:** `wa_bridge/server.js` + `WhatsappGateway.php` menyimpan sesi QR per tenant di `wa_bridge/auth_info/{kode_tenant}/`.
 - **Portabilitas Pindah VPS:** `scripts/backup_all_tenants.sh` & `scripts/restore_all_tenants.sh`.
 
 ---
 
-## 2. Keputusan Final Paket, Harga & Managed NOS AI (Sudah Terimplementasi)
-1. **NOS AI masuk ke semua paket** (*Starter*, *Pro*, *Unggulan*) sebagai daya dongkrak utama.
+## 2. Keputusan Final Paket, Harga & Managed NOS AI (Single Source of Truth)
+1. **NOS AI masuk ke semua paket** (*Rintisan*, *Tumbuh*, *Maju*, *Unggulan*) sebagai daya dongkrak utama.
 2. **Managed AI Terpusat (`Saas_ai_service.php` + `MantaAiClient.php`):** Sekolah tidak mengurus API key; konfigurasi provider & API key pusat dikelola SaaS Owner di `/saasowner` (`nos_saas_master.saas_ai_config`).
-3. **Kuota Bulanan & Tanpa Unlimited:**
-   - **Starter:** Rp 249.000/bln — 100 kredit AI/bulan.
-   - **Pro:** Rp 449.000/bln — 300 kredit AI/bulan.
-   - **Unggulan:** Rp 799.000/bln — 800 kredit AI/bulan.
-4. **Kredit Tambahan:** Dijual terpisah (tombol *Top-Up Kredit AI* di `/saasowner`).
+3. **Katalog Resmi 4-Tier Flat Institusional (`nos_saas_master.saas_packages`, Setup Fee Rp 0):**
+   - **Paket Rintisan (`rintisan`):** Rp 250.000/bln (Rp 2.500.000/thn) — maks 100 siswa, 30 kredit AI/bulan, subdomain platform.
+   - **Paket Tumbuh (`tumbuh`):** Rp 450.000/bln (Rp 4.500.000/thn) — maks 300 siswa, 60 kredit AI/bulan, subdomain platform.
+   - **Paket Maju (`maju` — Rekomendasi):** Rp 750.000/bln (Rp 7.500.000/thn) — maks 600 siswa, 150 kredit AI/bulan, Custom Domain + ExamBrowser.
+   - **Paket Unggulan (`unggulan`):** Rp 1.200.000/bln (Rp 12.000.000/thn) — maks 1.200 siswa, 300 kredit AI/bulan, Custom Domain + ExamBrowser.
+4. **Add-On Opsional & Kredit Tambahan:** Pelatihan on-site/implementasi tambahan dikelola melalui `saas_quotation_catalog_items`; kredit AI tambahan dijual terpisah (tombol *Top-Up Kredit AI* di `/saasowner`).
 5. **BYOK (*Bring Your Own Key*):** Hanya untuk pelanggan institusi/*Enterprise* atau sekolah pilot (`mabojongjati`). Untuk tenant `managed`, `/aigenerator` menampilkan status sisa kuota (`setting/ai_managed_quota.php`) dan mengunci perubahan API key.
 
 ---

@@ -75,6 +75,53 @@ trait Api_v1_controller_trait
         exit;
     }
 
+    protected function isSessionPasswordFresh(int $userId, $user = null): bool
+    {
+        if ($userId <= 0 || !isset($this->session) || !isset($this->db)
+            || !method_exists($this->session, 'userdata') || !method_exists($this->db, 'table_exists')) {
+            return true;
+        }
+        $latestResetTs = 0;
+        $completedResetSeq = 0;
+
+        if ($user && isset($user->password_reset_at) && is_numeric($user->password_reset_at)) {
+            $latestResetTs = max($latestResetTs, (int)$user->password_reset_at);
+        } elseif ($user && isset($user->password_reset_at) && is_string($user->password_reset_at) && $user->password_reset_at !== '') {
+            $ts = strtotime($user->password_reset_at);
+            if ($ts !== false) {
+                $latestResetTs = max($latestResetTs, $ts);
+            }
+        }
+
+        if ($this->db->table_exists('auth_password_resets')) {
+            $row = $this->db->select('MAX(used_at) AS latest_used_at, COUNT(*) AS reset_count', false)
+                ->where('user_id', $userId)
+                ->where('used_at IS NOT NULL', null, false)
+                ->where('used_at >', '1970-01-03 00:00:00')
+                ->get('auth_password_resets')
+                ->row();
+            if ($row) {
+                if (!empty($row->latest_used_at)) {
+                    $ts = strtotime((string)$row->latest_used_at);
+                    if ($ts !== false) {
+                        $latestResetTs = max($latestResetTs, $ts);
+                    }
+                }
+                $completedResetSeq = (int)($row->reset_count ?? 0);
+            }
+        }
+
+        $sessionTs = (int)$this->session->userdata('auth_password_ts');
+        if ($latestResetTs > 0 && $sessionTs < $latestResetTs) {
+            return false;
+        }
+        $sessionSeq = $this->session->userdata('auth_reset_seq');
+        if ($sessionSeq !== null && $completedResetSeq > (int)$sessionSeq) {
+            return false;
+        }
+        return true;
+    }
+
     protected function requireAuth()
     {
         if ($this->authUser !== null) {
@@ -86,6 +133,10 @@ trait Api_v1_controller_trait
         $user = $this->ion_auth->user()->row();
         if (!$user || (int)($user->active ?? 0) !== 1) {
             $this->sendError(403, 'FORBIDDEN', 'Akun pengguna tidak aktif atau tidak dapat mengakses sistem.');
+        }
+        if (!$this->isSessionPasswordFresh((int)$user->id, $user)) {
+            $this->ion_auth->logout();
+            $this->sendError(401, 'UNAUTHENTICATED', 'Sesi tidak lagi berlaku karena kata sandi telah diubah. Silakan masuk kembali.');
         }
         return $this->authUser = $user;
     }

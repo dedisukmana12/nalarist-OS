@@ -8,6 +8,7 @@ import { apiFetch, apiUpload } from '../../lib/api-client'
 import { Badge, Button, Dialog, Input, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { FormActions, FormField, QueryError, formatDate, selectClass } from './ElearningShared'
+import { sanitizeHtml } from '../../lib/sanitize'
 import type { ElearningOverview, MaterialDetail } from './types'
 
 const datePattern = /^\d{4}-\d{2}-\d{2}$/
@@ -114,7 +115,7 @@ export function MaterialDetailDialog({ open, onClose, id }: { open: boolean; onC
     {query.data && <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2"><Badge tone={query.data.jenis === 2 ? 'warning' : 'info'}>{query.data.jenis === 2 ? 'Tugas' : 'Materi'}</Badge><Badge tone={query.data.status ? 'success' : 'neutral'}>{query.data.status ? 'Terbit' : 'Draf'}</Badge><span className="text-xs text-[var(--muted)]">{query.data.nama_mapel} • {query.data.nama_guru}</span></div>
       <h3 className="text-lg font-extrabold">{query.data.judul_materi}</h3>
-      <div className="prose max-w-none text-sm" dangerouslySetInnerHTML={{ __html: query.data.isi_materi }} />
+      <div className="prose max-w-none text-sm" dangerouslySetInnerHTML={{ __html: sanitizeHtml(query.data.isi_materi) }} />
       <div className="flex flex-wrap gap-3 text-xs">{query.data.file && <a className="inline-flex items-center gap-1 font-semibold text-teal-nos" href={`/api/v1/elearning/file?type=material&id=${query.data.id_materi}`}><FileText size={13} /> Unduh Lampiran</a>}{query.data.link_file && <a className="inline-flex items-center gap-1 font-semibold text-teal-nos" href={query.data.link_file} target="_blank" rel="noopener noreferrer"><ExternalLink size={13} /> Sumber Tautan</a>}</div>
       <div className="rounded-lg border border-[var(--border)] p-3 text-xs"><strong>Jadwal terbit:</strong> {query.data.schedules.map((row) => `Kelas ${row.id_kelas} • ${formatDate(row.jadwal_materi)}`).join(' | ')}</div>
     </div>}

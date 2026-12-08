@@ -283,12 +283,130 @@ class Saas_ai_service
 
     public function getUsageLogs(int $limit = 50): array
     {
+        $this->ensureCreditTables();
         $kode = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati';
         $limit = max(1, min(200, $limit));
         return $this->master->query(
-            'SELECT id,tenant_id,kode_tenant,ym,provider,model,credits_used,created_at FROM saas_ai_usage_logs WHERE kode_tenant=? ORDER BY id DESC LIMIT ?',
+            'SELECT id,tenant_id,kode_tenant,ym,provider,model,credits_used,prompt_tokens,completion_tokens,total_tokens,estimated_cost_idr,created_at FROM saas_ai_usage_logs WHERE kode_tenant=? ORDER BY id DESC LIMIT ?',
             [$kode, $limit]
         )->result();
+    }
+
+    /**
+     * Deterministic IDR COGS estimation per 1M prompt/completion tokens.
+     */
+    public function estimateCostIdr(string $provider, string $model, int $promptTokens, int $completionTokens): float
+    {
+        $p = strtolower(trim($provider));
+        $m = strtolower(trim($model));
+        $promptTokens = max(0, $promptTokens);
+        $completionTokens = max(0, $completionTokens);
+
+        if ($p === 'custom') {
+            return 0.0;
+        }
+
+        // IDR per 1,000,000 tokens (assuming ~Rp 16,000 / USD)
+        $rates = [
+            'gpt-4o-mini' => [2400.0, 9600.0],
+            'openai/gpt-4o-mini' => [2400.0, 9600.0],
+            'gpt-4.1-mini' => [6400.0, 25600.0],
+            'gpt-4o' => [40000.0, 160000.0],
+            'gpt-4.1' => [32000.0, 128000.0],
+            'gemini-2.5-flash' => [1600.0, 6400.0],
+            'gemini-2.0-flash' => [1600.0, 6400.0],
+            'google/gemini-2.5-flash' => [1600.0, 6400.0],
+            'gemini-2.5-pro' => [20000.0, 160000.0],
+            'deepseek-chat' => [4320.0, 17600.0],
+            'deepseek/deepseek-chat' => [4320.0, 17600.0],
+            'deepseek-reasoner' => [8800.0, 35040.0],
+            'llama-3.3-70b-versatile' => [9440.0, 12640.0],
+            'llama-3.1-8b-instant' => [800.0, 1280.0],
+            'qwen/qwen3-32b' => [4640.0, 9440.0],
+            'anthropic/claude-3.5-sonnet' => [48000.0, 240000.0],
+            'gpt-5-6-terra' => [3200.0, 12800.0],
+            'gpt-6-luna' => [6400.0, 25600.0],
+        ];
+
+        $inRate = 3200.0;
+        $outRate = 12800.0;
+        if (isset($rates[$m])) {
+            [$inRate, $outRate] = $rates[$m];
+        } else {
+            foreach ($rates as $key => $pair) {
+                if ($m !== '' && strpos($m, $key) !== false) {
+                    [$inRate, $outRate] = $pair;
+                    break;
+                }
+            }
+            if ($p === 'gemini' && $m === '') {
+                [$inRate, $outRate] = [1600.0, 6400.0];
+            } elseif ($p === 'deepseek' && $m === '') {
+                [$inRate, $outRate] = [4320.0, 17600.0];
+            } elseif ($p === 'groq' && $m === '') {
+                [$inRate, $outRate] = [9440.0, 12640.0];
+            }
+        }
+
+        $cost = (($promptTokens / 1000000.0) * $inRate) + (($completionTokens / 1000000.0) * $outRate);
+        return round($cost, 4);
+    }
+
+    /**
+     * Record token counts & estimated IDR COGS after provider inference.
+     * Supports both managed reservations ($reservationId > 0) and BYOK mode ($reservationId = null/0).
+     */
+    public function recordTokenUsage(?int $reservationId, array $usage, string $provider = 'mantahost', string $model = ''): array
+    {
+        $this->ensureCreditTables();
+        $promptTokens = max(0, (int)($usage['prompt_tokens'] ?? $usage['input_tokens'] ?? 0));
+        $completionTokens = max(0, (int)($usage['completion_tokens'] ?? $usage['output_tokens'] ?? 0));
+        $totalTokens = max($promptTokens + $completionTokens, (int)($usage['total_tokens'] ?? 0));
+        $costIdr = $this->estimateCostIdr($provider, $model, $promptTokens, $completionTokens);
+
+        $resId = (int)($reservationId ?? 0);
+        if ($resId > 0) {
+            $update = [
+                'prompt_tokens' => $promptTokens,
+                'completion_tokens' => $completionTokens,
+                'total_tokens' => $totalTokens,
+                'estimated_cost_idr' => $costIdr,
+            ];
+            if (trim($provider) !== '') {
+                $update['provider'] = substr(trim($provider), 0, 40);
+            }
+            if (trim($model) !== '') {
+                $update['model'] = substr(trim($model), 0, 120);
+            }
+            $this->master->where('id', $resId)->update('saas_ai_usage_logs', $update);
+        } else {
+            $t = $this->getTenantContext();
+            $kode = $t ? (string)$t->kode_tenant : (defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'mabojongjati');
+            $tenantId = $t ? (int)$t->id : 0;
+            $this->master->insert('saas_ai_usage_logs', [
+                'tenant_id' => $tenantId,
+                'kode_tenant' => substr($kode, 0, 80),
+                'ym' => date('Y-m'),
+                'provider' => substr(trim($provider) ?: 'custom', 0, 40),
+                'model' => substr(trim($model) ?: 'byok', 0, 120),
+                'credits_used' => 0,
+                'package_credits_used' => 0,
+                'topup_credits_used' => 0,
+                'prompt_tokens' => $promptTokens,
+                'completion_tokens' => $completionTokens,
+                'total_tokens' => $totalTokens,
+                'estimated_cost_idr' => $costIdr,
+            ]);
+            $resId = (int)$this->master->insert_id();
+        }
+
+        return [
+            'usage_log_id' => $resId,
+            'prompt_tokens' => $promptTokens,
+            'completion_tokens' => $completionTokens,
+            'total_tokens' => $totalTokens,
+            'estimated_cost_idr' => $costIdr,
+        ];
     }
 
     protected function ensureCreditTables(): void
@@ -300,12 +418,12 @@ class Saas_ai_service
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"))throw new Exception('Tabel versi skema SaaS master gagal dibuat.');
         }
         $version=$this->master->get_where('saas_master_schema_versions',['component'=>'ai_credit'])->row();
-        if($version&&(int)$version->version>=1)return;
+        if($version&&(int)$version->version>=2)return;
         $lock=$this->master->query('SELECT GET_LOCK(?,30) acquired',['nos_saas_ai_credit_schema'])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new Exception('Lock migrasi ledger kredit AI tidak tersedia.');
         try{
             $version=$this->master->get_where('saas_master_schema_versions',['component'=>'ai_credit'])->row();
-            if($version&&(int)$version->version>=1)return;
+            if($version&&(int)$version->version>=2)return;
             if(!$this->master->query("CREATE TABLE IF NOT EXISTS saas_ai_credit_ledger (
                 id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                 tenant_id INT UNSIGNED NOT NULL,
@@ -338,7 +456,14 @@ class Saas_ai_service
                 credits_used INT UNSIGNED NOT NULL DEFAULT 0,created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 PRIMARY KEY(id),KEY idx_tenant_ym(tenant_id,ym),KEY idx_kode_tenant(kode_tenant)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4"))throw new Exception('Tabel log penggunaan AI gagal dibuat.');
-            foreach(['package_credits_used'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER credits_used','topup_credits_used'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER package_credits_used']as$field=>$definition){
+            foreach([
+                'package_credits_used'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER credits_used',
+                'topup_credits_used'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER package_credits_used',
+                'prompt_tokens'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER topup_credits_used',
+                'completion_tokens'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER prompt_tokens',
+                'total_tokens'=>'INT UNSIGNED NOT NULL DEFAULT 0 AFTER completion_tokens',
+                'estimated_cost_idr'=>'DECIMAL(12,4) NOT NULL DEFAULT 0 AFTER total_tokens',
+            ]as$field=>$definition){
                 if(!$this->master->field_exists($field,'saas_ai_usage_logs')
                     &&!$this->master->query("ALTER TABLE saas_ai_usage_logs ADD COLUMN {$field} {$definition}"))throw new Exception('Kolom usage log AI gagal ditambahkan: '.$field);
             }
@@ -371,7 +496,7 @@ class Saas_ai_service
                     SELECT id,'package_quota','consumption',-ai_used_this_month,?,'legacy_usage',CONCAT('month-',?),'Migrasi pemakaian kuota bulanan lama'
                     FROM saas_tenants WHERE ai_quota_reset_ym=? AND ai_used_this_month>0",[$ym,$ym,$ym]))throw new Exception('Pemakaian paket AI lama gagal dimigrasikan.');
             }
-            if(!$this->master->replace('saas_master_schema_versions',['component'=>'ai_credit','version'=>1,'applied_at'=>date('Y-m-d H:i:s')]))throw new Exception('Versi skema ledger kredit AI gagal dicatat.');
+            if(!$this->master->replace('saas_master_schema_versions',['component'=>'ai_credit','version'=>2,'applied_at'=>date('Y-m-d H:i:s')]))throw new Exception('Versi skema ledger kredit AI gagal dicatat.');
         }finally{$this->master->query('SELECT RELEASE_LOCK(?)',['nos_saas_ai_credit_schema']);}
     }
 

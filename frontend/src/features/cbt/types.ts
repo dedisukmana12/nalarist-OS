@@ -28,8 +28,19 @@ export interface CbtProctor {
   id_pengawas: string; id_jadwal: string; id_guru: string; id_ruang: string; id_sesi: string
   nama_guru: string | null; nama_ruang: string | null; nama_sesi: string | null
 }
+export interface CbtTpOption {
+  id: number
+  id_mapel: number
+  tingkat: string
+  fase: string
+  kode_tp: string
+  deskripsi_tp: string
+  kktp_nilai: number
+  judul_atp?: string | null
+}
 export interface CbtBank {
   id_bank: number; bank_kode: string; bank_nama: string; bank_level: string; bank_mapel_id: number; bank_guru_id: number | null
+  id_rm_tp?: number | null; kode_tp?: string | null; deskripsi_tp?: string | null
   bank_kelas: string; class_ids: number[]; class_names: string[]; nama_mapel: string | null; nama_guru: string | null
   opsi: number; status: number; status_soal: number; kkm: number; deskripsi: string | null
   jml_soal: number; jml_kompleks: number; jml_jodohkan: number; jml_isian: number; jml_esai: number

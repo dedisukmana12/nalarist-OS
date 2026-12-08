@@ -7,6 +7,13 @@ $canonical = base_url('landing');
 $waPrimaryUrl   = 'https://wa.me/6285175212285?text=' . rawurlencode('Halo Tim NOS (PT. Strazetta Teknologi Solusindo), kami ingin menjadwalkan demo dan konsultasi implementasi NOS untuk sekolah/madrasah kami.');
 $waSecondaryUrl = 'https://wa.me/6285899936099?text=' . rawurlencode('Halo Tim NOS (PT. Strazetta Teknologi Solusindo), kami ingin berkonsultasi mengenai paket dan implementasi NOS.');
 $screenBase     = base_url('assets/img/landing-screens/');
+$demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
+    ? trim((string)NOS_DEMO_HOST)
+    : (defined('NOS_DEMO_URL') && trim((string)NOS_DEMO_URL) !== ''
+        ? (string)(parse_url((string)NOS_DEMO_URL, PHP_URL_HOST) ?: 'demo.yourdomain.com')
+        : (defined('NOS_SAAS_BASE_DOMAIN') && trim((string)NOS_SAAS_BASE_DOMAIN) !== ''
+            ? 'demo.' . trim((string)NOS_SAAS_BASE_DOMAIN)
+            : 'demo.yourdomain.com'));
 ?><!DOCTYPE html>
 <html lang="id">
 <head>
@@ -133,7 +140,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
         <div class="lp-mockup-frame" aria-label="Tangkapan Layar Langsung Dashboard Utama NOS (Akun Demo)">
             <div class="lp-mockup-bar">
                 <span class="lp-dots"><i></i><i></i><i></i></span>
-                <span class="lp-mockup-url">demo.nos.mabojongjati.duckdns.org/dashboard</span>
+                <span class="lp-mockup-url"><?= html_escape($demoHost) ?>/dashboard</span>
                 <span class="lp-live-tag"><i class="fas fa-circle" style="font-size:0.5rem;margin-right:4px;"></i>Tangkapan Layar Live (Demo)</span>
             </div>
             <div class="lp-screen-img-wrap">
@@ -245,7 +252,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => 'Radar KBM Live & Monitor Kelas Kosong',
                 'desc'   => 'Pantau kehadiran harian siswa, status pelaksanaan KBM tiap ruang kelas secara real-time, guru terlambat masuk, hingga laporan siswa meninggalkan kelas dari satu layar.',
                 'points' => ['Radar KBM Live menampilkan kelas aktif, guru terlambat, tugas mandiri, dan kelas kosong.', 'Didukung Scanner Gerbang QR/Barcode, Check-In Double-Lock kelas, dan WhatsApp Center.', 'Terhubung langsung ke Aplikasi Android khusus berlogo sekolah bagi pimpinan, guru, & orang tua.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/presensi/radar',
+                'url'    => $demoHost . '/presensi/radar',
                 'img'    => 'demo-presensi-radar.png',
                 'alt'    => 'Tangkapan layar langsung Radar KBM Live NOS (Akun Demo)',
             ],
@@ -253,7 +260,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => 'Ekosistem 4 Menu Wakil Kepala & Kurikulum Satuan Pendidikan',
                 'desc'   => 'Mendigitalkan program kerja, penyusunan dokumen KSP/KURMA terstruktur Bab I–V, bank perangkat ajar, beban kerja/SK tugas, supervisi guru, kesiswaan, sarpras (KIR), hingga humas.',
                 'points' => ['Struktur dokumen kanonis Bab I s.d. Bab V dengan Guided Discovery dan dukungan AI.', 'Mencakup 4 bidang: Kurikulum, Kesiswaan (PPDB/TPPK/OSIM), Sarpras (KIR), dan Humas (MoU/PPID).', 'Ekspor dokumen rapi siap jilid untuk kebutuhan tata kelola dan pelaporan pimpinan.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/kurikulum',
+                'url'    => $demoHost . '/kurikulum',
                 'img'    => 'demo-kurikulum.png',
                 'alt'    => 'Tangkapan layar langsung Kurikulum Satuan Pendidikan NOS (Akun Demo)',
             ],
@@ -261,7 +268,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => '1-Click Export Excel RDM Kemenag & e-Rapor',
                 'desc'   => 'Operator dan guru tidak perlu mengetik ulang nilai ujian atau rapor. Ekspor langsung nilai CBT dan rapor ke format OpenXML .xlsx dengan NISN aman sebagai teks dalam satu klik.',
                 'points' => ['Mendukung format template RDM Kemenag dan e-Rapor Kurikulum Merdeka.', 'Validasi otomatis kelengkapan nilai dan format NISN sebelum berkas diunduh.', 'Dilengkapi cetak massal Kartu Pelajar QR+Barcode CR80 & Poster QR Dinding Kelas.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/rdmexport',
+                'url'    => $demoHost . '/rdmexport',
                 'img'    => 'demo-rdm-export.png',
                 'alt'    => 'Tangkapan layar langsung 1-Click Export Excel RDM & e-Rapor NOS (Akun Demo)',
             ],
@@ -269,7 +276,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => 'Managed NOS AI dengan Kontrol Kuota Kredit Transparan',
                 'desc'   => 'Sekolah langsung menikmati asisten AI untuk draf soal CBT, perangkat ajar, dan Pustaka KBA tanpa perlu mengurus atau membayar API Key secara terpisah.',
                 'points' => ['Kuota kredit bulanan jelas sesuai paket, dapat ditambah melalui top-up kredit.', 'Setiap keluaran AI tetap bersifat draf yang ditinjau dan disetujui oleh guru.', 'Tersedia opsi BYOK (Bring Your Own Key) bagi sekolah/yayasan skala Enterprise.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/aigenerator',
+                'url'    => $demoHost . '/aigenerator',
                 'img'    => 'demo-managed-ai.png',
                 'alt'    => 'Tangkapan layar langsung Managed NOS AI Kuota Kredit (Akun Demo)',
             ],
@@ -277,7 +284,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => 'Pelaksanaan Ujian CBT & ExamBrowser Khusus Siswa',
                 'desc'   => 'Kelola bank soal, sesi, ruang ujian, token dinamis, pengawas, dan analisis butir. Untuk keamanan saat ujian berlangsung, siswa menggunakan aplikasi ExamBrowser khusus.',
                 'points' => ['ExamBrowser khusus siswa membantu menjaga ketertiban dan fokus selama ujian CBT.', 'Mendukung pilihan ganda, kompleks, menjodohkan, isian singkat, dan esai.', 'Hasil ujian langsung tersambung ke rekap nilai dan modul Export RDM/e-Rapor.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/cbtjadwal',
+                'url'    => $demoHost . '/cbtjadwal',
                 'img'    => 'demo-cbt-jadwal.png',
                 'alt'    => 'Tangkapan layar langsung Jadwal Penilaian CBT NOS (Akun Demo)',
             ],
@@ -285,7 +292,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                 'title'  => 'Loket Kasir Pembayaran Siswa & Transparansi Tagihan',
                 'desc'   => 'Bendahara mengelola pos tarif, tagihan massal, pembayaran lunas maupun cicilan di loket kasir, cetak kwitansi, audit pembatalan (void), dan verifikasi transfer orang tua.',
                 'points' => ['Pencarian cepat siswa berdasarkan nama/NIS pada loket kasir sekolah.', 'Verifikasi bukti bayar dari Aplikasi Android berlogo sekolah & NOS Parent.', 'Rekap buku kas, laporan tunggakan per kelas, dan transparansi kas kelas.'],
-                'url'    => 'demo.nos.mabojongjati.duckdns.org/keuangan',
+                'url'    => $demoHost . '/keuangan',
                 'img'    => 'demo-keuangan.png',
                 'alt'    => 'Tangkapan layar langsung Loket Kasir Pembayaran Siswa NOS (Akun Demo)',
             ],
@@ -312,7 +319,7 @@ $screenBase     = base_url('assets/img/landing-screens/');
                         <div class="lp-screen-img-wrap">
                             <img src="<?= $screenBase . $dp['img'] ?>" alt="<?= html_escape($dp['alt']) ?>" width="1440" height="900" loading="lazy" class="lp-screen-img">
                         </div>
-                        <div class="lp-mock-caption">Tangkapan layar langsung dari akun Demo NOS (demo.nos.mabojongjati.duckdns.org).</div>
+                        <div class="lp-mock-caption">Tangkapan layar langsung dari akun Demo NOS (<?= html_escape($demoHost) ?>).</div>
                     </div>
                 </div>
             </div>

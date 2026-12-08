@@ -172,6 +172,12 @@ class Auth_service
         if (count($candidates) === 1) {
             $targetUsername = (string)$candidates[0]->username;
         } elseif (count($candidates) > 1) {
+            if ($this->ci->ion_auth->is_max_login_attempts_exceeded($identifier)) {
+                return [
+                    'status' => false,
+                    'failed' => 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit atau reset kata sandi.',
+                ];
+            }
             $matched = [];
             foreach ($candidates as $cand) {
                 if ((int)$cand->active === 1 && password_verify($password, (string)$cand->password)) {
@@ -181,6 +187,13 @@ class Auth_service
             if (count($matched) === 1) {
                 $targetUsername = (string)$matched[0]->username;
             } else {
+                $this->ci->ion_auth->increase_login_attempts($identifier);
+                if ($this->ci->ion_auth->is_max_login_attempts_exceeded($identifier)) {
+                    return [
+                        'status' => false,
+                        'failed' => 'Terlalu banyak percobaan login gagal. Silakan tunggu beberapa menit atau reset kata sandi.',
+                    ];
+                }
                 return [
                     'status' => false,
                     'failed' => count($matched) > 1
@@ -192,6 +205,16 @@ class Auth_service
 
         if ($this->ci->ion_auth->login($targetUsername, $password, $remember)) {
             $user = $this->ci->ion_auth->user()->row();
+            if ($identifier !== $targetUsername && method_exists($this->ci->ion_auth, 'clear_login_attempts')) {
+                $this->ci->ion_auth->clear_login_attempts($identifier);
+            }
+            $resetSeq = $this->getCompletedResetCount((int)$user->id);
+            if (isset($this->ci->session) && method_exists($this->ci->session, 'set_userdata')) {
+                $this->ci->session->set_userdata([
+                    'auth_password_ts' => time(),
+                    'auth_reset_seq' => $resetSeq,
+                ]);
+            }
             $role = $this->primaryRole((int)$user->id);
             $url = $role === 'orangtua' ? 'orangtua' : 'dashboard';
             return [
@@ -229,20 +252,120 @@ class Auth_service
         }
     }
 
+    protected function getCompletedResetState(int $userId, $user = null): array
+    {
+        $latestResetTs = 0;
+        $completedResetSeq = 0;
+
+        if ($user && isset($user->password_reset_at) && is_numeric($user->password_reset_at)) {
+            $latestResetTs = max($latestResetTs, (int)$user->password_reset_at);
+        } elseif ($user && isset($user->password_reset_at) && is_string($user->password_reset_at) && $user->password_reset_at !== '') {
+            $ts = strtotime($user->password_reset_at);
+            if ($ts !== false) {
+                $latestResetTs = max($latestResetTs, $ts);
+            }
+        }
+
+        if (isset($this->ci->db) && method_exists($this->ci->db, 'table_exists') && $this->ci->db->table_exists('auth_password_resets')) {
+            $row = $this->ci->db->select('MAX(used_at) AS latest_used_at, COUNT(*) AS reset_count', false)
+                ->where('user_id', $userId)
+                ->where('used_at IS NOT NULL', null, false)
+                ->where('used_at >', '1970-01-03 00:00:00')
+                ->get('auth_password_resets')
+                ->row();
+            if ($row) {
+                if (!empty($row->latest_used_at)) {
+                    $ts = strtotime((string)$row->latest_used_at);
+                    if ($ts !== false) {
+                        $latestResetTs = max($latestResetTs, $ts);
+                    }
+                }
+                $completedResetSeq = (int)($row->reset_count ?? 0);
+            }
+        }
+
+        return ['latest_reset_ts' => $latestResetTs, 'reset_seq' => $completedResetSeq];
+    }
+
+    protected function getCompletedResetCount(int $userId): int
+    {
+        return $this->getCompletedResetState($userId)['reset_seq'];
+    }
+
+    public function isSessionFresh(int $userId, $user = null): bool
+    {
+        if ($userId <= 0 || !isset($this->ci->session) || !method_exists($this->ci->session, 'userdata')) {
+            return true;
+        }
+        $state = $this->getCompletedResetState($userId, $user);
+        $sessionTs = (int)$this->ci->session->userdata('auth_password_ts');
+        if ($state['latest_reset_ts'] > 0 && $sessionTs < $state['latest_reset_ts']) {
+            return false;
+        }
+        $sessionSeq = $this->ci->session->userdata('auth_reset_seq');
+        if ($sessionSeq !== null && $state['reset_seq'] > (int)$sessionSeq) {
+            return false;
+        }
+        return true;
+    }
+
+    protected function checkLookupRateLimit(string $ip): bool
+    {
+        $rateIp = trim($ip);
+        if ($rateIp === '' || !isset($this->ci->db) || !method_exists($this->ci->db, 'query') || !method_exists($this->ci->db, 'where')) {
+            return true;
+        }
+        if (!class_exists('Public_security', false)) {
+            $secPath = __DIR__ . '/Public_security.php';
+            if (is_file($secPath)) {
+                require_once $secPath;
+            }
+        }
+        if (class_exists('Public_security', false)) {
+            $sec = new Public_security();
+            try {
+                $sec->rateLimit($this->ci->db, 'public_rate_limit', 'auth_forgot_lookup', $rateIp, 10, 900);
+                return true;
+            } catch (Public_exception $e) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /**
      * Look up available recovery channels (WhatsApp / Email) for an identifier.
      */
-    public function lookupResetChannels(string $identifier): array
+    public function lookupResetChannels(string $identifier, string $ip = ''): array
     {
+        if (!$this->checkLookupRateLimit($ip)) {
+            return [
+                'ok' => false,
+                'http' => 429,
+                'code' => 'RATE_LIMITED',
+                'message' => 'Terlalu banyak permintaan pemulihan kata sandi. Silakan coba beberapa saat lagi.',
+            ];
+        }
+
         $candidates = array_values(array_filter($this->resolveUsersByIdentifier($identifier), static function ($u) {
             return (int)$u->active === 1;
         }));
 
         if (count($candidates) === 0) {
-            return ['ok' => false, 'code' => 'NOT_FOUND', 'message' => 'Akun aktif tidak ditemukan untuk identitas tersebut.'];
+            return [
+                'ok' => false,
+                'http' => 404,
+                'code' => 'UNAVAILABLE',
+                'message' => 'Jika akun aktif memiliki saluran pemulihan terdaftar, opsi pemulihan akan ditampilkan. Hubungi Administrator sekolah jika mengalami kendala.',
+            ];
         }
         if (count($candidates) > 1) {
-            return ['ok' => false, 'code' => 'AMBIGUOUS', 'message' => 'Nomor HP terhubung ke lebih dari satu akun. Masukkan Username atau Email Anda.'];
+            return [
+                'ok' => false,
+                'http' => 404,
+                'code' => 'UNAVAILABLE',
+                'message' => 'Jika akun aktif memiliki saluran pemulihan terdaftar, opsi pemulihan akan ditampilkan. Jika menggunakan Nomor HP, coba masukkan Username atau Email Anda.',
+            ];
         }
 
         $user = $candidates[0];
@@ -266,15 +389,15 @@ class Auth_service
         if (!$channels) {
             return [
                 'ok' => false,
-                'code' => 'NO_CHANNEL',
-                'message' => 'Akun ditemukan, tetapi belum memiliki saluran pemulihan aktif (WhatsApp / Email). Hubungi Administrator sekolah untuk reset kata sandi.',
+                'http' => 404,
+                'code' => 'UNAVAILABLE',
+                'message' => 'Jika akun aktif memiliki saluran pemulihan terdaftar, opsi pemulihan akan ditampilkan. Hubungi Administrator sekolah jika mengalami kendala.',
             ];
         }
 
         return [
             'ok' => true,
             'channels' => $channels,
-            'display_name' => trim((string)($user->first_name ?? '') . ' ' . (string)($user->last_name ?? '')) ?: (string)$user->username,
         ];
     }
 
@@ -348,8 +471,8 @@ class Auth_service
         $now = date('Y-m-d H:i:s');
         $expiresAt = date('Y-m-d H:i:s', time() + self::OTP_TTL_SECONDS);
 
-        // Invalidate previous unused codes for this user
-        $this->ci->db->where(['user_id' => $userId, 'used_at' => null])->update('auth_password_resets', ['used_at' => $now]);
+        // Invalidate previous unused codes for this user (sentinel timestamp so they do not look like completed resets)
+        $this->ci->db->where(['user_id' => $userId, 'used_at' => null])->update('auth_password_resets', ['used_at' => '1970-01-02 00:00:00']);
 
         $this->ci->db->insert('auth_password_resets', [
             'user_id' => $userId,
@@ -375,7 +498,7 @@ class Auth_service
             : $this->sendEmailOtp($destination, $code, $appName);
 
         if (empty($sent['ok'])) {
-            $this->ci->db->where('id', $resetId)->update('auth_password_resets', ['used_at' => date('Y-m-d H:i:s')]);
+            $this->ci->db->where('id', $resetId)->update('auth_password_resets', ['used_at' => '1970-01-02 00:00:00']);
             return [
                 'ok' => false,
                 'http' => 502,
@@ -473,7 +596,7 @@ class Auth_service
             return ['ok' => false, 'http' => 422, 'message' => 'Kode verifikasi tidak valid atau sudah kedaluwarsa.'];
         }
         if ((int)$row->attempts >= (int)$row->max_attempts) {
-            $this->ci->db->where('id', (int)$row->id)->update('auth_password_resets', ['used_at' => date('Y-m-d H:i:s')]);
+            $this->ci->db->where('id', (int)$row->id)->update('auth_password_resets', ['used_at' => '1970-01-02 00:00:00']);
             return ['ok' => false, 'http' => 429, 'message' => 'Terlalu banyak percobaan salah. Silakan minta kode baru.'];
         }
 
@@ -481,7 +604,7 @@ class Auth_service
             $attempts = (int)$row->attempts + 1;
             $update = ['attempts' => $attempts];
             if ($attempts >= (int)$row->max_attempts) {
-                $update['used_at'] = date('Y-m-d H:i:s');
+                $update['used_at'] = '1970-01-02 00:00:00';
             }
             $this->ci->db->where('id', (int)$row->id)->update('auth_password_resets', $update);
             $left = max(0, (int)$row->max_attempts - $attempts);
@@ -494,11 +617,33 @@ class Auth_service
             ];
         }
 
+        $nowTs = time();
+        $nowStr = date('Y-m-d H:i:s', $nowTs);
         $this->ci->db->trans_begin();
         $updated = $this->ci->ion_auth->update($userId, ['password' => $newPassword]);
-        $this->ci->db->where('id', (int)$row->id)->update('auth_password_resets', ['used_at' => date('Y-m-d H:i:s')]);
+        $userResetFields = [];
+        if ($this->ci->db->field_exists('remember_code', 'users')) {
+            $userResetFields['remember_code'] = null;
+        }
+        if ($this->ci->db->field_exists('remember_selector', 'users')) {
+            $userResetFields['remember_selector'] = null;
+        }
+        if ($this->ci->db->field_exists('password_reset_at', 'users')) {
+            $userResetFields['password_reset_at'] = $nowTs;
+        }
+        if ($userResetFields) {
+            $this->ci->db->where('id', $userId)->update('users', $userResetFields);
+        }
+        $this->ci->db->where('id', (int)$row->id)->update('auth_password_resets', ['used_at' => $nowStr]);
+        $this->ci->db->where('user_id', $userId)
+            ->where('used_at IS NULL', null, false)
+            ->where('id !=', (int)$row->id)
+            ->update('auth_password_resets', ['used_at' => '1970-01-02 00:00:00']);
         if ($this->ci->db->table_exists('login_attempts')) {
             $this->ci->db->where('login', (string)$user->username)->delete('login_attempts');
+            if ($identifier !== '' && $identifier !== (string)$user->username) {
+                $this->ci->db->where('login', $identifier)->delete('login_attempts');
+            }
         }
         if (!$updated || $this->ci->db->trans_status() === false) {
             $this->ci->db->trans_rollback();

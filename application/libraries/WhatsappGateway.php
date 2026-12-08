@@ -15,9 +15,6 @@ class WhatsappGateway
     public function __construct()
     {
         $this->CI =& get_instance();
-        if ($this->CI->db->table_exists('wa_outbox') && !$this->CI->db->field_exists('priority', 'wa_outbox')) {
-            $this->CI->db->query("ALTER TABLE wa_outbox ADD COLUMN priority TINYINT(1) NOT NULL DEFAULT 2 AFTER jadwal_kirim");
-        }
     }
 
     public function getConfig()
@@ -40,7 +37,14 @@ class WhatsappGateway
 
     private function bridgeSecret($cfg = null)
     {
-        $secret = trim((string)(getenv('NOS_WA_BRIDGE_SECRET') ?: getenv('WA_BRIDGE_SECRET') ?: ($cfg->bridge_secret ?? '')));
+        $secret = '';
+        if (defined('NOS_WA_BRIDGE_SECRET') && trim((string)NOS_WA_BRIDGE_SECRET) !== '') {
+            $secret = trim((string)NOS_WA_BRIDGE_SECRET);
+        } elseif (defined('WA_BRIDGE_SECRET') && trim((string)WA_BRIDGE_SECRET) !== '') {
+            $secret = trim((string)WA_BRIDGE_SECRET);
+        } else {
+            $secret = trim((string)(getenv('NOS_WA_BRIDGE_SECRET') ?: getenv('WA_BRIDGE_SECRET') ?: ($cfg->bridge_secret ?? '')));
+        }
         if ($secret === '') {
             static $dotenv = null;
             if ($dotenv === null) {
@@ -205,7 +209,7 @@ class WhatsappGateway
         if ($mode === 'self_hosted_bridge') {
             $st = $this->getBridgeStatus();
             return [
-                'ok' => !empty($st['running']) && ($st['state'] ?? '') === 'open',
+                'ok' => !empty($st['running']) && in_array(($st['state'] ?? ''), ['connected', 'open'], true),
                 'mode' => 'self_hosted_bridge',
                 'provider' => 'self_hosted_bridge',
                 'status' => $st['state'] ?? 'stopped',
@@ -424,10 +428,10 @@ class WhatsappGateway
         if (!$ignoreScheduleTime) {
             $this->CI->db->where('jadwal_kirim <=', date('Y-m-d H:i:s'));
         }
-        if (!$this->CI->db->field_exists('priority','wa_outbox')) {
-            $this->CI->db->query("ALTER TABLE wa_outbox ADD COLUMN priority TINYINT(1) NOT NULL DEFAULT 2 AFTER jadwal_kirim");
+        if ($this->CI->db->field_exists('priority', 'wa_outbox')) {
+            $this->CI->db->order_by('priority', 'ASC');
         }
-        $rows = $this->CI->db->order_by('priority','ASC')->order_by('jadwal_kirim','ASC')->order_by('id','ASC')->limit((int)$limit)->get('wa_outbox')->result();
+        $rows = $this->CI->db->order_by('jadwal_kirim','ASC')->order_by('id','ASC')->limit((int)$limit)->get('wa_outbox')->result();
 
         $summary = ['processed' => 0, 'sent' => 0, 'failed' => 0, 'skipped' => 0];
         foreach ($rows as $r) {

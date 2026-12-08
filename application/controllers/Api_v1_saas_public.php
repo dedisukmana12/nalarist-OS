@@ -85,10 +85,9 @@ class Api_v1_saas_public extends CI_Controller
         $in = $this->getJsonInput();
         $this->respond(function () use ($in) {
             $partner = $this->saas_backoffice_service->registerPartnerSelf($in);
-            $this->session->sess_regenerate(true);
-            $this->session->set_userdata(['nos_saas_partner_id' => (int)$partner['id']]);
+            $partner['status'] = $partner['status'] ?? 'pending_verification';
             return $partner;
-        }, 'Pendaftaran mitra berhasil dan akun portal siap digunakan.', 201);
+        }, 'Pendaftaran mitra diterima dan menunggu verifikasi tim SaaS Owner.', 201);
     }
 
     public function partnerLogin()

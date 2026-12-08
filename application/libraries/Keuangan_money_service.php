@@ -300,13 +300,53 @@ class Keuangan_money_service
             if ($item->sifat_tagihan === 'sukarela') throw new Keuangan_exception('Item sukarela tidak dibuatkan tagihan tunggakan.');
             $classId = (int)($input['id_kelas'] ?? 0);
             if ($classId > 0) $this->auth->assertClass($this->ci->ion_auth->user()->row(), $classId, $period);
+            $periodType = strtolower(trim((string)($input['periode_type'] ?? '')));
+            $periodYm = trim((string)($input['periode_ym'] ?? ''));
+            $periodCode = trim((string)($input['periode_code'] ?? ''));
             $label = trim((string)($input['periode_label'] ?? ''));
-            if ($label === '') throw new Keuangan_exception('Label periode wajib diisi.');
+            $suffix = '_tp' . $period['id_tp'] . '_smt' . $period['id_smt'];
+
+            if ($periodYm !== '') {
+                if (!preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $periodYm, $ymMatch)) {
+                    throw new Keuangan_exception('Format bulan periode tidak valid (YYYY-MM).', 422, 'VALIDATION_ERROR');
+                }
+                $periodKey = 'spp_' . str_replace('-', '_', $periodYm) . $suffix;
+                if ($label === '') {
+                    $months = [
+                        '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+                        '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+                        '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+                    ];
+                    $label = ($months[$ymMatch[2]] ?? $ymMatch[2]) . ' ' . $ymMatch[1];
+                }
+            } elseif ($periodType === 'bulanan') {
+                throw new Keuangan_exception('Bulan periode (YYYY-MM) wajib diisi untuk tagihan bulanan.', 422, 'VALIDATION_ERROR');
+            } elseif ($periodType === 'tahunan') {
+                $periodKey = 'tahunan' . $suffix;
+                if ($label === '') {
+                    $label = 'Tahunan ' . (!empty($period['tahun']) ? (string)$period['tahun'] : date('Y'));
+                }
+            } elseif ($periodCode !== '') {
+                $slugCode = trim((string)preg_replace('/[^a-zA-Z0-9]+/', '_', strtolower($periodCode)), '_');
+                if ($slugCode === '') {
+                    throw new Keuangan_exception('Kode periode tidak valid.', 422, 'VALIDATION_ERROR');
+                }
+                $maxPrefix = max(1, 40 - strlen($suffix));
+                $periodKey = substr($slugCode, 0, $maxPrefix) . $suffix;
+                if ($label === '') $label = $periodCode;
+            } else {
+                if ($label === '') throw new Keuangan_exception('Label periode wajib diisi.');
+                $slug = strtolower((string)preg_replace('/[^a-zA-Z0-9]+/', '_', $label));
+                $maxPrefix = max(1, 40 - strlen($suffix));
+                $periodKey = (strlen($slug . $suffix) > 40 ? substr($slug, 0, $maxPrefix) : $slug) . $suffix;
+            }
+
             $due = !empty($input['jatuh_tempo']) ? $this->dateValue($input['jatuh_tempo'], 'jatuh tempo') : null;
-            $periodKey = strtolower(preg_replace('/[^a-zA-Z0-9]+/', '_', $label)) . '_tp' . $period['id_tp'] . '_smt' . $period['id_smt'];
             $this->ci->db->select('ks.id_siswa, ks.id_kelas')->from('kelas_siswa ks')
                 ->join('master_siswa ms', 'ms.id_siswa = ks.id_siswa', 'inner')
-                ->where('ks.id_tp', (int)$period['id_tp'])->where('ks.id_smt', (int)$period['id_smt']);
+                ->join('buku_induk bi', 'bi.id_siswa = ks.id_siswa', 'left')
+                ->where('ks.id_tp', (int)$period['id_tp'])->where('ks.id_smt', (int)$period['id_smt'])
+                ->where('COALESCE(bi.status, 1) =', 1, false);
             if ($classId > 0) $this->ci->db->where('ks.id_kelas', $classId);
             $students = $this->ci->db->order_by('ks.id_siswa')->get()->result();
             if (!$students) throw new Keuangan_exception('Tidak ada siswa pada kelas/periode dipilih.');
@@ -330,7 +370,7 @@ class Keuangan_money_service
                 ]), 'Tagihan gagal dibuat.');
                 $created++;
             }
-            return ['created' => $created, 'skipped' => $skipped, 'periode_key' => $periodKey];
+            return ['created' => $created, 'skipped' => $skipped, 'periode_key' => $periodKey, 'periode_label' => substr($label, 0, 80)];
         });
     }
 

@@ -9,9 +9,11 @@ import SuratVerificationPage from './SuratVerificationPage'
 import SaasLandingPage from './SaasLandingPage'
 import PartnerPortalPage from './PartnerPortalPage'
 
-const PLATFORM_HOSTS = String(
-  import.meta.env.VITE_PLATFORM_HOSTS || 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org',
-)
+const PLATFORM_HOSTS = [
+  String(import.meta.env.VITE_PLATFORM_HOSTS || ''),
+  String(import.meta.env.VITE_LANDING_DOMAIN || ''),
+]
+  .join(',')
   .split(',')
   .map((h) => h.trim().toLowerCase())
   .filter(Boolean)

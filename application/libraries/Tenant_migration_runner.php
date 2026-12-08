@@ -10,6 +10,7 @@ require_once __DIR__ . '/Identity_schema.php';
 require_once __DIR__ . '/Auth_reset_schema.php';
 require_once __DIR__ . '/Ppdb_referral_schema.php';
 require_once __DIR__ . '/Student_nisn_schema.php';
+require_once __DIR__ . '/Cbt_rapor_bridge_schema.php';
 
 /**
  * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
@@ -111,13 +112,24 @@ class Tenant_migration_runner
         return $actions;
     }
 
-    public function migrateDatabase(string $dbName, bool $apply = true): array
+    protected function loadAppliedKeys(PDO $pdo): array
+    {
+        $hasTable = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'tenant_schema_migrations'")->fetchColumn();
+        if ($hasTable === 0) {
+            return [];
+        }
+        $keys = $pdo->query('SELECT `migration_key` FROM `tenant_schema_migrations`')->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        return array_fill_keys($keys, true);
+    }
+
+    public function migrateDatabase(string $dbName, bool $apply = true, bool $force = false): array
     {
         if (!preg_match('/^nos_(t_[a-z0-9_]+|staging)$/', $dbName)) {
             return ['ok' => false, 'db' => $dbName, 'error' => 'Nama database tenant tidak valid.'];
         }
         $pdo = $this->connect($dbName);
         if ($apply) $this->ensureTrackingTable($pdo);
+        $appliedKeys = $this->loadAppliedKeys($pdo);
 
         $results = [];
         $steps = [
@@ -130,32 +142,38 @@ class Tenant_migration_runner
             '20261208_auth_password_resets' => static function (PDO $p, bool $do) { return Auth_reset_schema::applyWithPdo($p, $do); },
             '20261208_ppdb_referrals' => static function (PDO $p, bool $do) { return Ppdb_referral_schema::applyWithPdo($p, $do); },
             '20261208_master_siswa_nisn_varchar' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyWithPdo($p, $do); },
+            '20261208_cbt_bank_id_rm_tp' => static function (PDO $p, bool $do) { return Cbt_rapor_bridge_schema::applyWithPdo($p, $do); },
+            '20261208_master_siswa_nisn_nullable' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyNullableWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {
+            if (!$force && isset($appliedKeys[$key])) {
+                $results[$key] = ['SKIPPED (already applied)'];
+                continue;
+            }
             $actions = $runner($pdo, $apply);
             if ($apply) $this->markApplied($pdo, $key);
             $results[$key] = $actions;
         }
 
-        return ['ok' => true, 'db' => $dbName, 'applied' => $apply, 'steps' => $results];
+        return ['ok' => true, 'db' => $dbName, 'applied' => $apply, 'force' => $force, 'steps' => $results];
     }
 
-    public function migrateCurrentTenant(): array
+    public function migrateCurrentTenant(bool $force = false): array
     {
         $ci =& get_instance();
         $dbName = (string)($ci->db->database ?? (defined('NOS_TENANT_DB') ? NOS_TENANT_DB : ''));
-        return $this->migrateDatabase($dbName, true);
+        return $this->migrateDatabase($dbName, true, $force);
     }
 
-    public function migrateAllTenants(bool $apply = true): array
+    public function migrateAllTenants(bool $apply = true, bool $force = false): array
     {
         $tenants = $this->listTenantDatabases();
         $summary = [];
         $failed = 0;
         foreach ($tenants as $db) {
             try {
-                $summary[] = $this->migrateDatabase($db, $apply);
+                $summary[] = $this->migrateDatabase($db, $apply, $force);
             } catch (Throwable $e) {
                 $failed++;
                 $summary[] = ['ok' => false, 'db' => $db, 'error' => $e->getMessage()];

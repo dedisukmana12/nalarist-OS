@@ -43,18 +43,20 @@ class Bk_authorization
         $isKepsek = in_array(1, $jabatanIds, true);
         $isLeadership = count(array_intersect($jabatanIds, [1, 2])) > 0;
         // UU PDP No. 27/2022 & Permendikdasmen 6/2026:
-        // Admin TI has ZERO DATA ACCESS to confidential BK counseling notes & TPPK vault.
-        // Only Guru BK / Tim TPPK and Kepala Sekolah (emergency/oversight) may read confidential records.
-        $canAccess = $isStaff || $isGuruBk || $isKepsek;
-        $canReadConfidential = $isGuruBk || $isKepsek;
+        // Admin TI has ZERO DATA ACCESS to confidential BK counseling notes & TPPK vault,
+        // even if an admin account is also placed in the bk/tppk group (unless formally Kepala Sekolah).
+        $adminBlocked = $isAdmin && !$isKepsek;
+        $effectiveGuruBk = $isGuruBk && !$adminBlocked;
+        $canAccess = ($isStaff && !$adminBlocked) || $effectiveGuruBk || $isKepsek;
+        $canReadConfidential = $effectiveGuruBk || $isKepsek;
 
         return [
             'can_access' => $canAccess,
             'can_read_confidential' => $canReadConfidential,
-            'can_write' => $isGuruBk,
+            'can_write' => $effectiveGuruBk,
             'can_delete' => false,
             'is_admin' => $isAdmin,
-            'is_guru_bk' => $isGuruBk,
+            'is_guru_bk' => $effectiveGuruBk,
             'is_leadership' => $isLeadership,
             'jabatan_id' => $jabatanId,
             'jabatan_ids' => $jabatanIds,

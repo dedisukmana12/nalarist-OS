@@ -1,6 +1,10 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+if (!class_exists('Pdp_crypto', false)) {
+    require_once APPPATH . 'libraries/Pdp_crypto.php';
+}
+
 /**
  * Bk_model — Bimbingan Konseling (BK), Apresiasi Prestasi Siswa & Radar Deteksi Dini
  * Menangani rekam konseling psikopedagogik, portofolio prestasi santri/siswa,
@@ -175,34 +179,50 @@ class Bk_model extends CI_Model
         return $result;
     }
 
-    protected function bkCryptoKey(): string
+    protected function decryptLegacyBkV1(string $value): string
     {
-        $raw = (string)($this->config->item('encryption_key') ?: getenv('NOS_ENCRYPTION_KEY') ?: 'nos-bk-pdp-key-v1');
-        return hash('sha256', 'NOS-BK-PDP-v1|' . $raw, true);
-    }
-
-    protected function encryptField(?string $plain): ?string
-    {
-        if ($plain === null || $plain === '' || strpos($plain, 'enc:v1:') === 0) return $plain;
-        if (!function_exists('openssl_encrypt')) return $plain;
-        $iv = random_bytes(12);
-        $tag = '';
-        $cipher = openssl_encrypt($plain, 'aes-256-gcm', $this->bkCryptoKey(), OPENSSL_RAW_DATA, $iv, $tag, 'NOS-BK-v1');
-        if ($cipher === false) return $plain;
-        return 'enc:v1:' . base64_encode($iv . $tag . $cipher);
-    }
-
-    protected function decryptField(?string $value): ?string
-    {
-        if ($value === null || strpos($value, 'enc:v1:') !== 0) return $value;
-        if (!function_exists('openssl_decrypt')) return $value;
+        if (strpos($value, 'enc:v1:') !== 0 || !function_exists('openssl_decrypt')) {
+            return '[TERENKRIPSI]';
+        }
         $raw = base64_decode(substr($value, 7), true);
-        if ($raw === false || strlen($raw) < 28) return $value;
+        if ($raw === false || strlen($raw) < 28) {
+            return '[TERENKRIPSI]';
+        }
         $iv = substr($raw, 0, 12);
         $tag = substr($raw, 12, 16);
         $cipher = substr($raw, 28);
-        $plain = openssl_decrypt($cipher, 'aes-256-gcm', $this->bkCryptoKey(), OPENSSL_RAW_DATA, $iv, $tag, 'NOS-BK-v1');
-        return $plain === false ? $value : $plain;
+
+        $candidates = [];
+        $prevKey = defined('NOS_APP_PREVIOUS_ENCRYPTION_KEY')
+            ? trim((string)NOS_APP_PREVIOUS_ENCRYPTION_KEY)
+            : trim((string)getenv('NOS_APP_PREVIOUS_ENCRYPTION_KEY'));
+        if ($prevKey !== '') {
+            $candidates[] = $prevKey;
+        }
+        if (isset($this->config)) {
+            $cfgKey = trim((string)$this->config->item('encryption_key'));
+            if ($cfgKey !== '' && !in_array($cfgKey, $candidates, true)) {
+                $candidates[] = $cfgKey;
+            }
+        }
+        $legacyEnv = defined('NOS_ENCRYPTION_KEY')
+            ? trim((string)NOS_ENCRYPTION_KEY)
+            : trim((string)getenv('NOS_ENCRYPTION_KEY'));
+        if ($legacyEnv !== '' && !in_array($legacyEnv, $candidates, true)) {
+            $candidates[] = $legacyEnv;
+        }
+        if (!in_array('nos-bk-pdp-key-v1', $candidates, true)) {
+            $candidates[] = 'nos-bk-pdp-key-v1';
+        }
+
+        foreach ($candidates as $candidateRaw) {
+            $key = hash('sha256', 'NOS-BK-PDP-v1|' . $candidateRaw, true);
+            $plain = openssl_decrypt($cipher, 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag, 'NOS-BK-v1');
+            if ($plain !== false) {
+                return $plain;
+            }
+        }
+        return '[TERENKRIPSI]';
     }
 
     protected function decryptKonselingRow($row)
@@ -210,7 +230,12 @@ class Bk_model extends CI_Model
         if (!$row || !is_object($row)) return $row;
         foreach (['gejala_masalah', 'analisis_latar_belakang', 'tindakan_solusi', 'rencana_tindak_lanjut', 'catatan_konseling', 'tindak_lanjut', 'isi_konseling', 'hasil_konseling'] as $col) {
             if (property_exists($row, $col) && is_string($row->{$col})) {
-                $row->{$col} = $this->decryptField($row->{$col});
+                $stored = $row->{$col};
+                $decrypted = Pdp_crypto::decrypt($stored);
+                if ($decrypted === '[TERENKRIPSI]' && strpos($stored, 'enc:v1:') === 0) {
+                    $decrypted = $this->decryptLegacyBkV1($stored);
+                }
+                $row->{$col} = $decrypted;
             }
         }
         return $row;
@@ -220,7 +245,7 @@ class Bk_model extends CI_Model
     {
         foreach (['gejala_masalah', 'analisis_latar_belakang', 'tindakan_solusi', 'rencana_tindak_lanjut'] as $col) {
             if (isset($data[$col]) && is_string($data[$col]) && $data[$col] !== '') {
-                $data[$col] = $this->encryptField($data[$col]);
+                $data[$col] = Pdp_crypto::encrypt($data[$col]);
             }
         }
         return $data;

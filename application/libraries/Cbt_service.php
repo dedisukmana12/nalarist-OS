@@ -453,7 +453,14 @@ class Cbt_service
     public function banks($user, string $search = ''): array
     {
         $bankIds = $this->visibleBankIds($user);
-        $this->ci->db->select('b.*, mm.nama_mapel, mg.nama_guru')->from('cbt_bank_soal b')->join('master_mapel mm', 'mm.id_mapel = b.bank_mapel_id', 'left')->join('master_guru mg', 'mg.id_guru = b.bank_guru_id', 'left');
+        $hasTpLink = $this->ci->db->field_exists('id_rm_tp', 'cbt_bank_soal') && $this->ci->db->table_exists('rm_tp');
+        $select = 'b.*, mm.nama_mapel, mg.nama_guru' . ($hasTpLink ? ', tp.kode_tp, tp.deskripsi_tp' : '');
+        $this->ci->db->select($select)->from('cbt_bank_soal b')
+            ->join('master_mapel mm', 'mm.id_mapel = b.bank_mapel_id', 'left')
+            ->join('master_guru mg', 'mg.id_guru = b.bank_guru_id', 'left');
+        if ($hasTpLink) {
+            $this->ci->db->join('rm_tp tp', 'tp.id = b.id_rm_tp', 'left');
+        }
         if ($bankIds !== null) $this->ci->db->where_in('b.id_bank', $bankIds ?: [0]);
         if ($search !== '') $this->ci->db->group_start()->like('b.bank_kode', $search)->or_like('b.bank_nama', $search)->or_like('mm.nama_mapel', $search)->group_end();
         $rows = $this->ci->db->order_by('b.id_bank', 'DESC')->limit(500)->get()->result();
@@ -461,6 +468,9 @@ class Cbt_service
             $row->class_ids = $this->parseClasses($row->bank_kelas);
             $classes = @unserialize((string)$row->bank_kelas);
             $row->class_names = is_array($classes) ? array_values(array_filter(array_map(static function ($item) { return is_array($item) ? (string)($item['nama_kelas'] ?? '') : ''; }, $classes))) : [];
+            if (!property_exists($row, 'id_rm_tp')) $row->id_rm_tp = null;
+            if (!property_exists($row, 'kode_tp')) $row->kode_tp = null;
+            if (!property_exists($row, 'deskripsi_tp')) $row->deskripsi_tp = null;
         }
         return $rows;
     }
@@ -472,6 +482,24 @@ class Cbt_service
         if ($code === '' || strlen($code) > 255 || $name === '' || strlen($name) > 250 || !$classIds) throw new Cbt_exception('Kode, nama, mapel, dan kelas bank soal wajib diisi dan tidak melebihi batas kolom.');
         if (!$this->ci->db->get_where('master_mapel', ['id_mapel' => $mapelId])->row()) throw new Cbt_exception('Mapel tidak ditemukan.', 404, 'NOT_FOUND');
         foreach ($classIds as $classId) if (!$this->ci->db->get_where('master_kelas', ['id_kelas' => $classId, 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt']])->row()) throw new Cbt_exception('Kelas tidak ditemukan pada periode aktif.', 404, 'NOT_FOUND');
+        $idRmTp = null;
+        if (array_key_exists('id_rm_tp', $input) && $input['id_rm_tp'] !== null && $input['id_rm_tp'] !== '') {
+            $parsedTp = (int)$input['id_rm_tp'];
+            if ($parsedTp > 0) {
+                $tpRow = $this->ci->db->table_exists('rm_tp')
+                    ? $this->ci->db->get_where('rm_tp', [
+                        'id' => $parsedTp,
+                        'id_tp' => $period['id_tp'],
+                        'id_smt' => $period['id_smt'],
+                        'id_mapel' => $mapelId,
+                    ])->row()
+                    : null;
+                if (!$tpRow) {
+                    throw new Cbt_exception('Tujuan Pembelajaran (TP) tidak ditemukan untuk periode dan mapel ini.', 422, 'INVALID_TP');
+                }
+                $idRmTp = $parsedTp;
+            }
+        }
         if ($id > 0) {
             $this->auth->assertBankWrite($user, $id);
             $this->auth->assertMapelClass($user, $mapelId, $classIds);
@@ -503,6 +531,9 @@ class Cbt_service
             'soal_agama' => trim((string)($input['soal_agama'] ?? '')), 'id_tp' => $period['id_tp'], 'id_smt' => $period['id_smt'],
             'deskripsi' => $this->cleanHtml($input['deskripsi'] ?? ''), 'status_soal' => !empty($input['status_soal']) ? 1 : 0,
         ];
+        if ($this->ci->db->field_exists('id_rm_tp', 'cbt_bank_soal')) {
+            $payload['id_rm_tp'] = $idRmTp;
+        }
         foreach ($weights as $type => [$target, $weight]) { $payload['tampil_' . $type] = $target; $payload['bobot_' . $type] = $weight; }
         return $this->transactional(function () use ($id, $payload) {
             if ($id > 0) $this->assertDb((bool)$this->ci->db->where('id_bank', $id)->update('cbt_bank_soal', $payload), 'Bank soal gagal diperbarui.');

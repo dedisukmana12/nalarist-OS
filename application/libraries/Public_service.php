@@ -192,10 +192,7 @@ class Public_service
 
     protected function ensurePpdbSchema(): void
     {
-        $column = $this->ci->db->query("SHOW COLUMNS FROM ppdb_peserta LIKE 'auth_pin'")->row();
-        if ($column && stripos((string)$column->Type, 'varchar(255)') === false) {
-            $this->ci->db->query('ALTER TABLE ppdb_peserta MODIFY auth_pin VARCHAR(255) NOT NULL');
-        }
+        // Schema DDL removed from hot paths (auth_pin VARCHAR(255) is managed via Tenant_migration_runner).
     }
 
     public function ppdbOverview(): array
@@ -277,31 +274,18 @@ class Public_service
         $this->sec->rateLimit($this->ci->db, 'public_rate_limit', 'ppdb_register', $ip, 5, 3600);
         $waveId = $this->sec->intValue($input['gelombang_id'] ?? 0, 'Gelombang', 1);
         $pathId = $this->sec->intValue($input['jalur_id'] ?? 0, 'Jalur', 1);
-        $wave = $this->ci->db->get_where('ppdb_gelombang', ['id' => $waveId, 'aktif' => 1])->row();
         $today = date('Y-m-d');
-        if (!$wave || $wave->tgl_mulai > $today || $wave->tgl_selesai < $today) {
-            throw new Public_exception('Gelombang pendaftaran tidak aktif.', 422, 'REGISTRATION_CLOSED');
-        }
         $path = $this->ci->db->get_where('ppdb_jalur', ['id' => $pathId, 'aktif' => 1])->row();
         if (!$path) throw new Public_exception('Jalur pendaftaran tidak aktif.');
         $nisn = preg_replace('/[^0-9]/', '', (string)($input['nisn'] ?? '')) ?? '';
         if (!preg_match('/^[0-9]{10}$/', $nisn)) throw new Public_exception('NISN harus 10 digit angka.');
-        if ($this->ci->db->get_where('ppdb_peserta', ['nisn' => $nisn])->row()) {
-            throw new Public_exception('NISN sudah terdaftar. Gunakan portal calon siswa untuk masuk.', 409, 'DUPLICATE_NISN');
-        }
         $nik = preg_replace('/[^0-9]/', '', (string)($input['nik'] ?? '')) ?? '';
         if ($nik !== '' && !preg_match('/^[0-9]{16}$/', $nik)) throw new Public_exception('NIK harus 16 digit angka.');
         $birthDate = $this->sec->dateValue($input['tanggal_lahir'] ?? '', 'Tanggal lahir');
         if ($birthDate !== null && $birthDate > $today) throw new Public_exception('Tanggal lahir tidak valid.');
+
         $pin = (string)random_int(100000, 999999);
-        $noPeserta = '';
-        for ($attempt = 0; $attempt < 5; $attempt++) {
-            $candidate = 'PPDB-' . date('y') . str_pad((string)$waveId, 2, '0', STR_PAD_LEFT) . '-' . str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-            if (!$this->ci->db->get_where('ppdb_peserta', ['no_peserta' => $candidate])->row()) { $noPeserta = $candidate; break; }
-        }
-        if ($noPeserta === '') throw new Public_exception('Nomor peserta gagal dibuat. Silakan coba lagi.', 500, 'REGISTRATION_FAILED');
         $payload = [
-            'no_peserta' => $noPeserta,
             'gelombang_id' => $waveId,
             'jalur_id' => $pathId,
             'nisn' => $nisn,
@@ -329,8 +313,6 @@ class Public_service
             'nohp_ibu' => $this->sec->optionalText($input['nohp_ibu'] ?? '', 20),
             'nama_wali' => $this->sec->optionalText($input['nama_wali'] ?? '', 150),
             'nohp_wali' => $this->sec->optionalText($input['nohp_wali'] ?? '', 20),
-            'biaya_daftar' => (float)$wave->biaya_daftar,
-            'status_bayar' => (float)$wave->biaya_daftar <= 0 ? 'gratis' : 'belum_bayar',
             'auth_pin' => password_hash($pin, PASSWORD_BCRYPT),
             'created_at' => date('Y-m-d H:i:s'),
         ];
@@ -350,8 +332,66 @@ class Public_service
                 }
             }
         }
-        $this->ci->db->insert('ppdb_peserta', $payload);
-        $id = (int)$this->ci->db->insert_id();
+
+        $id = 0;
+        $noPeserta = '';
+        $this->ci->db->trans_begin();
+        try {
+            $wave = $this->ci->db->query('SELECT * FROM `ppdb_gelombang` WHERE `id` = ? AND `aktif` = 1 LIMIT 1 FOR UPDATE', [$waveId])->row();
+            if (!$wave || $wave->tgl_mulai > $today || $wave->tgl_selesai < $today) {
+                throw new Public_exception('Gelombang pendaftaran tidak aktif.', 422, 'REGISTRATION_CLOSED');
+            }
+            $activeCount = (int)$this->ci->db->query(
+                "SELECT COUNT(*) AS cnt FROM `ppdb_peserta` WHERE `gelombang_id` = ? AND `status_kelulusan` <> 'tidak_lulus'",
+                [$waveId]
+            )->row()->cnt;
+            if ((int)$wave->kuota > 0 && $activeCount >= (int)$wave->kuota) {
+                throw new Public_exception('Kuota gelombang pendaftaran sudah penuh.', 409, 'WAVE_QUOTA_FULL');
+            }
+
+            $dupNisn = $this->ci->db->select('id')
+                ->from('ppdb_peserta')
+                ->where('nisn', $nisn)
+                ->group_start()
+                    ->where('gelombang_id', $waveId)
+                    ->or_where_in('status_kelulusan', ['proses', 'lulus', 'cadangan'])
+                ->group_end()
+                ->limit(1)
+                ->get()->row();
+            if ($dupNisn) {
+                throw new Public_exception('NISN sudah terdaftar pada gelombang aktif atau masih dalam proses seleksi. Gunakan portal calon siswa untuk masuk.', 409, 'DUPLICATE_NISN');
+            }
+
+            for ($attempt = 0; $attempt < 5; $attempt++) {
+                $candidate = 'PPDB-' . date('y') . str_pad((string)$waveId, 2, '0', STR_PAD_LEFT) . '-' . str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+                if (!$this->ci->db->get_where('ppdb_peserta', ['no_peserta' => $candidate])->row()) {
+                    $noPeserta = $candidate;
+                    break;
+                }
+            }
+            if ($noPeserta === '') {
+                throw new Public_exception('Nomor peserta gagal dibuat. Silakan coba lagi.', 500, 'REGISTRATION_FAILED');
+            }
+
+            $payload['no_peserta'] = $noPeserta;
+            $payload['biaya_daftar'] = (float)$wave->biaya_daftar;
+            $payload['status_bayar'] = (float)$wave->biaya_daftar <= 0 ? 'gratis' : 'belum_bayar';
+
+            $this->ci->db->insert('ppdb_peserta', $payload);
+            $id = (int)$this->ci->db->insert_id();
+            if ($id <= 0 || $this->ci->db->trans_status() === false) {
+                throw new Public_exception('Pendaftaran gagal disimpan.', 500, 'REGISTRATION_FAILED');
+            }
+            $this->ci->db->trans_commit();
+        } catch (Throwable $e) {
+            $this->ci->db->trans_rollback();
+            if ($e instanceof Public_exception) {
+                throw $e;
+            }
+            log_message('error', 'Public_service::ppdbRegister failed: ' . $e->getMessage());
+            throw new Public_exception('Pendaftaran gagal diproses.', 500, 'REGISTRATION_FAILED');
+        }
+
         try {
             $this->ci->load->library('Parent_notification_service', null, 'parent_notif');
             $this->ci->parent_notif->dispatchAdmissionEvent('registration_success', $id, 0, ['dedupe_key' => 'reg']);

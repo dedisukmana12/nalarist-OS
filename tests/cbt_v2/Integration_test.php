@@ -6,7 +6,10 @@
  * Run: php tests/cbt_v2/Integration_test.php
  */
 
-defined('BASEPATH') OR exit('No direct script access allowed');
+if (PHP_SAPI !== 'cli' && !defined('BASEPATH')) {
+    http_response_code(403);
+    exit(1);
+}
 
 class Integration_test {
     private $CI;
@@ -518,16 +521,38 @@ class Integration_test {
     }
 }
 
-// Run tests if called directly
-if (basename(__FILE__) === basename($_SERVER['PHP_SELF'])) {
-    // Bootstrap CodeIgniter
-    define('ENVIRONMENT', 'testing');
-    define('BASEPATH', dirname(__FILE__) . '/../../system/');
-    
-    require_once(dirname(__FILE__) . '/../../index.php');
-    
+// Run tests if called directly from CLI
+if (PHP_SAPI === 'cli' && basename(__FILE__) === basename($_SERVER['PHP_SELF'] ?? '')) {
+    require_once dirname(__DIR__) . '/helpers/test_db_helper.php';
+
+    $testDb = nos_test_db_name();
+    if ($testDb === '') {
+        fwrite(STDOUT, "SKIP: NOS_TEST_DB is not set; skipping live-DB CBT V2 integration tests.\n");
+        exit(77);
+    }
+
+    try {
+        $safeDb = nos_assert_safe_test_db($testDb);
+        $pdo = nos_test_pdo($safeDb);
+        $tablesExist = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE table_schema = " . $pdo->quote($safeDb) . " AND table_name IN ('cbt_bank_soal', 'cbt_soal', 'cbt_capaian_pembelajaran')")->fetchColumn();
+        if ($tablesExist < 3) {
+            fwrite(STDOUT, "SKIP: Isolated test database '{$safeDb}' does not have CBT V2 schema provisioned.\n");
+            exit(77);
+        }
+    } catch (Throwable $e) {
+        fwrite(STDERR, "FAIL: " . $e->getMessage() . "\n");
+        exit(1);
+    }
+
+    // Bootstrap CodeIgniter against isolated test DB only
+    $_SERVER['CI_ENV'] = 'testing';
+    putenv('NOS_DEFAULT_DB=' . $safeDb);
+    putenv('NOS_TENANT_DB=' . $safeDb);
+
+    require_once dirname(__FILE__) . '/../../index.php';
+
     $test = new Integration_test();
     $success = $test->run_all();
-    
+
     exit($success ? 0 : 1);
 }

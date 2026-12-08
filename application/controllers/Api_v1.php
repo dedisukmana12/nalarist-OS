@@ -76,9 +76,14 @@ class Api_v1 extends CI_Controller
         $parts=explode('.',$token);
         if(count($parts)!==2)$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak valid.');
 
-        $secret=trim((string)(getenv('NOS_IMPERSONATION_HMAC_SECRET')?:$this->config->item('encryption_key')));
+        $secret = defined('NOS_IMPERSONATION_HMAC_SECRET') ? trim((string)NOS_IMPERSONATION_HMAC_SECRET) : '';
+        if ($secret === '') {
+            $envSecret = getenv('NOS_IMPERSONATION_HMAC_SECRET');
+            $secret = is_string($envSecret) ? trim($envSecret) : '';
+        }
         if(strlen($secret)<32)$this->sendError(503,'HANDOFF_UNAVAILABLE','Kunci HMAC impersonasi belum dikonfigurasi.');
-        $key=hash_hmac('sha256','saas-owner-impersonation-v1',$secret,true);
+        $dbName=(string)$this->db->database;
+        $key=hash_hmac('sha256','saas-owner-impersonation-v1'.($dbName!==''?'|'.$dbName:''),$secret,true);
         $signature=base64_decode(strtr($parts[1],'-_','+/').str_repeat('=',(4-strlen($parts[1])%4)%4),true);
         $expected=hash_hmac('sha256',$parts[0],$key,true);
         if($signature===false||!hash_equals($expected,$signature))$this->sendError(401,'HANDOFF_INVALID','Token handoff tidak valid.');
@@ -144,10 +149,19 @@ class Api_v1 extends CI_Controller
         $this->session->sess_regenerate(true);
         $this->load->model('ion_auth_model');
         $this->ion_auth_model->set_session($admin);
+        $resetSeq = 0;
+        if ($this->db->table_exists('auth_password_resets')) {
+            $resetSeq = (int)$this->db->where('user_id', (int)$admin->id)
+                ->where('used_at IS NOT NULL', null, false)
+                ->where('used_at >', '1970-01-03 00:00:00')
+                ->count_all_results('auth_password_resets');
+        }
         $this->session->set_userdata([
             'nos_saas_impersonation_owner_id'=>(int)$payload['owner_id'],
             'nos_saas_impersonation_tenant_id'=>(int)$payload['tenant_id'],
             'nos_saas_impersonation_expires_at'=>(int)$payload['exp'],
+            'auth_password_ts'=>time(),
+            'auth_reset_seq'=>$resetSeq,
         ]);
         $this->config->set_item('sess_expiration',1800);
         $this->output->set_status_header(302)->set_header('Location: '.base_url('app/'))

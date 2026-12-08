@@ -124,7 +124,9 @@ class Ppdb_governance_service
         $blocking = [];
         $potential = [];
 
-        $nisnDigits = preg_replace('/\D/', '', (string)($peserta->nisn ?? ''));
+        $rawNisn = trim((string)($peserta->nisn ?? ''));
+        $isSyntheticNisn = ($rawNisn === '' || stripos($rawNisn, 'TMP') === 0 || preg_match('/^09\d{8}$/', $rawNisn));
+        $nisnDigits = $isSyntheticNisn ? '' : (preg_replace('/\D/', '', $rawNisn) ?? '');
         if ($nisnDigits !== '' && ltrim($nisnDigits, '0') !== '') {
             $padded = str_pad(substr($nisnDigits, 0, 10), 10, '0', STR_PAD_LEFT);
             $trimmed = ltrim($nisnDigits, '0');
@@ -265,6 +267,9 @@ class Ppdb_governance_service
         $peserta = $this->ci->ppdb->getPesertaById($pesertaId);
         if (!$peserta) {
             return ['ok' => false, 'http' => 404, 'code' => 'NOT_FOUND', 'message' => 'Calon pendaftar tidak ditemukan.'];
+        }
+        if (!empty($peserta->id_siswa_migrasi)) {
+            return ['ok' => false, 'http' => 409, 'code' => 'ALREADY_PROMOTED', 'message' => 'Pendaftar sudah resmi menjadi peserta didik; berkas tidak dapat diubah.'];
         }
         if ($berkasId > 0) {
             $berkas = $this->ci->db->get_where('ppdb_berkas', ['id' => $berkasId, 'peserta_id' => $pesertaId])->row();
@@ -470,16 +475,29 @@ class Ppdb_governance_service
                 ];
             }
 
-            // Generate unique NIS, username, secure initial password, and valid numeric NISN
-            $nisnDigits = preg_replace('/\D/', '', (string)($peserta->nisn ?? ''));
-            $nisnVal = ($nisnDigits !== '' && (int)$nisnDigits > 0)
-                ? str_pad(substr($nisnDigits, 0, 10), 10, '0', STR_PAD_LEFT)
-                : str_pad((string)random_int(900000000, 999999999), 10, '0', STR_PAD_LEFT);
-            $identityVerified = ($nisnDigits !== '' && strlen($nisnDigits) === 10 && !empty($peserta->nik)) ? 1 : 0;
+            // Enforce SaaS tenant student quota cap before creating master_siswa
+            if (function_exists('saas_can_add_siswa')) {
+                $quota = saas_can_add_siswa($this->activeStudentCount($db), 1);
+                if (empty($quota['allowed'])) {
+                    $db->trans_rollback();
+                    return [
+                        'ok' => false, 'http' => 403, 'code' => 'TENANT_QUOTA_EXCEEDED',
+                        'message' => $quota['message'] ?? 'Kuota maksimal siswa paket sekolah telah tercapai.',
+                    ];
+                }
+            }
+
+            // Generate unique NIS, username, secure initial password; never emit synthetic 09xxxxxxxx/TMP NISNs
+            $rawNisn = trim((string)($peserta->nisn ?? ''));
+            $isSyntheticNisn = ($rawNisn === '' || stripos($rawNisn, 'TMP') === 0 || preg_match('/^09\d{8}$/', $rawNisn));
+            $nisnDigits = $isSyntheticNisn ? '' : (preg_replace('/\D/', '', $rawNisn) ?? '');
+            $hasValidNisn = ($nisnDigits !== '' && ltrim($nisnDigits, '0') !== '' && strlen($nisnDigits) <= 10);
+            $nisnVal = $hasValidNisn ? str_pad($nisnDigits, 10, '0', STR_PAD_LEFT) : null;
+            $identityVerified = ($nisnVal !== null && strlen($nisnVal) === 10 && !empty($peserta->nik)) ? 1 : 0;
             $identityNote = $identityVerified ? null : 'Dipromosikan dari PPDB; lengkapi verifikasi NISN/NIK di Master Siswa';
 
             $nis = $this->generateUniqueNis($db, $pesertaId);
-            $username = $this->generateUniqueUsername($db, $nisnDigits !== '' ? $nisnDigits : $nis, $nis);
+            $username = $this->generateUniqueUsername($db, $nisnVal ?? $nis, $nis);
             $passRaw = bin2hex(random_bytes(8));
             $password = password_hash($passRaw, PASSWORD_BCRYPT);
             $uid = 'nos-ppdb-' . bin2hex(random_bytes(10));
@@ -767,8 +785,40 @@ class Ppdb_governance_service
             }
         }
 
+        $actorUser = $options['actor_user'] ?? $db->get_where('users', ['id' => $actorUserId])->row();
+        $authTp = (int)($options['id_tp'] ?? $classState[$orderedClassIds[0]]['id_tp']);
+        $capRule = $this->rombelCapacityRule();
+        $maxCap = (int)$capRule['max_capacity'];
+        $currentActiveStudents = function_exists('saas_can_add_siswa') ? $this->activeStudentCount($db) : 0;
+
         foreach ($orderedApplicants as $a) {
             $pid = (int)$a->id;
+
+            // Per-wave RBAC verification for each applicant
+            if ($actorUser && !$this->ci->ppdb_auth->can($actorUser, 'ppdb.matriculation.execute', $authTp, (int)$a->gelombang_id)) {
+                $failed[] = [
+                    'peserta_id' => $pid,
+                    'nama_lengkap' => (string)$a->nama_lengkap,
+                    'code' => 'FORBIDDEN',
+                    'message' => 'Anda tidak memiliki izin promosi untuk gelombang pendaftaran ini.',
+                ];
+                continue;
+            }
+
+            // Tenant student quota cap check
+            if (function_exists('saas_can_add_siswa')) {
+                $quota = saas_can_add_siswa($currentActiveStudents + count($promoted), 1);
+                if (empty($quota['allowed'])) {
+                    $failed[] = [
+                        'peserta_id' => $pid,
+                        'nama_lengkap' => (string)$a->nama_lengkap,
+                        'code' => 'TENANT_QUOTA_EXCEEDED',
+                        'message' => $quota['message'] ?? 'Kuota maksimal siswa paket sekolah telah tercapai.',
+                    ];
+                    continue;
+                }
+            }
+
             $needsApproval = false;
             if ($this->ci->ppdb_auth->schemaReady() && $this->ci->ppdb_auth->matriculationNeedsApproval($pid)) {
                 if (!$this->ci->ppdb_auth->hasApprovedDualApproval($pid, $actorUserId)) {
@@ -783,11 +833,25 @@ class Ppdb_governance_service
                 $needsApproval = true;
             }
 
+            // Enforce rombel capacity rule before assigning to a target class
+            $availableClassIds = array_values(array_filter($orderedClassIds, static function ($cid) use ($classState, $maxCap) {
+                return $classState[$cid]['count'] < $maxCap;
+            }));
+            if (!$availableClassIds) {
+                $failed[] = [
+                    'peserta_id' => $pid,
+                    'nama_lengkap' => (string)$a->nama_lengkap,
+                    'code' => 'CLASS_CAPACITY_FULL',
+                    'message' => "Seluruh rombel tujuan telah mencapai kapasitas maksimal ({$maxCap} siswa).",
+                ];
+                continue;
+            }
+
             // Pick target class: single or fewest-students-first
-            $chosenClassId = $orderedClassIds[0];
-            if ($mode === 'balanced' && count($orderedClassIds) > 1) {
+            $chosenClassId = $availableClassIds[0];
+            if ($mode === 'balanced' && count($availableClassIds) > 1) {
                 $minCount = PHP_INT_MAX;
-                foreach ($orderedClassIds as $cid) {
+                foreach ($availableClassIds as $cid) {
                     if ($classState[$cid]['count'] < $minCount) {
                         $minCount = $classState[$cid]['count'];
                         $chosenClassId = $cid;
@@ -835,6 +899,15 @@ class Ppdb_governance_service
 
         $pCount = count($promoted);
         $fCount = count($failed);
+        $failHttp = 409;
+        $failCode = 'BATCH_PROMOTION_FAILED';
+        if ($pCount === 0 && $fCount > 0) {
+            $codes = array_values(array_unique(array_column($failed, 'code')));
+            if (count($codes) === 1 && in_array($codes[0], ['FORBIDDEN', 'TENANT_QUOTA_EXCEEDED'], true)) {
+                $failHttp = 403;
+                $failCode = $codes[0];
+            }
+        }
         $msg = $pCount > 0
             ? ($fCount > 0
                 ? "{$pCount} pendaftar berhasil ditempatkan & dipromosikan, {$fCount} dilewati."
@@ -843,7 +916,8 @@ class Ppdb_governance_service
 
         return [
             'ok' => $pCount > 0,
-            'http' => $pCount > 0 ? 201 : 409,
+            'http' => $pCount > 0 ? 201 : $failHttp,
+            'code' => $pCount > 0 ? 'OK' : $failCode,
             'mode' => $mode,
             'promoted_count' => $pCount,
             'failed_count' => $fCount,
@@ -851,6 +925,14 @@ class Ppdb_governance_service
             'failed' => $failed,
             'message' => $msg,
         ];
+    }
+
+    protected function activeStudentCount($db): int
+    {
+        $row = $db->query(
+            'SELECT COUNT(*) AS cnt FROM `master_siswa` ms LEFT JOIN `buku_induk` bi ON bi.id_siswa = ms.id_siswa WHERE COALESCE(bi.status, 1) = 1'
+        )->row();
+        return $row ? (int)$row->cnt : 0;
     }
 
     public function historyForApplicant(int $pesertaId): array

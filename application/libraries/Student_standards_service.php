@@ -291,7 +291,12 @@ class Student_standards_service
         $line = [];
         foreach ($spec['fields'] as $field) {
             $val = $merged[$field] ?? '';
-            if (in_array($field, ['kip_status', 'kip_terima_fisik', 'penerima_kps_pkh', 'layak_pip'], true)) {
+            if ($field === 'nisn') {
+                $rawNisn = trim((string)$val);
+                $isSynthetic = ($rawNisn === '' || preg_match('/^(TMP|09\d{8}$)/i', $rawNisn) === 1);
+                $isUnverifiedNonStd = (isset($merged['identity_verified']) && (int)$merged['identity_verified'] === 0 && !preg_match('/^\d{10}$/', $rawNisn));
+                $val = ($isSynthetic || $isUnverifiedNonStd) ? '' : $rawNisn;
+            } elseif (in_array($field, ['kip_status', 'kip_terima_fisik', 'penerima_kps_pkh', 'layak_pip'], true)) {
                 $val = ($val === '' || $val === null) ? '' : ((int)$val === 1 ? 'Ya' : 'Tidak');
             } elseif ($field === 'warga_negara' && in_array($standard, ['dapodik', 'emis'], true)) {
                 $lower = strtolower(trim((string)$val));
@@ -363,6 +368,10 @@ class Student_standards_service
         $errors = [];
         $warnings = [];
 
+        $nik = preg_replace('/\D/', '', (string)($values['nik'] ?? ''));
+        if ($nik !== '' && strlen($nik) !== 16) {
+            $warnings['nik'][] = 'NIK idealnya 16 digit sesuai Dukcapil (terbaca ' . strlen($nik) . ' digit).';
+        }
         foreach (['no_kk' => 'No. KK', 'nik_ayah' => 'NIK Ayah', 'nik_ibu' => 'NIK Ibu', 'nik_wali' => 'NIK Wali'] as $field => $label) {
             $val = preg_replace('/\D/', '', (string)($values[$field] ?? ''));
             if ($val !== '' && strlen($val) !== 16) {

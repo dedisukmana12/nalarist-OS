@@ -19,10 +19,30 @@ export interface SaasLeadPackage {
   nama?:string
 }
 
+function resolvePartnerRef(): string {
+  try {
+    const params = new URLSearchParams(window.location.search)
+    const fromUrl = (params.get('ref') ?? '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)
+    if (fromUrl) {
+      localStorage.setItem('nos.partner_ref', JSON.stringify({ code: fromUrl, ts: Date.now() }))
+      return fromUrl
+    }
+    const stored = localStorage.getItem('nos.partner_ref')
+    if (stored) {
+      const parsed = JSON.parse(stored) as { code?: string; ts?: number }
+      if (parsed.code && parsed.ts && (Date.now() - parsed.ts) < 30 * 86400 * 1000) {
+        return parsed.code
+      }
+    }
+  } catch { /* ignore storage errors */ }
+  return 'landing_page'
+}
+
 export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[] }) {
   const { toast } = useToast()
   const [studentCount, setStudentCount] = useState('')
-  const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: 'konsultasi', butuh_custom_domain: false, ref: 'landing_page' } })
+  const initialRef = resolvePartnerRef()
+  const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: 'konsultasi', butuh_custom_domain: false, ref: initialRef } })
   const submit = useMutation({ mutationFn: (values: LeadForm) => publicApiFetch<{ id: number }>('/public/saas/leads', { method: 'POST', body: values }), onSuccess: () => { toast('Permintaan demo berhasil dikirim. Tim Nalarist OS akan menghubungi Anda.', 'success'); form.reset(); setStudentCount('') }, onError: (e: Error) => toast(e.message, 'error') })
   const contactName = form.watch('nama_pic')
   const schoolName = form.watch('nama_sekolah')

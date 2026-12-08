@@ -5,9 +5,12 @@ require_once __DIR__ . '/Public_exception.php';
 /** Shared validation, sanitization, upload, masking, and anti-abuse helpers for public endpoints. */
 class Public_security
 {
+    const PRIVATE_GUARD = "<?php http_response_code(404); exit; ?>\n";
+
     public function text($value, string $label, int $max = 255, bool $required = true): string
     {
-        $clean = trim(strip_tags((string)$value));
+        $raw = is_scalar($value) ? (string)$value : '';
+        $clean = trim(strip_tags($raw));
         $clean = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', '', $clean) ?? '';
         if ($required && $clean === '') throw new Public_exception($label . ' wajib diisi.');
         return mb_substr($clean, 0, $max);
@@ -73,7 +76,7 @@ class Public_security
 
     public function cleanHtml($value): string
     {
-        $html = (string)$value;
+        $html = is_scalar($value) ? (string)$value : '';
         $dom = new DOMDocument();
         $previous = libxml_use_internal_errors(true);
         $dom->loadHTML('<?xml encoding="UTF-8"><div id="nos-public-root">' . $html . '</div>', LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD);
@@ -204,25 +207,113 @@ class Public_security
         } elseif (@file_get_contents($tmp, false, null, 0, 5) !== '%PDF-') {
             throw new Public_exception('Berkas PDF tidak valid.');
         }
+        $root = defined('FCPATH') ? rtrim(FCPATH, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR : dirname(__DIR__, 2) . DIRECTORY_SEPARATOR;
         $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
         $tenant = $tenant ?: 'default';
-        $tenantRoot = FCPATH . 'uploads/tenants';
-        $uploadBase = is_dir($tenantRoot) && is_writable($tenantRoot) ? 'uploads/tenants/' . $tenant : 'uploads/ppdb/tenants/' . $tenant;
-        $relativeDir = $uploadBase . '/' . trim($subdir, '/') . '/' . date('Ym');
-        $absoluteDir = FCPATH . $relativeDir;
-        if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0755, true) && !is_dir($absoluteDir)) {
+        $safeSubdir = trim(str_replace(['\\', '..'], ['/', ''], $subdir), '/');
+        $safeSubdir = preg_replace('/[^a-zA-Z0-9_\/-]/', '', $safeSubdir) ?? 'misc';
+        $safeSubdir = trim($safeSubdir, '/') ?: 'misc';
+
+        $privateBase = $root . 'application/cache/ppdb_private';
+        if (!is_dir($privateBase) && @mkdir($privateBase, 0775, true)) {
+            @file_put_contents($privateBase . '/.htaccess', "<IfModule authz_core_module>\n    Require all denied\n</IfModule>\n<IfModule !authz_core_module>\n    Deny from all\n</IfModule>\n");
+        }
+
+        $relativeDir = 'application/cache/ppdb_private/' . $tenant . '/' . $safeSubdir . '/' . date('Ym');
+        $absoluteDir = $root . $relativeDir;
+        if (!is_dir($absoluteDir) && !@mkdir($absoluteDir, 0775, true) && !is_dir($absoluteDir)) {
             throw new Public_exception('Folder penyimpanan berkas tidak tersedia.', 500, 'UPLOAD_FAILED');
         }
-        $name = bin2hex(random_bytes(20)) . '.' . $extension;
-        if (!@move_uploaded_file($tmp, $absoluteDir . '/' . $name)) {
+        $name = bin2hex(random_bytes(20)) . '.' . $extension . '.php';
+        $destination = $absoluteDir . '/' . $name;
+        $rawContents = @file_get_contents($tmp);
+        if ($rawContents === false || @file_put_contents($destination, self::PRIVATE_GUARD . $rawContents, LOCK_EX) === false) {
             throw new Public_exception('Berkas gagal disimpan.', 500, 'UPLOAD_FAILED');
         }
-        @chmod($absoluteDir . '/' . $name, 0644);
+        @chmod($destination, 0640);
         return [
             'path_file' => $relativeDir . '/' . $name,
             'nama_file' => mb_substr(trim(strip_tags(basename((string)($file['name'] ?? 'berkas')))), 0, 255),
             'ukuran_kb' => max(1, (int)ceil($size / 1024)),
             'mime' => $mime,
         ];
+    }
+
+    /** Resolve PPDB private or legacy uploads path with strict tenant isolation. */
+    public function resolvePpdbPath(?string $relative): string
+    {
+        $relative = str_replace('\\', '/', trim((string)$relative));
+        if ($relative === '' || strpos($relative, "\0") !== false || strpos($relative, '..') !== false || $relative[0] === '/') {
+            throw new Public_exception('Path berkas tidak valid.', 404, 'NOT_FOUND');
+        }
+
+        $root = defined('FCPATH') ? rtrim(FCPATH, DIRECTORY_SEPARATOR) . DIRECTORY_SEPARATOR : dirname(__DIR__, 2) . DIRECTORY_SEPARATOR;
+        $tenant = defined('NOS_TENANT_CODE') ? preg_replace('/[^a-zA-Z0-9_-]/', '', NOS_TENANT_CODE) : 'default';
+        $tenant = $tenant ?: 'default';
+
+        $absolute = realpath($root . $relative);
+        if ($absolute === false || !is_file($absolute)) {
+            throw new Public_exception('Berkas tidak ditemukan.', 404, 'NOT_FOUND');
+        }
+
+        $tenantRoots = [
+            realpath($root . 'application/cache/ppdb_private/' . $tenant),
+            realpath($root . 'storage/tenants/' . $tenant . '/ppdb'),
+            realpath($root . 'uploads/tenants/' . $tenant),
+            realpath($root . 'uploads/ppdb/tenants/' . $tenant),
+        ];
+        foreach ($tenantRoots as $allowedRoot) {
+            if ($allowedRoot !== false && strpos($absolute, $allowedRoot . DIRECTORY_SEPARATOR) === 0) {
+                return $absolute;
+            }
+        }
+
+        // Legacy non-tenant-prefixed uploads/ppdb/* compatibility (never allow cross-tenant uploads/ppdb/tenants/<other>)
+        if (strpos($relative, 'uploads/ppdb/tenants/') !== 0) {
+            $legacyPpdbRoot = realpath($root . 'uploads/ppdb');
+            if ($legacyPpdbRoot !== false && strpos($absolute, $legacyPpdbRoot . DIRECTORY_SEPARATOR) === 0) {
+                return $absolute;
+            }
+        }
+
+        throw new Public_exception('Akses berkas ditolak.', 403, 'FORBIDDEN');
+    }
+
+    public function isGuardedFile(string $absolutePath): bool
+    {
+        $handle = @fopen($absolutePath, 'rb');
+        if (!$handle) return false;
+        $prefix = fread($handle, strlen(self::PRIVATE_GUARD));
+        fclose($handle);
+        return $prefix === self::PRIVATE_GUARD;
+    }
+
+    public function detectMimeType(string $absolutePath): string
+    {
+        $offset = $this->isGuardedFile($absolutePath) ? strlen(self::PRIVATE_GUARD) : 0;
+        $handle = @fopen($absolutePath, 'rb');
+        if (!$handle) return 'application/octet-stream';
+        if ($offset > 0) fseek($handle, $offset);
+        $sample = fread($handle, 8192);
+        fclose($handle);
+        $finfo = function_exists('finfo_open') ? finfo_open(FILEINFO_MIME_TYPE) : false;
+        $mime = $finfo && is_string($sample) ? (string)finfo_buffer($finfo, $sample) : 'application/octet-stream';
+        if ($finfo) finfo_close($finfo);
+        return $mime !== '' ? $mime : 'application/octet-stream';
+    }
+
+    public function readGuardedFile(string $absolutePath): string
+    {
+        $contents = (string)file_get_contents($absolutePath);
+        return $this->isGuardedFile($absolutePath) ? substr($contents, strlen(self::PRIVATE_GUARD)) : $contents;
+    }
+
+    public function displayFilename(string $absolutePath): string
+    {
+        $name = basename($absolutePath);
+        if ($this->isGuardedFile($absolutePath) && substr($name, -4) === '.php') {
+            return substr($name, 0, -4);
+        }
+        return $name;
     }
 }

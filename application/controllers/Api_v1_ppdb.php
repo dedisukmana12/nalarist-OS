@@ -214,6 +214,9 @@ class Api_v1_ppdb extends CI_Controller
         if (!$before) {
             $this->sendError(404, 'NOT_FOUND', 'Calon pendaftar tidak ditemukan.');
         }
+        if (!empty($before->id_siswa_migrasi)) {
+            $this->sendError(409, 'ALREADY_PROMOTED', 'Pendaftar sudah resmi menjadi peserta didik; status pembayaran tidak dapat diubah.');
+        }
         $approve = $aksi === 'setuju';
         $res = $this->ppdb->verifikasiBayarPeserta($pesertaId, $approve);
         $this->ppdb_auth->audit('ppdb_payment_verify', 'ppdb_peserta', $pesertaId, [
@@ -266,6 +269,9 @@ class Api_v1_ppdb extends CI_Controller
         $before = $this->ppdb->getPesertaById($pesertaId);
         if (!$before) {
             $this->sendError(404, 'NOT_FOUND', 'Calon pendaftar tidak ditemukan.');
+        }
+        if (!empty($before->id_siswa_migrasi)) {
+            $this->sendError(409, 'ALREADY_PROMOTED', 'Pendaftar sudah resmi menjadi peserta didik; status pembayaran tidak dapat diubah.');
         }
         if (!empty($before->id_siswa_migrasi)) {
             $this->sendError(409, 'ALREADY_PROMOTED', 'Pendaftar sudah resmi menjadi peserta didik; status seleksi tidak dapat diubah.');
@@ -405,9 +411,12 @@ class Api_v1_ppdb extends CI_Controller
         $note = trim((string)($in['catatan'] ?? ''));
 
         $user = $this->requirePpdbPerm('ppdb.matriculation.execute');
+        $p = $this->periode();
         $res = $this->ppdb_gov->batchPromote($pesertaIds, $classIds, $mode, (int)$user->id, [
             'confirm_promotion' => $confirm,
             'note' => $note,
+            'id_tp' => $p['id_tp'],
+            'actor_user' => $user,
         ]);
 
         if (empty($res['ok'])) {

@@ -159,6 +159,17 @@ class Api_v1_cbt extends CI_Controller
         $this->respond(function () use ($user) { return $this->cbt_service->banks($user, trim((string)$this->input->get('q', true))); });
     }
 
+    public function tpOptions()
+    {
+        $user = $this->requireAuth(); $this->requireTeach();
+        $idMapel = max(0, (int)$this->input->get('id_mapel'));
+        $this->respond(function () use ($idMapel) {
+            $period = $this->cbt_auth->period();
+            $this->load->library('Cbt_rapor_bridge', null, 'cbt_rapor_bridge');
+            return $this->cbt_rapor_bridge->getTpOptions((int)$period['id_tp'], (int)$period['id_smt'], $idMapel);
+        });
+    }
+
     public function saveBank()
     {
         $user = $this->requireAuth(); $this->requireTeach(); $this->requirePost();

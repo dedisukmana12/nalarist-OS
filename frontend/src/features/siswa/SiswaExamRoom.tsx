@@ -4,6 +4,7 @@ import { useParams } from 'react-router-dom'
 import { AlertTriangle, BookmarkCheck, CheckCircle2, Clock3, Flag, Save, ShieldAlert } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card } from '../../components/ui/ui'
+import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { SafeHtmlMath } from '../cbt/SafeHtmlMath'
 import { PortalError, PortalLoading } from '../portal/PortalUi'
 import type { ExamAnswer, ExamPackage } from './types'
@@ -33,6 +34,7 @@ export function SiswaExamRoom() {
   const [saveError, setSaveError] = useState('')
   const [lastSaved, setLastSaved] = useState<string | null>(null)
   const [finishing, setFinishing] = useState(false)
+  const [confirmFinishOpen, setConfirmFinishOpen] = useState(false)
   const [result, setResult] = useState<FinishResponse | null>(null)
   const dirty = useRef(new Map<string, number>())
   const versions = useRef<Record<string, number>>({})
@@ -152,9 +154,16 @@ export function SiswaExamRoom() {
   if (result) return <div className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--bg)] p-4"><Card className="mx-auto mt-16 max-w-xl p-6 text-center"><CheckCircle2 className="mx-auto mb-3 text-emerald-500" size={46} /><h1 className="text-xl font-extrabold">Ujian Telah Selesai</h1><p className="mt-2 text-sm text-[var(--muted)]">Jawaban dan skor objektif telah diproses secara transaksional di server.</p>{result.hasil_tampil && result.nilai ? <div className="my-6 rounded-2xl bg-teal-nos/10 p-5"><div className="text-xs font-bold text-teal-nos">NILAI TOTAL</div><div className="text-5xl font-extrabold text-teal-nos">{result.nilai.total}</div><div className="mt-3 grid grid-cols-2 gap-2 text-xs text-[var(--muted)] sm:grid-cols-4"><span>PG {result.nilai.pg_nilai}</span><span>Kompleks {result.nilai.kompleks_nilai}</span><span>Jodoh {result.nilai.jodohkan_nilai}</span><span>Isian {result.nilai.isian_nilai}</span><span className="col-span-2 sm:col-span-4">Esai {result.nilai.essai_nilai}</span></div></div> : <Badge tone="neutral" className="my-6">Hasil belum ditampilkan oleh pengawas</Badge>}<Button onClick={() => { window.location.href = '/app/siswa/ujian' }}>Kembali ke Ruang Ujian</Button></Card></div>
 
   const timer = `${String(Math.floor(remaining / 60)).padStart(2, '0')}:${String(remaining % 60).padStart(2, '0')}`
+  const isItemAnswered = (id: string) => {
+    const val = answers[id]
+    return val !== undefined && val !== '' && !(Array.isArray(val) && val.length === 0) && !(typeof val === 'object' && !Array.isArray(val) && Object.keys(val as object).length === 0)
+  }
+  const answeredCount = pkg.items.filter((item) => isItemAnswered(item.id_soal_siswa)).length
+  const unansweredCount = pkg.items.length - answeredCount
+  const doubtCount = pkg.items.filter((item) => Boolean(doubt[item.id_soal_siswa])).length
   return (
     <div className="fixed inset-0 z-[100] overflow-y-auto bg-[var(--bg)]">
-      <header className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-sm"><div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2"><div className="min-w-0 flex-1"><div className="truncate text-sm font-extrabold">Ujian CBT #{pkg.id_jadwal}</div><div className="text-[11px] text-[var(--muted)]">Mode fokus • navigasi soal lokal • autosave aktif</div></div><div className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-extrabold ${remaining < 300 ? 'bg-red-600 text-white' : 'bg-teal-nos/10 text-teal-nos'}`}><Clock3 size={16} /> {timer}</div><Button size="sm" variant="outline" onClick={() => void saveAnswers(true)} disabled={saving}><Save size={14} /> {saving ? 'Menyimpan…' : 'Simpan'}</Button><Button size="sm" variant="danger" onClick={() => void finishExam()} disabled={finishing}>{finishing ? 'Memproses…' : 'Selesai'}</Button></div></header>
+      <header className="sticky top-0 z-10 border-b border-[var(--border)] bg-[var(--surface)] px-3 py-2.5 shadow-sm"><div className="mx-auto flex max-w-7xl flex-wrap items-center gap-2"><div className="min-w-0 flex-1"><div className="truncate text-sm font-extrabold">Ujian CBT #{pkg.id_jadwal}</div><div className="text-[11px] text-[var(--muted)]">Mode fokus • navigasi soal lokal • autosave aktif</div></div><div className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-extrabold ${remaining < 300 ? 'bg-red-600 text-white' : 'bg-teal-nos/10 text-teal-nos'}`}><Clock3 size={16} /> {timer}</div><Button size="sm" variant="outline" onClick={() => void saveAnswers(true)} disabled={saving}><Save size={14} /> {saving ? 'Menyimpan…' : 'Simpan'}</Button><Button size="sm" variant="danger" onClick={() => setConfirmFinishOpen(true)} disabled={finishing}>{finishing ? 'Memproses…' : 'Selesai'}</Button></div></header>
       <div className="mx-auto grid max-w-7xl gap-4 p-3 lg:grid-cols-[1fr_280px]">
         <Card className="self-start p-4 sm:p-6">
           {question && <><div className="mb-3 flex flex-wrap items-center gap-2"><Badge tone="info">Soal {current + 1} dari {pkg.items.length}</Badge><Badge tone="neutral">{typeLabels[question.jenis_soal]}</Badge>{doubt[question.id_soal_siswa] && <Badge tone="warning">Ragu-ragu</Badge>}</div><SafeHtmlMath html={question.soal} className="text-sm leading-relaxed sm:text-base" />{question.file_url && question.tipe_file?.startsWith('image/') && <img src={question.file_url} alt="Lampiran soal" className="my-3 max-h-80 rounded-lg border border-[var(--border)] object-contain" />}
@@ -170,6 +179,28 @@ export function SiswaExamRoom() {
         <Card className="self-start p-4"><div className="mb-3 flex items-center gap-2 text-sm font-bold"><BookmarkCheck size={16} /> Nomor Soal</div><div className="grid grid-cols-6 gap-1.5 lg:grid-cols-5">{pkg.items.map((item, index) => { const answered = answers[item.id_soal_siswa] !== undefined && answers[item.id_soal_siswa] !== '' && !(Array.isArray(answers[item.id_soal_siswa]) && (answers[item.id_soal_siswa] as unknown[]).length === 0) && !(typeof answers[item.id_soal_siswa] === 'object' && !Array.isArray(answers[item.id_soal_siswa]) && Object.keys(answers[item.id_soal_siswa] as object).length === 0); return <button key={item.id_soal_siswa} onClick={() => setCurrent(index)} className={`relative h-9 rounded-lg border text-xs font-bold ${index === current ? 'border-teal-nos bg-teal-nos text-white' : answered ? 'border-emerald-400 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'border-[var(--border)]'}`}>{index + 1}{doubt[item.id_soal_siswa] && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-amber-400" />}</button> })}</div><div className="mt-4 space-y-1.5 text-[11px] text-[var(--muted)]"><div className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-teal-nos" /> Soal aktif</div><div className="flex items-center gap-2"><span className="h-3 w-3 rounded bg-emerald-400/30" /> Sudah dijawab</div><div className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Ragu-ragu</div></div>{saveError && <div className="mt-3 flex gap-2 rounded-lg bg-red-500/10 p-2 text-xs font-semibold text-red-600"><AlertTriangle size={14} className="shrink-0" /> {saveError}</div>}<div className="mt-3 text-[11px] text-[var(--muted)]">{lastSaved ? `Tersimpan ${lastSaved}` : 'Jawaban dicadang di perangkat.'}</div></Card>
       </div>
       <div className="mx-auto max-w-7xl px-3 pb-6 text-[11px] text-[var(--muted)]"><ShieldAlert className="mr-1 inline" size={12} /> Jangan menutup atau berpindah dari halaman ujian. Peristiwa keluar fokus dilaporkan kepada proktor.</div>
+      <ConfirmDialog
+        open={confirmFinishOpen}
+        onClose={() => setConfirmFinishOpen(false)}
+        onConfirm={() => { setConfirmFinishOpen(false); void finishExam() }}
+        title="Kumpulkan Jawaban Ujian?"
+        description="Setelah dikumpulkan, jawaban dikunci di server dan tidak dapat diubah kembali."
+        confirmLabel="Ya, Kumpulkan Ujian"
+        cancelLabel="Periksa Kembali"
+        variant="danger"
+        loading={finishing}
+      >
+        <div className="grid grid-cols-3 gap-2 rounded-xl border border-[var(--border)] bg-[var(--bg)] p-3 text-center text-xs">
+          <div><div className="text-lg font-extrabold text-emerald-600">{answeredCount}</div><div className="text-[var(--muted)]">Terjawab</div></div>
+          <div><div className={`text-lg font-extrabold ${unansweredCount > 0 ? 'text-red-600' : 'text-[var(--muted)]'}`}>{unansweredCount}</div><div className="text-[var(--muted)]">Kosong</div></div>
+          <div><div className={`text-lg font-extrabold ${doubtCount > 0 ? 'text-amber-600' : 'text-[var(--muted)]'}`}>{doubtCount}</div><div className="text-[var(--muted)]">Ragu-ragu</div></div>
+        </div>
+        {(unansweredCount > 0 || doubtCount > 0) && (
+          <p className="rounded-lg bg-amber-500/10 p-2.5 text-xs font-semibold text-amber-700 dark:text-amber-300">
+            Perhatian: masih ada {unansweredCount} soal belum dijawab dan {doubtCount} soal ditandai ragu-ragu.
+          </p>
+        )}
+      </ConfirmDialog>
     </div>
   )
 }

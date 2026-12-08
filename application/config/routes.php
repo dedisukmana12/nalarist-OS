@@ -55,7 +55,10 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 $__nos_host = strtolower(preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? '')));
 $__nos_owner_domain = defined('NOS_OWNER_DOMAIN') ? strtolower((string)NOS_OWNER_DOMAIN) : '';
-$__nos_platform_hosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', defined('NOS_PLATFORM_HOSTS') ? (string)NOS_PLATFORM_HOSTS : 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org')))));
+$__nos_raw_platform_hosts = defined('NOS_PLATFORM_HOSTS') && trim((string)NOS_PLATFORM_HOSTS) !== ''
+    ? (string)NOS_PLATFORM_HOSTS
+    : (defined('NOS_LANDING_DOMAIN') ? (string)NOS_LANDING_DOMAIN : '');
+$__nos_platform_hosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $__nos_raw_platform_hosts)))));
 $route['default_controller'] = in_array($__nos_host, $__nos_platform_hosts, true)
     ? 'appspa/platformRoot'
     : (($__nos_owner_domain !== '' && $__nos_host === $__nos_owner_domain) ? 'appspa/saasownerRedirect' : 'auth');
@@ -127,25 +130,27 @@ $route['landing'] = 'appspa/publicRedirect/landing';
 
 // Route legacy AdminLTE pages to their corresponding React SPA modules.
 $__nos_legacy_module_routes = [
-    'dashboard' => ['dashboard'],
-    'master' => ['datatp', 'datajurusan', 'datamapel', 'dataekstra', 'datakelas', 'dataguru', 'datasiswa', 'bukuinduk'],
-    'sdm' => ['sdm'],
+    'dashboard' => ['dashboard', 'compare', 'guruview', 'pengumuman'],
+    'master' => ['datatp', 'datatahun', 'datajurusan', 'jurusanmapel', 'datamapel', 'dataekstra', 'datakelas', 'dataguru', 'datasiswa', 'profilsiswa', 'bukuinduk'],
+    'sdm' => ['sdm', 'sdmgtk'],
     'presensi' => ['presensi', 'absensi', 'walenter'],
-    'elearning' => ['elearning', 'kelasjadwal', 'kelasmateri', 'kelastugas', 'kelasnilai', 'kelascatatan', 'kelasabsensiharian', 'kelasabsensibulanan', 'kelasstatus'],
-    'kurikulum' => ['kurikulum', 'perangkatajar'],
-    'cbt' => ['cbtjenis', 'cbtruang', 'cbtsesi', 'cbtsesisiswa', 'cbtnomorpeserta', 'cbtbanksoal', 'cbtjadwal', 'cbtalokasi', 'cbtpengawas', 'cbttoken', 'cbtstatus', 'cbtcetak', 'cbtnilai', 'cbtanalisis', 'cbtrekap'],
-    'rapor' => ['rapor', 'cetakrapor'],
-    'keuangan' => ['keuangan', 'pembayaran'],
+    'elearning' => ['elearning', 'kelasjadwal', 'kelasmateri', 'kelasmaterijadwal', 'kelastugas', 'kelasnilai', 'kelascatatan', 'kelasabsensiharian', 'kelasabsensibulanan', 'kelasstatus', 'jadwalgenerator', 'siswakarya'],
+    'kurikulum' => ['kurikulum', 'perangkatajar', 'gurukarya'],
+    'cbt' => ['cbtjenis', 'cbtruang', 'cbtsesi', 'cbtsesisiswa', 'cbtnomorpeserta', 'cbtbanksoal', 'cbtjadwal', 'cbtalokasi', 'cbtpengawas', 'cbttoken', 'cbtstatus', 'cbtcetak', 'cbtnilai', 'cbtanalisis', 'cbtrekap', 'hasilujian'],
+    'rapor' => ['rapor', 'cetakrapor', 'bukurapor', 'rapormerdeka', 'rdmexport', 'walicatatan', 'walisiswa', 'walistruktur'],
+    'keuangan' => ['keuangan', 'pembayaran', 'kaskelas'],
+    'keuangan-institusi' => ['keuanganinstitusi'],
     'ai-studio' => ['aistudio', 'aichat', 'aiknowledge', 'aigenerator'],
-    'bk' => ['bk'],
+    'bk' => ['bk', 'kedisiplinan'],
     'kesiswaan' => ['kesiswaan'],
     'perpustakaan' => ['perpustakaan'],
     'sarpras' => ['sarpras'],
-    'humas' => ['humas'],
-    'operasional' => ['operasional', 'persuratan', 'tahfidz', 'uks', 'akreditasi'],
+    'humas' => ['humas', 'komunikasi'],
+    'operasional' => ['operasional', 'persuratan', 'tahfidz', 'uks', 'akreditasi', 'layananpenunjang'],
     'webprofile' => ['webprofile'],
-    'users' => ['useradmin', 'userguru', 'usersiswa', 'users'],
+    'users' => ['useradmin', 'userguru', 'usersiswa', 'userorangtua', 'useralumni', 'dataalumni', 'users'],
     'pengaturan' => ['settings', 'pengaturan', 'dbmanager', 'dbclear', 'update'],
+    'eksekutif' => ['intervensibelajar'],
 ];
 foreach ($__nos_legacy_module_routes as $__module => $__controllers) {
     foreach ($__controllers as $__controller) {
@@ -154,18 +159,30 @@ foreach ($__nos_legacy_module_routes as $__module => $__controllers) {
     }
 }
 
-// Retire insecure legacy public write endpoints without touching legacy controllers.
+// Retire insecure legacy public write endpoints and unauthenticated installer without touching legacy controllers.
+$route['install'] = 'api_v1_public/legacyBlocked';
+$route['install/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['welcome'] = 'api_v1_public/legacyBlocked';
+$route['welcome/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['cbt_v2'] = 'api_v1_public/legacyBlocked';
+$route['cbt_v2/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/proses_daftar'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/login_portal'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/upload_berkas'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/upload_bukti_bayar'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/putusan_seleksi'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/matrikulasi_siswa'] = 'api_v1_public/legacyBlocked';
+$route['ppdb/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['alumni/request_otp'] = 'api_v1_public/legacyBlocked';
 $route['alumni/verify_otp'] = 'api_v1_public/legacyBlocked';
 $route['alumni/post_forum'] = 'api_v1_public/legacyBlocked';
 $route['alumni/kirim_komentar'] = 'api_v1_public/legacyBlocked';
 $route['alumni/suka_post'] = 'api_v1_public/legacyBlocked';
 $route['alumni/submit_rsvp'] = 'api_v1_public/legacyBlocked';
+$route['alumni/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
+$route['landing/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['portal/(.+)'] = 'api_v1_public/legacyBlocked';
 
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';
@@ -430,6 +447,7 @@ $route['api/v1/public/ppdb/login'] = 'api_v1_public/ppdbLogin';
 $route['api/v1/public/ppdb/status'] = 'api_v1_public/ppdbStatus';
 $route['api/v1/public/ppdb/berkas'] = 'api_v1_public/ppdbUploadDocument';
 $route['api/v1/public/ppdb/bukti-bayar'] = 'api_v1_public/ppdbUploadPayment';
+$route['api/v1/public/ppdb/file'] = 'api_v1_public/ppdbFile';
 $route['api/v1/public/ppdb/logout'] = 'api_v1_public/ppdbLogout';
 $route['api/v1/public/ppdb/referral/login'] = 'api_v1_public/ppdbReferralLogin';
 $route['api/v1/public/ppdb/referral/dashboard'] = 'api_v1_public/ppdbReferralDashboard';
@@ -915,6 +933,7 @@ $route['api/v1/mobile/token/unregister'] = 'api_v1_mobile/unregisterToken';
 // Fase 6 endpoints remain byte-for-byte compatible at the route level.
 $route['api/v1/cbt/overview'] = 'api_v1_cbt/overview';
 $route['api/v1/cbt/options'] = 'api_v1_cbt/options';
+$route['api/v1/cbt/tp-options'] = 'api_v1_cbt/tpOptions';
 $route['api/v1/cbt/token'] = 'api_v1_cbt/token';
 $route['api/v1/cbt/token/refresh'] = 'api_v1_cbt/refreshToken';
 $route['api/v1/cbt/token/settings'] = 'api_v1_cbt/saveTokenSettings';

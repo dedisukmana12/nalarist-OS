@@ -27,14 +27,41 @@ function loadBridgeSecret() {
 }
 
 const BRIDGE_SECRET = loadBridgeSecret();
+const SEND_MIN_INTERVAL_MS = Math.max(0, parseInt(process.env.WA_BRIDGE_SEND_MIN_INTERVAL_MS || '1500', 10) || 1500);
+const SEND_JITTER_MAX_MS = Math.max(0, parseInt(process.env.WA_BRIDGE_SEND_JITTER_MAX_MS || '2000', 10) || 2000);
+const RECONNECT_BASE_MS = 4000;
+const RECONNECT_MAX_MS = 120000;
 const sessions = new Map();
 
 function hasValidBridgeSecret(req) {
-    if (!BRIDGE_SECRET) return true;
+    if (!BRIDGE_SECRET || BRIDGE_SECRET.length < 16) return false;
     const supplied = String(req.headers['x-bridge-secret'] || '');
+    if (!supplied) return false;
     const expectedHash = crypto.createHash('sha256').update(BRIDGE_SECRET).digest();
     const suppliedHash = crypto.createHash('sha256').update(supplied).digest();
-    return crypto.timingSafeEqual(expectedHash, suppliedHash) && supplied.length > 0;
+    return crypto.timingSafeEqual(expectedHash, suppliedHash);
+}
+
+function sleep(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function enqueueTenantSend(session, taskFn) {
+    const run = session.sendQueue.then(async () => {
+        const jitter = SEND_JITTER_MAX_MS > 0 ? crypto.randomInt(0, SEND_JITTER_MAX_MS + 1) : 0;
+        const targetDelay = SEND_MIN_INTERVAL_MS + jitter;
+        const elapsed = Date.now() - session.lastSentAt;
+        if (session.lastSentAt > 0 && elapsed < targetDelay) {
+            await sleep(targetDelay - elapsed);
+        }
+        try {
+            return await taskFn();
+        } finally {
+            session.lastSentAt = Date.now();
+        }
+    });
+    session.sendQueue = run.catch(() => {});
+    return run;
 }
 
 function sanitizeTenant(t) {
@@ -54,6 +81,10 @@ function getSession(tenant) {
             lastError: null,
             isConnecting: false,
             authDir: path.join(BASE_AUTH_DIR, key),
+            sendQueue: Promise.resolve(),
+            lastSentAt: 0,
+            reconnectAttempts: 0,
+            reconnectTimer: null,
         });
     }
     return sessions.get(key);
@@ -103,6 +134,11 @@ async function startWaSocket(tenant) {
                 s.state = 'qr_ready';
             }
             if (connection === 'open') {
+                if (s.reconnectTimer) {
+                    clearTimeout(s.reconnectTimer);
+                    s.reconnectTimer = null;
+                }
+                s.reconnectAttempts = 0;
                 s.qr = null;
                 s.state = 'connected';
                 s.user = s.sock.user || { id: 'Linked Device' };
@@ -115,7 +151,13 @@ async function startWaSocket(tenant) {
                 s.state = 'disconnected';
                 s.lastError = lastDisconnect?.error?.message || 'Koneksi terputus';
                 if (shouldReconnect) {
-                    setTimeout(() => { startWaSocket(s.tenant); }, 4000);
+                    const delayMs = Math.min(RECONNECT_MAX_MS, RECONNECT_BASE_MS * Math.pow(2, s.reconnectAttempts));
+                    s.reconnectAttempts += 1;
+                    if (s.reconnectTimer) clearTimeout(s.reconnectTimer);
+                    s.reconnectTimer = setTimeout(() => {
+                        s.reconnectTimer = null;
+                        startWaSocket(s.tenant);
+                    }, delayMs);
                 }
             }
         });
@@ -143,6 +185,9 @@ function sendJson(res, code, data) {
 }
 
 const server = http.createServer(async (req, res) => {
+    if (!BRIDGE_SECRET || BRIDGE_SECRET.length < 16) {
+        return sendJson(res, 503, { ok: false, error: 'Secret bridge belum dikonfigurasi.' });
+    }
     if (!hasValidBridgeSecret(req)) {
         return sendJson(res, 401, { ok: false, error: 'Secret bridge tidak valid.' });
     }
@@ -174,6 +219,11 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/logout') {
         const body = await readJsonBody(req);
         const s = getSession(body.tenant || queryTenant);
+        if (s.reconnectTimer) {
+            clearTimeout(s.reconnectTimer);
+            s.reconnectTimer = null;
+        }
+        s.reconnectAttempts = 0;
         try { if (s.sock) await s.sock.logout(); } catch (_) {}
         s.sock = null; s.qr = null; s.user = null; s.state = 'idle';
         try {
@@ -199,15 +249,27 @@ const server = http.createServer(async (req, res) => {
         }
         try {
             const jid = rawTo + '@s.whatsapp.net';
-            const result = await s.sock.sendMessage(jid, { text: message });
+            const result = await enqueueTenantSend(s, async () => {
+                if (s.state !== 'connected' || !s.sock) {
+                    const err = new Error(`WhatsApp Mandiri (${s.tenant}) belum tertaut (state: ${s.state}).`);
+                    err.statusCode = 503;
+                    throw err;
+                }
+                return s.sock.sendMessage(jid, { text: message });
+            });
             return sendJson(res, 200, { ok: true, tenant: s.tenant, message_id: result?.key?.id || null });
         } catch (err) {
-            return sendJson(res, 500, { ok: false, error: err?.message || String(err) });
+            const status = err && err.statusCode ? err.statusCode : 500;
+            return sendJson(res, status, { ok: false, error: err?.message || String(err) });
         }
     }
 
     return sendJson(res, 404, { ok: false, error: 'Endpoint tidak ditemukan' });
 });
+
+if (!BRIDGE_SECRET || BRIDGE_SECRET.length < 16) {
+    console.error('[NOS Multi-Tenant WA Bridge] WARNING: NOS_WA_BRIDGE_SECRET is missing or < 16 chars; HTTP operations will fail-closed (503/401).');
+}
 
 server.listen(PORT, HOST, () => {
     console.log(`[NOS Multi-Tenant WA Bridge] Listening on http://${HOST}:${PORT}`);

@@ -177,7 +177,7 @@ class Maintenance_automation_service
 
     protected function backupEncryptionKey(): string
     {
-        $secret=trim((string)(getenv('NOS_BACKUP_ENCRYPTION_KEY')?:getenv('BACKUP_ENCRYPTION_KEY')));
+        $secret=trim((string)(defined('NOS_BACKUP_ENCRYPTION_KEY')?NOS_BACKUP_ENCRYPTION_KEY:(getenv('NOS_BACKUP_ENCRYPTION_KEY')?:(defined('BACKUP_ENCRYPTION_KEY')?BACKUP_ENCRYPTION_KEY:getenv('BACKUP_ENCRYPTION_KEY')))));
         if($secret===''&&is_file(FCPATH.'.env')){
             $contents=file_get_contents(FCPATH.'.env');
             if($contents!==false&&preg_match('/^\s*(?:export\s+)?(?:NOS_BACKUP_ENCRYPTION_KEY|BACKUP_ENCRYPTION_KEY)\s*=\s*(.*?)\s*$/m',$contents,$match)){
@@ -185,6 +185,7 @@ class Maintenance_automation_service
             }
         }
         if($secret===''&&isset($this->ci->config))$secret=trim((string)$this->ci->config->item('encryption_key'));
+        if($secret==='')$secret=trim((string)(defined('NOS_APP_ENCRYPTION_KEY')?NOS_APP_ENCRYPTION_KEY:getenv('NOS_APP_ENCRYPTION_KEY')));
         if($secret==='')throw new RuntimeException('Kunci enkripsi backup belum dikonfigurasi.');
         return hash('sha256',$secret,true);
     }

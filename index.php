@@ -153,22 +153,26 @@ if (is_file(APPPATH . 'core/Saas_bootstrap.php')) {
     require_once APPPATH . 'core/Saas_bootstrap.php';
 }
 
-include 'application/config/database.php';
-$database = $db['default']['database'];
-if ($database == '') {
-    header("Location: installer");
+if (defined('NOS_SAAS_ENABLED') && NOS_SAAS_ENABLED === 'true' && defined('NOS_TENANT_DB') && NOS_TENANT_DB !== '') {
+    require_once BASEPATH . 'core/CodeIgniter.php';
 } else {
-    $data = $db['default'];
-    $mysqli = @new mysqli($data['hostname'], $data['username'], $data['password'], '');
-    $dbname = $data['database'];
-    if (empty (mysqli_fetch_array(mysqli_query($mysqli,"SHOW DATABASES LIKE '$dbname'"))))
-    {
-        $mysqli->close();
+    include 'application/config/database.php';
+    $database = $db['default']['database'];
+    if ($database == '') {
         header("Location: installer");
-    }
-    else
-    {
-        $mysqli->close();
-        require_once BASEPATH . 'core/CodeIgniter.php';
+    } else {
+        $data = $db['default'];
+        $mysqli = @new mysqli($data['hostname'], $data['username'], $data['password'], '');
+        $dbname = $data['database'];
+        if (empty (mysqli_fetch_array(mysqli_query($mysqli,"SHOW DATABASES LIKE '$dbname'"))))
+        {
+            $mysqli->close();
+            header("Location: installer");
+        }
+        else
+        {
+            $mysqli->close();
+            require_once BASEPATH . 'core/CodeIgniter.php';
+        }
     }
 }

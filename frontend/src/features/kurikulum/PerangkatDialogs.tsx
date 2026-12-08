@@ -8,6 +8,7 @@ import { apiFetch, apiUpload } from '../../lib/api-client'
 import { Badge, Button, Dialog, Input, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { FormActions, FormField, QueryError, download, selectClass } from './KurikulumShared'
+import { sanitizeHtml } from '../../lib/sanitize'
 import type { CpBankItem, KurikulumOptions, PerangkatAjar } from './types'
 
 interface PackHelperData {
@@ -214,7 +215,7 @@ export function PerangkatDetailDialog({ open, onClose, id }: { open: boolean; on
   return <Dialog open={open} onClose={onClose} wide title="Detail Perangkat Ajar"><QueryError error={query.error} />{query.data && <div className="space-y-3">
     <div className="flex flex-wrap gap-2"><Badge tone="info">{query.data.jenis.toUpperCase()}</Badge><Badge tone={query.data.status_verifikasi === 'disahkan' ? 'success' : query.data.status_verifikasi === 'revisi' ? 'danger' : 'warning'}>{query.data.status_verifikasi}</Badge><span className="text-xs text-[var(--muted)]">Fase {query.data.fase} • {query.data.nama_mapel} • {query.data.nama_guru}</span></div>
     <h3 className="text-lg font-extrabold">{query.data.judul}</h3>
-    <div className="prose max-w-none text-sm" dangerouslySetInnerHTML={{ __html: query.data.ringkasan || '<p>Belum ada ringkasan.</p>' }} />
+    <div className="prose max-w-none text-sm" dangerouslySetInnerHTML={{ __html: sanitizeHtml(query.data.ringkasan || '<p>Belum ada ringkasan.</p>') }} />
     {query.data.catatan_wakamad && <div className="rounded-lg border border-[var(--border)] p-3 text-sm"><strong>Catatan verifikator:</strong> {query.data.catatan_wakamad}</div>}
     <div className="flex flex-wrap gap-3 text-xs">{query.data.file_path && <a href={`/api/v1/kurikulum/perangkat/file?id=${query.data.id}`} className="inline-flex items-center gap-1 font-semibold text-teal-nos"><ExternalLink size={13} /> Unduh Berkas</a>}<button type="button" onClick={() => download(`/kurikulum/perangkat/export-docx?id=${query.data.id}`)} className="inline-flex cursor-pointer items-center gap-1 font-semibold text-teal-nos"><Download size={13} /> Ekspor DOCX</button></div>
   </div>}</Dialog>

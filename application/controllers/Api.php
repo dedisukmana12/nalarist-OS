@@ -33,7 +33,7 @@ class Api extends CI_Controller
     }
 
     /**
-     * Helper to verify Bearer token from header or input
+     * Helper to verify Bearer token from Authorization header only
      */
     protected function verifyToken()
     {
@@ -41,8 +41,6 @@ class Api extends CI_Controller
         $token = '';
         if ($authHeader && preg_match('/Bearer\s+(.*)$/i', $authHeader, $matches)) {
             $token = trim($matches[1]);
-        } else {
-            $token = trim((string)($this->input->get('token') ?: $this->input->post('token')));
         }
 
         if (empty($token) || strpos($token, '.') === false) {
@@ -57,7 +55,60 @@ class Api extends CI_Controller
         }
 
         $payload = json_decode(base64_decode($payloadB64), true);
-        return is_array($payload) ? $payload : null;
+        if (!is_array($payload) || empty($payload['uid'])) {
+            return null;
+        }
+
+        $currentTenant = defined('NOS_TENANT_CODE') ? (string)NOS_TENANT_CODE : 'default';
+        if (isset($payload['tenant']) && (string)$payload['tenant'] !== $currentTenant) {
+            return null;
+        }
+
+        $now = time();
+        if (isset($payload['exp']) && (int)$payload['exp'] < $now) {
+            return null;
+        }
+        if (!isset($payload['exp']) && isset($payload['time']) && ((int)$payload['time'] + (86400 * 30)) < $now) {
+            return null;
+        }
+
+        $userRow = $this->db->select('id, active')->get_where('users', ['id' => (int)$payload['uid']])->row();
+        if (!$userRow || (int)$userRow->active !== 1) {
+            return null;
+        }
+
+        return $payload;
+    }
+
+    protected function requireMobileAuth(array $allowedRoles = []): ?array
+    {
+        $payload = $this->verifyToken();
+        if (!$payload) {
+            $this->jsonResponse([
+                'status'  => false,
+                'code'    => 401,
+                'message' => 'Autentikasi Bearer token wajib dan harus valid.'
+            ], 401)->_display();
+            exit;
+        }
+        if ($allowedRoles && !in_array((string)($payload['role'] ?? ''), $allowedRoles, true)) {
+            $this->jsonResponse([
+                'status'  => false,
+                'code'    => 403,
+                'message' => 'Akses ditolak untuk peran ini.'
+            ], 403)->_display();
+            exit;
+        }
+        return $payload;
+    }
+
+    protected function legacyRetiredResponse(string $replacement)
+    {
+        return $this->jsonResponse([
+            'status'  => false,
+            'code'    => 410,
+            'message' => 'Endpoint mobile legacy ini telah dinonaktifkan. Gunakan ' . $replacement . '.'
+        ], 410);
     }
 
     /**
@@ -137,12 +188,15 @@ class Api extends CI_Controller
                 $role = 'orangtua';
             }
 
-            // Generate HMAC bearer token
+            // Generate tenant-scoped, time-bounded HMAC bearer token
+            $issuedAt = time();
             $tokenPayload = base64_encode(json_encode([
                 'uid' => (int)$user->id,
                 'username' => $user->username,
                 'role' => $role,
-                'time' => time()
+                'tenant' => defined('NOS_TENANT_CODE') ? (string)NOS_TENANT_CODE : 'default',
+                'time' => $issuedAt,
+                'exp' => $issuedAt + (86400 * 30),
             ]));
             $tokenSignature = hash_hmac('sha256', $tokenPayload, $this->config->item('encryption_key') ?: 'nos_secret');
             $authToken = $tokenPayload . '.' . $tokenSignature;
@@ -222,11 +276,12 @@ class Api extends CI_Controller
      */
     public function device_register()
     {
+        $auth = $this->requireMobileAuth();
         $input = json_decode($this->input->raw_input_stream, true);
-        $userId = (int)($input['user_id'] ?? $this->input->post('user_id', true));
+        $userId = (int)$auth['uid'];
         $deviceToken = trim((string)($input['device_token'] ?? $this->input->post('device_token', true)));
         $deviceType = trim((string)($input['device_type'] ?? $this->input->post('device_type', true) ?? 'android'));
-        $appRole = trim((string)($input['app_role'] ?? $this->input->post('app_role', true) ?? 'siswa'));
+        $appRole = trim((string)($auth['role'] ?? 'siswa'));
 
         if (empty($userId) || empty($deviceToken)) {
             return $this->jsonResponse(['status' => false, 'message' => 'user_id dan device_token wajib diisi.'], 400);
@@ -266,172 +321,17 @@ class Api extends CI_Controller
      */
     public function siswa_dashboard($idSiswa = null)
     {
-        $idSiswa = (int)($idSiswa ?: $this->input->get('id_siswa'));
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_siswa diperlukan.'], 400);
-        }
-
-        $siswa = $this->db->get_where('master_siswa', ['id_siswa' => $idSiswa])->row();
-        if (!$siswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Data siswa tidak ditemukan.'], 404);
-        }
-
-        $today = date('Y-m-d');
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $kelas = $this->db->select('ks.id_kelas, mk.nama_kelas')
-            ->from('kelas_siswa ks')
-            ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
-            ->where(['ks.id_siswa' => $idSiswa, 'ks.id_tp' => $idTp, 'ks.id_smt' => $idSmt])
-            ->get()->row();
-        $idKelas = $kelas ? (int)$kelas->id_kelas : 0;
-
-        $presensi = null;
-        if ($this->db->table_exists('presensi_gerbang')) {
-            $presensi = $this->db->get_where('presensi_gerbang', ['id_siswa' => $idSiswa, 'tanggal' => $today, 'jenis' => 'masuk'])->row();
-        }
-
-        $cbtCount = 0;
-        if ($idKelas > 0 && $this->db->table_exists('cbt_jadwal')) {
-            $jadwals = $this->db->select('j.id_jadwal, b.bank_kelas')
-                ->from('cbt_jadwal j')
-                ->join('cbt_bank_soal b', 'b.id_bank = j.id_bank', 'inner')
-                ->where('j.status', 1)
-                ->where('j.id_tp', $idTp)
-                ->where('j.id_smt', $idSmt)
-                ->get()->result();
-
-            foreach ($jadwals as $j) {
-                if (!empty($j->bank_kelas)) {
-                    $arrKelas = @unserialize($j->bank_kelas);
-                    if (is_array($arrKelas)) {
-                        foreach ($arrKelas as $k) {
-                            if (isset($k['kelas_id']) && (int)$k['kelas_id'] === $idKelas) {
-                                $cbtCount++;
-                                break;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        return $this->jsonResponse([
-            'status' => true,
-            'data' => [
-                'id_siswa'         => (int)$siswa->id_siswa,
-                'nama'             => $siswa->nama,
-                'nis'              => $siswa->nis,
-                'kelas'            => $kelas ? $kelas->nama_kelas : '-',
-                'presensi_hari_ini'=> [
-                    'sudah_masuk'  => !empty($presensi),
-                    'status'       => $presensi ? $presensi->status : 'belum_hadir',
-                    'jam_masuk'    => $presensi ? substr($presensi->waktu, 0, 5) : '-'
-                ],
-                'jadwal_ujian_aktif_count' => $cbtCount
-            ]
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/siswa/dashboard');
     }
 
-    /**
-     * GET /api/siswa/ujian/{id_siswa} or ?id_siswa=X
-     */
     public function siswa_ujian($idSiswa = null)
     {
-        $idSiswa = (int)($idSiswa ?: $this->input->get('id_siswa'));
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_siswa diperlukan.'], 400);
-        }
-
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $kelas = $this->db->get_where('kelas_siswa', ['id_siswa' => $idSiswa, 'id_tp' => $idTp, 'id_smt' => $idSmt])->row();
-        $idKelas = $kelas ? (int)$kelas->id_kelas : 0;
-
-        if ($idKelas === 0 || !$this->db->table_exists('cbt_jadwal')) {
-            return $this->jsonResponse(['status' => true, 'count' => 0, 'data' => []]);
-        }
-
-        $jadwalList = $this->db->select('j.*, b.bank_kode, b.bank_kelas, mm.nama_mapel')
-            ->from('cbt_jadwal j')
-            ->join('cbt_bank_soal b', 'b.id_bank = j.id_bank', 'inner')
-            ->join('master_mapel mm', 'mm.id_mapel = b.bank_mapel_id', 'left')
-            ->where('j.status', 1)
-            ->where('j.id_tp', $idTp)
-            ->where('j.id_smt', $idSmt)
-            ->order_by('j.tgl_mulai', 'ASC')
-            ->get()->result();
-
-        $formatted = [];
-        foreach ($jadwalList as $j) {
-            $isAssigned = false;
-            if (!empty($j->bank_kelas)) {
-                $arrKelas = @unserialize($j->bank_kelas);
-                if (is_array($arrKelas)) {
-                    foreach ($arrKelas as $k) {
-                        if (isset($k['kelas_id']) && (int)$k['kelas_id'] === $idKelas) {
-                            $isAssigned = true;
-                            break;
-                        }
-                    }
-                }
-            }
-
-            if ($isAssigned) {
-                $formatted[] = [
-                    'id_jadwal'     => (int)$j->id_jadwal,
-                    'kode_bank'     => $j->bank_kode,
-                    'mapel'         => $j->nama_mapel ?: 'Ujian Sekolah',
-                    'durasi_menit'  => (int)$j->durasi_ujian,
-                    'token_wajib'   => (int)$j->token === 1,
-                    'tgl_mulai'     => $j->tgl_mulai,
-                    'tgl_selesai'   => $j->tgl_selesai,
-                    'lock_required' => true,
-                    'exam_url'      => base_url('cbt/token/' . $j->id_jadwal)
-                ];
-            }
-        }
-
-        return $this->jsonResponse([
-            'status' => true,
-            'count'  => count($formatted),
-            'data'   => $formatted
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/siswa/cbt');
     }
 
-    /**
-     * POST /api/siswa/log_kiosk
-     */
     public function log_kiosk()
     {
-        $input = json_decode($this->input->raw_input_stream, true);
-        $idSiswa = (int)($input['id_siswa'] ?? $this->input->post('id_siswa', true));
-        $idJadwal = (int)($input['id_jadwal'] ?? $this->input->post('id_jadwal', true));
-        $eventType = trim((string)($input['event'] ?? $this->input->post('event', true) ?? 'kiosk_exit_attempt'));
-        $detail = trim((string)($input['detail'] ?? $this->input->post('detail', true) ?? 'Siswa mencoba keluar dari ExamBrowser'));
-
-        if ($this->db->table_exists('log_ujian')) {
-            $this->db->insert('log_ujian', [
-                'id_log'     => $idSiswa . '0' . $idJadwal . 'kiosk_' . time(),
-                'id_siswa'   => $idSiswa,
-                'id_jadwal'  => $idJadwal,
-                'log_type'   => $eventType,
-                'log_desc'   => $detail,
-                'address'    => $this->input->ip_address(),
-                'device'     => $this->input->user_agent()
-            ]);
-        }
-
-        return $this->jsonResponse([
-            'status'  => true,
-            'message' => 'Log pelanggaran tercatat.'
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/siswa/cbt');
     }
 
     // =========================================================================
@@ -444,10 +344,11 @@ class Api extends CI_Controller
      */
     public function guru_scan_gerbang()
     {
+        $auth = $this->requireMobileAuth(['guru', 'admin']);
         $input = json_decode($this->input->raw_input_stream, true);
         $barcode = trim((string)($input['barcode'] ?? $this->input->post('barcode', true)));
         $jenis = trim((string)($input['jenis'] ?? $this->input->post('jenis', true) ?? 'masuk'));
-        $userId = (int)($input['petugas_user_id'] ?? $this->input->post('petugas_user_id', true));
+        $userId = (int)$auth['uid'];
 
         if (empty($barcode)) {
             return $this->jsonResponse(['status' => false, 'message' => 'Barcode atau QR code wajib dikirim.'], 400);
@@ -499,6 +400,7 @@ class Api extends CI_Controller
      */
     public function guru_radar_kbm($jamKe = null)
     {
+        $this->requireMobileAuth(['guru', 'admin']);
         $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
         $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
         $idTp = $tp ? (int)$tp->id_tp : 7;
@@ -524,6 +426,7 @@ class Api extends CI_Controller
      */
     public function guru_checkin_kbm()
     {
+        $this->requireMobileAuth(['guru', 'admin']);
         $input = json_decode($this->input->raw_input_stream, true);
         $idKelas = (int)($input['id_kelas'] ?? $this->input->post('id_kelas', true));
         $idGuru = (int)($input['id_guru'] ?? $this->input->post('id_guru', true));
@@ -586,6 +489,7 @@ class Api extends CI_Controller
      */
     public function guru_jadwal($idGuru = null)
     {
+        $this->requireMobileAuth(['guru', 'admin']);
         $idGuru = (int)($idGuru ?: $this->input->get('id_guru'));
         if (!$idGuru) {
             return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_guru diperlukan.'], 400);
@@ -639,156 +543,26 @@ class Api extends CI_Controller
      */
     public function orangtua_anak($userId = null)
     {
-        $userId = (int)($userId ?: $this->input->get('user_id'));
-        if (!$userId) {
-            $tokenPayload = $this->verifyToken();
-            if ($tokenPayload && !empty($tokenPayload['uid'])) {
-                $userId = (int)$tokenPayload['uid'];
-            }
-        }
-
-        if (!$userId) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter user_id diperlukan.'], 400);
-        }
-
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $this->load->model('Orangtua_model', 'orangtua');
-        $children = $this->orangtua->getChildrenByUserId($userId, $idTp, $idSmt);
-
-        return $this->jsonResponse([
-            'status' => true,
-            'count'  => count($children),
-            'data'   => $children
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/orangtua/children');
     }
 
-    /**
-     * GET /api/orangtua/kehadiran/{id_siswa}
-     * Attendance history for child (Gate & KBM)
-     */
     public function orangtua_kehadiran($idSiswa = null)
     {
-        $idSiswa = (int)($idSiswa ?: $this->input->get('id_siswa'));
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_siswa diperlukan.'], 400);
-        }
-
-        $this->load->model('Presensi_model', 'presensi');
-        $todayGate = $this->presensi->getChildTodayGateStatus($idSiswa);
-
-        $this->load->model('Orangtua_model', 'orangtua');
-        $logs = $this->orangtua->getChildAttendanceLogs($idSiswa, 30);
-
-        return $this->jsonResponse([
-            'status' => true,
-            'data'   => [
-                'hari_ini' => $todayGate,
-                'riwayat'  => $logs
-            ]
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/orangtua/kehadiran');
     }
 
-    /**
-     * GET /api/orangtua/nilai/{id_siswa}
-     * CBT Scores & Report Card for child
-     */
     public function orangtua_nilai($idSiswa = null)
     {
-        $idSiswa = (int)($idSiswa ?: $this->input->get('id_siswa'));
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_siswa diperlukan.'], 400);
-        }
-
-        $this->load->model('Orangtua_model', 'orangtua');
-        $cbtResults = $this->orangtua->getRecentCbtResults($idSiswa, 20);
-
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $rapor = $this->orangtua->getChildRaporScores($idSiswa, $idTp, $idSmt);
-
-        return $this->jsonResponse([
-            'status' => true,
-            'data'   => [
-                'cbt_terbaru' => $cbtResults,
-                'rapor'       => $rapor
-            ]
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/orangtua/akademik');
     }
 
-    /**
-     * GET /api/orangtua/keuangan/{id_siswa}
-     * Student tuition and finance breakdown
-     */
     public function orangtua_keuangan($idSiswa = null)
     {
-        $idSiswa = (int)($idSiswa ?: $this->input->get('id_siswa'));
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'Parameter id_siswa diperlukan.'], 400);
-        }
-
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $this->load->model('Keuangan_model', 'keu');
-        $fin = $this->keu->getParentFinanceSummary($idSiswa, $idTp, $idSmt);
-
-        return $this->jsonResponse([
-            'status' => true,
-            'data'   => $fin
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/orangtua/keuangan');
     }
 
-    /**
-     * POST /api/orangtua/izin
-     * Submit sickness / permission request by parent
-     */
     public function orangtua_izin()
     {
-        $input = json_decode($this->input->raw_input_stream, true);
-        $idSiswa = (int)($input['id_siswa'] ?? $this->input->post('id_siswa', true));
-        $jenis = trim((string)($input['jenis'] ?? $this->input->post('jenis', true) ?? 'izin'));
-        $keterangan = trim((string)($input['keterangan'] ?? $this->input->post('keterangan', true) ?? ''));
-        $tglMulai = trim((string)($input['tgl_mulai'] ?? $this->input->post('tgl_mulai', true) ?? date('Y-m-d')));
-        $tglSelesai = trim((string)($input['tgl_selesai'] ?? $this->input->post('tgl_selesai', true) ?? $tglMulai));
-
-        if (!$idSiswa) {
-            return $this->jsonResponse(['status' => false, 'message' => 'id_siswa wajib diisi.'], 400);
-        }
-
-        $tp = $this->db->get_where('master_tp', ['active' => 1])->row();
-        $smt = $this->db->get_where('master_smt', ['active' => 1])->row();
-        $idTp = $tp ? (int)$tp->id_tp : 7;
-        $idSmt = $smt ? (int)$smt->id_smt : 1;
-
-        $siswa = $this->db->get_where('master_siswa', ['id_siswa' => $idSiswa])->row();
-        $kelas = $this->db->get_where('kelas_siswa', ['id_siswa' => $idSiswa, 'id_tp' => $idTp, 'id_smt' => $idSmt])->row();
-        $idKelas = $kelas ? (int)$kelas->id_kelas : 0;
-
-        $this->db->insert('presensi_izin_ortu', [
-            'id_tp'           => $idTp,
-            'id_smt'          => $idSmt,
-            'id_siswa'        => $idSiswa,
-            'id_kelas'        => $idKelas,
-            'jenis'           => in_array($jenis, ['sakit', 'izin']) ? $jenis : 'izin',
-            'alasan'          => $keterangan,
-            'tanggal_mulai'   => $tglMulai,
-            'tanggal_selesai' => $tglSelesai,
-            'status'          => 'pending',
-            'created_at'      => date('Y-m-d H:i:s')
-        ]);
-
-        return $this->jsonResponse([
-            'status'  => true,
-            'message' => 'Pengajuan izin berhasil dikirim ke pihak madrasah.'
-        ]);
+        return $this->legacyRetiredResponse('/api/v1/orangtua/izin');
     }
 }

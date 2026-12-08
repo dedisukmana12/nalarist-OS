@@ -27,8 +27,8 @@ const CYCLE_GROUPS: CycleGroupDef[] = [
   {
     key: 'awal-tahun',
     title: 'Fondasi & Awal Tahun Ajaran',
-    subtitle: 'Data master, akun RBAC, & CMS publik (pengaturan lembaga di ⚙️)',
-    paths: ['/master', '/users', '/webprofile'],
+    subtitle: 'Data master, PPDB, referral, akun RBAC, & CMS publik (pengaturan lembaga di ⚙️)',
+    paths: ['/master', '/users', '/ppdb', '/referral-saya', '/webprofile'],
   },
 ]
 

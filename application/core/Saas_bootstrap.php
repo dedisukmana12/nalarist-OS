@@ -33,7 +33,9 @@
 
     $host = isset($_SERVER['HTTP_HOST']) ? strtolower(trim(explode(':', $_SERVER['HTTP_HOST'])[0])) : '';
     $isOwnerHost = defined('NOS_OWNER_DOMAIN') && $host !== '' && $host === strtolower(NOS_OWNER_DOMAIN);
-    $rawPlatformHosts = defined('NOS_PLATFORM_HOSTS') ? NOS_PLATFORM_HOSTS : 'nalarist-os.duckdns.org,www.nalarist-os.duckdns.org';
+    $rawPlatformHosts = defined('NOS_PLATFORM_HOSTS') && trim((string)NOS_PLATFORM_HOSTS) !== ''
+        ? (string)NOS_PLATFORM_HOSTS
+        : (defined('NOS_LANDING_DOMAIN') ? (string)NOS_LANDING_DOMAIN : '');
     $platformHosts = array_values(array_filter(array_map('strtolower', array_map('trim', explode(',', $rawPlatformHosts)))));
 
     $tenantCode   = defined('NOS_FALLBACK_TENANT_CODE') ? NOS_FALLBACK_TENANT_CODE : 'mabojongjati';
@@ -51,79 +53,139 @@
         $tenantCode = 'platform';
         $tenantDb   = $masterDb;
         $tenantName = 'Nalarist OS Platform';
-    } elseif ($saasOn && PHP_SAPI !== 'cli' && !function_exists('mysqli_connect')) {
-        http_response_code(503);
-        echo 'Layanan tenant sementara tidak tersedia.';
-        exit;
-    } elseif ($saasOn && $host !== '' && PHP_SAPI !== 'cli' && function_exists('mysqli_connect')) {
-        $mysqli = @mysqli_connect($dbHost, $dbUser, $dbPass, $masterDb);
-        if (!$mysqli) {
-            http_response_code(503);
-            echo 'Layanan tenant sementara tidak tersedia.';
-            exit;
-        }
-        $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json, p.module_flags_json, t.module_overrides_json
-            FROM saas_domains d
-            JOIN saas_tenants t ON t.id = d.tenant_id
-            LEFT JOIN saas_packages p ON p.id = t.package_id
-            WHERE d.domain = ? LIMIT 1");
-        if (!$stmt) {
-            mysqli_close($mysqli);
-            http_response_code(503);
-            echo 'Layanan tenant sementara tidak tersedia.';
-            exit;
-        }
-        mysqli_stmt_bind_param($stmt, 's', $host);
-        if (!mysqli_stmt_execute($stmt)) {
-            mysqli_stmt_close($stmt);
-            mysqli_close($mysqli);
-            http_response_code(503);
-            echo 'Layanan tenant sementara tidak tersedia.';
-            exit;
-        }
-        mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat, $cPkgModFlags, $cTenantModOv);
-        if (mysqli_stmt_fetch($stmt)) {
-            $tenantCode   = $cKode;
-            $tenantName   = $cNama;
-            $tenantDb     = $cDb;
-            $tenantStatus = $cStatus;
-            $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
+    } elseif ($saasOn && $host !== '' && PHP_SAPI !== 'cli') {
+        $domainCacheDir = $root . '/application/cache/domains';
+        $cacheFile = $domainCacheDir . '/' . hash('sha256', $host) . '.json';
+        $cacheTtl = 60;
+        $cacheHit = false;
 
-            $allModKeys = ['master','users','settings','sdm','elearning','presensi','bk','kesiswaan','perpustakaan','sarpras','humas','operasional','kurikulum','cbt','rapor','ai_studio','keuangan','keuangan_institusi','webprofile','eksekutif','intelligence_prompt'];
-            $mergedMods = array_fill_keys($allModKeys, true);
-            // Plug & Play Add-Ons default to OFF unless explicitly enabled in package or tenant overrides
-            $mergedMods['intelligence_prompt'] = false;
-            $pkgModDec = is_string($cPkgModFlags) && $cPkgModFlags !== '' ? json_decode($cPkgModFlags, true) : null;
-            if (is_array($pkgModDec)) {
-                foreach ($pkgModDec as $mk => $mv) {
-                    if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
+        if (is_file($cacheFile)) {
+            $mtime = @filemtime($cacheFile);
+            if ($mtime !== false && (time() - $mtime) < $cacheTtl) {
+                $rawCache = @file_get_contents($cacheFile);
+                $cached = is_string($rawCache) ? json_decode($rawCache, true) : null;
+                if (
+                    is_array($cached)
+                    && !empty($cached['tenant_code'])
+                    && !empty($cached['tenant_db'])
+                    && !empty($cached['features_json'])
+                    && isset($cached['cached_at'])
+                    && (time() - (int)$cached['cached_at']) < $cacheTtl
+                    && !in_array((string)($cached['tenant_status'] ?? ''), ['suspended', 'expired', 'soft_readonly'], true)
+                ) {
+                    $tenantCode   = (string)$cached['tenant_code'];
+                    $tenantName   = (string)($cached['tenant_name'] ?? $tenantName);
+                    $tenantDb     = (string)$cached['tenant_db'];
+                    $tenantStatus = (string)($cached['tenant_status'] ?? 'active');
+                    $maxSiswa     = (int)($cached['max_siswa'] ?? $maxSiswa);
+                    $featuresJson = (string)$cached['features_json'];
+                    $cacheHit     = true;
                 }
             }
-            $tenOvDec = is_string($cTenantModOv) && $cTenantModOv !== '' ? json_decode($cTenantModOv, true) : null;
-            if (is_array($tenOvDec)) {
-                foreach ($tenOvDec as $mk => $mv) {
-                    if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
-                }
+        }
+
+        if (!$cacheHit) {
+            if (!function_exists('mysqli_connect')) {
+                http_response_code(503);
+                echo 'Layanan tenant sementara tidak tersedia.';
+                exit;
             }
-            // Core Always-ON
-            $mergedMods['master'] = true;
-            $mergedMods['users'] = true;
-            $mergedMods['settings'] = true;
-            // Legacy feature aliases for Api_v1 controllers
-            $mergedMods['ai'] = $mergedMods['ai_studio'];
-            $mergedMods['osis'] = $mergedMods['kesiswaan'];
-            $mergedMods['wakamad'] = $mergedMods['webprofile'];
-            $mergedMods['akademik'] = ($mergedMods['kurikulum'] || $mergedMods['operasional'] || $mergedMods['master']);
-            $featuresJson = json_encode($mergedMods, JSON_UNESCAPED_UNICODE) ?: ($cFeat ?: $featuresJson);
-        } else {
+            $mysqli = @mysqli_connect($dbHost, $dbUser, $dbPass, $masterDb);
+            if (!$mysqli) {
+                http_response_code(503);
+                echo 'Layanan tenant sementara tidak tersedia.';
+                exit;
+            }
+            $stmt = mysqli_prepare($mysqli, "SELECT t.kode_tenant, t.nama_sekolah, t.db_name, t.status, t.max_siswa_override, p.max_siswa, p.features_json, p.module_flags_json, t.module_overrides_json
+                FROM saas_domains d
+                JOIN saas_tenants t ON t.id = d.tenant_id
+                LEFT JOIN saas_packages p ON p.id = t.package_id
+                WHERE d.domain = ? LIMIT 1");
+            if (!$stmt) {
+                mysqli_close($mysqli);
+                http_response_code(503);
+                echo 'Layanan tenant sementara tidak tersedia.';
+                exit;
+            }
+            mysqli_stmt_bind_param($stmt, 's', $host);
+            if (!mysqli_stmt_execute($stmt)) {
+                mysqli_stmt_close($stmt);
+                mysqli_close($mysqli);
+                http_response_code(503);
+                echo 'Layanan tenant sementara tidak tersedia.';
+                exit;
+            }
+            mysqli_stmt_bind_result($stmt, $cKode, $cNama, $cDb, $cStatus, $cMaxOv, $cMaxPkg, $cFeat, $cPkgModFlags, $cTenantModOv);
+            if (mysqli_stmt_fetch($stmt)) {
+                $tenantCode   = $cKode;
+                $tenantName   = $cNama;
+                $tenantDb     = $cDb;
+                $tenantStatus = $cStatus;
+                $maxSiswa     = $cMaxOv ? (int)$cMaxOv : (int)$cMaxPkg;
+
+                $allModKeys = ['master','users','settings','sdm','elearning','presensi','bk','kesiswaan','perpustakaan','sarpras','humas','operasional','kurikulum','cbt','rapor','ai_studio','keuangan','keuangan_institusi','webprofile','eksekutif','intelligence_prompt'];
+                $mergedMods = array_fill_keys($allModKeys, true);
+                // Plug & Play Add-Ons default to OFF unless explicitly enabled in package or tenant overrides
+                $mergedMods['intelligence_prompt'] = false;
+                $pkgModDec = is_string($cPkgModFlags) && $cPkgModFlags !== '' ? json_decode($cPkgModFlags, true) : null;
+                if (is_array($pkgModDec)) {
+                    foreach ($pkgModDec as $mk => $mv) {
+                        if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
+                    }
+                }
+                $tenOvDec = is_string($cTenantModOv) && $cTenantModOv !== '' ? json_decode($cTenantModOv, true) : null;
+                if (is_array($tenOvDec)) {
+                    foreach ($tenOvDec as $mk => $mv) {
+                        if (array_key_exists($mk, $mergedMods)) $mergedMods[$mk] = !empty($mv);
+                    }
+                }
+                // Core Always-ON
+                $mergedMods['master'] = true;
+                $mergedMods['users'] = true;
+                $mergedMods['settings'] = true;
+                // Legacy feature aliases for Api_v1 controllers
+                $mergedMods['ai'] = $mergedMods['ai_studio'];
+                $mergedMods['osis'] = $mergedMods['kesiswaan'];
+                $mergedMods['wakamad'] = $mergedMods['webprofile'];
+                $mergedMods['akademik'] = ($mergedMods['kurikulum'] || $mergedMods['operasional'] || $mergedMods['master']);
+                $featuresJson = json_encode($mergedMods, JSON_UNESCAPED_UNICODE) ?: ($cFeat ?: $featuresJson);
+
+                if (!in_array($tenantStatus, ['suspended', 'expired', 'soft_readonly'], true)) {
+                    if (!is_dir($domainCacheDir)) {
+                        @mkdir($domainCacheDir, 0775, true);
+                    }
+                    if (is_dir($domainCacheDir) && is_writable($domainCacheDir)) {
+                        $cachePayload = json_encode([
+                            'host'          => $host,
+                            'tenant_code'   => $tenantCode,
+                            'tenant_name'   => $tenantName,
+                            'tenant_db'     => $tenantDb,
+                            'tenant_status' => $tenantStatus,
+                            'max_siswa'     => $maxSiswa,
+                            'features_json' => $featuresJson,
+                            'cached_at'     => time(),
+                        ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+                        if (is_string($cachePayload)) {
+                            $tmpCacheFile = $cacheFile . '.' . getmypid() . '.tmp';
+                            if (@file_put_contents($tmpCacheFile, $cachePayload, LOCK_EX) !== false) {
+                                @chmod($tmpCacheFile, 0640);
+                                @rename($tmpCacheFile, $cacheFile);
+                            }
+                        }
+                    }
+                } elseif (is_file($cacheFile)) {
+                    @unlink($cacheFile);
+                }
+            } else {
+                mysqli_stmt_close($stmt);
+                mysqli_close($mysqli);
+                http_response_code(404);
+                echo 'Domain sekolah belum terdaftar.';
+                exit;
+            }
             mysqli_stmt_close($stmt);
             mysqli_close($mysqli);
-            http_response_code(404);
-            echo 'Domain sekolah belum terdaftar.';
-            exit;
         }
-        mysqli_stmt_close($stmt);
-        mysqli_close($mysqli);
     } elseif ($saasOn && PHP_SAPI !== 'cli') {
         http_response_code(404);
         echo 'Domain layanan tidak dikenal.';
@@ -138,7 +200,7 @@
     if (!defined('NOS_TENANT_FEATURES')) define('NOS_TENANT_FEATURES', $featuresJson);
     if (!defined('NOS_TENANT_MAX_SISWA')) define('NOS_TENANT_MAX_SISWA', $maxSiswa);
     if (PHP_SAPI !== 'cli' && !headers_sent()) {
-        header('X-NOS-Tenant: ' . $tenantCode . ':' . $tenantDb);
+        header('X-NOS-Tenant: ' . $tenantCode);
     }
 
     if (!$isOwnerHost && PHP_SAPI !== 'cli' && in_array($tenantStatus, ['suspended', 'expired'], true)) {

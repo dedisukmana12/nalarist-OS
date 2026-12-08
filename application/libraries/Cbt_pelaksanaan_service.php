@@ -155,6 +155,7 @@ class Cbt_pelaksanaan_service
         return $this->transactional(function () use ($user, $scheduleId, $studentId, $action, $reason, $minutes) {
             $this->scheduleLocked($scheduleId); $duration = $this->ensureDurationLocked($scheduleId, $studentId); $now = date('Y-m-d H:i:s'); $logType = 3;
             if ($action === 'reset_login') {
+                if ((int)$duration->status === 2) throw new Cbt_exception('Ujian sudah selesai. Gunakan aksi ulang_ujian jika ingin mengulang ujian.', 409, 'INVALID_STATE');
                 $this->assertDb((bool)$this->ci->db->where('id_durasi', $duration->id_durasi)->update('cbt_durasi_siswa', ['status' => 0, 'mulai' => null, 'selesai' => null, 'lama_ujian' => null, 'reset' => 1, 'tambahan_waktu_menit' => 0, 'proktor_locked' => 0, 'exam_browser_verified' => 0]), 'Reset login gagal.');
                 $this->ci->db->where('id_jadwal', $scheduleId)->where('id_siswa', $studentId)->delete('cbt_nilai');
             } elseif ($action === 'lock' || $action === 'unlock') {

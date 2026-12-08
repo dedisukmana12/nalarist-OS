@@ -192,74 +192,37 @@ class Rapor_cetak_service
      */
     protected function resolveRdmStudentIds(array $students): array
     {
-        $nisnList = [];
-        $nisList = [];
+        // Multi-tenant isolation: NEVER query a shared external rdm_db.e_siswa schema across tenants.
+        // Resolve per-tenant RDM siswa_id strictly from tenant-local master_siswa_profil_standar metadata.
+        $studentIds = [];
         foreach ($students as $student) {
-            $nisn = trim((string)($student->nisn ?? ''));
-            if ($nisn !== '') {
-                $nisnList[$nisn] = true;
-                $digits = preg_replace('/[^0-9]/', '', $nisn);
-                if ($digits !== '') {
-                    $nisnList[$digits] = true;
-                    $nisnList[str_pad($digits, 10, '0', STR_PAD_LEFT)] = true;
-                }
-            }
-            $nis = trim((string)($student->nis ?? ''));
-            if ($nis !== '') {
-                $nisList[$nis] = true;
+            $sid = (int)($student->id_siswa ?? 0);
+            if ($sid > 0) {
+                $studentIds[] = $sid;
             }
         }
-        if (!$nisnList && !$nisList) {
+        if (!$studentIds || !$this->ci->db->table_exists('master_siswa_profil_standar')) {
             return [];
         }
 
         try {
-            $byNisn = [];
-            $byNis = [];
-            $this->ci->db->select('siswa_id, siswa_nis, siswa_nisn')->from('rdm_db.e_siswa');
-            $this->ci->db->group_start();
-            if ($nisnList) {
-                $this->ci->db->where_in('siswa_nisn', array_keys($nisnList));
-            }
-            if ($nisList) {
-                if ($nisnList) {
-                    $this->ci->db->or_where_in('siswa_nis', array_keys($nisList));
-                } else {
-                    $this->ci->db->where_in('siswa_nis', array_keys($nisList));
-                }
-            }
-            $this->ci->db->group_end();
-            foreach ($this->ci->db->get()->result() as $row) {
-                $rdmId = (int)$row->siswa_id;
-                $rNisn = trim((string)($row->siswa_nisn ?? ''));
-                $rNis = trim((string)($row->siswa_nis ?? ''));
-                if ($rNisn !== '') {
-                    $byNisn[$rNisn] = $rdmId;
-                }
-                if ($rNis !== '') {
-                    $byNis[$rNis] = $rdmId;
-                }
-            }
+            $rows = $this->ci->db
+                ->select('id_siswa, extra_attributes_json')
+                ->from('master_siswa_profil_standar')
+                ->where_in('id_siswa', $studentIds)
+                ->get()
+                ->result();
 
             $map = [];
-            foreach ($students as $student) {
-                $sid = (int)$student->id_siswa;
-                $nisn = trim((string)($student->nisn ?? ''));
-                $digits = preg_replace('/[^0-9]/', '', $nisn);
-                $padded = $digits !== '' ? str_pad($digits, 10, '0', STR_PAD_LEFT) : '';
-                $nis = trim((string)($student->nis ?? ''));
-
-                if ($nisn !== '' && isset($byNisn[$nisn])) {
-                    $map[$sid] = $byNisn[$nisn];
-                } elseif ($padded !== '' && isset($byNisn[$padded])) {
-                    $map[$sid] = $byNisn[$padded];
-                } elseif ($nis !== '' && isset($byNis[$nis])) {
-                    $map[$sid] = $byNis[$nis];
+            foreach ($rows as $row) {
+                $extra = json_decode((string)($row->extra_attributes_json ?? ''), true);
+                if (is_array($extra) && !empty($extra['rdm_siswa_id']) && is_numeric($extra['rdm_siswa_id'])) {
+                    $map[(int)$row->id_siswa] = (int)$extra['rdm_siswa_id'];
                 }
             }
             return $map;
         } catch (Throwable $e) {
-            log_message('debug', 'RDM siswa_id lookup skipped: ' . $e->getMessage());
+            log_message('debug', 'Tenant-local RDM siswa_id lookup skipped: ' . $e->getMessage());
             return [];
         }
     }

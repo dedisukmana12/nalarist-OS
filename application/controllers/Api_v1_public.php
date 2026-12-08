@@ -103,6 +103,107 @@ class Api_v1_public extends CI_Controller
         $this->respond(function () { return $this->public_service->ppdbUploadPayment($this->getJsonInput()); }, 'Bukti pembayaran berhasil diunggah.', 201);
     }
 
+    /**
+     * GET /api/v1/public/ppdb/file?type=berkas|bukti&id=...
+     * Streams guarded or legacy PPDB files only to owning applicant (`ppdb_public_auth`)
+     * or authorized staff (`ppdb.document.verify` / `ppdb.payment.verify` / `kesiswaan.view`).
+     */
+    public function ppdbFile()
+    {
+        $this->requireFeature('akademik', 'PPDB Online');
+        $type = strtolower(trim((string)$this->input->get('type', true)));
+        $id = (int)$this->input->get('id');
+        if (!in_array($type, ['berkas', 'bukti'], true) || $id <= 0) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Parameter tipe atau ID berkas PPDB tidak valid.');
+        }
+
+        $pesertaId = 0;
+        $gelombangId = null;
+        $relativePath = '';
+        $downloadName = '';
+
+        if ($type === 'berkas') {
+            $berkas = $this->db->get_where('ppdb_berkas', ['id' => $id])->row();
+            if (!$berkas || empty($berkas->path_file)) {
+                $this->sendError(404, 'NOT_FOUND', 'Berkas PPDB tidak ditemukan.');
+            }
+            $pesertaId = (int)$berkas->peserta_id;
+            $relativePath = (string)$berkas->path_file;
+            $downloadName = (string)($berkas->nama_file ?? '');
+            $peserta = $this->db->select('id, gelombang_id')->get_where('ppdb_peserta', ['id' => $pesertaId])->row();
+            $gelombangId = $peserta ? (int)$peserta->gelombang_id : null;
+        } else {
+            $peserta = $this->db->select('id, gelombang_id, bukti_bayar')->get_where('ppdb_peserta', ['id' => $id])->row();
+            if (!$peserta || empty($peserta->bukti_bayar)) {
+                $this->sendError(404, 'NOT_FOUND', 'Bukti pembayaran PPDB tidak ditemukan.');
+            }
+            $pesertaId = (int)$peserta->id;
+            $gelombangId = (int)$peserta->gelombang_id;
+            $relativePath = (string)$peserta->bukti_bayar;
+        }
+
+        $authorized = false;
+        $ppdbAuth = $this->session->userdata('ppdb_public_auth');
+        $ppdbAuthId = is_array($ppdbAuth) ? (int)($ppdbAuth['id'] ?? 0) : 0;
+        if ($ppdbAuthId > 0 && $ppdbAuthId === $pesertaId) {
+            $authorized = true;
+        }
+
+        $staffLoggedIn = isset($this->ion_auth) && $this->ion_auth->logged_in();
+        if (!$authorized && $staffLoggedIn) {
+            $user = $this->ion_auth->user()->row();
+            if ($user && (int)($user->active ?? 0) === 1) {
+                $this->load->model('Periode_akademik_model', 'periode_akademik');
+                $this->load->library('Api_v1_policy', null, 'api_policy');
+                $this->load->library('Ppdb_authorization', null, 'ppdb_auth');
+                $periode = $this->periode_akademik->getPeriodeAktif();
+                $idTp = (int)($periode['id_tp'] ?? 0);
+                $reqPerm = $type === 'berkas' ? 'ppdb.document.verify' : 'ppdb.payment.verify';
+                if (
+                    $this->ppdb_auth->can($user, $reqPerm, $idTp, $gelombangId)
+                    || $this->api_policy->can('kesiswaan', 'view', $user)
+                ) {
+                    $authorized = true;
+                }
+            }
+        }
+
+        if (!$authorized) {
+            if ($ppdbAuthId <= 0 && !$staffLoggedIn) {
+                $this->sendError(401, 'UNAUTHENTICATED', 'Silakan masuk untuk mengakses berkas PPDB.');
+            }
+            $this->sendError(403, 'FORBIDDEN', 'Anda tidak memiliki izin untuk mengakses berkas PPDB ini.');
+        }
+
+        try {
+            $this->load->library('Public_security', null, 'public_security');
+            $absolutePath = $this->public_security->resolvePpdbPath($relativePath);
+            $mime = $this->public_security->detectMimeType($absolutePath);
+            $safeInlineMimes = ['application/pdf', 'image/jpeg', 'image/png'];
+            $isSafeInline = in_array($mime, $safeInlineMimes, true);
+            $contentType = $isSafeInline ? $mime : 'application/octet-stream';
+            $disposition = $isSafeInline ? 'inline' : 'attachment';
+
+            $rawName = $downloadName !== '' ? $downloadName : $this->public_security->displayFilename($absolutePath);
+            $safeName = preg_replace('/[^a-zA-Z0-9._-]/', '_', basename($rawName)) ?: 'berkas';
+
+            $this->output
+                ->set_status_header(200)
+                ->set_content_type($contentType)
+                ->set_header('Content-Disposition: ' . $disposition . '; filename="' . $safeName . '"')
+                ->set_header('X-Content-Type-Options: nosniff')
+                ->set_header('Cache-Control: private, no-store')
+                ->set_output($this->public_security->readGuardedFile($absolutePath))
+                ->_display();
+            exit;
+        } catch (Public_exception $e) {
+            $this->sendError($e->httpStatus(), $e->errorCode(), $e->getMessage());
+        } catch (Throwable $e) {
+            log_message('error', 'Api_v1_public ppdbFile: ' . $e->getMessage());
+            $this->sendError(500, 'INTERNAL_ERROR', 'Berkas PPDB gagal dimuat.');
+        }
+    }
+
     public function ppdbLogout()
     {
         $this->requirePost();

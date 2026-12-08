@@ -486,7 +486,15 @@ class Ppdb extends CI_Controller
         }
         $auth = $this->loadAuthorization();
         $before = $this->ppdb->getPesertaById($pesertaId);
-        $gelombangId = $before ? (int)$before->gelombang_id : null;
+        if (!$before) {
+            $this->outputJson(['status' => false, 'code' => 'NOT_FOUND', 'message' => 'Calon pendaftar tidak ditemukan.'], 404);
+            return;
+        }
+        if (!empty($before->id_siswa_migrasi)) {
+            $this->outputJson(['status' => false, 'code' => 'ALREADY_PROMOTED', 'message' => 'Pendaftar sudah resmi menjadi peserta didik; status seleksi tidak dapat diubah.'], 409);
+            return;
+        }
+        $gelombangId = (int)$before->gelombang_id;
 
         // Test score is only accepted from users who may score; pass-through otherwise ignored (never silently written).
         $nilaiTes = null;
@@ -525,6 +533,17 @@ class Ppdb extends CI_Controller
             return;
         }
 
+        $confirmRaw = $this->input->post('confirm_promotion');
+        $confirm = !empty($confirmRaw) && in_array(strtolower(trim((string)$confirmRaw)), ['1', 'true', 'yes'], true);
+        if (!$confirm) {
+            $this->outputJson([
+                'status' => false,
+                'code' => 'CONFIRMATION_REQUIRED',
+                'message' => 'Konfirmasi eksplisit petugas diperlukan sebelum mempromosikan calon pendaftar menjadi peserta didik resmi.',
+            ], 422);
+            return;
+        }
+
         $auth = $this->loadAuthorization();
         $needsApproval = false;
         if ($auth->schemaReady() && $auth->matriculationNeedsApproval($pesertaId)) {
@@ -539,7 +558,7 @@ class Ppdb extends CI_Controller
             $needsApproval = true;
         }
 
-        $res = $this->ppdb->migrateToMasterSiswa($pesertaId, $idKelas, $idTp, (int)$user->id, true);
+        $res = $this->ppdb->migrateToMasterSiswa($pesertaId, $idKelas, $idTp, (int)$user->id, $confirm);
         if (!empty($res['status']) && $needsApproval) {
             $auth->consumeDualApproval($pesertaId);
         }

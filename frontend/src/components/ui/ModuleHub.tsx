@@ -17,6 +17,7 @@ interface ModuleHubProps {
   description?: string
   items: ModuleHubItem[]
   actions?: ReactNode
+  defaultTab?: string
 }
 
 const iconColors = [
@@ -27,10 +28,11 @@ const iconColors = [
   'bg-rose-500/10 text-rose-700 ring-rose-500/10 dark:text-rose-300',
 ]
 
-export default function ModuleHub({ title, description, items, actions }: ModuleHubProps) {
+export default function ModuleHub({ title, description, items, actions, defaultTab }: ModuleHubProps) {
   const [searchParams, setSearchParams] = useSearchParams()
   const selectedId = searchParams.get('tab')
   const selected = items.find((item) => item.id === selectedId)
+    ?? (defaultTab ? items.find((item) => item.id === defaultTab) : undefined)
 
   const selectItem = (id: string) => {
     setSearchParams((current) => {
@@ -50,23 +52,67 @@ export default function ModuleHub({ title, description, items, actions }: Module
 
   if (selected) {
     return (
-      <section className="w-full space-y-5">
-        <header className="flex flex-col gap-3 border-b border-[var(--border)] pb-4 sm:flex-row sm:items-center">
-          <button
-            type="button"
-            onClick={backToHub}
-            className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-black/5 hover:text-[var(--text)] dark:hover:bg-white/10"
-          >
-            <ArrowLeft size={17} />
-            Kembali ke {title}
-          </button>
-          <div className="min-w-0 flex-1 sm:border-l sm:border-[var(--border)] sm:pl-4">
-            <h2 className="truncate text-xl font-extrabold text-[var(--text)]">{selected.label}</h2>
-            <p className="mt-0.5 text-sm text-[var(--muted)]">{selected.description}</p>
+      <section className="w-full space-y-4">
+        <header className="space-y-3 border-b border-[var(--border)] pb-3">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+            {!defaultTab && (
+              <button
+                type="button"
+                onClick={backToHub}
+                className="inline-flex w-fit cursor-pointer items-center gap-2 rounded-lg px-3 py-2 text-sm font-semibold text-[var(--muted)] transition hover:bg-black/5 hover:text-[var(--text)] dark:hover:bg-white/10"
+              >
+                <ArrowLeft size={17} />
+                Kembali ke {title}
+              </button>
+            )}
+            <div className={defaultTab ? 'min-w-0 flex-1' : 'min-w-0 flex-1 sm:border-l sm:border-[var(--border)] sm:pl-4'}>
+              {defaultTab && (
+                <div className="text-[11px] font-bold uppercase tracking-wider text-teal-700 dark:text-teal-300">{title}</div>
+              )}
+              <h2 className="truncate text-xl font-extrabold text-[var(--text)]">{selected.label}</h2>
+              <p className="mt-0.5 text-sm text-[var(--muted)]">{selected.description}</p>
+            </div>
+            {actions}
           </div>
-          {actions}
+
+          {items.length > 1 && (
+            <div
+              role="tablist"
+              aria-label={`Tab ${title}`}
+              className="nos-scroll flex items-center gap-1.5 overflow-x-auto pt-1"
+            >
+              {items.map((item) => {
+                const Icon = item.icon
+                const active = item.id === selected.id
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => selectItem(item.id)}
+                    className={`inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition ${
+                      active
+                        ? 'border-teal-600/40 bg-teal-500/12 text-teal-700 dark:border-teal-400/40 dark:text-teal-300'
+                        : 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] hover:bg-black/[0.04] hover:text-[var(--text)] dark:hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <Icon size={14} />
+                    <span>{item.label}</span>
+                    {item.badge !== undefined && item.badge !== null && (
+                      <span className="rounded-full bg-black/[0.07] px-1.5 py-0.5 text-[10px] font-bold text-[var(--text)] dark:bg-white/10">
+                        {item.badge}
+                      </span>
+                    )}
+                  </button>
+                )
+              })}
+            </div>
+          )}
         </header>
-        <div className="w-full min-w-0">{selected.content}</div>
+        {selected.content !== null && (
+          <div className="w-full min-w-0">{selected.content}</div>
+        )}
       </section>
     )
   }

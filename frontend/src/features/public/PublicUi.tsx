@@ -1,8 +1,9 @@
 import type { UseFormRegister } from 'react-hook-form'
 import { Badge } from '../../components/ui/ui'
+import { sanitizeHtml } from '../../lib/sanitize'
 
 export function SafeHtml({ html, className = '' }: { html: string; className?: string }) {
-  return <div className={className} dangerouslySetInnerHTML={{ __html: html }} />
+  return <div className={className} dangerouslySetInnerHTML={{ __html: sanitizeHtml(html) }} />
 }
 
 export function Honeypot({ register }: { register: UseFormRegister<any> }) {

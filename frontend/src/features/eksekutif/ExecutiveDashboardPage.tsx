@@ -130,7 +130,7 @@ export default function ExecutiveDashboardPage({ boot }: { boot: BootstrapData }
   </div>
   return <div className="space-y-5">
     <OnboardingBanner boot={boot} />
-    <ModuleHub title="Executive Dashboard" description={`Ringkasan mutu sekolah lintas bidang • ${boot.school.nama}`} actions={<Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>} items={[
+    <ModuleHub title="Executive Dashboard" defaultTab="radar" description={`Ringkasan mutu sekolah lintas bidang • ${boot.school.nama}`} actions={<Button size="sm" variant="outline" onClick={() => refetch()} disabled={isFetching}><RefreshCw size={13} className={isFetching ? 'animate-spin' : ''} /> Muat Ulang</Button>} items={[
       { id: 'radar', label: 'Radar Early Warning System (EWS)', description: 'Daftar siswa prioritas intervensi Kritis, Sedang, dan Pantau; catat tindak lanjut.', icon: ShieldAlert, badge: counts.kritis + counts.sedang, content: radarWorkspace },
       { id: 'intervensi', label: 'Log Tindak Lanjut Intervensi', description: 'Riwayat penanganan siswa lintas Wali Kelas, BK, dan Kurikulum.', icon: HeartPulse, badge: data.intervensi_list.length, content: interventionWorkspace },
       { id: 'mutu', label: 'Ringkasan Mutu & Pintasan Eksekutif', description: 'Ringkasan indikator utama sekolah dan pintasan ke modul eksekutif.', icon: BarChart3, content: shortcutsWorkspace },

@@ -4,6 +4,7 @@
  * Run: php tests/test_modern_batch1a_ai_response.php
  */
 define('BASEPATH', dirname(__DIR__) . '/system/');
+define('APPPATH', dirname(__DIR__) . '/application/');
 class CI_Controller {}
 require_once dirname(__DIR__) . '/application/controllers/Api_v1.php';
 

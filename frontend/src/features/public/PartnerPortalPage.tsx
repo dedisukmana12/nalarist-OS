@@ -109,6 +109,7 @@ export default function PartnerPortalPage() {
   const [regBankHolder, setRegBankHolder] = useState('')
   const [regUsername, setRegUsername] = useState('')
   const [regPassword, setRegPassword] = useState('')
+  const [pendingRegistration, setPendingRegistration] = useState<{ code: string; nama: string; username: string; message: string } | null>(null)
 
   // Lead submission states
   const [leadSchool, setLeadSchool] = useState('')
@@ -137,7 +138,7 @@ export default function PartnerPortalPage() {
   })
 
   const registerMut = useMutation({
-    mutationFn: () => publicApiFetch('/public/saas/partner/register', {
+    mutationFn: () => publicApiFetch<{ id: number; code: string; username: string; nama: string; status?: string; verification_status?: string }>('/public/saas/partner/register', {
       method: 'POST',
       body: {
         partner_type: regType,
@@ -152,9 +153,22 @@ export default function PartnerPortalPage() {
         password: regPassword,
       },
     }),
-    onSuccess: () => {
+    onSuccess: (res) => {
       setRegPassword('')
-      void qc.invalidateQueries({ queryKey: ['public-partner-dashboard'] })
+      setRegNama('')
+      setRegPic('')
+      setRegWa('')
+      setRegEmail('')
+      setRegBank('')
+      setRegBankNo('')
+      setRegBankHolder('')
+      setRegUsername('')
+      setPendingRegistration({
+        code: res.data?.code ?? '',
+        nama: res.data?.nama ?? '',
+        username: res.data?.username ?? '',
+        message: res.message || 'Pendaftaran mitra diterima dan menunggu verifikasi tim SaaS Owner.',
+      })
     },
   })
 
@@ -219,6 +233,19 @@ export default function PartnerPortalPage() {
           {authTab === 'register' ? (
             <Card className="border-slate-800 bg-slate-900 p-6 space-y-4">
               <div className="flex items-center gap-2 text-teal-300"><Handshake size={18} /><CardHeader>Formulir Pendaftaran Mitra Mandiri</CardHeader></div>
+              {pendingRegistration && (
+                <div role="status" className="rounded-xl border border-amber-500/50 bg-amber-950/40 p-4 text-xs text-amber-100 space-y-1.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <b className="text-sm text-amber-200">Pendaftaran Mitra Menunggu Verifikasi</b>
+                    <Badge tone="warning">Pending Verification</Badge>
+                  </div>
+                  <p>{pendingRegistration.message}</p>
+                  {pendingRegistration.code && (
+                    <p className="text-amber-200/90">Nama: <b>{pendingRegistration.nama}</b> • Username: <b className="font-mono">{pendingRegistration.username}</b> • Calon Kode Referral: <b className="font-mono">{pendingRegistration.code}</b></p>
+                  )}
+                  <p className="text-amber-300/90">Akun dapat digunakan masuk setelah disetujui oleh tim SaaS Owner.</p>
+                </div>
+              )}
               <div className="grid gap-3 sm:grid-cols-2">
                 <label className="text-xs text-slate-400 sm:col-span-2">Kategori Kemitraan
                   <Select className={`${selectDark} mt-1 rounded-xl`} value={regType} onChange={e => setRegType(e.target.value as 'referral' | 'implementator' | 'association')}>
@@ -238,8 +265,8 @@ export default function PartnerPortalPage() {
                 <label className="text-xs text-slate-400">Password (min 8 karakter)<Input className="mt-1 rounded-xl" type="password" value={regPassword} onChange={e => setRegPassword(e.target.value)} placeholder="Minimal 8 karakter"/></label>
               </div>
               {registerMut.error && <div className="rounded-xl border border-red-500/40 bg-red-950/40 p-3 text-xs text-red-200">{(registerMut.error as Error).message}</div>}
-              <Button className="w-full rounded-xl py-2.5 font-bold" disabled={registerMut.isPending || !regNama.trim() || !regWa.trim() || regUsername.length < 4 || regPassword.length < 8} onClick={() => registerMut.mutate()}>
-                {registerMut.isPending ? 'Mendaftarkan Akun Mitra…' : 'Daftar & Masuk ke Portal Mitra'}
+              <Button className="w-full rounded-xl py-2.5 font-bold" disabled={registerMut.isPending || !regNama.trim() || !regWa.trim() || regUsername.length < 4 || regPassword.length < 8} onClick={() => { setPendingRegistration(null); registerMut.mutate() }}>
+                {registerMut.isPending ? 'Mengirim Pendaftaran…' : 'Ajukan Pendaftaran Mitra'}
               </Button>
             </Card>
           ) : (

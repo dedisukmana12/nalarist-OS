@@ -653,10 +653,6 @@ class Rapor_service
     {
         $this->ensureSchema();
         $period = $this->auth->period();
-        $settings = $this->settings();
-        if (!empty($settings['dikunci']) && !$this->auth->canManage($user)) {
-            throw new Rapor_exception('Input nilai sedang dikunci.', 423, 'RAPOR_LOCKED');
-        }
         $studentId = (int)($input['id_siswa'] ?? 0);
         $classId = (int)($input['id_kelas'] ?? 0);
         $asalSekolah = $this->cleanText($input['asal_sekolah'] ?? 'Sekolah Asal');
@@ -664,7 +660,21 @@ class Rapor_service
         if ($studentId <= 0 || $classId <= 0 || !$items) {
             throw new Rapor_exception('Siswa, rombel, dan minimal satu nilai mapel matrikulasi wajib diisi.');
         }
-        $saved = $this->tx(function () use ($user, $period, $studentId, $classId, $asalSekolah, $items) {
+        $students = $this->classStudents($classId, $period);
+        $studentIds = array_map(static function ($row) { return (int)$row->id_siswa; }, $students);
+        if (!in_array($studentId, $studentIds, true)) {
+            throw new Rapor_exception('Siswa bukan anggota rombel ini.', 403, 'FORBIDDEN');
+        }
+        if (!$this->auth->globalManager($user)) {
+            foreach ($items as $item) {
+                $mapelId = is_array($item) ? (int)($item['id_mapel'] ?? 0) : 0;
+                if ($mapelId > 0) {
+                    $this->auth->assertMapelClass($user, $mapelId, $classId);
+                }
+            }
+        }
+        $saved = $this->transactional(function () use ($user, $period, $studentId, $classId, $asalSekolah, $items) {
+            $this->assertUnlockedLocked();
             $count = 0;
             foreach ($items as $item) {
                 if (!is_array($item)) continue;
@@ -791,28 +801,64 @@ class Rapor_service
     public function remedialList($user, int $kelasId, int $mapelId, string $status = 'menunggu'): array
     {
         $period = $this->auth->period();
-        
-        $this->ci->db->select('r.*, s.nama as nama_siswa, s.nis, tp.kode_tp, tp.deskripsi_tp, tp.kktp_nilai');
+        if ($kelasId > 0 && $mapelId > 0) {
+            $this->auth->assertMapelClass($user, $mapelId, $kelasId);
+        }
+
+        $allowedPairs = null;
+        if (!$this->auth->globalManager($user)) {
+            $allowedPairs = [];
+            foreach ($this->auth->assignments($user) as $row) {
+                $cId = (int)($row['id_kelas'] ?? 0);
+                $mId = (int)($row['id_mapel'] ?? 0);
+                if ($cId > 0 && $mId > 0) {
+                    $allowedPairs[$cId . ':' . $mId] = [$cId, $mId];
+                }
+            }
+            if (!$allowedPairs) {
+                return ['items' => [], 'total' => 0];
+            }
+        }
+
+        $statusNormalized = strtolower(trim($status));
+        if ($statusNormalized !== '' && $statusNormalized !== 'semua' && !in_array($statusNormalized, ['menunggu', 'selesai', 'batal'], true)) {
+            throw new Rapor_exception('Filter status remedial tidak valid.', 422, 'VALIDATION_ERROR');
+        }
+
+        $this->ci->db->select('r.*, s.nama as nama_siswa, s.nis, mk.nama_kelas, mm.nama_mapel, tp.kode_tp, tp.deskripsi_tp, tp.kktp_nilai');
         $this->ci->db->from('remedial_siswa r');
         $this->ci->db->join('master_siswa s', 's.id_siswa = r.id_siswa', 'left');
+        $this->ci->db->join('master_kelas mk', 'mk.id_kelas = r.id_kelas', 'left');
+        $this->ci->db->join('master_mapel mm', 'mm.id_mapel = r.id_mapel', 'left');
         $this->ci->db->join('rm_tp tp', 'tp.id = r.id_rm_tp', 'left');
         $this->ci->db->where('r.id_tp', $period['id_tp']);
         $this->ci->db->where('r.id_smt', $period['id_smt']);
-        
+
+        if ($allowedPairs !== null) {
+            $this->ci->db->group_start();
+            foreach ($allowedPairs as [$cId, $mId]) {
+                $this->ci->db->or_group_start()
+                    ->where('r.id_kelas', $cId)
+                    ->where('r.id_mapel', $mId)
+                    ->group_end();
+            }
+            $this->ci->db->group_end();
+        }
+
         if ($kelasId > 0) {
             $this->ci->db->where('r.id_kelas', $kelasId);
         }
         if ($mapelId > 0) {
             $this->ci->db->where('r.id_mapel', $mapelId);
         }
-        if ($status) {
-            $this->ci->db->where('r.status', $status);
+        if ($statusNormalized !== '' && $statusNormalized !== 'semua') {
+            $this->ci->db->where('r.status', $statusNormalized);
         }
-        
+
         $this->ci->db->order_by('r.created_at', 'DESC');
-        
+
         $items = $this->ci->db->get()->result();
-        
+
         return ['items' => $items, 'total' => count($items)];
     }
 
@@ -829,11 +875,13 @@ class Rapor_service
         }
         
         return $this->transactional(function () use ($user, $remedialId, $nilaiSesudah, $metode, $catatanGuru, $status) {
+            $this->assertUnlockedLocked();
             $remedial = $this->ci->db->get_where('remedial_siswa', ['id' => $remedialId])->row();
             
             if (!$remedial) {
                 throw new Rapor_exception('Data remedial tidak ditemukan.', 404, 'NOT_FOUND');
             }
+            $this->auth->assertMapelClass($user, (int)$remedial->id_mapel, (int)$remedial->id_kelas);
             
             $payload = [
                 'nilai_sesudah' => $nilaiSesudah,

@@ -272,6 +272,18 @@ class MantaAiClient
             if ($reservation && isset($this->ci->saas_ai)) $this->ci->saas_ai->refund_credit($reservation['reservation_id']);
             throw new Exception($res['error'] ?? 'AI tidak dapat memproses permintaan.', 502);
         }
+        if (isset($this->ci->saas_ai) && !empty($res['usage']) && is_array($res['usage']) && method_exists($this->ci->saas_ai, 'recordTokenUsage')) {
+            try {
+                $this->ci->saas_ai->recordTokenUsage(
+                    isset($reservation['reservation_id']) ? (int)$reservation['reservation_id'] : null,
+                    $res['usage'],
+                    (string)($res['provider'] ?? $this->provider),
+                    (string)($res['model'] ?? $this->model)
+                );
+            } catch (Throwable $usageError) {
+                log_message('error', 'AI token usage record failed: ' . $usageError->getMessage());
+            }
+        }
         return $res;
     }
 

@@ -85,3 +85,29 @@ export interface RaporBatchReport {
   total_students: number; reports: RaporReport[]
 }
 export interface RaporLeger { type: 'leger' | 'dkn'; title: string; period: RaporPeriod; kelas: { nama_kelas: string }; mapel: string; subjects: Record<number, string>; items: Array<Record<string, unknown> & { id_siswa: number; nama_siswa: string; nis: string; rata_km: number | null; rata_k13: number | null; km: Record<number, { nilai: number; predikat: string }>; k13: Record<number, { nilai: number; predikat: string }> }> }
+
+export type RaporRemedialStatus = 'menunggu' | 'selesai' | 'batal'
+export interface RaporRemedialItem {
+  id: number
+  id_tp: number
+  id_smt: number
+  id_kelas: number
+  id_mapel: number
+  id_siswa: number
+  id_rm_tp: number
+  nilai_sebelum: number | string
+  tanggal_remedial: string | null
+  metode: string | null
+  nilai_sesudah: number | string | null
+  status: RaporRemedialStatus
+  catatan_guru: string | null
+  created_at: string
+  updated_at: string
+  nama_siswa: string | null
+  nis: string | null
+  nama_kelas?: string | null
+  nama_mapel?: string | null
+  kode_tp: string | null
+  deskripsi_tp: string | null
+  kktp_nilai: number | string | null
+}

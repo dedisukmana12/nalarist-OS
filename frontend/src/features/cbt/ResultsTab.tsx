@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { BarChart3, CheckSquare, Download, FileChartColumn, Save, Search, WandSparkles } from 'lucide-react'
+import { ArrowRight, Award, BarChart3, CheckSquare, Download, FileChartColumn, RotateCcw, Save, Search, WandSparkles } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card, CardHeader, Input, Skeleton } from '../../components/ui/ui'
@@ -17,6 +18,7 @@ export function ResultsTab({ boot, options, schedules, onNotice }: { boot: Boots
   const [scores, setScores] = useState<Record<string, string>>({})
   const [aiDraftNotes, setAiDraftNotes] = useState<Record<string, string>>({})
   const [confirmRekap, setConfirmRekap] = useState(false)
+  const [rekapSyncedCount, setRekapSyncedCount] = useState<number | null>(null)
   const resultQuery = useQuery({
     queryKey: ['cbt-results', scheduleId, filters],
     queryFn: async () => apiFetch<{ items: CbtResultRow[]; total: number }>(`/cbt/results?${new URLSearchParams({ id_jadwal: scheduleId, ...filters })}`),
@@ -57,7 +59,12 @@ export function ResultsTab({ boot, options, schedules, onNotice }: { boot: Boots
   })
   const generateRekap = useMutation({
     mutationFn: () => apiFetch<{ jumlah_siswa: number }>('/cbt/rekap/generate', { method: 'POST', body: { id_jadwal: Number(scheduleId) } }),
-    onSuccess: (response) => { qc.invalidateQueries({ queryKey: ['cbt-rekap'] }); setConfirmRekap(false); onNotice(`Rekap ${response.data.jumlah_siswa} siswa berhasil dibuat.`) },
+    onSuccess: (response) => {
+      qc.invalidateQueries({ queryKey: ['cbt-rekap'] })
+      setConfirmRekap(false)
+      setRekapSyncedCount(response.data.jumlah_siswa)
+      onNotice(`Rekap ${response.data.jumlah_siswa} siswa berhasil dibuat & disinkronkan ke Rapor Merdeka.`)
+    },
   })
   useEffect(() => {
     const next: Record<string, string> = {}
@@ -71,7 +78,7 @@ export function ResultsTab({ boot, options, schedules, onNotice }: { boot: Boots
 
   return (
     <div className="space-y-4">
-      <Card><CardHeader>Hasil, Koreksi, Analisis & Rekap CBT</CardHeader><div className="flex flex-wrap gap-2 p-3"><select className="min-w-64 rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" value={scheduleId} onChange={(event) => { setScheduleId(event.target.value); setStudentId(null) }}><option value="">Pilih jadwal ujian</option>{schedules.map((schedule) => <option key={schedule.id_jadwal} value={schedule.id_jadwal}>#{schedule.id_jadwal} — {schedule.bank_kode} / {schedule.nama_mapel}</option>)}</select>{scheduleId && <><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold" href={`/api/v1/cbt/results/export?id_jadwal=${scheduleId}&format=csv`}><Download size={13} /> Export CSV</a><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold" href={`/api/v1/cbt/results/export?id_jadwal=${scheduleId}&format=xlsx`}><FileChartColumn size={13} /> Export XLSX</a></>}</div></Card>
+      <Card><CardHeader>Hasil, Koreksi, Analisis & Rekap CBT</CardHeader><div className="flex flex-wrap gap-2 p-3"><select className="min-w-64 rounded-lg border border-[var(--border)] bg-transparent p-2 text-sm" value={scheduleId} onChange={(event) => { setScheduleId(event.target.value); setStudentId(null); setRekapSyncedCount(null) }}><option value="">Pilih jadwal ujian</option>{schedules.map((schedule) => <option key={schedule.id_jadwal} value={schedule.id_jadwal}>#{schedule.id_jadwal} — {schedule.bank_kode} / {schedule.nama_mapel}</option>)}</select>{scheduleId && <><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold" href={`/api/v1/cbt/results/export?id_jadwal=${scheduleId}&format=csv`}><Download size={13} /> Export CSV</a><a className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] px-3 py-2 text-xs font-semibold" href={`/api/v1/cbt/results/export?id_jadwal=${scheduleId}&format=xlsx`}><FileChartColumn size={13} /> Export XLSX</a></>}</div></Card>
       <div className="flex flex-wrap gap-2">{([['hasil', 'Daftar Hasil'], ['koreksi', 'Koreksi Esai/Isian'], ['analisis', 'Analisis Butir'], ['rekap', 'Rekap Nilai']] as const).map(([key, label]) => <Button key={key} size="sm" variant={section === key ? 'primary' : 'outline'} onClick={() => setSection(key)}>{label}</Button>)}</div>
       {error && <div className="rounded-xl border border-red-500/40 bg-red-500/10 p-3 text-sm font-semibold text-red-600">{(error as Error).message}</div>}
 
@@ -81,7 +88,21 @@ export function ResultsTab({ boot, options, schedules, onNotice }: { boot: Boots
 
       {section === 'analisis' && <Card><CardHeader>Analisis Butir Soal</CardHeader>{analysisQuery.isLoading ? <Skeleton className="m-4 h-64" /> : <div className="overflow-x-auto"><table className="w-full text-sm"><thead><tr><th className="p-3">Butir</th><th className="p-3">Soal</th><th className="p-3">Responden</th><th className="p-3">Kesukaran</th><th className="p-3">Daya Pembeda</th><th className="p-3">Distribusi Jawaban</th></tr></thead><tbody>{(analysisQuery.data?.data.items ?? []).map((item) => <tr key={item.id_soal} className="border-t border-[var(--border)] align-top"><td className="p-3 font-bold">{item.jenis}.{item.nomor_soal}</td><td className="max-w-md p-3"><SafeHtmlMath html={item.soal} className="line-clamp-3 text-xs" /></td><td className="p-3">{item.count}</td><td className="p-3"><Badge tone={item.tingkat_kesukaran >= 0.6 ? 'success' : item.tingkat_kesukaran >= 0.3 ? 'warning' : 'danger'}>{item.tingkat_kesukaran.toFixed(3)}</Badge></td><td className="p-3">{item.daya_pembeda.toFixed(3)}</td><td className="max-w-xs p-3 text-xs">{item.distribusi.map((entry) => <div key={entry.jawaban} className="truncate">{entry.jawaban}: <b>{entry.jumlah}</b></div>)}</td></tr>)}</tbody></table></div>}</Card>}
 
-      {section === 'rekap' && <Card><CardHeader className="flex flex-wrap items-center justify-between gap-2"><span>Rekap Nilai CBT</span>{scheduleId && <Button size="sm" onClick={() => setConfirmRekap(true)}><BarChart3 size={14} /> Generate / Perbarui Rekap</Button>}</CardHeader>{rekapQuery.isLoading ? <Skeleton className="m-4 h-48" /> : <div className="divide-y divide-[var(--border)]">{(rekapQuery.data?.data ?? []).map((row) => <div key={row.id_rekap} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><div className="font-bold">{row.bank_kode} — {row.nama_mapel}</div><div className="text-xs text-[var(--muted)]">Jadwal #{row.id_jadwal} • {row.tgl_mulai}</div></div><Badge tone="success">Tersimpan</Badge></div>)}{!rekapQuery.isLoading && !rekapQuery.data?.data.length && <div className="p-8 text-center text-sm text-[var(--muted)]">Belum ada rekap nilai.</div>}</div>}</Card>}
+      {section === 'rekap' && <Card><CardHeader className="flex flex-wrap items-center justify-between gap-2"><span>Rekap Nilai CBT</span>{scheduleId && <Button size="sm" onClick={() => setConfirmRekap(true)}><BarChart3 size={14} /> Generate / Perbarui Rekap</Button>}</CardHeader>{rekapSyncedCount !== null && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] bg-emerald-500/10 px-4 py-3 text-xs">
+          <div className="font-semibold text-emerald-800 dark:text-emerald-200">
+            Rekap {rekapSyncedCount} siswa selesai diproses. Jika bank soal terhubung ke TP Rapor, nilai &amp; daftar remedial otomatis diperbarui.
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/rapor?tab=nilai" className="inline-flex items-center gap-1 rounded-lg border border-emerald-600/40 bg-[var(--surface)] px-2.5 py-1.5 font-semibold text-emerald-700 transition hover:bg-emerald-500/10 dark:text-emerald-300">
+              <Award size={13} /> Lihat Nilai Rapor <ArrowRight size={12} />
+            </Link>
+            <Link to="/rapor?tab=remedial" className="inline-flex items-center gap-1 rounded-lg bg-teal-nos px-2.5 py-1.5 font-semibold text-white transition hover:bg-emerald-nos">
+              <RotateCcw size={13} /> Kelola Remedial <ArrowRight size={12} />
+            </Link>
+          </div>
+        </div>
+      )}{rekapQuery.isLoading ? <Skeleton className="m-4 h-48" /> : <div className="divide-y divide-[var(--border)]">{(rekapQuery.data?.data ?? []).map((row) => <div key={row.id_rekap} className="flex flex-wrap items-center justify-between gap-2 p-4 text-sm"><div><div className="font-bold">{row.bank_kode} — {row.nama_mapel}</div><div className="text-xs text-[var(--muted)]">Jadwal #{row.id_jadwal} • {row.tgl_mulai}</div></div><Badge tone="success">Tersimpan</Badge></div>)}{!rekapQuery.isLoading && !rekapQuery.data?.data.length && <div className="p-8 text-center text-sm text-[var(--muted)]">Belum ada rekap nilai.</div>}</div>}</Card>}
       <ConfirmDialog open={confirmRekap} onClose={() => setConfirmRekap(false)} onConfirm={() => generateRekap.mutate()} title="Perbarui rekap nilai?" description="Snapshot rekap jadwal ini akan dibangun ulang secara transaksional dari nilai terbaru." loading={generateRekap.isPending} confirmLabel="Perbarui Rekap" variant="primary" />
     </div>
   )

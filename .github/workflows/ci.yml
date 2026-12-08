@@ -1,0 +1,70 @@
+name: NOS CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+jobs:
+  php-lint-and-unit-tests:
+    name: PHP 8.1 Lint & Pure CLI Unit/Regression Suite
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.1
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          extensions: mbstring, openssl, zip, xml, dom, json, pdo_mysql, mysqli
+
+      - name: PHP syntax lint (tests, scripts, core libraries & controllers)
+        run: |
+          find application/controllers application/core application/libraries application/config tests scripts -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+
+      - name: Run pure CLI unit and regression suites
+        env:
+          NOS_PDP_ENCRYPTION_KEY: 'ci-pdp-encryption-key-32-bytes-minimum'
+          NOS_APP_ENCRYPTION_KEY: '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef'
+          NOS_IMPERSONATION_HMAC_SECRET: 'ci-impersonation-hmac-secret-32-bytes-min'
+          NOS_WA_BRIDGE_SECRET: 'ci-wa-bridge-secret-32-bytes-min'
+        run: |
+          php tests/test_nos_rbac.php
+          php tests/test_ppdb_authorization.php
+          php tests/test_knowledge_pack_loader.php
+          php tests/test_kurikulum_authorization.php
+          php tests/test_rdm_template_writer.php
+          php tests/test_p0_p1_compliance_negative.php
+          php tests/test_modern_batch1a_ai_response.php
+          php tests/test_six_specialist_p0_p1_regression.php
+          php tests/test_p0_p1_sprint2_regression.php
+          php tests/cbt_v2/Cbt_question_model_test.php
+
+  frontend-and-node:
+    name: Node 22 Frontend Build & WA Bridge Syntax
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Check wa_bridge syntax
+        run: node --check wa_bridge/server.js
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Typecheck and build frontend
+        working-directory: frontend
+        run: npm run build

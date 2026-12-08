@@ -41,7 +41,13 @@ class Appspa extends CI_Controller
 
     private function landingHosts(): array
     {
-        $hosts = ['nalarist-os.duckdns.org', 'www.nalarist-os.duckdns.org'];
+        $hosts = [];
+        if (defined('NOS_PLATFORM_HOSTS') && trim((string)NOS_PLATFORM_HOSTS) !== '') {
+            foreach (explode(',', (string)NOS_PLATFORM_HOSTS) as $h) {
+                $h = strtolower(preg_replace('/:\d+$/', '', trim($h)));
+                if ($h !== '') $hosts[] = $h;
+            }
+        }
         foreach (['NOS_LANDING_DOMAIN', 'NOS_PUBLIC_DOMAIN'] as $constant) {
             if (!defined($constant)) continue;
             $host = strtolower(trim((string)constant($constant)));
@@ -59,9 +65,32 @@ class Appspa extends CI_Controller
             echo 'Aplikasi modern belum dibangun (app/index.html tidak ditemukan).';
             return;
         }
+        $html = (string)file_get_contents($file);
+        $scriptSources = ["'self'"];
+        if (preg_match_all('/<script(?![^>]*\bsrc=)[^>]*>(.*?)<\/script>/is', $html, $matches)) {
+            foreach ($matches[1] as $inlineScript) {
+                if ($inlineScript !== '') {
+                    $scriptSources[] = "'sha256-" . base64_encode(hash('sha256', $inlineScript, true)) . "'";
+                }
+            }
+        }
+        $csp = implode('; ', [
+            "default-src 'self'",
+            'script-src ' . implode(' ', $scriptSources),
+            "object-src 'none'",
+            "base-uri 'self'",
+            "frame-ancestors 'self'",
+            "img-src 'self' data: blob: https:",
+            "style-src 'self' 'unsafe-inline'",
+            "font-src 'self' data:",
+            "connect-src 'self' https:",
+        ]);
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: no-store, no-cache, must-revalidate');
-        echo file_get_contents($file);
+        header('Content-Security-Policy: ' . $csp);
+        header('X-Frame-Options: SAMEORIGIN');
+        header('X-Content-Type-Options: nosniff');
+        echo $html;
     }
 
     public function platformRoot()

@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   ArrowLeft, Award, BookOpen, CheckCircle2, KeyRound, Layers, LayoutDashboard,
-  LockKeyhole, MonitorCheck, Printer, RefreshCw, Send, ShieldCheck, Sparkles, Users,
+  LockKeyhole, MonitorCheck, Printer, RefreshCw, RotateCcw, Send, ShieldCheck, Sparkles, Users,
 } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { cn } from '../../lib/utils'
@@ -15,13 +15,14 @@ import { canAccessModule } from '../../app/permissions'
 import type { RaporOptions, RaporOverview } from './types'
 import { OverviewTab } from './RaporOverviewTab'
 import { NilaiKmTab } from './NilaiKmTab'
+import { RemedialTab } from './RemedialTab'
 import { ProjekP5Tab } from './ProjekP5Tab'
 import { WaliKelasTab } from './WaliKelasTab'
 import { K2013Tab } from './K2013Tab'
 import { CetakEksporTab } from './CetakEksporTab'
 import NarasiTab from './NarasiTab'
 
-type RaporTab = 'overview' | 'nilai' | 'projek' | 'wali' | 'k13' | 'cetak' | 'narasi'
+type RaporTab = 'overview' | 'nilai' | 'remedial' | 'projek' | 'wali' | 'k13' | 'cetak' | 'narasi'
 
 const KKTP_APPROACHES = [
   'Skala Interval (0–40 · 41–60 · 61–80 · 81–100)',
@@ -69,6 +70,7 @@ export default function RaporPage({ boot }: { boot: BootstrapData }) {
   const tabs: Array<{ key: RaporTab; label: string; hint: string; icon: typeof LayoutDashboard; visible: boolean }> = [
     { key: 'overview', label: 'Command Center', hint: 'Progres nilai & status rombel', icon: LayoutDashboard, visible: true },
     { key: 'nilai', label: 'Tahap 10–11 · Nilai & KKTP', hint: 'Sumatif LM, SAS, & remedial TP', icon: Award, visible: permissions.teach },
+    { key: 'remedial', label: 'Remedial & Tindak Lanjut', hint: 'Siswa di bawah KKTP & hasil CBT', icon: RotateCcw, visible: permissions.teach || permissions.view },
     { key: 'projek', label: isKemenag ? 'Kokurikuler P5RA' : 'Kokurikuler 8DPL / P5', hint: isKemenag ? 'Predikat MB · SB · BSH · SAB' : '8 Dimensi Profil Lulusan', icon: Layers, visible: permissions.teach },
     { key: 'wali', label: 'Tahap 12 · Wali Kelas & Leger', hint: 'Kelengkapan mapel & catatan wali', icon: Users, visible: permissions.wali },
     { key: 'cetak', label: isKemenag ? 'Tahap 13 · Cetak & RDM' : 'Tahap 13 · Cetak & Ekspor', hint: isKemenag ? 'PDF Rapor & Excel RDM' : 'PDF Rapor & Leger resmi', icon: Printer, visible: true },
@@ -105,6 +107,7 @@ export default function RaporPage({ boot }: { boot: BootstrapData }) {
     qc.invalidateQueries({ queryKey: ['rapor-overview'] })
     qc.invalidateQueries({ queryKey: ['rapor-options'] })
     qc.invalidateQueries({ queryKey: ['rapor-grid'] })
+    qc.invalidateQueries({ queryKey: ['rapor-remedial'] })
     qc.invalidateQueries({ queryKey: ['rapor-projects'] })
     qc.invalidateQueries({ queryKey: ['rapor-wali-grid'] })
     qc.invalidateQueries({ queryKey: ['rapor-k13-grid'] })
@@ -407,6 +410,7 @@ export default function RaporPage({ boot }: { boot: BootstrapData }) {
             />
           )}
           {activeTab === 'nilai' && permissions.teach && <NilaiKmTab boot={boot} options={optionsQuery.data.data} />}
+          {activeTab === 'remedial' && (permissions.teach || permissions.view) && <RemedialTab boot={boot} options={optionsQuery.data.data} />}
           {activeTab === 'projek' && permissions.teach && <ProjekP5Tab boot={boot} options={optionsQuery.data.data} />}
           {activeTab === 'wali' && permissions.wali && <WaliKelasTab boot={boot} options={optionsQuery.data.data} />}
           {activeTab === 'k13' && permissions.teach && <K2013Tab boot={boot} options={optionsQuery.data.data} />}

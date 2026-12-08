@@ -62,9 +62,9 @@ interface LandingPackage extends SaasLeadPackage {
   setup_fee:number;max_siswa:number;ai_quota_monthly:number;include_custom_domain:boolean|number
   include_exambrowser:boolean|number;features:string[];badge_text?:string|null;is_highlighted:boolean|number
 }
-type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[]}
+type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[];urls?:{platform_url?:string;demo_url?:string;demo_host?:string;platform_hosts?:string[]}}
 
-const DEMO_AUTH_URL = String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth')
+const ENV_DEMO_URL = String(import.meta.env.VITE_DEMO_URL || '').trim()
 
 export default function SaasLandingPage() {
 
@@ -72,9 +72,10 @@ export default function SaasLandingPage() {
   const [previewRole, setPreviewRole] = useState(rolePreviews[0].id)
   const [annualPricing, setAnnualPricing] = useState(false)
   const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<LandingResponse>('/public/saas/landing')).data })
+  const DEMO_AUTH_URL = ENV_DEMO_URL || data?.urls?.demo_url || (typeof window !== 'undefined' ? `${window.location.origin}/auth` : '/auth')
   useEffect(() => {
     document.title = 'Nalarist OS — Aplikasi Manajemen Sekolah & Madrasah Terpadu'
-    const description = 'Kelola akademik, presensi, CBT, rapor, keuangan SPP, dan asisten AI guru dalam satu sistem. Tanpa biaya setup, patuh UU PDP. Jadwalkan demo gratis.'
+    const description = 'Kelola akademik, presensi, CBT, rapor, keuangan SPP, dan asisten AI guru dalam satu sistem. Harga transparan, patuh UU PDP. Jadwalkan demo gratis.'
     let meta = document.querySelector<HTMLMetaElement>('meta[name="description"]')
     if (!meta) {
       meta = document.createElement('meta')
@@ -169,8 +170,8 @@ export default function SaasLandingPage() {
                 </div>
                 <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-300">
                   <span><strong className="text-white">{data.stats.modules}+</strong> modul terintegrasi</span>
-                  <span><strong className="text-white">{data.stats.uptime}</strong> target ketersediaan</span>
                   <span><strong className="text-white">{data.stats.tenants}</strong> sekolah terhubung</span>
+                  <span><strong className="text-white">DB Terisolasi</strong> per sekolah</span>
                 </div>
               </div>
               <div className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-sm sm:p-5">
@@ -224,7 +225,7 @@ export default function SaasLandingPage() {
             <div className="text-center">
               <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan</p>
               <h2 className="mt-2 text-3xl font-black">Sesuaikan dengan skala sekolah Anda.</h2>
-              <p className="mt-2 text-sm text-slate-300">Pilih kapasitas siswa yang sesuai. Tanpa biaya setup, transparan, dan dapat ditingkatkan kapan saja.</p>
+              <p className="mt-2 text-sm text-slate-300">Pilih kapasitas siswa yang sesuai. Biaya langganan &amp; implementasi transparan, dapat ditingkatkan kapan saja.</p>
             </div>
             <div className="mt-5 flex justify-center">
               <div className="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-1" role="group" aria-label="Periode harga">

@@ -142,8 +142,24 @@ assertTrue($policy->can('rapor', 'wali', $guruWali) === false, 'is_guru_wali DEN
 echo "\n=== 2. AES-256-GCM ENCRYPTION & PII SCRUBBER ===\n";
 $secretNote = 'Siswa mengalami kecemasan berat akibat perundungan.';
 $enc = Pdp_crypto::encrypt($secretNote);
-assertTrue(strpos((string)$enc, 'enc:v1:') === 0 && $enc !== $secretNote, 'Pdp_crypto::encrypt produces enc:v1: AES-256-GCM ciphertext');
+assertTrue(preg_match('/^enc:v[12]:/', (string)$enc) === 1 && $enc !== $secretNote, 'Pdp_crypto::encrypt produces enc:v1:/enc:v2: AES-256-GCM ciphertext');
 assertTrue(Pdp_crypto::decrypt($enc) === $secretNote, 'Pdp_crypto::decrypt recovers exact original plaintext');
+
+$v1Secret = defined('NOS_PDP_ENCRYPTION_KEY') ? (string)NOS_PDP_ENCRYPTION_KEY : '';
+if (trim($v1Secret) === '') {
+    $envSecret = getenv('NOS_PDP_ENCRYPTION_KEY');
+    $v1Secret = is_string($envSecret) ? $envSecret : '';
+}
+if (trim($v1Secret) === '') {
+    $v1Secret = getenv('NOS_DB_PASS') ?: (defined('NOS_DB_PASS') ? (string)NOS_DB_PASS : '');
+}
+$v1Tenant = defined('NOS_TENANT_CODE') ? (string)NOS_TENANT_CODE : 'default';
+$v1Key = hash('sha256', 'NOS-PDP-AES256-v1|' . $v1Tenant . '|' . $v1Secret, true);
+$v1Iv = random_bytes(12);
+$v1Tag = '';
+$v1Cipher = openssl_encrypt($secretNote, 'aes-256-gcm', $v1Key, OPENSSL_RAW_DATA, $v1Iv, $v1Tag, 'NOS-PDP-COL-v1');
+$v1Payload = 'enc:v1:' . base64_encode($v1Iv . $v1Tag . $v1Cipher);
+assertTrue(Pdp_crypto::decrypt($v1Payload) === $secretNote, 'Pdp_crypto::decrypt maintains backward compatibility for enc:v1: rows');
 
 $rawPrompt = 'Nama: Budi Santoso, NIK 3201012345678901, NISN 0081234567, HP 081234567890, email budi@sekolah.sch.id.';
 $scrubbed = Pdp_crypto::scrubPii($rawPrompt);

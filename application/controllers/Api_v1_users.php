@@ -63,6 +63,23 @@ class Api_v1_users extends CI_Controller
         return $ids;
     }
 
+    protected function assertNoAdminBkSodConflict(array $groupIds): void
+    {
+        if (!$groupIds) return;
+        $rows = $this->db->select('name')->where_in('id', $groupIds)->get('groups')->result();
+        $names = array_map(static function ($row) { return strtolower((string)$row->name); }, is_array($rows) ? $rows : []);
+        $hasAdmin = in_array('admin', $names, true);
+        $hasConfidential = in_array('bk', $names, true) || in_array('tppk', $names, true) || in_array('tim_tppk', $names, true);
+        if ($hasAdmin && $hasConfidential) {
+            $this->sendError(
+                403,
+                'SOD_VIOLATION',
+                'Role admin TI tidak dapat digabungkan dengan role BK/TPPK (Pemisahan Tugas UU PDP & Permendikdasmen 6/2026).',
+                ['group_ids' => ['Role admin tidak boleh digabung dengan role BK/TPPK.']]
+            );
+        }
+    }
+
     protected function rolesForUsers(array $userIds): array
     {
         $roles = [];
@@ -239,6 +256,7 @@ class Api_v1_users extends CI_Controller
         $email = trim((string)($in['email'] ?? ''));
         $phone = trim((string)($in['phone'] ?? ''));
         $groupIds = $this->resolveGroupIds($in);
+        $this->assertNoAdminBkSodConflict($groupIds);
         if ($email === '') $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
         $errors = [];
         if (mb_strlen($username) < 3) $errors['username'] = ['Username minimal 3 karakter.'];
@@ -266,6 +284,8 @@ class Api_v1_users extends CI_Controller
         $row = $id > 0 ? $this->db->select('id, username, email, first_name, last_name, company, phone, active, created_on, last_login')->get_where('users', ['id' => $id])->row() : null;
         if (!$row) $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
         $groupIds = $this->resolveGroupIds($in);
+        $this->assertNoAdminBkSodConflict($groupIds);
+        if ($email === '') $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
         if ((int)$current->id === $id) {
             $adminGroupId = (int)$this->db->select('id')->get_where('groups', ['name' => 'admin'])->row()->id;
             if (!in_array($adminGroupId, $groupIds, true)) $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat melepas role admin dari akun sendiri.');

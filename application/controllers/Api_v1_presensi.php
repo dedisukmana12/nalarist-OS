@@ -97,7 +97,9 @@ class Api_v1_presensi extends CI_Controller
         $jamKe = max(1, (int)($in['jam_ke'] ?? 1));
         $tanggal = (string)($in['tanggal'] ?? date('Y-m-d'));
         $hari = (int)date('N', strtotime($tanggal));
-        if ($hari > 5) $hari = 1;
+        if ($hari === 7) {
+            $this->sendError(422, 'NON_SCHOOL_DAY', 'Hari Minggu bukan hari aktif jadwal KBM reguler.');
+        }
         $schedules = $this->presensi->getSchedulesForDay($p['id_tp'], $p['id_smt'], $hari, $classId, (int)$guru->id_guru);
         $matched = false;
         foreach ($schedules as $schedule) {
@@ -249,7 +251,9 @@ class Api_v1_presensi extends CI_Controller
         $p = $this->periode();
         $tanggal = trim((string)$this->input->get('tanggal', true)) ?: date('Y-m-d');
         $hari = (int)date('N', strtotime($tanggal));
-        if ($hari > 5) $hari = 1;
+        if ($hari === 7) {
+            $this->sendError(422, 'NON_SCHOOL_DAY', 'Hari Minggu bukan hari aktif jadwal KBM reguler.');
+        }
         $override = $this->canOverride($user);
         $guru = $override ? null : $this->currentGuru($user);
         $idGuru = $guru ? (int)$guru->id_guru : null;

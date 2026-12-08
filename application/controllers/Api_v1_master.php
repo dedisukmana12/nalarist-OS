@@ -772,18 +772,26 @@ class Api_v1_master extends CI_Controller
             }
             return [$data, $errors];
         }
-        $nama = trim((string)($in['nama'] ?? '')); $nis = trim((string)($in['nis'] ?? '')); $nisn = preg_replace('/\D/', '', (string)($in['nisn'] ?? ''));
+        $nama = trim((string)($in['nama'] ?? '')); $nis = trim((string)($in['nis'] ?? ''));
+        $rawNisn = trim((string)($in['nisn'] ?? ''));
+        $isSyntheticNisn = ($rawNisn !== '' && (stripos($rawNisn, 'TMP') === 0 || preg_match('/^09\d{8}$/', $rawNisn)));
+        $nisn = $isSyntheticNisn ? '' : (preg_replace('/\D/', '', $rawNisn) ?? '');
         $username = trim((string)($in['username'] ?? $nis)); $nik = trim((string)($in['nik'] ?? '')); $negara = trim((string)($in['warga_negara'] ?? 'Indonesia'));
+        $nikDigits = preg_replace('/\D/', '', $nik) ?? '';
+        if ($nik !== '' && preg_match('/^[\d\s-]+$/', $nik) && strlen($nikDigits) === 16) {
+            $nik = $nikDigits;
+        }
         $identityVerified = 1;
         $identityNotes = [];
         if ($flexible) {
-            if ($nisn === '' || !preg_match('/^\d{1,10}$/', $nisn)) {
-                $nisn = $existing && !empty($existing->nisn) ? (string)$existing->nisn : ('TMP' . str_pad((string)random_int(0, 9999999), 7, '0', STR_PAD_LEFT));
+            if ($nisn === '' || !preg_match('/^\d{1,10}$/', $nisn) || ltrim($nisn, '0') === '') {
+                $existingNisn = ($existing && !empty($existing->nisn)) ? trim((string)$existing->nisn) : '';
+                $nisn = ($existingNisn !== '' && !preg_match('/^(TMP|09\d{8}$)/i', $existingNisn)) ? $existingNisn : null;
                 $identityVerified = 0;
-                $identityNotes[] = 'NISN sementara (menunggu verifikasi Dapodik/EMIS)';
+                $identityNotes[] = 'NISN belum terverifikasi (menunggu Dapodik/EMIS)';
             }
             if ($nis === '') {
-                $nis = $existing && !empty($existing->nis) ? (string)$existing->nis : $nisn;
+                $nis = $existing && !empty($existing->nis) ? (string)$existing->nis : ('SIS-' . strtoupper(bin2hex(random_bytes(4))));
             }
             if ($username === '') {
                 $username = $nis;
@@ -796,11 +804,21 @@ class Api_v1_master extends CI_Controller
         }
         if ($nama === '') $errors['nama'] = ['Nama siswa wajib diisi.'];
         if ($nis === '') $errors['nis'] = ['NIS wajib diisi.'];
-        if (!$flexible && !preg_match('/^\d{1,10}$/', $nisn)) $errors['nisn'] = ['NISN harus 1-10 digit angka.'];
+        if (!$flexible && ($nisn === null || !preg_match('/^\d{1,10}$/', $nisn))) $errors['nisn'] = ['NISN harus 1-10 digit angka.'];
         if ($username === '') $errors['username'] = ['Username wajib diisi.'];
         if (!$flexible && $nik === '') $errors['nik'] = ['NIK wajib diisi.'];
         if ($negara === '') $errors['warga_negara'] = ['Kewarganegaraan wajib diisi.'];
-        if (!isset($errors['nisn']) && $this->db->where('nisn', $nisn)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nisn'] = ['NISN sudah terdaftar.'];
+        if ($nisn !== null && $nisn !== '' && !isset($errors['nisn'])) {
+            $paddedNisn = preg_match('/^\d{1,10}$/', $nisn) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : $nisn;
+            $this->db->group_start()->where('nisn', $paddedNisn)->or_where('nisn', $nisn)->group_end();
+            $this->db->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1);
+            if ($this->db->count_all_results('master_siswa') > 0) $errors['nisn'] = ['NISN sudah terdaftar.'];
+        }
+        if ($nik !== '' && !isset($errors['nik'])) {
+            if ($this->db->where('nik', $nik)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa') > 0) {
+                $errors['nik'] = ['NIK sudah terdaftar pada siswa lain.'];
+            }
+        }
         if (!isset($errors['nis']) && $this->db->where('nis', $nis)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nis'] = ['NIS sudah terdaftar.'];
         $linkedSiswaUserId = ($existing && $this->identity_sync->hasColumn('master_siswa', 'id_user')) ? (int)($existing->id_user ?? 0) : 0;
         if ($linkedSiswaUserId <= 0 && $existing && !empty($existing->username)) {
@@ -811,7 +829,9 @@ class Api_v1_master extends CI_Controller
         if (!empty($in['email']) && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Email tidak valid.'];
         $data = [];
         foreach ($this->studentFields as $field) if (array_key_exists($field, $in)) $data[$field] = trim((string)$in[$field]);
-        $data['nisn'] = preg_match('/^\d{1,10}$/', $nisn) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : mb_substr($nisn, 0, 20);
+        $data['nisn'] = ($nisn !== null && $nisn !== '')
+            ? (preg_match('/^\d{1,10}$/', $nisn) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : mb_substr($nisn, 0, 10))
+            : null;
         $data['nis'] = mb_substr($nis, 0, 20); $data['nama'] = mb_substr($nama, 0, 150);
         $data['username'] = mb_substr($username, 0, 50); $data['kelas_awal'] = max(0, (int)($in['kelas_awal'] ?? ($existing->kelas_awal ?? 0)));
         $data['nik'] = mb_substr($nik, 0, 30); $data['warga_negara'] = mb_substr($negara, 0, 20);
@@ -824,6 +844,14 @@ class Api_v1_master extends CI_Controller
         return [$data, $errors];
     }
 
+    protected function activeStudentCount(): int
+    {
+        $row = $this->db->query(
+            'SELECT COUNT(*) AS cnt FROM `master_siswa` ms LEFT JOIN `buku_induk` bi ON bi.id_siswa = ms.id_siswa WHERE COALESCE(bi.status, 1) = 1'
+        )->row();
+        return $row ? (int)$row->cnt : (int)$this->db->count_all('master_siswa');
+    }
+
     public function siswaSave()
     {
         $this->writePermission();
@@ -831,6 +859,16 @@ class Api_v1_master extends CI_Controller
         $in = $this->getJsonInput(); $id = (int)($in['id_siswa'] ?? 0);
         $existing = $id > 0 ? $this->db->get_where('master_siswa', ['id_siswa' => $id])->row() : null;
         if ($id > 0 && !$existing) $this->sendError(404, 'NOT_FOUND', 'Siswa tidak ditemukan.');
+        $quotaWarning = null;
+        if (!$existing && function_exists('saas_can_add_siswa')) {
+            $quota = saas_can_add_siswa($this->activeStudentCount(), 1);
+            if (empty($quota['allowed'])) {
+                $this->sendError(403, 'TENANT_QUOTA_EXCEEDED', $quota['message'] ?: 'Kuota maksimal siswa paket sekolah telah tercapai.');
+            }
+            if (!empty($quota['soft_warning'])) {
+                $quotaWarning = $quota['message'] ?? null;
+            }
+        }
         $flexible = $this->truthy($in['allow_unverified_identity'] ?? false);
         [$data, $errors] = $this->profilePayload('siswa', $in, $existing, $flexible);
         $stdVal = $this->student_standards->validateStandardValues($in, 'nos');
@@ -852,6 +890,7 @@ class Api_v1_master extends CI_Controller
         $account = $this->truthy($in['auto_create_account'] ?? false) ? $this->identity_sync->generateStudent($id) : null;
         $this->audit_logger->log($existing ? 'student_update' : 'student_create', 'master_siswa', $id, ['nis' => $data['nis'], 'nisn' => $data['nisn']]);
         $payloadOut = ['id_siswa' => $id, 'standard_warnings' => $stdVal['warnings']];
+        if ($quotaWarning !== null) $payloadOut['quota_warning'] = $quotaWarning;
         if ($account !== null) $payloadOut['account'] = $account;
         $this->sendSuccess($payloadOut, 'Profil siswa berhasil disimpan.', [], $existing ? 200 : 201);
     }
@@ -1052,15 +1091,24 @@ class Api_v1_master extends CI_Controller
         foreach ($prepared['records'] as $record) {
             $rowNo = $record['row']; $values = $record['values']; $errors = $record['warnings'];
             if ($entity === 'siswa') {
-                $nisn = preg_replace('/\D/', '', (string)($values['nisn'] ?? '')); $nis = trim((string)($values['nis'] ?? ''));
+                $rawNisnVal = trim((string)($values['nisn'] ?? ''));
+                $isSyntheticVal = ($rawNisnVal !== '' && (stripos($rawNisnVal, 'TMP') === 0 || preg_match('/^09\d{8}$/', $rawNisnVal)));
+                $nisn = $isSyntheticVal ? '' : (preg_replace('/\D/', '', $rawNisnVal) ?? '');
+                $nis = trim((string)($values['nis'] ?? ''));
+                $nik = trim((string)($values['nik'] ?? ''));
                 if ($nisn !== '' && isset($seen['nisn'][$nisn])) $errors['nisn'] = ['NISN duplikat dalam berkas.'];
                 if ($nis !== '' && isset($seen['nis'][$nis])) $errors['nis'] = ['NIS duplikat dalam berkas.'];
-                $byNisn = $nisn !== '' ? $this->db->get_where('master_siswa', ['nisn' => $nisn])->row() : null;
+                if ($nik !== '' && isset($seen['nik'][$nik])) $errors['nik'] = ['NIK duplikat dalam berkas.'];
+                $nisnPadded = ($nisn !== '' && preg_match('/^\d{1,10}$/', $nisn)) ? str_pad($nisn, 10, '0', STR_PAD_LEFT) : $nisn;
+                $byNisn = $nisn !== ''
+                    ? $this->db->group_start()->where('nisn', $nisnPadded)->or_where('nisn', $nisn)->group_end()->get('master_siswa')->row()
+                    : null;
                 $byNis = $nis !== '' ? $this->db->get_where('master_siswa', ['nis' => $nis])->row() : null;
                 if ($byNisn && $byNis && (int)$byNisn->id_siswa !== (int)$byNis->id_siswa) $errors['nis'] = ['NIS dan NISN mengarah ke siswa berbeda.'];
                 $existing = $byNisn ?: $byNis;
                 if ($nisn !== '') $seen['nisn'][$nisn] = true;
                 if ($nis !== '') $seen['nis'][$nis] = true;
+                if ($nik !== '') $seen['nik'][$nik] = true;
                 $rombel = trim((string)($values['rombel'] ?? ''));
                 if ($autoRombel && $rombel !== '') $classNames[strtolower($rombel)] = $rombel;
             } else {
@@ -1091,6 +1139,18 @@ class Api_v1_master extends CI_Controller
         $report['valid_count'] = count($valid);
         $report['would_create_classes'] = $autoRombel ? array_values($classNames) : [];
         if (!$dryRun && $valid) {
+            if ($entity === 'siswa' && function_exists('saas_can_add_siswa')) {
+                $newCount = count(array_filter($valid, static function ($entry) { return empty($entry['existing']); }));
+                if ($newCount > 0) {
+                    $quota = saas_can_add_siswa($this->activeStudentCount(), $newCount);
+                    if (empty($quota['allowed'])) {
+                        $this->sendError(403, 'TENANT_QUOTA_EXCEEDED', $quota['message'] ?: 'Kuota maksimal siswa paket sekolah telah tercapai.');
+                    }
+                    if (!empty($quota['soft_warning'])) {
+                        $report['warnings'][] = ['row' => 0, 'nama' => 'Kuota Paket', 'note' => (string)$quota['message']];
+                    }
+                }
+            }
             $this->db->trans_begin();
             try {
                 foreach ($valid as $entry) {

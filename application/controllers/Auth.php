@@ -121,11 +121,16 @@ class Auth extends CI_Controller
             return;
         }
         $user = $this->ion_auth->user()->row();
+        if (!$user || (int)($user->active ?? 0) !== 1 || !$this->auth_service->isSessionFresh((int)$user->id, $user)) {
+            $this->ion_auth->logout();
+            $this->output_json(['status' => false, 'logged_in' => false, 'code' => 'UNAUTHENTICATED'], true, 401);
+            return;
+        }
         $this->output_json([
             'status' => true,
             'logged_in' => true,
-            'user_id' => $user ? (int)$user->id : 0,
-            'role' => $user ? $this->auth_service->primaryRole((int)$user->id) : '',
+            'user_id' => (int)$user->id,
+            'role' => $this->auth_service->primaryRole((int)$user->id),
         ]);
     }
 
@@ -155,8 +160,10 @@ class Auth extends CI_Controller
             $this->output_json(['ok' => false, 'message' => 'Masukkan Username, Email, atau No. HP Anda.'] + $this->csrfPayload(), true, 422);
             return;
         }
-        $res = $this->auth_service->lookupResetChannels($identifier);
-        $this->output_json($res + $this->csrfPayload(), true, !empty($res['ok']) ? 200 : 404);
+        $res = $this->auth_service->lookupResetChannels($identifier, (string)$this->input->ip_address());
+        $http = !empty($res['ok']) ? 200 : (int)($res['http'] ?? 404);
+        unset($res['http']);
+        $this->output_json($res + $this->csrfPayload(), true, $http);
     }
 
     public function forgot_request()
@@ -211,6 +218,9 @@ class Auth extends CI_Controller
         }
         $identity = (string)$this->session->userdata('identity');
         $ok = $this->ion_auth->change_password($identity, $old, $new);
+        if ($ok && isset($this->session)) {
+            $this->session->set_userdata('auth_password_ts', time());
+        }
         $this->output_json([
             'status' => (bool)$ok,
             'msg' => $ok ? 'Kata sandi berhasil diperbarui.' : trim(strip_tags((string)$this->ion_auth->errors())),

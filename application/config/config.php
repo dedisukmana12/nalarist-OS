@@ -42,7 +42,7 @@ $config['cache_path'] = '';
 $config['cache_query_string'] = FALSE;
 
 //$config['encryption_key'] = '';
-$config['encryption_key'] = '498f8140edc311eb94b9c83dd4416dc8';
+$config['encryption_key'] = (defined('NOS_APP_ENCRYPTION_KEY') && NOS_APP_ENCRYPTION_KEY !== '' ? (string)NOS_APP_ENCRYPTION_KEY : (string)getenv('NOS_APP_ENCRYPTION_KEY'));
 
 /*
 |--------------------------------------------------------------------------
@@ -102,6 +102,7 @@ $config['sess_save_path'] = APPPATH . 'cache/sessions/' . (defined('NOS_TENANT_C
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 3000;
 $config['sess_regenerate_destroy'] = FALSE;
+$config['sess_samesite'] = 'Lax';
 
 /*
 |--------------------------------------------------------------------------
@@ -127,6 +128,7 @@ $is_https_req = (isset($_SERVER['HTTPS']) && strtolower((string)$_SERVER['HTTPS'
     || (isset($_SERVER['SERVER_PORT']) && (int)$_SERVER['SERVER_PORT'] === 443);
 $config['cookie_secure']	= $is_https_req;
 $config['cookie_httponly'] = TRUE;
+$config['cookie_samesite'] = 'Lax';
 
 /*
 |--------------------------------------------------------------------------

@@ -59,7 +59,9 @@ class Saasowner extends CI_Controller
             'packages'    => $this->owner->getPackages(),
             'tenants'     => $this->owner->getTenants(),
             'ai_cfg'      => $this->owner->getCentralAiConfig(),
-            'base_domain' => defined('NOS_SAAS_BASE_DOMAIN') ? NOS_SAAS_BASE_DOMAIN : 'nos.mabojongjati.duckdns.org',
+            'base_domain' => defined('NOS_SAAS_BASE_DOMAIN') && trim((string)NOS_SAAS_BASE_DOMAIN) !== ''
+                ? NOS_SAAS_BASE_DOMAIN
+                : (string)preg_replace('/:\d+$/', '', (string)($_SERVER['HTTP_HOST'] ?? 'localhost')),
         ]);
     }
 

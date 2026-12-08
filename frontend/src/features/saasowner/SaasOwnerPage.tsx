@@ -34,7 +34,7 @@ const uatChecklistItems=[
   'Website Profil Sekolah, PPDB Online, Portal Siswa & Portal Orang Tua',
 ]
 interface AiCreditLedgerEntry {id:number;source_bucket:'package_quota'|'topup_balance';entry_type:string;credits_delta:number;period_ym:string|null;description:string|null;created_at:string}
-interface AiCreditSummary {tenant_id:number;kode_tenant:string;nama_sekolah:string;package_quota_monthly:number;package_quota_used:number;package_quota_remaining:number;topup_balance:number;total_available_credits:number;ai_credit_ledger:AiCreditLedgerEntry[]}
+interface AiCreditSummary {tenant_id:number;kode_tenant:string;nama_sekolah:string;package_quota_monthly:number;package_quota_used:number;package_quota_remaining:number;topup_balance:number;total_available_credits:number;prompt_tokens?:number;completion_tokens?:number;total_tokens?:number;total_ai_cogs_idr?:number;monthly_revenue_idr?:number;gross_margin_idr?:number;ai_credit_ledger:AiCreditLedgerEntry[]}
 interface AuditLog {id:number;actor_id:number|null;actor_name:string;actor_role:string|null;action:string;target_type:string;target_id:string;summary:string;metadata_json:string;ip_address:string|null;created_at:string}
 interface AccountingSummary {mrr:number;arr:number;cash_collected_total:number;cash_collected_month:number;cash_breakdown:Record<string,number>;cash_breakdown_month:Record<string,number>;ym:string}
 interface ServerHealth {database:{status:string;latency_ms:number|null;active_tenant_count:number};disk:{total_gb:number;used_gb:number;free_gb:number;usage_percent:number};wa_bridge:{status:string;latency_ms:number;pending_count:number;failed_count:number;sent_today_count:number;outbox_available:boolean};error_logs:string[]}
@@ -76,7 +76,7 @@ interface PermissionCatalogGroup {module:string;title:string;operations:Array<{k
 interface OwnerAccountItem {id:number;username:string;nama:string;role:Role;permissions?:Record<string,boolean>;is_custom_permissions?:boolean;whatsapp?:string|null;email?:string|null;avatar_url?:string|null;active:number;created_at?:string}
 interface Bootstrap {actor:Actor;overview:{tenant_counts:{total:number;active:number;grace_warning:number;soft_readonly:number};tenants:TenantSummary[];churn_risk:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;last_activity:string|null;status?:string}>;expiring_contracts?:Array<{tenant_id:number;kode_tenant:string;nama_sekolah:string;primary_domain:string|null;status:string;expired_at:string|null;days_remaining:number|null}>;school_module_catalog?:SchoolModuleItem[];sop:Array<{sop_code:string;title:string;checklist_json:string}>;packages?:SaasPackage[];company_knowledge?:CompanyKnowledgeItem[];company_profile?:CompanyProfile;quotation_catalog_items?:QuotationCatalogItem[];central_ai_config?:CentralAiConfig;crm_activities?:CrmActivityItem[];quotations?:QuotationRecord[];invoices?:InvoiceRecord[];receipts?:ReceiptRecord[];staff_profiles?:StaffProfileRecord[];payrolls?:PayrollRecord[];payment_vouchers?:PaymentVoucherRecord[];travel_advances?:TravelAdvanceRecord[];radar?:RadarCardItem[];my_profile?:MyAccountProfile;accounting_summary?:AccountingSummary;ai_credits?:AiCreditSummary[];audit_logs?:AuditLog[]}}
 interface TenantOptions {base_domain:string;wildcard_tls_ready:boolean}
-interface Partner {id:number;code:string;nama:string;partner_type:string;contact_name?:string|null;no_wa?:string|null;setup_rate:number;recurring_rate:number;tier_rates_json:string|null;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string|null;active:number}
+interface Partner {id:number;code:string;nama:string;partner_type:string;contact_name?:string|null;no_wa?:string|null;setup_rate:number;recurring_rate:number;tier_rates_json:string|null;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string|null;active:number;verification_status?:'pending_verification'|'approved'|'rejected'}
 interface PartnerCommission {id:number;partner_id:number;nama_sekolah:string|null;kode_tenant:string|null;partner_name:string;partner_type:string;referral_code:string;commission_type:string;base_amount:number;percent:number;commission_amount:number;status:string;school_tier:string;package_name:string|null;invoice_paid_at:string|null;eligible_payout_at:string|null;paid_out_amount:number}
 interface PartnerWallet {partner_id:number;nama:string;code:string;partner_type:string;payout_mode:'direct'|'saved';saving_goal_label:string|null;payout_delay_days:number;school_count:number;saved_balance:number;ready_balance:number;waiting_balance:number;paid_total:number}
 interface PartnerSettingsInput {id:number;setup_rate:number;recurring_rate:number;tier_rates_json:string;payout_delay_days:number;payout_mode:'direct'|'saved';saving_goal_label:string}
@@ -148,7 +148,16 @@ export default function SaasOwnerPage(){
             </div>}
           </div>
         </Card>
-        <div className="mt-6 text-center text-xs text-slate-400"><p>Demo sekolah: <a href={String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth')} className="font-semibold text-teal-nos hover:underline">{String(import.meta.env.VITE_DEMO_URL || 'https://demo.nalarist-os.duckdns.org/auth').replace(/^https?:\/\//, '').replace(/\/auth$/, '')}</a></p><p className="mt-2"><a href={String(import.meta.env.VITE_PLATFORM_URL || 'https://nalarist-os.duckdns.org') + '/app/public/landing'} className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p></div>
+        <div className="mt-6 text-center text-xs text-slate-400">
+          {(() => {
+            const demoUrl = String(import.meta.env.VITE_DEMO_URL || (typeof window !== 'undefined' ? `${window.location.origin}/auth` : '/auth'))
+            const platformUrl = String(import.meta.env.VITE_PLATFORM_URL || (typeof window !== 'undefined' ? window.location.origin : '')).replace(/\/+$/, '')
+            return <>
+              <p>Demo sekolah: <a href={demoUrl} className="font-semibold text-teal-nos hover:underline">{demoUrl.replace(/^https?:\/\//, '').replace(/\/auth$/, '')}</a></p>
+              <p className="mt-2"><a href={`${platformUrl}/app/public/landing`} className="text-teal-nos hover:underline">Kembali ke Landing Page</a></p>
+            </>
+          })()}
+        </div>
       </div>
     </main>
   }
@@ -530,9 +539,18 @@ function AiCreditPanel({rows}:{rows:AiCreditSummary[]}){
   const [tenantId,setTenantId]=useState('')
   const [credits,setCredits]=useState('')
   const topup=useMutation({mutationFn:()=>apiFetch('/saasowner/ai-credits/topup',{method:'POST',body:{tenant_id:Number(tenantId),credits:Number(credits)}}),onSuccess:()=>{setCredits('');void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
+  const totalTokens=rows.reduce((sum,row)=>sum+Number(row.total_tokens??0),0)
+  const totalCogsIdr=rows.reduce((sum,row)=>sum+Number(row.total_ai_cogs_idr??0),0)
+  const totalRevenueIdr=rows.reduce((sum,row)=>sum+Number(row.monthly_revenue_idr??0),0)
+  const totalMarginIdr=rows.reduce((sum,row)=>sum+Number(row.gross_margin_idr??(Number(row.monthly_revenue_idr??0)-Number(row.total_ai_cogs_idr??0))),0)
   return <Card className="border-slate-800 bg-slate-900 p-4 lg:col-span-4">
-    <CardHeader>Kuota Paket & Saldo Top-Up AI</CardHeader>
-    <p className="mt-1 text-xs text-slate-400">Pemakaian menggunakan kuota paket bulanan terlebih dahulu, lalu saldo Top-Up yang tidak kedaluwarsa.</p>
+    <CardHeader>Kuota Paket, Token AI, COGS &amp; Gross Margin</CardHeader>
+    <p className="mt-1 text-xs text-slate-400">Pemakaian menggunakan kuota paket bulanan terlebih dahulu, lalu saldo Top-Up yang tidak kedaluwarsa. COGS &amp; margin dihitung dari pemakaian token bulan berjalan.</p>
+    {!!rows.length&&<div className="mt-3 grid gap-2 sm:grid-cols-3">
+      <WalletMetric label="Total Token AI (Bulan Ini)" value={totalTokens.toLocaleString('id-ID')}/>
+      <WalletMetric label="Total COGS AI (IDR)" value={formatRupiah(totalCogsIdr)}/>
+      <WalletMetric label="Gross Margin Setelah AI COGS" value={`${formatRupiah(totalMarginIdr)} (Rev ${formatRupiah(totalRevenueIdr)})`}/>
+    </div>}
     {topup.error&&<p role="alert" className="mt-2 text-sm text-red-300">{(topup.error as Error).message}</p>}
     <div className="mt-3 grid gap-3 md:grid-cols-[1fr_180px_auto]">
       <Select className={ownerSelectClass} value={tenantId} onChange={event=>setTenantId(event.target.value)}><option value="">Pilih tenant aktif untuk Top-Up</option>{rows.map(row=><option key={row.tenant_id} value={row.tenant_id}>{row.nama_sekolah} • {row.kode_tenant}</option>)}</Select>
@@ -542,7 +560,7 @@ function AiCreditPanel({rows}:{rows:AiCreditSummary[]}){
     <div className="mt-4 space-y-3">
       {rows.map(row=><div key={row.tenant_id} className="rounded-lg border border-slate-800 bg-slate-950 p-3">
         <div className="flex flex-wrap items-center justify-between gap-2"><div className="font-semibold">{row.nama_sekolah} <span className="text-xs font-normal text-slate-400">• {row.kode_tenant}</span></div><div className="text-xs text-slate-300">Total tersedia: <b>{Number(row.total_available_credits).toLocaleString('id-ID')}</b></div></div>
-        <div className="mt-2 grid gap-2 sm:grid-cols-4"><WalletMetric label="Kuota Paket Bulanan" value={Number(row.package_quota_monthly).toLocaleString('id-ID')}/><WalletMetric label="Kuota Terpakai" value={Number(row.package_quota_used).toLocaleString('id-ID')}/><WalletMetric label="Kuota Paket Tersisa" value={Number(row.package_quota_remaining).toLocaleString('id-ID')}/><WalletMetric label="Saldo Top-Up (non-ekspirasi)" value={Number(row.topup_balance).toLocaleString('id-ID')}/></div>
+        <div className="mt-2 grid gap-2 sm:grid-cols-3 lg:grid-cols-7"><WalletMetric label="Kuota Paket Bulanan" value={Number(row.package_quota_monthly).toLocaleString('id-ID')}/><WalletMetric label="Kuota Terpakai" value={Number(row.package_quota_used).toLocaleString('id-ID')}/><WalletMetric label="Kuota Paket Tersisa" value={Number(row.package_quota_remaining).toLocaleString('id-ID')}/><WalletMetric label="Saldo Top-Up (non-ekspirasi)" value={Number(row.topup_balance).toLocaleString('id-ID')}/><WalletMetric label="Token AI" value={Number(row.total_tokens??0).toLocaleString('id-ID')}/><WalletMetric label="COGS AI (IDR)" value={formatRupiah(row.total_ai_cogs_idr??0)}/><WalletMetric label="Gross Margin" value={formatRupiah(row.gross_margin_idr??0)}/></div>
         {!!row.ai_credit_ledger.length&&<div className="mt-3 space-y-1">{row.ai_credit_ledger.slice(0,5).map(entry=><div key={entry.id} className="flex flex-wrap justify-between gap-2 text-[11px] text-slate-400"><span>{entry.description||entry.entry_type} • {entry.source_bucket==='package_quota'?'Kuota paket':'Top-Up'}</span><span>{entry.credits_delta>0?'+':''}{entry.credits_delta} • {formatDate(entry.created_at)}</span></div>)}</div>}
       </div>)}
       {!rows.length&&<p className="text-sm text-slate-400">Belum ada tenant aktif untuk ditampilkan.</p>}
@@ -1108,6 +1126,10 @@ function MitraPanel({canAccounting,packages}:{canAccounting:boolean;packages:Saa
     mutationFn:(input:PartnerSettingsInput)=>apiFetch('/saasowner/partners/save',{method:'POST',body:input}),
     onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-partners']});void qc.invalidateQueries({queryKey:['saasowner-commissions']})},
   })
+  const verifyPartner=useMutation({
+    mutationFn:(input:{id:number;active:number;verification_status:'approved'|'rejected'})=>apiFetch('/saasowner/partners/save',{method:'POST',body:input}),
+    onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-partners']});void qc.invalidateQueries({queryKey:['saasowner-commissions']})},
+  })
   const payout=useMutation({
     mutationFn:(input:{partner_id:number;amount:number|null;include_saved:boolean})=>apiFetch('/saasowner/commissions/payout-partner',{method:'POST',body:input}),
     onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-commissions']});void qc.invalidateQueries({queryKey:['saasowner-partners']})},
@@ -1115,7 +1137,7 @@ function MitraPanel({canAccounting,packages}:{canAccounting:boolean;packages:Saa
   const walletById=new Map((commissions.data?.wallets??[]).map(wallet=>[wallet.partner_id,wallet]))
   const commissionItems=commissions.data?.items??[]
   const formError=save.error||partners.error
-  const anyActionError=saveWallet.error||payout.error
+  const anyActionError=saveWallet.error||verifyPartner.error||payout.error
   return <div className="space-y-4">
     <Card className="border-slate-800 bg-slate-900 p-4">
       <CardHeader>Mitra & Pengaturan Komisi Dinamis</CardHeader>
@@ -1144,7 +1166,18 @@ function MitraPanel({canAccounting,packages}:{canAccounting:boolean;packages:Saa
       return <Card key={partner.id} className="border-slate-800 bg-slate-900 p-4">
         <div className="grid gap-4 lg:grid-cols-[minmax(300px,1fr)_minmax(0,1.4fr)]">
           <div className="min-w-0 space-y-3">
-            <div className="flex flex-wrap items-start justify-between gap-2"><div><h3 className="font-bold">{partner.nama}</h3><div className="mt-1 text-xs text-slate-400">{partner.code} • {partnerTypeLabel(partner.partner_type)}</div></div><Badge tone={partner.active?'success':'neutral'}>{partner.active?'Aktif':'Nonaktif'}</Badge></div>
+            <div className="flex flex-wrap items-start justify-between gap-2">
+              <div><h3 className="font-bold">{partner.nama}</h3><div className="mt-1 text-xs text-slate-400">{partner.code} • {partnerTypeLabel(partner.partner_type)}</div></div>
+              {partner.verification_status==='pending_verification'
+                ?<Badge tone="warning">Menunggu Verifikasi</Badge>
+                :partner.verification_status==='rejected'
+                  ?<Badge tone="danger">Ditolak</Badge>
+                  :<Badge tone={partner.active?'success':'neutral'}>{partner.active?'Aktif':'Nonaktif'}</Badge>}
+            </div>
+            {partner.verification_status==='pending_verification'&&<div className="flex flex-wrap gap-2">
+              <Button size="sm" disabled={verifyPartner.isPending} onClick={()=>verifyPartner.mutate({id:partner.id,active:1,verification_status:'approved'})}>Setujui Mitra</Button>
+              <Button size="sm" variant="outline" className="border-rose-600/60 text-rose-300 hover:bg-rose-950/60" disabled={verifyPartner.isPending} onClick={()=>verifyPartner.mutate({id:partner.id,active:0,verification_status:'rejected'})}>Tolak</Button>
+            </div>}
             <PartnerSettingsEditor partner={partner} packages={packages} saving={saveWallet.isPending} onSave={input=>saveWallet.mutate(input)}/>
             <Button size="sm" variant="outline" onClick={()=>setPreviewPartnerId(partner.id)}>Preview Portal Affiliator</Button>
             {previewPartnerId===partner.id&&<div role="dialog" aria-modal="true" aria-label={`Preview Portal Affiliator ${partner.nama}`} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={()=>setPreviewPartnerId(null)}>
@@ -2909,6 +2942,7 @@ function CompanyAiPanel({role,tenants,leads,tickets,initialKnowledge}:{role:Role
               <div key={row.tenant_id} className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-xs">
                 <div className="font-semibold text-white">{row.nama_sekolah} <span className="text-slate-400">({row.kode_tenant})</span></div>
                 <div className="mt-1 text-slate-300">Paket: {row.package_quota_used}/{row.package_quota_monthly} • Top-Up: {row.topup_balance} • Total Sisa: <b>{row.total_available_credits}</b></div>
+                <div className="mt-1 text-slate-400">Token: {Number(row.total_tokens??0).toLocaleString('id-ID')} • COGS AI: {formatRupiah(row.total_ai_cogs_idr??0)} • Margin: <b className="text-emerald-300">{formatRupiah(row.gross_margin_idr??0)}</b></div>
               </div>
             ))}
           </div>
