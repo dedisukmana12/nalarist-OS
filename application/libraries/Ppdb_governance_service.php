@@ -125,13 +125,14 @@ class Ppdb_governance_service
         $potential = [];
 
         $nisnDigits = preg_replace('/\D/', '', (string)($peserta->nisn ?? ''));
-        if ($nisnDigits !== '' && (int)$nisnDigits > 0) {
-            $padded = str_pad($nisnDigits, 10, '0', STR_PAD_LEFT);
+        if ($nisnDigits !== '' && ltrim($nisnDigits, '0') !== '') {
+            $padded = str_pad(substr($nisnDigits, 0, 10), 10, '0', STR_PAD_LEFT);
+            $trimmed = ltrim($nisnDigits, '0');
             $rows = $db->select('id_siswa, nis, nisn, nik, nama, tanggal_lahir')
                 ->from('master_siswa')
                 ->group_start()
                     ->where('nisn', $padded)
-                    ->or_where('nisn', (int)$nisnDigits)
+                    ->or_where('nisn', $trimmed)
                 ->group_end()
                 ->limit(5)->get()->result_array();
             foreach ($rows as $r) {
