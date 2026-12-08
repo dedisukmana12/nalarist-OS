@@ -138,12 +138,31 @@ class Api_v1_ppdb extends CI_Controller
             $items[] = $row;
         }
 
+        $targetTpId = (int)$this->input->get('target_tp_id');
+        if ($targetTpId <= 0) $targetTpId = (int)$p['id_tp'];
+        $targetSmtId = (int)$this->input->get('target_smt_id');
+        if ($targetSmtId <= 0) $targetSmtId = (int)$p['id_smt'];
+
+        $tpList = $this->db->select('id_tp, tahun, active')->order_by('id_tp', 'DESC')->get('master_tp')->result();
+        foreach ($tpList as $tp) { $tp->id_tp = (int)$tp->id_tp; $tp->active = (int)$tp->active; }
+        $smtList = $this->db->select('id_smt, smt, nama_smt, active')->order_by('id_smt', 'ASC')->get('master_smt')->result();
+        foreach ($smtList as $sm) { $sm->id_smt = (int)$sm->id_smt; $sm->active = (int)$sm->active; }
+
         $this->sendSuccess([
             'items' => $items,
             'summary' => $this->ppdb_gov->stageSummary($gelombangId ?: null),
             'gelombang' => $this->ppdb->getAllGelombang(),
             'jalur' => $this->ppdb->getAllJalur(false),
-            'classes' => $this->keu->getActiveClasses($p['id_tp'], $p['id_smt']),
+            'classes' => $this->ppdb_gov->getPlacementClasses($targetTpId, $targetSmtId),
+            'rombel_capacity' => $this->ppdb_gov->rombelCapacityRule(),
+            'periods' => [
+                'tp' => $tpList,
+                'smt' => $smtList,
+                'active_tp_id' => (int)$p['id_tp'],
+                'active_smt_id' => (int)$p['id_smt'],
+                'selected_tp_id' => $targetTpId,
+                'selected_smt_id' => $targetSmtId,
+            ],
             'permissions' => $this->ppdb_auth->allPermissionsFor($user, $p['id_tp']),
             'can_view_pii' => $canViewPii,
         ], 'Data penerimaan peserta didik berhasil dimuat.');
@@ -371,6 +390,34 @@ class Api_v1_ppdb extends CI_Controller
         $this->sendSuccess($res, $res['message'], [], 201);
     }
 
+    /**
+     * POST /api/v1/ppdb/promotion/batch
+     * Batch class placement & official promotion (single target class or gender/quota-balanced across multiple classes).
+     */
+    public function promotionBatch()
+    {
+        $this->requirePost();
+        $in = $this->getJsonInput();
+        $pesertaIds = is_array($in['peserta_ids'] ?? null) ? $in['peserta_ids'] : [];
+        $classIds = is_array($in['class_ids'] ?? null) ? $in['class_ids'] : [];
+        $mode = trim((string)($in['mode'] ?? 'single'));
+        $confirm = !empty($in['confirm_promotion']) && in_array(strtolower((string)$in['confirm_promotion']), ['1', 'true', 'yes'], true);
+        $note = trim((string)($in['catatan'] ?? ''));
+
+        $user = $this->requirePpdbPerm('ppdb.matriculation.execute');
+        $res = $this->ppdb_gov->batchPromote($pesertaIds, $classIds, $mode, (int)$user->id, [
+            'confirm_promotion' => $confirm,
+            'note' => $note,
+        ]);
+
+        if (empty($res['ok'])) {
+            $this->sendError($res['http'] ?? 409, $res['code'] ?? 'BATCH_PROMOTION_FAILED', $res['message'] ?? 'Promosi massal gagal.', [
+                'failed' => $res['failed'] ?? [],
+            ]);
+        }
+        $this->sendSuccess($res, $res['message'], [], 201);
+    }
+
     /* ==================== Konfigurasi PPDB (Gelombang & Jalur) ==================== */
 
     public function bootstrapSchema()
@@ -566,13 +613,15 @@ class Api_v1_ppdb extends CI_Controller
             "r.*, u.username AS linked_username,
              (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id) AS total_daftar,
              (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.status_kelulusan = 'lulus') AS total_lulus,
-             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.id_siswa_migrasi IS NOT NULL) AS total_resmi",
+             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.id_siswa_migrasi IS NOT NULL) AS total_resmi,
+             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.id_siswa_migrasi IS NOT NULL AND p.komisi_status = 'dibayar') AS total_dibayar",
             false
         )->from('ppdb_referrers r')->join('users u', 'u.id = r.id_user', 'left')->order_by('r.id', 'DESC')->get()->result();
 
         $sumDaftar = 0;
         $sumResmi = 0;
         $sumKomisi = 0.0;
+        $sumDibayar = 0.0;
         foreach ($rows as $row) {
             $row->id = (int)$row->id;
             $row->id_user = !empty($row->id_user) ? (int)$row->id_user : null;
@@ -581,10 +630,14 @@ class Api_v1_ppdb extends CI_Controller
             $row->total_daftar = (int)$row->total_daftar;
             $row->total_lulus = (int)$row->total_lulus;
             $row->total_resmi = (int)$row->total_resmi;
+            $row->total_dibayar = (int)$row->total_dibayar;
             $row->estimasi_komisi = $row->total_resmi * $row->komisi_nominal;
+            $row->komisi_dibayar = $row->total_dibayar * $row->komisi_nominal;
+            $row->komisi_belum_dibayar = max(0, $row->estimasi_komisi - $row->komisi_dibayar);
             $sumDaftar += $row->total_daftar;
             $sumResmi += $row->total_resmi;
             $sumKomisi += $row->estimasi_komisi;
+            $sumDibayar += $row->komisi_dibayar;
         }
 
         $staffUsers = $this->db->select('u.id, u.username, u.first_name, u.last_name, u.phone')
@@ -603,6 +656,7 @@ class Api_v1_ppdb extends CI_Controller
                 'total_daftar' => $sumDaftar,
                 'total_resmi' => $sumResmi,
                 'total_estimasi_komisi' => $sumKomisi,
+                'total_komisi_dibayar' => $sumDibayar,
             ],
             'items' => $rows,
             'user_options' => $staffUsers,
@@ -682,6 +736,45 @@ class Api_v1_ppdb extends CI_Controller
         }
         $this->db->where('id', $id)->delete('ppdb_referrers');
         $this->sendSuccess(['id' => $id], 'Data referral berhasil dihapus.');
+    }
+
+    public function referralProspects()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        $this->requirePermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+        $refId = (int)$this->input->get('referrer_id');
+        if ($refId <= 0) $this->sendError(422, 'VALIDATION_ERROR', 'ID referrer wajib diisi.');
+        $ref = $this->db->get_where('ppdb_referrers', ['id' => $refId])->row();
+        if (!$ref) $this->sendError(404, 'NOT_FOUND', 'Referrer tidak ditemukan.');
+
+        $rows = $this->db->select('p.id, p.no_peserta, p.nama_lengkap, p.sekolah_asal, p.created_at, p.status_bayar, p.status_kelulusan, p.id_siswa_migrasi, p.komisi_status')
+            ->from('ppdb_peserta p')
+            ->where('p.referrer_id', $refId)
+            ->order_by('p.id', 'DESC')->limit(200)->get()->result();
+        foreach ($rows as $r) {
+            $r->id = (int)$r->id;
+            $r->is_resmi = !empty($r->id_siswa_migrasi);
+            $r->komisi_nominal = $r->is_resmi ? (float)$ref->komisi_nominal : 0.0;
+        }
+        $this->sendSuccess(['referrer' => $ref, 'items' => $rows], 'Daftar prospek referral dimuat.');
+    }
+
+    public function referralMarkPaid()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+        $in = $this->getJsonInput();
+        $pesertaId = (int)($in['peserta_id'] ?? 0);
+        $status = (string)($in['komisi_status'] ?? 'dibayar');
+        if (!in_array($status, ['layak', 'dibayar'], true)) $status = 'dibayar';
+        $row = $pesertaId > 0 ? $this->db->get_where('ppdb_peserta', ['id' => $pesertaId])->row() : null;
+        if (!$row || empty($row->referrer_id)) $this->sendError(404, 'NOT_FOUND', 'Prospek referral tidak ditemukan.');
+        if (empty($row->id_siswa_migrasi)) {
+            $this->sendError(409, 'NOT_PROMOTED', 'Komisi hanya dapat dicairkan setelah calon siswa resmi dipromosikan menjadi siswa.');
+        }
+        $this->db->where('id', $pesertaId)->update('ppdb_peserta', ['komisi_status' => $status]);
+        $this->sendSuccess(['peserta_id' => $pesertaId, 'komisi_status' => $status], $status === 'dibayar' ? 'Komisi ditandai sudah dibayar.' : 'Status komisi dikembalikan ke layak cair.');
     }
 
     /**

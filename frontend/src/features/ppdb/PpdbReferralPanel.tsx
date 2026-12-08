@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, ExternalLink, Megaphone, Pencil, Plus, Power, Trash2, UserCheck } from 'lucide-react'
+import { CheckCircle2, Copy, ExternalLink, Megaphone, Pencil, Plus, Power, RotateCcw, Trash2, UserCheck, Wallet } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Dialog, Input, Skeleton } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -20,7 +20,24 @@ interface ReferrerRow {
   total_daftar: number
   total_lulus: number
   total_resmi: number
+  total_dibayar?: number
   estimasi_komisi: number
+  komisi_dibayar?: number
+  komisi_belum_dibayar?: number
+}
+
+interface ReferralProspectRow {
+  id: number
+  no_peserta: string
+  nama_lengkap: string
+  sekolah_asal: string | null
+  created_at: string
+  status_bayar: string
+  status_kelulusan: string
+  id_siswa_migrasi: number | null
+  komisi_status: 'belum' | 'layak' | 'dibayar' | string
+  is_resmi: boolean
+  komisi_nominal: number
 }
 
 interface StaffUserOption {
@@ -36,6 +53,7 @@ interface ReferralResponse {
     total_daftar: number
     total_resmi: number
     total_estimasi_komisi: number
+    total_komisi_dibayar?: number
   }
   items: ReferrerRow[]
   user_options?: StaffUserOption[]
@@ -55,6 +73,7 @@ export default function PpdbReferralPanel() {
   const qc = useQueryClient()
   const { toast } = useToast()
   const [dialog, setDialog] = useState<{ open: boolean; row: ReferrerRow | null }>({ open: false, row: null })
+  const [commissionTarget, setCommissionTarget] = useState<ReferrerRow | null>(null)
   const [deleting, setDeleting] = useState<ReferrerRow | null>(null)
 
   const q = useQuery({
@@ -105,7 +124,13 @@ export default function PpdbReferralPanel() {
         <Card className="p-4"><div className="text-xs text-[var(--muted)]">Total Marketing / Affiliate</div><div className="mt-1 text-2xl font-black">{summary.total_referrer}</div></Card>
         <Card className="p-4"><div className="text-xs text-[var(--muted)]">Pendaftar via Referral</div><div className="mt-1 text-2xl font-black text-teal-600">{summary.total_daftar}</div></Card>
         <Card className="p-4"><div className="text-xs text-[var(--muted)]">Siswa Resmi Diterima</div><div className="mt-1 text-2xl font-black text-emerald-600">{summary.total_resmi}</div></Card>
-        <Card className="p-4"><div className="text-xs text-[var(--muted)]">Estimasi Komisi (Siswa Resmi)</div><div className="mt-1 text-xl font-black text-amber-600">{rp(summary.total_estimasi_komisi)}</div></Card>
+        <Card className="p-4">
+          <div className="text-xs text-[var(--muted)]">Komisi (Siswa Resmi)</div>
+          <div className="mt-1 text-xl font-black text-amber-600">{rp(summary.total_estimasi_komisi)}</div>
+          {(summary.total_komisi_dibayar ?? 0) > 0 && (
+            <div className="mt-0.5 text-[11px] text-emerald-600">Sudah dibayar: {rp(summary.total_komisi_dibayar ?? 0)}</div>
+          )}
+        </Card>
       </div>
 
       <Card>
@@ -138,13 +163,19 @@ export default function PpdbReferralPanel() {
                   <span>Lulus: <strong>{row.total_lulus}</strong></span>
                   <span>Resmi: <strong className="text-emerald-600">{row.total_resmi}</strong></span>
                   <span>Komisi/Siswa: <strong>{row.komisi_nominal > 0 ? rp(row.komisi_nominal) : 'Non-komisi'}</strong></span>
-                  {row.estimasi_komisi > 0 && <span>Estimasi: <strong className="text-amber-600">{rp(row.estimasi_komisi)}</strong></span>}
+                  {row.estimasi_komisi > 0 && (
+                    <span>
+                      Layak Cair: <strong className="text-amber-600">{rp(row.komisi_belum_dibayar ?? row.estimasi_komisi)}</strong>
+                      {(row.komisi_dibayar ?? 0) > 0 && <> • Dibayar: <strong className="text-emerald-600">{rp(row.komisi_dibayar ?? 0)}</strong></>}
+                    </span>
+                  )}
                 </div>
                 {(row.no_hp || row.catatan) && (
                   <div className="text-xs text-[var(--muted)]">{[row.no_hp, row.catatan].filter(Boolean).join(' • ')}</div>
                 )}
               </div>
               <div className="flex flex-wrap gap-1.5">
+                <Button size="sm" variant="outline" onClick={() => setCommissionTarget(row)}><Wallet size={12} /> Komisi</Button>
                 <Button size="sm" variant="outline" onClick={() => copyLink(row.kode)}><Copy size={12} /> Salin Link</Button>
                 <Button size="sm" variant="outline" onClick={() => toggleMut.mutate(row)} disabled={toggleMut.isPending}><Power size={12} /> {row.aktif ? 'Nonaktif' : 'Aktif'}</Button>
                 <Button size="sm" variant="outline" onClick={() => setDialog({ open: true, row })}><Pencil size={12} /></Button>
@@ -156,6 +187,7 @@ export default function PpdbReferralPanel() {
       </Card>
 
       <ReferralFormDialog open={dialog.open} row={dialog.row} users={user_options} onClose={() => setDialog({ open: false, row: null })} onSaved={invalidate} />
+      <ReferralCommissionDialog row={commissionTarget} onClose={() => setCommissionTarget(null)} onChanged={invalidate} />
       <ConfirmDialog
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -226,6 +258,107 @@ function ReferralFormDialog({ open, row, users, onClose, onSaved }: { open: bool
         </div>
         <label className="block space-y-1 font-semibold"><span>Catatan (opsional)</span><Input value={catatan} onChange={(e) => setCatatan(e.target.value)} placeholder="Mis. Area pemasaran / rekening" /></label>
         <div className="flex justify-end gap-2 pt-2"><Button variant="outline" onClick={onClose}>Batal</Button><Button onClick={() => save.mutate()} disabled={save.isPending}>{save.isPending ? 'Menyimpan…' : 'Simpan'}</Button></div>
+      </div>
+    </Dialog>
+  )
+}
+
+function ReferralCommissionDialog({ row, onClose, onChanged }: { row: ReferrerRow | null; onClose: () => void; onChanged: () => void }) {
+  const qc = useQueryClient()
+  const { toast } = useToast()
+
+  const q = useQuery({
+    queryKey: ['ppdb-referral-prospects', row?.id ?? 0],
+    queryFn: async () => (await apiFetch<{ referrer: ReferrerRow; items: ReferralProspectRow[] }>(`/ppdb/referrals/prospects?referrer_id=${row?.id}`)).data,
+    enabled: Boolean(row),
+  })
+
+  const markMut = useMutation({
+    mutationFn: ({ pesertaId, status }: { pesertaId: number; status: 'dibayar' | 'layak' }) =>
+      apiFetch('/ppdb/referrals/mark-paid', { method: 'POST', body: { peserta_id: pesertaId, komisi_status: status } }),
+    onSuccess: (res) => {
+      toast(res.message, 'success')
+      qc.invalidateQueries({ queryKey: ['ppdb-referral-prospects', row?.id ?? 0] })
+      onChanged()
+    },
+    onError: (e: Error) => toast(e.message, 'error'),
+  })
+
+  return (
+    <Dialog open={Boolean(row)} onClose={onClose} wide title={`Kelola Prospek & Pencairan Komisi — ${row?.nama ?? ''} (${row?.kode ?? ''})`}>
+      <div className="space-y-3 text-xs">
+        <div className="rounded-lg border border-[var(--border)] bg-black/[0.02] p-2.5 text-[var(--muted)] dark:bg-white/[0.03]">
+          Komisi per siswa resmi: <strong className="text-[var(--fg)]">{row && row.komisi_nominal > 0 ? rp(row.komisi_nominal) : 'Non-komisi'}</strong>. Tombol pencairan hanya aktif untuk pendaftar yang telah resmi dipromosikan ke Master Siswa.
+        </div>
+
+        {q.isLoading ? (
+          <Skeleton className="h-32" />
+        ) : q.error ? (
+          <div className="text-rose-600">{q.error instanceof Error ? q.error.message : 'Gagal memuat prospek.'}</div>
+        ) : !q.data || q.data.items.length === 0 ? (
+          <div className="py-6 text-center text-[var(--muted)]">Belum ada pendaftar melalui kode referral ini.</div>
+        ) : (
+          <div className="max-h-[55vh] overflow-y-auto rounded-lg border border-[var(--border)]">
+            <table className="w-full text-left text-xs">
+              <thead className="border-b border-[var(--border)] bg-black/[0.02] text-[11px] uppercase text-[var(--muted)] dark:bg-white/[0.03]">
+                <tr>
+                  <th className="p-2.5">Pendaftar</th>
+                  <th className="p-2.5">Status PPDB</th>
+                  <th className="p-2.5">Komisi</th>
+                  <th className="p-2.5 text-right">Aksi Pencairan</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[var(--border)]">
+                {q.data.items.map((p) => (
+                  <tr key={p.id}>
+                    <td className="p-2.5">
+                      <div className="font-bold">{p.nama_lengkap}</div>
+                      <div className="text-[11px] text-[var(--muted)]">{p.no_peserta}{p.sekolah_asal ? ` • ${p.sekolah_asal}` : ''}</div>
+                    </td>
+                    <td className="p-2.5">
+                      {p.is_resmi ? (
+                        <Badge tone="success">Siswa Resmi</Badge>
+                      ) : (
+                        <Badge tone={p.status_kelulusan === 'lulus' ? 'info' : 'neutral'}>
+                          {p.status_kelulusan === 'lulus' ? 'Lulus (Belum Promosi)' : p.status_kelulusan}
+                        </Badge>
+                      )}
+                    </td>
+                    <td className="p-2.5">
+                      {p.is_resmi ? (
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold">{rp(p.komisi_nominal)}</span>
+                          <Badge tone={p.komisi_status === 'dibayar' ? 'success' : 'warning'}>
+                            {p.komisi_status === 'dibayar' ? 'Dibayar' : 'Layak Cair'}
+                          </Badge>
+                        </div>
+                      ) : (
+                        <span className="text-[var(--muted)]">Belum layak</span>
+                      )}
+                    </td>
+                    <td className="p-2.5 text-right">
+                      {p.is_resmi && (
+                        p.komisi_status === 'dibayar' ? (
+                          <Button size="sm" variant="outline" disabled={markMut.isPending} onClick={() => markMut.mutate({ pesertaId: p.id, status: 'layak' })}>
+                            <RotateCcw size={11} /> Batalkan
+                          </Button>
+                        ) : (
+                          <Button size="sm" disabled={markMut.isPending} onClick={() => markMut.mutate({ pesertaId: p.id, status: 'dibayar' })}>
+                            <CheckCircle2 size={11} /> Tandai Dibayar
+                          </Button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+
+        <div className="flex justify-end pt-1">
+          <Button size="sm" variant="outline" onClick={onClose}>Tutup</Button>
+        </div>
       </div>
     </Dialog>
   )

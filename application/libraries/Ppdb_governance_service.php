@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require_once __DIR__ . '/Identity_sync_service.php';
+
 /**
  * PPDB Admission & Student Promotion Governance Service.
  *
@@ -409,11 +411,15 @@ class Ppdb_governance_service
         $db = $this->ci->db;
         $note = trim((string)($options['note'] ?? ''));
 
-        // Verify target class exists
+        // Verify target class exists & resolve its authoritative academic period (TP & Semester)
         $kelas = $db->get_where('master_kelas', ['id_kelas' => $idKelasAwal])->row();
         if (!$kelas) {
             return ['ok' => false, 'http' => 404, 'code' => 'CLASS_NOT_FOUND', 'message' => 'Rombel tujuan tidak ditemukan.'];
         }
+        $targetTp = (int)($kelas->id_tp ?: $idTp);
+        $targetSmt = (int)($kelas->id_smt ?: ($options['id_smt'] ?? 1));
+        $tpRow = $targetTp > 0 ? $db->get_where('master_tp', ['id_tp' => $targetTp])->row() : null;
+        $resolvedTahunMasuk = trim((string)($tpRow->tahun ?? ($options['tahun_masuk'] ?? date('Y'))));
 
         // Start explicit transaction with row-level lock to prevent double promotion
         $db->trans_begin();
@@ -476,7 +482,7 @@ class Ppdb_governance_service
             $passRaw = bin2hex(random_bytes(8));
             $password = password_hash($passRaw, PASSWORD_BCRYPT);
             $uid = 'nos-ppdb-' . bin2hex(random_bytes(10));
-            $tahunMasuk = trim((string)($options['tahun_masuk'] ?? date('Y')));
+            $tahunMasuk = $resolvedTahunMasuk !== '' ? $resolvedTahunMasuk : date('Y');
             $now = date('Y-m-d H:i:s');
 
             // Copy ALL verified applicant fields into master_siswa (zero re-entry)
@@ -551,18 +557,21 @@ class Ppdb_governance_service
                 ]);
             }
 
-            // Place in kelas_siswa safely (id_kelas_siswa is NOT AUTO_INCREMENT)
-            $idSmt = (int)($options['id_smt'] ?? 1);
+            // Place in kelas_siswa safely using the target class's authoritative TP & Semester (id_kelas_siswa is NOT AUTO_INCREMENT)
             $maxKs = (int)$db->select('COALESCE(MAX(id_kelas_siswa), 0) AS max_id')->get('kelas_siswa')->row()->max_id;
             $db->insert('kelas_siswa', [
                 'id_kelas_siswa' => $maxKs + 1,
-                'id_tp' => $idTp,
-                'id_smt' => $idSmt,
+                'id_tp' => $targetTp,
+                'id_smt' => $targetSmt,
                 'id_siswa' => $idSiswa,
                 'id_kelas' => $idKelasAwal,
             ]);
 
-            // Update ppdb_peserta link & promotion metadata
+            // Refresh master_kelas.jumlah_siswa counter for this class's period
+            $classCount = (int)$db->where(['id_kelas' => $idKelasAwal, 'id_tp' => $targetTp, 'id_smt' => $targetSmt])->count_all_results('kelas_siswa');
+            $db->where('id_kelas', $idKelasAwal)->update('master_kelas', ['jumlah_siswa' => (string)$classCount]);
+
+            // Update ppdb_peserta link, promotion metadata, and referral commission eligibility
             $ppdbUpdate = [
                 'id_siswa_migrasi' => $idSiswa,
                 'id_kelas_diterima' => $idKelasAwal,
@@ -571,6 +580,9 @@ class Ppdb_governance_service
             if ($db->field_exists('promoted_by', 'ppdb_peserta')) {
                 $ppdbUpdate['promoted_by'] = $actorUserId;
                 $ppdbUpdate['promoted_note'] = $note !== '' ? substr($note, 0, 255) : null;
+            }
+            if ($db->field_exists('komisi_status', 'ppdb_peserta') && !empty($peserta->referrer_id) && ($peserta->komisi_status ?? 'belum') === 'belum') {
+                $ppdbUpdate['komisi_status'] = 'layak';
             }
             $db->where('id', $pesertaId)->update('ppdb_peserta', $ppdbUpdate);
 
@@ -587,9 +599,28 @@ class Ppdb_governance_service
             return ['ok' => false, 'http' => 500, 'code' => 'PROMOTION_FAILED', 'message' => 'Promosi gagal diproses secara transaksional.'];
         }
 
+        // Auto-create Student & Parent Ion Auth accounts via unified Identity_sync_service
+        $autoAccounts = !array_key_exists('auto_create_accounts', $options) || !empty($options['auto_create_accounts']);
+        $accounts = ['student' => null, 'parents' => []];
+        if ($autoAccounts) {
+            try {
+                if (!isset($this->ci->identity_sync)) {
+                    $this->ci->load->library('Identity_sync_service', null, 'identity_sync');
+                }
+                $accounts['student'] = $this->ci->identity_sync->generateStudent($idSiswa);
+                $accounts['parents'] = $this->ci->identity_sync->generateParents($idSiswa);
+                if (!empty($accounts['student']['ok']) && !empty($accounts['student']['username'])) {
+                    $username = (string)$accounts['student']['username'];
+                }
+            } catch (\Throwable $e) {
+                log_message('error', 'Ppdb_governance_service auto-account warning: ' . $e->getMessage());
+            }
+        }
+
         // Write audit trail after commit
         $this->ci->ppdb_auth->audit('ppdb_matriculation', 'ppdb_peserta', $pesertaId, [
-            'id_tp' => $idTp,
+            'id_tp' => $targetTp,
+            'id_smt' => $targetSmt,
             'id_kelas' => $idKelasAwal,
             'id_siswa' => $idSiswa,
             'nis' => $nis,
@@ -604,11 +635,220 @@ class Ppdb_governance_service
             'http' => 201,
             'status' => true,
             'id_siswa' => $idSiswa,
+            'id_kelas' => $idKelasAwal,
+            'nama_kelas' => (string)($kelas->nama_kelas ?? ''),
+            'id_tp' => $targetTp,
+            'id_smt' => $targetSmt,
             'nis' => $nis,
             'username' => $username,
+            'accounts' => $accounts,
             'stage' => 'siswa_resmi',
             'stage_label' => $this->stageLabel('siswa_resmi'),
-            'message' => "Ananda {$peserta->nama_lengkap} resmi dipromosikan menjadi Peserta Didik (NIS: {$nis}).",
+            'message' => "Ananda {$peserta->nama_lengkap} resmi dipromosikan menjadi Peserta Didik (NIS: {$nis}, Kelas: {$kelas->nama_kelas}).",
+        ];
+    }
+
+    /**
+     * Ideal class capacity rule per Permendikdasmen No. 26/2025.
+     */
+    public function rombelCapacityRule(): array
+    {
+        $max = 36;
+        $label = 'SMA/MA/SMK';
+        $db = $this->ci->db;
+        if ($db->table_exists('school_settings_meta')) {
+            $meta = $db->order_by('id_setting')->limit(1)->get('school_settings_meta')->row();
+            $code = strtolower(trim((string)($meta->jenjang_code ?? '')));
+            if (in_array($code, ['paud', 'tk', 'ra'], true)) { $max = 15; $label = 'PAUD/TK/RA'; }
+            elseif (in_array($code, ['sd', 'mi'], true)) { $max = 28; $label = 'SD/MI'; }
+            elseif (in_array($code, ['smp', 'mts'], true)) { $max = 32; $label = 'SMP/MTs'; }
+            elseif (in_array($code, ['sma', 'ma', 'smk', 'mak'], true)) { $max = 36; $label = 'SMA/MA/SMK'; }
+        }
+        return [
+            'max_capacity' => $max,
+            'jenjang_label' => $label,
+            'regulasi' => 'Permendikdasmen No. 26/2025 (Batas Maksimal Rombel)',
+        ];
+    }
+
+    /**
+     * List classes for PPDB placement with live occupancy, remaining quota, and period metadata.
+     */
+    public function getPlacementClasses(?int $idTp = null, ?int $idSmt = null): array
+    {
+        $db = $this->ci->db;
+        $cap = $this->rombelCapacityRule();
+        $db->select('mk.id_kelas, mk.nama_kelas, mk.kode_kelas, mk.level_id, mk.jurusan_id, mk.id_tp, mk.id_smt, mt.tahun, ms.nama_smt, mj.nama_jurusan, (SELECT COUNT(*) FROM kelas_siswa ks WHERE ks.id_kelas = mk.id_kelas AND ks.id_tp = mk.id_tp AND ks.id_smt = mk.id_smt) AS total_siswa', false)
+            ->from('master_kelas mk')
+            ->join('master_tp mt', 'mt.id_tp = mk.id_tp', 'left')
+            ->join('master_smt ms', 'ms.id_smt = mk.id_smt', 'left')
+            ->join('master_jurusan mj', 'mj.id_jurusan = mk.jurusan_id', 'left');
+        if ($idTp !== null && $idTp > 0) $db->where('mk.id_tp', $idTp);
+        if ($idSmt !== null && $idSmt > 0) $db->where('mk.id_smt', $idSmt);
+        $rows = $db->order_by('mk.level_id', 'ASC')->order_by('mk.nama_kelas', 'ASC')->get()->result();
+
+        foreach ($rows as $r) {
+            $r->id_kelas = (int)$r->id_kelas;
+            $r->level_id = (int)$r->level_id;
+            $r->jurusan_id = (int)$r->jurusan_id;
+            $r->id_tp = (int)$r->id_tp;
+            $r->id_smt = (int)$r->id_smt;
+            $r->total_siswa = (int)$r->total_siswa;
+            $r->max_capacity = $cap['max_capacity'];
+            $r->remaining_capacity = max(0, $cap['max_capacity'] - $r->total_siswa);
+            $r->over_capacity = $r->total_siswa > $cap['max_capacity'];
+        }
+        return $rows;
+    }
+
+    /**
+     * Batch class placement & official promotion for multiple eligible PPDB applicants.
+     * Supports 'single' (all into 1 class) and 'balanced' (gender-interleaved, fewest-students-first distribution).
+     */
+    public function batchPromote(array $pesertaIds, array $classIds, string $mode, int $actorUserId, array $options = []): array
+    {
+        if (empty($options['confirm_promotion'])) {
+            return [
+                'ok' => false, 'http' => 422, 'code' => 'CONFIRMATION_REQUIRED',
+                'message' => 'Konfirmasi eksplisit petugas diperlukan sebelum mempromosikan calon pendaftar secara massal.',
+            ];
+        }
+        $pesertaIds = array_values(array_unique(array_filter(array_map('intval', $pesertaIds), static function ($v) { return $v > 0; })));
+        $classIds = array_values(array_unique(array_filter(array_map('intval', $classIds), static function ($v) { return $v > 0; })));
+        if (!$pesertaIds) {
+            return ['ok' => false, 'http' => 422, 'code' => 'VALIDATION_ERROR', 'message' => 'Pilih minimal satu pendaftar siap promosi.'];
+        }
+        if (!$classIds) {
+            return ['ok' => false, 'http' => 422, 'code' => 'VALIDATION_ERROR', 'message' => 'Pilih minimal satu rombel/kelas tujuan.'];
+        }
+        $mode = in_array($mode, ['single', 'balanced'], true) ? $mode : 'single';
+        if ($mode === 'single') {
+            $classIds = [$classIds[0]];
+        }
+
+        $db = $this->ci->db;
+        $classRows = $db->where_in('id_kelas', $classIds)->get('master_kelas')->result();
+        $classState = [];
+        foreach ($classRows as $c) {
+            $cid = (int)$c->id_kelas;
+            $cnt = (int)$db->where(['id_kelas' => $cid, 'id_tp' => (int)$c->id_tp, 'id_smt' => (int)$c->id_smt])->count_all_results('kelas_siswa');
+            $classState[$cid] = [
+                'id_kelas' => $cid,
+                'nama_kelas' => (string)$c->nama_kelas,
+                'id_tp' => (int)$c->id_tp,
+                'id_smt' => (int)$c->id_smt,
+                'count' => $cnt,
+            ];
+        }
+        // Keep requested order of valid classes
+        $orderedClassIds = array_values(array_filter($classIds, static function ($cid) use ($classState) { return isset($classState[$cid]); }));
+        if (!$orderedClassIds) {
+            return ['ok' => false, 'http' => 404, 'code' => 'CLASS_NOT_FOUND', 'message' => 'Rombel tujuan tidak ditemukan.'];
+        }
+
+        // Load applicants; for 'balanced' mode group L then P so fewest-total + fewest-gender distributes L & P evenly across any N classes
+        $applicants = $db->where_in('id', $pesertaIds)->order_by('nama_lengkap', 'ASC')->get('ppdb_peserta')->result();
+        $byId = [];
+        $males = [];
+        $females = [];
+        foreach ($applicants as $a) {
+            $byId[(int)$a->id] = $a;
+            if (($a->jenis_kelamin ?? 'L') === 'P') $females[] = $a;
+            else $males[] = $a;
+        }
+        $orderedApplicants = $mode === 'balanced' ? array_merge($males, $females) : $applicants;
+
+        $promoted = [];
+        $failed = [];
+        foreach ($pesertaIds as $pid) {
+            if (!isset($byId[$pid])) {
+                $failed[] = ['peserta_id' => $pid, 'nama_lengkap' => '#' . $pid, 'code' => 'NOT_FOUND', 'message' => 'Data pendaftar tidak ditemukan.'];
+            }
+        }
+
+        foreach ($orderedApplicants as $a) {
+            $pid = (int)$a->id;
+            $needsApproval = false;
+            if ($this->ci->ppdb_auth->schemaReady() && $this->ci->ppdb_auth->matriculationNeedsApproval($pid)) {
+                if (!$this->ci->ppdb_auth->hasApprovedDualApproval($pid, $actorUserId)) {
+                    $failed[] = [
+                        'peserta_id' => $pid,
+                        'nama_lengkap' => (string)$a->nama_lengkap,
+                        'code' => 'DUAL_APPROVAL_REQUIRED',
+                        'message' => 'Memerlukan persetujuan orang kedua (SoD: verifikator bayar & pengesah seleksi sama).',
+                    ];
+                    continue;
+                }
+                $needsApproval = true;
+            }
+
+            // Pick target class: single or fewest-students-first
+            $chosenClassId = $orderedClassIds[0];
+            if ($mode === 'balanced' && count($orderedClassIds) > 1) {
+                $minCount = PHP_INT_MAX;
+                foreach ($orderedClassIds as $cid) {
+                    if ($classState[$cid]['count'] < $minCount) {
+                        $minCount = $classState[$cid]['count'];
+                        $chosenClassId = $cid;
+                    }
+                }
+            }
+
+            $res = $this->promoteToMasterSiswa(
+                $pid,
+                $chosenClassId,
+                $classState[$chosenClassId]['id_tp'],
+                $actorUserId,
+                [
+                    'confirm_promotion' => true,
+                    'note' => trim((string)($options['note'] ?? '')) ?: ($mode === 'balanced' ? 'Penempatan kelas & promosi massal (bagi rata)' : 'Penempatan kelas & promosi massal'),
+                    'id_smt' => $classState[$chosenClassId]['id_smt'],
+                ]
+            );
+
+            if (!empty($res['ok'])) {
+                if ($needsApproval) {
+                    $this->ci->ppdb_auth->consumeDualApproval($pid);
+                }
+                $classState[$chosenClassId]['count']++;
+                $promoted[] = [
+                    'peserta_id' => $pid,
+                    'nama_lengkap' => (string)$a->nama_lengkap,
+                    'jenis_kelamin' => (string)($a->jenis_kelamin ?? 'L'),
+                    'id_siswa' => $res['id_siswa'],
+                    'nis' => $res['nis'],
+                    'id_kelas' => $chosenClassId,
+                    'nama_kelas' => $classState[$chosenClassId]['nama_kelas'],
+                    'username' => $res['username'],
+                    'accounts' => $res['accounts'] ?? null,
+                ];
+            } else {
+                $failed[] = [
+                    'peserta_id' => $pid,
+                    'nama_lengkap' => (string)$a->nama_lengkap,
+                    'code' => $res['code'] ?? 'ERROR',
+                    'message' => $res['message'] ?? 'Promosi gagal.',
+                ];
+            }
+        }
+
+        $pCount = count($promoted);
+        $fCount = count($failed);
+        $msg = $pCount > 0
+            ? ($fCount > 0
+                ? "{$pCount} pendaftar berhasil ditempatkan & dipromosikan, {$fCount} dilewati."
+                : "{$pCount} pendaftar berhasil ditempatkan ke rombel & dipromosikan menjadi Peserta Didik Resmi.")
+            : 'Tidak ada pendaftar yang berhasil dipromosikan.';
+
+        return [
+            'ok' => $pCount > 0,
+            'http' => $pCount > 0 ? 201 : 409,
+            'mode' => $mode,
+            'promoted_count' => $pCount,
+            'failed_count' => $fCount,
+            'promoted' => $promoted,
+            'failed' => $failed,
+            'message' => $msg,
         ];
     }
 
@@ -663,12 +903,10 @@ class Ppdb_governance_service
 
     protected function generateUniqueUsername($db, string $preferred, string $fallback): string
     {
-        $base = preg_replace('/[^a-zA-Z0-9._-]/', '', $preferred) ?: $fallback;
-        $candidate = substr($base, 0, 45);
-        $suffix = 1;
-        while ($db->where('username', $candidate)->count_all_results('master_siswa') > 0) {
-            $candidate = substr($base, 0, 40) . '_' . $suffix++;
+        if (!isset($this->ci->identity_sync)) {
+            $this->ci->load->library('Identity_sync_service', null, 'identity_sync');
         }
-        return $candidate;
+        $base = preg_replace('/[^a-zA-Z0-9._-]/', '', $preferred) ?: $fallback;
+        return $this->ci->identity_sync->uniqueUsername($base);
     }
 }

@@ -237,12 +237,20 @@ class Ppdb_model extends CI_Model
 
     public function getAdminPesertaList($filters = [], $limit = 500)
     {
-        $this->db->select('p.*, g.nama AS nama_gelombang, j.nama AS nama_jalur, mk.nama_kelas AS kelas_diterima,
-                           (SELECT COUNT(*) FROM ppdb_berkas b WHERE b.peserta_id = p.id) AS total_berkas')
+        $hasRef = $this->db->table_exists('ppdb_referrers') && $this->db->field_exists('referrer_id', 'ppdb_peserta');
+        $select = 'p.*, g.nama AS nama_gelombang, j.nama AS nama_jalur, mk.nama_kelas AS kelas_diterima,
+                   (SELECT COUNT(*) FROM ppdb_berkas b WHERE b.peserta_id = p.id) AS total_berkas';
+        if ($hasRef) {
+            $select .= ', r.nama AS referrer_nama, r.kode AS referrer_kode';
+        }
+        $this->db->select($select, false)
             ->from('ppdb_peserta p')
             ->join('ppdb_gelombang g', 'g.id = p.gelombang_id', 'left')
             ->join('ppdb_jalur j', 'j.id = p.jalur_id', 'left')
             ->join('master_kelas mk', 'mk.id_kelas = p.id_kelas_diterima', 'left');
+        if ($hasRef) {
+            $this->db->join('ppdb_referrers r', 'r.id = p.referrer_id', 'left');
+        }
 
         if (!empty($filters['gelombang_id'])) $this->db->where('p.gelombang_id', (int)$filters['gelombang_id']);
         if (!empty($filters['jalur_id'])) $this->db->where('p.jalur_id', (int)$filters['jalur_id']);

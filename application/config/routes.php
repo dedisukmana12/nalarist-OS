@@ -867,6 +867,8 @@ $route['api/v1/ppdb/my-referral'] = 'api_v1_ppdb/myReferral';
 $route['api/v1/ppdb/referrals'] = 'api_v1_ppdb/referrals';
 $route['api/v1/ppdb/referrals/save'] = 'api_v1_ppdb/referralSave';
 $route['api/v1/ppdb/referrals/toggle'] = 'api_v1_ppdb/referralToggle';
+$route['api/v1/ppdb/referrals/prospects'] = 'api_v1_ppdb/referralProspects';
+$route['api/v1/ppdb/referrals/mark-paid'] = 'api_v1_ppdb/referralMarkPaid';
 $route['api/v1/ppdb/referrals/delete'] = 'api_v1_ppdb/referralDelete';
 $route['api/v1/ppdb/applicants'] = 'api_v1_ppdb/applicants';
 $route['api/v1/ppdb/applicants/detail'] = 'api_v1_ppdb/applicantDetail';
@@ -876,6 +878,7 @@ $route['api/v1/ppdb/selection/decide'] = 'api_v1_ppdb/decideSelection';
 $route['api/v1/ppdb/daftar-ulang/verify'] = 'api_v1_ppdb/verifyDaftarUlang';
 $route['api/v1/ppdb/promotion/preview'] = 'api_v1_ppdb/promotionPreview';
 $route['api/v1/ppdb/promotion/execute'] = 'api_v1_ppdb/promotionExecute';
+$route['api/v1/ppdb/promotion/batch'] = 'api_v1_ppdb/promotionBatch';
 
 // Modern Web REST API v1 — PPDB WhatsApp Automation & Autoblast
 $route['api/v1/ppdb/wa/overview'] = 'api_v1_ppdb_wa/overview';
