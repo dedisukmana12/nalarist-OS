@@ -483,6 +483,113 @@ class Public_service
         return ['message' => 'Anda telah keluar dari portal calon siswa.'];
     }
 
+    protected function normalizeRefPhone(string $raw): string
+    {
+        $digits = preg_replace('/[^0-9]/', '', trim($raw)) ?? '';
+        if (strpos($digits, '62') === 0) return '0' . substr($digits, 2);
+        if (strpos($digits, '8') === 0) return '0' . $digits;
+        return $digits;
+    }
+
+    public function ppdbReferralLogin(array $input): array
+    {
+        $this->sec->assertHoneypot($input);
+        $ip = (string)$this->ci->input->ip_address();
+        $this->sec->rateLimit($this->ci->db, 'public_rate_limit', 'ppdb_ref_login', $ip, 15, 900);
+
+        if (!$this->ci->db->table_exists('ppdb_referrers')) {
+            throw new Public_exception('Portal referral belum aktif.', 404, 'REFERRAL_NOT_READY');
+        }
+        $kode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)($input['kode'] ?? ''))) ?? '');
+        $phoneInput = $this->normalizeRefPhone((string)($input['no_hp'] ?? ''));
+        if ($kode === '' || strlen($phoneInput) < 9) {
+            throw new Public_exception('Kode referral dan nomor HP terdaftar wajib diisi.', 422, 'VALIDATION_ERROR');
+        }
+
+        $ref = $this->ci->db->get_where('ppdb_referrers', ['kode' => $kode])->row();
+        if (!$ref || (int)$ref->aktif !== 1) {
+            throw new Public_exception('Kode referral atau nomor HP tidak cocok.', 401, 'INVALID_CREDENTIALS');
+        }
+        $storedPhone = $this->normalizeRefPhone((string)($ref->no_hp ?? ''));
+        if ($storedPhone === '' || !hash_equals($storedPhone, $phoneInput)) {
+            throw new Public_exception('Kode referral atau nomor HP tidak cocok.', 401, 'INVALID_CREDENTIALS');
+        }
+
+        $this->ci->session->set_userdata('ppdb_referral_auth', ['referrer_id' => (int)$ref->id, 'kode' => (string)$ref->kode]);
+        return ['referrer_id' => (int)$ref->id, 'kode' => (string)$ref->kode, 'nama' => (string)$ref->nama];
+    }
+
+    public function ppdbReferralDashboard(): array
+    {
+        $sess = $this->ci->session->userdata('ppdb_referral_auth');
+        $refId = is_array($sess) ? (int)($sess['referrer_id'] ?? 0) : 0;
+        if ($refId <= 0 || !$this->ci->db->table_exists('ppdb_referrers')) {
+            throw new Public_exception('Silakan masuk menggunakan Kode Referral dan No. HP Anda.', 401, 'UNAUTHENTICATED');
+        }
+        $ref = $this->ci->db->get_where('ppdb_referrers', ['id' => $refId, 'aktif' => 1])->row();
+        if (!$ref) {
+            $this->ci->session->unset_userdata('ppdb_referral_auth');
+            throw new Public_exception('Sesi referral sudah tidak aktif.', 401, 'UNAUTHENTICATED');
+        }
+
+        $rows = $this->ci->db->select('p.id, p.no_peserta, p.nama_lengkap, p.sekolah_asal, p.created_at, p.status_bayar, p.status_kelulusan, p.status_daftar_ulang, p.id_siswa_migrasi, p.komisi_status, g.nama AS nama_gelombang, j.nama AS nama_jalur')
+            ->from('ppdb_peserta p')
+            ->join('ppdb_gelombang g', 'g.id = p.gelombang_id', 'left')
+            ->join('ppdb_jalur j', 'j.id = p.jalur_id', 'left')
+            ->where('p.referrer_id', $refId)
+            ->order_by('p.id', 'DESC')
+            ->limit(200)->get()->result();
+
+        $totalDaftar = count($rows);
+        $totalLulus = 0;
+        $totalResmi = 0;
+        $komisiPerSiswa = (float)$ref->komisi_nominal;
+        $prospects = [];
+        foreach ($rows as $r) {
+            $isResmi = !empty($r->id_siswa_migrasi);
+            if ($r->status_kelulusan === 'lulus') $totalLulus++;
+            if ($isResmi) $totalResmi++;
+            $prospects[] = [
+                'id' => (int)$r->id,
+                'no_peserta' => (string)$r->no_peserta,
+                'nama_lengkap' => (string)$r->nama_lengkap,
+                'sekolah_asal' => (string)($r->sekolah_asal ?? ''),
+                'nama_gelombang' => (string)($r->nama_gelombang ?? ''),
+                'nama_jalur' => (string)($r->nama_jalur ?? ''),
+                'created_at' => (string)$r->created_at,
+                'status_bayar' => (string)($r->status_bayar ?? ''),
+                'status_kelulusan' => (string)($r->status_kelulusan ?? ''),
+                'status_daftar_ulang' => (string)($r->status_daftar_ulang ?? ''),
+                'is_resmi' => $isResmi,
+                'komisi_status' => (string)($r->komisi_status ?? 'belum'),
+            ];
+        }
+
+        return [
+            'school' => $this->school(),
+            'referrer' => [
+                'id' => (int)$ref->id,
+                'kode' => (string)$ref->kode,
+                'nama' => (string)$ref->nama,
+                'tipe' => (string)$ref->tipe,
+                'komisi_nominal' => $komisiPerSiswa,
+            ],
+            'summary' => [
+                'total_daftar' => $totalDaftar,
+                'total_lulus' => $totalLulus,
+                'total_resmi' => $totalResmi,
+                'estimasi_komisi' => $totalResmi * $komisiPerSiswa,
+            ],
+            'prospects' => $prospects,
+        ];
+    }
+
+    public function ppdbReferralLogout(): array
+    {
+        $this->ci->session->unset_userdata('ppdb_referral_auth');
+        return ['message' => 'Anda telah keluar dari portal affiliate PPDB.'];
+    }
+
     protected function ensureAlumniSchema(): void
     {
         $otpColumn = $this->ci->db->query("SHOW COLUMNS FROM alumni_otp LIKE 'otp_code'")->row();

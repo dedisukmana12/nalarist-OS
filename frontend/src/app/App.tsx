@@ -26,6 +26,7 @@ const HumasPage = lazy(() => import('../features/humas/HumasPage'))
 const UsersPage = lazy(() => import('../features/users/UsersPage'))
 const KesiswaanPage = lazy(() => import('../features/kesiswaan/KesiswaanPage'))
 const PpdbAdminPage = lazy(() => import('../features/ppdb/PpdbAdminPage'))
+const MyReferralPage = lazy(() => import('../features/ppdb/MyReferralPage'))
 const OperasionalPage = lazy(() => import('../features/operasional/OperasionalPage'))
 const WebprofilePage = lazy(() => import('../features/webprofile/WebprofilePage'))
 const SettingsHubPage = lazy(() => import('../features/settings/SettingsHubPage'))
@@ -109,6 +110,10 @@ function AuthenticatedApp() {
         <Route
           path="ppdb"
           element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><PpdbAdminPage boot={data} /></Suspense>, 'manage')}
+        />
+        <Route
+          path="referral-saya"
+          element={<Suspense fallback={<PageFallback />}><MyReferralPage boot={data} /></Suspense>}
         />
         <Route
           path="cbt"

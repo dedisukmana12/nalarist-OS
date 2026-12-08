@@ -11,6 +11,7 @@ class Ppdb_referral_schema
     {
         return "CREATE TABLE IF NOT EXISTS `ppdb_referrers` (
             `id` INT(11) UNSIGNED NOT NULL AUTO_INCREMENT,
+            `id_user` INT(11) UNSIGNED NULL DEFAULT NULL,
             `kode` VARCHAR(30) NOT NULL,
             `nama` VARCHAR(120) NOT NULL,
             `tipe` ENUM('marketing', 'guru', 'alumni', 'mitra', 'orangtua') NOT NULL DEFAULT 'marketing',
@@ -49,6 +50,14 @@ class Ppdb_referral_schema
             if ($apply) $pdo->exec(self::createTableSql());
         } else {
             $actions[] = 'OK ppdb_referrers already exists';
+            if (!$hasColumn('ppdb_referrers', 'id_user')) {
+                $actions[] = ($apply ? 'ADD ' : 'WOULD ADD ') . 'ppdb_referrers.id_user';
+                if ($apply) $pdo->exec('ALTER TABLE `ppdb_referrers` ADD COLUMN `id_user` INT(11) UNSIGNED NULL DEFAULT NULL AFTER `id`');
+            }
+        }
+        if ($hasTable('ppdb_referrers') && !$hasIndex('ppdb_referrers', 'idx_ppdb_referrers_user')) {
+            $actions[] = ($apply ? 'INDEX ' : 'WOULD INDEX ') . 'ppdb_referrers(idx_ppdb_referrers_user)';
+            if ($apply) $pdo->exec('CREATE INDEX `idx_ppdb_referrers_user` ON `ppdb_referrers`(`id_user`)');
         }
 
         if ($hasTable('ppdb_peserta')) {

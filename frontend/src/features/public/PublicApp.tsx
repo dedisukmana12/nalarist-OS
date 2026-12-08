@@ -3,6 +3,7 @@ import PublicLayout from './PublicLayout'
 import PortalPage from './PortalPage'
 import PortalPostPage from './PortalPostPage'
 import PpdbPage from './PpdbPage'
+import PpdbReferralPortalPage from './PpdbReferralPortalPage'
 import AlumniPage from './AlumniPage'
 import SuratVerificationPage from './SuratVerificationPage'
 import SaasLandingPage from './SaasLandingPage'
@@ -29,6 +30,7 @@ export default function PublicApp() {
         <Route path="portal" element={<PortalPage />} />
         <Route path="portal/read/:slug" element={<PortalPostPage />} />
         <Route path="ppdb" element={<PpdbPage />} />
+        <Route path="ppdb/referral" element={<PpdbReferralPortalPage />} />
         <Route path="alumni" element={<AlumniPage />} />
         <Route path="surat/:token" element={<SuratVerificationPage />} />
         <Route path="*" element={<Navigate to={isPlatformHost ? '/public/landing' : 'portal'} replace />} />

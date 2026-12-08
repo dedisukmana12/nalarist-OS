@@ -153,6 +153,7 @@ class Appspa extends CI_Controller
             'ppdb' => 'ppdb',
             'ppdbDaftar' => 'ppdb?mode=daftar',
             'ppdbPortal' => 'ppdb?mode=portal',
+            'ppdbReferral' => 'ppdb/referral',
             'alumni' => 'alumni',
             'landing' => 'landing',
         ];

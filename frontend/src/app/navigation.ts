@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   Award, BookOpen, Building2, CalendarRange, Database, FileText, Globe2, Handshake,
-  HeartHandshake, Landmark, LayoutDashboard, Library, MonitorCheck, QrCode, Settings,
+  HeartHandshake, Landmark, LayoutDashboard, Library, Megaphone, MonitorCheck, QrCode, Settings,
   Sparkles, Trophy, UserPlus, Users, Wallet,
 } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
@@ -34,6 +34,7 @@ export const navigationGroups: NavigationGroup[] = [
       { module: 'master', path: '/master', label: 'Data Master', description: 'Siswa, kelas, mapel, jurusan, dan periode', keywords: ['siswa', 'kelas', 'mapel', 'tahunajaran', 'semester'], icon: Database },
       { module: 'sdm', path: '/sdm', label: 'SDM & Direktori GTK', description: 'Guru, tendik, tugas, cuti, dan kehadiran', keywords: ['pegawai', 'tendik', 'guru', 'gtk', 'cuti', 'hadir'], icon: Users },
       { module: 'kesiswaan', path: '/ppdb', label: 'PPDB (Siswa Baru)', description: 'Pendaftaran, seleksi, daftar ulang, dan promosi', keywords: ['ppdb', 'spmb', 'pendaftaran', 'calon', 'seleksi', 'daftar ulang', 'promosi'], icon: UserPlus, abilities: ['manage'] },
+      { module: 'presensi', path: '/referral-saya', label: 'Referral & Komisi Saya', description: 'Prospek PPDB dan estimasi komisi marketing', keywords: ['referral', 'marketing', 'affiliate', 'komisi', 'prospek', 'ppdb'], icon: Megaphone },
       { module: 'elearning', path: '/elearning', label: 'E-Learning & Jadwal', description: 'Jadwal KBM dan materi pembelajaran', keywords: ['jadwal', 'kbm', 'materi', 'tugas', 'kelas'], icon: CalendarRange },
       { module: 'users', path: '/users', label: 'Manajemen Akun', description: 'Role, akses, dan relasi akun', keywords: ['user', 'akun', 'role', 'password', 'orangtua', 'alumni'], icon: Users },
     ],

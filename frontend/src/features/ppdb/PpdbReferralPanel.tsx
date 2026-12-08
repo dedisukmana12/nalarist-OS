@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Copy, Megaphone, Pencil, Plus, Power, Trash2 } from 'lucide-react'
+import { Copy, ExternalLink, Megaphone, Pencil, Plus, Power, Trash2, UserCheck } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Dialog, Input, Skeleton } from '../../components/ui/ui'
 import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
@@ -8,6 +8,8 @@ import { useToast } from '../../components/ui/Toast'
 
 interface ReferrerRow {
   id: number
+  id_user?: number | null
+  linked_username?: string | null
   kode: string
   nama: string
   tipe: 'marketing' | 'guru' | 'alumni' | 'mitra' | 'orangtua'
@@ -21,6 +23,13 @@ interface ReferrerRow {
   estimasi_komisi: number
 }
 
+interface StaffUserOption {
+  id: number
+  username: string
+  nama: string
+  phone?: string | null
+}
+
 interface ReferralResponse {
   summary: {
     total_referrer: number
@@ -29,6 +38,7 @@ interface ReferralResponse {
     total_estimasi_komisi: number
   }
   items: ReferrerRow[]
+  user_options?: StaffUserOption[]
 }
 
 const tipeLabels: Record<ReferrerRow['tipe'], string> = {
@@ -87,7 +97,7 @@ export default function PpdbReferralPanel() {
     )
   }
 
-  const { summary, items } = q.data
+  const { summary, items, user_options = [] } = q.data
 
   return (
     <div className="space-y-4">
@@ -104,7 +114,10 @@ export default function PpdbReferralPanel() {
             <span className="flex items-center gap-2 font-bold"><Megaphone size={16} /> Marketing &amp; Affiliate PPDB</span>
             <p className="text-xs font-normal text-[var(--muted)]">Bagikan link referral unik ke tim marketing, guru, alumni, atau mitra. Komisi dihitung dari siswa yang resmi dipromosikan menjadi siswa aktif.</p>
           </div>
-          <Button size="sm" onClick={() => setDialog({ open: true, row: null })}><Plus size={13} /> Tambah Referrer</Button>
+          <div className="flex flex-wrap gap-2">
+            <Button size="sm" variant="outline" onClick={() => window.open('/ppdb/referral', '_blank', 'noopener,noreferrer')}><ExternalLink size={13} /> Portal Affiliate</Button>
+            <Button size="sm" onClick={() => setDialog({ open: true, row: null })}><Plus size={13} /> Tambah Referrer</Button>
+          </div>
         </CardHeader>
 
         <div className="divide-y divide-[var(--border)]">
@@ -118,6 +131,7 @@ export default function PpdbReferralPanel() {
                   <span className="font-bold">{row.nama}</span>
                   <Badge tone="info">{tipeLabels[row.tipe] ?? row.tipe}</Badge>
                   <Badge tone={row.aktif ? 'success' : 'neutral'}>{row.aktif ? 'AKTIF' : 'NONAKTIF'}</Badge>
+                  {row.linked_username && <span className="inline-flex items-center gap-1 font-mono text-xs text-teal-700 dark:text-teal-300"><UserCheck size={11} /> @{row.linked_username}</span>}
                 </div>
                 <div className="flex flex-wrap items-center gap-3 text-xs text-[var(--muted)]">
                   <span>Daftar: <strong>{row.total_daftar}</strong></span>
@@ -141,7 +155,7 @@ export default function PpdbReferralPanel() {
         </div>
       </Card>
 
-      <ReferralFormDialog open={dialog.open} row={dialog.row} onClose={() => setDialog({ open: false, row: null })} onSaved={invalidate} />
+      <ReferralFormDialog open={dialog.open} row={dialog.row} users={user_options} onClose={() => setDialog({ open: false, row: null })} onSaved={invalidate} />
       <ConfirmDialog
         open={Boolean(deleting)}
         onClose={() => setDeleting(null)}
@@ -155,11 +169,12 @@ export default function PpdbReferralPanel() {
   )
 }
 
-function ReferralFormDialog({ open, row, onClose, onSaved }: { open: boolean; row: ReferrerRow | null; onClose: () => void; onSaved: () => void }) {
+function ReferralFormDialog({ open, row, users, onClose, onSaved }: { open: boolean; row: ReferrerRow | null; users: StaffUserOption[]; onClose: () => void; onSaved: () => void }) {
   const { toast } = useToast()
   const [kode, setKode] = useState('')
   const [nama, setNama] = useState('')
   const [tipe, setTipe] = useState<ReferrerRow['tipe']>('marketing')
+  const [idUser, setIdUser] = useState(0)
   const [noHp, setNoHp] = useState('')
   const [komisi, setKomisi] = useState(0)
   const [catatan, setCatatan] = useState('')
@@ -170,6 +185,7 @@ function ReferralFormDialog({ open, row, onClose, onSaved }: { open: boolean; ro
     setKode(row?.kode ?? '')
     setNama(row?.nama ?? '')
     setTipe(row?.tipe ?? 'marketing')
+    setIdUser(row?.id_user ?? 0)
     setNoHp(row?.no_hp ?? '')
     setKomisi(row?.komisi_nominal ?? 0)
     setCatatan(row?.catatan ?? '')
@@ -179,7 +195,7 @@ function ReferralFormDialog({ open, row, onClose, onSaved }: { open: boolean; ro
   const save = useMutation({
     mutationFn: () => apiFetch('/ppdb/referrals/save', {
       method: 'POST',
-      body: { id: row?.id ?? 0, kode, nama, tipe, no_hp: noHp, komisi_nominal: komisi, catatan, aktif: aktif ? 1 : 0 },
+      body: { id: row?.id ?? 0, id_user: idUser > 0 ? idUser : null, kode, nama, tipe, no_hp: noHp, komisi_nominal: komisi, catatan, aktif: aktif ? 1 : 0 },
     }),
     onSuccess: (res) => { toast(res.message, 'success'); onSaved(); onClose() },
     onError: (e: Error) => toast(e.message, 'error'),
@@ -197,7 +213,14 @@ function ReferralFormDialog({ open, row, onClose, onSaved }: { open: boolean; ro
               {Object.entries(tipeLabels).map(([k, label]) => <option key={k} value={k}>{label}</option>)}
             </select>
           </label>
-          <label className="block space-y-1 font-semibold"><span>No. HP / WhatsApp (opsional)</span><Input value={noHp} onChange={(e) => setNoHp(e.target.value)} placeholder="08..." /></label>
+          <label className="block space-y-1 font-semibold"><span>No. HP / WhatsApp (wajib untuk Portal Affiliate)</span><Input value={noHp} onChange={(e) => setNoHp(e.target.value)} placeholder="08..." /></label>
+          <label className="block space-y-1 font-semibold sm:col-span-2">
+            <span>Tautkan Akun Internal Staf/Guru (opsional — agar tampil di Dashboard Referral Saya)</span>
+            <select value={idUser} onChange={(e) => setIdUser(Number(e.target.value))} className="w-full rounded-lg border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm">
+              <option value={0}>— Tidak ditautkan (Affiliate Eksternal via No. HP) —</option>
+              {users.map((u) => <option key={u.id} value={u.id}>{u.nama} (@{u.username})</option>)}
+            </select>
+          </label>
           <label className="block space-y-1 font-semibold"><span>Komisi per Siswa Resmi (Rp)</span><Input type="number" min={0} value={komisi} onChange={(e) => setKomisi(Number(e.target.value))} /></label>
           <label className="flex items-center gap-2 pt-5 font-semibold"><input type="checkbox" checked={aktif} onChange={(e) => setAktif(e.target.checked)} /> Referral aktif</label>
         </div>

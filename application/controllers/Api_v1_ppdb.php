@@ -563,18 +563,19 @@ class Api_v1_ppdb extends CI_Controller
         $this->ensureReferralTable();
 
         $rows = $this->db->select(
-            "r.*,
+            "r.*, u.username AS linked_username,
              (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id) AS total_daftar,
              (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.status_kelulusan = 'lulus') AS total_lulus,
              (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.id_siswa_migrasi IS NOT NULL) AS total_resmi",
             false
-        )->from('ppdb_referrers r')->order_by('r.id', 'DESC')->get()->result();
+        )->from('ppdb_referrers r')->join('users u', 'u.id = r.id_user', 'left')->order_by('r.id', 'DESC')->get()->result();
 
         $sumDaftar = 0;
         $sumResmi = 0;
         $sumKomisi = 0.0;
         foreach ($rows as $row) {
             $row->id = (int)$row->id;
+            $row->id_user = !empty($row->id_user) ? (int)$row->id_user : null;
             $row->aktif = (int)$row->aktif;
             $row->komisi_nominal = (float)$row->komisi_nominal;
             $row->total_daftar = (int)$row->total_daftar;
@@ -586,6 +587,16 @@ class Api_v1_ppdb extends CI_Controller
             $sumKomisi += $row->estimasi_komisi;
         }
 
+        $staffUsers = $this->db->select('u.id, u.username, u.first_name, u.last_name, u.phone')
+            ->from('users u')
+            ->where('u.active', 1)
+            ->where("EXISTS (SELECT 1 FROM users_groups ug JOIN groups g ON g.id = ug.group_id WHERE ug.user_id = u.id AND g.name IN ('admin','guru','kesiswaan','bk','bendahara'))", null, false)
+            ->order_by('u.first_name', 'ASC')->limit(300)->get()->result();
+        foreach ($staffUsers as $su) {
+            $su->id = (int)$su->id;
+            $su->nama = trim((string)($su->first_name ?? '') . ' ' . (string)($su->last_name ?? '')) ?: (string)$su->username;
+        }
+
         $this->sendSuccess([
             'summary' => [
                 'total_referrer' => count($rows),
@@ -594,6 +605,7 @@ class Api_v1_ppdb extends CI_Controller
                 'total_estimasi_komisi' => $sumKomisi,
             ],
             'items' => $rows,
+            'user_options' => $staffUsers,
         ], 'Data referral marketing PPDB berhasil dimuat.');
     }
 
@@ -618,12 +630,17 @@ class Api_v1_ppdb extends CI_Controller
         if (!$errors && $this->db->where('kode', $kode)->where($id > 0 ? 'id <>' : '1', $id > 0 ? $id : 1)->count_all_results('ppdb_referrers') > 0) {
             $errors['kode'] = ['Kode referral sudah digunakan.'];
         }
+        $idUser = !empty($in['id_user']) ? (int)$in['id_user'] : null;
+        if ($idUser !== null && !$this->db->where('id', $idUser)->count_all_results('users')) {
+            $errors['id_user'] = ['Akun pengguna tidak ditemukan.'];
+        }
         if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data referral tidak valid.', $errors);
         if ($id > 0 && !$this->db->where('id', $id)->count_all_results('ppdb_referrers')) {
             $this->sendError(404, 'NOT_FOUND', 'Data referral tidak ditemukan.');
         }
 
         $data = [
+            'id_user' => $idUser,
             'kode' => mb_substr($kode, 0, 30),
             'nama' => mb_substr($nama, 0, 120),
             'tipe' => $tipe,
@@ -665,5 +682,80 @@ class Api_v1_ppdb extends CI_Controller
         }
         $this->db->where('id', $id)->delete('ppdb_referrers');
         $this->sendSuccess(['id' => $id], 'Data referral berhasil dihapus.');
+    }
+
+    /**
+     * Self-service referral & commission dashboard for logged-in internal staff/teachers.
+     */
+    public function myReferral()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        $user = $this->requireAuth();
+        $this->ensureReferralTable();
+
+        $uid = (int)$user->id;
+        $phoneDigits = preg_replace('/[^0-9]/', '', (string)($user->phone ?? ''));
+        $phoneNorm = strpos($phoneDigits, '62') === 0 ? '0' . substr($phoneDigits, 2) : $phoneDigits;
+        $phoneVariants = strlen($phoneNorm) >= 9 ? array_values(array_unique([$phoneNorm, '62' . ltrim($phoneNorm, '0'), (string)$user->phone])) : [];
+
+        $this->db->from('ppdb_referrers')->group_start()->where('id_user', $uid);
+        if ($phoneVariants) $this->db->or_where_in('no_hp', $phoneVariants);
+        $this->db->group_end();
+        $referrers = $this->db->order_by('id', 'ASC')->get()->result();
+
+        if (!$referrers) {
+            $this->sendSuccess([
+                'has_referral' => false,
+                'referrers' => [],
+                'summary' => ['total_daftar' => 0, 'total_lulus' => 0, 'total_resmi' => 0, 'estimasi_komisi' => 0],
+                'prospects' => [],
+            ], 'Akun Anda belum terhubung dengan kode referral marketing PPDB.');
+            return;
+        }
+
+        $refIds = array_map(static function ($r) { return (int)$r->id; }, $referrers);
+        $refMap = [];
+        foreach ($referrers as $r) {
+            $r->id = (int)$r->id;
+            $r->aktif = (int)$r->aktif;
+            $r->komisi_nominal = (float)$r->komisi_nominal;
+            $refMap[$r->id] = $r;
+        }
+
+        $prospects = $this->db->select('p.id, p.no_peserta, p.nama_lengkap, p.sekolah_asal, p.created_at, p.status_bayar, p.status_kelulusan, p.status_daftar_ulang, p.id_siswa_migrasi, p.referrer_id, p.referral_code, p.komisi_status, g.nama AS nama_gelombang, j.nama AS nama_jalur')
+            ->from('ppdb_peserta p')
+            ->join('ppdb_gelombang g', 'g.id = p.gelombang_id', 'left')
+            ->join('ppdb_jalur j', 'j.id = p.jalur_id', 'left')
+            ->where_in('p.referrer_id', $refIds)
+            ->order_by('p.id', 'DESC')
+            ->limit(200)->get()->result();
+
+        $totalDaftar = count($prospects);
+        $totalLulus = 0;
+        $totalResmi = 0;
+        $estimasiKomisi = 0.0;
+        foreach ($prospects as $p) {
+            $p->id = (int)$p->id;
+            $p->is_resmi = !empty($p->id_siswa_migrasi);
+            if ($p->status_kelulusan === 'lulus') $totalLulus++;
+            if ($p->is_resmi) {
+                $totalResmi++;
+                $refObj = $refMap[(int)$p->referrer_id] ?? null;
+                if ($refObj) $estimasiKomisi += $refObj->komisi_nominal;
+            }
+            unset($p->id_siswa_migrasi);
+        }
+
+        $this->sendSuccess([
+            'has_referral' => true,
+            'referrers' => $referrers,
+            'summary' => [
+                'total_daftar' => $totalDaftar,
+                'total_lulus' => $totalLulus,
+                'total_resmi' => $totalResmi,
+                'estimasi_komisi' => $estimasiKomisi,
+            ],
+            'prospects' => $prospects,
+        ], 'Dashboard referral marketing Anda berhasil dimuat.');
     }
 }

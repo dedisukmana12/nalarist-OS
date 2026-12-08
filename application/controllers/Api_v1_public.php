@@ -109,6 +109,25 @@ class Api_v1_public extends CI_Controller
         $this->respond(function () { return $this->public_service->ppdbLogout(); }, 'Logout calon siswa.');
     }
 
+    public function ppdbReferralLogin()
+    {
+        $this->requirePost();
+        $this->requireFeature('akademik', 'PPDB Online');
+        $this->respond(function () { return $this->public_service->ppdbReferralLogin($this->getJsonInput()); }, 'Login portal affiliate PPDB berhasil.');
+    }
+
+    public function ppdbReferralDashboard()
+    {
+        $this->requireFeature('akademik', 'PPDB Online');
+        $this->respond(function () { return $this->public_service->ppdbReferralDashboard(); }, 'Dashboard affiliate PPDB.');
+    }
+
+    public function ppdbReferralLogout()
+    {
+        $this->requirePost();
+        $this->respond(function () { return $this->public_service->ppdbReferralLogout(); }, 'Logout portal affiliate PPDB.');
+    }
+
     public function alumniOverview()
     {
         $this->requireFeature('akademik', 'Portal Alumni');
