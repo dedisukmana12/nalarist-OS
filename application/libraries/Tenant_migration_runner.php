@@ -8,6 +8,7 @@ require_once __DIR__ . '/Ppdb_whatsapp_schema.php';
 require_once __DIR__ . '/Parent_notification_schema.php';
 require_once __DIR__ . '/Identity_schema.php';
 require_once __DIR__ . '/Auth_reset_schema.php';
+require_once __DIR__ . '/Ppdb_referral_schema.php';
 
 /**
  * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
@@ -126,6 +127,7 @@ class Tenant_migration_runner
             '20261206_parent_notifications' => static function (PDO $p, bool $do) { return Parent_notification_schema::applyWithPdo($p, $do); },
             '20261207_unified_identity' => static function (PDO $p, bool $do) { return Identity_schema::applyWithPdo($p, $do); },
             '20261208_auth_password_resets' => static function (PDO $p, bool $do) { return Auth_reset_schema::applyWithPdo($p, $do); },
+            '20261208_ppdb_referrals' => static function (PDO $p, bool $do) { return Ppdb_referral_schema::applyWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {

@@ -263,6 +263,7 @@ export const PpdbRegisterSchema = z.object({
   website: z.string().optional(),
   gelombang_id: z.coerce.number().positive(),
   jalur_id: z.coerce.number().positive(),
+  referral_code: z.string().max(30).optional().or(z.literal('')),
   nisn: z.string().regex(/^\d{10}$/, 'NISN harus 10 digit.'),
   nik: z.string().regex(/^\d{16}$/, 'NIK harus 16 digit.').optional().or(z.literal('')),
   nama_lengkap: z.string().min(3),

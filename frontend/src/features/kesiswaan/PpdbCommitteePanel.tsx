@@ -33,7 +33,8 @@ interface PpdbAssignment {
 
 interface Gelombang {
   id: number
-  nama_gelombang: string
+  nama?: string
+  nama_gelombang?: string
 }
 
 interface PanitiaData {
@@ -259,7 +260,7 @@ export default function PpdbCommitteePanel() {
                 <label className="font-semibold">Lingkup Gelombang</label>
                 <select className="mt-1 w-full rounded-lg border border-[var(--border)] bg-transparent px-3 py-2 text-sm" value={assignGelombangId} onChange={(e) => setAssignGelombangId(e.target.value)}>
                   <option value="">Semua Gelombang</option>
-                  {data.gelombang.map((g) => <option key={g.id} value={g.id}>{g.nama_gelombang}</option>)}
+                  {data.gelombang.map((g) => <option key={g.id} value={g.id}>{g.nama || g.nama_gelombang || `Gelombang #${g.id}`}</option>)}
                 </select>
               </div>
               <div className="grid grid-cols-2 gap-2">

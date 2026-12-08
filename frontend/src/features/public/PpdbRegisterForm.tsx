@@ -1,3 +1,4 @@
+import { useSearchParams } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
@@ -14,7 +15,9 @@ function Field({ label, children, className = '' }: { label: string; children: R
 
 export default function PpdbRegisterForm({ waveId, paths, onSuccess }: { waveId: number; paths: PpdbOverview['jalur']; onSuccess: (data: { no_peserta: string; auth_pin: string }) => void }) {
   const { toast } = useToast()
-  const form = useForm<PpdbRegisterForm>({ resolver: zodResolver(PpdbRegisterSchema), defaultValues: { website: '', gelombang_id: waveId, jalur_id: paths[0]?.id ?? 0, nisn: '', nik: '', nama_lengkap: '', jenis_kelamin: 'L', tempat_lahir: '', tanggal_lahir: '', agama: 'Islam', sekolah_asal: '', no_hp: '', email: '', alamat_lengkap: '', rt: '', rw: '', kelurahan: '', kecamatan: '', kabupaten: '', provinsi: '', nama_ayah: '', pekerjaan_ayah: '', nohp_ayah: '', nama_ibu: '', pekerjaan_ibu: '', nohp_ibu: '', nama_wali: '', nohp_wali: '' } })
+  const [searchParams] = useSearchParams()
+  const initialRef = (searchParams.get('ref') ?? '').trim().toUpperCase().slice(0, 30)
+  const form = useForm<PpdbRegisterForm>({ resolver: zodResolver(PpdbRegisterSchema), defaultValues: { website: '', gelombang_id: waveId, jalur_id: paths[0]?.id ?? 0, referral_code: initialRef, nisn: '', nik: '', nama_lengkap: '', jenis_kelamin: 'L', tempat_lahir: '', tanggal_lahir: '', agama: 'Islam', sekolah_asal: '', no_hp: '', email: '', alamat_lengkap: '', rt: '', rw: '', kelurahan: '', kecamatan: '', kabupaten: '', provinsi: '', nama_ayah: '', pekerjaan_ayah: '', nohp_ayah: '', nama_ibu: '', pekerjaan_ibu: '', nohp_ibu: '', nama_wali: '', nohp_wali: '' } })
   const save = useMutation({ mutationFn: (values: PpdbRegisterForm) => publicApiFetch<{ no_peserta: string; auth_pin: string }>('/public/ppdb/register', { method: 'POST', body: values }), onSuccess: (res) => { toast('Pendaftaran berhasil. Simpan nomor peserta dan PIN Anda.', 'success'); onSuccess(res.data) }, onError: (e: Error) => toast(e.message, 'error') })
   return (
     <Card className="p-5 sm:p-7">
@@ -22,8 +25,11 @@ export default function PpdbRegisterForm({ waveId, paths, onSuccess }: { waveId:
         <Honeypot register={form.register} />
         <input type="hidden" {...form.register('gelombang_id')} />
         <div>
-          <h2 className="text-lg font-black">1. Pilihan Jalur</h2>
-          <div className="mt-3"><Field label="Jalur pendaftaran"><Select {...form.register('jalur_id')}>{paths.map((path) => <option key={path.id} value={path.id}>{path.nama}</option>)}</Select></Field></div>
+          <h2 className="text-lg font-black">1. Pilihan Jalur &amp; Referral</h2>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <Field label="Jalur pendaftaran"><Select {...form.register('jalur_id')}>{paths.map((path) => <option key={path.id} value={path.id}>{path.nama}</option>)}</Select></Field>
+            <Field label="Kode Referral / Marketing (opsional)"><Input maxLength={30} placeholder="Mis. MKT-BUDI (kosongkan jika tidak ada)" {...form.register('referral_code')} /></Field>
+          </div>
         </div>
         <div>
           <h2 className="text-lg font-black">2. Data Calon Siswa</h2>

@@ -340,6 +340,16 @@ class Public_service
             $payload['wa_consent'] = $consent;
             $payload['wa_consent_at'] = $consent ? date('Y-m-d H:i:s') : null;
         }
+        if ($this->ci->db->field_exists('referral_code', 'ppdb_peserta')) {
+            $refCode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)($input['referral_code'] ?? ''))) ?? '');
+            if ($refCode !== '') {
+                $payload['referral_code'] = mb_substr($refCode, 0, 30);
+                if ($this->ci->db->table_exists('ppdb_referrers') && $this->ci->db->field_exists('referrer_id', 'ppdb_peserta')) {
+                    $refRow = $this->ci->db->select('id')->get_where('ppdb_referrers', ['kode' => $payload['referral_code'], 'aktif' => 1])->row();
+                    if ($refRow) $payload['referrer_id'] = (int)$refRow->id;
+                }
+            }
+        }
         $this->ci->db->insert('ppdb_peserta', $payload);
         $id = (int)$this->ci->db->insert_id();
         try {

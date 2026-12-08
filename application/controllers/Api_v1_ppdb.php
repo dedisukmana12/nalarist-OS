@@ -545,4 +545,125 @@ class Api_v1_ppdb extends CI_Controller
         $this->db->where('id', $id)->delete('ppdb_jalur');
         $this->sendSuccess(['id' => $id], 'Jalur PPDB berhasil dihapus.');
     }
+
+    /* ==================== Referral / Affiliate Marketing PPDB ==================== */
+
+    protected function ensureReferralTable(): void
+    {
+        if (!$this->db->table_exists('ppdb_referrers') || !$this->db->field_exists('referrer_id', 'ppdb_peserta')) {
+            $runner = new Tenant_migration_runner();
+            $runner->migrateCurrentTenant();
+        }
+    }
+
+    public function referrals()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        $this->requirePermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+
+        $rows = $this->db->select(
+            "r.*,
+             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id) AS total_daftar,
+             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.status_kelulusan = 'lulus') AS total_lulus,
+             (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.referrer_id = r.id AND p.id_siswa_migrasi IS NOT NULL) AS total_resmi",
+            false
+        )->from('ppdb_referrers r')->order_by('r.id', 'DESC')->get()->result();
+
+        $sumDaftar = 0;
+        $sumResmi = 0;
+        $sumKomisi = 0.0;
+        foreach ($rows as $row) {
+            $row->id = (int)$row->id;
+            $row->aktif = (int)$row->aktif;
+            $row->komisi_nominal = (float)$row->komisi_nominal;
+            $row->total_daftar = (int)$row->total_daftar;
+            $row->total_lulus = (int)$row->total_lulus;
+            $row->total_resmi = (int)$row->total_resmi;
+            $row->estimasi_komisi = $row->total_resmi * $row->komisi_nominal;
+            $sumDaftar += $row->total_daftar;
+            $sumResmi += $row->total_resmi;
+            $sumKomisi += $row->estimasi_komisi;
+        }
+
+        $this->sendSuccess([
+            'summary' => [
+                'total_referrer' => count($rows),
+                'total_daftar' => $sumDaftar,
+                'total_resmi' => $sumResmi,
+                'total_estimasi_komisi' => $sumKomisi,
+            ],
+            'items' => $rows,
+        ], 'Data referral marketing PPDB berhasil dimuat.');
+    }
+
+    public function referralSave()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $kode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)($in['kode'] ?? ''))) ?? '');
+        $nama = trim((string)($in['nama'] ?? ''));
+        $tipe = strtolower(trim((string)($in['tipe'] ?? 'marketing')));
+        if (!in_array($tipe, ['marketing', 'guru', 'alumni', 'mitra', 'orangtua'], true)) $tipe = 'marketing';
+        $noHp = trim((string)($in['no_hp'] ?? ''));
+        $komisi = max(0, (float)($in['komisi_nominal'] ?? 0));
+        $catatan = trim((string)($in['catatan'] ?? ''));
+        $aktif = isset($in['aktif']) ? (!empty($in['aktif']) ? 1 : 0) : 1;
+
+        $errors = [];
+        if (strlen($kode) < 3) $errors['kode'] = ['Kode referral minimal 3 karakter (huruf/angka/-/_).'];
+        if (mb_strlen($nama) < 2) $errors['nama'] = ['Nama referrer minimal 2 karakter.'];
+        if (!$errors && $this->db->where('kode', $kode)->where($id > 0 ? 'id <>' : '1', $id > 0 ? $id : 1)->count_all_results('ppdb_referrers') > 0) {
+            $errors['kode'] = ['Kode referral sudah digunakan.'];
+        }
+        if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data referral tidak valid.', $errors);
+        if ($id > 0 && !$this->db->where('id', $id)->count_all_results('ppdb_referrers')) {
+            $this->sendError(404, 'NOT_FOUND', 'Data referral tidak ditemukan.');
+        }
+
+        $data = [
+            'kode' => mb_substr($kode, 0, 30),
+            'nama' => mb_substr($nama, 0, 120),
+            'tipe' => $tipe,
+            'no_hp' => $noHp !== '' ? mb_substr($noHp, 0, 30) : null,
+            'komisi_nominal' => $komisi,
+            'catatan' => $catatan !== '' ? mb_substr($catatan, 0, 255) : null,
+            'aktif' => $aktif,
+        ];
+        $isUpdate = $id > 0;
+        if ($isUpdate) $this->db->where('id', $id)->update('ppdb_referrers', $data);
+        else { $this->db->insert('ppdb_referrers', $data); $id = (int)$this->db->insert_id(); }
+
+        $this->sendSuccess(['id' => $id, 'kode' => $data['kode']], $isUpdate ? 'Data referral diperbarui.' : 'Referrer marketing berhasil ditambahkan.', [], $isUpdate ? 200 : 201);
+    }
+
+    public function referralToggle()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $row = $id > 0 ? $this->db->get_where('ppdb_referrers', ['id' => $id])->row() : null;
+        if (!$row) $this->sendError(404, 'NOT_FOUND', 'Data referral tidak ditemukan.');
+        $aktif = array_key_exists('aktif', $in) ? (!empty($in['aktif']) ? 1 : 0) : ((int)$row->aktif === 1 ? 0 : 1);
+        $this->db->where('id', $id)->update('ppdb_referrers', ['aktif' => $aktif]);
+        $this->sendSuccess(['id' => $id, 'aktif' => $aktif], $aktif ? 'Referral diaktifkan.' : 'Referral dinonaktifkan.');
+    }
+
+    public function referralDelete()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->ensureReferralTable();
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        if ($id <= 0 || !$this->db->where('id', $id)->count_all_results('ppdb_referrers')) {
+            $this->sendError(404, 'NOT_FOUND', 'Data referral tidak ditemukan.');
+        }
+        if ($this->db->where('referrer_id', $id)->count_all_results('ppdb_peserta') > 0) {
+            $this->sendError(409, 'IN_USE', 'Referrer sudah memiliki pendaftar terkait. Nonaktifkan sebagai gantinya.');
+        }
+        $this->db->where('id', $id)->delete('ppdb_referrers');
+        $this->sendSuccess(['id' => $id], 'Data referral berhasil dihapus.');
+    }
 }

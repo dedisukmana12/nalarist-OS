@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckCircle2, ClipboardPenLine, ExternalLink, MessageSquare, Settings, ShieldCheck, UserPlus } from 'lucide-react'
+import { CheckCircle2, ClipboardPenLine, ExternalLink, Megaphone, MessageSquare, Settings, ShieldCheck, UserPlus } from 'lucide-react'
 import { publicApiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Button, Card, EmptyState, Skeleton } from '../../components/ui/ui'
@@ -12,6 +12,7 @@ import PpdbCommitteePanel from '../kesiswaan/PpdbCommitteePanel'
 import PpdbRegisterForm from '../public/PpdbRegisterForm'
 import type { PpdbOverview } from '../public/types'
 import PpdbConfigPanel from './PpdbConfigPanel'
+import PpdbReferralPanel from './PpdbReferralPanel'
 
 function PpdbAdminRegisterTab({ onOpenConfig }: { onOpenConfig: () => void }) {
   const qc = useQueryClient()
@@ -115,6 +116,13 @@ export default function PpdbAdminPage({ boot }: { boot: BootstrapData }) {
       description: 'Atur gelombang pendaftaran, kuota, biaya, jadwal pengumuman, dan jalur pendaftaran.',
       icon: Settings,
       content: <PpdbConfigPanel />,
+    },
+    {
+      id: 'referral',
+      label: 'Referral & Marketing',
+      description: 'Kelola link affiliate tim marketing/guru/alumni, pantau konversi pendaftar, dan estimasi komisi.',
+      icon: Megaphone,
+      content: <PpdbReferralPanel />,
     },
     {
       id: 'whatsapp',
