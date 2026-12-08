@@ -7,6 +7,10 @@ function readCsrfCookie(): string {
   return m ? decodeURIComponent(m[1]) : ''
 }
 
+export function getCsrfToken(): string {
+  return readCsrfCookie() || csrfToken
+}
+
 export class ApiError extends Error {
   status: number
   code: string

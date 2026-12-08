@@ -1,0 +1,168 @@
+<?php
+defined('BASEPATH') OR exit('No direct script access allowed');
+
+require_once __DIR__ . '/Ppdb_rbac_schema.php';
+require_once __DIR__ . '/Nos_rbac_schema.php';
+require_once __DIR__ . '/Student_governance_schema.php';
+require_once __DIR__ . '/Ppdb_whatsapp_schema.php';
+require_once __DIR__ . '/Parent_notification_schema.php';
+require_once __DIR__ . '/Identity_schema.php';
+require_once __DIR__ . '/Auth_reset_schema.php';
+
+/**
+ * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
+ *
+ * Ensures every newly provisioned school tenant (and all existing tenants via 1-click or CLI)
+ * receives all modular additive tables, indexes, and role templates automatically.
+ */
+class Tenant_migration_runner
+{
+    protected $envCache = null;
+
+    protected function env(string $key, string $default = ''): string
+    {
+        $val = getenv($key);
+        if ($val !== false && trim((string)$val) !== '') return trim((string)$val);
+        if ($this->envCache === null) {
+            $this->envCache = [];
+            $root = defined('FCPATH') ? rtrim(FCPATH, '/') : dirname(__DIR__, 2);
+            $path = $root . '/.env';
+            if (is_file($path)) {
+                foreach (file($path, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES) ?: [] as $line) {
+                    $line = trim($line);
+                    if ($line === '' || $line[0] === '#' || strpos($line, '=') === false) continue;
+                    [$k, $v] = explode('=', $line, 2);
+                    $this->envCache[trim($k)] = trim($v, " \t\"'");
+                }
+            }
+        }
+        return isset($this->envCache[$key]) && $this->envCache[$key] !== '' ? $this->envCache[$key] : $default;
+    }
+
+    protected function connect(?string $dbName = null): PDO
+    {
+        $host = defined('NOS_DB_HOST') ? NOS_DB_HOST : $this->env('NOS_DB_HOST', 'localhost');
+        $user = defined('NOS_DB_USER') ? NOS_DB_USER : $this->env('NOS_DB_USER', 'nos_app');
+        $pass = defined('NOS_DB_PASS') ? NOS_DB_PASS : $this->env('NOS_DB_PASS', '');
+        $dsn = 'mysql:host=' . $host . ($dbName ? ';dbname=' . $dbName : '') . ';charset=utf8mb4';
+        return new PDO($dsn, $user, $pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+    }
+
+    public function listTenantDatabases(): array
+    {
+        $pdo = $this->connect();
+        $dbs = $pdo->query("SHOW DATABASES LIKE 'nos_%'")->fetchAll(PDO::FETCH_COLUMN);
+        $tenants = [];
+        foreach ($dbs as $db) {
+            if (!preg_match('/^nos_(t_[a-z0-9_]+|staging)$/', (string)$db)) continue;
+            $stmt = $pdo->prepare('SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = ?');
+            $stmt->execute([$db, 'users']);
+            if ((int)$stmt->fetchColumn() > 0) $tenants[] = (string)$db;
+        }
+        return $tenants;
+    }
+
+    protected function ensureTrackingTable(PDO $pdo): void
+    {
+        $pdo->exec("CREATE TABLE IF NOT EXISTS `tenant_schema_migrations` (
+            `migration_key` VARCHAR(80) NOT NULL,
+            `applied_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`migration_key`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    }
+
+    protected function markApplied(PDO $pdo, string $key): void
+    {
+        $stmt = $pdo->prepare('INSERT IGNORE INTO `tenant_schema_migrations` (`migration_key`, `applied_at`) VALUES (?, NOW())');
+        $stmt->execute([$key]);
+    }
+
+    protected function applyRbacSchema(PDO $pdo, string $className, bool $apply): array
+    {
+        $actions = [];
+        $execStmt = static function (PDO $p, $item) {
+            if (is_array($item)) {
+                $stmt = $p->prepare((string)$item[0]);
+                $stmt->execute(is_array($item[1] ?? null) ? $item[1] : []);
+            } else {
+                $p->exec((string)$item);
+            }
+        };
+        foreach ($className::upStatements() as $sql) {
+            if ($apply) $execStmt($pdo, $sql);
+        }
+        $rolesTable = $className::tables()[0];
+        $existingCodes = [];
+        if ($apply) {
+            $existingCodes = $pdo->query("SELECT code FROM `{$rolesTable}`")->fetchAll(PDO::FETCH_COLUMN) ?: [];
+        }
+        foreach ($className::seedStatements() as $sql) {
+            if ($apply) $execStmt($pdo, $sql);
+        }
+        foreach (array_keys($className::ROLE_TEMPLATES) as $roleCode) {
+            if ($apply && in_array($roleCode, $existingCodes, true)) continue;
+            foreach ($className::seedPermissionStatementsFor($roleCode) as $sql) {
+                if ($apply) $execStmt($pdo, $sql);
+            }
+        }
+        $actions[] = ($apply ? 'APPLIED ' : 'WOULD APPLY ') . $className;
+        return $actions;
+    }
+
+    public function migrateDatabase(string $dbName, bool $apply = true): array
+    {
+        if (!preg_match('/^nos_(t_[a-z0-9_]+|staging)$/', $dbName)) {
+            return ['ok' => false, 'db' => $dbName, 'error' => 'Nama database tenant tidak valid.'];
+        }
+        $pdo = $this->connect($dbName);
+        if ($apply) $this->ensureTrackingTable($pdo);
+
+        $results = [];
+        $steps = [
+            '20261206_ppdb_rbac' => function (PDO $p, bool $do) { return $this->applyRbacSchema($p, 'Ppdb_rbac_schema', $do); },
+            '20261206_nos_rbac' => function (PDO $p, bool $do) { return $this->applyRbacSchema($p, 'Nos_rbac_schema', $do); },
+            '20261206_student_governance' => static function (PDO $p, bool $do) { return Student_governance_schema::applyWithPdo($p, $do); },
+            '20261206_ppdb_whatsapp' => static function (PDO $p, bool $do) { return Ppdb_whatsapp_schema::applyWithPdo($p, $do); },
+            '20261206_parent_notifications' => static function (PDO $p, bool $do) { return Parent_notification_schema::applyWithPdo($p, $do); },
+            '20261207_unified_identity' => static function (PDO $p, bool $do) { return Identity_schema::applyWithPdo($p, $do); },
+            '20261208_auth_password_resets' => static function (PDO $p, bool $do) { return Auth_reset_schema::applyWithPdo($p, $do); },
+        ];
+
+        foreach ($steps as $key => $runner) {
+            $actions = $runner($pdo, $apply);
+            if ($apply) $this->markApplied($pdo, $key);
+            $results[$key] = $actions;
+        }
+
+        return ['ok' => true, 'db' => $dbName, 'applied' => $apply, 'steps' => $results];
+    }
+
+    public function migrateCurrentTenant(): array
+    {
+        $ci =& get_instance();
+        $dbName = (string)($ci->db->database ?? (defined('NOS_TENANT_DB') ? NOS_TENANT_DB : ''));
+        return $this->migrateDatabase($dbName, true);
+    }
+
+    public function migrateAllTenants(bool $apply = true): array
+    {
+        $tenants = $this->listTenantDatabases();
+        $summary = [];
+        $failed = 0;
+        foreach ($tenants as $db) {
+            try {
+                $summary[] = $this->migrateDatabase($db, $apply);
+            } catch (Throwable $e) {
+                $failed++;
+                $summary[] = ['ok' => false, 'db' => $db, 'error' => $e->getMessage()];
+            }
+        }
+        return [
+            'ok' => $failed === 0,
+            'total_tenants' => count($tenants),
+            'succeeded' => count($tenants) - $failed,
+            'failed' => $failed,
+            'tenants' => $summary,
+        ];
+    }
+}

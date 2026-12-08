@@ -3,8 +3,9 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { KeyRound } from 'lucide-react'
 import { apiFetch, apiUpload } from '../../lib/api-client'
-import { Dialog, Input, Textarea } from '../../components/ui/ui'
+import { Button, Dialog, Input, Textarea } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 import { ApiRowError, FormActions, FormField, selectClass } from './MasterShared'
 import type { SiswaDetail } from './types'
@@ -45,7 +46,9 @@ export default function StudentDialog({ open, onClose, studentId }: { open: bool
   const qc = useQueryClient()
   const { toast } = useToast()
   const [photo, setPhoto] = useState<File | null>(null)
-  const detail = useQuery({ queryKey: ['master-detail', 'siswa', studentId], queryFn: async () => (await apiFetch<SiswaDetail>(`/master/detail/siswa?id_siswa=${studentId}`)).data, enabled: open && studentId > 0 })
+  const [autoCreateAccount, setAutoCreateAccount] = useState(true)
+  const [credential, setCredential] = useState<{ username: string; password: string; nama: string } | null>(null)
+  const detail = useQuery({ queryKey: ['master-detail', 'siswa', studentId], queryFn: async () => (await apiFetch<SiswaDetail & { id_user?: number | null }>(`/master/detail/siswa?id_siswa=${studentId}`)).data, enabled: open && studentId > 0 })
   const { register, handleSubmit, reset, formState: { errors } } = useForm<StudentForm>({ resolver: zodResolver(StudentSchema), defaultValues: defaults })
   useEffect(() => {
     if (!open) return
@@ -56,21 +59,36 @@ export default function StudentDialog({ open, onClose, studentId }: { open: bool
     for (const key of ['kelas_awal', 'anak_ke', 'kode_pos'] as const) values[key] = Number(values[key]) || 0
     reset(values)
     setPhoto(null)
-  }, [open, detail.data, reset])
+    setAutoCreateAccount(studentId === 0)
+  }, [open, detail.data, studentId, reset])
   const save = useMutation({
     mutationFn: (values: StudentForm) => {
       const form = new FormData()
       Object.entries(values).forEach(([key, value]) => form.append(key, String(value)))
       if (studentId > 0) form.append('id_siswa', String(studentId))
+      if (autoCreateAccount) form.append('auto_create_account', '1')
       if (photo) form.append('foto', photo)
-      return apiUpload('/master/siswa/save', form)
+      return apiUpload<{ id_siswa: number; account?: { ok: boolean; username?: string; temporary_password?: string; nama?: string } }>('/master/siswa/save', form)
     },
-    onSuccess: (response) => { qc.invalidateQueries({ queryKey: ['master-list'] }); qc.invalidateQueries({ queryKey: ['master-stats'] }); qc.invalidateQueries({ queryKey: ['master-detail'] }); toast(response.message, 'success'); onClose() },
+    onSuccess: (response) => {
+      qc.invalidateQueries({ queryKey: ['master-list'] })
+      qc.invalidateQueries({ queryKey: ['master-stats'] })
+      qc.invalidateQueries({ queryKey: ['master-detail'] })
+      qc.invalidateQueries({ queryKey: ['users-overview'] })
+      qc.invalidateQueries({ queryKey: ['users-unlinked'] })
+      toast(response.message, 'success')
+      const acc = response.data.account
+      onClose()
+      if (acc?.ok && acc.username && acc.temporary_password) {
+        setCredential({ username: acc.username, password: acc.temporary_password, nama: acc.nama ?? '' })
+      }
+    },
     onError: (error: Error) => toast(error.message, 'error'),
   })
   const field = (name: keyof StudentForm, label: string, options: { type?: string; maxLength?: number } = {}) => <FormField label={label} error={errors[name]?.message}><Input type={options.type} maxLength={options.maxLength} {...register(name, name === 'kelas_awal' || name === 'anak_ke' || name === 'kode_pos' ? { valueAsNumber: true } : undefined)} /></FormField>
-  return <Dialog open={open} onClose={onClose} wide title={studentId ? 'Edit Profil Siswa' : 'Tambah Profil Siswa'}><form onSubmit={handleSubmit((values) => save.mutate(values))} className="space-y-4">
-    <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Identitas & Akademik</h3><div className="grid gap-3 sm:grid-cols-4">{field('nisn', 'NISN', { maxLength: 10 })}{field('nis', 'NIS', { maxLength: 20 })}{field('nama', 'Nama Lengkap')}{field('username', 'Username')}{field('kelas_awal', 'Kelas Awal', { type: 'number' })}{field('tahun_masuk', 'Tahun Masuk / Angkatan')}<FormField label="Jenis Kelamin"><select {...register('jenis_kelamin')} className={selectClass}><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></FormField>{field('tempat_lahir', 'Tempat Lahir')}{field('tanggal_lahir', 'Tanggal Lahir', { type: 'date' })}{field('agama', 'Agama')}{field('sekolah_asal', 'Sekolah Asal')}{field('hp', 'No. HP')}{field('email', 'Email', { type: 'email' })}</div></section>
+  const hasAccount = Boolean(studentId > 0 && detail.data?.id_user)
+  return <><Dialog open={open} onClose={onClose} wide title={studentId ? 'Edit Profil Siswa' : 'Tambah Profil Siswa'}><form onSubmit={handleSubmit((values) => save.mutate(values))} className="space-y-4">
+    <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Identitas & Akademik</h3><div className="grid gap-3 sm:grid-cols-4">{field('nisn', 'NISN', { maxLength: 10 })}{field('nis', 'NIS', { maxLength: 20 })}{field('nama', 'Nama Lengkap')}{field('username', 'Username')}{field('kelas_awal', 'Kelas Awal', { type: 'number' })}{field('tahun_masuk', 'Tahun Masuk / Angkatan')}<FormField label="Jenis Kelamin"><select {...register('jenis_kelamin')} className={selectClass}><option value="L">Laki-laki</option><option value="P">Perempuan</option></select></FormField>{field('tempat_lahir', 'Tempat Lahir')}{field('tanggal_lahir', 'Tanggal Lahir', { type: 'date' })}{field('agama', 'Agama')}{field('sekolah_asal', 'Sekolah Asal')}{field('hp', 'No. HP')}{field('email', 'Email', { type: 'email' })}</div>{!hasAccount && <label className="mt-3 flex items-center gap-2 rounded-lg border border-teal-nos/30 bg-teal-nos/5 px-3 py-2 text-xs font-semibold"><input type="checkbox" checked={autoCreateAccount} onChange={(e) => setAutoCreateAccount(e.target.checked)} /><KeyRound size={13} className="text-teal-nos" /><span>Buat akun login siswa otomatis (Ion Auth) sekaligus tampilkan password sementara</span></label>}</section>
     <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Alamat & Keluarga</h3><div className="grid gap-3 sm:grid-cols-6">{field('anak_ke', 'Anak Ke', { type: 'number' })}{field('status_keluarga', 'Status Keluarga')}{field('rt', 'RT')}{field('rw', 'RW')}{field('kelurahan', 'Kelurahan')}{field('kecamatan', 'Kecamatan')}{field('kabupaten', 'Kabupaten')}{field('provinsi', 'Provinsi')}{field('kode_pos', 'Kode Pos', { type: 'number' })}</div><div className="mt-3"><FormField label="Alamat Lengkap"><Textarea {...register('alamat')} rows={2} /></FormField></div></section>
     <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Data Ayah</h3><div className="grid gap-3 sm:grid-cols-3">{field('nama_ayah', 'Nama Ayah')}{field('tgl_lahir_ayah', 'Tanggal Lahir')}{field('pendidikan_ayah', 'Pendidikan')}{field('pekerjaan_ayah', 'Pekerjaan')}{field('nohp_ayah', 'No. HP')}</div><div className="mt-3"><FormField label="Alamat Ayah"><Textarea {...register('alamat_ayah')} rows={2} /></FormField></div></section>
     <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Data Ibu</h3><div className="grid gap-3 sm:grid-cols-3">{field('nama_ibu', 'Nama Ibu')}{field('tgl_lahir_ibu', 'Tanggal Lahir')}{field('pendidikan_ibu', 'Pendidikan')}{field('pekerjaan_ibu', 'Pekerjaan')}{field('nohp_ibu', 'No. HP')}</div><div className="mt-3"><FormField label="Alamat Ibu"><Textarea {...register('alamat_ibu')} rows={2} /></FormField></div></section>
@@ -79,4 +97,17 @@ export default function StudentDialog({ open, onClose, studentId }: { open: bool
     <section><h3 className="mb-2 text-xs font-extrabold uppercase tracking-wide text-teal-nos">Kewarganegaraan &amp; Foto</h3><div className="grid gap-3 sm:grid-cols-3">{field('nik', 'NIK', { maxLength: 30 })}{field('warga_negara', 'Warga Negara')}<div className="text-xs font-bold">Foto Siswa<div className="mt-2 flex items-center gap-3">{detail.data?.foto && <img src={`/${detail.data.foto}`} alt="Foto siswa" className="h-14 w-14 rounded-full object-cover" />}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={(event) => setPhoto(event.target.files?.[0] ?? null)} className="text-xs" /><span className="font-normal text-[var(--muted)]">Maks. 2 MB</span></div></div></div></section>
     <ApiRowError error={save.error} /><FormActions pending={save.isPending} onClose={onClose} />
   </form></Dialog>
+  <Dialog open={Boolean(credential)} onClose={() => setCredential(null)} title="Akun Login Siswa Berhasil Dibuat">
+    {credential && (
+      <div className="space-y-3 text-sm">
+        <p className="text-xs text-[var(--muted)]">Simpan password sementara berikut. Password hanya ditampilkan sekali ini.</p>
+        <div className="rounded-xl border border-[var(--border)] bg-black/[0.02] p-3 dark:bg-white/[0.03]">
+          <div className="font-bold">{credential.nama}</div>
+          <div className="mt-2 flex items-center justify-between text-xs"><span className="text-[var(--muted)]">Username</span><code className="rounded bg-teal-500/15 px-2 py-0.5 font-mono font-bold text-teal-700 dark:text-teal-300">@{credential.username}</code></div>
+          <div className="mt-1.5 flex items-center justify-between text-xs"><span className="text-[var(--muted)]">Password Sementara</span><code className="rounded bg-amber-500/15 px-2 py-0.5 font-mono font-bold">{credential.password}</code></div>
+        </div>
+        <div className="flex justify-end"><Button size="sm" onClick={() => setCredential(null)}>Selesai</Button></div>
+      </div>
+    )}
+  </Dialog></>
 }

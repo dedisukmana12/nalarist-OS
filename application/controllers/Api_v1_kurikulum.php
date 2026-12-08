@@ -19,7 +19,7 @@ class Api_v1_kurikulum extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Sekolah_profile_model', 'sekolah_profile');
         $this->load->model('Kurikulum_model', 'kurikulum');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Kurikulum_authorization', null, 'kur_auth');
@@ -69,7 +69,7 @@ class Api_v1_kurikulum extends CI_Controller
     protected function context($user): array
     {
         $p = $this->periode();
-        $setting = $this->dashboard->getSetting();
+        $setting = $this->sekolah_profile->getSetting();
         $dokumen = $this->kurikulum->getOrCreateDokumen($p['id_tp'], $p['id_smt'], $setting);
         $discovery = json_decode((string)$dokumen->discovery_json, true);
         if (!is_array($discovery)) $discovery = $this->kurikulum->getEmptyDiscoveryStructure();
@@ -412,11 +412,24 @@ class Api_v1_kurikulum extends CI_Controller
 
     public function cpBank()
     {
+        $user = $this->requireAuth();
         $this->requireView();
-        $items = $this->kurikulum->getCpBankList(trim((string)$this->input->get('sumber', true)) ?: null, (int)$this->input->get('id_mapel') ?: null, trim((string)$this->input->get('fase', true)) ?: null);
+        $scope = $this->kur_auth->teacherCpScope($user);
+        $allowedPairs = $scope['restricted'] ? $scope['pairs'] : null;
+        $items = $this->kurikulum->getCpBankList(
+            trim((string)$this->input->get('sumber', true)) ?: null,
+            (int)$this->input->get('id_mapel') ?: null,
+            trim((string)$this->input->get('fase', true)) ?: null,
+            trim((string)$this->input->get('tingkat_kelas', true)) ?: null,
+            $allowedPairs
+        );
         $search = trim((string)$this->input->get('search', true));
-        if ($search !== '') $items = array_values(array_filter($items, static function ($row) use ($search) { return stripos((string)$row->elemen . ' ' . (string)$row->narasi_cp . ' ' . (string)$row->kode_cp . ' ' . (string)$row->nama_mapel, $search) !== false; }));
-        $this->sendSuccess(['items' => $items, 'can_manage' => $this->manager($this->requireAuth())], 'Bank CP berhasil dimuat.');
+        if ($search !== '') $items = array_values(array_filter($items, static function ($row) use ($search) { return stripos((string)$row->elemen . ' ' . (string)$row->narasi_cp . ' ' . (string)$row->kode_cp . ' ' . (string)$row->nama_mapel . ' ' . (string)($row->tingkat_kelas ?? ''), $search) !== false; }));
+        $this->sendSuccess([
+            'items' => $items,
+            'can_manage' => $this->manager($user),
+            'assigned_scope' => $scope,
+        ], 'Bank CP berhasil dimuat.');
     }
 
     public function cpBankSave()
@@ -447,6 +460,20 @@ class Api_v1_kurikulum extends CI_Controller
         $cp = $cpId > 0 ? $this->db->get_where('kurikulum_cp_bank', ['id' => $cpId])->row() : null;
         if (!$cp) $this->sendError(404, 'NOT_FOUND', 'CP tidak ditemukan.');
         if ((int)$cp->id_mapel <= 0) $this->sendError(422, 'UNLINKED_MAPEL', 'CP belum terhubung ke mata pelajaran.');
+        $scope = $this->kur_auth->teacherCpScope($user);
+        if ($scope['restricted']) {
+            $allowed = false;
+            foreach ($scope['pairs'] as $pair) {
+                if ((int)$pair['id_mapel'] === (int)$cp->id_mapel && (string)$pair['fase'] === (string)$cp->fase) {
+                    $allowed = true;
+                    break;
+                }
+            }
+            if (!$allowed) {
+                $this->sendError(403, 'FORBIDDEN', 'Anda hanya dapat menurunkan TP dari CP mata pelajaran dan fase yang Anda ampu.');
+                return;
+            }
+        }
         $p = $this->periode();
         $faseTingkat = ['A' => '1', 'B' => '3', 'C' => '5', 'D' => '7', 'E' => '10', 'F' => '11'];
         $tingkat = trim((string)($in['tingkat'] ?? '')) ?: ($faseTingkat[(string)$cp->fase] ?? '10');
@@ -623,7 +650,7 @@ class Api_v1_kurikulum extends CI_Controller
         if (!$this->kur_auth->ownsPerangkat($user, $row)) $this->sendError(403, 'FORBIDDEN', 'Perangkat ajar ini bukan milik Anda.');
         $this->load->library('KurikulumDocxExporter', null, 'docx_exporter');
         try {
-            $setting = $this->dashboard->getSetting();
+            $setting = $this->sekolah_profile->getSetting();
             $path = $this->docx_exporter->buildPerangkatDocxFile((array)$row, ['sekolah' => $setting->sekolah ?? '', 'tahun' => $p['tahun'], 'nama_guru' => $row->nama_guru, 'nama_mapel' => $row->nama_mapel]);
             $this->sendDocx($path, $this->docxFilename('Perangkat_Ajar', $row->judul));
         } catch (Exception $e) { $this->sendError(500, 'EXPORT_FAILED', $e->getMessage()); }
@@ -737,7 +764,7 @@ class Api_v1_kurikulum extends CI_Controller
         if (!$this->kur_auth->ownsMgmp($user, $row)) $this->sendError(403, 'FORBIDDEN', 'Log MGMP ini bukan milik Anda.');
         $this->load->library('KurikulumDocxExporter', null, 'docx_exporter');
         try {
-            $setting = $this->dashboard->getSetting();
+            $setting = $this->sekolah_profile->getSetting();
             $path = $this->docx_exporter->buildMgmpDocxFile((array)$row, ['sekolah' => $setting->sekolah ?? '', 'tahun' => $p['tahun']]);
             $this->sendDocx($path, $this->docxFilename('Log_MGMP', $row->topik));
         } catch (Exception $e) { $this->sendError(500, 'EXPORT_FAILED', $e->getMessage()); }
@@ -836,7 +863,7 @@ class Api_v1_kurikulum extends CI_Controller
             ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
             ->where(['ks.id_tp' => (int)$p['id_tp'], 'ks.id_smt' => (int)$p['id_smt']])
             ->order_by('mk.nama_kelas')->order_by('s.nama')->limit(1000)->get()->result();
-        $setting = $this->dashboard->getSetting();
+        $setting = $this->sekolah_profile->getSetting();
         $this->sendSuccess([
             'period' => $p,
             'sekolah' => ['nama' => $setting->sekolah ?? '', 'kepsek' => $setting->kepsek ?? '', 'nip' => $setting->nip ?? '', 'kota' => $setting->kota ?? ''],

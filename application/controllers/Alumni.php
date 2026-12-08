@@ -107,7 +107,6 @@ class Alumni extends CI_Controller
         $this->outputJson([
             'status'     => true,
             'message'    => 'Kode OTP verifikasi berhasil dikirimkan ke nomor WhatsApp ' . $res['clean_phone'] . '.',
-            'otp_debug'  => $res['otp_debug'], // untuk memudahkan bila server testing
             'clean_phone'=> $res['clean_phone']
         ]);
     }

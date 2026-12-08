@@ -17,7 +17,6 @@ class Api_v1_keuangan_institusi extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->model('Keuanganinstitusi_model', 'keu_institusi');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Keuangan_authorization', null, 'keu_auth');

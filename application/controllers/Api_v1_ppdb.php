@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Tenant_migration_runner.php';
 require_once __DIR__ . '/../libraries/Ppdb_authorization.php';
 require_once __DIR__ . '/../libraries/Ppdb_governance_service.php';
 
@@ -30,7 +31,7 @@ class Api_v1_ppdb extends CI_Controller
     {
         parent::__construct();
         $this->load->model('Ppdb_model', 'ppdb');
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->model('Keuangan_model', 'keu');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Ppdb_authorization', null, 'ppdb_auth');
@@ -39,12 +40,11 @@ class Api_v1_ppdb extends CI_Controller
 
     protected function periode(): array
     {
-        $tp = $this->dashboard->getTahunActive();
-        $smt = $this->dashboard->getSemesterActive();
+        $p = $this->periode_akademik->getPeriodeAktif();
         return [
-            'id_tp' => $tp ? (int)$tp->id_tp : 0,
-            'tahun' => $tp ? (string)$tp->tahun : date('Y'),
-            'id_smt' => $smt ? (int)$smt->id_smt : 1,
+            'id_tp' => $p['id_tp'],
+            'tahun' => $p['tahun'] ?: date('Y'),
+            'id_smt' => $p['id_smt'] ?: 1,
         ];
     }
 
@@ -369,5 +369,180 @@ class Api_v1_ppdb extends CI_Controller
         }
 
         $this->sendSuccess($res, $res['message'], [], 201);
+    }
+
+    /* ==================== Konfigurasi PPDB (Gelombang & Jalur) ==================== */
+
+    public function bootstrapSchema()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $runner = new Tenant_migration_runner();
+        $res = $runner->migrateCurrentTenant();
+        if (empty($res['ok'])) {
+            $this->sendError(500, 'MIGRATION_FAILED', $res['error'] ?? 'Gagal mengaktifkan skema modul.');
+        }
+        $this->sendSuccess($res, 'Seluruh skema modul sekolah berhasil diaktifkan.');
+    }
+
+    public function config()
+    {
+        if ($this->input->method() !== 'get') $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Metode harus GET.');
+        $this->requirePermission('kesiswaan', 'manage');
+        $waves = $this->db->select('g.*, (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.gelombang_id = g.id) AS total_pendaftar', false)
+            ->from('ppdb_gelombang g')->order_by('g.id', 'DESC')->get()->result();
+        foreach ($waves as $w) {
+            $w->id = (int)$w->id;
+            $w->id_tp = (int)$w->id_tp;
+            $w->kuota = (int)$w->kuota;
+            $w->biaya_daftar = (float)$w->biaya_daftar;
+            $w->aktif = (int)$w->aktif;
+            $w->total_pendaftar = (int)$w->total_pendaftar;
+        }
+        $paths = $this->db->select('j.*, (SELECT COUNT(*) FROM ppdb_peserta p WHERE p.jalur_id = j.id) AS total_pendaftar', false)
+            ->from('ppdb_jalur j')->order_by('j.id', 'ASC')->get()->result();
+        foreach ($paths as $j) {
+            $j->id = (int)$j->id;
+            $j->aktif = (int)$j->aktif;
+            $j->total_pendaftar = (int)$j->total_pendaftar;
+        }
+        $this->sendSuccess([
+            'period' => $this->periode(),
+            'gelombang' => $waves,
+            'jalur' => $paths,
+        ], 'Konfigurasi PPDB berhasil dimuat.');
+    }
+
+    public function gelombangSave()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $nama = trim((string)($in['nama'] ?? ''));
+        $tglMulai = trim((string)($in['tgl_mulai'] ?? ''));
+        $tglSelesai = trim((string)($in['tgl_selesai'] ?? ''));
+        $tglPengumuman = trim((string)($in['tgl_pengumuman'] ?? ''));
+        $kuota = max(1, (int)($in['kuota'] ?? 100));
+        $biaya = max(0, (float)($in['biaya_daftar'] ?? 0));
+        $keterangan = trim((string)($in['keterangan'] ?? ''));
+        $aktif = isset($in['aktif']) ? (!empty($in['aktif']) ? 1 : 0) : 1;
+
+        $errors = [];
+        if (mb_strlen($nama) < 2) $errors['nama'] = ['Nama gelombang minimal 2 karakter.'];
+        if (!DateTime::createFromFormat('Y-m-d', $tglMulai)) $errors['tgl_mulai'] = ['Tanggal mulai tidak valid (YYYY-MM-DD).'];
+        if (!DateTime::createFromFormat('Y-m-d', $tglSelesai)) $errors['tgl_selesai'] = ['Tanggal selesai tidak valid (YYYY-MM-DD).'];
+        if (!$errors && $tglSelesai < $tglMulai) $errors['tgl_selesai'] = ['Tanggal selesai harus setelah tanggal mulai.'];
+        if ($tglPengumuman !== '' && !DateTime::createFromFormat('Y-m-d', $tglPengumuman)) $errors['tgl_pengumuman'] = ['Tanggal pengumuman tidak valid (YYYY-MM-DD).'];
+        if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data gelombang PPDB tidak valid.', $errors);
+
+        if ($id > 0 && !$this->db->where('id', $id)->count_all_results('ppdb_gelombang')) {
+            $this->sendError(404, 'NOT_FOUND', 'Gelombang PPDB tidak ditemukan.');
+        }
+
+        $p = $this->periode();
+        $data = [
+            'nama' => mb_substr($nama, 0, 100),
+            'id_tp' => (int)($in['id_tp'] ?? ($p['id_tp'] ?: 1)),
+            'tgl_mulai' => $tglMulai,
+            'tgl_selesai' => $tglSelesai,
+            'tgl_pengumuman' => $tglPengumuman !== '' ? $tglPengumuman : null,
+            'kuota' => $kuota,
+            'biaya_daftar' => $biaya,
+            'keterangan' => $keterangan !== '' ? $keterangan : null,
+            'aktif' => $aktif,
+        ];
+
+        $isUpdate = $id > 0;
+        if ($isUpdate) $this->db->where('id', $id)->update('ppdb_gelombang', $data);
+        else { $this->db->insert('ppdb_gelombang', $data); $id = (int)$this->db->insert_id(); }
+
+        $this->sendSuccess(['id' => $id], $isUpdate ? 'Gelombang PPDB diperbarui.' : 'Gelombang PPDB berhasil ditambahkan.', [], $isUpdate ? 200 : 201);
+    }
+
+    public function gelombangToggle()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $row = $id > 0 ? $this->db->get_where('ppdb_gelombang', ['id' => $id])->row() : null;
+        if (!$row) $this->sendError(404, 'NOT_FOUND', 'Gelombang PPDB tidak ditemukan.');
+        $aktif = array_key_exists('aktif', $in) ? (!empty($in['aktif']) ? 1 : 0) : ((int)$row->aktif === 1 ? 0 : 1);
+        $this->db->where('id', $id)->update('ppdb_gelombang', ['aktif' => $aktif]);
+        $this->sendSuccess(['id' => $id, 'aktif' => $aktif], $aktif ? 'Gelombang PPDB diaktifkan.' : 'Gelombang PPDB dinonaktifkan.');
+    }
+
+    public function gelombangDelete()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        if ($id <= 0 || !$this->db->where('id', $id)->count_all_results('ppdb_gelombang')) {
+            $this->sendError(404, 'NOT_FOUND', 'Gelombang PPDB tidak ditemukan.');
+        }
+        if ($this->db->where('gelombang_id', $id)->count_all_results('ppdb_peserta') > 0) {
+            $this->sendError(409, 'IN_USE', 'Gelombang sudah memiliki pendaftar. Nonaktifkan gelombang sebagai gantinya.');
+        }
+        $this->db->where('id', $id)->delete('ppdb_gelombang');
+        $this->sendSuccess(['id' => $id], 'Gelombang PPDB berhasil dihapus.');
+    }
+
+    public function jalurSave()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $kode = strtoupper(preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)($in['kode'] ?? ''))));
+        $nama = trim((string)($in['nama'] ?? ''));
+        $deskripsi = trim((string)($in['deskripsi'] ?? ''));
+        $syarat = trim((string)($in['syarat_khusus'] ?? ''));
+        $aktif = isset($in['aktif']) ? (!empty($in['aktif']) ? 1 : 0) : 1;
+
+        $errors = [];
+        if (strlen($kode) < 2) $errors['kode'] = ['Kode jalur minimal 2 karakter.'];
+        if (mb_strlen($nama) < 2) $errors['nama'] = ['Nama jalur minimal 2 karakter.'];
+        if (!$errors && $this->db->where('kode', $kode)->where($id > 0 ? 'id <>' : '1', $id > 0 ? $id : 1)->count_all_results('ppdb_jalur') > 0) {
+            $errors['kode'] = ['Kode jalur sudah digunakan.'];
+        }
+        if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Data jalur PPDB tidak valid.', $errors);
+        if ($id > 0 && !$this->db->where('id', $id)->count_all_results('ppdb_jalur')) {
+            $this->sendError(404, 'NOT_FOUND', 'Jalur PPDB tidak ditemukan.');
+        }
+
+        $data = [
+            'kode' => mb_substr($kode, 0, 30),
+            'nama' => mb_substr($nama, 0, 100),
+            'deskripsi' => $deskripsi !== '' ? $deskripsi : null,
+            'syarat_khusus' => $syarat !== '' ? $syarat : null,
+            'aktif' => $aktif,
+        ];
+        $isUpdate = $id > 0;
+        if ($isUpdate) $this->db->where('id', $id)->update('ppdb_jalur', $data);
+        else { $this->db->insert('ppdb_jalur', $data); $id = (int)$this->db->insert_id(); }
+
+        $this->sendSuccess(['id' => $id], $isUpdate ? 'Jalur PPDB diperbarui.' : 'Jalur PPDB berhasil ditambahkan.', [], $isUpdate ? 200 : 201);
+    }
+
+    public function jalurToggle()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $in = $this->getJsonInput();
+        $id = (int)($in['id'] ?? 0);
+        $row = $id > 0 ? $this->db->get_where('ppdb_jalur', ['id' => $id])->row() : null;
+        if (!$row) $this->sendError(404, 'NOT_FOUND', 'Jalur PPDB tidak ditemukan.');
+        $aktif = array_key_exists('aktif', $in) ? (!empty($in['aktif']) ? 1 : 0) : ((int)$row->aktif === 1 ? 0 : 1);
+        $this->db->where('id', $id)->update('ppdb_jalur', ['aktif' => $aktif]);
+        $this->sendSuccess(['id' => $id, 'aktif' => $aktif], $aktif ? 'Jalur PPDB diaktifkan.' : 'Jalur PPDB dinonaktifkan.');
+    }
+
+    public function jalurDelete()
+    {
+        $this->requirePostPermission('kesiswaan', 'manage');
+        $id = (int)($this->getJsonInput()['id'] ?? 0);
+        if ($id <= 0 || !$this->db->where('id', $id)->count_all_results('ppdb_jalur')) {
+            $this->sendError(404, 'NOT_FOUND', 'Jalur PPDB tidak ditemukan.');
+        }
+        if ($this->db->where('jalur_id', $id)->count_all_results('ppdb_peserta') > 0) {
+            $this->sendError(409, 'IN_USE', 'Jalur sudah digunakan pendaftar. Nonaktifkan jalur sebagai gantinya.');
+        }
+        $this->db->where('id', $id)->delete('ppdb_jalur');
+        $this->sendSuccess(['id' => $id], 'Jalur PPDB berhasil dihapus.');
     }
 }

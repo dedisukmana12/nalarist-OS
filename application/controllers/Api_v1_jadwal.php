@@ -18,7 +18,6 @@ class Api_v1_jadwal extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->model('Jadwal_generator_model', 'generator');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Elearning_authorization', null, 'el_auth');

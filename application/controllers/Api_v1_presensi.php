@@ -16,7 +16,8 @@ class Api_v1_presensi extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Sekolah_profile_model', 'sekolah_profile');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->model('Presensi_model', 'presensi');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->requireFeature('presensi', 'Presensi Terpadu & WhatsApp');
@@ -24,8 +25,8 @@ class Api_v1_presensi extends CI_Controller
 
     protected function periode(): array
     {
-        $tp = $this->dashboard->getTahunActive();
-        $smt = $this->dashboard->getSemesterActive();
+        $tp = $this->periode_akademik->getTahunActive();
+        $smt = $this->periode_akademik->getSemesterActive();
         return [
             'id_tp' => $tp ? (int)$tp->id_tp : 0,
             'tahun' => $tp ? $tp->tahun : null,
@@ -47,7 +48,7 @@ class Api_v1_presensi extends CI_Controller
     protected function currentGuru($user)
     {
         $p = $this->periode();
-        return $this->dashboard->getDataGuruByUserId((int)$user->id, $p['id_tp'], $p['id_smt']);
+        return $this->sekolah_profile->getDataGuruByUserId((int)$user->id, $p['id_tp'], $p['id_smt']);
     }
 
     protected function sanitizeStudent($row)
@@ -271,16 +272,11 @@ class Api_v1_presensi extends CI_Controller
     {
         $user = $this->requireAuth();
         $this->requirePermission('presensi', 'checkin');
-        $schoolId = (int)$this->session->userdata('school_id');
+        $p = $this->periode();
         $idMapel = (int)$this->input->get('id_mapel');
         $levelId = trim((string)$this->input->get('level_id', true));
-        
-        if ($schoolId <= 0) {
-            $this->sendError(403, 'FORBIDDEN', 'School ID tidak valid.');
-            return;
-        }
-        
-        $options = $this->presensi->getModulAjarOptions($schoolId, $idMapel, $levelId);
+
+        $options = $this->presensi->getModulAjarOptions((int)$p['id_tp'], (int)$p['id_smt'], $idMapel, $levelId);
         $this->sendSuccess(['modul_ajar_options' => $options], 'Daftar Modul Ajar berhasil dimuat.');
     }
 

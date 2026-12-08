@@ -6,6 +6,7 @@ require_once __DIR__ . '/../libraries/Master_siswa_spreadsheet.php';
 require_once __DIR__ . '/../libraries/Master_smart_import_service.php';
 require_once __DIR__ . '/../libraries/Student_standards_service.php';
 require_once __DIR__ . '/../libraries/Account_generation_service.php';
+require_once __DIR__ . '/../libraries/Identity_sync_service.php';
 
 /**
  * Api_v1_master — modular academic master data API.
@@ -59,26 +60,20 @@ class Api_v1_master extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('upload', null, 'upload');
         $this->load->library('Master_siswa_spreadsheet', null, 'spreadsheet');
         $this->load->library('Master_smart_import_service', null, 'smart_import');
         $this->load->library('Student_standards_service', null, 'student_standards');
         $this->load->library('Account_generation_service', null, 'account_generation');
+        $this->load->library('Identity_sync_service', null, 'identity_sync');
         $this->load->library('Audit_logger', null, 'audit_logger');
     }
 
     protected function periode(): array
     {
-        $tp = $this->dashboard->getTahunActive();
-        $smt = $this->dashboard->getSemesterActive();
-        return [
-            'id_tp' => $tp ? (int)$tp->id_tp : 0,
-            'tahun' => $tp ? $tp->tahun : null,
-            'id_smt' => $smt ? (int)$smt->id_smt : 0,
-            'semester' => $smt ? ($smt->nama_smt ?? $smt->smt) : null,
-        ];
+        return $this->periode_akademik->getPeriodeAktif();
     }
 
     protected function readPermission(bool $sensitive = false): void
@@ -291,19 +286,10 @@ class Api_v1_master extends CI_Controller
         if ($id <= 0 || !$this->db->where($key, $id)->count_all_results($this->tables[$resource])) {
             $this->sendError(404, 'NOT_FOUND', 'Periode tidak ditemukan.');
         }
-        $this->db->trans_begin();
-        $this->db->update($this->tables[$resource], ['active' => 0]);
-        $this->db->where($key, $id)->update($this->tables[$resource], ['active' => 1]);
-        $activeRow = $this->db->get_where($this->tables[$resource], [$key => $id])->row();
-        if (!$activeRow || (int)$activeRow->active !== 1) {
-            $this->db->trans_rollback();
-            $this->sendError(500, 'SAVE_FAILED', 'Periode aktif gagal diperbarui.');
-        }
-        if ($this->db->trans_status() === FALSE) {
-            $this->db->trans_rollback();
-            $this->sendError(500, 'SAVE_FAILED', 'Periode aktif gagal diperbarui.');
-        }
-        $this->db->trans_commit();
+        $ok = $resource === 'tp'
+            ? $this->periode_akademik->setTahunActive($id)
+            : $this->periode_akademik->setSemesterActive($id);
+        if (!$ok) $this->sendError(500, 'SAVE_FAILED', 'Periode aktif gagal diperbarui.');
         $this->sendSuccess([$key => $id, 'period' => $this->periode()], 'Periode aktif berhasil diperbarui.');
     }
 
@@ -632,14 +618,26 @@ class Api_v1_master extends CI_Controller
         if ($errors) $this->sendError(422, 'VALIDATION_ERROR', 'Profil guru tidak valid.', $errors);
         $photo = $this->handlePhoto('guru');
         if ($photo) $data['foto'] = $photo;
+        $this->db->trans_begin();
         $saved = $id > 0 ? $this->db->where('id_guru', $id)->update('master_guru', $data) : $this->db->insert('master_guru', $data);
         if (!$saved) {
+            $this->db->trans_rollback();
             if ($photo) @unlink(FCPATH . $photo);
             $this->sendError(500, 'SAVE_FAILED', 'Profil guru gagal disimpan.');
         }
         if ($id <= 0) $id = (int)$this->db->insert_id();
+        $this->identity_sync->syncAfterTeacherSave($id, $existing);
+        if ($this->db->trans_status() === FALSE) {
+            $this->db->trans_rollback();
+            if ($photo) @unlink(FCPATH . $photo);
+            $this->sendError(500, 'SAVE_FAILED', 'Profil guru gagal disinkronkan.');
+        }
+        $this->db->trans_commit();
         if ($photo && $existing) $this->removeOldPhoto($existing->foto ?? '', 'guru');
-        $this->sendSuccess(['id_guru' => $id], 'Profil guru berhasil disimpan.', [], $existing ? 200 : 201);
+        $account = $this->truthy($in['auto_create_account'] ?? false) ? $this->identity_sync->generateTeacher($id) : null;
+        $payloadOut = ['id_guru' => $id];
+        if ($account !== null) $payloadOut['account'] = $account;
+        $this->sendSuccess($payloadOut, 'Profil guru berhasil disimpan.', [], $existing ? 200 : 201);
     }
 
     public function guruDelete()
@@ -649,8 +647,20 @@ class Api_v1_master extends CI_Controller
         $row = $id > 0 ? $this->db->get_where('master_guru', ['id_guru' => $id])->row() : null;
         if (!$row) $this->sendError(404, 'NOT_FOUND', 'Guru tidak ditemukan.');
         if ($this->db->where('id_guru', $id)->count_all_results('jabatan_guru') > 0) $this->sendError(409, 'IN_USE', 'Hapus tugas/jabatan guru terlebih dahulu.');
-        if ($this->referenceCount('id_guru', $id, ['master_guru', 'jabatan_guru']) > 0 || $this->referenceCount('guru_id', $id, ['master_guru']) > 0) $this->sendError(409, 'IN_USE', 'Guru masih memiliki riwayat aktivitas akademik. Nonaktifkan profil sebagai gantinya.');
+        if ($this->referenceCount('id_guru', $id, ['master_guru', 'jabatan_guru', 'sdm_pegawai_profil']) > 0 || $this->referenceCount('guru_id', $id, ['master_guru']) > 0) $this->sendError(409, 'IN_USE', 'Guru masih memiliki riwayat aktivitas akademik. Nonaktifkan profil sebagai gantinya.');
+        $sdmRows = $this->db->table_exists('sdm_pegawai_profil') ? $this->db->select('id')->get_where('sdm_pegawai_profil', ['id_guru' => $id])->result() : [];
+        foreach ($sdmRows as $sdmRow) {
+            foreach (['sdm_presensi_harian', 'sdm_izin_cuti', 'sdm_pkg_diklat'] as $sdmTable) {
+                if ($this->db->table_exists($sdmTable) && $this->db->where('id_pegawai', (int)$sdmRow->id)->count_all_results($sdmTable) > 0) {
+                    $this->sendError(409, 'IN_USE', 'Guru masih memiliki riwayat SDM. Nonaktifkan profil sebagai gantinya.');
+                }
+            }
+        }
+        $this->db->trans_begin();
+        if ($this->db->table_exists('sdm_pegawai_profil')) $this->db->where('id_guru', $id)->delete('sdm_pegawai_profil');
         $this->db->where('id_guru', $id)->delete('master_guru');
+        if ($this->db->trans_status() === FALSE) { $this->db->trans_rollback(); $this->sendError(500, 'DELETE_FAILED', 'Profil guru gagal dihapus.'); }
+        $this->db->trans_commit();
         $this->removeOldPhoto($row->foto ?? '', 'guru');
         $this->sendSuccess(['id_guru' => $id], 'Profil guru berhasil dihapus.');
     }
@@ -736,6 +746,15 @@ class Api_v1_master extends CI_Controller
             }
             if ($nip === '') $errors['nip'] = ['NIP wajib diisi (gunakan "-" bila belum ada).'];
             if ($nip !== '' && $this->db->where('nip', $nip)->where($existing ? 'id_guru <>' : '1', $existing ? (int)$existing->id_guru : 1)->count_all_results('master_guru')) $errors['nip'] = ['NIP sudah digunakan.'];
+            $guruUsername = array_key_exists('username', $in) ? trim((string)$in['username']) : ($existing ? trim((string)($existing->username ?? '')) : '');
+            $linkedGuruUserId = $existing ? (int)($existing->id_user ?? 0) : 0;
+            if ($linkedGuruUserId <= 0 && $existing && !empty($existing->username)) {
+                $uRow = $this->db->select('id')->get_where('users', ['username' => $existing->username])->row();
+                if ($uRow) $linkedGuruUserId = (int)$uRow->id;
+            }
+            if ($guruUsername !== '' && $this->identity_sync->isUsernameTaken($guruUsername, ['id_guru' => $existing ? (int)$existing->id_guru : 0, 'user_id' => $linkedGuruUserId])) {
+                $errors['username'] = ['Username sudah digunakan.'];
+            }
             if (!empty($in['email']) && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Email tidak valid.'];
             foreach (['tgl_lahir', 'tmt'] as $dateField) {
                 $dateValue = trim((string)($in[$dateField] ?? ''));
@@ -783,7 +802,12 @@ class Api_v1_master extends CI_Controller
         if ($negara === '') $errors['warga_negara'] = ['Kewarganegaraan wajib diisi.'];
         if (!isset($errors['nisn']) && $this->db->where('nisn', $nisn)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nisn'] = ['NISN sudah terdaftar.'];
         if (!isset($errors['nis']) && $this->db->where('nis', $nis)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['nis'] = ['NIS sudah terdaftar.'];
-        if (!isset($errors['username']) && $this->db->where('username', $username)->where($existing ? 'id_siswa <>' : '1', $existing ? (int)$existing->id_siswa : 1)->count_all_results('master_siswa')) $errors['username'] = ['Username sudah digunakan.'];
+        $linkedSiswaUserId = ($existing && $this->identity_sync->hasColumn('master_siswa', 'id_user')) ? (int)($existing->id_user ?? 0) : 0;
+        if ($linkedSiswaUserId <= 0 && $existing && !empty($existing->username)) {
+            $uRow = $this->db->select('id')->get_where('users', ['username' => $existing->username])->row();
+            if ($uRow) $linkedSiswaUserId = (int)$uRow->id;
+        }
+        if (!isset($errors['username']) && $this->identity_sync->isUsernameTaken($username, ['id_siswa' => $existing ? (int)$existing->id_siswa : 0, 'user_id' => $linkedSiswaUserId])) $errors['username'] = ['Username sudah digunakan.'];
         if (!empty($in['email']) && !filter_var($in['email'], FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Email tidak valid.'];
         $data = [];
         foreach ($this->studentFields as $field) if (array_key_exists($field, $in)) $data[$field] = trim((string)$in[$field]);
@@ -819,13 +843,17 @@ class Api_v1_master extends CI_Controller
         if ($id > 0) $this->db->where('id_siswa', $id)->update('master_siswa', $data);
         else { $this->db->insert('master_siswa', $data); $id = (int)$this->db->insert_id(); }
         $this->syncBookForStudent($id);
+        $this->identity_sync->syncAfterStudentSave($id, $existing);
         if (!empty($bookPayload)) $this->db->where('id_siswa', $id)->update('buku_induk', $bookPayload);
         if (!empty($profilPayload)) $this->student_standards->upsertProfilStandar($this->db, $id, $profilPayload);
         if ($this->db->trans_status() === FALSE) { $this->db->trans_rollback(); if ($photo) @unlink(FCPATH . $photo); $this->sendError(500, 'SAVE_FAILED', 'Profil siswa gagal disimpan.'); }
         $this->db->trans_commit();
         if ($photo && $existing) $this->removeOldPhoto($existing->foto ?? '', 'siswa');
+        $account = $this->truthy($in['auto_create_account'] ?? false) ? $this->identity_sync->generateStudent($id) : null;
         $this->audit_logger->log($existing ? 'student_update' : 'student_create', 'master_siswa', $id, ['nis' => $data['nis'], 'nisn' => $data['nisn']]);
-        $this->sendSuccess(['id_siswa' => $id, 'standard_warnings' => $stdVal['warnings']], 'Profil siswa berhasil disimpan.', [], $existing ? 200 : 201);
+        $payloadOut = ['id_siswa' => $id, 'standard_warnings' => $stdVal['warnings']];
+        if ($account !== null) $payloadOut['account'] = $account;
+        $this->sendSuccess($payloadOut, 'Profil siswa berhasil disimpan.', [], $existing ? 200 : 201);
     }
 
     public function siswaDelete()
@@ -976,6 +1004,7 @@ class Api_v1_master extends CI_Controller
                     if ($existing) { $id = (int)$existing->id_siswa; $this->db->where('id_siswa', $id)->update('master_siswa', $payload); $action = 'updated'; $report['updated']++; }
                     else { $this->db->insert('master_siswa', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
                     $this->syncBookForStudent($id);
+                    $this->identity_sync->syncAfterStudentSave($id, $existing);
                     $report['processed'][] = ['row' => $rowNo, 'id_siswa' => $id, 'nama' => $nama, 'action' => $action];
                 }
                 if ($this->db->trans_status() === FALSE) throw new RuntimeException('Transaksi database gagal.');
@@ -1070,6 +1099,7 @@ class Api_v1_master extends CI_Controller
                         if ($existing) { $id = (int)$existing->id_siswa; $this->db->where('id_siswa', $id)->update('master_siswa', $payload); $action = 'updated'; $report['updated']++; }
                         else { $this->db->insert('master_siswa', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
                         $this->syncBookForStudent($id);
+                        $this->identity_sync->syncAfterStudentSave($id, $existing);
                         $bookPayload = $this->student_standards->extractBukuIndukPayload($entry['values']);
                         if (!empty($bookPayload)) $this->db->where('id_siswa', $id)->update('buku_induk', $bookPayload);
                         $profilPayload = $this->student_standards->extractProfilStandarPayload($entry['values'], $entry['unmapped'] ?? [], $source);
@@ -1080,6 +1110,7 @@ class Api_v1_master extends CI_Controller
                     } else {
                         if ($existing) { $id = (int)$existing->id_guru; $this->db->where('id_guru', $id)->update('master_guru', $payload); $action = 'updated'; $report['updated']++; }
                         else { $this->db->insert('master_guru', $payload); $id = (int)$this->db->insert_id(); $action = 'created'; $report['created']++; }
+                        $this->identity_sync->syncAfterTeacherSave($id, $existing);
                         $report['processed'][] = ['row' => $entry['row'], 'id_guru' => $id, 'nama' => $payload['nama_guru'], 'action' => $action];
                     }
                 }

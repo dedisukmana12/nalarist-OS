@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Identity_sync_service.php';
 
 /**
  * Api_v1_users — modular admin-only account management for /api/v1/users/*.
@@ -18,6 +19,7 @@ class Api_v1_users extends CI_Controller
     {
         parent::__construct();
         $this->load->library('Api_v1_policy', null, 'api_policy');
+        $this->load->library('Identity_sync_service', null, 'identity_sync');
         $this->load->model('Orangtua_model', 'orangtua');
         $this->load->model('Alumni_model', 'alumni');
     }
@@ -98,19 +100,34 @@ class Api_v1_users extends CI_Controller
             }
         }
 
-        if ($usernames && $this->db->table_exists('master_siswa')) {
-            $tp = $this->db->select('id_tp')->from('master_tp')->where('active', 1)->order_by('id_tp', 'DESC')->limit(1)->get()->row();
-            $smt = $this->db->select('id_smt')->from('master_smt')->where('active', 1)->order_by('id_smt', 'DESC')->limit(1)->get()->row();
-            $this->db->select('ms.id_siswa, ms.username, ms.nama, ms.nis, ms.nisn, ks.id_kelas, mk.nama_kelas')
-                ->from('master_siswa ms')->where_in('ms.username', $usernames)
-                ->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa AND ks.id_tp = ' . (int)($tp->id_tp ?? 0) . ' AND ks.id_smt = ' . (int)($smt->id_smt ?? 0), 'left')
-                ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
-            $rows = $this->db->get()->result();
-            foreach ($rows as $row) {
-                foreach ($users as $user) {
-                    if ($row->username === $user->username) {
-                        $metadata[(int)$user->id]['siswa'] = ['id_siswa' => (int)$row->id_siswa, 'nama' => $row->nama, 'nis' => $row->nis, 'nisn' => $row->nisn, 'id_kelas' => $row->id_kelas ? (int)$row->id_kelas : null, 'nama_kelas' => $row->nama_kelas];
-                        break;
+        if ($this->db->table_exists('master_siswa')) {
+            $hasSiswaIdUser = $this->identity_sync->hasColumn('master_siswa', 'id_user');
+            if ($hasSiswaIdUser || $usernames) {
+                $tp = $this->db->select('id_tp')->from('master_tp')->where('active', 1)->order_by('id_tp', 'DESC')->limit(1)->get()->row();
+                $smt = $this->db->select('id_smt')->from('master_smt')->where('active', 1)->order_by('id_smt', 'DESC')->limit(1)->get()->row();
+                $select = $hasSiswaIdUser
+                    ? 'ms.id_siswa, ms.id_user, ms.username, ms.nama, ms.nis, ms.nisn, ks.id_kelas, mk.nama_kelas'
+                    : 'ms.id_siswa, ms.username, ms.nama, ms.nis, ms.nisn, ks.id_kelas, mk.nama_kelas';
+                $this->db->select($select)->from('master_siswa ms');
+                $this->db->group_start();
+                if ($hasSiswaIdUser) {
+                    $this->db->where_in('ms.id_user', $userIds);
+                    if ($usernames) $this->db->or_where_in('ms.username', $usernames);
+                } else {
+                    $this->db->where_in('ms.username', $usernames);
+                }
+                $this->db->group_end();
+                $this->db->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa AND ks.id_tp = ' . (int)($tp->id_tp ?? 0) . ' AND ks.id_smt = ' . (int)($smt->id_smt ?? 0), 'left')
+                    ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
+                $rows = $this->db->get()->result();
+                foreach ($rows as $row) {
+                    foreach ($users as $user) {
+                        $matchedById = $hasSiswaIdUser && !empty($row->id_user) && (int)$row->id_user === (int)$user->id;
+                        $matchedByUsername = $row->username !== null && $row->username === $user->username;
+                        if ($matchedById || $matchedByUsername) {
+                            $metadata[(int)$user->id]['siswa'] = ['id_siswa' => (int)$row->id_siswa, 'nama' => $row->nama, 'nis' => $row->nis, 'nisn' => $row->nisn, 'id_kelas' => $row->id_kelas ? (int)$row->id_kelas : null, 'nama_kelas' => $row->nama_kelas];
+                            break;
+                        }
                     }
                 }
             }
@@ -225,7 +242,7 @@ class Api_v1_users extends CI_Controller
         if ($email === '') $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
         $errors = [];
         if (mb_strlen($username) < 3) $errors['username'] = ['Username minimal 3 karakter.'];
-        elseif ($this->db->where('username', $username)->count_all_results('users') > 0) $errors['username'] = ['Username sudah digunakan.'];
+        elseif ($this->identity_sync->isUsernameTaken($username)) $errors['username'] = ['Username sudah digunakan.'];
         if (mb_strlen($firstName) < 2) $errors['first_name'] = ['Nama lengkap minimal 2 karakter.'];
         if (strlen($password) < 6) $errors['password'] = ['Password minimal 6 karakter.'];
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $errors['email'] = ['Format email tidak valid.'];
@@ -253,19 +270,28 @@ class Api_v1_users extends CI_Controller
             $adminGroupId = (int)$this->db->select('id')->get_where('groups', ['name' => 'admin'])->row()->id;
             if (!in_array($adminGroupId, $groupIds, true)) $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat melepas role admin dari akun sendiri.');
         }
+        $username = array_key_exists('username', $in) && trim((string)$in['username']) !== ''
+            ? trim((string)$in['username'])
+            : (string)$row->username;
         $firstName = trim((string)($in['first_name'] ?? $row->first_name));
         $lastName = trim((string)($in['last_name'] ?? $row->last_name));
         $email = trim((string)($in['email'] ?? $row->email));
+        if (mb_strlen($username) < 3) $this->sendError(422, 'VALIDATION_ERROR', 'Username minimal 3 karakter.');
+        if ($username !== (string)$row->username && $this->identity_sync->isUsernameTaken($username, ['user_id' => $id])) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'Username sudah digunakan.', ['username' => ['Username sudah digunakan.']]);
+        }
         if (mb_strlen($firstName) < 2) $this->sendError(422, 'VALIDATION_ERROR', 'Nama lengkap minimal 2 karakter.');
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) $this->sendError(422, 'VALIDATION_ERROR', 'Format email tidak valid.');
         if ($this->db->where('email', $email)->where('id !=', $id)->count_all_results('users') > 0) $this->sendError(422, 'VALIDATION_ERROR', 'Email sudah terdaftar.');
         $this->db->trans_begin();
         $this->db->where('id', $id)->update('users', [
+            'username' => $username,
             'first_name' => $firstName, 'last_name' => $lastName, 'email' => $email,
             'phone' => trim((string)($in['phone'] ?? $row->phone)), 'company' => trim((string)($in['company'] ?? $row->company)),
         ]);
         $this->db->where('user_id', $id)->delete('users_groups');
         $this->db->insert_batch('users_groups', array_map(static function ($groupId) use ($id) { return ['user_id' => $id, 'group_id' => $groupId]; }, $groupIds));
+        $this->identity_sync->syncAfterUserUpdate($id, (string)$row->username);
         if ($this->db->trans_status() === false) { $this->db->trans_rollback(); $this->sendError(500, 'UPDATE_FAILED', 'Akun gagal diperbarui.'); }
         $this->db->trans_commit();
         $fresh = $this->db->select('id, username, email, first_name, last_name, company, phone, active, created_on, last_login')->get_where('users', ['id' => $id])->row();
@@ -280,7 +306,11 @@ class Api_v1_users extends CI_Controller
         if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
         $active = !empty($in['active']) ? 1 : 0;
         if ((int)$current->id === $id && $active === 0) $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menonaktifkan akun Anda sendiri.');
+        $this->db->trans_begin();
         $this->db->where('id', $id)->update('users', ['active' => $active]);
+        $this->identity_sync->syncAfterUserToggleActive($id, $active);
+        if ($this->db->trans_status() === false) { $this->db->trans_rollback(); $this->sendError(500, 'UPDATE_FAILED', 'Status akun gagal diperbarui.'); }
+        $this->db->trans_commit();
         $this->sendSuccess(['id' => $id, 'active' => $active], $active ? 'Akun pengguna diaktifkan.' : 'Akun pengguna dinonaktifkan.');
     }
 
@@ -316,8 +346,7 @@ class Api_v1_users extends CI_Controller
         if ($id <= 0 || !$this->db->select('id')->get_where('users', ['id' => $id])->row()) $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
         if ((int)$current->id === $id) $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat menghapus akun Anda sendiri yang sedang aktif.');
         $this->db->trans_begin();
-        $this->db->where('user_id', $id)->delete('parent_siswa');
-        $this->db->where('id_user', $id)->update('master_guru', ['id_user' => null]);
+        $this->identity_sync->cleanupBeforeUserDelete($id);
         $deleted = $this->ion_auth->delete_user($id);
         if (!$deleted || $this->db->trans_status() === false) { $this->db->trans_rollback(); $this->sendError(500, 'DELETE_FAILED', 'Akun gagal dihapus.'); }
         $this->db->trans_commit();
@@ -348,10 +377,17 @@ class Api_v1_users extends CI_Controller
                     ->where('NOT EXISTS (SELECT 1 FROM users ux WHERE ux.username = mg.username)', null, false);
                 if ($search !== '') $this->db->group_start()->like('mg.nama_guru', $search)->or_like('mg.nip', $search)->or_like('mg.username', $search)->group_end();
             } else {
-                $this->db->from('master_siswa ms')->join('users u', 'u.username = ms.username', 'left')
-                    ->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa AND ks.id_tp = ' . $period['id_tp'] . ' AND ks.id_smt = ' . $period['id_smt'], 'left')
-                    ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left')
-                    ->where('u.id IS NULL', null, false);
+                $this->db->from('master_siswa ms');
+                if ($this->identity_sync->hasColumn('master_siswa', 'id_user')) {
+                    $this->db->join('users u', 'u.id = ms.id_user', 'left')
+                        ->where('u.id IS NULL', null, false)
+                        ->where('NOT EXISTS (SELECT 1 FROM users ux WHERE ux.username = ms.username)', null, false);
+                } else {
+                    $this->db->join('users u', 'u.username = ms.username', 'left')
+                        ->where('u.id IS NULL', null, false);
+                }
+                $this->db->join('kelas_siswa ks', 'ks.id_siswa = ms.id_siswa AND ks.id_tp = ' . $period['id_tp'] . ' AND ks.id_smt = ' . $period['id_smt'], 'left')
+                    ->join('master_kelas mk', 'mk.id_kelas = ks.id_kelas', 'left');
                 if ($idKelas > 0) $this->db->where('ks.id_kelas', $idKelas);
                 if ($search !== '') $this->db->group_start()->like('ms.nama', $search)->or_like('ms.nis', $search)->or_like('ms.nisn', $search)->or_like('ms.username', $search)->group_end();
             }
@@ -396,61 +432,11 @@ class Api_v1_users extends CI_Controller
         $this->sendSuccess($rows, 'Pilihan siswa berhasil dimuat.');
     }
 
-    protected function uniqueUsername(string $base): string
-    {
-        $base = preg_replace('/[^a-zA-Z0-9._-]/', '_', strtolower($base));
-        if (strlen($base) < 3) $base = 'user_' . $base;
-        $candidate = $base;
-        $suffix = 1;
-        while ($this->db->where('username', $candidate)->count_all_results('users') > 0) $candidate = $base . '_' . $suffix++;
-        return $candidate;
-    }
-
-    protected function uniqueEmail(string $base, string $username): string
-    {
-        $email = filter_var($base, FILTER_VALIDATE_EMAIL) ? strtolower($base) : '';
-        if ($email === '' || $this->db->where('email', $email)->count_all_results('users') > 0) {
-            $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
-            $suffix = 1;
-            while ($this->db->where('email', $email)->count_all_results('users') > 0) $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '_' . $suffix++ . '@nos.local';
-        }
-        return $email;
-    }
-
     protected function generateOne(string $type, int $profileId): array
     {
-        if (!in_array($type, ['guru', 'siswa'], true)) return ['ok' => false, 'error' => 'Tipe akun tidak valid.'];
-        if ($type === 'guru') {
-            $profile = $this->db->get_where('master_guru', ['id_guru' => $profileId])->row();
-            if (!$profile) return ['ok' => false, 'error' => 'Data guru tidak ditemukan.'];
-            if (!empty($profile->id_user) && $this->db->get_where('users', ['id' => (int)$profile->id_user])->row()) return ['ok' => false, 'error' => 'Guru sudah memiliki akun.'];
-            if (!empty($profile->username) && $this->db->where('username', $profile->username)->count_all_results('users') > 0) return ['ok' => false, 'error' => 'Guru sudah memiliki akun.'];
-            $username = $this->uniqueUsername($profile->username ?: ('guru_' . $profile->id_guru));
-            $groupName = 'guru';
-            $name = $profile->nama_guru;
-        } else {
-            $profile = $this->db->get_where('master_siswa', ['id_siswa' => $profileId])->row();
-            if (!$profile) return ['ok' => false, 'error' => 'Data siswa tidak ditemukan.'];
-            if (!empty($profile->username) && $this->db->where('username', $profile->username)->count_all_results('users') > 0) return ['ok' => false, 'error' => 'Siswa sudah memiliki akun.'];
-            $username = $this->uniqueUsername($profile->username ?: ($profile->nis ?: ('siswa_' . $profile->id_siswa)));
-            $groupName = 'siswa';
-            $name = $profile->nama;
-        }
-        $groupId = (int)$this->db->select('id')->get_where('groups', ['name' => $groupName])->row()->id;
-        $email = $this->uniqueEmail((string)($profile->email ?? ''), $username);
-        $password = $this->temporaryPassword();
-        $this->db->trans_begin();
-        $userId = $this->ion_auth->register($username, $password, $email, [
-            'first_name' => mb_substr($name, 0, 50), 'last_name' => '', 'phone' => (string)($profile->no_hp ?? $profile->hp ?? ''),
-            'company' => $groupName === 'guru' ? 'Tenaga Pendidik' : 'Peserta Didik',
-        ], [$groupId]);
-        if (!$userId) { $this->db->trans_rollback(); return ['ok' => false, 'error' => 'Akun gagal dibuat melalui Ion Auth.']; }
-        $this->db->where('id', (int)$userId)->update('users', ['active' => 1]);
-        if ($type === 'guru') $this->db->where('id_guru', $profileId)->update('master_guru', ['id_user' => (int)$userId, 'username' => $username]);
-        else $this->db->where('id_siswa', $profileId)->update('master_siswa', ['username' => $username]);
-        if ($this->db->trans_status() === false) { $this->db->trans_rollback(); return ['ok' => false, 'error' => 'Relasi profil akun gagal disimpan.']; }
-        $this->db->trans_commit();
-        return ['ok' => true, 'type' => $type, 'profile_id' => $profileId, 'user_id' => (int)$userId, 'username' => $username, 'nama' => $name, 'temporary_password' => $password];
+        if ($type === 'guru') return $this->identity_sync->generateTeacher($profileId);
+        if ($type === 'siswa') return $this->identity_sync->generateStudent($profileId);
+        return ['ok' => false, 'error' => 'Tipe akun tidak valid.'];
     }
 
     public function generateAccount()
@@ -469,8 +455,16 @@ class Api_v1_users extends CI_Controller
                 ->where('u.id IS NULL', null, false)->where('NOT EXISTS (SELECT 1 FROM users ux WHERE ux.username = mg.username)', null, false)
                 ->order_by('mg.id_guru', 'ASC')->limit($limit)->get()->result();
         } else {
-            $rows = $this->db->select('ms.id_siswa AS id')->from('master_siswa ms')->join('users u', 'u.username = ms.username', 'left')
-                ->where('u.id IS NULL', null, false)->order_by('ms.id_siswa', 'ASC')->limit($limit)->get()->result();
+            $this->db->select('ms.id_siswa AS id')->from('master_siswa ms');
+            if ($this->identity_sync->hasColumn('master_siswa', 'id_user')) {
+                $this->db->join('users u', 'u.id = ms.id_user', 'left')
+                    ->where('u.id IS NULL', null, false)
+                    ->where('NOT EXISTS (SELECT 1 FROM users ux WHERE ux.username = ms.username)', null, false);
+            } else {
+                $this->db->join('users u', 'u.username = ms.username', 'left')
+                    ->where('u.id IS NULL', null, false);
+            }
+            $rows = $this->db->order_by('ms.id_siswa', 'ASC')->limit($limit)->get()->result();
         }
         return array_map(static function ($row) { return (int)$row->id; }, $rows);
     }

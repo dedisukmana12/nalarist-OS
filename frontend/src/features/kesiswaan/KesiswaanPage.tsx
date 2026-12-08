@@ -11,9 +11,6 @@ import { ConfirmDialog } from '../../components/ui/ConfirmDialog'
 import { DataTable, type DataTableColumn } from '../../components/ui/DataTable'
 import { useToast } from '../../components/ui/Toast'
 import PklTab from './PklTab'
-import PpdbAdmissionPanel from './PpdbAdmissionPanel'
-import PpdbCommitteePanel from './PpdbCommitteePanel'
-import PpdbWhatsappCenter from './PpdbWhatsappCenter'
 import { StaffSafetyPanel } from '../portal/SafetyPanels'
 
 type Resource = 'prestasi' | 'osim' | 'layanan' | 'proker' | 'matsama' | 'jurnal' | 'tppk'
@@ -199,7 +196,6 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
     { id: 'matsama', label: terms.orientation, icon: Users, count: data.matsama_list.length },
     ...(data.can_view_sensitive ? [{ id: 'tppk' as Resource, label: 'Kasus TPPK', icon: ShieldAlert, count: data.tppk_list.length }] : []),
   ]
-  const canManagePpdbCommittee = boot.user.role === 'admin' || Boolean(boot.user.jabatan?.is_kepsek) || data.can_manage
   const moduleItems = [
     ...tabs.map((item) => ({
       id: item.id, label: item.label, description: `Kelola ${item.label.toLowerCase()} dan data terkait.`,
@@ -207,19 +203,11 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
     })),
     ...(terms.industry_internship ? [{ id: 'pkl', label: terms.industry_internship, description: 'Pantau penempatan dan kegiatan praktik kerja lapangan.', icon: BriefcaseBusiness, content: null }] : []),
     ...(data.can_view_sensitive ? [{ id: 'safety', label: 'Monitor Keselamatan', description: 'Tinjau laporan keselamatan yang dibatasi sesuai akses.', icon: ShieldAlert, content: null }] : []),
-    ...(canManagePpdbCommittee ? [
-      { id: 'ppdb-penerimaan', label: 'Penerimaan & Promosi PPDB', description: 'Kelola pendaftar, verifikasi daftar ulang, cek duplikasi, dan promosi resmi ke Master Siswa.', icon: Users, content: null },
-      { id: 'ppdb-whatsapp', label: 'WhatsApp Center PPDB', description: 'Notifikasi otomatis status pendaftaran, template pesan, bulk blast, dan monitoring pengiriman.', icon: Users, content: null },
-      { id: 'ppdb-panitia', label: 'Panitia & Izin PPDB', description: 'Tugaskan panitia sementara & atur checklist izin peran PPDB.', icon: Users, content: null },
-    ] : []),
   ]
   const requestedTab = searchParams.get('tab')
   const tab = tabs.find((item) => item.id === requestedTab)?.id ?? null
   const showPkl = requestedTab === 'pkl' && Boolean(terms.industry_internship)
   const showSafety = requestedTab === 'safety' && data.can_view_sensitive
-  const showPpdbAdmission = requestedTab === 'ppdb-penerimaan' && canManagePpdbCommittee
-  const showPpdbWhatsapp = requestedTab === 'ppdb-whatsapp' && canManagePpdbCommittee
-  const showPpdbCommittee = requestedTab === 'ppdb-panitia' && canManagePpdbCommittee
   const selectedModule = moduleItems.some((item) => item.id === requestedTab)
 
   const moduleActions = selectedModule ? <>
@@ -240,9 +228,6 @@ export default function KesiswaanPage({ boot }: { boot: BootstrapData }) {
 
     {showPkl && terms.industry_internship && <PklTab students={data.siswa_options} canManage={data.can_manage} />}
     {showSafety && data.can_view_sensitive && <StaffSafetyPanel />}
-    {showPpdbAdmission && <PpdbAdmissionPanel />}
-    {showPpdbWhatsapp && <PpdbWhatsappCenter />}
-    {showPpdbCommittee && <PpdbCommitteePanel />}
 
     {tab === 'prestasi' && <DataTable<PrestasiItem> rows={filtered.prestasi as PrestasiItem[]} getRowKey={(row) => row.id} emptyTitle="Belum ada prestasi/lomba" emptyDescription="Catatan delegasi, pembinaan, dan capaian siswa." columns={[
       { key: 'siswa', header: 'Siswa Peserta', render: (row) => <div><div className="font-bold">{row.nama_siswa || `Siswa #${row.id_siswa}`}</div><div className="text-xs text-[var(--muted)]">NIS: {row.nis || '-'}</div></div> },

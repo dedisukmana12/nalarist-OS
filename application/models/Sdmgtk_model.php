@@ -124,23 +124,30 @@ class Sdmgtk_model extends CI_Model
 
     public function syncFromMasterGuru(): int
     {
-        $gurus = $this->db->select('id_guru, nama_guru, nip, no_hp, email')->get('master_guru')->result();
+        $gurus = $this->db->select('id_guru, id_user, nama_guru, nip, nuptk, no_hp, email, status_aktif')->get('master_guru')->result();
+        $hasIdUser = $this->db->field_exists('id_user', 'sdm_pegawai_profil');
         $inserted = 0;
         foreach ($gurus as $g) {
             $exists = $this->db->get_where('sdm_pegawai_profil', ['id_guru' => (int)$g->id_guru])->row();
+            $activeInt = in_array(strtolower(trim((string)($g->status_aktif ?? '1'))), ['1', 'true', 'aktif', 'ya', 'yes'], true) ? 1 : 0;
             if (!$exists) {
-                $this->db->insert('sdm_pegawai_profil', [
+                $row = [
                     'jenis_ptk'    => 'guru',
                     'id_guru'      => (int)$g->id_guru,
                     'nama_lengkap' => (string)$g->nama_guru,
                     'nip'          => (string)($g->nip ?? ''),
+                    'nuptk_pegid'  => (string)($g->nuptk ?? ''),
                     'jabatan'      => 'Guru Mata Pelajaran',
                     'unit_kerja'   => 'Pendidik',
                     'no_hp'        => (string)($g->no_hp ?? ''),
                     'email'        => (string)($g->email ?? ''),
-                    'status_aktif' => 1,
-                ]);
+                    'status_aktif' => $activeInt,
+                ];
+                if ($hasIdUser) $row['id_user'] = !empty($g->id_user) ? (int)$g->id_user : null;
+                $this->db->insert('sdm_pegawai_profil', $row);
                 $inserted++;
+            } elseif ($hasIdUser && empty($exists->id_user) && !empty($g->id_user)) {
+                $this->db->where('id', (int)$exists->id)->update('sdm_pegawai_profil', ['id_user' => (int)$g->id_user]);
             }
         }
         return $inserted;
@@ -165,19 +172,63 @@ class Sdmgtk_model extends CI_Model
 
     public function getPegawaiList(string $jenis = ''): array
     {
-        $this->db->from('sdm_pegawai_profil');
+        $hasIdUser = $this->db->field_exists('id_user', 'sdm_pegawai_profil');
+        $userJoin = $hasIdUser
+            ? 'u.id = COALESCE(sp.id_user, mg.id_user)'
+            : 'u.id = mg.id_user';
+        $this->db->select(
+            "sp.*,
+             COALESCE(NULLIF(mg.nama_guru, ''), sp.nama_lengkap) AS nama_lengkap,
+             COALESCE(NULLIF(mg.nip, ''), sp.nip) AS nip,
+             COALESCE(NULLIF(mg.nuptk, ''), sp.nuptk_pegid) AS nuptk_pegid,
+             COALESCE(NULLIF(mg.no_hp, ''), sp.no_hp) AS no_hp,
+             COALESCE(NULLIF(mg.email, ''), sp.email) AS email,
+             CASE
+               WHEN mg.id_guru IS NOT NULL AND mg.status_aktif IS NOT NULL
+                 THEN IF(LOWER(TRIM(mg.status_aktif)) IN ('1','true','aktif','ya','yes'), 1, 0)
+               ELSE sp.status_aktif
+             END AS status_aktif,
+             mg.kode_guru, mg.foto,
+             COALESCE(u.username, mg.username) AS username,
+             u.id AS linked_user_id, u.active AS user_active",
+            false
+        )
+            ->from('sdm_pegawai_profil sp')
+            ->join('master_guru mg', 'mg.id_guru = sp.id_guru', 'left')
+            ->join('users u', $userJoin, 'left');
         if ($jenis !== '' && in_array($jenis, ['guru', 'tendik'], true)) {
-            $this->db->where('jenis_ptk', $jenis);
+            $this->db->where('sp.jenis_ptk', $jenis);
         }
-        $this->db->order_by('jenis_ptk', 'ASC');
-        $this->db->order_by('nama_lengkap', 'ASC');
-        return $this->db->get()->result();
+        $this->db->order_by('sp.jenis_ptk', 'ASC');
+        $this->db->order_by("COALESCE(NULLIF(mg.nama_guru, ''), sp.nama_lengkap)", 'ASC', false);
+        $rows = $this->db->get()->result();
+        foreach ($rows as $row) {
+            $row->id = (int)$row->id;
+            $row->id_guru = !empty($row->id_guru) ? (int)$row->id_guru : null;
+            $row->status_aktif = (int)($row->status_aktif ?? 1);
+            $row->linked_user_id = !empty($row->linked_user_id) ? (int)$row->linked_user_id : null;
+            $row->has_account = $row->linked_user_id !== null;
+            $row->user_active = $row->user_active !== null ? (int)$row->user_active : null;
+        }
+        return $rows;
     }
 
     public function getPegawaiByGuruId(int $idGuru)
     {
         if ($idGuru <= 0) return null;
-        return $this->db->get_where('sdm_pegawai_profil', ['id_guru' => $idGuru])->row();
+        return $this->db->select(
+            "sp.*,
+             COALESCE(NULLIF(mg.nama_guru, ''), sp.nama_lengkap) AS nama_lengkap,
+             COALESCE(NULLIF(mg.nip, ''), sp.nip) AS nip,
+             COALESCE(NULLIF(mg.nuptk, ''), sp.nuptk_pegid) AS nuptk_pegid,
+             COALESCE(NULLIF(mg.no_hp, ''), sp.no_hp) AS no_hp,
+             COALESCE(NULLIF(mg.email, ''), sp.email) AS email",
+            false
+        )
+            ->from('sdm_pegawai_profil sp')
+            ->join('master_guru mg', 'mg.id_guru = sp.id_guru', 'left')
+            ->where('sp.id_guru', $idGuru)
+            ->get()->row();
     }
 
     public function savePegawai(array $data): int
@@ -253,7 +304,7 @@ class Sdmgtk_model extends CI_Model
         $start = $bulanYm . '-01';
         $end = date('Y-m-t', strtotime($start));
         $sql = "
-            SELECT p.id, p.nama_lengkap, p.jenis_ptk, p.jabatan, p.status_kepegawaian,
+            SELECT p.id, COALESCE(NULLIF(mg.nama_guru, ''), p.nama_lengkap) AS nama_lengkap, p.jenis_ptk, p.jabatan, p.status_kepegawaian,
                    SUM(CASE WHEN h.status = 'hadir' THEN 1 ELSE 0 END) AS jml_hadir,
                    SUM(CASE WHEN h.status = 'terlambat' THEN 1 ELSE 0 END) AS jml_terlambat,
                    SUM(CASE WHEN h.status = 'izin' THEN 1 ELSE 0 END) AS jml_izin,
@@ -262,19 +313,21 @@ class Sdmgtk_model extends CI_Model
                    SUM(CASE WHEN h.status = 'dinas_luar' THEN 1 ELSE 0 END) AS jml_dinas,
                    SUM(CASE WHEN h.status = 'alpha' THEN 1 ELSE 0 END) AS jml_alpha
             FROM sdm_pegawai_profil p
+            LEFT JOIN master_guru mg ON mg.id_guru = p.id_guru
             LEFT JOIN sdm_presensi_harian h ON h.id_pegawai = p.id AND h.tanggal BETWEEN ? AND ?
             WHERE p.status_aktif = 1
             GROUP BY p.id
-            ORDER BY p.jenis_ptk ASC, p.nama_lengkap ASC
+            ORDER BY p.jenis_ptk ASC, COALESCE(NULLIF(mg.nama_guru, ''), p.nama_lengkap) ASC
         ";
         return $this->db->query($sql, [$start, $end])->result();
     }
 
     public function getIzinCutiList(int $limit = 100): array
     {
-        $this->db->select('c.*, p.nama_lengkap, p.jabatan, p.jenis_ptk');
+        $this->db->select("c.*, COALESCE(NULLIF(mg.nama_guru, ''), p.nama_lengkap) AS nama_lengkap, p.jabatan, p.jenis_ptk", false);
         $this->db->from('sdm_izin_cuti c');
         $this->db->join('sdm_pegawai_profil p', 'p.id = c.id_pegawai', 'inner');
+        $this->db->join('master_guru mg', 'mg.id_guru = p.id_guru', 'left');
         $this->db->order_by('c.id', 'DESC');
         $this->db->limit($limit);
         return $this->db->get()->result();
@@ -376,9 +429,10 @@ class Sdmgtk_model extends CI_Model
 
     public function getPkgDiklatList(int $limit = 100): array
     {
-        $this->db->select('d.*, p.nama_lengkap, p.jabatan, p.jenis_ptk');
+        $this->db->select("d.*, COALESCE(NULLIF(mg.nama_guru, ''), p.nama_lengkap) AS nama_lengkap, p.jabatan, p.jenis_ptk", false);
         $this->db->from('sdm_pkg_diklat d');
         $this->db->join('sdm_pegawai_profil p', 'p.id = d.id_pegawai', 'inner');
+        $this->db->join('master_guru mg', 'mg.id_guru = p.id_guru', 'left');
         $this->db->order_by('d.tahun', 'DESC');
         $this->db->order_by('d.id', 'DESC');
         $this->db->limit($limit);

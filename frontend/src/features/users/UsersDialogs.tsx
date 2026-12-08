@@ -76,7 +76,7 @@ export function UserFormDialog({ open, onClose, onSaved, user, groups }: {
       mut.mutate(values)
     })} className="max-h-[70vh] space-y-3 overflow-y-auto pr-1">
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="space-y-1 text-xs font-semibold"><span>Username</span><Input {...register('username')} disabled={Boolean(user)} />{errors.username && <p className="text-xs text-red-600">{errors.username.message}</p>}</label>
+        <label className="space-y-1 text-xs font-semibold"><span>Username</span><Input {...register('username')} />{errors.username && <p className="text-xs text-red-600">{errors.username.message}</p>}</label>
         <label className="space-y-1 text-xs font-semibold"><span>Nama Depan</span><Input {...register('first_name')} />{errors.first_name && <p className="text-xs text-red-600">{errors.first_name.message}</p>}</label>
         <label className="space-y-1 text-xs font-semibold"><span>Nama Belakang</span><Input {...register('last_name')} /></label>
         <label className="space-y-1 text-xs font-semibold"><span>Email</span><Input type="email" {...register('email')} />{errors.email && <p className="text-xs text-red-600">{errors.email.message}</p>}</label>

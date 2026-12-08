@@ -16,7 +16,6 @@ class Api_v1_settings extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('MantaAiClient', null, 'ai_client');
         $this->load->library('Settings_service', null, 'settings_service');

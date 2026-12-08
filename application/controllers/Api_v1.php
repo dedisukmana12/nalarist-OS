@@ -18,7 +18,8 @@ class Api_v1 extends CI_Controller
     {
         parent::__construct();
         $this->enforceImpersonationExpiry();
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Sekolah_profile_model', 'sekolah_profile');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->library('Bk_authorization', null, 'bk_auth');
         $this->load->model('Bk_audit_model', 'bk_audit');
         $this->load->library('Api_v1_policy', null, 'api_policy');
@@ -54,8 +55,8 @@ class Api_v1 extends CI_Controller
 
     protected function periode(): array
     {
-        $tp  = $this->dashboard->getTahunActive();
-        $smt = $this->dashboard->getSemesterActive();
+        $tp  = $this->periode_akademik->getTahunActive();
+        $smt = $this->periode_akademik->getSemesterActive();
         return [
             'id_tp'    => $tp ? (int)$tp->id_tp : 0,
             'tahun'    => $tp ? $tp->tahun : null,
@@ -190,7 +191,7 @@ class Api_v1 extends CI_Controller
         $jabatan = null;
 
         if ($role === 'admin') {
-            $p = $this->dashboard->getProfileAdmin($user->id);
+            $p = $this->sekolah_profile->getProfileAdmin($user->id);
             if ($p && !empty($p->nama_lengkap)) {
                 $profile['nama'] = $p->nama_lengkap;
             }
@@ -215,7 +216,7 @@ class Api_v1 extends CI_Controller
             ];
         }
 
-        $s = $this->dashboard->getSetting();
+        $s = $this->sekolah_profile->getSetting();
         $schoolProfile = $this->settings_service->schoolProfile();
         $features = defined('NOS_TENANT_FEATURES') ? json_decode(NOS_TENANT_FEATURES, true) : [];
         $features = $this->settings_service->effectiveFeatures(is_array($features) ? $features : []);
@@ -406,7 +407,7 @@ class Api_v1 extends CI_Controller
         $this->load->model('Kurikulum_model', 'kurikulum');
 
         $p       = $this->periode();
-        $setting = $this->dashboard->getSetting();
+        $setting = $this->sekolah_profile->getSetting();
         $dokumen = $this->kurikulum->getOrCreateDokumen($p['id_tp'], $p['id_smt'], $setting);
         $disc    = json_decode((string)$dokumen->discovery_json, true);
         if (!is_array($disc)) $disc = $this->kurikulum->getEmptyDiscoveryStructure();
@@ -465,7 +466,7 @@ class Api_v1 extends CI_Controller
         $canVerify = $this->ion_auth->is_admin();
         if (!$canVerify) {
             $p = $this->periode();
-            $g = $this->dashboard->getDataGuruByUserId($user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1);
+            $g = $this->sekolah_profile->getDataGuruByUserId($user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1);
             $canVerify = $g && in_array((int)($g->id_jabatan ?? 0), [1, 2], true);
         }
         if (!$canVerify) {
@@ -665,7 +666,7 @@ class Api_v1 extends CI_Controller
                 }
             }
         } else {
-            $guru = $this->dashboard->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
+            $guru = $this->sekolah_profile->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
                 ?: $this->db->where('username', $user->username)->get('master_guru')->row();
             if (!$guru) {
                 $this->sendError(422, 'VALIDATION_ERROR', 'Profil Guru BK belum terhubung dengan akun ini.', ['id_guru_bk' => ['Hubungkan akun dengan data master guru.']]);
@@ -764,7 +765,7 @@ class Api_v1 extends CI_Controller
         }
 
         $p = $this->periode();
-        $guru = $this->dashboard->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
+        $guru = $this->sekolah_profile->getDataGuruByUserId((int)$user->id, $p['id_tp'] ?: 1, $p['id_smt'] ?: 1)
             ?: $this->db->where('username', $user->username)->get('master_guru')->row();
         $payload = [
             'id_siswa' => $idSiswa,

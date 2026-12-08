@@ -161,8 +161,11 @@ class Api_v1_policy
             return null;
         }
 
-        $tp = $this->ci->dashboard ? $this->ci->dashboard->getTahunActive() : null;
-        $smt = $this->ci->dashboard ? $this->ci->dashboard->getSemesterActive() : null;
+        if (!isset($this->ci->periode_akademik)) {
+            $this->ci->load->model('Periode_akademik_model', 'periode_akademik');
+        }
+        $tp = $this->ci->periode_akademik->getTahunActive();
+        $smt = $this->ci->periode_akademik->getSemesterActive();
         $idTp = $tp ? (int)$tp->id_tp : 0;
         $idSmt = $smt ? (int)$smt->id_smt : 0;
         if ($idTp <= 0 || $idSmt <= 0) {

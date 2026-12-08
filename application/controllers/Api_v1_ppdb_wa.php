@@ -19,7 +19,7 @@ class Api_v1_ppdb_wa extends CI_Controller
     {
         parent::__construct();
         $this->load->model('Ppdb_model', 'ppdb');
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Ppdb_authorization', null, 'ppdb_auth');
         $this->load->library('Ppdb_whatsapp_service', null, 'ppdb_wa');
@@ -28,7 +28,7 @@ class Api_v1_ppdb_wa extends CI_Controller
 
     protected function activeTpId(): int
     {
-        $tp = $this->dashboard->getTahunActive();
+        $tp = $this->periode_akademik->getTahunActive();
         return $tp ? (int)$tp->id_tp : 0;
     }
 

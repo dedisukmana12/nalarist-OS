@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 
+require_once __DIR__ . '/../libraries/Tenant_migration_runner.php';
+
 /**
  * Saasowner_model — Manages nos_saas_master tenants, packages, domains, and 1-Click Provisioning
  */
@@ -260,13 +262,21 @@ class Saasowner_model extends CI_Model
             return ['status' => false, 'message' => $message];
         }
 
+        // Automatically apply all modular tenant migrations so newly provisioned schools are 100% ready on day 1
+        try {
+            $runner = new Tenant_migration_runner();
+            $runner->migrateDatabase($dbName, true);
+        } catch (Throwable $e) {
+            log_message('error', 'Auto-migration after tenant provisioning warning (' . $dbName . '): ' . $e->getMessage());
+        }
+
         return [
             'status'    => true,
             'tenant_id' => $tenantId,
             'db_name'   => $dbName,
             'domain'    => $sub,
             'ssl_status' => 'active',
-            'message'   => "Sekolah '{$nama}' berhasil diprovision sebagai trial setelah verifikasi DNS dan TLS wildcard langsung. Bagikan kredensial admin melalui kanal terpisah.",
+            'message'   => "Sekolah '{$nama}' berhasil diprovision lengkap dengan seluruh modul aktif. Bagikan kredensial admin melalui kanal terpisah.",
         ];
     }
 

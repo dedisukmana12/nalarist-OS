@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { BookMarked, CalendarDays, Database, GraduationCap, RefreshCw, School, Trophy, UserCheck, Users } from 'lucide-react'
+import { BookMarked, CalendarDays, Database, GraduationCap, RefreshCw, School, Trophy, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Badge, Button, Card } from '../../components/ui/ui'
@@ -8,7 +8,6 @@ import { useToast } from '../../components/ui/Toast'
 import AcademicTab from './AcademicTab'
 import CurriculumTab from './CurriculumTab'
 import ClassTab from './ClassTab'
-import TeacherTab from './TeacherTab'
 import StudentTab from './StudentTab'
 import BukuIndukTab from './BukuIndukTab'
 import { invalidateMaster } from './MasterShared'
@@ -38,8 +37,7 @@ export default function DataMasterPage({ boot }: { boot: BootstrapData }) {
     { id: 'ekstra', label: 'Ekstrakurikuler', description: 'Kegiatan dan pembinaan siswa', icon: Trophy, content: <>{readOnlyNotice}<CurriculumTab resource="ekstra" canManage={canManage} /></> },
     { id: 'kelas', label: 'Kelas / Rombel', description: `Kelola ${boot.school.terminology.class.toLowerCase()} aktif`, icon: GraduationCap, badge: stats?.total_kelas, content: <>{readOnlyNotice}<ClassTab canManage={canManage} /></> },
     ...(canViewSensitive ? [
-      { id: 'guru', label: boot.school.terminology.educator, description: 'Profil dan data pengajar', icon: UserCheck, badge: stats?.total_guru, content: <TeacherTab canManage={canManage} /> },
-      { id: 'siswa', label: boot.school.terminology.student, description: 'Data peserta didik dan import', icon: Users, badge: stats?.total_siswa, content: <StudentTab canManage={canManage} /> },
+      { id: 'siswa', label: boot.school.terminology.student, description: 'Data peserta didik, akun, dan import', icon: Users, badge: stats?.total_siswa, content: <StudentTab canManage={canManage} /> },
       { id: 'buku-induk', label: 'Buku Induk', description: 'Riwayat dan identitas peserta didik', icon: Database, content: <BukuIndukTab canManage={canManage} /> },
     ] satisfies ModuleHubItem[] : []),
   ]

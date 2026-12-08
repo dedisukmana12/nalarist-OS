@@ -25,6 +25,7 @@ const SarprasPage = lazy(() => import('../features/sarpras/SarprasPage'))
 const HumasPage = lazy(() => import('../features/humas/HumasPage'))
 const UsersPage = lazy(() => import('../features/users/UsersPage'))
 const KesiswaanPage = lazy(() => import('../features/kesiswaan/KesiswaanPage'))
+const PpdbAdminPage = lazy(() => import('../features/ppdb/PpdbAdminPage'))
 const OperasionalPage = lazy(() => import('../features/operasional/OperasionalPage'))
 const WebprofilePage = lazy(() => import('../features/webprofile/WebprofilePage'))
 const SettingsHubPage = lazy(() => import('../features/settings/SettingsHubPage'))
@@ -104,6 +105,10 @@ function AuthenticatedApp() {
         <Route
           path="master"
           element={guarded('master', <Suspense fallback={<PageFallback />}><DataMasterPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="ppdb"
+          element={guarded('kesiswaan', <Suspense fallback={<PageFallback />}><PpdbAdminPage boot={data} /></Suspense>, 'manage')}
         />
         <Route
           path="cbt"

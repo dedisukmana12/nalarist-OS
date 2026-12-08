@@ -24,7 +24,7 @@ export default function SdmPage({ boot }: { boot: BootstrapData }) {
 
   const items: ModuleHubItem[] = [
     { id: 'presensi', label: 'Presensi Harian', description: 'Kehadiran dan aktivitas hari ini', icon: Clock, badge: stats?.hadir_hari_ini, content: content(<PresensiTab />) },
-    ...(manage ? [{ id: 'pegawai', label: 'Profil Pegawai', description: 'Direktori guru dan tenaga kependidikan', icon: Users, badge: stats ? stats.total_guru + stats.total_tendik : undefined, content: content(<PegawaiTab />) }] : []),
+    ...(manage ? [{ id: 'pegawai', label: 'Direktori GTK', description: 'Data guru, tendik, akun, dan tugas akademik', icon: Users, badge: stats ? stats.total_guru + stats.total_tendik : undefined, content: content(<PegawaiTab />) }] : []),
     { id: 'cuti', label: 'Izin & Cuti', description: 'Permohonan, persetujuan, dan status cuti', icon: CalendarDays, badge: stats?.cuti_menunggu, content: content(<CutiTab />) },
     { id: 'substitusi', label: 'Substitusi & Piket', description: 'Pengganti mengajar dan jadwal piket', icon: UserRoundCog, badge: stats?.sub_hari_ini, content: content(<SubstitusiTab />) },
     { id: 'pkg', label: 'PKG & Diklat', description: 'Pengembangan profesi dan pelatihan', icon: Award, content: content(<PkgTab />) },

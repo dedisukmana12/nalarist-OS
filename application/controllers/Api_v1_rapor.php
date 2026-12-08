@@ -16,7 +16,6 @@ class Api_v1_rapor extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Rapor_authorization', null, 'rapor_auth');
         $this->load->library('Rapor_service', null, 'rapor_service');
@@ -105,18 +104,15 @@ class Api_v1_rapor extends CI_Controller
     public function atpOptions()
     {
         $user = $this->requireAuth(); $this->requireView();
-        $schoolId = (int)$this->session->userdata('school_id');
         $idMapel = (int)$this->input->get('id_mapel');
         $levelId = trim((string)$this->input->get('level_id', true));
-        
-        if ($schoolId <= 0) {
-            $this->sendError(403, 'FORBIDDEN', 'School ID tidak valid.');
-            return;
-        }
-        
-        $this->load->model('Rapormerdeka_model', 'rapormerdeka');
-        $options = $this->rapormerdeka->getAtpOptions($schoolId, $idMapel, $levelId);
-        $this->sendSuccess(['atp_options' => $options], 'Daftar ATP berhasil dimuat.');
+
+        $this->respond(function () use ($idMapel, $levelId) {
+            $period = $this->rapor_auth->period();
+            $this->load->model('Rapormerdeka_model', 'rapormerdeka');
+            $options = $this->rapormerdeka->getAtpOptions((int)$period['id_tp'], (int)$period['id_smt'], $idMapel, $levelId);
+            return ['atp_options' => $options];
+        }, 'Daftar ATP berhasil dimuat.');
     }
 
     public function saveTp()

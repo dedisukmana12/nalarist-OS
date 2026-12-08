@@ -16,7 +16,6 @@ class Api_v1_cbt extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Cbt_authorization', null, 'cbt_auth');
         $this->load->library('Cbt_files', null, 'cbt_files');

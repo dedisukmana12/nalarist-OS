@@ -1,5 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
+
+require_once __DIR__ . '/../libraries/Tenant_migration_runner.php';
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
 require_once __DIR__ . '/../libraries/Saas_backoffice_service.php';
 require_once __DIR__ . '/../libraries/Saas_accounting_service.php';
@@ -318,6 +320,23 @@ class Api_v1_saasowner extends CI_Controller
             ]);
             return$result;
         },'Tenant baru berhasil diprovision.',201);
+    }
+
+    public function migrateAllTenants()
+    {
+        try{$actor=$this->actor();}catch(RuntimeException$e){$this->sendError(401,'UNAUTHENTICATED','Sesi cockpit SaaS telah berakhir.');}
+        $this->requirePost();
+        $this->respond(function()use($actor){
+            $this->saas_backoffice->assertRole($actor,['owner']);
+            $runner = new Tenant_migration_runner();
+            $report = $runner->migrateAllTenants(true);
+            $this->saas_backoffice->audit($actor,'tenant_migrate_all','tenant','all','Sinkronisasi skema semua tenant',[
+                'total_tenants' => $report['total_tenants'],
+                'succeeded' => $report['succeeded'],
+                'failed' => $report['failed'],
+            ]);
+            return $report;
+        },'Sinkronisasi skema seluruh tenant selesai.');
     }
 
     public function bootstrap()

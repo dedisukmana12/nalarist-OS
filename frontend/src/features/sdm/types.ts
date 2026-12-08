@@ -1,9 +1,12 @@
 export interface Pegawai {
-  id: number; jenis_ptk: 'guru' | 'tendik'; id_guru: number | null; nama_lengkap: string; nip: string | null
-  nuptk_pegid: string | null; jabatan: string | null; unit_kerja: string | null; status_kepegawaian: string | null
+  id: number; jenis_ptk: 'guru' | 'tendik'; id_guru: number | null; id_user?: number | null; nama_lengkap: string; nip: string | null
+  nuptk_pegid: string | null; kode_guru?: string | null; username?: string | null; foto?: string | null
+  jabatan: string | null; unit_kerja: string | null; status_kepegawaian: string | null
   pangkat_golongan: string | null; pendidikan_terakhir: string | null; sertifikasi: string | null; tmt_kerja: string | null
   no_hp: string | null; email: string | null; status_aktif: number
   beban_jtm_manual?: number | null; tugas_tambahan_jtm?: number
+  linked_user_id?: number | null; has_account?: boolean; user_active?: number | null
+  jabatan_labels?: string[]
 }
 export interface JtmItem {
   id_pegawai: number; nama_lengkap: string; sertifikasi: string; jtm_jadwal: number; jtm_tambahan: number

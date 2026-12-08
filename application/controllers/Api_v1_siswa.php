@@ -17,7 +17,8 @@ class Api_v1_siswa extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
+        $this->load->model('Sekolah_profile_model', 'sekolah_profile');
+        $this->load->model('Periode_akademik_model', 'periode_akademik');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Portal_security', null, 'portal_security');
         $this->load->library('Siswa_portal_service', null, 'siswa_portal');
@@ -42,8 +43,8 @@ class Api_v1_siswa extends CI_Controller
         $this->requirePermission('siswa', 'view');
         $student = $this->db->select('id_siswa, nisn, nis, nama, username, jenis_kelamin, foto')->where('username', $user->username)->get('master_siswa')->row();
         if (!$student) $this->sendError(403, 'STUDENT_NOT_LINKED', 'Akun ini belum terhubung dengan data siswa.');
-        $tp = $this->dashboard->getTahunActive();
-        $smt = $this->dashboard->getSemesterActive();
+        $tp = $this->periode_akademik->getTahunActive();
+        $smt = $this->periode_akademik->getSemesterActive();
         $period = [
             'id_tp' => $tp ? (int)$tp->id_tp : 0, 'tahun' => $tp ? $tp->tahun : null,
             'id_smt' => $smt ? (int)$smt->id_smt : 0, 'semester' => $smt ? ($smt->nama_smt ?? $smt->smt) : null,
@@ -285,7 +286,7 @@ class Api_v1_siswa extends CI_Controller
             $this->load->library('Saas_ai_service',null,'saas_ai');
             $reservation=$this->saas_ai->reserveActionCredit($studentId,'text_chat_soal',1,'flash');
             try{
-                $scope=$this->aiknowledgeengine?$this->aiknowledgeengine->detectDefaultScope($this->dashboard->getSetting()):'dinas';
+                $scope=$this->aiknowledgeengine?$this->aiknowledgeengine->detectDefaultScope($this->sekolah_profile->getSetting()):'dinas';
             }catch(Throwable $e){$scope='dinas';}
             $rag=['sources'=>[],'context_block'=>''];
             if(isset($this->aiknowledgeengine))$rag=$this->aiknowledgeengine->retrieve($text,$scope,null,3);

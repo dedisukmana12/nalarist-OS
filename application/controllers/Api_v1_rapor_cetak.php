@@ -17,7 +17,6 @@ class Api_v1_rapor_cetak extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Rapor_authorization', null, 'rapor_auth');
         $this->load->library('Rapor_service', null, 'rapor_service');

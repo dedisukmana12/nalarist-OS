@@ -21,7 +21,6 @@ class Api_v1_ai extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Ai_authorization', null, 'ai_auth');
         $this->load->library('Ai_media_storage', null, 'ai_storage');

@@ -1,6 +1,8 @@
 <?php
 defined('BASEPATH') or exit('No direct script access allowed');
 
+require_once __DIR__ . '/../libraries/Auth_service.php';
+
 class Api extends CI_Controller
 {
     public function __construct()
@@ -107,19 +109,21 @@ class Api extends CI_Controller
     public function login()
     {
         $input = json_decode($this->input->raw_input_stream, true);
-        $username = trim((string)($input['username'] ?? $this->input->post('username', true) ?? ''));
-        $password = trim((string)($input['password'] ?? $this->input->post('password', true) ?? ''));
+        $username = trim((string)($input['identity'] ?? $input['username'] ?? $this->input->post('identity', true) ?? $this->input->post('username', true) ?? ''));
+        $password = (string)($input['password'] ?? $this->input->post('password') ?? '');
 
         if (empty($username) || empty($password)) {
             return $this->jsonResponse([
                 'status'  => false,
                 'code'    => 400,
-                'message' => 'Username/NISN dan password wajib diisi.'
+                'message' => 'Username/Email/No. HP dan password wajib diisi.'
             ], 400);
         }
 
-        // Authenticate via ion_auth (Users table)
-        if ($this->ion_auth->login($username, $password, false)) {
+        // Authenticate via unified Auth_service (supports username, email, phone, and NIS)
+        $this->load->library('Auth_service', null, 'auth_service');
+        $loginResult = $this->auth_service->attemptLogin($username, $password, false);
+        if (!empty($loginResult['status'])) {
             $user = $this->ion_auth->user()->row();
             $groups = $this->ion_auth->get_users_groups($user->id)->result();
             $groupNames = array_map(function($g) { return strtolower($g->name); }, $groups);

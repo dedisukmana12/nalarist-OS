@@ -19,7 +19,6 @@ class Api_v1_operasional extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Operasional_authorization', null, 'operasional_auth');
         $this->load->library('Operasional_surat_service', null, 'op_surat');

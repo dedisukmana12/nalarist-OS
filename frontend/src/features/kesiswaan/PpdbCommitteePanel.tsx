@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { CheckSquare, Plus, ShieldCheck, UserCheck, UserMinus } from 'lucide-react'
+import { CheckSquare, Plus, ShieldCheck, Sparkles, UserCheck, UserMinus } from 'lucide-react'
+import { apiFetch, getCsrfToken } from '../../lib/api-client'
 import { Badge, Button, Card, CardHeader, Dialog, Input } from '../../components/ui/ui'
 import { useToast } from '../../components/ui/Toast'
 
@@ -51,17 +52,16 @@ interface UserCandidate {
   last_name: string
 }
 
-function readCsrfCookie(): string {
-  const m = document.cookie.match(/(?:^|;\s*)nos_csrf_cookie=([^;]+)/)
-  return m ? decodeURIComponent(m[1]) : ''
-}
-
 async function ppdbFetch<T>(path: string, form?: URLSearchParams): Promise<T> {
+  const token = getCsrfToken()
+  if (form && token && !form.has('csrf_token')) {
+    form.set('csrf_token', token)
+  }
   const res = await fetch('/ppdb/' + path, {
     method: form ? 'POST' : 'GET',
     credentials: 'include',
     headers: form
-      ? { 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': readCsrfCookie() }
+      ? { Accept: 'application/json', 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-TOKEN': token }
       : { Accept: 'application/json' },
     body: form ? form.toString() : undefined,
   })
@@ -160,6 +160,15 @@ export default function PpdbCommitteePanel() {
     onError: (e: Error) => toast(e.message, 'error'),
   })
 
+  const bootstrapMut = useMutation({
+    mutationFn: () => apiFetch('/ppdb/bootstrap-schema', { method: 'POST', body: { activate: 1 } }),
+    onSuccess: (res) => {
+      toast(res.message, 'success')
+      void qc.invalidateQueries({ queryKey: ['ppdb-panitia-data'] })
+    },
+    onError: (e: Error) => toast(e.message, 'error'),
+  })
+
   if (panitiaQuery.isLoading) {
     return <Card className="p-5 text-sm text-[var(--muted)]">Memuat data panitia & checklist izin PPDB…</Card>
   }
@@ -167,11 +176,17 @@ export default function PpdbCommitteePanel() {
   if (panitiaQuery.isError) {
     const err = panitiaQuery.error as Error & { code?: string }
     return (
-      <Card className="space-y-2 border-amber-500/40 bg-amber-500/5 p-5 text-sm">
+      <Card className="space-y-3 border-amber-500/40 bg-amber-500/5 p-5 text-sm">
         <div className="font-bold text-amber-700 dark:text-amber-300">Pengaturan Panitia PPDB Dinamis Belum Aktif</div>
-        <p className="text-[var(--muted)]">{err.message}</p>
-        {err.code === 'RBAC_NOT_MIGRATED' && (
-          <code className="block rounded-lg bg-black/10 px-3 py-2 text-xs">php scripts/migrate_ppdb_rbac.php --db=nos_t_demo --apply</code>
+        <p className="text-[var(--muted)]">Skema panitia PPDB dinamis untuk sekolah ini belum diinisialisasi. Klik tombol di bawah untuk mengaktifkannya secara otomatis tanpa perlu terminal.</p>
+        {err.code === 'RBAC_NOT_MIGRATED' ? (
+          <div>
+            <Button size="sm" onClick={() => bootstrapMut.mutate()} disabled={bootstrapMut.isPending}>
+              <Sparkles size={13} /> {bootstrapMut.isPending ? 'Mengaktifkan…' : 'Aktifkan Pengaturan Panitia PPDB'}
+            </Button>
+          </div>
+        ) : (
+          <p className="text-xs text-rose-600">{err.message}</p>
         )}
       </Card>
     )

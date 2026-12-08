@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react'
 import {
   Award, BookOpen, Building2, CalendarRange, Database, FileText, Globe2, Handshake,
   HeartHandshake, Landmark, LayoutDashboard, Library, MonitorCheck, QrCode, Settings,
-  Sparkles, Trophy, Users, Wallet,
+  Sparkles, Trophy, UserPlus, Users, Wallet,
 } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
 import { canAccessModule, moduleFeatures } from '../lib/permissions'
@@ -31,8 +31,9 @@ export const navigationGroups: NavigationGroup[] = [
     label: 'Persiapan & Master',
     description: 'Fondasi data dan kesiapan sekolah',
     items: [
-      { module: 'master', path: '/master', label: 'Data Master', description: 'Siswa, guru, kelas, mapel, dan periode', keywords: ['siswa', 'guru', 'kelas', 'mapel', 'tahunajaran', 'semester'], icon: Database },
-      { module: 'sdm', path: '/sdm', label: 'SDM & Presensi GTK', description: 'Pegawai, cuti, dan kehadiran guru', keywords: ['pegawai', 'tendik', 'guru', 'cuti', 'hadir'], icon: Users },
+      { module: 'master', path: '/master', label: 'Data Master', description: 'Siswa, kelas, mapel, jurusan, dan periode', keywords: ['siswa', 'kelas', 'mapel', 'tahunajaran', 'semester'], icon: Database },
+      { module: 'sdm', path: '/sdm', label: 'SDM & Direktori GTK', description: 'Guru, tendik, tugas, cuti, dan kehadiran', keywords: ['pegawai', 'tendik', 'guru', 'gtk', 'cuti', 'hadir'], icon: Users },
+      { module: 'kesiswaan', path: '/ppdb', label: 'PPDB (Siswa Baru)', description: 'Pendaftaran, seleksi, daftar ulang, dan promosi', keywords: ['ppdb', 'spmb', 'pendaftaran', 'calon', 'seleksi', 'daftar ulang', 'promosi'], icon: UserPlus, abilities: ['manage'] },
       { module: 'elearning', path: '/elearning', label: 'E-Learning & Jadwal', description: 'Jadwal KBM dan materi pembelajaran', keywords: ['jadwal', 'kbm', 'materi', 'tugas', 'kelas'], icon: CalendarRange },
       { module: 'users', path: '/users', label: 'Manajemen Akun', description: 'Role, akses, dan relasi akun', keywords: ['user', 'akun', 'role', 'password', 'orangtua', 'alumni'], icon: Users },
     ],

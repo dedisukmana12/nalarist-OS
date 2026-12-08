@@ -16,7 +16,6 @@ class Api_v1_safety extends CI_Controller
     public function __construct()
     {
         parent::__construct();
-        $this->load->model('Dashboard_model', 'dashboard');
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Student_safety_service', null, 'student_safety');
         $this->load->library('Portal_security', null, 'portal_security');
