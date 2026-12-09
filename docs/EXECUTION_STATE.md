@@ -1,0 +1,82 @@
+# NOS — Live Cross-IDE Execution State & Step-by-Step Progress Board
+
+> **Tujuan File Ini:** Menjadi papan estafet tunggal lintas IDE (Antigravity, VS Code Copilot, Kiro, Cursor) agar setiap sesi selalu tahu **langkah mana yang sudah lulus**, **langkah mana yang harus dikerjakan berikutnya (`NEXT_UP`)**, dan **apa yang tidak boleh dicoba di sesi coding biasa (`OPS / FOUNDER-GATED`)**.
+>
+> **Aturan Wajib:** Ikuti **Protokol 6-Step Anti-Stuck** di [AGENTS.md](../AGENTS.md). Kerjakan **TEPAT 1** langkah per giliran, wajib lulus `bash scripts/verify_nos.sh`, lalu perbarui file ini sebelum selesai.
+
+---
+
+## 1. Pointer Aktif & Baseline Terverifikasi
+
+- **NEXT_UP:** `STEP-02` (`NOS-P2-02` — Samakan kolasi `master_siswa.nisn` antara `Student_nisn_schema.php` dan `master.sql`)
+- **Terakhir Diperbarui:** `2026-12-09` (Antigravity)
+- **Status Baseline Terverifikasi:**
+  - `php -l` (`application/`, `tests/`, `scripts/`): **PASS (0 error)**
+  - `node --check wa_bridge/server.js`: **PASS**
+  - Frontend build (`npm --prefix frontend run build`): **PASS** (`tsc --noEmit && vite build`, 1.851 modul, bundle `app/` sinkron)
+  - Pure-CLI Automated & Regression Suites: **PASS — 253 passed, 0 failed** (10 suites)
+  - Hardcoded domain sementara & hardcoded pricing fallback: **0 pelanggaran**
+
+---
+
+## 2. Antrean Eksekusi Bertahap (`READY` — 1 Langkah per Sesi)
+
+| Step | Backlog ID | Status | Ringkasan Tugas Atomik | File Target Utama | Kriteria Penerimaan (DoD) |
+|---|---|---|---|---|---|
+| **STEP-01** | `NOS-P2-04` | ✅ **DONE** | Freeze `komisi_nominal_snapshot` pada payout referral PPDB, tambah audit trail, dan pindahkan otorisasi payout ke izin keuangan (`keuangan.manage`) alih-alih `kesiswaan.manage`. | `application/controllers/Api_v1_ppdb.php`, `application/libraries/Ppdb_referral_schema.php`, `application/libraries/Tenant_migration_runner.php`, `tests/test_p0_p1_sprint2_regression.php` | ✅ Lulus — 83 assertions, verify_nos.sh EXIT 0 |
+| **STEP-02** | `NOS-P2-02` | `READY` | Samakan kolasi `master_siswa.nisn` (`utf8mb4_unicode_ci` vs `utf8mb4_general_ci`) antara `Student_nisn_schema.php` dan `master.sql` agar join/index konsisten. | `application/libraries/Student_nisn_schema.php`, `database/master.sql` (cek lokasi aktual), `tests/` | Kolasi konsisten & terverifikasi dengan assertion CLI + `verify_nos.sh` lulus. |
+| **STEP-03** | `NOS-P2-08` | `READY` | Hardening cookie `SameSite=Lax` & `sess_regenerate_destroy=TRUE` di `application/config/config.php` serta perluasan cakupan `Audit_logger` pada Auth/IAM/Rapor. | `application/config/config.php`, `application/libraries/Auth_service.php`, `application/libraries/Rapor_service.php`, `tests/` | Konfigurasi cookie/session & event audit teruji di CLI test + `verify_nos.sh` lulus. |
+| **STEP-04** | `NOS-P2-06` | `READY` | Aksesibilitas WCAG 2.2: tambah `useFocusTrap` pada `Dialog`/`CommandPalette`/`SettingsModal`, skip-to-content link di `AppShell`, dan `aria-label` drawer mobile `TriPanelWorkspace`. | `frontend/src/components/ui/`, `frontend/src/app/AppShell.tsx`, `frontend/src/app/CommandPalette.tsx`, `frontend/src/components/layout/TriPanelWorkspace.tsx` | Keyboard focus terperangkap rapi di modal, skip link aktif, `verify_nos.sh` (termasuk `npm run build`) lulus. |
+| **STEP-05** | `NOS-P2-09` | `READY` | Tambah `vitest` + `@testing-library/react` smoke tests (termasuk test render dinamis promo `SaasLandingPage` & sanitasi `sanitize.ts`) dan ESLint di `frontend/`. | `frontend/package.json`, `frontend/vitest.config.ts`, `frontend/src/**/*.test.tsx`, `scripts/verify_nos.sh`, `.github/workflows/ci.yml` | `npm --prefix frontend test` & lint berjalan bersih dan terhubung ke `verify_nos.sh` + CI. |
+| **STEP-06** | `NOS-P2-01` | `READY` | Audit & hapus dead code frontend `frontend/src/features/cbt_v2/` yang tidak terhubung ke router (pertahankan `tests/cbt_v2/Cbt_question_model_test.php` yang masih diuji CI). | `frontend/src/features/cbt_v2/`, `frontend/src/app/App.tsx` | Zero import mati, build SPA bersih, semua test CI termasuk `Cbt_question_model_test.php` tetap lulus. |
+| **STEP-07** | `NOS-P2-03` | `READY` | Upgrade skema GTK/Sekolah (`master_guru`, `sdm_pegawai_profil`, `setting.nsm`) melalui `Tenant_migration_runner` + bangun `Gtk_standards_service` untuk ekspor EMIS/Dapodik PTK. | `application/libraries/Tenant_migration_runner.php`, `application/libraries/Gtk_standards_service.php`, `tests/` | Migrasi idempoten terdaftar, unit test pemetaan GTK/NSM lulus, `verify_nos.sh` lulus. |
+| **STEP-08** | `NOS-P2-07` | `READY` | Perbaiki drift dokumentasi (`PHASE1_INTEGRATION_IMPLEMENTATION.md` yang salah menyebut `WHERE school_id = ?`) & standarisasi exception handler di `Api_v1_controller_trait.php`. | `PHASE1_INTEGRATION_IMPLEMENTATION.md`, `application/libraries/Api_v1_controller_trait.php`, `tests/` | Zero klaim `WHERE school_id = ?` yang salah di dokumen, handler exception konsisten, `verify_nos.sh` lulus. |
+| **STEP-09** | `NOS-P1-01` | `READY` | Ekstraksi bertahap `ensureTables()` dari jalur HTTP ke `Tenant_migration_runner.php` (kerjakan 2–3 service per sub-langkah agar tetap kecil & aman). | `application/libraries/Tenant_migration_runner.php`, service target per batch | DDL tidak lagi berjalan di request HTTP untuk service yang diekstrak; `verify_nos.sh` lulus. |
+| **STEP-10** | `NOS-P3-01` / `P3-02` | `READY` | Bangun preset paket Good-Better-Best (`module_flags_json`) di Cockpit & desain/implementasi Yayasan Executive Rollup Portal lintas unit. | `application/libraries/Saas_backoffice_service.php`, `frontend/src/features/saasowner/` | Preset modul dapat diterapkan dari `saas_packages` tanpa hardcode harga; `verify_nos.sh` lulus. |
+
+---
+
+## 3. Daftar `BLOCKED` (Circuit Breaker Anti-Stuck)
+
+*(Kosong saat ini. Jika sebuah langkah gagal 2 kali berturut-turut, catat di sini dengan format: `STEP | Error Aktual | File Dicoba | Hipotesis | Keputusan yang Dibutuhkan`, lalu lanjut ke langkah `READY` berikutnya.)*
+
+---
+
+## 4. Antrean `OPS / FOUNDER-GATED` (JANGAN Dieksekusi di Sesi Coding Biasa)
+
+Item berikut membutuhkan akses server produksi, domain komersial, kredensial eksternal, atau provisioning DB khusus:
+1. **Cutover Domain Komersial & Migrasi VPS (`NOS-P0-11`):** Pengadaan domain resmi, update `.env` (`NOS_PLATFORM_URL`, `NOS_DEMO_URL`, `NOS_PLATFORM_HOSTS`, `NOS_SAAS_BASE_DOMAIN`, `NOS_LANDING_DOMAIN`), serta setup Nginx/DNS/SSL pada VPS baru.
+2. **Rollout Migrasi DB Tenant Produksi:** Jalankan `php scripts/migrate_all_tenants.php` pada DB tenant aktual (`id_rm_tp`, `nisn` nullable, `auth_pin VARCHAR(255)`), dan pastikan migrasi kolom promo `saas_packages` berjalan saat akses pertama `/saasowner`.
+3. **Konfigurasi Merchant & Cron Produksi (`NOS-P1-15`, `NOS-P1-16`):** Isi merchant key Midtrans/Duitku sekolah di `keu_byog_config`, dan jadwalkan `scripts/run_saas_billing_cron.php` di system crontab.
+4. **Provisioning `NOS_TEST_DB` (`NOS-P1-14`) & De-obfuskasi Core Models (`NOS-P1-02`):** Sediakan DB uji MySQL terisolasi untuk membuka `Integration_test.php`, `Performance_test.php`, serta refactor aman 11 core model `goto`-obfuscated (`Ion_auth_model.php`, `Cbt_model.php`, dll.).
+
+---
+
+## 5. Log Langkah Selesai (`DONE`)
+
+| Tanggal | IDE / Agent | Ringkasan Pencapaian | Verifikasi |
+|---|---|---|---|
+| `2026-12-08` | Antigravity (Phase 5) | 16 perbaikan P0/P1 awal (blokir `/install`, hardening `Api.php`, hapus `rdm_db.e_siswa`, perbaikan `Rapor_service`, SoD BK/TPPK, `Pdp_crypto`, strip `X-NOS-Tenant`, Presensi Sabtu, filter siswa aktif Keuangan, CBT `ConfirmDialog`, PPDB Zod errors, Portal Siswa/Ortu). | `96/96` assertions PASS + `app/` build PASS |
+| `2026-12-08` | Antigravity (`/teamwork` M1–M8 + Gate 2) | Seluruh backlog P0 & executable P1 (`NOS-P0-01`, `P0-03`, `P0-06`, `P0-10`, `P0-11` `.env` domains, `P1-01..P1-18` executable): secrets `.env`, `DOMPurify` + CSP, CBT→Rapor & Remedial UI, PPDB kuota & immutability, BYOG Midtrans/Duitku, AI token/COGS, `wa_bridge` fail-closed + pacing, `.github/workflows/ci.yml`, `run_saas_billing_cron.php`. | `245/245` assertions PASS + Gate 2 `5/5` PASS |
+| `2026-12-09` | Antigravity | **Dynamic Pricing, Promo & Special Price Engine (Zero Hardcode):** kolom promo & `is_public` di `saas_packages`, hapus overwrite paksa di `migratePackagesSchema()`, `evaluatePackagePricing()` + `publicCatalog(?promo=)`, zero hardcode harga/slug di `landing.php` & `SaasLandingPage.tsx`, input kode promo + harga coret + salin link promo di Cockpit, preservasi query string di `Appspa::publicRedirect()`, `saas_leads.promo_code`. | `253/253` assertions PASS + `app/` build PASS |
+| `2026-12-09` | Antigravity | **Cross-IDE Engineering Standard & Anti-Stuck Kit:** `AGENTS.md`, `scripts/verify_nos.sh`, `docs/EXECUTION_STATE.md`, `.github/copilot-instructions.md`, `.github/instructions/nos-{backend-php,frontend-spa}.instructions.md`, `.kiro/steering/execution-protocol.md`, serta perbaikan steering Kiro yang usang. | `bash scripts/verify_nos.sh` EXIT 0 |
+| `2026-12-09` | Kiro | **NOS-P2-04 Referral Payout Snapshot & Governance:** `Ppdb_referral_schema` tambah `komisi_nominal_snapshot DECIMAL(14,2)` di `ppdb_peserta`; `Tenant_migration_runner` daftarkan `20261209_ppdb_referral_snapshot`; `Api_v1_ppdb::referralMarkPaid` ubah permission ke `keuangan.manage`, freeze snapshot dari `ppdb_referrers` saat payout pertama, tambah `ppdb_auth->audit('ppdb_referral_payout')`; 5 assertion baru di `test_p0_p1_sprint2_regression.php` (83 total, naik dari 78). | `bash scripts/verify_nos.sh` EXIT 0 |
+
+---
+
+## 6. Prompt Estafet Siap Pakai (Copy-Paste saat Ganti IDE)
+
+### Untuk VS Code GitHub Copilot (Agent Mode)
+```text
+Baca AGENTS.md, docs/EXECUTION_STATE.md, dan docs/SAAS_MASTER_CONTEXT.md terlebih dahulu.
+Kerjakan TEPAT SATU langkah NEXT_UP di docs/EXECUTION_STATE.md (jangan mengerjakan item OPS/FOUNDER-GATED).
+Ikuti semua invarian DB-per-tenant (NOS_TENANT_DB, BUKAN WHERE school_id), RBAC/SoD UU PDP, dan zero hardcoded pricing/domain.
+Tambahkan regression test untuk perubahanmu, jalankan `bash scripts/verify_nos.sh` sampai EXIT 0 (maksimal 2 percobaan per error; jika masih buntu catat di bagian BLOCKED lalu berhenti bersih), kemudian perbarui docs/EXECUTION_STATE.md dan docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md.
+```
+
+### Untuk Kiro IDE
+```text
+Ikuti steering `.kiro/steering/execution-protocol.md` bersama `AGENTS.md` dan `docs/EXECUTION_STATE.md`.
+Ambil TEPAT SATU langkah `NEXT_UP` dari `docs/EXECUTION_STATE.md`.
+Implementasikan secara atomik, tambahkan unit/regression test CLI, jalankan `bash scripts/verify_nos.sh` sampai semua gate PASS (EXIT 0), lalu update `docs/EXECUTION_STATE.md` (pindahkan ke DONE dan majukan `NEXT_UP`) serta status backlog di `docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md`.
+```
