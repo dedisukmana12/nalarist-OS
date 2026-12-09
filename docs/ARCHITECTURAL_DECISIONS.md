@@ -232,6 +232,46 @@ Database live tidak boleh dimutasi oleh skrip uji atau sesi coding biasa. Test E
 
 ---
 
+## GTK & INTEROPERABILITAS PENDIDIKAN
+
+### ADR-020 — NSM Validation: Exactly 12 Digits
+**Tanggal:** 2026-12-09 | **Status: Final** | **Implementasi:** STEP-07/NOS-P2-03
+
+NSM (Nomor Statistik Madrasah) dinyatakan valid jika dan hanya jika berisi tepat 12 digit numerik (`[0-9]{12}`). Validasi dilakukan oleh `Gtk_standards_service::validateNsm()`.
+
+**Referensi:** `application/libraries/Gtk_standards_service.php::validateNsm()`
+
+---
+
+### ADR-021 — NUPTK Validation: Exactly 16 Digits
+**Tanggal:** 2026-12-09 | **Status: Final** | **Implementasi:** STEP-07/NOS-P2-03
+
+NUPTK (Nomor Unik Pendidik dan Tenaga Kependidikan) dinyatakan valid jika dan hanya jika berisi tepat 16 digit numerik (`[0-9]{16}`). Validasi dilakukan oleh `Gtk_standards_service::validateNuptk()`.
+
+**Referensi:** `application/libraries/Gtk_standards_service.php::validateNuptk()`
+
+---
+
+### ADR-022 — TMP* Identifier Filter: Extended to PTK Exports (ADR-014 Extension)
+**Tanggal:** 2026-12-09 | **Status: Final** | **Implementasi:** STEP-07/NOS-P2-03
+
+ADR-014 (NISN sintetis `TMP*` tidak boleh bocor ke ekspor resmi) diperluas ke seluruh identifier PTK (NUPTK, NIK). `Gtk_standards_service::sanitizeIdentifier()` mengembalikan `null` untuk nilai apa pun yang dimulai dengan `TMP` (case-insensitive) atau string kosong/spasi saja.
+
+**Larangan:** Identifier `TMP*` **dilarang** muncul dalam output `mapToEmisPtk()` atau `mapToDapodikPtk()`.
+
+**Referensi:** `application/libraries/Gtk_standards_service.php::sanitizeIdentifier()`
+
+---
+
+### ADR-023 — GTK Schema: applySdmPegawaiProfilColumnsWithPdo Bukan Migration Step
+**Tanggal:** 2026-12-09 | **Status: Final** | **Implementasi:** STEP-07/NOS-P2-03
+
+`Gtk_schema::applySdmPegawaiProfilColumnsWithPdo()` tidak di-daftarkan sebagai step di `Tenant_migration_runner` karena tabel `sdm_pegawai_profil` mungkin belum ada pada semua tenant (diprovisioning oleh migrasi lain). Method ini dipanggil langsung oleh `Gtk_standards_service` ketika tabel tersebut ada. Jika tabel tidak ada, method mengembalikan pesan SKIP — tidak error.
+
+**Referensi:** `application/libraries/Gtk_schema.php::applySdmPegawaiProfilColumnsWithPdo()`
+
+---
+
 ## CHANGELOG ADR
 
 | Tanggal | ADR | Perubahan | Oleh |
@@ -241,3 +281,4 @@ Database live tidak boleh dimutasi oleh skrip uji atau sesi coding biasa. Test E
 | 2026-12-08 | ADR-009 s/d ADR-019 | DB, domain, frontend, ops | Antigravity |
 | 2026-12-09 | ADR-004, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011 | Diperbarui dengan implementasi aktual STEP-01/02/03 | Kiro |
 | 2026-12-09 | ADR-017 | Status `Active` → `Implemented`; tambah referensi file STEP-04/NOS-P2-06 | Kiro |
+| 2026-12-09 | ADR-020, ADR-021, ADR-022, ADR-023 | GTK schema: NSM/NUPTK validation, TMP* filter extension, sdm_pegawai_profil non-step | Kiro |
