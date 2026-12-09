@@ -31,6 +31,9 @@ class Api_v1 extends CI_Controller
         $ownerId=(int)$this->session->userdata('nos_saas_impersonation_owner_id');
         $expiresAt=(int)$this->session->userdata('nos_saas_impersonation_expires_at');
         if($ownerId<=0||$expiresAt<=0||$expiresAt>time())return;
+        $userId=(int)$this->session->userdata('user_id');
+        $this->load->library('Auth_service', null, 'auth_service');
+        $this->auth_service->logoutAudit($userId > 0 ? $userId : 0);
         $this->ion_auth->logout();
         $this->session->sess_destroy();
         $this->output->set_status_header(401)->set_content_type('application/json')

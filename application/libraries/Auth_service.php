@@ -29,6 +29,16 @@ class Auth_service
     }
 
     /**
+     * Emit auth.logout audit event for the given user ID.
+     * Safe to call before session is destroyed (userId must be captured before logout).
+     * NEVER logs passwords, tokens, or secrets.
+     */
+    public function logoutAudit(int $userId): void
+    {
+        $this->auditEvent('auth.logout', 'user', $userId);
+    }
+
+    /**
      * Emit an audit event via Audit_logger (if loaded/available).
      * Never throws — audit failure must not break auth flows.
      * NEVER logs passwords, tokens, or secrets.

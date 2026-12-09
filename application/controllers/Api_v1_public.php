@@ -153,6 +153,12 @@ class Api_v1_public extends CI_Controller
         if (!$authorized && $staffLoggedIn) {
             $user = $this->ion_auth->user()->row();
             if ($user && (int)($user->active ?? 0) === 1) {
+                if (!$this->isSessionPasswordFresh((int)$user->id, $user)) {
+                    $this->load->library('Auth_service', null, 'auth_service');
+                    $this->auth_service->logoutAudit((int)$user->id);
+                    $this->ion_auth->logout();
+                    $this->sendError(401, 'UNAUTHENTICATED', 'Sesi tidak lagi berlaku karena kata sandi telah diubah. Silakan masuk kembali.');
+                }
                 $this->load->model('Periode_akademik_model', 'periode_akademik');
                 $this->load->library('Api_v1_policy', null, 'api_policy');
                 $this->load->library('Ppdb_authorization', null, 'ppdb_auth');

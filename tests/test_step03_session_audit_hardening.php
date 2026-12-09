@@ -41,6 +41,10 @@ $authSvcSrc   = file_get_contents(APPPATH . 'libraries/Auth_service.php');
 $raporSvcSrc  = file_get_contents(APPPATH . 'libraries/Rapor_service.php');
 $usersCtrlSrc = file_get_contents(APPPATH . 'controllers/Api_v1_users.php');
 $auditLogSrc  = file_get_contents(APPPATH . 'libraries/Audit_logger.php');
+$authCtrlSrc  = file_get_contents(APPPATH . 'controllers/Auth.php');
+$apiv1Src     = file_get_contents(APPPATH . 'controllers/Api_v1.php');
+$appspaSrc    = file_get_contents(APPPATH . 'controllers/Appspa.php');
+$apiv1pubSrc  = file_get_contents(APPPATH . 'controllers/Api_v1_public.php');
 
 echo "=== STEP-03: Session Cookie Hardening ===\n";
 
@@ -159,6 +163,38 @@ $check(
 $check(
     "Rapor_service: setLock() still calls internal audit() for rapor_input_audit",
     (bool)preg_match('/setLock[\s\S]{0,800}?\$this->audit\(/s', $raporSvcSrc)
+);
+
+echo "=== STEP-03: auth.logout Audit Coverage ===\n";
+
+$check(
+    'Auth_service: logoutAudit() public method defined',
+    (bool)preg_match('/public\s+function\s+logoutAudit\s*\(/', $authSvcSrc)
+);
+
+$check(
+    "Auth_service: logoutAudit() emits 'auth.logout' event",
+    strpos($authSvcSrc, "'auth.logout'") !== false
+);
+
+$check(
+    'Auth.php::logout(): calls logoutAudit() before ion_auth->logout()',
+    (bool)preg_match('/logoutAudit\s*\(.*\)[\s\S]{0,200}ion_auth->logout/s', $authCtrlSrc)
+);
+
+$check(
+    'Api_v1.php::enforceImpersonationExpiry(): calls logoutAudit() before ion_auth->logout()',
+    (bool)preg_match('/logoutAudit\s*\(.*\)[\s\S]{0,200}ion_auth->logout/s', $apiv1Src)
+);
+
+$check(
+    'Appspa.php::index(): calls logoutAudit() before ion_auth->logout()',
+    (bool)preg_match('/logoutAudit\s*\(.*\)[\s\S]{0,200}ion_auth->logout/s', $appspaSrc)
+);
+
+$check(
+    'Api_v1_public.php: calls logoutAudit() before ion_auth->logout()',
+    (bool)preg_match('/logoutAudit\s*\(.*\)[\s\S]{0,200}ion_auth->logout/s', $apiv1pubSrc)
 );
 
 echo "=== STEP-03: Audit_logger Safety ===\n";

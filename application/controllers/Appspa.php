@@ -17,6 +17,9 @@ class Appspa extends CI_Controller
         $impersonationOwner=(int)$this->session->userdata('nos_saas_impersonation_owner_id');
         $impersonationExpiry=(int)$this->session->userdata('nos_saas_impersonation_expires_at');
         if($impersonationOwner>0&&$impersonationExpiry>0&&$impersonationExpiry<=time()){
+            $userId=(int)$this->session->userdata('user_id');
+            $this->load->library('Auth_service', null, 'auth_service');
+            $this->auth_service->logoutAudit($userId > 0 ? $userId : 0);
             $this->ion_auth->logout();
             $this->session->sess_destroy();
             redirect('auth');
@@ -160,6 +163,7 @@ class Appspa extends CI_Controller
             'cbt' => 'app/cbt',
             'rapor' => 'app/rapor',
             'keuangan' => 'app/keuangan',
+            'keuangan-institusi' => 'app/keuangan-institusi',
             'ai-studio' => 'app/ai-studio',
             'bk' => 'app/bk',
             'kesiswaan' => 'app/kesiswaan',
@@ -170,6 +174,7 @@ class Appspa extends CI_Controller
             'webprofile' => 'app/webprofile',
             'users' => 'app/users',
             'pengaturan' => 'app/pengaturan',
+            'eksekutif' => 'app/eksekutif',
         ];
         $module = strtolower(trim((string)$module));
         redirect($routes[$module] ?? 'app');
@@ -195,6 +200,10 @@ class Appspa extends CI_Controller
             return;
         }
         $path = $routes[$target] ?? 'portal';
+        $qs = trim((string)($_SERVER['QUERY_STRING'] ?? ''));
+        if ($qs !== '') {
+            $path .= (strpos($path, '?') !== false ? '&' : '?') . $qs;
+        }
         redirect('app/public/' . $path);
     }
 }

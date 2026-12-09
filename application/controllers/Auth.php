@@ -136,6 +136,9 @@ class Auth extends CI_Controller
 
     public function logout()
     {
+        $user = $this->ion_auth->user()->row();
+        $userId = ($user && isset($user->id)) ? (int)$user->id : 0;
+        $this->auth_service->logoutAudit($userId);
         $this->ion_auth->logout();
         if ($this->input->is_ajax_request()) {
             $this->output_json(['status' => true, 'message' => 'Berhasil keluar.']);
@@ -218,8 +221,22 @@ class Auth extends CI_Controller
         }
         $identity = (string)$this->session->userdata('identity');
         $ok = $this->ion_auth->change_password($identity, $old, $new);
-        if ($ok && isset($this->session)) {
-            $this->session->set_userdata('auth_password_ts', time());
+        if ($ok) {
+            $user = $this->ion_auth->user()->row();
+            $userId = $user ? (int)$user->id : (int)$this->session->userdata('user_id');
+            $resetTs = time();
+            $resetSeq = null;
+            if ($userId > 0) {
+                $resetTs = $this->auth_service->revokeUserSessionsOnPasswordChange($userId, 'self_change');
+                $resetSeq = $this->auth_service->getCompletedResetCount($userId);
+            }
+            if (isset($this->session) && method_exists($this->session, 'set_userdata')) {
+                $sessData = ['auth_password_ts' => $resetTs];
+                if ($resetSeq !== null) {
+                    $sessData['auth_reset_seq'] = $resetSeq;
+                }
+                $this->session->set_userdata($sessData);
+            }
         }
         $this->output_json([
             'status' => (bool)$ok,
