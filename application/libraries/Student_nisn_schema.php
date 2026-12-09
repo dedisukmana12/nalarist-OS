@@ -28,8 +28,38 @@ class Student_nisn_schema
         // Keys (composite PRIMARY + UNIQUE `nisn`) are preserved by MODIFY.
         $pdo->exec("ALTER TABLE `master_siswa` MODIFY `nisn` VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL");
         // Restore the 10-digit form that ZEROFILL used to display.
-        $pdo->exec("UPDATE `master_siswa` SET `nisn` = LPAD(`nisn`, 10, '0') WHERE CHAR_LENGTH(`nisn`) < 10");
+        $pdo->exec("UPDATE `master_siswa` SET `nisn` = LPAD(TRIM(`nisn`), 10, '0') WHERE `nisn` IS NOT NULL AND TRIM(`nisn`) <> '' AND TRIM(`nisn`) <> '0' AND UPPER(TRIM(`nisn`)) NOT LIKE 'TMP%' AND CHAR_LENGTH(TRIM(`nisn`)) < 10");
         return ['APPLIED master_siswa.nisn ' . $type . ' -> VARCHAR(10) (LPAD 10)'];
+    }
+
+    /**
+     * Step 20261209_master_siswa_nisn_collation:
+     * Ensures master_siswa.nisn uses utf8mb4_unicode_ci.
+     * Idempotent: skips the ALTER if collation already matches.
+     */
+    public static function applyCollationWithPdo(PDO $pdo, bool $apply = false): array
+    {
+        $stmt = $pdo->prepare("SELECT CHARACTER_SET_NAME, COLLATION_NAME, IS_NULLABLE FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'master_siswa' AND column_name = 'nisn'");
+        $stmt->execute();
+        $col = $stmt->fetch(PDO::FETCH_ASSOC);
+        if (!$col) {
+            return ['SKIP master_siswa.nisn not found'];
+        }
+        $collation = strtolower((string)($col['COLLATION_NAME'] ?? ''));
+        if ($collation === 'utf8mb4_unicode_ci') {
+            return ['OK master_siswa.nisn already utf8mb4_unicode_ci'];
+        }
+        if (!$apply) {
+            return ['WOULD SET master_siswa.nisn collation ' . $collation . ' -> utf8mb4_unicode_ci'];
+        }
+        // Preserve nullable/not-null status to keep ALTER non-destructive.
+        $isNullable = strtoupper((string)($col['IS_NULLABLE'] ?? 'NO')) === 'YES';
+        if ($isNullable) {
+            $pdo->exec("ALTER TABLE `master_siswa` MODIFY `nisn` VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL");
+        } else {
+            $pdo->exec("ALTER TABLE `master_siswa` MODIFY `nisn` VARCHAR(10) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL");
+        }
+        return ['APPLIED master_siswa.nisn collation ' . $collation . ' -> utf8mb4_unicode_ci'];
     }
 
     /**
@@ -78,14 +108,15 @@ class Student_nisn_schema
             $actions[] = 'OK master_siswa.nisn already nullable';
         }
 
-        $cntStmt = $pdo->query("SELECT COUNT(*) FROM `master_siswa` WHERE `nisn` = '' OR `nisn` LIKE 'TMP%'");
+        $sentinelWhere = "TRIM(`nisn`) = '' OR TRIM(`nisn`) = '0000000000' OR UPPER(TRIM(`nisn`)) LIKE 'TMP%' OR UPPER(TRIM(`nisn`)) REGEXP '^0+TMP'";
+        $cntStmt = $pdo->query("SELECT COUNT(*) FROM `master_siswa` WHERE {$sentinelWhere}");
         $sentinelCount = (int)$cntStmt->fetchColumn();
         if ($sentinelCount > 0) {
             if ($apply) {
                 $hasVerified = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'master_siswa' AND column_name = 'identity_verified'")->fetchColumn() > 0;
                 $sql = $hasVerified
-                    ? "UPDATE `master_siswa` SET `nisn` = NULL, `identity_verified` = 0 WHERE `nisn` = '' OR `nisn` LIKE 'TMP%'"
-                    : "UPDATE `master_siswa` SET `nisn` = NULL WHERE `nisn` = '' OR `nisn` LIKE 'TMP%'";
+                    ? "UPDATE `master_siswa` SET `nisn` = NULL, `identity_verified` = 0 WHERE {$sentinelWhere}"
+                    : "UPDATE `master_siswa` SET `nisn` = NULL WHERE {$sentinelWhere}";
                 $pdo->exec($sql);
                 $actions[] = "APPLIED converted {$sentinelCount} sentinel/empty nisn row(s) to NULL";
             } else {

@@ -1,0 +1,81 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$ROOT_DIR"
+
+QUICK_MODE=0
+if [[ "${1:-}" == "--quick" ]]; then
+  QUICK_MODE=1
+fi
+
+export NOS_PDP_ENCRYPTION_KEY="${NOS_PDP_ENCRYPTION_KEY:-ci-pdp-encryption-key-32-bytes-minimum}"
+export NOS_APP_ENCRYPTION_KEY="${NOS_APP_ENCRYPTION_KEY:-0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef}"
+export NOS_IMPERSONATION_HMAC_SECRET="${NOS_IMPERSONATION_HMAC_SECRET:-ci-impersonation-hmac-secret-32-bytes-min}"
+export NOS_WA_BRIDGE_SECRET="${NOS_WA_BRIDGE_SECRET:-ci-wa-bridge-secret-32-bytes-min}"
+
+echo "============================================================"
+echo " NOS VERIFICATION GATE ($([ "$QUICK_MODE" -eq 1 ] && echo "QUICK" || echo "FULL"))"
+echo " Root: $ROOT_DIR"
+echo "============================================================"
+
+echo "[1/5] PHP syntax lint (application/, tests/, scripts/)..."
+PHP_COUNT=$(find application tests scripts -name '*.php' | wc -l)
+find application tests scripts -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
+echo "  PASS: $PHP_COUNT PHP files lint clean."
+
+echo "[2/5] WA Bridge JS syntax check..."
+node --check wa_bridge/server.js
+echo "  PASS: wa_bridge/server.js syntax clean."
+
+echo "[3/5] Zero hardcoded temporary domain guard..."
+LEGACY_DOMAIN_PATTERN='duckdns'"\\.org"
+HITS="$(grep -rnE --exclude-dir=cache --exclude-dir=logs "$LEGACY_DOMAIN_PATTERN" \
+  application/ \
+  frontend/src/ \
+  .github/ \
+  .kiro/steering/ \
+  docs/SAAS_MASTER_CONTEXT.md \
+  docs/EXECUTION_STATE.md \
+  AGENTS.md \
+  scripts/*.php 2>/dev/null || true)"
+if [[ -n "$HITS" ]]; then
+  echo "$HITS"
+  echo "  FAIL: Found hardcoded legacy domain literal above. Use .env constants (NOS_PLATFORM_URL, NOS_SAAS_BASE_DOMAIN, NOS_DEMO_URL, etc.)."
+  exit 1
+fi
+echo "  PASS: 0 hardcoded legacy domain literals in source/config/steering."
+
+echo "[4/5] Pure-CLI unit & regression test suites..."
+SUITES=(
+  "tests/test_nos_rbac.php"
+  "tests/test_ppdb_authorization.php"
+  "tests/test_knowledge_pack_loader.php"
+  "tests/test_kurikulum_authorization.php"
+  "tests/test_rdm_template_writer.php"
+  "tests/test_p0_p1_compliance_negative.php"
+  "tests/test_modern_batch1a_ai_response.php"
+  "tests/test_six_specialist_p0_p1_regression.php"
+  "tests/test_p0_p1_sprint2_regression.php"
+  "tests/test_nisn_collation_schema.php"
+  "tests/cbt_v2/Cbt_question_model_test.php"
+)
+TOTAL_PASSED=0
+for suite in "${SUITES[@]}"; do
+  OUT="$(php "$suite")"
+  SUITE_PASS=$(echo "$OUT" | grep -Eo '([0-9]+ passed|Passed:[[:space:]]*[0-9]+)' | tail -n1 || true)
+  echo "  PASS: $suite (${SUITE_PASS:-OK})"
+done
+echo "  PASS: All ${#SUITES[@]} pure-CLI test suites exited 0."
+
+if [[ "$QUICK_MODE" -eq 1 ]]; then
+  echo "[5/5] Frontend build SKIPPED (--quick mode). Run without --quick before closing any step."
+else
+  echo "[5/5] Frontend TypeScript typecheck & Vite production build..."
+  npm --prefix "$ROOT_DIR/frontend" run build
+  echo "  PASS: Frontend build synced to /var/www/nos/app/."
+fi
+
+echo "============================================================"
+echo " ALL NOS VERIFICATION GATES PASSED"
+echo "============================================================"

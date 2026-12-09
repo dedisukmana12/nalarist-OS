@@ -147,6 +147,7 @@ class Tenant_migration_runner
             '20261208_master_siswa_nisn_nullable' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyNullableWithPdo($p, $do); },
             '20261208_ppdb_auth_pin_varchar' => static function (PDO $p, bool $do) { return Ppdb_auth_pin_schema::applyWithPdo($p, $do); },
             '20261209_ppdb_referral_snapshot' => static function (PDO $p, bool $do) { return Ppdb_referral_schema::applyWithPdo($p, $do); },
+            '20261209_master_siswa_nisn_collation' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyCollationWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {
