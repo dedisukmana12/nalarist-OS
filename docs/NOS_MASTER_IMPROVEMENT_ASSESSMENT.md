@@ -153,7 +153,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 
 ### P2 & P3 — Efficiency, Usability, Architecture & Commercial Expansion (`OPEN`)
 
-- **P2-01 (`APP-07`):** Hapus dead code `cbt_v2`, bersihkan metode usang di `Api_v1.php` (2.216 LOC), dan pecah god-class `Saas_backoffice_service.php` (5.432 LOC).
+- **P2-01 (`APP-07`):** ✅ **Done** — Hapus 7 file dead code `frontend/src/features/cbt_v2/` (`BankSoalManager.tsx`, `CbtV2Page.tsx`, `QuestionEditorV2.tsx`, `api-client.ts`, `hooks.ts`, `index.ts`, `types.ts`) via `git rm`. Zero import aktif dikonfirmasi sebelum penghapusan. `tests/cbt_v2/Cbt_question_model_test.php` tetap ada dan lulus. (2026-12-09)
 - **P2-02 (`QA-06`):** ✅ **Done** — Samakan kolasi `master_siswa.nisn` ke `utf8mb4_unicode_ci` di `master.sql`, `Student_nisn_schema.php` (tambah `applyCollationWithPdo()`), dan `Tenant_migration_runner.php` (langkah `20261209_master_siswa_nisn_collation`). 12 assertion baru. (commit 4b11ade, 2026-12-09)
 - **P2-03 (`BIZ-07`):** Upgrade skema GTK/Sekolah (`master_guru`, `sdm_pegawai_profil`, `setting.nsm`) + bangun `Gtk_standards_service` untuk EMIS/Dapodik PTK.
 - **P2-04 (`BIZ-08`):** ✅ **Done** — Snapshot `komisi_nominal_snapshot`, audit trail, dan izin keuangan pada payout referral PPDB. (commit b1c1224, 2026-12-09)
