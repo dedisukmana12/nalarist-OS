@@ -9,14 +9,14 @@
 ## 1. Pointer Aktif & Baseline Terverifikasi
 
 - **NEXT_UP:** `STEP-09` (`NOS-P1-01` — Ekstraksi bertahap `ensureTables()` dari jalur HTTP ke `Tenant_migration_runner.php`)
-- **Terakhir Diperbarui:** `2026-12-09` (Kiro — STEP-08)
+- **Terakhir Diperbarui:** `2026-12-09` (Kiro — STEP-10)
 - **Status Baseline Terverifikasi:**
   - `php -l` (`application/`, `tests/`, `scripts/`): **PASS (0 error)**
   - `node --check wa_bridge/server.js`: **PASS**
   - Frontend build (`npm --prefix frontend run build`): **PASS** (`tsc --noEmit && vite build`, bundle `app/` sinkron)
-  - Pure-CLI Automated & Regression Suites: **PASS — 326+ passed, 0 failed** (14 suites)
+  - Pure-CLI Automated & Regression Suites: **PASS — 355+ passed, 0 failed** (16 suites)
   - Frontend unit tests (vitest): **PASS — 12 tests, 0 failed** (3 suites: sanitize, Button, SaasLandingPage)
-  - Frontend lint (ESLint): **PASS — 0 errors** (77 warnings — baseline)
+  - Frontend lint (ESLint): **PASS — 0 errors** (76 warnings — baseline)
   - Hardcoded domain sementara & hardcoded pricing fallback: **0 pelanggaran**
 
 ---
@@ -34,7 +34,7 @@
 | **STEP-07** | `NOS-P2-03` | ✅ **DONE** | Upgrade skema GTK/Sekolah (`master_guru`, `setting.nsm`) melalui `Tenant_migration_runner` + bangun `Gtk_standards_service` untuk ekspor EMIS/Dapodik PTK. | `application/libraries/Gtk_schema.php`, `application/libraries/Gtk_standards_service.php`, `application/libraries/Tenant_migration_runner.php`, `tests/test_gtk_standards_service.php`, `scripts/verify_nos.sh` | ✅ Lulus — 36 assertion baru (311+ total), verify_nos.sh EXIT 0 |
 | **STEP-08** | `NOS-P2-07` | ✅ **DONE** | Perbaiki drift dokumentasi (`PHASE1_INTEGRATION_IMPLEMENTATION.md` yang salah menyebut `WHERE school_id = ?`) & standarisasi exception handler di `Api_v1_controller_trait.php`. | `PHASE1_INTEGRATION_IMPLEMENTATION.md`, `application/libraries/Api_v1_controller_trait.php`, `tests/test_step08_exception_handler_trait.php`, `scripts/verify_nos.sh` | ✅ Lulus — 15 assertion baru (326+ total, 14 suites), verify_nos.sh EXIT 0 |
 | **STEP-09** | `NOS-P1-01` | `READY` | Ekstraksi bertahap `ensureTables()` dari jalur HTTP ke `Tenant_migration_runner.php` (kerjakan 2–3 service per sub-langkah agar tetap kecil & aman). | `application/libraries/Tenant_migration_runner.php`, service target per batch | DDL tidak lagi berjalan di request HTTP untuk service yang diekstrak; `verify_nos.sh` lulus. |
-| **STEP-10** | `NOS-P3-01` / `P3-02` | `READY` | Bangun preset paket Good-Better-Best (`module_flags_json`) di Cockpit & desain/implementasi Yayasan Executive Rollup Portal lintas unit. | `application/libraries/Saas_backoffice_service.php`, `frontend/src/features/saasowner/` | Preset modul dapat diterapkan dari `saas_packages` tanpa hardcode harga; `verify_nos.sh` lulus. |
+| **STEP-10** | `NOS-P3-01` / `P3-02` | ✅ **DONE** | Bangun preset paket Good-Better-Best (`module_flags_json`) di Cockpit & desain/implementasi Yayasan Executive Rollup Portal lintas unit. | `application/libraries/Saas_backoffice_service.php`, `frontend/src/features/saasowner/` | ✅ Lulus — 15+14=29 assertion baru (355+ total, 16 suite), verify_nos.sh EXIT 0 |
 
 ---
 
@@ -70,6 +70,7 @@ Item berikut membutuhkan akses server produksi, domain komersial, kredensial eks
 | `2026-12-09` | Kiro | **NOS-P2-01 Hapus Dead Code Frontend cbt_v2:** Investigasi read-only membuktikan tidak ada import aktif ke `frontend/src/features/cbt_v2/` dari `App.tsx`, router, atau komponen lain. Hapus 7 file via `git rm -r frontend/src/features/cbt_v2/` (`BankSoalManager.tsx`, `CbtV2Page.tsx`, `QuestionEditorV2.tsx`, `api-client.ts`, `hooks.ts`, `index.ts`, `types.ts`). `tests/cbt_v2/Cbt_question_model_test.php` tetap ada dan lulus. | `npm run build` EXIT 0 (1852 modul, 0 error); `verify_nos.sh` EXIT 0 (7 gates, 12 PHP suites, 12 frontend tests) |
 | `2026-12-09` | Kiro | **NOS-P2-03 Upgrade Skema GTK + Gtk_standards_service:** Buat `Gtk_schema.php` dengan 3 metode idempoten: `applyGtkColumnsWithPdo` (tambah 9 kolom EMIS/Dapodik ke `master_guru` — nik, gelar_depan, gelar_belakang, status_kepegawaian, bidang_studi_sertifikasi, no_sk_terakhir, tmt_sk, tanggal_lahir, pendidikan_terakhir), `applyNsmColumnWithPdo` (tambah `nsm VARCHAR(12)` ke `setting`), `applySdmPegawaiProfilColumnsWithPdo` (tidak di-register sbg step). Buat `Gtk_standards_service.php` dengan `mapToEmisPtk`, `mapToDapodikPtk`, `validateNsm`, `validateNuptk`, `sanitizeIdentifier` (filter TMP* per ADR-014). Daftarkan 2 step di `Tenant_migration_runner`: `20261209_gtk_master_guru_columns`, `20261209_gtk_setting_nsm`. Tambah `tests/test_gtk_standards_service.php` (36 assertion pure-CLI). Tambah suite ke `verify_nos.sh` (13 suite total). | `bash scripts/verify_nos.sh` EXIT 0 (13 suite, 311+ assertion) |
 | `2026-12-09` | Kiro | **NOS-P2-07 Drift Dokumentasi + Exception Handler:** Hapus semua klaim `WHERE school_id = ?` yang salah dari `PHASE1_INTEGRATION_IMPLEMENTATION.md` — ganti dengan penjelasan arsitektur DB-per-Tenant yang benar (NOS_TENANT_DB, Saas_bootstrap.php). Tambah `handleException()` ke `Api_v1_controller_trait.php`: duck-types domain exceptions via `httpStatus()+errorCode()`, log 500 via `log_message()`, tidak mengubah signature `sendSuccess`/`sendError`. Buat `tests/test_step08_exception_handler_trait.php` (15 assertion pure-CLI). Daftarkan suite ke `verify_nos.sh` (14 suite total). | `bash scripts/verify_nos.sh` EXIT 0 (14 suite, 326+ assertion) |
+| `2026-12-09` | Kiro (wf-coder STEP-10) | **NOS-P3-01 Preset Modul Good/Better/Best + NOS-P3-02 Yayasan Executive Rollup:** A) `Saas_backoffice_service`: tambah `getModulePresets()` (3 tier dari `schoolModuleCatalog()` tanpa hardcode harga), `applyModulePreset()` (merge preset ke existing flags, tidak sentuh kolom harga). `Api_v1_saasowner`: endpoint `modulePresets`, `applyModulePreset`. Routes: `GET module-presets`, `POST packages/{id}/apply-preset`. Frontend: `ModulePresetSelector` dengan `ConfirmDialog`, warning harga tidak berubah, min-h-44px ARIA, di atas `ModuleFlagsEditor`. B) `Saas_backoffice_service`: `ensureYayasanGroupSchema()` (schema v15: kolom `yayasan_id` + tabel `saas_yayasan_groups`), `listYayasanGroups()`, `upsertYayasanGroup()`, `assignTenantToYayasan()`, `getYayasanRollup()` (query unit per unit via PDO terpisah, unreachable→skip). `Api_v1_saasowner`: 4 endpoint yayasan, all owner-only. Routes 4 route. Frontend: tab `YayasanRollupPanel` (owner-only), daftar grup, assign dropdown dengan ConfirmDialog, rollup table dengan unreachable badge, aggregate tfoot. 2 test file baru: `test_saas_module_presets.php` (15 assertion), `test_saas_yayasan_rollup.php` (14 assertion). `verify_nos.sh` diperluas ke 16 suite. | `bash scripts/verify_nos.sh` EXIT 0 (16 suite, 355+ assertion, tsc clean, vite build PASS, 0 lint errors) |
 
 ## 6. Dokumen Referensi Wajib Sebelum Mengerjakan Apapun
 
