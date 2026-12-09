@@ -48,9 +48,12 @@ class Api_v1_saas_public extends CI_Controller
     public function landing()
     {
         $this->respond(function () {
-            $landing=$this->saas_public_service->landing();
-            $landing['packages']=$this->saas_backoffice_service->listPackages(true);
-            return$landing;
+            $promo = (string)$this->input->get('promo', true);
+            $landing = $this->saas_public_service->landing($promo);
+            $catalog = $this->saas_backoffice_service->publicCatalog($promo);
+            $landing['packages'] = $catalog['packages'];
+            $landing['applied_promo'] = $catalog['applied_promo'];
+            return $landing;
         }, 'Landing SaaS NOS.');
     }
 

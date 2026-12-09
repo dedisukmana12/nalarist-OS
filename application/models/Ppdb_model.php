@@ -79,7 +79,7 @@ class Ppdb_model extends CI_Model
             `id_siswa_migrasi` INT(11) NULL,
             `id_kelas_diterima` INT(11) NULL,
             `migrated_at` DATETIME NULL,
-            `auth_pin` VARCHAR(10) NOT NULL,
+            `auth_pin` VARCHAR(255) NOT NULL,
             `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             INDEX idx_gelombang (gelombang_id),
             INDEX idx_jalur (jalur_id),

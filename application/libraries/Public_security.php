@@ -269,11 +269,18 @@ class Public_security
         }
 
         // Legacy non-tenant-prefixed uploads/ppdb/* compatibility (never allow cross-tenant uploads/ppdb/tenants/<other>)
-        if (strpos($relative, 'uploads/ppdb/tenants/') !== 0) {
-            $legacyPpdbRoot = realpath($root . 'uploads/ppdb');
-            if ($legacyPpdbRoot !== false && strpos($absolute, $legacyPpdbRoot . DIRECTORY_SEPARATOR) === 0) {
-                return $absolute;
+        $legacyPpdbRoot = realpath($root . 'uploads/ppdb');
+        if ($legacyPpdbRoot !== false && strpos($absolute, $legacyPpdbRoot . DIRECTORY_SEPARATOR) === 0) {
+            $legacyTenantsDir = $legacyPpdbRoot . DIRECTORY_SEPARATOR . 'tenants';
+            $legacyTenantsReal = realpath($legacyTenantsDir);
+            if (
+                $absolute === $legacyTenantsDir
+                || strpos($absolute, $legacyTenantsDir . DIRECTORY_SEPARATOR) === 0
+                || ($legacyTenantsReal !== false && ($absolute === $legacyTenantsReal || strpos($absolute, $legacyTenantsReal . DIRECTORY_SEPARATOR) === 0))
+            ) {
+                throw new Public_exception('Akses berkas ditolak.', 403, 'FORBIDDEN');
             }
+            return $absolute;
         }
 
         throw new Public_exception('Akses berkas ditolak.', 403, 'FORBIDDEN');

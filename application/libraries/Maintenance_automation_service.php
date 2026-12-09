@@ -270,7 +270,12 @@ class Maintenance_automation_service
     }
     public function invalidateDomain(string$domain):bool
     {
-        $domain=strtolower(preg_replace('/[^a-z0-9.-]/','',$domain));$file=$this->cacheDir.'/'.hash('sha256',$domain).'.json';if(is_file($file))@unlink($file);return true;
+        $domain=strtolower(preg_replace('/[^a-z0-9.-]/','',$domain));
+        $hashFile=hash('sha256',$domain).'.json';
+        foreach([$this->cacheDir.'/'.$hashFile,FCPATH.'application/cache/domains/'.$hashFile]as$file){
+            if(is_file($file))@unlink($file);
+        }
+        return true;
     }
     public function dbclearRequest($actor,int$tenantId):array
     {

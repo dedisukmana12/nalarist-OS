@@ -64,6 +64,7 @@ class Landing extends CI_Controller
             'kabupaten_kota'  => "VARCHAR(120) NULL AFTER `rentang_siswa`",
             'jabatan'         => "VARCHAR(80) NULL AFTER `nama_pic`",
             'kebutuhan_utama' => "VARCHAR(120) NULL AFTER `no_wa`",
+            'promo_code'      => "VARCHAR(60) NULL AFTER `paket_minat`",
         ];
         foreach ($cols as $col => $ddl) {
             if (!$this->master->field_exists($col, 'saas_leads')) {
@@ -82,14 +83,24 @@ class Landing extends CI_Controller
 
     public function index()
     {
-        $packages = $this->master ? $this->master->order_by('id', 'ASC')->get('saas_packages')->result() : [];
-        $ref      = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$this->input->get('ref', true));
+        $promo = strtoupper((string)preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$this->input->get('promo', true)));
+        $ref   = preg_replace('/[^a-zA-Z0-9_\-]/', '', (string)$this->input->get('ref', true));
+        $packages = [];
+        $appliedPromo = null;
+        if ($this->master) {
+            $this->load->library('Saas_backoffice_service', null, 'saas_backoffice_service');
+            $catalog = $this->saas_backoffice_service->publicCatalog($promo !== '' ? $promo : null);
+            $packages = $catalog['packages'] ?? [];
+            $appliedPromo = $catalog['applied_promo'] ?? null;
+        }
 
         $this->load->view('saas/landing', [
-            'packages' => $packages,
-            'ref'      => $ref ?: 'landing_page',
-            'flash'    => $this->session->flashdata('landing_flash'),
-            'flash_ok' => (bool)$this->session->flashdata('landing_flash_ok'),
+            'packages'      => $packages,
+            'applied_promo' => $appliedPromo,
+            'promo_code'    => $promo,
+            'ref'           => $ref ?: 'landing_page',
+            'flash'         => $this->session->flashdata('landing_flash'),
+            'flash_ok'      => (bool)$this->session->flashdata('landing_flash_ok'),
         ]);
     }
 
@@ -140,7 +151,8 @@ class Landing extends CI_Controller
 
         $savedId = 0;
         if ($this->master) {
-            $ok = $this->master->insert('saas_leads', [
+            $promoCode = strtoupper((string)preg_replace('/[^a-zA-Z0-9_-]/', '', (string)$this->input->post('promo_code', true)));
+            $leadRow = [
                 'nama_sekolah'        => $sekolah,
                 'jenjang'             => $jenjang,
                 'jumlah_siswa'        => $estSiswa,
@@ -153,7 +165,11 @@ class Landing extends CI_Controller
                 'paket_minat'         => $paket,
                 'butuh_custom_domain' => !empty($this->input->post('butuh_custom_domain')) ? 1 : 0,
                 'sumber_lead'         => $ref,
-            ]);
+            ];
+            if ($promoCode !== '' && $this->master->field_exists('promo_code', 'saas_leads')) {
+                $leadRow['promo_code'] = mb_substr($promoCode, 0, 60);
+            }
+            $ok = $this->master->insert('saas_leads', $leadRow);
             if ($ok) {
                 $savedId = (int)$this->master->insert_id();
             }

@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Bot, CheckCircle2, CreditCard, GraduationCap, MonitorCheck, ShieldCheck, Smartphone, Sparkles, Users, Landmark, BookOpenCheck, ClipboardList } from 'lucide-react'
 import { publicApiFetch } from '../../lib/api-client'
-import { Badge, Button, Card, EmptyState, Skeleton } from '../../components/ui/ui'
+import { Badge, Button, Card, EmptyState, Input, Skeleton } from '../../components/ui/ui'
 import { formatRupiah } from './PublicUi'
 import SaasLeadForm from './SaasLeadForm'
 import type { SaasLanding } from './types'
@@ -58,21 +58,63 @@ function humanizeFeature(feature: string): string {
 }
 
 interface LandingPackage extends SaasLeadPackage {
-  tagline?:string|null;target_segment?:string|null;description?:string|null;price_monthly:number;price_annual:number
-  setup_fee:number;max_siswa:number;ai_quota_monthly:number;include_custom_domain:boolean|number
+  tagline?:string|null;target_segment?:string|null;description?:string|null
+  price_monthly:number;price_annual:number;setup_fee:number
+  base_price_monthly?:number;base_price_annual?:number;base_setup_fee?:number
+  effective_price_monthly?:number;effective_price_annual?:number;effective_setup_fee?:number
+  is_promo_active?:boolean;is_special_package?:boolean;promo_label?:string|null;promo_end_at?:string|null
+  discount_percent_monthly?:number;discount_percent_annual?:number
+  max_siswa:number;ai_quota_monthly:number;include_custom_domain:boolean|number
   include_exambrowser:boolean|number;features:string[];badge_text?:string|null;is_highlighted:boolean|number
 }
-type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[];urls?:{platform_url?:string;demo_url?:string;demo_host?:string;platform_hosts?:string[]}}
+interface AppliedPromo { code: string; valid: boolean; matched_count: number }
+type LandingResponse=Omit<SaasLanding,'packages'>&{packages:LandingPackage[];applied_promo?:AppliedPromo|null;urls?:{platform_url?:string;demo_url?:string;demo_host?:string;platform_hosts?:string[]}}
 
 const ENV_DEMO_URL = String(import.meta.env.VITE_DEMO_URL || '').trim()
+
+function readInitialPromoCode(): string {
+  if (typeof window === 'undefined') return ''
+  try {
+    const raw = new URLSearchParams(window.location.search).get('promo') ?? ''
+    return raw.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60).toUpperCase()
+  } catch {
+    return ''
+  }
+}
+
+function formatPromoDate(value?: string | null): string {
+  if (!value) return ''
+  const parsed = new Date(value.replace(' ', 'T'))
+  if (Number.isNaN(parsed.getTime())) return value
+  return new Intl.DateTimeFormat('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).format(parsed)
+}
 
 export default function SaasLandingPage() {
 
   const [legal, setLegal] = useState<'privacy' | 'terms' | 'portability' | null>(null)
   const [previewRole, setPreviewRole] = useState(rolePreviews[0].id)
   const [annualPricing, setAnnualPricing] = useState(false)
-  const { data, isLoading, error } = useQuery({ queryKey: ['public-saas-landing'], queryFn: async () => (await publicApiFetch<LandingResponse>('/public/saas/landing')).data })
+  const [promoInput, setPromoInput] = useState<string>(() => readInitialPromoCode())
+  const [appliedPromo, setAppliedPromo] = useState<string>(() => readInitialPromoCode())
+  const [selectedPackageCode, setSelectedPackageCode] = useState<string>('')
+  const { data, isLoading, error } = useQuery({
+    queryKey: ['public-saas-landing', appliedPromo],
+    queryFn: async () => (await publicApiFetch<LandingResponse>(`/public/saas/landing${appliedPromo ? `?promo=${encodeURIComponent(appliedPromo)}` : ''}`)).data,
+  })
   const DEMO_AUTH_URL = ENV_DEMO_URL || data?.urls?.demo_url || (typeof window !== 'undefined' ? `${window.location.origin}/auth` : '/auth')
+  function applyPromoCode(rawCode: string) {
+    const normalized = rawCode.trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60).toUpperCase()
+    setPromoInput(normalized)
+    setAppliedPromo(normalized)
+    if (typeof window !== 'undefined') {
+      try {
+        const url = new URL(window.location.href)
+        if (normalized) url.searchParams.set('promo', normalized)
+        else url.searchParams.delete('promo')
+        window.history.replaceState({}, '', url.toString())
+      } catch { /* ignore history errors */ }
+    }
+  }
   useEffect(() => {
     document.title = 'Nalarist OS — Aplikasi Manajemen Sekolah & Madrasah Terpadu'
     const description = 'Kelola akademik, presensi, CBT, rapor, keuangan SPP, dan asisten AI guru dalam satu sistem. Harga transparan, patuh UU PDP. Jadwalkan demo gratis.'
@@ -222,47 +264,107 @@ export default function SaasLandingPage() {
           </section>
 
           <section id="harga" className="scroll-mt-24">
+            {(() => {
+              const maxAnnualSavePct = data.packages.reduce((best, pkg) => {
+                const mo = Number(pkg.price_monthly || 0)
+                const yr = Number(pkg.price_annual || 0)
+                if (mo > 0 && yr > 0 && mo * 12 > yr) {
+                  const pct = Math.round(((mo * 12 - yr) / (mo * 12)) * 100)
+                  return Math.max(best, pct)
+                }
+                return best
+              }, 0)
+              const gridColsClass = data.packages.length <= 1
+                ? 'max-w-md mx-auto grid-cols-1'
+                : data.packages.length === 2
+                  ? 'max-w-4xl mx-auto sm:grid-cols-2'
+                  : data.packages.length === 3
+                    ? 'sm:grid-cols-2 lg:grid-cols-3'
+                    : 'sm:grid-cols-2 xl:grid-cols-4'
+              return <>
             <div className="text-center">
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan</p>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-teal-nos">Paket Transparan &amp; Dinamis</p>
               <h2 className="mt-2 text-3xl font-black">Sesuaikan dengan skala sekolah Anda.</h2>
-              <p className="mt-2 text-sm text-slate-300">Pilih kapasitas siswa yang sesuai. Biaya langganan &amp; implementasi transparan, dapat ditingkatkan kapan saja.</p>
+              <p className="mt-2 text-sm text-slate-300">Pilih kapasitas siswa yang sesuai. Harga paket, promo aktif, dan penawaran khusus mengikuti katalog terbaru.</p>
             </div>
-            <div className="mt-5 flex justify-center">
+            <div className="mt-5 flex flex-col items-center gap-3">
               <div className="inline-flex rounded-xl border border-slate-700 bg-slate-900 p-1" role="group" aria-label="Periode harga">
                 <button type="button" onClick={()=>setAnnualPricing(false)} aria-pressed={!annualPricing} className={`rounded-lg px-4 py-2 text-sm font-bold ${!annualPricing?'bg-teal-nos text-white':'text-slate-300'}`}>Bulanan</button>
-                <button type="button" onClick={()=>setAnnualPricing(true)} aria-pressed={annualPricing} className={`rounded-lg px-4 py-2 text-sm font-bold ${annualPricing?'bg-teal-nos text-white':'text-slate-300'}`}>Tahunan (Hemat 2 Bulan)</button>
+                <button type="button" onClick={()=>setAnnualPricing(true)} aria-pressed={annualPricing} className={`rounded-lg px-4 py-2 text-sm font-bold ${annualPricing?'bg-teal-nos text-white':'text-slate-300'}`}>Tahunan{maxAnnualSavePct>0?` (Hemat hingga ${maxAnnualSavePct}%)`:''}</button>
               </div>
+              <form
+                onSubmit={event => { event.preventDefault(); applyPromoCode(promoInput) }}
+                className="flex w-full max-w-md flex-wrap items-center justify-center gap-2"
+              >
+                <Input
+                  value={promoInput}
+                  onChange={event => setPromoInput(event.target.value.toUpperCase())}
+                  placeholder="Punya kode promo / harga spesial?"
+                  aria-label="Kode promo atau harga spesial"
+                  className="flex-1 border-slate-700 bg-slate-900 text-xs uppercase text-white placeholder:normal-case placeholder:text-slate-400"
+                />
+                <Button type="submit" size="sm" variant="outline" className="border-teal-500/50 text-teal-300 hover:bg-teal-950/50">Terapkan</Button>
+                {appliedPromo && (
+                  <Button type="button" size="sm" variant="outline" className="border-slate-600 text-slate-300 hover:bg-slate-800" onClick={() => applyPromoCode('')}>Reset</Button>
+                )}
+              </form>
+              {data.applied_promo && (
+                <div role="status" className={`rounded-xl border px-4 py-2 text-xs font-semibold ${data.applied_promo.valid ? 'border-emerald-500/40 bg-emerald-950/50 text-emerald-200' : 'border-amber-500/40 bg-amber-950/50 text-amber-200'}`}>
+                  {data.applied_promo.valid
+                    ? `Kode promo ${data.applied_promo.code} aktif! Harga promo / spesial telah diterapkan.`
+                    : `Kode promo ${data.applied_promo.code} tidak ditemukan atau masa berlakunya sudah berakhir.`}
+                </div>
+              )}
             </div>
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
+            <div className={`mt-8 grid gap-5 ${gridColsClass}`}>
               {data.packages.map((item, index) => {
                 const hasHighlightedPackage=data.packages.some(packageItem=>packageFlag(packageItem.is_highlighted))
-                const highlighted=packageFlag(item.is_highlighted)||(!hasHighlightedPackage&&index===Math.floor(data.packages.length/2))
+                const highlighted=packageFlag(item.is_highlighted)||(!hasHighlightedPackage&&data.packages.length>=3&&index===Math.floor(data.packages.length/2))
                 const maxStudents=Number(item.max_siswa)
                 const capacity=maxStudents===0?'Tanpa batas siswa':`${maxStudents.toLocaleString('id-ID')} siswa`
                 const features=Array.isArray(item.features)?item.features:[]
-                return <Card key={item.package_code||item.code||String(item.id)} className={`relative flex h-full flex-col justify-between border-slate-800 bg-slate-900/70 p-6 text-white ${highlighted?'border-teal-nos shadow-lg shadow-teal-nos/10':''}`}>
+                const activePrice=annualPricing?Number(item.price_annual):Number(item.price_monthly)
+                const basePrice=annualPricing?Number(item.base_price_annual??item.price_annual):Number(item.base_price_monthly??item.price_monthly)
+                const hasDiscount=basePrice>activePrice
+                const discountPct=annualPricing?Number(item.discount_percent_annual??0):Number(item.discount_percent_monthly??0)
+                const activeSetup=Number(item.setup_fee??0)
+                const baseSetup=Number(item.base_setup_fee??activeSetup)
+                const hasSetupDiscount=baseSetup>activeSetup
+                const cardBadge=item.is_promo_active?(item.promo_label||(item.is_special_package?'Harga Spesial':'Harga Promo')):(item.badge_text||(highlighted?'Paling Diminati':null))
+                const pkgCode=item.package_code||item.code||item.kode||String(item.id)
+                return <Card key={pkgCode} className={`relative flex h-full flex-col justify-between border-slate-800 bg-slate-900/70 p-6 text-white ${(highlighted||item.is_promo_active)?'border-teal-nos shadow-lg shadow-teal-nos/10':''}`}>
                   <div>
-                    {(item.badge_text||highlighted)&&<Badge tone={highlighted?'success':'info'} className="absolute right-4 top-4">{item.badge_text||'Paling Diminati'}</Badge>}
-                    <p className="pr-24 text-xs font-bold uppercase tracking-wide text-teal-nos">{item.target_segment||capacity}</p>
+                    {cardBadge&&<Badge tone={item.is_promo_active?'warning':highlighted?'success':'info'} className="absolute right-4 top-4">{cardBadge}</Badge>}
+                    <p className="pr-24 text-xs font-bold uppercase tracking-wide text-teal-nos">{item.is_special_package?'Penawaran Khusus • ':''}{item.target_segment||capacity}</p>
                     <h3 className="mt-2 text-xl font-black text-white">{item.package_name||item.name||item.nama}</h3>
                     {(item.tagline||item.target_segment)&&<p className="mt-1 text-sm text-slate-300">{item.tagline||item.target_segment}</p>}
-                    <p className="mt-4 text-2xl font-black text-white">{formatRupiah(annualPricing?item.price_annual:item.price_monthly)}<span className="text-xs font-semibold text-slate-300"> / {annualPricing?'tahun':'bulan'}</span></p>
-                    <div className="mt-3 space-y-1 text-xs leading-5 text-slate-300"><p>Biaya setup: {formatRupiah(item.setup_fee)}</p><p>Kapasitas: {capacity}</p><p>{Number(item.ai_quota_monthly).toLocaleString('id-ID')} kredit AI / bulan (setara ±{Number(item.ai_quota_monthly).toLocaleString('id-ID')} pembuatan modul ajar / paket soal)</p></div>
+                    <div className="mt-4">
+                      {hasDiscount&&<div className="mb-1 flex flex-wrap items-center gap-2"><span className="text-sm font-semibold text-slate-400 line-through">{formatRupiah(basePrice)}</span>{discountPct>0&&<span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-300">Hemat {discountPct}%</span>}</div>}
+                      <p className="text-2xl font-black text-white">{formatRupiah(activePrice)}<span className="text-xs font-semibold text-slate-300"> / {annualPricing?'tahun':'bulan'}</span></p>
+                      {item.is_promo_active&&item.promo_end_at&&<p className="mt-1 text-[11px] font-semibold text-amber-300">Promo berlaku s.d. {formatPromoDate(item.promo_end_at)}</p>}
+                    </div>
+                    <div className="mt-3 space-y-1 text-xs leading-5 text-slate-300">
+                      <p>Biaya setup: {hasSetupDiscount&&<span className="mr-1.5 text-slate-400 line-through">{formatRupiah(baseSetup)}</span>}<strong className="text-white">{activeSetup<=0?'Gratis (Rp 0)':formatRupiah(activeSetup)}</strong></p>
+                      <p>Kapasitas: {capacity}</p>
+                      <p>{Number(item.ai_quota_monthly).toLocaleString('id-ID')} kredit AI / bulan (setara ±{Number(item.ai_quota_monthly).toLocaleString('id-ID')} pembuatan modul ajar / paket soal)</p>
+                    </div>
                     <ul className="mt-4 space-y-2 text-sm text-slate-200">
                       {packageFlag(item.include_custom_domain)&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>Domain Sekolah Sendiri (Custom Domain)</li>}
                       {packageFlag(item.include_exambrowser)&&<li className="flex items-center gap-2"><CheckCircle2 size={14} className="shrink-0 text-teal-nos"/>ExamBrowser</li>}
                       {features.map((feature,featureIndex)=><li key={`${featureIndex}-${feature}`} className="flex items-start gap-2"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-teal-nos"/><span>{humanizeFeature(feature)}</span></li>)}
                     </ul>
                   </div>
-                  <a href="#demo-form" className="mt-6 block"><Button variant={highlighted?'primary':'outline'} className={`w-full ${highlighted?'':'border-white/25 text-white hover:bg-white/10'}`}>Pilih Paket</Button></a>
+                  <a href="#demo-form" className="mt-6 block" onClick={() => setSelectedPackageCode(pkgCode)}><Button variant={(highlighted||item.is_promo_active)?'primary':'outline'} className={`w-full ${(highlighted||item.is_promo_active)?'':'border-white/25 text-white hover:bg-white/10'}`}>Pilih Paket</Button></a>
                 </Card>
               })}
-              {data.packages.length===3&&<Card className="flex h-full flex-col justify-between border-teal-700/60 bg-gradient-to-br from-teal-950/70 to-slate-900 p-6 text-white"><div><Badge tone="info">Untuk Organisasi</Badge><p className="mt-4 text-xs font-bold uppercase tracking-wide text-teal-300">Layanan konsultasi</p><h3 className="mt-2 text-xl font-black">Yayasan / Multi-Unit (&gt;600 Siswa)</h3><p className="mt-2 text-sm leading-6 text-slate-200">Rancang pengelolaan beberapa unit sekolah bersama tim implementasi Nalarist OS.</p><ul className="mt-4 space-y-2 text-sm text-slate-200"><li>• Konsultasi kapasitas lintas unit</li><li>• Pemetaan kebutuhan dan implementasi</li><li>• Penawaran sesuai struktur yayasan</li></ul></div><a href="#demo-form" className="mt-6 block"><Button className="w-full">Konsultasi Paket Yayasan</Button></a></Card>}
-              {data.packages.length===0&&<div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-sm text-slate-300 sm:col-span-2 xl:col-span-4">Belum ada paket aktif untuk ditampilkan.</div>}
+              {data.packages.length===0&&<div className="rounded-2xl border border-slate-800 bg-slate-900/60 p-6 text-center text-sm text-slate-300 sm:col-span-2 xl:col-span-4">Belum ada paket aktif untuk ditampilkan. Hubungi tim kami melalui formulir di bawah untuk penawaran terbaru.</div>}
             </div>
-            <div className="mt-5 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm leading-6 text-slate-200">
-              <p>Nama, fitur, kapasitas, kuota AI, dan harga paket sekolah di atas mengikuti katalog aktif. Hubungi kami untuk penawaran yayasan dan kebutuhan multi-unit.</p>
+            <div className="mt-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-900/60 p-5 text-sm leading-6 text-slate-200">
+              <p>Nama, fitur, kapasitas, kuota AI, promo, dan harga paket sekolah di atas mengikuti katalog aktif secara dinamis. Hubungi kami untuk penawaran yayasan, multi-unit, atau harga khusus lembaga.</p>
+              <a href="#demo-form" onClick={() => setSelectedPackageCode('yayasan_multi_unit')} className="shrink-0"><Button size="sm" variant="outline" className="border-teal-500/50 text-teal-300 hover:bg-teal-950/40">Konsultasi Yayasan / Multi-Unit</Button></a>
             </div>
+              </>
+            })()}
           </section>
 
           <section id="implementasi" className="scroll-mt-28 grid gap-5 lg:grid-cols-[1fr_420px]">
@@ -285,7 +387,7 @@ export default function SaasLandingPage() {
                 ))}
               </div>
             </div>
-            <SaasLeadForm packages={data.packages} />
+            <SaasLeadForm packages={data.packages} selectedPackageCode={selectedPackageCode} appliedPromoCode={data.applied_promo?.valid ? data.applied_promo.code : ''} />
           </section>
 
           <section id="faq" className="scroll-mt-28">

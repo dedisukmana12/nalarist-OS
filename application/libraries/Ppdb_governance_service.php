@@ -786,6 +786,14 @@ class Ppdb_governance_service
         }
 
         $actorUser = $options['actor_user'] ?? $db->get_where('users', ['id' => $actorUserId])->row();
+        if (!$actorUser) {
+            return [
+                'ok' => false,
+                'http' => 403,
+                'code' => 'FORBIDDEN',
+                'message' => 'Aktor tidak teridentifikasi untuk verifikasi izin promosi.',
+            ];
+        }
         $authTp = (int)($options['id_tp'] ?? $classState[$orderedClassIds[0]]['id_tp']);
         $capRule = $this->rombelCapacityRule();
         $maxCap = (int)$capRule['max_capacity'];
@@ -795,7 +803,7 @@ class Ppdb_governance_service
             $pid = (int)$a->id;
 
             // Per-wave RBAC verification for each applicant
-            if ($actorUser && !$this->ci->ppdb_auth->can($actorUser, 'ppdb.matriculation.execute', $authTp, (int)$a->gelombang_id)) {
+            if (!$actorUser || !$this->ci->ppdb_auth->can($actorUser, 'ppdb.matriculation.execute', $authTp, (int)$a->gelombang_id)) {
                 $failed[] = [
                     'peserta_id' => $pid,
                     'nama_lengkap' => (string)$a->nama_lengkap,

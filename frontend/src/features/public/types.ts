@@ -328,6 +328,7 @@ export const LeadSchema = z.object({
   kebutuhan_utama: z.string().optional(),
   catatan: z.string().optional(),
   paket_minat: z.string().optional(),
+  promo_code: z.string().max(60).optional(),
   butuh_custom_domain: z.boolean().optional(),
   ref: z.string().optional(),
 })

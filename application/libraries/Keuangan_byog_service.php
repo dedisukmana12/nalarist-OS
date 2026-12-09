@@ -239,7 +239,7 @@ class Keuangan_byog_service
                 'customerVaName' => mb_substr((string)($ctx['child']->nama ?? 'Siswa'), 0, 50),
                 'email' => (string)($ctx['user']->email ?? 'ortu@nalarist.local'),
                 'phoneNumber' => (string)($ctx['user']->phone ?? '08123456789'),
-                'callbackUrl' => function_exists('base_url') ? base_url('api/v1/public/payment/webhook/duitku') : '',
+                'callbackUrl' => function_exists('base_url') ? base_url('api/v1/public/payment-webhook/duitku') : '',
                 'returnUrl' => function_exists('base_url') ? base_url('orangtua') : '',
                 'signature' => $signature,
                 'expiryPeriod' => 1440,

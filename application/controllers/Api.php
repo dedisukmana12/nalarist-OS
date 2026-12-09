@@ -48,7 +48,11 @@ class Api extends CI_Controller
         }
 
         list($payloadB64, $signature) = explode('.', $token, 2);
-        $expectedSignature = hash_hmac('sha256', $payloadB64, $this->config->item('encryption_key') ?: 'nos_secret');
+        $secret = trim((string)$this->config->item('encryption_key'));
+        if ($secret === '') {
+            return null;
+        }
+        $expectedSignature = hash_hmac('sha256', $payloadB64, $secret);
 
         if (!hash_equals($expectedSignature, $signature)) {
             return null;
@@ -198,7 +202,15 @@ class Api extends CI_Controller
                 'time' => $issuedAt,
                 'exp' => $issuedAt + (86400 * 30),
             ]));
-            $tokenSignature = hash_hmac('sha256', $tokenPayload, $this->config->item('encryption_key') ?: 'nos_secret');
+            $secret = trim((string)$this->config->item('encryption_key'));
+            if ($secret === '') {
+                return $this->jsonResponse([
+                    'status'  => false,
+                    'code'    => 503,
+                    'message' => 'Konfigurasi keamanan token aplikasi belum tersedia.'
+                ], 503);
+            }
+            $tokenSignature = hash_hmac('sha256', $tokenPayload, $secret);
             $authToken = $tokenPayload . '.' . $tokenSignature;
 
             $profileData = [

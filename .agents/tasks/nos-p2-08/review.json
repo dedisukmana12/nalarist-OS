@@ -1,0 +1,20 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B-01",
+      "severity": "blocker",
+      "title": "auth.logout audit event not implemented",
+      "requirement": "Audit_logger deve registrar eventos Auth (login, logout, failed login, password reset)",
+      "locations": [
+        "application/controllers/Auth.php:137-144 — logout() calls ion_auth->logout() with no audit emit",
+        "application/controllers/Api_v1.php:34-35 — enforceImpersonationExpiry() calls ion_auth->logout() with no audit emit",
+        "application/controllers/Appspa.php:20-21 — calls ion_auth->logout() with no audit emit",
+        "application/controllers/Api_v1_public.php:157 — calls ion_auth->logout() with no audit emit"
+      ],
+      "consequence": "Logout events are absent from audit_logs; the Auth event coverage required by the task spec is incomplete.",
+      "correction": "Emit auth.logout in Auth.php::logout() before ion_auth->logout() destroys the session (load Audit_logger and pass the user ID). Expose an Auth_service::logoutAudit(int $userId) helper so the other three logout sites can emit the same event. Add a CLI test assertion for the auth.logout string in Auth_service or Auth.php."
+    }
+  ],
+  "reviewDoc": "/var/www/nos/.agents/tasks/nos-p2-08/review.md"
+}

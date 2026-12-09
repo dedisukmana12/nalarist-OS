@@ -1,190 +1,36 @@
-# NOS Deployment Checklist Steering
+# NOS Deployment Checklist Steering (Synced 2026-12-09)
 
-Panduan untuk memastikan semua deployment steps completed dengan benar.
+> **Catatan:** Item operasional server (DNS, SSL, restart service, migrasi produksi) termasuk antrean `OPS / FOUNDER-GATED` di `docs/EXECUTION_STATE.md` dan hanya dijalankan dengan otorisasi eksplisit Founder.
 
-## Pre-Deployment Verification
+## 1. Pre-Deployment Verification Gate (1 Perintah)
+- [ ] Jalankan `bash /var/www/nos/scripts/verify_nos.sh` — harus lulus **EXIT 0**:
+  - PHP syntax lint bersih pada `application/`, `tests/`, `scripts/`
+  - `node --check wa_bridge/server.js` bersih
+  - Zero literal domain sementara di kode/template/steering
+  - Seluruh 10 suite pure-CLI unit & regression test lulus `0 failed` (253+ assertions)
+  - `npm --prefix frontend run build` (`tsc --noEmit && vite build`) lulus & bundle `app/` sinkron
+- [ ] Permission direktori `app/`: `644` untuk file, `755` untuk direktori.
 
-### Code Quality
-- [ ] `npm run typecheck` — TypeScript without errors
-- [ ] `php -l application/config/routes.php` — PHP syntax OK
-- [ ] `php -l application/controllers/Appspa.php` — PHP syntax OK
-- [ ] Git log clear and meaningful commits
+## 2. Environment & Domain Cutover (`.env` — Zero Hardcode)
+- [ ] Pastikan seluruh secret di `.env` terisi unik (non-default): `NOS_APP_ENCRYPTION_KEY`, `NOS_PDP_ENCRYPTION_KEY`, `NOS_IMPERSONATION_HMAC_SECRET`, `NOS_WA_BRIDGE_SECRET`.
+- [ ] Konfigurasikan variabel domain komersial di `.env`: `NOS_PLATFORM_URL`, `NOS_SAAS_BASE_DOMAIN`, `NOS_LANDING_DOMAIN`, `NOS_PLATFORM_HOSTS`, `NOS_OWNER_DOMAIN`, `NOS_DEMO_URL`, `NOS_DEMO_HOST`.
+- [ ] Aktifkan `NOS_TENANT_WILDCARD_READY=true` hanya setelah wildcard DNS & sertifikat TLS wildcard terverifikasi.
 
-### Build & Assets
-- [ ] `npm run build` — Production build successful
-- [ ] `app/assets/` directory has 100+ JS chunks
-- [ ] Main bundle size < 500KB (after gzip ~130KB)
-- [ ] CSS bundle generated
-- [ ] File permissions: `644` for files, `755` for directories
+## 3. Database & Cron Rollout (Otorisasi Founder)
+- [ ] Backup seluruh database (`scripts/backup_all_tenants.sh`) dan uji restore sebelum migrasi.
+- [ ] Jalankan migrasi idempoten seluruh tenant (`php scripts/migrate_all_tenants.php`).
+- [ ] Pastikan migrasi `saas_packages` (termasuk kolom promo & `is_public`) berjalan bersih di `nos_saas_master`.
+- [ ] Jadwalkan `php /var/www/nos/scripts/run_saas_billing_cron.php` di system crontab (uji dulu dengan `--dry-run`).
+- [ ] Isi kredensial merchant Midtrans/Duitku sekolah yang mengaktifkan BYOG SPP pada `keu_byog_config`.
 
-### Testing
-- [ ] Domain routing test: `GET / on nalarist-os.duckdns.org` → 302 to landing
-- [ ] SaaS Owner access: `GET /app/saasowner` on `owner.nalarist-os.duckdns.org` → 200 (login required for APIs)
-- [ ] Public routes: `GET /app/public/landing` → 200
-- [ ] School domain: `GET / on nos.mabojongjati.duckdns.org` → 200 (normal flow)
-- [ ] Unknown Host returns 404; tenant registry/database outage fails closed with 503
-- [ ] SaaS Owner API requests on non-owner domains return 404
-- [ ] Assets load: JavaScript bundles respond with 200 OK
-
-### Database
-- [ ] All tenants up to date with schema
-- [ ] Backups created before deployment
-- [ ] Multi-tenant isolation verified
-- [ ] No hardcoded school_id in queries
-- [ ] Tenant template clone verified, including all foreign keys and reference data
-
-### Infrastructure
-- [ ] Nginx config valid: `nginx -t` passes
-- [ ] SSL certificates valid (not expired)
-- [ ] Wildcard DNS and TLS cover the configured tenant base domain
-- [ ] Set `NOS_TENANT_WILDCARD_READY=true` only after DNS resolution, strict HTTPS certificate coverage, and automatic renewal have been verified
-- [ ] PHP-FPM running and responsive
-- [ ] Database connections working
-- [ ] Provisioning database account has only the required tenant-create privileges
-- [ ] File permissions correct on /app folder
-
-### Security & Finance Launch Gate
-- [ ] Move the framework encryption key to protected environment configuration and plan compatibility/rotation before changing it
-- [ ] Enforce and test MFA for every SaaS Owner account
-- [ ] Verify owner account recovery, inactive-account revocation, session expiry, and login throttling
-- [ ] Reconcile invoice, receipt, journal, commission, and balance-sheet flows before using reports as company books
-- [ ] Verify tax treatment with the company's accountant; do not use the current estimate as a filing calculation
-- [ ] Perform and restore-test backups; a successful backup job alone is insufficient
-
-## Deployment Steps
-
-### 1. Code Deployment
+## 4. Smoke Test Pasca-Deploy (Gunakan Variabel Domain dari `.env`)
 ```bash
-git pull origin main
-cd /var/www/nos
-npm run build                    # Build frontend
-php -l application/config/routes.php  # Verify PHP
+# Muat domain dari .env lalu uji endpoint publik, owner cockpit, dan aset SPA
+curl -sk -I -H "Host: ${NOS_LANDING_DOMAIN}" https://localhost/app/public/landing
+curl -sk -I -H "Host: ${NOS_OWNER_DOMAIN}" https://localhost/app/saasowner
+curl -sk -I -H "Host: ${NOS_DEMO_HOST}" https://localhost/auth
 ```
-
-### 2. Permission Fix
-```bash
-find /var/www/nos/app -type f -exec chmod 644 {} \;
-find /var/www/nos/app -type d -exec chmod 755 {} \;
-```
-
-### 3. Services Restart
-```bash
-sudo systemctl restart php8.1-fpm
-sudo systemctl restart nginx
-```
-
-### 4. Smoke Tests
-```bash
-# Landing page loads
-curl -k -H "Host: nalarist-os.duckdns.org" https://localhost/app/public/landing
-
-# SaaS owner shell loads; login and API must use owner host
-curl -k -H "Host: owner.nalarist-os.duckdns.org" https://localhost/app/saasowner
-
-# Assets load
-curl -k -H "Host: nalarist-os.duckdns.org" https://localhost/app/assets/index-*.js
-```
-
-### Tenant Provisioning Gate
-- [ ] Provision only a disposable test tenant in a non-production environment first
-- [ ] Confirm primary domain resolves and serves the new tenant database
-- [ ] Confirm cloned schema has the same foreign-key count as the template
-- [ ] Sign in with the generated admin credentials, then change the password
-- [ ] Confirm the tenant upload directory is writable by PHP-FPM
-- [ ] Confirm audit log entry and backup/restore procedure before provisioning customers
-- [ ] Do not retry a failed provision until its database and upload directory are checked
-- [ ] Share initial admin credentials only through a separate secure channel
-
-### 5. Monitoring
-```bash
-# Check error logs
-tail -f /var/log/nginx/error.log
-tail -f /var/log/php8.1-fpm.log
-
-# Monitor performance
-htop
-watch -n 1 'netstat -an | grep ESTABLISHED | wc -l'
-```
-
-## Rollback Procedures
-
-If deployment fails:
-
-```bash
-# Revert to previous commit
-git revert HEAD
-git push origin main
-
-# Rebuild assets
-npm run build
-
-# Fix permissions
-find /var/www/nos/app -type f -exec chmod 644 {} \;
-
-# Restart services
-sudo systemctl restart php8.1-fpm nginx
-```
-
-## Post-Deployment Verification
-
-- [ ] No 500 errors in Nginx error log
-- [ ] No PHP fatal errors
-- [ ] Landing page loads quickly (< 2s)
-- [ ] SaaS Cockpit login form renders
-- [ ] School domains still functional
-- [ ] Demo tenant accessible
-- [ ] Public APIs responding
-- [ ] Database connections stable
-
-## Monitoring Metrics
-
-Track these after deployment:
-
-- **Response times**: < 500ms for landing, < 1s for cockpit
-- **Error rate**: < 0.1% (aim for 0%)
-- **Asset load time**: CSS < 100ms, JS < 500ms
-- **Database connections**: < 10 active connections
-- **PHP-FPM pool**: < 80% memory usage
-
-## Incident Response
-
-If something breaks:
-
-1. **Check logs immediately**
-   ```bash
-   tail -100 /var/log/nginx/error.log
-   tail -100 /var/log/nginx/access.log
-   ```
-
-2. **Identify root cause**
-   - PHP error? Check PHP-FPM log
-   - Routing issue? Check routes.php
-   - Asset issue? Check permissions
-   - Database issue? Check tenant connection
-
-3. **Apply fix or rollback**
-   - For quick fixes: Deploy hotfix
-   - For complex issues: Rollback and investigate
-
-4. **Verify recovery**
-   - Run smoke tests again
-   - Monitor logs for 15 minutes
-   - Alert team if resolved
-
-## Success Criteria
-
-Deployment is successful when:
-
-✓ All 3 domains accessible and functional
-✓ No errors in logs (PHP, Nginx, MySQL)
-✓ Assets load in < 1 second
-✓ Auth isolation maintained (SaaS ≠ school)
-✓ Branding correct (no cross-contamination)
-✓ Database queries respect tenant isolation
-✓ Public routes accessible without login
-✓ Performance metrics within acceptable ranges
-
----
-
-**Last Updated**: 2026-12-01
-**Maintained by**: Nalarist OS DevOps Team
+- [ ] Unknown `Host` mengembalikan `404`; gangguan registry/DB tenant fail-closed `503`.
+- [ ] Endpoint legacy (`/install`, `/welcome`, `/api/siswa_*`) mengembalikan `410`.
+- [ ] Tidak ada error 500 pada `/var/log/nginx/error.log` maupun log PHP-FPM.
+- [ ] Provisioning tenant baru diuji pada 1 tenant uji disposable sebelum pelanggan nyata.

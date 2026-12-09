@@ -254,7 +254,8 @@ class Saas_accounting_service
         $termin=in_array(($input['termin']??'monthly'),['monthly','semester_bos','annual','bridge_spk_bos'],true)?$input['termin']:'monthly';
         $setup=$this->amountInput($input,'setup_amount',0);$subscription=$this->amountInput($input,'subscription_amount',0);$ai=$this->amountInput($input,'ai_topup_amount',0);
         $packageCode=strtolower(trim((string)($input['package_code']??'')));
-        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
+        $promoCode=trim((string)($input['promo_code']??''));
+        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode,$promoCode!==''?$promoCode:null):null;
         if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak ditemukan di katalog paket aktif.');
         $students=0;
         if($package){
@@ -277,7 +278,8 @@ class Saas_accounting_service
         $termin=in_array($requestedTerm,['monthly','semester_bos','annual','bridge_spk_bos'],true)?$requestedTerm:'monthly';
         $setup=$this->amountInput($input,'setup_amount',(float)($quote->setup_amount??0));$subscription=$this->amountInput($input,'subscription_amount',(float)($quote->subscription_amount??0));$ai=$this->amountInput($input,'ai_topup_amount',(float)($quote->ai_topup_amount??0));
         $packageCode=strtolower(trim((string)(($quote&&$quote->package_code)?$quote->package_code:($input['package_code']??''))));
-        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode):null;
+        $promoCode=trim((string)($input['promo_code']??''));
+        $package=$packageCode!==''?$this->backoffice->standardPackage($packageCode,$promoCode!==''?$promoCode:null):null;
         if($packageCode!==''&&!$package)throw new RuntimeException('Kode paket tidak ditemukan di katalog paket aktif.');
         $students=0;
         if($package){

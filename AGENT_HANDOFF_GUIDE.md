@@ -1,5 +1,5 @@
 # NOS MODERNIZATION — AGENT HANDOFF & OPERATIONAL INVARIANTS
-> **File ini dibuat khusus sebagai panduan wajib bagi AI Agent (Qoder IDE, Antigravity, Claude, Cursor, dll.) agar konsisten, tidak melanggar batasan sistem, dan tidak merusak arsitektur yang sudah berjalan.**
+> **Pembaruan Otoritatif (2026-12-09):** Panduan lintas-IDE terkini, protokol maju bertahap Anti-Stuck, papan progres aktif, dan gerbang verifikasi 1-perintah kini dibakukan di [AGENTS.md](AGENTS.md), [docs/EXECUTION_STATE.md](docs/EXECUTION_STATE.md), [docs/SAAS_MASTER_CONTEXT.md](docs/SAAS_MASTER_CONTEXT.md), dan `bash scripts/verify_nos.sh`. Dokumen ini tetap menjadi referensi lampiran peta modul dan daftar 53 controller legacy terobfuskasi.
 >
 > **Terakhir diperbarui:** 2026-12-01 — disinkronkan dengan kondisi repo pasca-Batch 18, commit `6502624` dan lintasan regresi `34/34`.
 

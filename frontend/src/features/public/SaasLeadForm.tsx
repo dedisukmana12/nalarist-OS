@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { useMutation } from '@tanstack/react-query'
@@ -38,11 +38,19 @@ function resolvePartnerRef(): string {
   return 'landing_page'
 }
 
-export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[] }) {
+export default function SaasLeadForm({ packages, selectedPackageCode, appliedPromoCode }: { packages: SaasLeadPackage[]; selectedPackageCode?: string; appliedPromoCode?: string }) {
   const { toast } = useToast()
   const [studentCount, setStudentCount] = useState('')
   const initialRef = resolvePartnerRef()
-  const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: 'konsultasi', butuh_custom_domain: false, ref: initialRef } })
+  const form = useForm<LeadForm>({ resolver: zodResolver(LeadSchema), defaultValues: { website: '', nama_pic: '', nama_sekolah: '', jabatan: '', jenjang: 'SMA / MA', kabupaten_kota: '', rentang_siswa: '150 - 300 siswa', no_wa: '', kebutuhan_utama: 'Jadwalkan Demo Produk', paket_minat: selectedPackageCode || 'konsultasi', promo_code: appliedPromoCode || '', butuh_custom_domain: false, ref: initialRef } })
+  useEffect(() => {
+    if (selectedPackageCode) {
+      form.setValue('paket_minat', selectedPackageCode, { shouldValidate: true })
+    }
+  }, [selectedPackageCode, form])
+  useEffect(() => {
+    form.setValue('promo_code', appliedPromoCode || '', { shouldValidate: false })
+  }, [appliedPromoCode, form])
   const submit = useMutation({ mutationFn: (values: LeadForm) => publicApiFetch<{ id: number }>('/public/saas/leads', { method: 'POST', body: values }), onSuccess: () => { toast('Permintaan demo berhasil dikirim. Tim Nalarist OS akan menghubungi Anda.', 'success'); form.reset(); setStudentCount('') }, onError: (e: Error) => toast(e.message, 'error') })
   const contactName = form.watch('nama_pic')
   const schoolName = form.watch('nama_sekolah')
@@ -66,6 +74,7 @@ export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[]
       kebutuhan_utama: values.paket_minat === 'yayasan_multi_unit' ? 'Penawaran Yayasan / Multi-Unit' : 'Jadwalkan Demo Produk',
       catatan: [values.catatan, studentCount ? `Perkiraan jumlah siswa: ${studentCount}` : ''].filter(Boolean).join('\n'),
       butuh_custom_domain: values.butuh_custom_domain ?? false,
+      promo_code: (values.promo_code || appliedPromoCode || '').trim().toUpperCase() || undefined,
       ref: values.ref || 'landing_page',
     })
   }
@@ -73,17 +82,23 @@ export default function SaasLeadForm({ packages }: { packages: SaasLeadPackage[]
     <Card id="demo-form" className="scroll-mt-28 border-slate-800 bg-slate-900/70 p-5 text-white sm:p-7">
       <h2 className="text-2xl font-black text-white">Jadwalkan Demo Gratis</h2>
       <p className="mt-1 text-sm text-slate-300">Isi informasi singkat berikut agar tim Nalarist OS dapat menyiapkan demo yang sesuai kebutuhan sekolah Anda.</p>
+      {appliedPromoCode && (
+        <div className="mt-3 rounded-lg border border-amber-500/40 bg-amber-500/10 px-3 py-2 text-xs font-semibold text-amber-200">
+          Kode promo / harga spesial <span className="font-mono">{appliedPromoCode}</span> akan otomatis dilampirkan pada permintaan Anda.
+        </div>
+      )}
       <form className="mt-5 space-y-4" onSubmit={form.handleSubmit(submitValues)}>
         <Honeypot register={form.register} />
         <fieldset><legend className="mb-1 block text-xs font-bold text-slate-200">Nama Lengkap & Jabatan</legend><div className="grid gap-3 sm:grid-cols-2"><Input required autoComplete="name" aria-label="Nama lengkap" placeholder="Bpk. Ahmad" className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_pic')} /><Input required aria-label="Jabatan" placeholder="Kepala Sekolah / Waka Kurikulum" className="border-slate-700 bg-slate-800 text-white" {...form.register('jabatan')} /></div></fieldset>
         <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Nama Sekolah / Madrasah / Yayasan</span><Input required className="border-slate-700 bg-slate-800 text-white" {...form.register('nama_sekolah')} /></label>
         <fieldset><legend className="mb-1 block text-xs font-bold text-slate-200">Jenjang & Perkiraan Jumlah Siswa</legend><div className="grid gap-3 sm:grid-cols-2"><Select required aria-label="Jenjang" className="border-slate-700 bg-slate-800 text-white" {...form.register('jenjang')}><option>SD / MI</option><option>SMP / MTs</option><option>SMA / MA</option><option>SMK</option><option>Yayasan / Multi-Unit</option></Select><Input required type="number" min="1" inputMode="numeric" aria-label="Perkiraan jumlah siswa" placeholder="Contoh: 420 siswa" value={studentCount} onChange={event=>updateStudentCount(event.target.value)} className="border-slate-700 bg-slate-800 text-white" /></div></fieldset>
         <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Nomor WhatsApp Aktif</span><Input required type="tel" autoComplete="tel" placeholder="08xx atau 628xx" className="border-slate-700 bg-slate-800 text-white" {...form.register('no_wa')} /></label>
-        <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Paket / Kebutuhan Utama yang Diminati</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi paket yang sesuai</option><option value="yayasan_multi_unit">Paket Yayasan / Multi-Unit (&gt;600 Siswa)</option>{packages.map(item => {
+        <label className="block"><span className="mb-1 block text-xs font-bold text-slate-200">Paket / Kebutuhan Utama yang Diminati</span><Select className="border-slate-700 bg-slate-800 text-white" {...form.register('paket_minat')}><option value="konsultasi">Konsultasi paket yang sesuai</option><option value="yayasan_multi_unit">Paket Yayasan / Multi-Unit</option>{packages.map(item => {
           const code=item.package_code||item.code||item.kode||''
           const name=item.package_name||item.name||item.nama||code
           return <option key={item.id} value={code}>{name}</option>
         })}</Select></label>
+        <input type="hidden" {...form.register('promo_code')} />
         <input type="hidden" {...form.register('ref')} />
         <div className="space-y-3">
           <Button type="submit" className="w-full" disabled={submit.isPending}><Send size={15} /> {submit.isPending ? 'Mengirim…' : 'Jadwalkan Demo Gratis'}</Button>

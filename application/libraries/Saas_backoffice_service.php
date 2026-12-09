@@ -215,7 +215,16 @@ class Saas_backoffice_service
             features_json TEXT NULL,
             badge_text VARCHAR(80) NULL,
             is_highlighted TINYINT(1) NOT NULL DEFAULT 0,
+            is_public TINYINT(1) NOT NULL DEFAULT 1,
             is_active TINYINT(1) NOT NULL DEFAULT 1,
+            promo_active TINYINT(1) NOT NULL DEFAULT 0,
+            promo_label VARCHAR(120) NULL DEFAULT NULL,
+            promo_code VARCHAR(60) NULL DEFAULT NULL,
+            promo_price_monthly DECIMAL(14,2) NULL DEFAULT NULL,
+            promo_price_annual DECIMAL(14,2) NULL DEFAULT NULL,
+            promo_setup_fee DECIMAL(14,2) NULL DEFAULT NULL,
+            promo_start_at DATETIME NULL DEFAULT NULL,
+            promo_end_at DATETIME NULL DEFAULT NULL,
             sort_order INT NOT NULL DEFAULT 0,
             kode VARCHAR(80) NULL,
             nama VARCHAR(160) NULL,
@@ -248,7 +257,16 @@ class Saas_backoffice_service
             'features_json'=>'TEXT NULL',
             'badge_text'=>'VARCHAR(80) NULL',
             'is_highlighted'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'is_public'=>'TINYINT(1) NOT NULL DEFAULT 1',
             'is_active'=>'TINYINT(1) NOT NULL DEFAULT 1',
+            'promo_active'=>'TINYINT(1) NOT NULL DEFAULT 0',
+            'promo_label'=>'VARCHAR(120) NULL DEFAULT NULL',
+            'promo_code'=>'VARCHAR(60) NULL DEFAULT NULL',
+            'promo_price_monthly'=>'DECIMAL(14,2) NULL DEFAULT NULL',
+            'promo_price_annual'=>'DECIMAL(14,2) NULL DEFAULT NULL',
+            'promo_setup_fee'=>'DECIMAL(14,2) NULL DEFAULT NULL',
+            'promo_start_at'=>'DATETIME NULL DEFAULT NULL',
+            'promo_end_at'=>'DATETIME NULL DEFAULT NULL',
             'sort_order'=>'INT NOT NULL DEFAULT 0',
             'kode'=>'VARCHAR(80) NULL',
             'nama'=>'VARCHAR(160) NULL',
@@ -309,9 +327,6 @@ class Saas_backoffice_service
         if(!$index&&!$this->master->query('ALTER TABLE saas_packages ADD UNIQUE KEY uq_saas_packages_package_code(package_code)')){
             throw new RuntimeException('Indeks unik kode paket gagal dibuat.');
         }
-        $this->master->query("UPDATE saas_packages SET setup_fee=0,setup_amount=0 WHERE (package_code='rintisan' AND setup_fee=1500000) OR (package_code IN ('tumbuh','maju','unggulan') AND setup_fee=2500000)");
-        $this->master->query("UPDATE saas_packages SET include_custom_domain=1 WHERE package_code IN ('maju','unggulan') AND include_custom_domain=0");
-        $this->master->query("UPDATE saas_packages SET is_highlighted=1 WHERE package_code='maju' AND is_highlighted=0");
         $this->master->query("UPDATE saas_packages SET kode=package_code,nama=package_name,harga_bulanan=price_monthly,harga_tahunan=price_annual,setup_amount=setup_fee,exam_browser=include_exambrowser,active=is_active");
         if((int)$this->master->count_all('saas_packages')===0)$this->seedDefaultPackages();
     }
@@ -1250,6 +1265,90 @@ class Saas_backoffice_service
         return array_slice($errors,-10);
     }
 
+    public function evaluatePackagePricing(array $row, ?string $appliedPromoCode = null, ?int $nowTs = null): array
+    {
+        $appliedCode = strtoupper((string)preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)$appliedPromoCode)));
+        $pkgPromoCode = strtoupper((string)preg_replace('/[^A-Za-z0-9_-]/', '', trim((string)($row['promo_code'] ?? ''))));
+        $now = $nowTs ?? time();
+
+        $parseDt = static function ($value) {
+            $raw = trim((string)$value);
+            if ($raw === '' || $raw === '0000-00-00 00:00:00') {
+                return false;
+            }
+            $ts = strtotime($raw);
+            return $ts === false ? false : $ts;
+        };
+
+        $startTs = $parseDt($row['promo_start_at'] ?? null);
+        $endTs = $parseDt($row['promo_end_at'] ?? null);
+        $promoEnabled = !empty($row['promo_active']);
+        $isScheduled = $promoEnabled && $startTs !== false && $now < $startTs;
+        $isExpired = $promoEnabled && $endTs !== false && $now > $endTs;
+        $inWindow = $promoEnabled && !$isScheduled && !$isExpired;
+        $requiresCode = $pkgPromoCode !== '';
+        $codeMatched = $requiresCode && $appliedCode !== '' && hash_equals($pkgPromoCode, $appliedCode);
+        $promoUnlocked = $inWindow && (!$requiresCode || $codeMatched);
+
+        $baseMonthly = (float)($row['price_monthly'] ?? $row['harga_bulanan'] ?? 0);
+        $baseAnnual = (float)($row['price_annual'] ?? $row['harga_tahunan'] ?? 0);
+        $baseSetup = (float)($row['setup_fee'] ?? $row['setup_amount'] ?? 0);
+
+        $pMonthly = (array_key_exists('promo_price_monthly', $row) && $row['promo_price_monthly'] !== null && $row['promo_price_monthly'] !== '')
+            ? (float)$row['promo_price_monthly'] : null;
+        $pAnnual = (array_key_exists('promo_price_annual', $row) && $row['promo_price_annual'] !== null && $row['promo_price_annual'] !== '')
+            ? (float)$row['promo_price_annual'] : null;
+        $pSetup = (array_key_exists('promo_setup_fee', $row) && $row['promo_setup_fee'] !== null && $row['promo_setup_fee'] !== '')
+            ? (float)$row['promo_setup_fee'] : null;
+
+        $effMonthly = ($promoUnlocked && $pMonthly !== null && $pMonthly >= 0) ? $pMonthly : $baseMonthly;
+        $effAnnual = ($promoUnlocked && $pAnnual !== null && $pAnnual >= 0) ? $pAnnual : $baseAnnual;
+        $effSetup = ($promoUnlocked && $pSetup !== null && $pSetup >= 0) ? $pSetup : $baseSetup;
+
+        $isPublic = !array_key_exists('is_public', $row) || (int)$row['is_public'] === 1;
+        $hasPriceDrop = ($effMonthly < $baseMonthly) || ($effAnnual < $baseAnnual) || ($effSetup < $baseSetup);
+        $isPromoEffective = $promoUnlocked && ($hasPriceDrop || trim((string)($row['promo_label'] ?? '')) !== '' || (!$isPublic && $codeMatched));
+
+        $discMonthlyPct = ($baseMonthly > 0 && $effMonthly < $baseMonthly)
+            ? (int)round((($baseMonthly - $effMonthly) / $baseMonthly) * 100) : 0;
+        $discAnnualPct = ($baseAnnual > 0 && $effAnnual < $baseAnnual)
+            ? (int)round((($baseAnnual - $effAnnual) / $baseAnnual) * 100) : 0;
+
+        $promoStatus = 'none';
+        if ($promoEnabled) {
+            if ($isScheduled) {
+                $promoStatus = 'scheduled';
+            } elseif ($isExpired) {
+                $promoStatus = 'expired';
+            } elseif ($requiresCode && !$codeMatched) {
+                $promoStatus = 'code_required';
+            } else {
+                $promoStatus = 'active';
+            }
+        }
+
+        return [
+            'is_public' => $isPublic,
+            'in_window' => $inWindow,
+            'requires_code' => $requiresCode,
+            'code_matched' => $codeMatched,
+            'promo_unlocked' => $promoUnlocked,
+            'is_promo_effective' => $isPromoEffective,
+            'promo_status' => $promoStatus,
+            'base_price_monthly' => $baseMonthly,
+            'base_price_annual' => $baseAnnual,
+            'base_setup_fee' => $baseSetup,
+            'promo_price_monthly' => $pMonthly,
+            'promo_price_annual' => $pAnnual,
+            'promo_setup_fee' => $pSetup,
+            'effective_price_monthly' => $effMonthly,
+            'effective_price_annual' => $effAnnual,
+            'effective_setup_fee' => $effSetup,
+            'discount_percent_monthly' => $discMonthlyPct,
+            'discount_percent_annual' => $discAnnualPct,
+        ];
+    }
+
     public function listPackages(bool $activeOnly=false): array
     {
         $query=$this->master->order_by('sort_order','ASC')->order_by('id','ASC');
@@ -1265,12 +1364,32 @@ class Saas_backoffice_service
                     }elseif($feature)$featureList[]=$this->humanizePackageFeature((string)$key);
                 }
             }
+            $eval=$this->evaluatePackagePricing($row,null);
             $row['features']=$featureList;
             $row['package_code']=(string)$row['package_code'];
             $row['package_name']=(string)$row['package_name'];
-            $row['price_monthly']=(float)$row['price_monthly'];
-            $row['price_annual']=(float)$row['price_annual'];
-            $row['setup_fee']=(float)$row['setup_fee'];
+            $row['price_monthly']=$eval['base_price_monthly'];
+            $row['price_annual']=$eval['base_price_annual'];
+            $row['setup_fee']=$eval['base_setup_fee'];
+            $row['base_price_monthly']=$eval['base_price_monthly'];
+            $row['base_price_annual']=$eval['base_price_annual'];
+            $row['base_setup_fee']=$eval['base_setup_fee'];
+            $row['effective_price_monthly']=$eval['effective_price_monthly'];
+            $row['effective_price_annual']=$eval['effective_price_annual'];
+            $row['effective_setup_fee']=$eval['effective_setup_fee'];
+            $row['is_public']=$eval['is_public']?1:0;
+            $row['promo_active']=!empty($row['promo_active'])?1:0;
+            $row['promo_label']=trim((string)($row['promo_label']??''))?:null;
+            $row['promo_code']=strtoupper((string)preg_replace('/[^A-Za-z0-9_-]/','',trim((string)($row['promo_code']??''))))?:null;
+            $row['promo_price_monthly']=$eval['promo_price_monthly'];
+            $row['promo_price_annual']=$eval['promo_price_annual'];
+            $row['promo_setup_fee']=$eval['promo_setup_fee'];
+            $row['promo_start_at']=!empty($row['promo_start_at'])&&(string)$row['promo_start_at']!=='0000-00-00 00:00:00'?(string)$row['promo_start_at']:null;
+            $row['promo_end_at']=!empty($row['promo_end_at'])&&(string)$row['promo_end_at']!=='0000-00-00 00:00:00'?(string)$row['promo_end_at']:null;
+            $row['promo_status']=$eval['promo_status'];
+            $row['is_promo_active']=$eval['is_promo_effective'];
+            $row['discount_percent_monthly']=$eval['discount_percent_monthly'];
+            $row['discount_percent_annual']=$eval['discount_percent_annual'];
             $row['max_siswa']=(int)$row['max_siswa'];
             $row['ai_quota_monthly']=(int)$row['ai_quota_monthly'];
             $row['include_custom_domain']=(int)$row['include_custom_domain'];
@@ -1293,6 +1412,55 @@ class Saas_backoffice_service
         return$rows;
     }
 
+    public function publicCatalog(?string $promoCode=null,?int $nowTs=null): array
+    {
+        $normalizedCode=strtoupper((string)preg_replace('/[^A-Za-z0-9_-]/','',trim((string)$promoCode)));
+        $rows=$this->listPackages(true);
+        $publicItems=[];
+        $matchedCount=0;
+        foreach($rows as $row){
+            $eval=$this->evaluatePackagePricing($row,$normalizedCode,$nowTs);
+            $visible=$eval['is_public']||($eval['in_window']&&$eval['code_matched']);
+            if(!$visible)continue;
+            if($eval['in_window']&&$eval['code_matched'])$matchedCount++;
+            $item=$row;
+            $item['base_price_monthly']=$eval['base_price_monthly'];
+            $item['base_price_annual']=$eval['base_price_annual'];
+            $item['base_setup_fee']=$eval['base_setup_fee'];
+            $item['effective_price_monthly']=$eval['effective_price_monthly'];
+            $item['effective_price_annual']=$eval['effective_price_annual'];
+            $item['effective_setup_fee']=$eval['effective_setup_fee'];
+            $item['price_monthly']=$eval['effective_price_monthly'];
+            $item['price_annual']=$eval['effective_price_annual'];
+            $item['setup_fee']=$eval['effective_setup_fee'];
+            $item['harga_bulanan']=$eval['effective_price_monthly'];
+            $item['harga_tahunan']=$eval['effective_price_annual'];
+            $item['setup_amount']=$eval['effective_setup_fee'];
+            $item['is_promo_active']=$eval['is_promo_effective'];
+            $item['is_special_package']=!$eval['is_public'];
+            $item['promo_status']=$eval['promo_status'];
+            $item['promo_label']=$eval['is_promo_effective']?($row['promo_label']?:(!$eval['is_public']?'Harga Spesial':'Harga Promo')):null;
+            $item['promo_end_at']=$eval['is_promo_effective']?($row['promo_end_at']?:null):null;
+            $item['discount_percent_monthly']=$eval['discount_percent_monthly'];
+            $item['discount_percent_annual']=$eval['discount_percent_annual'];
+            unset($item['promo_code'],$item['promo_price_monthly'],$item['promo_price_annual'],$item['promo_setup_fee'],$item['promo_active'],$item['promo_start_at']);
+            $publicItems[]=$item;
+        }
+        return[
+            'packages'=>$publicItems,
+            'applied_promo'=>$normalizedCode===''?null:[
+                'code'=>$normalizedCode,
+                'valid'=>$matchedCount>0,
+                'matched_count'=>$matchedCount,
+            ],
+        ];
+    }
+
+    public function listPublicPackages(?string $promoCode=null): array
+    {
+        return$this->publicCatalog($promoCode)['packages'];
+    }
+
     private function humanizePackageFeature(string $feature): string
     {
         $key=strtolower(trim($feature));
@@ -1311,7 +1479,7 @@ class Saas_backoffice_service
         return$labels[$key]??$feature;
     }
 
-    public function packageByCodeOrId($identifier,bool $activeOnly=false): ?array
+    public function packageByCodeOrId($identifier,bool $activeOnly=false,?string $promoCode=null): ?array
     {
         $identifier=trim((string)$identifier);
         if($identifier==='')return null;
@@ -1320,21 +1488,30 @@ class Saas_backoffice_service
         if(ctype_digit($identifier))$query->group_start()->where('id',(int)$identifier)->or_where('package_code',$identifier)->group_end();
         else$query->where('package_code',$identifier);
         $row=$query->limit(1)->get()->row_array();
-        return$row?$this->packagePricingRecord($row):null;
+        return$row?$this->packagePricingRecord($row,$promoCode):null;
     }
 
-    protected function packagePricingRecord(array $row): array
+    protected function packagePricingRecord(array $row,?string $promoCode=null): array
     {
         $maxStudents=(int)($row['max_siswa']??0);
+        $eval=$this->evaluatePackagePricing($row,$promoCode);
         return array_merge($row,[
             'code'=>(string)$row['package_code'],
             'nama'=>(string)$row['package_name'],
             'min_siswa'=>(int)($row['min_siswa']??0),
             'max_siswa'=>$maxStudents===0?PHP_INT_MAX:$maxStudents,
             'max_siswa_unlimited'=>$maxStudents===0,
-            'harga_bulanan'=>(float)$row['price_monthly'],
-            'harga_tahunan'=>(float)$row['price_annual'],
-            'setup_amount'=>(float)$row['setup_fee'],
+            'base_price_monthly'=>$eval['base_price_monthly'],
+            'base_price_annual'=>$eval['base_price_annual'],
+            'base_setup_fee'=>$eval['base_setup_fee'],
+            'effective_price_monthly'=>$eval['effective_price_monthly'],
+            'effective_price_annual'=>$eval['effective_price_annual'],
+            'effective_setup_fee'=>$eval['effective_setup_fee'],
+            'is_promo_active'=>$eval['is_promo_effective'],
+            'promo_status'=>$eval['promo_status'],
+            'harga_bulanan'=>$eval['effective_price_monthly'],
+            'harga_tahunan'=>$eval['effective_price_annual'],
+            'setup_amount'=>$eval['effective_setup_fee'],
             'ai_quota_monthly'=>(int)$row['ai_quota_monthly'],
             'full_features'=>true,
             'subdomain_free'=>true,
@@ -1345,9 +1522,9 @@ class Saas_backoffice_service
         ]);
     }
 
-    public function standardPackage(string $code): ?array
+    public function standardPackage(string $code,?string $promoCode=null): ?array
     {
-        return$this->packageByCodeOrId($code);
+        return$this->packageByCodeOrId($code,false,$promoCode);
     }
 
     public function standardPackageForLabel(string $label,?float $monthlyPrice=null): ?array
@@ -1399,6 +1576,39 @@ class Saas_backoffice_service
             $decFlags=json_decode($moduleFlagsInput,true);
             if(is_array($decFlags))$moduleFlagsJson=json_encode($this->sanitizeModuleFlagsMap($decFlags,false),JSON_UNESCAPED_UNICODE);
         }
+        $nullableNumber=function(string$key)use($payload,$existing):?float{
+            if(array_key_exists($key,$payload)){
+                $raw=$payload[$key];
+                if($raw===null||trim((string)$raw)==='')return null;
+                if(!is_numeric($raw)||(float)$raw<0)throw new RuntimeException('Nilai '.$key.' harus kosong atau angka nol atau lebih.');
+                return round((float)$raw,2);
+            }
+            if($existing&&array_key_exists($key,$existing)&&$existing[$key]!==null&&$existing[$key]!==''){
+                return round((float)$existing[$key],2);
+            }
+            return null;
+        };
+        $nullableDatetime=function(string$key)use($payload,$existing):?string{
+            if(array_key_exists($key,$payload)){
+                $raw=trim((string)($payload[$key]??''));
+                if($raw==='')return null;
+                $ts=strtotime(str_replace('T',' ',$raw));
+                if($ts===false)throw new RuntimeException('Format tanggal/waktu '.$key.' tidak valid.');
+                return date('Y-m-d H:i:s',$ts);
+            }
+            $prev=trim((string)($existing[$key]??''));
+            return($prev===''||$prev==='0000-00-00 00:00:00')?null:$prev;
+        };
+        $promoStartAt=$nullableDatetime('promo_start_at');
+        $promoEndAt=$nullableDatetime('promo_end_at');
+        if($promoStartAt!==null&&$promoEndAt!==null&&strtotime($promoEndAt)<=strtotime($promoStartAt)){
+            throw new RuntimeException('Waktu berakhir promo harus setelah waktu mulai promo.');
+        }
+        $promoCodeRaw=array_key_exists('promo_code',$payload)?(string)($payload['promo_code']??''):(string)($existing['promo_code']??'');
+        $promoCode=strtoupper((string)preg_replace('/[^A-Za-z0-9_-]/','',trim($promoCodeRaw)));
+        $promoCode=$promoCode!==''?mb_substr($promoCode,0,60):null;
+        $promoLabelRaw=array_key_exists('promo_label',$payload)?(string)($payload['promo_label']??''):(string)($existing['promo_label']??'');
+        $promoLabel=mb_substr(trim($promoLabelRaw),0,120)?:null;
         $data=[
             'package_code'=>$packageCode,
             'package_name'=>$packageName,
@@ -1417,7 +1627,16 @@ class Saas_backoffice_service
             'module_flags_json'=>$moduleFlagsJson,
             'badge_text'=>mb_substr(trim((string)($payload['badge_text']??($existing['badge_text']??''))),0,80)?:null,
             'is_highlighted'=>$this->packageBoolean($payload['is_highlighted']??($existing['is_highlighted']??false)),
+            'is_public'=>$this->packageBoolean($payload['is_public']??($existing['is_public']??true)),
             'is_active'=>$this->packageBoolean($payload['is_active']??($existing['is_active']??true)),
+            'promo_active'=>$this->packageBoolean($payload['promo_active']??($existing['promo_active']??false)),
+            'promo_label'=>$promoLabel,
+            'promo_code'=>$promoCode,
+            'promo_price_monthly'=>$nullableNumber('promo_price_monthly'),
+            'promo_price_annual'=>$nullableNumber('promo_price_annual'),
+            'promo_setup_fee'=>$nullableNumber('promo_setup_fee'),
+            'promo_start_at'=>$promoStartAt,
+            'promo_end_at'=>$promoEndAt,
             'sort_order'=>$integer('sort_order'),
             'kode'=>$packageCode,'nama'=>$packageName,
             'harga_bulanan'=>$number('price_monthly'),
@@ -2231,8 +2450,13 @@ class Saas_backoffice_service
 
         $lines[]="\n[KATALOG PAKET AKTIF DARI DB]";
         foreach($packages as $p){
+            if(array_key_exists('is_public',$p)&&(int)$p['is_public']!==1)continue;
             $cap=(int)$p['max_siswa']===0?'Unlimited':$p['max_siswa'].' siswa';
-            $lines[]="- {$p['package_name']} ({$p['package_code']}): Rp ".number_format((float)$p['price_monthly'],0,',','.')."/bln, Rp ".number_format((float)$p['price_annual'],0,',','.')."/thn, Setup Rp ".number_format((float)$p['setup_fee'],0,',','.').", Kapasitas {$cap}, Kuota AI {$p['ai_quota_monthly']}/bln";
+            $effMo=(float)($p['effective_price_monthly']??$p['price_monthly']);
+            $effYr=(float)($p['effective_price_annual']??$p['price_annual']);
+            $effSetup=(float)($p['effective_setup_fee']??$p['setup_fee']);
+            $promoTag=!empty($p['is_promo_active'])?' [PROMO AKTIF'.(!empty($p['promo_label'])?': '.$p['promo_label']:'').' — Normal Rp '.number_format((float)$p['price_monthly'],0,',','.').'/bln]':'';
+            $lines[]="- {$p['package_name']} ({$p['package_code']}): Rp ".number_format($effMo,0,',','.')."/bln, Rp ".number_format($effYr,0,',','.')."/thn, Setup Rp ".number_format($effSetup,0,',','.').", Kapasitas {$cap}, Kuota AI {$p['ai_quota_monthly']}/bln{$promoTag}";
         }
         $lines[]="\n[KATALOG KOMPONEN QUOTATION GRUP A/B/C DARI DB]";
         foreach($catalogItems as $ci){
@@ -2259,8 +2483,13 @@ class Saas_backoffice_service
     {
         $pkgLines=[];
         foreach($packages as $p){
+            if(array_key_exists('is_public',$p)&&(int)$p['is_public']!==1)continue;
             $cap=(int)$p['max_siswa']===0?'Unlimited':number_format((int)$p['max_siswa'],0,',','.').' siswa';
-            $pkgLines[]="• {$p['package_name']}: Rp ".number_format((float)$p['price_monthly'],0,',','.')."/bln (Tahunan Rp ".number_format((float)$p['price_annual'],0,',','.').", Setup Rp ".number_format((float)$p['setup_fee'],0,',','.').", {$cap}, AI {$p['ai_quota_monthly']}/bln)";
+            $effMo=(float)($p['effective_price_monthly']??$p['price_monthly']);
+            $effYr=(float)($p['effective_price_annual']??$p['price_annual']);
+            $effSetup=(float)($p['effective_setup_fee']??$p['setup_fee']);
+            $promoInfo=!empty($p['is_promo_active'])?' [Promo Aktif, normal Rp '.number_format((float)$p['price_monthly'],0,',','.').'/bln]':'';
+            $pkgLines[]="• {$p['package_name']}: Rp ".number_format($effMo,0,',','.')."/bln (Tahunan Rp ".number_format($effYr,0,',','.').", Setup Rp ".number_format($effSetup,0,',','.').", {$cap}, AI {$p['ai_quota_monthly']}/bln){$promoInfo}";
         }
         $pkgSummary=$pkgLines?implode("\n",$pkgLines):'• Belum ada paket aktif di katalog.';
 
@@ -5041,7 +5270,7 @@ class Saas_backoffice_service
             'summary' => $summary,
             'leads' => $leads,
             'commissions' => $commissions,
-            'packages' => $this->listPackages(true),
+            'packages' => $this->listPublicPackages(),
         ];
     }
 

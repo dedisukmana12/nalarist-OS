@@ -57,26 +57,54 @@ class Saas_public_service
             'kabupaten_kota' => 'VARCHAR(120) NULL AFTER `rentang_siswa`',
             'jabatan' => 'VARCHAR(80) NULL AFTER `nama_pic`',
             'kebutuhan_utama' => 'VARCHAR(120) NULL AFTER `no_wa`',
+            'promo_code' => 'VARCHAR(60) NULL AFTER `paket_minat`',
         ];
         foreach ($columns as $column => $ddl) {
             if (!$this->master->field_exists($column, 'saas_leads')) $this->master->query("ALTER TABLE `saas_leads` ADD COLUMN `{$column}` {$ddl}");
         }
     }
 
-    public function landing(): array
+    public function landing(?string $promoCode = null): array
     {
-        $rows = $this->master ? $this->master->order_by('id', 'ASC')->get('saas_packages')->result() : [];
+        $rows = [];
+        if ($this->master) {
+            if ($this->master->field_exists('is_active', 'saas_packages')) {
+                $this->master->where('is_active', 1);
+            }
+            if ($this->master->field_exists('is_public', 'saas_packages')) {
+                $this->master->where('is_public', 1);
+            }
+            if ($this->master->field_exists('sort_order', 'saas_packages')) {
+                $this->master->order_by('sort_order', 'ASC');
+            }
+            $this->master->order_by('id', 'ASC');
+            $rows = $this->master->get('saas_packages')->result();
+        }
         $packages = array_map(function ($row) {
             $features = json_decode((string)($row->features_json ?? '{}'), true);
+            $packageCode = (string)($row->package_code ?? $row->kode ?? '');
+            $packageName = (string)($row->package_name ?? $row->nama ?? '');
+            $priceMonthly = (int)($row->price_monthly ?? $row->harga_bulanan ?? 0);
+            $priceAnnual = (int)($row->price_annual ?? $row->harga_tahunan ?? 0);
+            $setupFee = (int)($row->setup_fee ?? $row->setup_amount ?? 0);
+            $includeExambrowser = (int)($row->include_exambrowser ?? $row->exam_browser ?? 0);
+            $isHighlighted = (int)($row->is_highlighted ?? 0);
             return [
                 'id' => (int)$row->id,
-                'kode' => (string)$row->kode,
-                'nama' => (string)$row->nama,
-                'harga_bulanan' => (int)$row->harga_bulanan,
-                'harga_tahunan' => (int)$row->harga_tahunan,
-                'max_siswa' => (int)$row->max_siswa,
-                'ai_quota_monthly' => (int)$row->ai_quota_monthly,
-                'include_custom_domain' => (int)$row->include_custom_domain,
+                'kode' => $packageCode,
+                'nama' => $packageName,
+                'package_code' => $packageCode,
+                'package_name' => $packageName,
+                'harga_bulanan' => $priceMonthly,
+                'harga_tahunan' => $priceAnnual,
+                'price_monthly' => $priceMonthly,
+                'price_annual' => $priceAnnual,
+                'setup_fee' => $setupFee,
+                'max_siswa' => (int)($row->max_siswa ?? 0),
+                'ai_quota_monthly' => (int)($row->ai_quota_monthly ?? 0),
+                'include_custom_domain' => (int)($row->include_custom_domain ?? 0),
+                'include_exambrowser' => $includeExambrowser,
+                'is_highlighted' => $isHighlighted,
                 'features' => is_array($features) ? $features : new stdClass(),
             ];
         }, $rows);
@@ -146,11 +174,15 @@ class Saas_public_service
             'jabatan' => $this->sec->optionalText($input['jabatan'] ?? '', 80),
             'no_wa' => $phone,
             'kebutuhan_utama' => $this->sec->optionalText($input['kebutuhan_utama'] ?? 'Jadwalkan Demo Produk', 120),
-            'paket_minat' => $this->sec->optionalText($input['paket_minat'] ?? 'konsultasi', 32) ?: 'konsultasi',
+            'paket_minat' => $this->sec->optionalText($input['paket_minat'] ?? 'konsultasi', 80) ?: 'konsultasi',
             'butuh_custom_domain' => !empty($input['butuh_custom_domain']) ? 1 : 0,
             'sumber_lead' => mb_substr($ref, 0, 60),
             'catatan' => $this->sec->optionalText($input['catatan'] ?? '', 2000),
         ];
+        $promoCode = strtoupper((string)preg_replace('/[^a-zA-Z0-9_-]/', '', (string)($input['promo_code'] ?? '')));
+        if ($promoCode !== '' && $this->master->field_exists('promo_code', 'saas_leads')) {
+            $payload['promo_code'] = mb_substr($promoCode, 0, 60);
+        }
         if ($partnerId !== null) {
             if ($this->master->field_exists('partner_id', 'saas_leads')) {
                 $payload['partner_id'] = $partnerId;

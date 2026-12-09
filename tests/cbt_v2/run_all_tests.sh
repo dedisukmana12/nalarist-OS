@@ -59,20 +59,18 @@ echo ""
 # Test 3: Performance Benchmarks (Requires isolated NOS_TEST_DB)
 echo -e "${YELLOW}Running Performance Benchmarks...${NC}"
 echo "---------------------------------"
-if [ -z "${NOS_TEST_DB:-}" ]; then
-    echo -e "${YELLOW}⚠ Performance benchmarks skipped (NOS_TEST_DB not set)${NC}"
+perf_out=$(php tests/cbt_v2/Performance_test.php 2>&1)
+rc=$?
+echo "$perf_out"
+if [ $rc -eq 0 ] && ! echo "$perf_out" | grep -q "No direct script access allowed"; then
+    echo -e "${GREEN}✓ Performance benchmarks passed${NC}"
+    TESTS_PASSED=$((TESTS_PASSED + 1))
+elif [ $rc -eq 77 ]; then
+    echo -e "${YELLOW}⚠ Performance benchmarks skipped (exit 77: NOS_TEST_DB prerequisites absent)${NC}"
     TESTS_SKIPPED=$((TESTS_SKIPPED + 1))
 else
-    perf_out=$(php tests/cbt_v2/Performance_test.php 2>&1)
-    rc=$?
-    echo "$perf_out"
-    if [ $rc -eq 0 ] && ! echo "$perf_out" | grep -q "No direct script access allowed"; then
-        echo -e "${GREEN}✓ Performance benchmarks passed${NC}"
-        TESTS_PASSED=$((TESTS_PASSED + 1))
-    else
-        echo -e "${RED}✗ Performance benchmarks failed or blocked (exit $rc)${NC}"
-        TESTS_FAILED=$((TESTS_FAILED + 1))
-    fi
+    echo -e "${RED}✗ Performance benchmarks failed or blocked (exit $rc)${NC}"
+    TESTS_FAILED=$((TESTS_FAILED + 1))
 fi
 echo ""
 

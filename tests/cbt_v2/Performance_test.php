@@ -6,7 +6,10 @@
  * Run: php tests/cbt_v2/Performance_test.php
  */
 
-defined('BASEPATH') OR exit('No direct script access allowed');
+if (PHP_SAPI !== 'cli' && !defined('BASEPATH')) {
+    http_response_code(403);
+    exit(1);
+}
 
 class Performance_test {
     private $CI;
@@ -14,8 +17,19 @@ class Performance_test {
     private $benchmarks = [];
     private $test_tenant_id = 999;
     
-    public function __construct() {
+    public function __construct(?string $expectedDb = null) {
         $this->CI =& get_instance();
+        if ($expectedDb !== null && (!isset($this->CI->db->database) || $this->CI->db->database !== $expectedDb)) {
+            $actualDb = isset($this->CI->db->database) ? (string)$this->CI->db->database : '(none)';
+            fwrite(STDERR, "FAIL: Connected database '{$actualDb}' does not match isolated test DB '{$expectedDb}'.\n");
+            exit(1);
+        }
+        foreach (['cbt_bank_soal', 'cbt_soal', 'cbt_capaian_pembelajaran'] as $requiredTable) {
+            if (!$this->CI->db->table_exists($requiredTable)) {
+                fwrite(STDOUT, "SKIP: Required CBT V2 table '{$requiredTable}' is missing in '{$this->CI->db->database}'.\n");
+                exit(77);
+            }
+        }
         $this->CI->load->model('cbt_v2/Cbt_question_model', 'cbt_question');
         $this->CI->load->library('session');
         $this->CI->session->set_userdata('school_id', $this->test_tenant_id);
@@ -411,15 +425,44 @@ class Performance_test {
     }
 }
 
-// Run benchmarks if called directly
-if (basename(__FILE__) === basename($_SERVER['PHP_SELF'])) {
-    define('ENVIRONMENT', 'testing');
-    define('BASEPATH', dirname(__FILE__) . '/../../system/');
-    
-    require_once(dirname(__FILE__) . '/../../index.php');
-    
-    $test = new Performance_test();
+// Run benchmarks if called directly from CLI
+if (PHP_SAPI === 'cli' && basename(__FILE__) === basename($_SERVER['PHP_SELF'] ?? '')) {
+    require_once dirname(__DIR__) . '/helpers/test_db_helper.php';
+
+    $testDb = nos_test_db_name();
+    if ($testDb === '') {
+        fwrite(STDOUT, "SKIP: NOS_TEST_DB is not set; skipping live-DB CBT V2 performance benchmarks.\n");
+        exit(77);
+    }
+
+    try {
+        $safeDb = nos_assert_safe_test_db($testDb);
+        $pdo = nos_test_pdo($safeDb);
+        $tablesExist = (int)$pdo->query("SELECT COUNT(*) FROM information_schema.TABLES WHERE table_schema = " . $pdo->quote($safeDb) . " AND table_name IN ('cbt_bank_soal', 'cbt_soal', 'cbt_capaian_pembelajaran')")->fetchColumn();
+        if ($tablesExist < 3) {
+            fwrite(STDOUT, "SKIP: Isolated test database '{$safeDb}' does not have CBT V2 schema provisioned.\n");
+            exit(77);
+        }
+    } catch (Throwable $e) {
+        fwrite(STDERR, "FAIL: " . $e->getMessage() . "\n");
+        exit(1);
+    }
+
+    // Bootstrap CodeIgniter against isolated test DB only
+    $_SERVER['CI_ENV'] = 'testing';
+    putenv('NOS_DEFAULT_DB=' . $safeDb);
+    putenv('NOS_TENANT_DB=' . $safeDb);
+    if (!defined('NOS_DEFAULT_DB')) {
+        define('NOS_DEFAULT_DB', $safeDb);
+    }
+    if (!defined('NOS_TENANT_DB')) {
+        define('NOS_TENANT_DB', $safeDb);
+    }
+
+    require_once dirname(__FILE__) . '/../../index.php';
+
+    $test = new Performance_test($safeDb);
     $success = $test->run_all();
-    
+
     exit($success ? 0 : 1);
 }

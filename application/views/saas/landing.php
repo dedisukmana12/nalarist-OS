@@ -61,6 +61,23 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
     <link rel="stylesheet" href="<?= base_url('assets/plugins/fontawesome-free/css/all.min.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/tokens.css') ?>">
     <link rel="stylesheet" href="<?= base_url('assets/app/css/nos/landing.css?v=20261126c') ?>">
+    <style>
+        .lp-grid-4 {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 18px;
+        }
+        @media (max-width: 1024px) {
+            .lp-grid-4 {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 640px) {
+            .lp-grid-4 {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body class="nos-lp" id="beranda">
 <a href="#main-content" class="lp-skip-link">Langsung ke konten utama</a>
@@ -510,95 +527,169 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
     </div>
 </section>
 
-<!-- SECTION 11: PRICING & PACKAGES (SUBSCRIPTION vs IMPLEMENTATION SEPARATED) -->
+<!-- SECTION 11: PRICING & PACKAGES (100% DYNAMIC FROM DATABASE) -->
 <section id="harga" class="lp-section lp-section-subtle">
     <div class="lp-container">
+        <?php
+        $pkgDisplay = !empty($packages) && is_array($packages) ? $packages : [];
+        $maxAnnualSavePct = 0;
+        foreach ($pkgDisplay as $pkgItem) {
+            $arr = is_array($pkgItem) ? $pkgItem : (array)$pkgItem;
+            $mVal = (float)($arr['price_monthly'] ?? $arr['harga_bulanan'] ?? 0);
+            $yVal = (float)($arr['price_annual'] ?? $arr['harga_tahunan'] ?? 0);
+            if ($mVal > 0 && $yVal > 0 && ($mVal * 12) > $yVal) {
+                $pct = (int)round(((($mVal * 12) - $yVal) / ($mVal * 12)) * 100);
+                if ($pct > $maxAnnualSavePct) $maxAnnualSavePct = $pct;
+            }
+        }
+        $activePromoInfo = isset($applied_promo) && is_array($applied_promo) ? $applied_promo : null;
+        $currentPromoCode = isset($promo_code) ? (string)$promo_code : '';
+        ?>
         <div class="lp-section-head" style="margin-bottom:28px;">
-            <div class="lp-eyebrow">Skema Berlangganan &amp; Implementasi</div>
-            <h2 class="lp-h2">Struktur Paket Transparan &amp; Terpisah dari Biaya Implementasi</h2>
-            <p class="lp-lead">Estimasi paket berlangganan di bawah merupakan acuan awal untuk diskusi penawaran. Biaya implementasi awal dinilai terpisah berdasarkan kompleksitas sekolah.</p>
+            <div class="lp-eyebrow">Skema Berlangganan &amp; Onboarding</div>
+            <h2 class="lp-h2">Paket &amp; Harga Fleksibel Sesuai Katalog Aktif</h2>
+            <p class="lp-lead">Seluruh nominal langganan, biaya setup, promo berkala, dan penawaran harga spesial dikelola langsung dari katalog sistem tanpa biaya tersembunyi. Layanan tambahan seperti pelatihan <em>on-site</em> atau migrasi data kustom dikuotasi terpisah hanya bila diminta.</p>
         </div>
 
         <div style="text-align:center;">
             <div class="lp-billing-toggle" role="group" aria-label="Pilih periode estimasi langganan">
-                <button type="button" class="lp-billing-opt is-active" data-billing="monthly">Estimasi Bulanan</button>
-                <button type="button" class="lp-billing-opt" data-billing="annual">Estimasi Tahunan (10× Bulanan)</button>
+                <button type="button" class="lp-billing-opt is-active" data-billing="monthly">Bulanan</button>
+                <button type="button" class="lp-billing-opt" data-billing="annual">Tahunan<?= $maxAnnualSavePct > 0 ? ' (Hemat hingga ' . $maxAnnualSavePct . '%)' : '' ?></button>
             </div>
         </div>
 
-        <div class="lp-grid-3">
+        <form method="get" action="<?= base_url('landing') ?>#harga" style="max-width:480px;margin:16px auto 24px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+            <?php if (!empty($ref) && $ref !== 'landing_page'): ?>
+                <input type="hidden" name="ref" value="<?= html_escape($ref) ?>">
+            <?php endif; ?>
+            <input type="text" name="promo" value="<?= html_escape($currentPromoCode) ?>" placeholder="Punya kode promo / harga spesial?" style="flex:1;min-width:200px;padding:10px 14px;border-radius:10px;border:1px solid var(--nos-border);background:#fff;font-size:0.88rem;text-transform:uppercase;">
+            <button type="submit" class="lp-btn lp-btn-sm lp-btn-primary">Terapkan Kode</button>
+            <?php if ($currentPromoCode !== ''): ?>
+                <a href="<?= base_url('landing') . (!empty($ref) && $ref !== 'landing_page' ? '?ref=' . rawurlencode($ref) : '') ?>#harga" class="lp-btn lp-btn-sm lp-btn-outline">Reset</a>
+            <?php endif; ?>
+        </form>
+        <?php if ($activePromoInfo !== null): ?>
+            <div style="max-width:520px;margin:0 auto 20px;text-align:center;font-size:0.85rem;padding:10px 14px;border-radius:10px;<?= !empty($activePromoInfo['valid']) ? 'background:#ECFDF5;color:#065F46;border:1px solid #A7F3D0;' : 'background:#FEF2F2;color:#991B1B;border:1px solid #FECACA;' ?>">
+                <?php if (!empty($activePromoInfo['valid'])): ?>
+                    <strong>Kode promo <?= html_escape($activePromoInfo['code']) ?> aktif!</strong> Harga promo / spesial telah diterapkan pada paket yang memenuhi syarat.
+                <?php else: ?>
+                    Kode promo <strong><?= html_escape($activePromoInfo['code']) ?></strong> tidak ditemukan atau masa berlakunya telah berakhir.
+                <?php endif; ?>
+            </div>
+        <?php endif; ?>
+
+        <?php if (empty($pkgDisplay)): ?>
+            <div class="lp-card" style="text-align:center;padding:32px;">
+                <h3 class="lp-h3">Katalog Paket Sedang Diperbarui</h3>
+                <p style="font-size:0.9rem;color:var(--nos-text-secondary);margin:8px 0 16px;">Silakan hubungi tim konsultasi NOS untuk mendapatkan penawaran paket dan harga promo terbaru bagi sekolah atau yayasan Anda.</p>
+                <a href="#konsultasi-demo" class="lp-btn lp-btn-primary">Konsultasi Paket Sekarang</a>
+            </div>
+        <?php else: ?>
+        <div class="lp-grid-4">
             <?php
-            $pkgDisplay = !empty($packages) ? $packages : [
-                (object)['kode' => 'starter', 'nama' => 'Paket Starter', 'harga_bulanan' => 249000, 'harga_tahunan' => 2490000, 'ai_quota_monthly' => 100, 'max_siswa' => 250],
-                (object)['kode' => 'pro', 'nama' => 'Paket Pro', 'harga_bulanan' => 449000, 'harga_tahunan' => 4490000, 'ai_quota_monthly' => 300, 'max_siswa' => 750],
-                (object)['kode' => 'unggulan', 'nama' => 'Paket Unggulan', 'harga_bulanan' => 799000, 'harga_tahunan' => 7990000, 'ai_quota_monthly' => 800, 'max_siswa' => 99999],
-            ];
-            foreach ($pkgDisplay as $p):
-                $isPro = ($p->kode === 'pro');
-                $mo    = (int)$p->harga_bulanan;
-                $yr    = !empty($p->harga_tahunan) ? (int)$p->harga_tahunan : ($mo * 10);
-                $maxS  = (int)($p->max_siswa ?? 250);
+            foreach ($pkgDisplay as $pkgItem):
+                $p               = is_array($pkgItem) ? $pkgItem : (array)$pkgItem;
+                $kode            = (string)($p['package_code'] ?? $p['kode'] ?? '');
+                $nama            = (string)($p['package_name'] ?? $p['nama'] ?? '');
+                $tagline         = trim((string)($p['tagline'] ?? $p['target_segment'] ?? ''));
+                $isFeatured      = !empty($p['is_highlighted']);
+                $isPromo         = !empty($p['is_promo_active']);
+                $isSpecial       = !empty($p['is_special_package']);
+                $promoLabel      = trim((string)($p['promo_label'] ?? ''));
+                $promoEndAt      = trim((string)($p['promo_end_at'] ?? ''));
+                $badgeText       = $promoLabel !== '' ? $promoLabel : (trim((string)($p['badge_text'] ?? '')) ?: ($isFeatured ? 'Rekomendasi' : ($isSpecial ? 'Harga Spesial' : '')));
+                $mo              = (float)($p['effective_price_monthly'] ?? $p['price_monthly'] ?? $p['harga_bulanan'] ?? 0);
+                $yr              = (float)($p['effective_price_annual'] ?? $p['price_annual'] ?? $p['harga_tahunan'] ?? 0);
+                $baseMo          = (float)($p['base_price_monthly'] ?? $mo);
+                $baseYr          = (float)($p['base_price_annual'] ?? $yr);
+                $setupFee        = (float)($p['effective_setup_fee'] ?? $p['setup_fee'] ?? $p['setup_amount'] ?? 0);
+                $baseSetupFee    = (float)($p['base_setup_fee'] ?? $setupFee);
+                $discMoPct       = (int)($p['discount_percent_monthly'] ?? 0);
+                $discYrPct       = (int)($p['discount_percent_annual'] ?? 0);
+                $maxS            = (int)($p['max_siswa'] ?? 0);
+                $aiQuota         = (int)($p['ai_quota_monthly'] ?? 0);
+                $hasExambrowser  = !empty($p['include_exambrowser']);
+                $hasCustomDomain = !empty($p['include_custom_domain']);
+                $featuresList    = is_array($p['features'] ?? null) ? $p['features'] : [];
                 ?>
-                <div class="lp-price-card <?= $isPro ? 'is-featured' : '' ?>">
+                <div class="lp-price-card <?= ($isFeatured || $isPromo) ? 'is-featured' : '' ?>">
                     <div class="lp-price-head">
-                        <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <strong style="font-size:1.05rem;"><?= html_escape($p->nama) ?></strong>
-                            <?php if ($isPro): ?><span class="lp-pill-ok">Rekomendasi</span><?php endif; ?>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <strong style="font-size:1.05rem;"><?= html_escape($nama) ?></strong>
+                            <?php if ($badgeText !== ''): ?><span class="lp-pill-ok"><?= html_escape($badgeText) ?></span><?php endif; ?>
                         </div>
-                        <div class="lp-price-val" data-price-mo="Rp <?= number_format($mo, 0, ',', '.') ?>" data-price-yr="Rp <?= number_format($yr, 0, ',', '.') ?>">
+                        <?php if ($tagline !== ''): ?>
+                            <div style="font-size:0.8rem;color:var(--nos-text-secondary);margin-top:4px;"><?= html_escape($tagline) ?></div>
+                        <?php endif; ?>
+                        <div class="lp-price-val"
+                             data-price-mo="Rp <?= number_format($mo, 0, ',', '.') ?>"
+                             data-price-yr="Rp <?= number_format($yr, 0, ',', '.') ?>"
+                             data-base-mo="<?= $baseMo > $mo ? ('Rp ' . number_format($baseMo, 0, ',', '.')) : '' ?>"
+                             data-base-yr="<?= $baseYr > $yr ? ('Rp ' . number_format($baseYr, 0, ',', '.')) : '' ?>"
+                             data-disc-mo="<?= $discMoPct > 0 ? ('Hemat ' . $discMoPct . '%') : '' ?>"
+                             data-disc-yr="<?= $discYrPct > 0 ? ('Hemat ' . $discYrPct . '%') : '' ?>">
+                            <div class="js-price-base-wrap" style="display:<?= $baseMo > $mo ? 'flex' : 'none' ?>;align-items:center;gap:6px;margin-bottom:2px;font-size:0.82rem;">
+                                <span class="js-base-price" style="text-decoration:line-through;color:var(--nos-text-muted);">Rp <?= number_format($baseMo, 0, ',', '.') ?></span>
+                                <span class="js-disc-pill" style="background:#FEF3C7;color:#92400E;padding:2px 6px;border-radius:999px;font-weight:700;font-size:0.72rem;"><?= $discMoPct > 0 ? ('Hemat ' . $discMoPct . '%') : '' ?></span>
+                            </div>
                             <span class="js-price-num">Rp <?= number_format($mo, 0, ',', '.') ?></span>
-                            <small class="js-price-unit">/ bulan (estimasi)</small>
+                            <small class="js-price-unit">/ bulan</small>
                         </div>
-                        <div style="font-size:0.82rem;color:var(--nos-text-secondary);">
-                            Kapasitas acuan: <strong><?= $maxS >= 99999 ? 'Disesuaikan kebutuhan' : ('hingga ' . number_format($maxS, 0, ',', '.') . ' siswa') ?></strong> &middot;
-                            <strong><?= (int)$p->ai_quota_monthly ?> kredit Managed AI/bln</strong>
+                        <?php if ($isPromo && $promoEndAt !== ''): ?>
+                            <div style="font-size:0.76rem;color:#B45309;font-weight:600;margin-top:4px;">Promo berlaku s.d. <?= html_escape(date('d M Y H:i', strtotime($promoEndAt))) ?></div>
+                        <?php endif; ?>
+                        <div style="font-size:0.82rem;color:var(--nos-text-secondary);margin-top:6px;">
+                            Kapasitas: <strong><?= $maxS === 0 ? 'Tanpa batas siswa' : ('hingga ' . number_format($maxS, 0, ',', '.') . ' siswa') ?></strong> &middot;
+                            <strong><?= number_format($aiQuota, 0, ',', '.') ?> kredit Managed AI/bln</strong> &middot;
+                            Biaya setup:
+                            <?php if ($baseSetupFee > $setupFee): ?>
+                                <span style="text-decoration:line-through;color:var(--nos-text-muted);">Rp <?= number_format($baseSetupFee, 0, ',', '.') ?></span>
+                            <?php endif; ?>
+                            <strong><?= $setupFee <= 0 ? 'Gratis (Rp 0)' : ('Rp ' . number_format($setupFee, 0, ',', '.')) ?></strong>
                         </div>
                     </div>
                     <div class="lp-price-body">
                         <ul class="lp-check-list" style="margin-top:0;">
-                            <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>Akademik, E-Learning, CBT + <strong>ExamBrowser Siswa</strong> &amp; Rapor</span></li>
-                            <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>1-Click Export .xlsx RDM &amp; e-Rapor</span></li>
-                            <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>Managed NOS AI (<?= (int)$p->ai_quota_monthly ?> kredit/bln, bisa top-up)</span></li>
-                            <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>Database &amp; subdomain terisolasi</span></li>
-                            <?php if ($p->kode !== 'starter'): ?>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Aplikasi Android khusus berlogo sekolah</strong> (Sekolah &amp; Orang Tua)</span></li>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Presensi QR Gerbang, Double-Lock &amp; Radar KBM</strong></span></li>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>NOS Parent PWA, WhatsApp Center &amp; Keuangan Siswa</span></li>
+                            <?php if ($hasCustomDomain): ?>
+                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Domain Sekolah Sendiri (Custom Domain)</strong></span></li>
                             <?php endif; ?>
-                            <?php if ($p->kode === 'unggulan'): ?>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>Ekosistem 4 Menu Wakil Kepala</strong> (Kurikulum, Kesiswaan, Sarpras, Humas)</span></li>
-                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span>Dukungan Custom Domain .sch.id / .com sesuai ketentuan</span></li>
+                            <?php if ($hasExambrowser): ?>
+                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><strong>ExamBrowser Khusus Siswa</strong> untuk keamanan ujian CBT</span></li>
                             <?php endif; ?>
+                            <?php foreach ($featuresList as $feat): ?>
+                                <li><i class="fas fa-check" style="color:var(--nos-primary);"></i><span><?= html_escape((string)$feat) ?></span></li>
+                            <?php endforeach; ?>
                         </ul>
                     </div>
                     <div class="lp-price-foot">
-                        <a href="#konsultasi-demo" class="lp-btn <?= $isPro ? 'lp-btn-primary' : 'lp-btn-outline' ?> lp-btn-block" onclick="prefillPaket('<?= html_escape($p->kode) ?>')">Diskusikan <?= html_escape($p->nama) ?></a>
+                        <a href="#konsultasi-demo" class="lp-btn <?= ($isFeatured || $isPromo) ? 'lp-btn-primary' : 'lp-btn-outline' ?> lp-btn-block" onclick="prefillPaket('<?= html_escape($kode) ?>')">Diskusikan <?= html_escape($nama) ?></a>
                     </div>
                 </div>
             <?php endforeach; ?>
         </div>
+        <?php endif; ?>
 
-        <!-- Separated Setup / Implementation Fee Block -->
+        <!-- Onboarding & Optional Add-On Services -->
         <div class="lp-setup-box">
             <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
                 <div>
-                    <span class="lp-eyebrow lp-eyebrow-gold" style="margin-bottom:6px;">Biaya Implementasi Awal (Terpisah dari Langganan)</span>
-                    <h3 class="lp-h3" style="margin:0;">Paket Setup &amp; Migrasi Data Berdasarkan Kompleksitas Sekolah</h3>
+                    <span class="lp-eyebrow lp-eyebrow-gold" style="margin-bottom:6px;">Onboarding &amp; Add-On Opsional</span>
+                    <h3 class="lp-h3" style="margin:0;">Biaya Setup Mengikuti Katalog Paket Aktif — Add-On Khusus Hanya Bila Diminta</h3>
                 </div>
                 <a href="#konsultasi-demo" class="lp-btn lp-btn-sm lp-btn-primary" onclick="prefillKebutuhan('Konsultasi Implementasi & Migrasi')">Konsultasikan Kebutuhan Implementasi</a>
             </div>
             <div class="lp-grid-3">
                 <div style="background:#FAFDFB;border:1px solid var(--nos-border);border-radius:10px;padding:16px;">
-                    <strong>1. Basic Implementation</strong>
-                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Untuk sekolah dengan sumber data relatif rapi, konfigurasi standar, dan pelatihan online dasar. <em>Harga ditentukan setelah assessment.</em></p>
+                    <strong>1. Onboarding &amp; Aktivasi SaaS Standar</strong>
+                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Aktivasi tenant, konfigurasi awal modul, template impor Excel Dapodik/EMIS, dan panduan operasional online mengikuti ketentuan biaya setup pada paket aktif.</p>
                 </div>
                 <div style="background:#FAFDFB;border:1px solid var(--nos-border);border-radius:10px;padding:16px;">
-                    <strong>2. Intermediate / Professional</strong>
-                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Untuk beberapa sumber data yang perlu pemetaan &amp; pembersihan, konfigurasi beberapa modul, dan pelatihan per kelompok peran. <em>Harga setelah assessment.</em></p>
+                    <strong>2. Add-On Migrasi Data Kustom (Opsional)</strong>
+                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Jika sekolah membutuhkan pembersihan &amp; migrasi data historis lintas format lama oleh tim teknis kami, rincian add-on dikuotasi terpisah hanya bila diminta.</p>
                 </div>
                 <div style="background:#FAFDFB;border:1px solid var(--nos-border);border-radius:10px;padding:16px;">
-                    <strong>3. Advanced / Enterprise</strong>
-                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Untuk yayasan multi-unit, migrasi historis kompleks, pelatihan regional, kunjungan langsung, dan opsi AI BYOK. <em>Penawaran khusus.</em></p>
+                    <strong>3. Add-On Pelatihan On-Site &amp; Multi-Unit (Opsional)</strong>
+                    <p style="font-size:0.84rem;color:var(--nos-text-secondary);margin:6px 0 0;">Kunjungan pelatihan langsung ke sekolah (<em>on-site</em>), pendampingan yayasan multi-unit, dan opsi AI BYOK dikuotasi terpisah sesuai permintaan.</p>
                 </div>
             </div>
         </div>
@@ -617,7 +708,7 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
             <ul class="lp-check-list">
                 <li><i class="fas fa-check-circle" style="color:var(--nos-primary);"></i><span><strong>Demo langsung antarmuka NOS</strong> sesuai jenjang sekolah atau madrasah Anda.</span></li>
                 <li><i class="fas fa-check-circle" style="color:var(--nos-primary);"></i><span><strong>Assessment awal migrasi data</strong> dari berkas Excel Dapodik/EMIS Anda.</span></li>
-                <li><i class="fas fa-check-circle" style="color:var(--nos-primary);"></i><span><strong>Rincian biaya transparan</strong> (memisahkan langganan bulanan/tahunan dan setup fee).</span></li>
+                <li><i class="fas fa-check-circle" style="color:var(--nos-primary);"></i><span><strong>Rincian biaya transparan</strong> (biaya setup SaaS standar Rp 0; add-on pelatihan <em>on-site</em> atau migrasi kustom hanya bila diminta).</span></li>
             </ul>
 
             <div class="lp-wa-contact-box">
@@ -638,6 +729,7 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
             <form id="lpLeadForm" method="post" action="<?= base_url('landing/submit_trial') ?>" novalidate>
                 <input type="hidden" name="<?= $csrfName ?>" value="<?= $csrfHash ?>">
                 <input type="hidden" name="ref" value="<?= html_escape($ref) ?>">
+                <input type="hidden" name="promo_code" value="<?= html_escape($promo_code ?? '') ?>">
                 <input type="hidden" name="paket_minat" id="inpPaketMinat" value="konsultasi">
 
                 <div class="lp-form-grid">
@@ -800,7 +892,7 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
                 ['Bagaimana proses implementasi di sekolah baru?', 'Proses berjalan melalui 8 tahap terstruktur: Konsultasi, Assessment, Kesepakatan, Migrasi Data, Konfigurasi, Pelatihan, Go-Live, dan layanan After-Sales.'],
                 ['Apakah sekolah bisa melihat demo terlebih dahulu?', 'Ya. Silakan isi formulir Jadwalkan Demo pada halaman ini dan tim kami akan menghubungi Anda untuk sesi demo langsung.'],
                 ['Bagaimana sistem biaya berlangganan NOS?', 'Biaya berlangganan menggunakan model SaaS berkala (bulanan atau tahunan) per sekolah sesuai paket modul dan kuota yang dipilih. Penawaran resmi disampaikan setelah diskusi kebutuhan.'],
-                ['Apakah ada biaya implementasi awal (setup fee)?', 'Ya, biaya implementasi awal bersifat satu kali dan dipisahkan secara transparan dari biaya langganan. Besarannya ditentukan berdasarkan hasil assessment kompleksitas data dan kebutuhan pelatihan sekolah (Basic, Intermediate, atau Advanced).'],
+                ['Apakah ada biaya implementasi awal (setup fee)?', 'Biaya setup dan onboarding SaaS standar adalah Rp 0 (gratis). Tidak ada biaya setup tersembunyi; layanan tambahan opsional seperti kunjungan pelatihan on-site atau migrasi data kustom hanya dikuotasi terpisah apabila diminta oleh sekolah.'],
                 ['Bagaimana layanan bantuan teknis setelah sistem aktif?', 'Dukungan teknis standar tersedia melalui kanal dukungan resmi NOS untuk membantu kendala operasional, sementara pekerjaan tambahan di luar kontrak disepakati secara terpisah.'],
                 ['Apakah data dan nilai sekolah dapat diekspor?', 'Ya. NOS menyediakan fitur 1-Click Export ke format Excel (.xlsx) untuk template RDM Kemenag, e-Rapor Kurikulum Merdeka, dan data master siswa, serta laporan cetak A4.'],
                 ['Bagaimana keamanan dan isolasi data antar-sekolah?', 'NOS menggunakan arsitektur database-per-tenant, sehingga basis data, sesi login, dan berkas unggahan setiap sekolah dipisahkan satu sama lain serta didukung mekanisme backup berkala.'],
@@ -975,12 +1067,25 @@ $demoHost       = defined('NOS_DEMO_HOST') && trim((string)NOS_DEMO_HOST) !== ''
             document.querySelectorAll('.lp-price-val').forEach(function (box) {
                 var numEl  = box.querySelector('.js-price-num');
                 var unitEl = box.querySelector('.js-price-unit');
-                if (mode === 'annual') {
-                    numEl.textContent  = box.getAttribute('data-price-yr');
-                    unitEl.textContent = '/ tahun (estimasi)';
-                } else {
-                    numEl.textContent  = box.getAttribute('data-price-mo');
-                    unitEl.textContent = '/ bulan (estimasi)';
+                var baseWrap = box.querySelector('.js-price-base-wrap');
+                var baseEl = box.querySelector('.js-base-price');
+                var discEl = box.querySelector('.js-disc-pill');
+                var isAnnual = mode === 'annual';
+                numEl.textContent  = box.getAttribute(isAnnual ? 'data-price-yr' : 'data-price-mo');
+                unitEl.textContent = isAnnual ? '/ tahun' : '/ bulan';
+                if (baseWrap && baseEl) {
+                    var baseVal = box.getAttribute(isAnnual ? 'data-base-yr' : 'data-base-mo') || '';
+                    var discVal = box.getAttribute(isAnnual ? 'data-disc-yr' : 'data-disc-mo') || '';
+                    if (baseVal) {
+                        baseEl.textContent = baseVal;
+                        if (discEl) {
+                            discEl.textContent = discVal;
+                            discEl.style.display = discVal ? 'inline-block' : 'none';
+                        }
+                        baseWrap.style.display = 'flex';
+                    } else {
+                        baseWrap.style.display = 'none';
+                    }
                 }
             });
         });

@@ -41,6 +41,10 @@ interface ServerHealth {database:{status:string;latency_ms:number|null;active_te
 interface SaasPackage {
   id:number|string;package_code:string;package_name:string;tagline:string|null;target_segment:string|null
   price_monthly:number;price_annual:number;setup_fee:number;max_siswa:number;min_siswa?:number
+  effective_price_monthly?:number;effective_price_annual?:number;effective_setup_fee?:number
+  is_public?:boolean|number;promo_active?:boolean|number;promo_label?:string|null;promo_code?:string|null
+  promo_price_monthly?:number|null;promo_price_annual?:number|null;promo_setup_fee?:number|null
+  promo_start_at?:string|null;promo_end_at?:string|null;promo_status?:string;is_promo_active?:boolean
   ai_quota_monthly:number;include_custom_domain:boolean|number;include_exambrowser:boolean|number;features:string[];module_flags?:Record<string,boolean>
   badge_text:string|null;is_highlighted:boolean|number;is_active:boolean|number;sort_order:number
 }
@@ -49,7 +53,10 @@ interface PackageForm {
   id?:number;package_code:string;package_name:string;tagline:string;target_segment:string
   price_monthly:string;price_annual:string;setup_fee:string;max_siswa:string;ai_quota_monthly:string
   include_custom_domain:boolean;include_exambrowser:boolean;features:string;module_flags:Record<string,boolean>;badge_text:string
-  is_highlighted:boolean;sort_order:string;is_active:boolean
+  is_highlighted:boolean;is_public:boolean;sort_order:string;is_active:boolean
+  promo_active:boolean;promo_label:string;promo_code:string
+  promo_price_monthly:string;promo_price_annual:string;promo_setup_fee:string
+  promo_start_at:string;promo_end_at:string
 }
 interface SchoolModuleItem {key:string;label:string;group:string;is_core:boolean;is_addon?:boolean}
 interface CompanyKnowledgeItem {id:number;slug:string;category:string;title:string;content:string;allowed_roles:string;is_active:number|boolean;updated_at?:string}
@@ -293,15 +300,15 @@ function TenantPanel({packages}:{packages:SaasPackage[]}){
         <Input value={school} onChange={e=>setSchool(e.target.value)} maxLength={160} placeholder="Nama sekolah"/>
         <Input value={code} onChange={e=>setCode(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g,''))} maxLength={40} placeholder="Kode tenant, contoh: sman1cijati"/>
         <div><Input value={subdomain} onChange={e=>setSubdomain(e.target.value.toLowerCase())} placeholder="Subdomain, contoh: sman1cijati"/><div className="mt-1 text-xs text-slate-500">{subdomain||'subdomain'}.{baseDomain}</div></div>
-        <Select className={ownerSelectClass} value={packageCode} onChange={e=>{const code=e.target.value;setPackageCode(code);const item=packages.find(pkg=>pkg.package_code===code);setStudentCapacity(item?String(item.max_siswa):'');setMonthlyPrice(item?String(item.price_monthly):'');setSetupFee(item?String(item.setup_fee):'')}} disabled={!packages.length}>
+        <Select className={ownerSelectClass} value={packageCode} onChange={e=>{const code=e.target.value;setPackageCode(code);const item=packages.find(pkg=>pkg.package_code===code);setStudentCapacity(item?String(item.max_siswa):'');setMonthlyPrice(item?String(item.effective_price_monthly??item.price_monthly):'');setSetupFee(item?String(item.effective_setup_fee??item.setup_fee):'')}} disabled={!packages.length}>
           <option value="">Pilih paket</option>
-          {packages.filter(item=>packageFlag(item.is_active)).map(p=><option key={p.id} value={p.package_code}>{p.package_name} ({Number(p.max_siswa)===0?'Unlimited':Number(p.max_siswa).toLocaleString('id-ID')} siswa) • {formatRupiah(p.price_monthly)}/bulan</option>)}
+          {packages.filter(item=>packageFlag(item.is_active)).map(p=><option key={p.id} value={p.package_code}>{p.package_name}{p.is_public===0||p.is_public===false?' [Harga Spesial]':''} ({Number(p.max_siswa)===0?'Unlimited':Number(p.max_siswa).toLocaleString('id-ID')} siswa) • {formatRupiah(p.effective_price_monthly??p.price_monthly)}/bulan{p.is_promo_active?' (Promo Aktif)':''}</option>)}
         </Select>
         {selectedPackage&&<div className="grid gap-2 sm:grid-cols-3">
           <label className="text-xs text-slate-400">Kapasitas siswa (0 = unlimited)<Input className="mt-1" type="number" min="0" value={studentCapacity} onChange={e=>setStudentCapacity(e.target.value)}/></label>
           <label className="text-xs text-slate-400">Harga bulanan (dapat disesuaikan)<Input className="mt-1" type="number" min="0" value={monthlyPrice} onChange={e=>setMonthlyPrice(e.target.value)}/></label>
           <label className="text-xs text-slate-400">Biaya setup (dapat disesuaikan)<Input className="mt-1" type="number" min="0" value={setupFee} onChange={e=>setSetupFee(e.target.value)}/></label>
-          <p className="text-xs leading-5 text-slate-400 sm:col-span-3">Kuota AI {selectedPackage.ai_quota_monthly}/bulan • Harga tahunan {formatRupiah(selectedPackage.price_annual)} • {packageFlag(selectedPackage.include_custom_domain)?'Bonus custom domain':''}{packageFlag(selectedPackage.include_exambrowser)?' • ExamBrowser':''}</p>
+          <p className="text-xs leading-5 text-slate-400 sm:col-span-3">Kuota AI {selectedPackage.ai_quota_monthly}/bulan • Harga tahunan {formatRupiah(selectedPackage.effective_price_annual??selectedPackage.price_annual)}{selectedPackage.is_promo_active?` (Normal ${formatRupiah(selectedPackage.price_annual)})`:''} • {packageFlag(selectedPackage.include_custom_domain)?'Bonus custom domain':''}{packageFlag(selectedPackage.include_exambrowser)?' • ExamBrowser':''}</p>
         </div>}
         <Input value={adminUsername} onChange={e=>setAdminUsername(e.target.value)} autoComplete="off" placeholder="Username admin sekolah"/>
         <Input type="password" value={adminPassword} onChange={e=>setAdminPassword(e.target.value)} autoComplete="new-password" minLength={12} placeholder="Password awal (minimal 12 karakter)"/>
@@ -589,19 +596,38 @@ function AuditLogPanel({role}:{role:Role}){
   </Card>
 }
 
+function toDatetimeLocalInput(value?:string|null):string{
+  if(!value)return ''
+  const cleaned=value.trim().replace(' ','T')
+  return cleaned.length>=16?cleaned.slice(0,16):cleaned
+}
+
 function emptyPackageForm():PackageForm{
-  return {package_code:'',package_name:'',tagline:'',target_segment:'',price_monthly:'0',price_annual:'0',setup_fee:'0',max_siswa:'0',ai_quota_monthly:'0',include_custom_domain:false,include_exambrowser:false,features:'',module_flags:{},badge_text:'',is_highlighted:false,sort_order:'0',is_active:true}
+  return {package_code:'',package_name:'',tagline:'',target_segment:'',price_monthly:'0',price_annual:'0',setup_fee:'0',max_siswa:'0',ai_quota_monthly:'0',include_custom_domain:false,include_exambrowser:false,features:'',module_flags:{},badge_text:'',is_highlighted:false,is_public:true,sort_order:'0',is_active:true,promo_active:false,promo_label:'',promo_code:'',promo_price_monthly:'',promo_price_annual:'',promo_setup_fee:'',promo_start_at:'',promo_end_at:''}
 }
 
 function packageToForm(item:SaasPackage):PackageForm{
-  return {id:Number(item.id),package_code:item.package_code,package_name:item.package_name,tagline:item.tagline??'',target_segment:item.target_segment??'',price_monthly:String(item.price_monthly),price_annual:String(item.price_annual),setup_fee:String(item.setup_fee),max_siswa:String(item.max_siswa),ai_quota_monthly:String(item.ai_quota_monthly),include_custom_domain:packageFlag(item.include_custom_domain),include_exambrowser:packageFlag(item.include_exambrowser),features:Array.isArray(item.features)?item.features.join('\n'):'',module_flags:item.module_flags??{},badge_text:item.badge_text??'',is_highlighted:packageFlag(item.is_highlighted),sort_order:String(item.sort_order),is_active:packageFlag(item.is_active)}
+  return {
+    id:Number(item.id),package_code:item.package_code,package_name:item.package_name,tagline:item.tagline??'',target_segment:item.target_segment??'',
+    price_monthly:String(item.price_monthly),price_annual:String(item.price_annual),setup_fee:String(item.setup_fee),max_siswa:String(item.max_siswa),ai_quota_monthly:String(item.ai_quota_monthly),
+    include_custom_domain:packageFlag(item.include_custom_domain),include_exambrowser:packageFlag(item.include_exambrowser),
+    features:Array.isArray(item.features)?item.features.join('\n'):'',module_flags:item.module_flags??{},badge_text:item.badge_text??'',
+    is_highlighted:packageFlag(item.is_highlighted),is_public:item.is_public===undefined?true:packageFlag(item.is_public),sort_order:String(item.sort_order),is_active:packageFlag(item.is_active),
+    promo_active:packageFlag(item.promo_active),promo_label:item.promo_label??'',promo_code:item.promo_code??'',
+    promo_price_monthly:item.promo_price_monthly!==null&&item.promo_price_monthly!==undefined?String(item.promo_price_monthly):'',
+    promo_price_annual:item.promo_price_annual!==null&&item.promo_price_annual!==undefined?String(item.promo_price_annual):'',
+    promo_setup_fee:item.promo_setup_fee!==null&&item.promo_setup_fee!==undefined?String(item.promo_setup_fee):'',
+    promo_start_at:toDatetimeLocalInput(item.promo_start_at),promo_end_at:toDatetimeLocalInput(item.promo_end_at),
+  }
 }
 
 function PackageCatalogPanel({packages,moduleCatalog,loading,error}:{packages:SaasPackage[];moduleCatalog:SchoolModuleItem[];loading:boolean;error:Error|null}){
   const qc=useQueryClient()
   const [subTab,setSubTab]=useState<'packages'|'quotation_catalog'|'company_profile'>('packages')
   const [dialogOpen,setDialogOpen]=useState(false)
+  const [copiedCode,setCopiedCode]=useState('')
   const [draft,setDraft]=useState<PackageForm>(emptyPackageForm)
+  const optionalPromoNum=(raw:string)=>raw.trim()===''?null:Number(raw)
   const save=useMutation({mutationFn:()=>apiFetch('/saasowner/packages/save',{method:'POST',body:{
     ...draft,
     package_code:draft.package_code.trim(),
@@ -619,13 +645,27 @@ function PackageCatalogPanel({packages,moduleCatalog,loading,error}:{packages:Sa
     include_custom_domain:draft.include_custom_domain?1:0,
     include_exambrowser:draft.include_exambrowser?1:0,
     is_highlighted:draft.is_highlighted?1:0,
+    is_public:draft.is_public?1:0,
     is_active:draft.is_active?1:0,
+    promo_active:draft.promo_active?1:0,
+    promo_label:draft.promo_label.trim()||null,
+    promo_code:draft.promo_code.trim().toUpperCase()||null,
+    promo_price_monthly:optionalPromoNum(draft.promo_price_monthly),
+    promo_price_annual:optionalPromoNum(draft.promo_price_annual),
+    promo_setup_fee:optionalPromoNum(draft.promo_setup_fee),
+    promo_start_at:draft.promo_start_at.trim()||null,
+    promo_end_at:draft.promo_end_at.trim()||null,
   }}),onSuccess:()=>{setDialogOpen(false);setDraft(emptyPackageForm());void qc.invalidateQueries({queryKey:['saasowner-packages']});void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
   const toggle=useMutation({mutationFn:(item:SaasPackage)=>apiFetch('/saasowner/packages/toggle',{method:'POST',body:{id:Number(item.id),is_active:!packageFlag(item.is_active)}}),onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-packages']});void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
   const remove=useMutation({mutationFn:(item:SaasPackage)=>apiFetch('/saasowner/packages/delete',{method:'POST',body:{id:Number(item.id)}}),onSuccess:()=>{void qc.invalidateQueries({queryKey:['saasowner-packages']});void qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
   const updateDraft=<K extends keyof PackageForm>(key:K,value:PackageForm[K])=>setDraft(current=>({...current,[key]:value}))
   const openNew=()=>{setDraft(emptyPackageForm());setDialogOpen(true)}
   const openEdit=(item:SaasPackage)=>{setDraft(packageToForm(item));setDialogOpen(true)}
+  const copyPromoLink=(code:string)=>{
+    const base=(String(import.meta.env.VITE_PLATFORM_URL||(typeof window!=='undefined'?window.location.origin:''))).replace(/\/+$/,'')
+    const url=`${base}/app/public/landing?promo=${encodeURIComponent(code)}#harga`
+    if(typeof navigator!=='undefined'&&navigator.clipboard){void navigator.clipboard.writeText(url);setCopiedCode(code);setTimeout(()=>setCopiedCode(''),2500)}
+  }
   return <div className="space-y-4">
     <div className="grid gap-3 md:grid-cols-3">
       {[
@@ -652,16 +692,41 @@ function PackageCatalogPanel({packages,moduleCatalog,loading,error}:{packages:Sa
       {(error||save.error||toggle.error||remove.error)&&<p role="alert" className="mt-3 text-sm text-red-300">{((error||save.error||toggle.error||remove.error) as Error).message}</p>}
       {loading&&<p className="mt-4 text-sm text-slate-400">Memuat katalog paket…</p>}
       <div className="mt-4 overflow-x-auto">
-        <table className="min-w-[1180px] w-full border-collapse text-left text-xs">
-          <thead><tr className="border-b border-slate-700 text-slate-400">{['Kode Paket','Nama Paket','Tagline / Segmen','Harga Bulanan','Harga Tahunan','Biaya Setup','Max Siswa','Kuota AI/bln','Domain / ExamBrowser','Urutan','Status','Aksi'].map(label=><th key={label} className="px-2 py-3 font-semibold">{label}</th>)}</tr></thead>
-          <tbody>{packages.map(item=><tr key={item.id} className="border-b border-slate-800 align-top">
-            <td className="px-2 py-3 font-mono">{item.package_code}</td><td className="px-2 py-3 font-semibold">{item.package_name}</td><td className="px-2 py-3">{item.tagline||item.target_segment||'—'}</td>
-            <td className="px-2 py-3">{formatRupiah(item.price_monthly)}</td><td className="px-2 py-3">{formatRupiah(item.price_annual)}</td><td className="px-2 py-3">{formatRupiah(item.setup_fee)}</td>
+        <table className="min-w-[1320px] w-full border-collapse text-left text-xs">
+          <thead><tr className="border-b border-slate-700 text-slate-400">{['Kode Paket','Nama Paket','Visibilitas & Promo','Harga Bulanan','Harga Tahunan','Biaya Setup','Max Siswa','Kuota AI/bln','Domain / ExamBrowser','Urutan','Status','Aksi'].map(label=><th key={label} className="px-2 py-3 font-semibold">{label}</th>)}</tr></thead>
+          <tbody>{packages.map(item=>{
+            const isPub=item.is_public===undefined?true:packageFlag(item.is_public)
+            const pStatus=item.promo_status??'none'
+            return <tr key={item.id} className="border-b border-slate-800 align-top">
+            <td className="px-2 py-3 font-mono">{item.package_code}</td>
+            <td className="px-2 py-3"><div className="font-semibold">{item.package_name}</div><div className="text-[11px] text-slate-400">{item.tagline||item.target_segment||'—'}</div></td>
+            <td className="px-2 py-3 space-y-1">
+              <div><Badge tone={isPub?'info':'warning'}>{isPub?'Publik':'Harga Spesial (Private)'}</Badge></div>
+              {packageFlag(item.promo_active)&&<div className="space-y-0.5 text-[11px]">
+                <Badge tone={pStatus==='active'?'success':pStatus==='code_required'?'info':pStatus==='scheduled'?'warning':'neutral'}>
+                  {pStatus==='active'?'Promo Aktif':pStatus==='code_required'?`Kode: ${item.promo_code}`:pStatus==='scheduled'?'Promo Terjadwal':pStatus==='expired'?'Promo Berakhir':'Promo'}
+                </Badge>
+                {item.promo_label&&<div className="text-slate-300">{item.promo_label}</div>}
+                {item.promo_code&&<button type="button" onClick={()=>copyPromoLink(item.promo_code!)} className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-300 hover:underline"><Copy size={11}/>{copiedCode===item.promo_code?'Link disalin!':'Salin Link Promo'}</button>}
+              </div>}
+            </td>
+            <td className="px-2 py-3">
+              <div>{formatRupiah(item.price_monthly)}</div>
+              {packageFlag(item.promo_active)&&item.promo_price_monthly!==null&&item.promo_price_monthly!==undefined&&<div className="text-[11px] font-semibold text-amber-300">Promo: {formatRupiah(item.promo_price_monthly)}</div>}
+            </td>
+            <td className="px-2 py-3">
+              <div>{formatRupiah(item.price_annual)}</div>
+              {packageFlag(item.promo_active)&&item.promo_price_annual!==null&&item.promo_price_annual!==undefined&&<div className="text-[11px] font-semibold text-amber-300">Promo: {formatRupiah(item.promo_price_annual)}</div>}
+            </td>
+            <td className="px-2 py-3">
+              <div>{formatRupiah(item.setup_fee)}</div>
+              {packageFlag(item.promo_active)&&item.promo_setup_fee!==null&&item.promo_setup_fee!==undefined&&<div className="text-[11px] font-semibold text-amber-300">Promo: {formatRupiah(item.promo_setup_fee)}</div>}
+            </td>
             <td className="px-2 py-3">{Number(item.max_siswa)===0?'Unlimited':Number(item.max_siswa).toLocaleString('id-ID')}</td><td className="px-2 py-3">{item.ai_quota_monthly}</td>
             <td className="px-2 py-3">{packageFlag(item.include_custom_domain)?'Domain':''}{packageFlag(item.include_custom_domain)&&packageFlag(item.include_exambrowser)?' / ':''}{packageFlag(item.include_exambrowser)?'ExamBrowser':''}{!packageFlag(item.include_custom_domain)&&!packageFlag(item.include_exambrowser)?'—':''}</td>
             <td className="px-2 py-3">{item.sort_order}</td><td className="px-2 py-3"><Badge tone={packageFlag(item.is_active)?'success':'neutral'}>{packageFlag(item.is_active)?'Aktif':'Nonaktif'}</Badge></td>
             <td className="px-2 py-3"><div className="flex gap-1"><Button size="sm" variant="outline" onClick={()=>openEdit(item)}>Edit</Button><Button size="sm" variant="outline" disabled={toggle.isPending} onClick={()=>toggle.mutate(item)}>{packageFlag(item.is_active)?'Nonaktifkan':'Aktifkan'}</Button><Button size="sm" variant="danger" disabled={remove.isPending} onClick={()=>{if(window.confirm(`Hapus paket ${item.package_name}?`))remove.mutate(item)}}>Hapus</Button></div></td>
-          </tr>)}</tbody>
+          </tr>})}</tbody>
         </table>
         {!loading&&packages.length===0&&<p className="py-8 text-center text-sm text-slate-400">Belum ada paket di katalog.</p>}
       </div>
@@ -686,10 +751,30 @@ function PackageCatalogPanel({packages,moduleCatalog,loading,error}:{packages:Sa
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.include_exambrowser} onChange={event=>updateDraft('include_exambrowser',event.target.checked)}/> ExamBrowser</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.is_highlighted} onChange={event=>updateDraft('is_highlighted',event.target.checked)}/> Highlight</label>
           <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={draft.is_active} onChange={event=>updateDraft('is_active',event.target.checked)}/> Paket Aktif</label>
+          <label className="flex items-center gap-2 text-sm sm:col-span-2"><input type="checkbox" checked={draft.is_public} onChange={event=>updateDraft('is_public',event.target.checked)}/> Tampilkan di Katalog Publik (matikan untuk Paket Harga Spesial / Private Deal)</label>
+          <div className="rounded-xl border border-amber-500/30 bg-amber-950/20 p-4 space-y-3 sm:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <div className="text-sm font-bold text-amber-200">Pengaturan Harga Promo &amp; Harga Spesial (Dinamis)</div>
+                <p className="text-[11px] text-slate-400">Kosongkan kode promo untuk promo publik semua pengunjung, atau isi kode (mis. LAUNCH27) agar harga promo/spesial hanya terbuka via link <code>?promo=KODE</code>.</p>
+              </div>
+              <label className="flex items-center gap-2 text-xs font-bold text-amber-200"><input type="checkbox" checked={draft.promo_active} onChange={event=>updateDraft('promo_active',event.target.checked)}/> Aktifkan Promo</label>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="text-xs text-slate-300">Label / Badge Promo<Input className="mt-1" value={draft.promo_label} onChange={event=>updateDraft('promo_label',event.target.value)} placeholder="Contoh: Promo Launching 30%"/></label>
+              <label className="text-xs text-slate-300">Kode Promo / Voucher (Opsional)<Input className="mt-1 uppercase" value={draft.promo_code} onChange={event=>updateDraft('promo_code',event.target.value.toUpperCase().replace(/[^A-Z0-9_-]/g,''))} placeholder="Kosong = Promo Publik"/></label>
+              <label className="text-xs text-slate-300">Harga Promo Bulanan (Opsional)<Input className="mt-1" type="number" min="0" value={draft.promo_price_monthly} onChange={event=>updateDraft('promo_price_monthly',event.target.value)} placeholder="Kosong = pakai harga normal"/></label>
+              <label className="text-xs text-slate-300">Harga Promo Tahunan (Opsional)<Input className="mt-1" type="number" min="0" value={draft.promo_price_annual} onChange={event=>updateDraft('promo_price_annual',event.target.value)} placeholder="Kosong = pakai harga normal"/></label>
+              <label className="text-xs text-slate-300">Biaya Setup Promo (Opsional, 0 = Gratis)<Input className="mt-1" type="number" min="0" value={draft.promo_setup_fee} onChange={event=>updateDraft('promo_setup_fee',event.target.value)} placeholder="Kosong = pakai setup normal"/></label>
+              <div className="hidden sm:block"/>
+              <label className="text-xs text-slate-300">Mulai Promo (Opsional)<Input className="mt-1" type="datetime-local" value={draft.promo_start_at} onChange={event=>updateDraft('promo_start_at',event.target.value)}/></label>
+              <label className="text-xs text-slate-300">Berakhir Promo (Opsional)<Input className="mt-1" type="datetime-local" value={draft.promo_end_at} onChange={event=>updateDraft('promo_end_at',event.target.value)}/></label>
+            </div>
+          </div>
           {!!moduleCatalog.length&&<div className="sm:col-span-2"><ModuleFlagsEditor catalog={moduleCatalog} flags={draft.module_flags} onChange={next=>updateDraft('module_flags',next)}/></div>}
         </div>
         {save.error&&<p role="alert" className="mt-3 text-sm text-red-300">{(save.error as Error).message}</p>}
-        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={()=>setDialogOpen(false)}>Batal</Button><Button disabled={save.isPending||!draft.package_code.trim()||!draft.package_name.trim()||[draft.price_monthly,draft.price_annual,draft.setup_fee,draft.max_siswa,draft.ai_quota_monthly,draft.sort_order].some(value=>!value.trim()||!Number.isFinite(Number(value))||Number(value)<0)} onClick={()=>save.mutate()}>{save.isPending?'Menyimpan…':'Simpan Paket'}</Button></div>
+        <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={()=>setDialogOpen(false)}>Batal</Button><Button disabled={save.isPending||!draft.package_code.trim()||!draft.package_name.trim()||[draft.price_monthly,draft.price_annual,draft.setup_fee,draft.max_siswa,draft.ai_quota_monthly,draft.sort_order].some(value=>!value.trim()||!Number.isFinite(Number(value))||Number(value)<0)||[draft.promo_price_monthly,draft.promo_price_annual,draft.promo_setup_fee].some(value=>value.trim()!==''&&(!Number.isFinite(Number(value))||Number(value)<0))} onClick={()=>save.mutate()}>{save.isPending?'Menyimpan…':'Simpan Paket'}</Button></div>
       </div>
     </div>}
     </>}
@@ -963,7 +1048,10 @@ function CrmPanel({role,packages,activities,onCreateQuotation}:{role:Role;packag
                       <div className="font-bold text-white">{String(l.nama_sekolah||'-')} <span className="text-xs font-normal text-slate-400">• {String(l.jenjang||'—')} • {Number(l.student_count||l.jumlah_siswa||0)} siswa</span></div>
                       <div className="mt-0.5 text-xs text-slate-400">PIC: {String(l.nama_pic||'-')} ({String(l.no_wa||'-')}) {l.attention_to?`• UP: ${String(l.attention_to)}`:''} {l.region_zone?`• Zona: ${String(l.region_zone)}`:''}</div>
                     </div>
-                    <Badge tone="info">{String(l.status||'lead_baru')}</Badge>
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      {Boolean(l.promo_code)&&<Badge tone="warning">Promo: {String(l.promo_code)}</Badge>}
+                      <Badge tone="info">{String(l.status||'lead_baru')}</Badge>
+                    </div>
                   </div>
                   {Boolean(l.win_win_notes)&&<div className="rounded-lg border border-amber-800/40 bg-amber-950/20 px-2.5 py-1.5 text-xs text-amber-200">Win-Win: {String(l.win_win_notes)}</div>}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
@@ -2522,7 +2610,7 @@ function partnerTypeLabel(type:unknown):string{
   return type==='referral'?'Marketing Freelance / Referral':type==='implementator'?'Mitra Implementator':type==='association'?'Jaringan / Asosiasi':String(type||'—')
 }
 
-function packageFlag(value:boolean|number):boolean{
+function packageFlag(value:boolean|number|undefined):boolean{
   return value===true||Number(value)===1
 }
 

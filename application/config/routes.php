@@ -128,6 +128,26 @@ $route['alumni'] = 'appspa/publicRedirect/alumni';
 $route['persuratan/verifikasi/(:any)'] = 'appspa/publicRedirect/surat/$1';
 $route['landing'] = 'appspa/publicRedirect/landing';
 
+// Case-insensitive equivalents for public SPA shortcuts (placed before legacy catch-all blocks).
+$route['(?i)portal/sitemap.xml'] = 'api_v1_public/sitemap';
+$route['(?i)portal'] = 'appspa/publicRedirect/portal';
+$route['(?i)portal/read/(:any)'] = 'appspa/publicRedirect/portalRead/$1';
+$route['(?i)ppdb'] = 'appspa/publicRedirect/ppdb';
+$route['(?i)ppdb/daftar'] = 'appspa/publicRedirect/ppdbDaftar';
+$route['(?i)ppdb/portal'] = 'appspa/publicRedirect/ppdbPortal';
+$route['(?i)ppdb/referral'] = 'appspa/publicRedirect/ppdbReferral';
+$route['(?i)alumni'] = 'appspa/publicRedirect/alumni';
+$route['(?i)persuratan/verifikasi/(:any)'] = 'appspa/publicRedirect/surat/$1';
+$route['(?i)landing'] = 'appspa/publicRedirect/landing';
+
+// Explicitly block legacy Eksekutif write endpoints before the legacy module redirect loop.
+$route['eksekutif/save_intervensi'] = 'api_v1_public/legacyBlocked';
+$route['eksekutif/update_intervensi'] = 'api_v1_public/legacyBlocked';
+$route['(?i)eksekutif/save_intervensi'] = 'api_v1_public/legacyBlocked';
+$route['(?i)eksekutif/update_intervensi'] = 'api_v1_public/legacyBlocked';
+$route['(?i)eksekutif/save_intervensi/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)eksekutif/update_intervensi/(.+)'] = 'api_v1_public/legacyBlocked';
+
 // Route legacy AdminLTE pages to their corresponding React SPA modules.
 $__nos_legacy_module_routes = [
     'dashboard' => ['dashboard', 'compare', 'guruview', 'pengumuman'],
@@ -150,22 +170,30 @@ $__nos_legacy_module_routes = [
     'webprofile' => ['webprofile'],
     'users' => ['useradmin', 'userguru', 'usersiswa', 'userorangtua', 'useralumni', 'dataalumni', 'users'],
     'pengaturan' => ['settings', 'pengaturan', 'dbmanager', 'dbclear', 'update'],
-    'eksekutif' => ['intervensibelajar'],
+    'eksekutif' => ['eksekutif', 'intervensibelajar'],
 ];
 foreach ($__nos_legacy_module_routes as $__module => $__controllers) {
     foreach ($__controllers as $__controller) {
         $route[$__controller] = 'appspa/legacyModuleRedirect/' . $__module;
         $route[$__controller . '/(.+)'] = 'appspa/legacyModuleRedirect/' . $__module;
+        $route['(?i)' . $__controller] = 'appspa/legacyModuleRedirect/' . $__module;
+        $route['(?i)' . $__controller . '/(.+)'] = 'appspa/legacyModuleRedirect/' . $__module;
     }
 }
 
 // Retire insecure legacy public write endpoints and unauthenticated installer without touching legacy controllers.
 $route['install'] = 'api_v1_public/legacyBlocked';
 $route['install/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)install'] = 'api_v1_public/legacyBlocked';
+$route['(?i)install/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['welcome'] = 'api_v1_public/legacyBlocked';
 $route['welcome/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)welcome'] = 'api_v1_public/legacyBlocked';
+$route['(?i)welcome/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['cbt_v2'] = 'api_v1_public/legacyBlocked';
 $route['cbt_v2/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)cbt_v2'] = 'api_v1_public/legacyBlocked';
+$route['(?i)cbt_v2/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/proses_daftar'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/login_portal'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/upload_berkas'] = 'api_v1_public/legacyBlocked';
@@ -173,6 +201,13 @@ $route['ppdb/upload_bukti_bayar'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/putusan_seleksi'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/matrikulasi_siswa'] = 'api_v1_public/legacyBlocked';
 $route['ppdb/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/proses_daftar'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/login_portal'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/upload_berkas'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/upload_bukti_bayar'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/putusan_seleksi'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/matrikulasi_siswa'] = 'api_v1_public/legacyBlocked';
+$route['(?i)ppdb/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['alumni/request_otp'] = 'api_v1_public/legacyBlocked';
 $route['alumni/verify_otp'] = 'api_v1_public/legacyBlocked';
 $route['alumni/post_forum'] = 'api_v1_public/legacyBlocked';
@@ -180,9 +215,19 @@ $route['alumni/kirim_komentar'] = 'api_v1_public/legacyBlocked';
 $route['alumni/suka_post'] = 'api_v1_public/legacyBlocked';
 $route['alumni/submit_rsvp'] = 'api_v1_public/legacyBlocked';
 $route['alumni/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/request_otp'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/verify_otp'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/post_forum'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/kirim_komentar'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/suka_post'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/submit_rsvp'] = 'api_v1_public/legacyBlocked';
+$route['(?i)alumni/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
 $route['landing/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)landing/submit_trial'] = 'api_v1_saas_public/legacyBlocked';
+$route['(?i)landing/(.+)'] = 'api_v1_public/legacyBlocked';
 $route['portal/(.+)'] = 'api_v1_public/legacyBlocked';
+$route['(?i)portal/(.+)'] = 'api_v1_public/legacyBlocked';
 
 // Modern Web REST API v1 (/api/v1/*) - session cookie + CSRF (same-origin)
 $route['api/v1/bootstrap'] = 'api_v1/bootstrap';

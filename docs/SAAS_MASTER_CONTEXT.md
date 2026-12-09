@@ -18,11 +18,13 @@ Dokumen ini menyimpan keputusan bisnis, arsitektur teknis Multi-Tenant, strategi
 ## 2. Keputusan Final Paket, Harga & Managed NOS AI (Single Source of Truth)
 1. **NOS AI masuk ke semua paket** (*Rintisan*, *Tumbuh*, *Maju*, *Unggulan*) sebagai daya dongkrak utama.
 2. **Managed AI Terpusat (`Saas_ai_service.php` + `MantaAiClient.php`):** Sekolah tidak mengurus API key; konfigurasi provider & API key pusat dikelola SaaS Owner di `/saasowner` (`nos_saas_master.saas_ai_config`).
-3. **Katalog Resmi 4-Tier Flat Institusional (`nos_saas_master.saas_packages`, Setup Fee Rp 0):**
-   - **Paket Rintisan (`rintisan`):** Rp 250.000/bln (Rp 2.500.000/thn) — maks 100 siswa, 30 kredit AI/bulan, subdomain platform.
-   - **Paket Tumbuh (`tumbuh`):** Rp 450.000/bln (Rp 4.500.000/thn) — maks 300 siswa, 60 kredit AI/bulan, subdomain platform.
-   - **Paket Maju (`maju` — Rekomendasi):** Rp 750.000/bln (Rp 7.500.000/thn) — maks 600 siswa, 150 kredit AI/bulan, Custom Domain + ExamBrowser.
-   - **Paket Unggulan (`unggulan`):** Rp 1.200.000/bln (Rp 12.000.000/thn) — maks 1.200 siswa, 300 kredit AI/bulan, Custom Domain + ExamBrowser.
+3. **Katalog Harga 100% Dinamis dari Database (`nos_saas_master.saas_packages`) — Zero Hardcode:**
+   - Seluruh paket, harga bulanan/tahunan, biaya setup, **harga promo** (`promo_active`, `promo_label`, `promo_price_monthly`, `promo_price_annual`, `promo_setup_fee`, jadwal otomatis `promo_start_at`–`promo_end_at`), **kode promo/voucher** (`promo_code` via `?promo=KODE` atau input di landing page), serta **paket harga spesial privat** (`is_public = 0`) dikelola penuh dari Cockpit `/app/saasowner` tanpa ubah kode.
+   - **Seed Awal (hanya dijalankan sekali saat tabel `saas_packages` kosong, Setup Fee Rp 0):**
+     - **Paket Rintisan (`rintisan`):** Rp 250.000/bln (Rp 2.500.000/thn) — maks 100 siswa, 30 kredit AI/bulan, subdomain platform.
+     - **Paket Tumbuh (`tumbuh`):** Rp 450.000/bln (Rp 4.500.000/thn) — maks 300 siswa, 60 kredit AI/bulan, subdomain platform.
+     - **Paket Maju (`maju` — Rekomendasi):** Rp 750.000/bln (Rp 7.500.000/thn) — maks 600 siswa, 150 kredit AI/bulan, Custom Domain + ExamBrowser.
+     - **Paket Unggulan (`unggulan`):** Rp 1.200.000/bln (Rp 12.000.000/thn) — maks 1.200 siswa, 300 kredit AI/bulan, Custom Domain + ExamBrowser.
 4. **Add-On Opsional & Kredit Tambahan:** Pelatihan on-site/implementasi tambahan dikelola melalui `saas_quotation_catalog_items`; kredit AI tambahan dijual terpisah (tombol *Top-Up Kredit AI* di `/saasowner`).
 5. **BYOK (*Bring Your Own Key*):** Hanya untuk pelanggan institusi/*Enterprise* atau sekolah pilot (`mabojongjati`). Untuk tenant `managed`, `/aigenerator` menampilkan status sisa kuota (`setting/ai_managed_quota.php`) dan mengunci perubahan API key.
 

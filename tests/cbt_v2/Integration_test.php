@@ -19,8 +19,13 @@ class Integration_test {
     private $test_question_ids = [];
     private $test_cp_id;
     
-    public function __construct() {
+    public function __construct(?string $expectedDb = null) {
         $this->CI =& get_instance();
+        if ($expectedDb !== null && (!isset($this->CI->db->database) || $this->CI->db->database !== $expectedDb)) {
+            $actualDb = isset($this->CI->db->database) ? (string)$this->CI->db->database : '(none)';
+            fwrite(STDERR, "FAIL: Connected database '{$actualDb}' does not match isolated test DB '{$expectedDb}'.\n");
+            exit(1);
+        }
         $this->CI->load->model('cbt_v2/Cbt_question_model', 'cbt_question');
         $this->CI->load->library('session');
         
@@ -548,10 +553,16 @@ if (PHP_SAPI === 'cli' && basename(__FILE__) === basename($_SERVER['PHP_SELF'] ?
     $_SERVER['CI_ENV'] = 'testing';
     putenv('NOS_DEFAULT_DB=' . $safeDb);
     putenv('NOS_TENANT_DB=' . $safeDb);
+    if (!defined('NOS_DEFAULT_DB')) {
+        define('NOS_DEFAULT_DB', $safeDb);
+    }
+    if (!defined('NOS_TENANT_DB')) {
+        define('NOS_TENANT_DB', $safeDb);
+    }
 
     require_once dirname(__FILE__) . '/../../index.php';
 
-    $test = new Integration_test();
+    $test = new Integration_test($safeDb);
     $success = $test->run_all();
 
     exit($success ? 0 : 1);
