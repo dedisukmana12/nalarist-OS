@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react'
 import { ChevronDown, ChevronUp, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen, X } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 
 const DEFAULT_LEFT_WIDTH = 260
 const DEFAULT_RIGHT_WIDTH = 280
@@ -53,6 +54,8 @@ export function TriPanelWorkspace({
   defaultRightOpen = true,
 }: TriPanelWorkspaceProps) {
   const containerRef = useRef<HTMLDivElement>(null)
+  const leftDrawerRef = useRef<HTMLDivElement>(null)
+  const rightDrawerRef = useRef<HTMLDivElement>(null)
   const [leftOpen, setLeftOpen] = useState(() => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024 && window.innerWidth < 1180) return false
     return defaultLeftOpen
@@ -67,6 +70,9 @@ export function TriPanelWorkspace({
   const [mobileLeftOpen, setMobileLeftOpen] = useState(false)
   const [mobileRightOpen, setMobileRightOpen] = useState(false)
   const [summaryCollapsed, setSummaryCollapsed] = useState(false)
+
+  useFocusTrap(leftDrawerRef, mobileLeftOpen)
+  useFocusTrap(rightDrawerRef, mobileRightOpen)
 
   useEffect(() => {
     if (!mobileLeftOpen && !mobileRightOpen) return
@@ -342,11 +348,12 @@ export function TriPanelWorkspace({
             role="dialog"
             aria-modal="true"
             aria-label={`Panel ${leftTitle}`}
+            ref={leftDrawerRef}
             className="relative z-10 flex w-[min(85vw,320px)] flex-col bg-[var(--surface)] shadow-xl"
           >
             <div className="flex h-12 items-center justify-between border-b border-[var(--border)] px-4">
               <span className="text-xs font-bold text-[var(--text)]">{leftTitle}</span>
-              <button type="button" onClick={() => setMobileLeftOpen(false)} aria-label={`Tutup panel ${leftTitle}`} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
+              <button type="button" onClick={() => setMobileLeftOpen(false)} aria-label={`Tutup panel ${leftTitle}`} className="cursor-pointer inline-flex h-11 w-11 items-center justify-center text-[var(--muted)]"><X size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-3.5">{leftContent}</div>
           </div>
@@ -361,11 +368,12 @@ export function TriPanelWorkspace({
             role="dialog"
             aria-modal="true"
             aria-label={`Panel ${rightTitle}`}
+            ref={rightDrawerRef}
             className="relative z-10 flex w-[min(92vw,360px)] flex-col bg-[var(--surface)] shadow-xl"
           >
             <div className="flex h-12 items-center justify-between border-b border-[var(--border)] px-4">
               <span className="text-xs font-bold text-[var(--text)]">{rightTitle}</span>
-              <button type="button" onClick={() => setMobileRightOpen(false)} aria-label={`Tutup panel ${rightTitle}`} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
+              <button type="button" onClick={() => setMobileRightOpen(false)} aria-label={`Tutup panel ${rightTitle}`} className="cursor-pointer inline-flex h-11 w-11 items-center justify-center text-[var(--muted)]"><X size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-3.5">{rightContent}</div>
           </div>
