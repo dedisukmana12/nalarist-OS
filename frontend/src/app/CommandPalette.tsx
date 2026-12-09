@@ -4,6 +4,7 @@ import { ArrowRight, CornerDownLeft, Search, Settings, X } from 'lucide-react'
 import type { AvailableNavigationItem } from './navigation'
 import type { SettingsModalTab } from './SettingsModal'
 import { cn } from '../lib/utils'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 interface QuickSettingsAction {
   tab: SettingsModalTab
@@ -34,8 +35,11 @@ export default function CommandPalette({ open, onClose, items, onOpenSettingsTab
 }) {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
+  const dialogRef = useRef<HTMLDivElement>(null)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState(0)
+
+  useFocusTrap(dialogRef, open)
 
   const results = useMemo<PaletteEntry[]>(() => {
     const term = query.trim().toLocaleLowerCase('id-ID')
@@ -105,6 +109,7 @@ export default function CommandPalette({ open, onClose, items, onOpenSettingsTab
   return (
     <div className="fixed inset-0 z-[70] flex items-start justify-center bg-black/50 px-4 pt-[12vh]" onMouseDown={onClose}>
       <div
+        ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label="Universal Omnibox dan pencarian cepat"

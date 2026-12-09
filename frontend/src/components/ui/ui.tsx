@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { X } from 'lucide-react'
 import { cn } from '../../lib/utils'
+import { useFocusTrap } from '../../hooks/useFocusTrap'
 import '../../index.css'
 
 type BtnVariant = 'primary' | 'outline' | 'danger' | 'ghost' | 'success'
@@ -85,6 +86,9 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function Dialog({ open, onClose, title, children, wide = false }:
   { open: boolean; onClose: () => void; title: string; children: React.ReactNode; wide?: boolean }) {
+  const dialogRef = React.useRef<HTMLDivElement>(null)
+  useFocusTrap(dialogRef, open)
+
   React.useEffect(() => {
     if (!open) return
     const previousOverflow = document.body.style.overflow
@@ -102,7 +106,7 @@ export function Dialog({ open, onClose, title, children, wide = false }:
   if (!open) return null
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={onClose}>
-      <div role="dialog" aria-modal="true" className={cn('w-full rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl', wide ? 'max-w-4xl' : 'max-w-lg')}
+      <div ref={dialogRef} role="dialog" aria-modal="true" aria-label={title} className={cn('w-full rounded-xl bg-[var(--surface)] border border-[var(--border)] shadow-xl', wide ? 'max-w-4xl' : 'max-w-lg')}
            onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-4 py-3 border-b border-[var(--border)]">
           <h2 className="font-bold text-sm">{title}</h2>

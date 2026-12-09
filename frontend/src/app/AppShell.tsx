@@ -119,6 +119,12 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
 
   return (
     <div className="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-[100] focus:left-4 focus:top-4 focus:rounded-lg focus:bg-teal-nos focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white focus:outline-none focus:ring-2 focus:ring-white"
+      >
+        Langsung ke konten utama
+      </a>
       <header className="sticky top-0 z-30 flex h-14 items-center gap-2 border-b border-[var(--border)] bg-[var(--surface)]/95 px-3 backdrop-blur md:gap-4 md:px-5">
         {/* Left: Logo + School / Active Context (NotebookLM style) */}
         <div className="flex min-w-0 shrink-0 items-center gap-2">
@@ -221,7 +227,7 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
         </div>
       </header>
 
-      <main className={cn('mx-auto flex w-full flex-1', isHome ? 'max-w-[1600px] p-2 md:p-2.5' : 'max-w-7xl p-3 md:p-4')}>
+      <main id="main-content" className={cn('mx-auto flex w-full flex-1', isHome ? 'max-w-[1600px] p-2 md:p-2.5' : 'max-w-7xl p-3 md:p-4')}>
         <div className="min-w-0 flex-1">
           <Outlet context={{ openSearch: () => setPaletteOpen(true), openSettings: openSettingsAt }} />
         </div>

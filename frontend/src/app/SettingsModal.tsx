@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -9,6 +9,7 @@ import { apiFetch } from '../lib/api-client'
 import type { BootstrapData } from '../types/api'
 import type { OnboardingStatus, SchoolProfile } from '../features/settings/types'
 import { cn } from '../lib/utils'
+import { useFocusTrap } from '../hooks/useFocusTrap'
 
 export type SettingsModalTab =
   | 'profil'
@@ -51,6 +52,7 @@ export default function SettingsModal({
 }) {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
+  const modalRef = useRef<HTMLDivElement>(null)
   const [activeTab, setActiveTab] = useState<SettingsModalTab>(initialTab)
   const [savedMsg, setSavedMsg] = useState<string | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
@@ -95,6 +97,8 @@ export default function SettingsModal({
       window.removeEventListener('keydown', onKeyDown)
     }
   }, [open, onClose])
+
+  useFocusTrap(modalRef, open)
 
   const profileQuery = useQuery({
     queryKey: ['settings-profile'],
@@ -176,6 +180,7 @@ export default function SettingsModal({
       onMouseDown={onClose}
     >
       <div
+        ref={modalRef}
         role="dialog"
         aria-modal="true"
         aria-label="Pengaturan Lembaga"

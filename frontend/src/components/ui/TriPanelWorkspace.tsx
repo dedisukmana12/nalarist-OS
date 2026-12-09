@@ -338,10 +338,15 @@ export function TriPanelWorkspace({
       {leftContent && mobileLeftOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileLeftOpen(false)} />
-          <div className="relative z-10 flex w-[min(85vw,320px)] flex-col bg-[var(--surface)] shadow-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Panel ${leftTitle}`}
+            className="relative z-10 flex w-[min(85vw,320px)] flex-col bg-[var(--surface)] shadow-xl"
+          >
             <div className="flex h-12 items-center justify-between border-b border-[var(--border)] px-4">
               <span className="text-xs font-bold text-[var(--text)]">{leftTitle}</span>
-              <button type="button" onClick={() => setMobileLeftOpen(false)} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
+              <button type="button" onClick={() => setMobileLeftOpen(false)} aria-label={`Tutup panel ${leftTitle}`} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-3.5">{leftContent}</div>
           </div>
@@ -352,10 +357,15 @@ export function TriPanelWorkspace({
       {rightContent && mobileRightOpen && (
         <div className="fixed inset-0 z-50 flex justify-end lg:hidden">
           <div className="fixed inset-0 bg-black/40" onClick={() => setMobileRightOpen(false)} />
-          <div className="relative z-10 flex w-[min(92vw,360px)] flex-col bg-[var(--surface)] shadow-xl">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Panel ${rightTitle}`}
+            className="relative z-10 flex w-[min(92vw,360px)] flex-col bg-[var(--surface)] shadow-xl"
+          >
             <div className="flex h-12 items-center justify-between border-b border-[var(--border)] px-4">
               <span className="text-xs font-bold text-[var(--text)]">{rightTitle}</span>
-              <button type="button" onClick={() => setMobileRightOpen(false)} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
+              <button type="button" onClick={() => setMobileRightOpen(false)} aria-label={`Tutup panel ${rightTitle}`} className="cursor-pointer p-1 text-[var(--muted)]"><X size={18} /></button>
             </div>
             <div className="flex-1 overflow-y-auto p-3.5">{rightContent}</div>
           </div>
