@@ -86,7 +86,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 | **Kriptografi & Secrets** | Kritis (`P0`) | **Perlu Rotasi `.env`** | `encryption_key` masih hardcoded di `config.php:45` (`NOS-P0-03`); `wa_bridge/server.js` fail-open (`NOS-P1-05`); `Pdp_crypto` sudah diperbaiki membaca `defined('NOS_PDP_ENCRYPTION_KEY')` (`NOS-P1-04`) |
 | **IAM, AuthN & RBAC** | Tinggi (`P1`) | **SoD BK/TPPK Tertutup** | SoD Admin TI vs BK/TPPK ditegakkan di `Bk_authorization.php` & `Api_v1_users.php` (`NOS-P1-04b`); `Auth::forgot_lookup` enumeration & rate-limit per-IP masih terbuka (`NOS-P1-04a`) |
 | **Multi-Tenant Isolation** | Tinggi (`P1`) | **Header & RDM Tertutup** | `X-NOS-Tenant` tidak lagi membocorkan `$tenantDb` (`NOS-P1-03`); `rdm_db.e_siswa` dihapus (`NOS-P0-04`); 42+ direktori `uploads/` masih shared (`NOS-P1-03b`) |
-| **OWASP AppSec & Audit** | Tinggi (`P1`) | **Terbuka** | `dangerouslySetInnerHTML` tanpa `DOMPurify` di 4 komponen React (`NOS-P1-05b`); cookie `SameSite` & cakupan `Audit_logger` (`NOS-P2-08`) |
+| **OWASP AppSec & Audit** | Tinggi (`P1`) | **Sebagian Selesai** | `dangerouslySetInnerHTML` tanpa `DOMPurify` di 4 komponen React (`NOS-P1-05b`); cookie `SameSite=Lax` & `sess_regenerate_destroy=TRUE` + cakupan `Audit_logger` Auth/IAM/Rapor ✅ selesai (`NOS-P2-08`) |
 
 ---
 
@@ -160,7 +160,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 - **P2-05 (`BIZ-09`):** State guard `reset_login` CBT (**FIXED & VERIFIED**); migrasi `cbt_durasi_siswa.id_durasi` & `kelas_siswa.id_kelas_siswa` ke `AUTO_INCREMENT`.
 - **P2-06 (`UX-08`/`UX-09`):** `useFocusTrap` WCAG 2.2 pada semua modal/drawer, skip-to-content `AppShell`, dan konsolidasi `ReferralSummaryView`.
 - **P2-07 (`APP-08`/`APP-09`/`QA-08`):** Perbaiki drift dokumentasi (`PHASE1_INTEGRATION_IMPLEMENTATION.md`, discovery matrix) & standarisasi exception handler `Api_v1_controller_trait`.
-- **P2-08 (`SEC-09`):** Cookie `SameSite=Lax`, `sess_regenerate_destroy=TRUE`, perluas `Audit_logger` ke Auth/IAM/Rapor.
+- **P2-08 (`SEC-09`):** ✅ Done — Cookie `SameSite=Lax`, `sess_regenerate_destroy=TRUE`, perluas `Audit_logger` ke Auth/IAM/Rapor.
 - **P2-09 (`QA-07`):** Tambah `vitest` + `@testing-library/react` dan ESLint di `frontend/`.
 - **P3-01 (`COM-07`):** Isolasi template DB `nos_template` (bukan clone `nos_staging`) & bangun **Yayasan Executive Rollup Portal** lintas unit.
 - **P3-02 (`COM-08`):** Repackaging tier Good-Better-Best (`module_flags_json`) & messaging landing page berbasis 4 outcome terverifikasi (PPDB Referral, Double-Lock/Radar KBM, 4-Wakamad PKKM + RDM, Managed AI).

@@ -16,6 +16,7 @@ class Rapor_service
         $this->auth = $this->ci->rapor_auth;
         $this->ci->load->model('Rapormerdeka_model', 'rm_model');
         $this->ci->load->library('Elearning_html_sanitizer', null, 'html_sanitizer');
+        $this->ci->load->library('Audit_logger', null, 'audit_logger');
         $this->sanitizer = $this->ci->html_sanitizer;
         $this->ensureSchema();
     }
@@ -393,6 +394,13 @@ class Rapor_service
             $this->assertDb((bool)$this->ci->db->where('id_setting', $settings['id_setting'])->update('rapor_admin_setting', ['nilai_dikunci' => $locked ? 1 : 0]), 'Status kunci gagal diperbarui.');
             $this->audit($user, 'setting', null, 0, $locked ? 'lock' : 'unlock');
         });
+        $userId = is_object($user) ? (int)($user->id ?? 0) : (int)$user;
+        $this->ci->audit_logger->log(
+            $locked ? 'rapor.lock' : 'rapor.unlock',
+            'rapor_setting',
+            'nilai_dikunci',
+            ['locked' => $locked, 'actor_id' => $userId]
+        );
         return $this->settings();
     }
 

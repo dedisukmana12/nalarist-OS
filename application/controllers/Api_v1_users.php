@@ -2,6 +2,7 @@
 defined('BASEPATH') OR exit('No direct script access allowed');
 
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Auth_service.php';
 require_once __DIR__ . '/../libraries/Identity_sync_service.php';
 
 /**
@@ -20,6 +21,7 @@ class Api_v1_users extends CI_Controller
         parent::__construct();
         $this->load->library('Api_v1_policy', null, 'api_policy');
         $this->load->library('Identity_sync_service', null, 'identity_sync');
+        $this->load->library('Audit_logger', null, 'audit_logger');
         $this->load->model('Orangtua_model', 'orangtua');
         $this->load->model('Alumni_model', 'alumni');
     }
@@ -273,6 +275,7 @@ class Api_v1_users extends CI_Controller
         if (!$userId) $this->sendError(422, 'REGISTER_FAILED', 'Gagal membuat akun pengguna.');
         $this->db->where('id', (int)$userId)->update('users', ['active' => 1]);
         $row = $this->db->select('id, username, email, first_name, last_name, company, phone, active, created_on, last_login')->get_where('users', ['id' => (int)$userId])->row();
+        $this->audit_logger->log('iam.user_created', 'user', (int)$userId, ['username' => $username, 'groups' => $groupIds]);
         $this->sendSuccess($this->safeUser($row, $this->rolesForUsers([(int)$userId])[(int)$userId] ?? []), 'Akun pengguna baru berhasil dibuat.', [], 201);
     }
 
@@ -285,7 +288,6 @@ class Api_v1_users extends CI_Controller
         if (!$row) $this->sendError(404, 'NOT_FOUND', 'Akun pengguna tidak ditemukan.');
         $groupIds = $this->resolveGroupIds($in);
         $this->assertNoAdminBkSodConflict($groupIds);
-        if ($email === '') $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
         if ((int)$current->id === $id) {
             $adminGroupId = (int)$this->db->select('id')->get_where('groups', ['name' => 'admin'])->row()->id;
             if (!in_array($adminGroupId, $groupIds, true)) $this->sendError(422, 'VALIDATION_ERROR', 'Anda tidak dapat melepas role admin dari akun sendiri.');
@@ -296,6 +298,7 @@ class Api_v1_users extends CI_Controller
         $firstName = trim((string)($in['first_name'] ?? $row->first_name));
         $lastName = trim((string)($in['last_name'] ?? $row->last_name));
         $email = trim((string)($in['email'] ?? $row->email));
+        if ($email === '') $email = strtolower(preg_replace('/[^a-zA-Z0-9._-]/', '', $username)) . '@nos.local';
         if (mb_strlen($username) < 3) $this->sendError(422, 'VALIDATION_ERROR', 'Username minimal 3 karakter.');
         if ($username !== (string)$row->username && $this->identity_sync->isUsernameTaken($username, ['user_id' => $id])) {
             $this->sendError(422, 'VALIDATION_ERROR', 'Username sudah digunakan.', ['username' => ['Username sudah digunakan.']]);
@@ -315,6 +318,7 @@ class Api_v1_users extends CI_Controller
         if ($this->db->trans_status() === false) { $this->db->trans_rollback(); $this->sendError(500, 'UPDATE_FAILED', 'Akun gagal diperbarui.'); }
         $this->db->trans_commit();
         $fresh = $this->db->select('id, username, email, first_name, last_name, company, phone, active, created_on, last_login')->get_where('users', ['id' => $id])->row();
+        $this->audit_logger->log('iam.user_updated', 'user', $id, ['username' => $username, 'groups' => $groupIds]);
         $this->sendSuccess($this->safeUser($fresh, $this->rolesForUsers([$id])[$id] ?? []), 'Akun pengguna berhasil diperbarui.');
     }
 
@@ -356,6 +360,8 @@ class Api_v1_users extends CI_Controller
         if ($generated) $newPassword = $this->temporaryPassword();
         if (strlen($newPassword) < 6) $this->sendError(422, 'VALIDATION_ERROR', 'Password baru minimal 6 karakter.', ['new_password' => ['Password baru minimal 6 karakter.']]);
         if (!$this->ion_auth->update($id, ['password' => $newPassword])) $this->sendError(500, 'UPDATE_FAILED', 'Gagal memperbarui password pengguna.');
+        $this->load->library('Auth_service', null, 'auth_service');
+        $this->auth_service->revokeUserSessionsOnPasswordChange($id, 'admin_reset');
         $this->sendSuccess(['id' => $id] + ($generated ? ['temporary_password' => $newPassword] : []), 'Password pengguna berhasil direset.');
     }
 

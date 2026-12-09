@@ -101,7 +101,7 @@ $config['sess_expiration'] = 7200 * 12; // 1 jam
 $config['sess_save_path'] = APPPATH . 'cache/sessions/' . (defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : 'default');
 $config['sess_match_ip'] = FALSE;
 $config['sess_time_to_update'] = 3000;
-$config['sess_regenerate_destroy'] = FALSE;
+$config['sess_regenerate_destroy'] = TRUE;
 $config['sess_samesite'] = 'Lax';
 
 /*

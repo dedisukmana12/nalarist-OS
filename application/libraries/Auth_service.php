@@ -28,6 +28,23 @@ class Auth_service
         $this->ci->load->library('WhatsappGateway', null, 'wa_gateway');
     }
 
+    /**
+     * Emit an audit event via Audit_logger (if loaded/available).
+     * Never throws — audit failure must not break auth flows.
+     * NEVER logs passwords, tokens, or secrets.
+     */
+    protected function auditEvent(string $action, string $targetType, $targetId, array $meta = []): void
+    {
+        try {
+            if (!isset($this->ci->audit_logger)) {
+                $this->ci->load->library('Audit_logger', null, 'audit_logger');
+            }
+            $this->ci->audit_logger->log($action, $targetType, $targetId, $meta);
+        } catch (\Throwable $e) {
+            log_message('error', 'Auth_service::auditEvent failed: ' . $e->getMessage());
+        }
+    }
+
     protected function env(string $key, string $default = ''): string
     {
         $val = getenv($key);
@@ -217,6 +234,7 @@ class Auth_service
             }
             $role = $this->primaryRole((int)$user->id);
             $url = $role === 'orangtua' ? 'orangtua' : 'dashboard';
+            $this->auditEvent('auth.login', 'user', (int)$user->id, ['username' => (string)$user->username, 'role' => $role]);
             return [
                 'status' => true,
                 'url' => $url,
@@ -232,6 +250,7 @@ class Auth_service
         } elseif ($failed === '') {
             $failed = 'Identitas atau kata sandi tidak valid.';
         }
+        $this->auditEvent('auth.login_failed', 'user', $targetUsername, ['reason' => $failed]);
         return ['status' => false, 'failed' => $failed];
     }
 
@@ -287,9 +306,54 @@ class Auth_service
         return ['latest_reset_ts' => $latestResetTs, 'reset_seq' => $completedResetSeq];
     }
 
-    protected function getCompletedResetCount(int $userId): int
+    public function getCompletedResetCount(int $userId): int
     {
         return $this->getCompletedResetState($userId)['reset_seq'];
+    }
+
+    public function revokeUserSessionsOnPasswordChange(int $userId, string $source = 'admin_reset'): int
+    {
+        if ($userId <= 0) {
+            return 0;
+        }
+        $this->ensureResetTable();
+        $nowTs = time();
+        $nowStr = date('Y-m-d H:i:s', $nowTs);
+
+        $userResetFields = [];
+        if ($this->ci->db->field_exists('remember_code', 'users')) {
+            $userResetFields['remember_code'] = null;
+        }
+        if ($this->ci->db->field_exists('remember_selector', 'users')) {
+            $userResetFields['remember_selector'] = null;
+        }
+        if ($this->ci->db->field_exists('password_reset_at', 'users')) {
+            $userResetFields['password_reset_at'] = $nowTs;
+        }
+        if ($userResetFields) {
+            $this->ci->db->where('id', $userId)->update('users', $userResetFields);
+        }
+
+        $this->ci->db->where('user_id', $userId)
+            ->where('used_at IS NULL', null, false)
+            ->update('auth_password_resets', ['used_at' => '1970-01-02 00:00:00']);
+
+        $this->ci->db->insert('auth_password_resets', [
+            'user_id' => $userId,
+            'channel' => 'email',
+            'destination' => mb_substr($source !== '' ? $source : 'admin_reset', 0, 190),
+            'code_hash' => '',
+            'attempts' => 0,
+            'max_attempts' => self::OTP_MAX_ATTEMPTS,
+            'expires_at' => $nowStr,
+            'used_at' => $nowStr,
+            'request_ip' => isset($this->ci->input) && method_exists($this->ci->input, 'ip_address')
+                ? mb_substr((string)$this->ci->input->ip_address(), 0, 45)
+                : null,
+            'created_at' => $nowStr,
+        ]);
+
+        return $nowTs;
     }
 
     public function isSessionFresh(int $userId, $user = null): bool
@@ -298,12 +362,23 @@ class Auth_service
             return true;
         }
         $state = $this->getCompletedResetState($userId, $user);
+        $latestResetTs = $state['latest_reset_ts'];
+        $completedResetSeq = $state['reset_seq'];
         $sessionTs = (int)$this->ci->session->userdata('auth_password_ts');
-        if ($state['latest_reset_ts'] > 0 && $sessionTs < $state['latest_reset_ts']) {
+        if ($sessionTs === 0 && $latestResetTs > 0 && $user && !empty($user->remember_code) && (int)($user->last_login ?? 0) >= $latestResetTs) {
+            if (method_exists($this->ci->session, 'set_userdata')) {
+                $this->ci->session->set_userdata([
+                    'auth_password_ts' => (int)$user->last_login,
+                    'auth_reset_seq' => $completedResetSeq,
+                ]);
+            }
+            return true;
+        }
+        if ($latestResetTs > 0 && $sessionTs < $latestResetTs) {
             return false;
         }
         $sessionSeq = $this->ci->session->userdata('auth_reset_seq');
-        if ($sessionSeq !== null && $state['reset_seq'] > (int)$sessionSeq) {
+        if ($sessionSeq !== null && $completedResetSeq > (int)$sessionSeq) {
             return false;
         }
         return true;
@@ -364,7 +439,7 @@ class Auth_service
                 'ok' => false,
                 'http' => 404,
                 'code' => 'UNAVAILABLE',
-                'message' => 'Jika akun aktif memiliki saluran pemulihan terdaftar, opsi pemulihan akan ditampilkan. Jika menggunakan Nomor HP, coba masukkan Username atau Email Anda.',
+                'message' => 'Jika akun aktif memiliki saluran pemulihan terdaftar, opsi pemulihan akan ditampilkan. Hubungi Administrator sekolah jika mengalami kendala.',
             ];
         }
 
@@ -406,27 +481,63 @@ class Auth_service
      */
     public function requestPasswordReset(string $identifier, string $channel, string $ip = ''): array
     {
+        if (!$this->checkLookupRateLimit($ip)) {
+            return [
+                'ok' => false,
+                'http' => 429,
+                'code' => 'RATE_LIMITED',
+                'message' => 'Terlalu banyak permintaan pemulihan kata sandi. Silakan coba beberapa saat lagi.',
+            ];
+        }
+
         $this->ensureResetTable();
         $channel = strtolower(trim($channel));
         if (!in_array($channel, ['whatsapp', 'email'], true)) {
             return ['ok' => false, 'http' => 422, 'message' => 'Metode pemulihan harus WhatsApp atau Email.'];
         }
+        if ($channel === 'whatsapp' && !$this->isWhatsappConfigured()) {
+            return ['ok' => false, 'http' => 503, 'message' => 'Layanan WhatsApp Gateway sedang tidak aktif.'];
+        }
+        if ($channel === 'email' && !$this->isSmtpConfigured()) {
+            return ['ok' => false, 'http' => 503, 'message' => 'Layanan pengiriman email (SMTP) belum dikonfigurasi.'];
+        }
+
+        $unavailableResponse = [
+            'ok' => false,
+            'http' => 422,
+            'message' => 'Permintaan pemulihan kata sandi tidak dapat diproses untuk identitas dan metode yang dipilih.',
+        ];
 
         $candidates = array_values(array_filter($this->resolveUsersByIdentifier($identifier), static function ($u) {
             return (int)$u->active === 1;
         }));
-        if (count($candidates) === 0) {
-            return ['ok' => false, 'http' => 404, 'message' => 'Akun aktif tidak ditemukan.'];
-        }
-        if (count($candidates) > 1) {
-            return ['ok' => false, 'http' => 422, 'message' => 'Nomor HP terhubung ke lebih dari satu akun. Masukkan Username atau Email Anda.'];
+        if (count($candidates) !== 1) {
+            return $unavailableResponse;
         }
         $user = $candidates[0];
         $userId = (int)$user->id;
 
+        $destination = '';
+        $masked = '';
+        if ($channel === 'whatsapp') {
+            $phone = $this->normalizePhone((string)($user->phone ?? ''));
+            if (strlen($phone) < 9) {
+                return $unavailableResponse;
+            }
+            $destination = $phone;
+            $masked = $this->maskPhone($phone);
+        } else {
+            if (!$this->isRealEmail($user->email ?? '')) {
+                return $unavailableResponse;
+            }
+            $destination = strtolower(trim((string)$user->email));
+            $masked = $this->maskEmail($destination);
+        }
+
         // Rate limit: 60s cooldown
         $latest = $this->ci->db->select('created_at')
             ->where('user_id', $userId)
+            ->where('code_hash <>', '')
             ->order_by('id', 'DESC')->limit(1)
             ->get('auth_password_resets')->row();
         if ($latest) {
@@ -439,32 +550,12 @@ class Auth_service
 
         // Rate limit: hourly cap
         $hourAgo = date('Y-m-d H:i:s', time() - 3600);
-        $hourlyCount = (int)$this->ci->db->where('user_id', $userId)->where('created_at >=', $hourAgo)->count_all_results('auth_password_resets');
+        $hourlyCount = (int)$this->ci->db->where('user_id', $userId)
+            ->where('code_hash <>', '')
+            ->where('created_at >=', $hourAgo)
+            ->count_all_results('auth_password_resets');
         if ($hourlyCount >= self::OTP_HOURLY_LIMIT) {
             return ['ok' => false, 'http' => 429, 'message' => 'Batas permintaan kode per jam tercapai. Coba lagi nanti.'];
-        }
-
-        $destination = '';
-        $masked = '';
-        if ($channel === 'whatsapp') {
-            $phone = $this->normalizePhone((string)($user->phone ?? ''));
-            if (strlen($phone) < 9) {
-                return ['ok' => false, 'http' => 422, 'message' => 'Akun ini belum memiliki nomor WhatsApp terdaftar.'];
-            }
-            if (!$this->isWhatsappConfigured()) {
-                return ['ok' => false, 'http' => 503, 'message' => 'Layanan WhatsApp Gateway sedang tidak aktif.'];
-            }
-            $destination = $phone;
-            $masked = $this->maskPhone($phone);
-        } else {
-            if (!$this->isRealEmail($user->email ?? '')) {
-                return ['ok' => false, 'http' => 422, 'message' => 'Akun ini belum memiliki alamat email aktif terdaftar.'];
-            }
-            if (!$this->isSmtpConfigured()) {
-                return ['ok' => false, 'http' => 503, 'message' => 'Layanan pengiriman email (SMTP) belum dikonfigurasi.'];
-            }
-            $destination = strtolower(trim((string)$user->email));
-            $masked = $this->maskEmail($destination);
         }
 
         $code = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
@@ -650,6 +741,7 @@ class Auth_service
             return ['ok' => false, 'http' => 500, 'message' => 'Gagal memperbarui kata sandi.'];
         }
         $this->ci->db->trans_commit();
+        $this->auditEvent('auth.password_reset', 'user', $userId, ['username' => (string)$user->username, 'channel' => (string)$row->channel]);
 
         return ['ok' => true, 'message' => 'Kata sandi berhasil diperbarui. Silakan masuk dengan kata sandi baru Anda.'];
     }
