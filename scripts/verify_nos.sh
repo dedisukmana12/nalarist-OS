@@ -61,6 +61,7 @@ SUITES=(
   "tests/cbt_v2/Cbt_question_model_test.php"
   "tests/test_step03_session_audit_hardening.php"
   "tests/test_gtk_standards_service.php"
+  "tests/test_step08_exception_handler_trait.php"
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do

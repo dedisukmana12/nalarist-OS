@@ -112,6 +112,15 @@ trait Api_v1_controller_trait
         }
 
         $sessionTs = (int)$this->session->userdata('auth_password_ts');
+        if ($sessionTs === 0 && $latestResetTs > 0 && $user && !empty($user->remember_code) && (int)($user->last_login ?? 0) >= $latestResetTs) {
+            if (method_exists($this->session, 'set_userdata')) {
+                $this->session->set_userdata([
+                    'auth_password_ts' => (int)$user->last_login,
+                    'auth_reset_seq' => $completedResetSeq,
+                ]);
+            }
+            return true;
+        }
         if ($latestResetTs > 0 && $sessionTs < $latestResetTs) {
             return false;
         }
@@ -233,5 +242,52 @@ trait Api_v1_controller_trait
             'total' => $total,
             'total_pages' => max(1, (int)ceil($total / $pag['per_page'])),
         ];
+    }
+
+    /**
+     * Wraps a callable in a try/catch that converts domain exceptions and
+     * unexpected Throwables into a consistent JSON error response.
+     *
+     * Usage (dalam controller):
+     *   public function myAction() {
+     *       $user = $this->requireAuth();
+     *       $this->handleException(function () use ($user) {
+     *           return $this->some_service->doWork($user, $this->getJsonInput());
+     *       });
+     *   }
+     *
+     * Domain exception classes recognised by default:
+     *   - Any class with httpStatus() + errorCode() methods (Rapor_exception pattern)
+     *   - Throwable => 500 INTERNAL_ERROR
+     *
+     * @param callable $callback    Returns the data payload to sendSuccess(), or throws.
+     * @param string   $message     Success message forwarded to sendSuccess().
+     * @param int      $code        HTTP success status code.
+     * @param array    $meta        Extra metadata for sendSuccess().
+     * @param string   $context     Short label for log_message() on 500 errors.
+     */
+    protected function handleException(
+        callable $callback,
+        string $message = 'OK',
+        int $code = 200,
+        array $meta = [],
+        string $context = 'Api_v1'
+    ): void {
+        try {
+            $result = $callback();
+            $this->sendSuccess($result, $message, $meta, $code);
+        } catch (Throwable $e) {
+            // Domain exception: any class with httpStatus() and errorCode() (e.g. Rapor_exception)
+            if (method_exists($e, 'httpStatus') && method_exists($e, 'errorCode')) {
+                $this->sendError(
+                    (int)$e->httpStatus(),
+                    (string)$e->errorCode(),
+                    $e->getMessage()
+                );
+                return; // sendError calls exit, but keep for static analysis
+            }
+            log_message('error', $context . ': ' . $e->getMessage());
+            $this->sendError(500, 'INTERNAL_ERROR', 'Permintaan gagal diproses.');
+        }
     }
 }

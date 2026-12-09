@@ -32,16 +32,16 @@ Location: `database/migrations/20261207_phase1_integration_links.sql`
 - `getTpList()`: Updated to include ATP info via LEFT JOIN
 
 **New Methods:**
-- `getAtpOptions($schoolId, $idMapel, $levelId)`: Returns list of ATP documents filtered by:
-  - School ID (multi-tenant isolation)
+- `getAtpOptions($idMapel, $levelId)`: Returns list of ATP documents filtered by:
+  - Isolasi tenant otomatis via koneksi DB yang sudah di-resolve dari `HTTP_HOST` (bukan via filter `school_id`)
   - Mapel (optional)
   - Level/Tingkat (optional)
   - Status: Excludes 'draft' status
   - Jenis: Only 'atp' type
 
 **Security:**
-- All queries filter by `school_id` from session
-- Never accepts school_id from user input or URL parameters
+- Isolasi tenant dijamin di level arsitektur database (`NOS_TENANT_DB`), bukan via kolom `school_id`
+- Parameter method tidak menerima dan tidak memerlukan `school_id`
 
 #### `application/models/Presensi_model.php`
 **Modified Methods:**
@@ -49,8 +49,8 @@ Location: `database/migrations/20261207_phase1_integration_links.sql`
 - `getKbmJurnalDetail()`: Updated to include Modul info via LEFT JOIN
 
 **New Methods:**
-- `getModulAjarOptions($schoolId, $idMapel, $levelId)`: Returns list of Modul Ajar filtered by:
-  - School ID (multi-tenant isolation)
+- `getModulAjarOptions($idMapel, $levelId)`: Returns list of Modul Ajar filtered by:
+  - Isolasi tenant otomatis via koneksi DB yang sudah di-resolve dari `HTTP_HOST` (bukan via filter `school_id`)
   - Mapel (optional)
   - Level/Tingkat (optional)
   - Status: Excludes 'draft' status
@@ -67,7 +67,7 @@ Location: `database/migrations/20261207_phase1_integration_links.sql`
   - Query params: `id_mapel`, `level_id`
   - Returns: `{ atp_options: [...] }`
   - Requires: `rapor:view` permission
-  - Security: Uses session school_id, validates authorization
+  - Security: Isolasi tenant otomatis via `NOS_TENANT_DB` (bukan `school_id`)
 
 #### `application/controllers/Api_v1_presensi.php`
 **New Endpoint:**
@@ -75,7 +75,7 @@ Location: `database/migrations/20261207_phase1_integration_links.sql`
   - Query params: `id_mapel`, `level_id`
   - Returns: `{ modul_ajar_options: [...] }`
   - Requires: `presensi:checkin` permission
-  - Security: Uses session school_id, validates authorization
+  - Security: Isolasi tenant otomatis via `NOS_TENANT_DB` (bukan `school_id`)
 
 **Modified Endpoint:**
 - `POST /api/v1/presensi/kbm/save`
@@ -120,23 +120,22 @@ Location: `database/migrations/20261207_phase1_integration_links.sql`
 
 ## Multi-Tenant Security
 
-All implementations follow NOS multi-tenant security requirements:
+All implementations follow NOS multi-tenant security requirements.
 
 ### Database Level
-✓ Every query includes `WHERE school_id = ?`
-✓ School ID taken from session: `$this->session->userdata('school_id')`
-✓ Never accepts school_id from URL parameters or user input
-✓ Validation ensures data ownership before returning
+✓ Isolasi tenant terjadi pada level database — setiap sekolah memiliki database terpisah (`nos_t_{kode}`) yang di-resolve dari `HTTP_HOST` oleh `application/core/Saas_bootstrap.php` ke konstanta `NOS_TENANT_DB`.
+✓ Query tenant berjalan pada koneksi `$this->db` yang sudah terisolasi — tidak diperlukan dan **dilarang** menambahkan `WHERE school_id = ?` pada tabel tenant standar (`master_siswa`, `rapor`, `presensi_kbm_jurnal`, dll.).
+✓ School ID tidak perlu di-filter secara manual karena koneksi database sudah otomatis terikat ke database tenant yang tepat.
+✓ Cross-tenant data leakage dicegah di level arsitektur database, bukan di level query SQL.
 
 ### API Level
-✓ Session-based school_id extraction
 ✓ Authorization checks before data access
 ✓ CSRF protection via API framework
 ✓ Permission-based access control
 
 ### Frontend Level
 ✓ No school_id manipulation on client side
-✓ Server validates all data ownership
+✓ Server validates all data ownership via tenant-isolated DB connection
 ✓ Uses @tanstack/react-query for data fetching
 ✓ Error handling for unauthorized access
 
@@ -166,7 +165,7 @@ All implementations follow NOS multi-tenant security requirements:
 - [ ] Modul Ajar options API returns filtered list
 - [ ] TP save accepts and stores id_perangkat_atp
 - [ ] Jurnal save accepts and stores id_perangkat_modul
-- [ ] Multi-tenant isolation verified (school_id filtering)
+- [ ] Multi-tenant isolation verified (DB-per-Tenant via NOS_TENANT_DB)
 - [ ] NULL values handled correctly
 
 ### Frontend Testing
