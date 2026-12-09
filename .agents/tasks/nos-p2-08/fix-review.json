@@ -1,0 +1,13 @@
+{
+  "verdict": "APPROVED",
+  "fixedFindings": [
+    {
+      "id": "B-01",
+      "status": "RESOLVED",
+      "commit": "f5ca032",
+      "resolution": "Added Auth_service::logoutAudit(int $userId) public helper emitting auth.logout via auditEvent(). Called at all 4 logout callsites: Auth.php::logout(), Api_v1.php::enforceImpersonationExpiry(), Appspa.php::index(), Api_v1_public.php stale-password guard. User ID captured from session before logout destroys it; falls back to 0 if unavailable.",
+      "testEvidence": "test_step03_session_audit_hardening.php: 28 passed, 0 failed (6 new auth.logout assertions added)"
+    }
+  ],
+  "verificationRun": "bash scripts/verify_nos.sh → EXIT 0 (12 suites, Vite build PASS)"
+}
