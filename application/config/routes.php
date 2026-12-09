@@ -338,6 +338,14 @@ $route['api/v1/saasowner/addons/intelligence-prompt/package-toggle'] = 'api_v1_s
 $route['api/v1/saasowner/addons/intelligence-prompt/tenant-toggle'] = 'api_v1_saasowner/addonTenantToggle';
 $route['api/v1/saasowner/addons/intelligence-prompt/blueprint-save'] = 'api_v1_saasowner/addonBlueprintSave';
 $route['api/v1/saasowner/addons/intelligence-prompt/blueprint-toggle'] = 'api_v1_saasowner/addonBlueprintToggle';
+// NOS-P3-01: Module Preset Good/Better/Best
+$route['api/v1/saasowner/module-presets'] = 'api_v1_saasowner/modulePresets';
+$route['api/v1/saasowner/packages/(:num)/apply-preset'] = 'api_v1_saasowner/applyModulePreset/$1';
+// NOS-P3-02: Yayasan Executive Rollup
+$route['api/v1/saasowner/yayasan']['GET'] = 'api_v1_saasowner/listYayasan';
+$route['api/v1/saasowner/yayasan']['POST'] = 'api_v1_saasowner/createYayasan';
+$route['api/v1/saasowner/yayasan/(:num)/assign-tenant'] = 'api_v1_saasowner/assignTenantYayasan/$1';
+$route['api/v1/saasowner/yayasan/(:num)/rollup'] = 'api_v1_saasowner/yayasanRollup/$1';
 $route['api/v1/saasowner/governance/fase-g'] = 'api_v1_saasowner/governanceFaseG';
 $route['api/v1/saasowner/governance/deal-lock/save'] = 'api_v1_saasowner/dealLockSave';
 $route['api/v1/saasowner/governance/holding/save'] = 'api_v1_saasowner/holdingSave';

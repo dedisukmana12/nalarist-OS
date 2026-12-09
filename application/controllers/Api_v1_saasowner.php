@@ -135,6 +135,14 @@ class Api_v1_saasowner extends CI_Controller
             'addonTenantToggle'=>['owner'],
             'addonBlueprintSave'=>['owner'],
             'addonBlueprintToggle'=>['owner'],
+            // NOS-P3-01
+            'modulePresets'=>['owner'],
+            'applyModulePreset'=>['owner'],
+            // NOS-P3-02
+            'listYayasan'=>['owner'],
+            'createYayasan'=>['owner'],
+            'assignTenantYayasan'=>['owner'],
+            'yayasanRollup'=>['owner'],
         ];
 
         $methodPermissions=[
@@ -566,6 +574,16 @@ class Api_v1_saasowner extends CI_Controller
     public function addonTenantToggle(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->toggleTenantAddon($actor,(int)($in['tenant_id']??0),(string)($in['mode']??'inherit'));},'Status Add-On sekolah diperbarui.');}
     public function addonBlueprintSave(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){return$this->saas_backoffice->saveGlobalPromptBlueprint($actor,$this->getJsonInput());},'Blueprint global disimpan.',201);}
     public function addonBlueprintToggle(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$in=$this->getJsonInput();return$this->saas_backoffice->toggleGlobalPromptBlueprint($actor,(int)($in['id']??0),!empty($in['is_active']));},'Status blueprint global diperbarui.');}
+
+    // NOS-P3-01: Module Preset Good/Better/Best
+    public function modulePresets(){$this->requireBackofficeRole(['owner']);$this->respond(function(){return['presets'=>$this->saas_backoffice->getModulePresets()];},'Preset modul paket dimuat.');}
+    public function applyModulePreset($packageId=0){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor,$packageId){$in=$this->getJsonInput();return$this->saas_backoffice->applyModulePreset($actor,(int)$packageId,(string)($in['preset']??''));},'Preset modul paket diterapkan.');}
+
+    // NOS-P3-02: Yayasan Executive Rollup
+    public function listYayasan(){$this->requireBackofficeRole(['owner']);$this->respond(function(){return['items'=>$this->saas_backoffice->listYayasanGroups()];},'Daftar grup yayasan dimuat.');}
+    public function createYayasan(){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor){$id=$this->saas_backoffice->upsertYayasanGroup($actor,$this->getJsonInput());return['id'=>$id];},'Grup yayasan disimpan.',201);}
+    public function assignTenantYayasan($yayasanId=0){$actor=$this->requireBackofficeRole(['owner']);$this->requirePost();$this->respond(function()use($actor,$yayasanId){$in=$this->getJsonInput();return['success'=>$this->saas_backoffice->assignTenantToYayasan($actor,(int)($in['tenant_id']??0),(int)$yayasanId)];},'Tenant diasosiasikan ke yayasan.');}
+    public function yayasanRollup($yayasanId=0){$actor=$this->requireBackofficeRole(['owner']);$this->respond(function()use($actor,$yayasanId){return$this->saas_backoffice->getYayasanRollup($actor,(int)$yayasanId);},'Ringkasan eksekutif yayasan dimuat.');}
 
     protected function ensureFaseGGovernanceSchema(): void
     {

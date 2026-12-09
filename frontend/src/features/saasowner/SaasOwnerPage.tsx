@@ -193,6 +193,7 @@ export default function SaasOwnerPage(){
     {id:'keuangan',title:'Keuangan, Billing & Kasbon',description:'Buat quotation, invoice, receipt, payroll, kasbon, dan laporan.',icon:CreditCard,badge:cashBadge,allowed:(canAccounting&&(hasPerm('keuangan_billing.view')||hasPerm('keuangan_akuntansi.view')||hasPerm('keuangan_payroll.manage')||hasPerm('keuangan_kasbon.approve')))||(actor.role==='staff_ops'&&(hasPerm('keuangan_kasbon.request')||hasPerm('keuangan_payroll.self')))},
     {id:'legal',title:'Dokumen Legal & Kontrak',description:'Kelola dokumen kontrak dan status legal tenant.',icon:ScrollText,badge:String(boot.data.overview.tenants.length),allowed:(canAccounting||actor.role==='owner')&&hasPerm('legal.view')},
     {id:'ekosistem_pdp',title:'Ekosistem B2B, Holding & PSE/PDP',description:'Deal Lock 90 hari (NPSN), grup Holding Yayasan/Asosiasi, dan konsol RoPA UU PDP.',icon:ShieldCheck,badge:'PDP',allowed:actor.role==='owner'||canAccounting||canOps},
+    {id:'yayasan',title:'Yayasan Executive Rollup',description:'Lihat ringkasan siswa aktif dan tagihan lintas unit sekolah per yayasan/grup.',icon:Landmark,badge:'GRUP',allowed:actor.role==='owner'},
     {id:'audit',title:'Audit Log Keamanan',description:'Telusuri jejak aksi, perubahan, aktor, dan aktivitas keuangan.',icon:FileText,badge:String(boot.data.overview.audit_logs?.length??0),allowed:canAccounting&&hasPerm('audit.view')},
     {id:'teknis',title:'Cockpit Teknis & Kesehatan Server',description:'Pantau telemetri server, koneksi database, disk, WA Bridge, dan log error.',icon:Activity,badge:'LIVE',allowed:actor.role==='owner'},
     {id:'account',title:'Akun & Profil Saya',description:'Kelola foto profil, password, alamat, rekening bank pribadi/perusahaan, dan akun internal.',icon:UserCog,badge:actor.role==='owner'?'PRO':'AKUN',allowed:true},
@@ -264,6 +265,7 @@ export default function SaasOwnerPage(){
           {tab==='keuangan'&&<KeuanganPanel role={actor.role} packages={packages} overview={boot.data.overview} leads={leadSummary.data??[]} prefillLead={prefillQuoteLead} onClearPrefillLead={()=>setPrefillQuoteLead(null)} initialSubTab={keuanganInitialSubTab} onClearInitialSubTab={()=>setKeuanganInitialSubTab('')}/>}
           {tab==='legal'&&<LegalPanel tenants={boot.data.overview.tenants}/>}
           {tab==='ekosistem_pdp'&&<EkosistemPdpPanel role={actor.role} tenants={boot.data.overview.tenants}/>}
+          {tab==='yayasan'&&actor.role==='owner'&&<YayasanRollupPanel tenants={boot.data.overview.tenants}/>}
           {tab==='teknis'&&actor.role==='owner'&&<TeknisPanel tenants={boot.data.overview.tenants}/>}
           {tab==='account'&&<AccountProfilePanel role={actor.role} initialProfile={boot.data.overview.my_profile}/>}
         </section>}
@@ -771,7 +773,7 @@ function PackageCatalogPanel({packages,moduleCatalog,loading,error}:{packages:Sa
               <label className="text-xs text-slate-300">Berakhir Promo (Opsional)<Input className="mt-1" type="datetime-local" value={draft.promo_end_at} onChange={event=>updateDraft('promo_end_at',event.target.value)}/></label>
             </div>
           </div>
-          {!!moduleCatalog.length&&<div className="sm:col-span-2"><ModuleFlagsEditor catalog={moduleCatalog} flags={draft.module_flags} onChange={next=>updateDraft('module_flags',next)}/></div>}
+          {!!moduleCatalog.length&&<div className="sm:col-span-2"><ModulePresetSelector packageId={draft.id??0} onPresetApplied={(flags)=>updateDraft('module_flags',flags)}/><ModuleFlagsEditor catalog={moduleCatalog} flags={draft.module_flags} onChange={next=>updateDraft('module_flags',next)}/></div>}
         </div>
         {save.error&&<p role="alert" className="mt-3 text-sm text-red-300">{(save.error as Error).message}</p>}
         <div className="mt-4 flex justify-end gap-2"><Button variant="outline" onClick={()=>setDialogOpen(false)}>Batal</Button><Button disabled={save.isPending||!draft.package_code.trim()||!draft.package_name.trim()||[draft.price_monthly,draft.price_annual,draft.setup_fee,draft.max_siswa,draft.ai_quota_monthly,draft.sort_order].some(value=>!value.trim()||!Number.isFinite(Number(value))||Number(value)<0)||[draft.promo_price_monthly,draft.promo_price_annual,draft.promo_setup_fee].some(value=>value.trim()!==''&&(!Number.isFinite(Number(value))||Number(value)<0))} onClick={()=>save.mutate()}>{save.isPending?'Menyimpan…':'Simpan Paket'}</Button></div>
@@ -3192,4 +3194,309 @@ function CompanyAiPanel({role,tenants,leads,tickets,initialKnowledge}:{role:Role
       </Card>
     </div>
   </div>
+}
+
+// ============================================================================
+// NOS-P3-01: ModulePresetSelector — applies Good/Better/Best preset to a package
+// ============================================================================
+interface PresetItem { label:string; description:string; module_flags:Record<string,boolean> }
+interface PresetsResponse { presets: Record<'good'|'better'|'best', PresetItem> }
+
+function ModulePresetSelector({packageId, onPresetApplied}:{packageId:number; onPresetApplied:(flags:Record<string,boolean>)=>void}) {
+  const [pendingPreset, setPendingPreset] = useState<'good'|'better'|'best'|null>(null)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+
+  const presetsQuery = useQuery<PresetsResponse>({
+    queryKey: ['saasowner-module-presets'],
+    queryFn: async () => (await apiFetch<PresetsResponse>('/saasowner/module-presets')).data,
+    staleTime: 5 * 60 * 1000,
+  })
+
+  const applyMut = useMutation({
+    mutationFn: (preset: 'good'|'better'|'best') =>
+      apiFetch<{preset:string;package_id:number;module_flags:Record<string,boolean>}>(
+        `/saasowner/packages/${packageId}/apply-preset`,
+        { method: 'POST', body: { preset } }
+      ),
+    onSuccess: (res) => {
+      onPresetApplied(res.data.module_flags)
+      setConfirmOpen(false)
+      setPendingPreset(null)
+    },
+  })
+
+  const presetColors: Record<string, string> = {
+    good: 'border-emerald-700/60 bg-emerald-950/20 hover:border-emerald-500/80 text-emerald-200',
+    better: 'border-teal-700/60 bg-teal-950/20 hover:border-teal-500/80 text-teal-200',
+    best: 'border-violet-700/60 bg-violet-950/20 hover:border-violet-500/80 text-violet-200',
+  }
+
+  if (presetsQuery.isLoading) return <div className="mb-2 text-xs text-slate-400">Memuat preset…</div>
+
+  return (
+    <div className="mb-3 space-y-2">
+      <div className="flex flex-wrap items-center gap-1.5">
+        <span className="text-xs font-bold text-slate-300">⚡ Terapkan Preset Modul:</span>
+        {(['good','better','best'] as const).map(p => (
+          <button
+            key={p}
+            type="button"
+            disabled={!packageId || applyMut.isPending}
+            className={`min-h-[44px] cursor-pointer rounded-xl border px-3 py-2 text-xs font-semibold transition disabled:cursor-not-allowed disabled:opacity-50 ${presetColors[p]}`}
+            aria-label={`Terapkan preset ${presetsQuery.data?.presets[p]?.label ?? p}`}
+            onClick={() => { setPendingPreset(p); setConfirmOpen(true) }}
+          >
+            {presetsQuery.data?.presets[p]?.label ?? p.charAt(0).toUpperCase() + p.slice(1)}
+          </button>
+        ))}
+      </div>
+      {!packageId && <p className="text-[11px] text-amber-400">Simpan paket terlebih dahulu agar preset dapat diterapkan ke database.</p>}
+      {confirmOpen && pendingPreset && (
+        <div role="dialog" aria-modal="true" aria-label="Konfirmasi Preset Modul" className="fixed inset-0 z-[60] flex items-center justify-center bg-black/70 p-4" onClick={() => setConfirmOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h4 className="text-base font-bold">Terapkan Preset <span className="capitalize">{pendingPreset}</span>?</h4>
+            <p className="mt-2 text-sm text-slate-300">{presetsQuery.data?.presets[pendingPreset]?.description}</p>
+            <p className="mt-2 text-xs text-amber-300">⚠️ Harga paket <b>tidak akan berubah</b>. Hanya flag modul yang diperbarui.</p>
+            <ul className="mt-3 max-h-40 overflow-y-auto space-y-0.5 text-xs text-slate-400">
+              {presetsQuery.data && Object.entries(presetsQuery.data.presets[pendingPreset].module_flags)
+                .filter(([,v]) => v)
+                .map(([k]) => <li key={k} className="pl-2">✓ {k}</li>)}
+            </ul>
+            {applyMut.error && <p role="alert" className="mt-2 text-sm text-red-300">{(applyMut.error as Error).message}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button size="sm" variant="outline" onClick={() => setConfirmOpen(false)}>Batal</Button>
+              <Button size="sm" disabled={applyMut.isPending} onClick={() => applyMut.mutate(pendingPreset)}>
+                {applyMut.isPending ? 'Menerapkan…' : 'Ya, Terapkan Preset'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ============================================================================
+// NOS-P3-02: YayasanRollupPanel — executive rollup per yayasan group
+// ============================================================================
+interface YayasanGroup { id:number; nama_yayasan:string; kode_yayasan:string; contact_email?:string|null; contact_phone?:string|null; unit_count?:number }
+interface YayasanUnit { kode_tenant:string; nama_sekolah:string; siswa_aktif:number; tagihan_terbuka:number; status:'ok'|'unreachable' }
+interface YayasanRollup { yayasan_id:number; nama_yayasan:string; units:YayasanUnit[]; aggregate:{total_siswa:number;total_units:number;reachable_units:number} }
+
+function YayasanRollupPanel({tenants}:{tenants:TenantSummary[]}) {
+  const qc = useQueryClient()
+  const [selectedId, setSelectedId] = useState<number|null>(null)
+  const [formOpen, setFormOpen] = useState(false)
+  const [editGroup, setEditGroup] = useState<YayasanGroup|null>(null)
+  const [namaYayasan, setNamaYayasan] = useState('')
+  const [kodeYayasan, setKodeYayasan] = useState('')
+  const [contactEmail, setContactEmail] = useState('')
+  const [contactPhone, setContactPhone] = useState('')
+  const [assignTenantId, setAssignTenantId] = useState<number|null>(null)
+  const [assignYayasanId, setAssignYayasanId] = useState<number|null>(null)
+  const [assignConfirmOpen, setAssignConfirmOpen] = useState(false)
+  const [notice, setNotice] = useState('')
+
+  const listQuery = useQuery<{items:YayasanGroup[]}>({
+    queryKey: ['saasowner-yayasan-list'],
+    queryFn: async () => (await apiFetch<{items:YayasanGroup[]}>('/saasowner/yayasan')).data,
+  })
+
+  const rollupQuery = useQuery<YayasanRollup>({
+    queryKey: ['saasowner-yayasan-rollup', selectedId],
+    queryFn: async () => (await apiFetch<YayasanRollup>(`/saasowner/yayasan/${selectedId}/rollup`)).data,
+    enabled: selectedId !== null,
+  })
+
+  const saveMut = useMutation({
+    mutationFn: () => apiFetch<{id:number}>('/saasowner/yayasan', { method:'POST', body:{
+      id: editGroup?.id ?? 0, nama_yayasan: namaYayasan.trim(), kode_yayasan: kodeYayasan.trim(),
+      contact_email: contactEmail.trim() || null, contact_phone: contactPhone.trim() || null,
+    }}),
+    onSuccess: () => {
+      setFormOpen(false); setEditGroup(null); setNamaYayasan(''); setKodeYayasan(''); setContactEmail(''); setContactPhone('')
+      void qc.invalidateQueries({queryKey:['saasowner-yayasan-list']})
+      setNotice('Grup yayasan berhasil disimpan.')
+    },
+  })
+
+  const assignMut = useMutation({
+    mutationFn: ({tenantId, yayasanId}:{tenantId:number;yayasanId:number}) =>
+      apiFetch(`/saasowner/yayasan/${yayasanId}/assign-tenant`, {method:'POST', body:{tenant_id:tenantId}}),
+    onSuccess: (_r, vars) => {
+      setAssignConfirmOpen(false); setAssignTenantId(null); setAssignYayasanId(null)
+      void qc.invalidateQueries({queryKey:['saasowner-yayasan-list']})
+      void qc.invalidateQueries({queryKey:['saasowner-yayasan-rollup', vars.yayasanId]})
+      setNotice('Sekolah berhasil diasosiasikan ke yayasan.')
+    },
+  })
+
+  const openEdit = (g:YayasanGroup) => {
+    setEditGroup(g); setNamaYayasan(g.nama_yayasan); setKodeYayasan(g.kode_yayasan)
+    setContactEmail(g.contact_email ?? ''); setContactPhone(g.contact_phone ?? '')
+    setFormOpen(true)
+  }
+
+  const rollup = rollupQuery.data
+  const groups = listQuery.data?.items ?? []
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <CardHeader>Yayasan Executive Rollup</CardHeader>
+          <p className="mt-1 text-xs text-slate-400">Lihat ringkasan siswa aktif dan tagihan lintas unit sekolah per grup yayasan.</p>
+        </div>
+        <Button onClick={() => { setEditGroup(null); setNamaYayasan(''); setKodeYayasan(''); setContactEmail(''); setContactPhone(''); setFormOpen(true) }}>+ Tambah Grup Yayasan</Button>
+      </div>
+      {notice && <p className="rounded-xl border border-teal-700/40 bg-teal-950/20 p-3 text-sm text-teal-200">{notice}</p>}
+
+      {listQuery.isLoading && <p className="text-xs text-slate-400">Memuat…</p>}
+      {!listQuery.isLoading && groups.length === 0 && <p className="text-sm text-slate-400">Belum ada grup yayasan. Klik <b>+ Tambah Grup Yayasan</b> untuk memulai.</p>}
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {groups.map(g => (
+          <button
+            key={g.id}
+            type="button"
+            aria-label={`Lihat rollup yayasan ${g.nama_yayasan}`}
+            className={`min-h-[44px] cursor-pointer rounded-xl border p-4 text-left transition ${selectedId===g.id?'border-teal-500/70 bg-teal-950/30':'border-slate-700 bg-slate-900 hover:border-slate-600'}`}
+            onClick={() => setSelectedId(selectedId===g.id ? null : g.id)}
+          >
+            <div className="text-sm font-bold text-slate-100">{g.nama_yayasan}</div>
+            <div className="mt-0.5 flex flex-wrap gap-2 text-xs text-slate-400">
+              <span className="rounded bg-slate-800 px-1.5 py-0.5">{g.kode_yayasan}</span>
+              <span>{g.unit_count ?? 0} unit</span>
+            </div>
+            <div className="mt-2 flex gap-1.5">
+              <Button size="sm" variant="outline" className="h-8 px-2 text-[11px]" onClick={e=>{e.stopPropagation();openEdit(g)}}>Edit</Button>
+            </div>
+          </button>
+        ))}
+      </div>
+
+      {groups.length > 0 && (
+        <Card className="border-slate-800 bg-slate-900 p-4 space-y-3">
+          <div className="text-xs font-bold text-slate-300">Hubungkan Sekolah ke Yayasan</div>
+          <div className="flex flex-wrap gap-2">
+            <Select
+              className={`${ownerSelectClass} min-h-[44px] rounded-xl`}
+              aria-label="Pilih sekolah"
+              value={assignTenantId ?? ''}
+              onChange={e => setAssignTenantId(Number(e.target.value) || null)}
+            >
+              <option value="">— Pilih Sekolah —</option>
+              {tenants.map(t => <option key={t.id} value={t.id}>{t.nama_sekolah} ({t.kode_tenant})</option>)}
+            </Select>
+            <Select
+              className={`${ownerSelectClass} min-h-[44px] rounded-xl`}
+              aria-label="Pilih yayasan"
+              value={assignYayasanId ?? ''}
+              onChange={e => setAssignYayasanId(Number(e.target.value) || null)}
+            >
+              <option value="">— Pilih Yayasan —</option>
+              {groups.map(g => <option key={g.id} value={g.id}>{g.nama_yayasan}</option>)}
+            </Select>
+            <Button
+              className="min-h-[44px]"
+              disabled={!assignTenantId || !assignYayasanId}
+              onClick={() => setAssignConfirmOpen(true)}
+            >
+              Hubungkan
+            </Button>
+          </div>
+          {assignMut.error && <p role="alert" className="text-sm text-red-300">{(assignMut.error as Error).message}</p>}
+        </Card>
+      )}
+
+      {selectedId !== null && (
+        <Card className="border-slate-800 bg-slate-900 p-4 space-y-3">
+          {rollupQuery.isLoading && <p className="text-xs text-slate-400">Memuat rollup…</p>}
+          {rollupQuery.error && <p className="text-sm text-red-300">{(rollupQuery.error as Error).message}</p>}
+          {rollup && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="font-bold text-teal-200">{rollup.nama_yayasan}</div>
+                {rollup.aggregate.reachable_units < rollup.aggregate.total_units && (
+                  <Badge tone="warning">⚠️ {rollup.aggregate.total_units - rollup.aggregate.reachable_units} unit tidak terjangkau</Badge>
+                )}
+              </div>
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[480px] text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-slate-800 text-slate-400">
+                      <th className="p-2">Nama Sekolah</th>
+                      <th className="p-2 text-right">Siswa Aktif</th>
+                      <th className="p-2 text-right">Tagihan Terbuka</th>
+                      <th className="p-2">Status</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {rollup.units.map(u => (
+                      <tr key={u.kode_tenant} className="border-b border-slate-800/60">
+                        <td className="p-2 text-slate-100">{u.nama_sekolah}</td>
+                        <td className="p-2 text-right tabular-nums">{u.status==='ok' ? u.siswa_aktif.toLocaleString('id-ID') : '—'}</td>
+                        <td className="p-2 text-right tabular-nums">{u.status==='ok' ? `Rp ${u.tagihan_terbuka.toLocaleString('id-ID')}` : '—'}</td>
+                        <td className="p-2">
+                          {u.status==='ok'
+                            ? <Badge tone="success">OK</Badge>
+                            : <Badge tone="danger">Unreachable</Badge>}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot>
+                    <tr className="border-t-2 border-teal-700/40 font-bold text-slate-100">
+                      <td className="p-2">Total ({rollup.aggregate.reachable_units}/{rollup.aggregate.total_units} unit)</td>
+                      <td className="p-2 text-right tabular-nums">{rollup.aggregate.total_siswa.toLocaleString('id-ID')}</td>
+                      <td className="p-2 text-right">—</td>
+                      <td className="p-2"/>
+                    </tr>
+                  </tfoot>
+                </table>
+              </div>
+            </>
+          )}
+        </Card>
+      )}
+
+      {formOpen && (
+        <div role="dialog" aria-modal="true" aria-label={editGroup ? 'Edit Grup Yayasan' : 'Tambah Grup Yayasan'} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setFormOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h4 className="text-base font-bold">{editGroup ? 'Edit Grup Yayasan' : 'Tambah Grup Yayasan'}</h4>
+            <div className="mt-4 space-y-3">
+              <label className="block text-xs text-slate-400">Nama Yayasan<Input className="mt-1" value={namaYayasan} onChange={e => setNamaYayasan(e.target.value)} placeholder="Yayasan Pendidikan Nalarist"/></label>
+              <label className="block text-xs text-slate-400">Kode Yayasan (unik, huruf besar)<Input className="mt-1 uppercase" value={kodeYayasan} onChange={e => setKodeYayasan(e.target.value.toUpperCase().replace(/[^A-Z0-9_\-]/g,''))} placeholder="YNL"/></label>
+              <label className="block text-xs text-slate-400">Email Kontak (opsional)<Input className="mt-1" type="email" value={contactEmail} onChange={e => setContactEmail(e.target.value)} placeholder="contact@yayasan.or.id"/></label>
+              <label className="block text-xs text-slate-400">Telepon Kontak (opsional)<Input className="mt-1" type="tel" value={contactPhone} onChange={e => setContactPhone(e.target.value)} placeholder="08xxxxx"/></label>
+            </div>
+            {saveMut.error && <p role="alert" className="mt-2 text-sm text-red-300">{(saveMut.error as Error).message}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setFormOpen(false)}>Batal</Button>
+              <Button disabled={saveMut.isPending || !namaYayasan.trim() || kodeYayasan.length < 2} onClick={() => saveMut.mutate()}>
+                {saveMut.isPending ? 'Menyimpan…' : 'Simpan Yayasan'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {assignConfirmOpen && assignTenantId !== null && assignYayasanId !== null && (
+        <div role="dialog" aria-modal="true" aria-label="Konfirmasi Hubungkan Sekolah" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setAssignConfirmOpen(false)}>
+          <div className="w-full max-w-sm rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+            <h4 className="text-base font-bold">Konfirmasi Asosiasi</h4>
+            <p className="mt-2 text-sm text-slate-300">
+              Hubungkan <b>{tenants.find(t=>t.id===assignTenantId)?.nama_sekolah ?? assignTenantId}</b> ke yayasan <b>{groups.find(g=>g.id===assignYayasanId)?.nama_yayasan ?? assignYayasanId}</b>?
+            </p>
+            {assignMut.error && <p role="alert" className="mt-2 text-sm text-red-300">{(assignMut.error as Error).message}</p>}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setAssignConfirmOpen(false)}>Batal</Button>
+              <Button disabled={assignMut.isPending} onClick={() => assignMut.mutate({tenantId:assignTenantId!,yayasanId:assignYayasanId!})}>
+                {assignMut.isPending ? 'Menyimpan…' : 'Ya, Hubungkan'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }

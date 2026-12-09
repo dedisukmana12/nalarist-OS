@@ -5747,4 +5747,286 @@ class Saas_backoffice_service
         $this->audit($actor, 'global_prompt_blueprint_toggle', 'prompt_blueprint', (string)$id, 'Status blueprint global diubah', ['is_active' => $isActive]);
         return ['id' => $id, 'is_active' => $isActive];
     }
+
+    // =========================================================================
+    // NOS-P3-01: Module Preset Good/Better/Best
+    // =========================================================================
+
+    public function getModulePresets(): array
+    {
+        $catalog = $this->schoolModuleCatalog();
+        // Core modules are always ON; we build preset keys from non-core catalog entries.
+        $good = [];
+        $better = [];
+        $best = [];
+        foreach ($catalog as $m) {
+            if (!empty($m['is_core'])) continue; // core always ON, not part of preset keys
+            $key = $m['key'];
+            $group = $m['group'] ?? '';
+            // Good: KBM essential (presensi, elearning, sdm, kurikulum, rapor, keuangan, webprofile, ppdb through webprofile/kesiswaan)
+            if (in_array($key, ['sdm','elearning','presensi','kesiswaan','kurikulum','rapor','keuangan','webprofile'], true)) {
+                $good[] = $key;
+            }
+            // Better: Good + institutional finance, CBT, BK, library, sarpras, humas, ops
+            if (in_array($key, ['sdm','elearning','presensi','kesiswaan','kurikulum','rapor','keuangan',
+                                'webprofile','keuangan_institusi','cbt','bk','perpustakaan','sarpras','humas','operasional'], true)) {
+                $better[] = $key;
+            }
+            // Best: Better + AI studio, analytics/eksekutif, intelligence_prompt addon
+            if (in_array($key, ['sdm','elearning','presensi','kesiswaan','kurikulum','rapor','keuangan',
+                                'webprofile','keuangan_institusi','cbt','bk','perpustakaan','sarpras','humas','operasional',
+                                'ai_studio','eksekutif','intelligence_prompt'], true)) {
+                $best[] = $key;
+            }
+        }
+        $makeFlags = function(array $enabledKeys) use ($catalog): array {
+            $flags = [];
+            foreach ($catalog as $m) {
+                if (!empty($m['is_core'])) {
+                    $flags[$m['key']] = true;
+                    continue;
+                }
+                $flags[$m['key']] = in_array($m['key'], $enabledKeys, true);
+            }
+            return $flags;
+        };
+        return [
+            'good' => [
+                'label' => 'Good',
+                'description' => 'Modul inti wajib: presensi, e-learning, kurikulum, rapor, keuangan siswa, website & PPDB, kesiswaan, SDM.',
+                'module_flags' => $makeFlags($good),
+            ],
+            'better' => [
+                'label' => 'Better',
+                'description' => 'Good + keuangan institusi, CBT, BK, perpustakaan, sarana, humas, dan operasional.',
+                'module_flags' => $makeFlags($better),
+            ],
+            'best' => [
+                'label' => 'Best',
+                'description' => 'Better + NOS AI Studio, dashboard eksekutif, dan add-on Intelligence Prompt.',
+                'module_flags' => $makeFlags($best),
+            ],
+        ];
+    }
+
+    public function applyModulePreset(object $actor, int $packageId, string $preset): array
+    {
+        $this->assertRole($actor, ['owner']);
+        $validPresets = ['good', 'better', 'best'];
+        if (!in_array($preset, $validPresets, true)) {
+            throw new RuntimeException('Preset tidak valid. Gunakan: good, better, atau best.');
+        }
+        $this->ensureTenantModuleFlagsSchema();
+        $pkg = $this->master->get_where('saas_packages', ['id' => $packageId])->row();
+        if (!$pkg) throw new RuntimeException('Paket tidak ditemukan.');
+
+        $presets = $this->getModulePresets();
+        $presetFlags = $presets[$preset]['module_flags'];
+
+        // Merge: start from existing flags, override with preset flags, keep custom flags not in preset
+        $existingFlags = $this->resolveTenantModuleFlags($pkg->module_flags_json ?? null, null);
+        $mergedFlags = $existingFlags;
+        foreach ($presetFlags as $key => $value) {
+            $mergedFlags[$key] = $value;
+        }
+        // Core always ON
+        $mergedFlags['master'] = true;
+        $mergedFlags['users'] = true;
+        $mergedFlags['settings'] = true;
+
+        $json = json_encode($mergedFlags, JSON_UNESCAPED_UNICODE);
+        // DILARANG: jangan sentuh kolom harga apapun (ADR-003)
+        $this->master->where('id', $packageId)->update('saas_packages', ['module_flags_json' => $json]);
+        $this->audit($actor, 'package_preset_apply', 'saas_package', (string)$packageId, 'Preset modul paket diterapkan', ['preset' => $preset]);
+        return [
+            'preset' => $preset,
+            'package_id' => $packageId,
+            'module_flags' => $mergedFlags,
+        ];
+    }
+
+    // =========================================================================
+    // NOS-P3-02: Yayasan Executive Rollup
+    // =========================================================================
+
+    public function ensureYayasanGroupSchema(): void
+    {
+        $this->ensureMasterSchemaVersionTable();
+        $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
+        if ($version && (int)$version->version >= 15) return;
+
+        // Add yayasan_id to saas_tenants if not exists
+        if ($this->master->table_exists('saas_tenants') && !$this->master->field_exists('yayasan_id', 'saas_tenants')) {
+            $this->master->query('ALTER TABLE saas_tenants ADD COLUMN yayasan_id INT UNSIGNED NULL DEFAULT NULL AFTER id');
+        }
+
+        // Create saas_yayasan_groups table if not exists
+        $this->master->query("CREATE TABLE IF NOT EXISTS saas_yayasan_groups (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            nama_yayasan VARCHAR(200) NOT NULL,
+            kode_yayasan VARCHAR(40) NOT NULL,
+            contact_email VARCHAR(160) NULL,
+            contact_phone VARCHAR(40) NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY(id),
+            UNIQUE KEY uq_kode_yayasan(kode_yayasan)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+
+        // Bump schema version to 15
+        $this->master->replace('saas_master_schema_versions', [
+            'component' => 'backoffice',
+            'version' => 15,
+            'applied_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    public function listYayasanGroups(): array
+    {
+        $this->ensureYayasanGroupSchema();
+        $rows = $this->master->order_by('id', 'ASC')->get('saas_yayasan_groups')->result_array();
+        foreach ($rows as &$row) {
+            $row['id'] = (int)$row['id'];
+            // Count units
+            $cnt = $this->master->where('yayasan_id', $row['id'])->count_all_results('saas_tenants');
+            $row['unit_count'] = (int)$cnt;
+        }
+        unset($row);
+        return $rows;
+    }
+
+    public function upsertYayasanGroup(object $actor, array $data): int
+    {
+        $this->assertRole($actor, ['owner']);
+        $this->ensureYayasanGroupSchema();
+        $id = (int)($data['id'] ?? 0);
+        $nama = trim((string)($data['nama_yayasan'] ?? ''));
+        $kode = trim((string)($data['kode_yayasan'] ?? ''));
+        $email = trim((string)($data['contact_email'] ?? '')) ?: null;
+        $phone = trim((string)($data['contact_phone'] ?? '')) ?: null;
+
+        if ($nama === '' || $kode === '') {
+            throw new RuntimeException('nama_yayasan dan kode_yayasan wajib diisi.');
+        }
+        $kode = strtoupper(preg_replace('/[^A-Z0-9_\-]/i', '', $kode));
+        if (strlen($kode) < 2) throw new RuntimeException('kode_yayasan tidak valid.');
+
+        // Check duplicate kode
+        $existing = $this->master->get_where('saas_yayasan_groups', ['kode_yayasan' => $kode])->row();
+        if ($existing && (int)$existing->id !== $id) {
+            throw new RuntimeException('Kode yayasan sudah digunakan oleh grup lain.');
+        }
+
+        $payload = [
+            'nama_yayasan' => mb_substr($nama, 0, 200),
+            'kode_yayasan' => substr($kode, 0, 40),
+            'contact_email' => $email ? substr($email, 0, 160) : null,
+            'contact_phone' => $phone ? substr($phone, 0, 40) : null,
+        ];
+
+        if ($id > 0) {
+            $row = $this->master->get_where('saas_yayasan_groups', ['id' => $id])->row();
+            if (!$row) throw new RuntimeException('Grup yayasan tidak ditemukan.');
+            $this->master->where('id', $id)->update('saas_yayasan_groups', $payload);
+        } else {
+            $this->master->insert('saas_yayasan_groups', $payload);
+            $id = (int)$this->master->insert_id();
+        }
+        $this->audit($actor, 'yayasan_group_upsert', 'yayasan_group', (string)$id, 'Grup yayasan disimpan', ['kode' => $kode]);
+        return $id;
+    }
+
+    public function assignTenantToYayasan(object $actor, int $tenantId, int $yayasanId): bool
+    {
+        $this->assertRole($actor, ['owner']);
+        $this->ensureYayasanGroupSchema();
+        $tenant = $this->master->get_where('saas_tenants', ['id' => $tenantId])->row();
+        if (!$tenant) throw new RuntimeException('Tenant tidak ditemukan.');
+        if ($yayasanId > 0) {
+            $group = $this->master->get_where('saas_yayasan_groups', ['id' => $yayasanId])->row();
+            if (!$group) throw new RuntimeException('Grup yayasan tidak ditemukan.');
+        }
+        $this->master->where('id', $tenantId)->update('saas_tenants', ['yayasan_id' => $yayasanId > 0 ? $yayasanId : null]);
+        $this->audit($actor, 'tenant_yayasan_assign', 'saas_tenant', (string)$tenantId, 'Tenant diasosiasikan ke yayasan', ['yayasan_id' => $yayasanId]);
+        return true;
+    }
+
+    public function getYayasanRollup(object $actor, int $yayasanId): array
+    {
+        $this->assertRole($actor, ['owner']);
+        $this->ensureYayasanGroupSchema();
+
+        $group = $this->master->get_where('saas_yayasan_groups', ['id' => $yayasanId])->row();
+        if (!$group) {
+            return [
+                'yayasan_id' => $yayasanId,
+                'nama_yayasan' => '',
+                'units' => [],
+                'aggregate' => ['total_siswa' => 0, 'total_units' => 0, 'reachable_units' => 0],
+            ];
+        }
+
+        $tenants = $this->master->get_where('saas_tenants', ['yayasan_id' => $yayasanId])->result_array();
+        $units = [];
+        $totalSiswa = 0;
+        $reachable = 0;
+
+        $host = defined('NOS_DB_HOST') ? NOS_DB_HOST : 'localhost';
+        $user = defined('NOS_DB_USER') ? NOS_DB_USER : 'nos_app';
+        $pass = defined('NOS_DB_PASS') ? NOS_DB_PASS : '';
+
+        foreach ($tenants as $t) {
+            $kode = (string)$t['kode_tenant'];
+            $dbName = 'nos_t_' . $kode;
+            $unit = [
+                'kode_tenant' => $kode,
+                'nama_sekolah' => (string)($t['nama_sekolah'] ?? $kode),
+                'siswa_aktif' => 0,
+                'tagihan_terbuka' => 0,
+                'status' => 'unreachable',
+            ];
+            try {
+                $unitPdo = new PDO(
+                    "mysql:host={$host};dbname={$dbName};charset=utf8mb4",
+                    $user, $pass,
+                    [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]
+                );
+                // Jumlah siswa aktif
+                $stmtSiswa = $unitPdo->query("SELECT COUNT(*) FROM master_siswa WHERE status=1");
+                $unit['siswa_aktif'] = $stmtSiswa ? (int)$stmtSiswa->fetchColumn() : 0;
+                // Nama sekolah dari setting
+                try {
+                    $stmtNama = $unitPdo->query("SELECT value FROM setting WHERE `key`='nm_sekolah' LIMIT 1");
+                    if ($stmtNama) {
+                        $nmRow = $stmtNama->fetchColumn();
+                        if ($nmRow) $unit['nama_sekolah'] = (string)$nmRow;
+                    }
+                } catch (Throwable $e) { /* fallback to saas_tenants name */ }
+                // Tagihan terbuka (opsional, skip jika tabel tidak ada)
+                try {
+                    $stmtTagihan = $unitPdo->query("SELECT COALESCE(SUM(sisa_tagihan),0) FROM keuangan_tagihan WHERE status IN ('belum','cicil')");
+                    if ($stmtTagihan) {
+                        $unit['tagihan_terbuka'] = (float)$stmtTagihan->fetchColumn();
+                    }
+                } catch (Throwable $e) { /* tabel keuangan_tagihan mungkin belum ada */ }
+                $unit['status'] = 'ok';
+                $totalSiswa += $unit['siswa_aktif'];
+                $reachable++;
+            } catch (Throwable $e) {
+                $unit['status'] = 'unreachable';
+                log_message('info', "YayasanRollup: DB unit {$dbName} tidak bisa diakses: " . $e->getMessage());
+            }
+            $units[] = $unit;
+        }
+
+        return [
+            'yayasan_id' => $yayasanId,
+            'nama_yayasan' => (string)$group->nama_yayasan,
+            'units' => $units,
+            'aggregate' => [
+                'total_siswa' => $totalSiswa,
+                'total_units' => count($units),
+                'reachable_units' => $reachable,
+            ],
+        ];
+    }
 }
