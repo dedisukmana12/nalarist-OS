@@ -161,7 +161,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 - **P2-06 (`UX-08`/`UX-09`):** ✅ **Done** — `useFocusTrap` WCAG 2.2 pada semua modal/drawer (`Dialog`, `CommandPalette`, `SettingsModal`, `TriPanelWorkspace`), skip-to-content link di `AppShell`, `aria-label` drawer mobile, dan close button drawer `44×44px`. (commits 2ea4c9e + 0e3bc49, 2026-12-09)
 - **P2-07 (`APP-08`/`APP-09`/`QA-08`):** Perbaiki drift dokumentasi (`PHASE1_INTEGRATION_IMPLEMENTATION.md`, discovery matrix) & standarisasi exception handler `Api_v1_controller_trait`.
 - **P2-08 (`SEC-09`):** ✅ Done — Cookie `SameSite=Lax`, `sess_regenerate_destroy=TRUE`, perluas `Audit_logger` ke Auth/IAM/Rapor.
-- **P2-09 (`QA-07`):** Tambah `vitest` + `@testing-library/react` dan ESLint di `frontend/`.
+- **P2-09 (`QA-07`):** ✅ **Done** — Tambah `vitest@2.1.9` + `@testing-library/react@16` + `eslint@9.14` di `frontend/`; 3 test suites (12 assertions: `sanitize.test.ts`, `Button.test.tsx`, `SaasLandingPage.test.tsx`); `verify_nos.sh` diperluas ke 7 gates; CI diperluas dengan step lint & test. (2026-12-09)
 - **P3-01 (`COM-07`):** Isolasi template DB `nos_template` (bukan clone `nos_staging`) & bangun **Yayasan Executive Rollup Portal** lintas unit.
 - **P3-02 (`COM-08`):** Repackaging tier Good-Better-Best (`module_flags_json`) & messaging landing page berbasis 4 outcome terverifikasi (PPDB Referral, Double-Lock/Radar KBM, 4-Wakamad PKKM + RDM, Managed AI).
 

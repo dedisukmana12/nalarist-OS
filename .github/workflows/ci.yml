@@ -21,9 +21,9 @@ jobs:
           php-version: '8.1'
           extensions: mbstring, openssl, zip, xml, dom, json, pdo_mysql, mysqli
 
-      - name: PHP syntax lint (tests, scripts, core libraries & controllers)
+      - name: PHP syntax lint (application, tests, scripts)
         run: |
-          find application/controllers application/core application/libraries application/config tests scripts -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
+          find application tests scripts -name '*.php' -print0 | xargs -0 -n1 -P4 php -l
 
       - name: Run pure CLI unit and regression suites
         env:
@@ -68,3 +68,11 @@ jobs:
       - name: Typecheck and build frontend
         working-directory: frontend
         run: npm run build
+
+      - name: Run frontend unit tests (vitest)
+        working-directory: frontend
+        run: npm test
+
+      - name: Lint frontend (ESLint)
+        working-directory: frontend
+        run: npm run lint

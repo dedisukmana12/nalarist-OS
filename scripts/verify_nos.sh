@@ -19,16 +19,16 @@ echo " NOS VERIFICATION GATE ($([ "$QUICK_MODE" -eq 1 ] && echo "QUICK" || echo 
 echo " Root: $ROOT_DIR"
 echo "============================================================"
 
-echo "[1/5] PHP syntax lint (application/, tests/, scripts/)..."
+echo "[1/7] PHP syntax lint (application/, tests/, scripts/)..."
 PHP_COUNT=$(find application tests scripts -name '*.php' | wc -l)
 find application tests scripts -name '*.php' -print0 | xargs -0 -n1 -P4 php -l >/dev/null
 echo "  PASS: $PHP_COUNT PHP files lint clean."
 
-echo "[2/5] WA Bridge JS syntax check..."
+echo "[2/7] WA Bridge JS syntax check..."
 node --check wa_bridge/server.js
 echo "  PASS: wa_bridge/server.js syntax clean."
 
-echo "[3/5] Zero hardcoded temporary domain guard..."
+echo "[3/7] Zero hardcoded temporary domain guard..."
 LEGACY_DOMAIN_PATTERN='duckdns'"\\.org"
 HITS="$(grep -rnE --exclude-dir=cache --exclude-dir=logs "$LEGACY_DOMAIN_PATTERN" \
   application/ \
@@ -46,7 +46,7 @@ if [[ -n "$HITS" ]]; then
 fi
 echo "  PASS: 0 hardcoded legacy domain literals in source/config/steering."
 
-echo "[4/5] Pure-CLI unit & regression test suites..."
+echo "[4/7] Pure-CLI unit & regression test suites..."
 SUITES=(
   "tests/test_nos_rbac.php"
   "tests/test_ppdb_authorization.php"
@@ -70,11 +70,19 @@ done
 echo "  PASS: All ${#SUITES[@]} pure-CLI test suites exited 0."
 
 if [[ "$QUICK_MODE" -eq 1 ]]; then
-  echo "[5/5] Frontend build SKIPPED (--quick mode). Run without --quick before closing any step."
+  echo "[5/7] Frontend build SKIPPED (--quick mode). Run without --quick before closing any step."
 else
-  echo "[5/5] Frontend TypeScript typecheck & Vite production build..."
+  echo "[5/7] Frontend TypeScript typecheck & Vite production build..."
   npm --prefix "$ROOT_DIR/frontend" run build
   echo "  PASS: Frontend build synced to /var/www/nos/app/."
+
+  echo "[6/7] Frontend unit tests (vitest)..."
+  npm --prefix "$ROOT_DIR/frontend" test
+  echo "  PASS: Frontend tests all passed."
+
+  echo "[7/7] Frontend lint (ESLint)..."
+  npm --prefix "$ROOT_DIR/frontend" run lint
+  echo "  PASS: Frontend lint clean (0 errors)."
 fi
 
 echo "============================================================"
