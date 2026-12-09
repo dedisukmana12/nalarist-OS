@@ -154,7 +154,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 ### P2 & P3 — Efficiency, Usability, Architecture & Commercial Expansion (`OPEN`)
 
 - **P2-01 (`APP-07`):** Hapus dead code `cbt_v2`, bersihkan metode usang di `Api_v1.php` (2.216 LOC), dan pecah god-class `Saas_backoffice_service.php` (5.432 LOC).
-- **P2-02 (`QA-06`):** Samakan kolasi `master_siswa.nisn` (`utf8mb4_unicode_ci` vs `utf8mb4_general_ci`) antara `Student_nisn_schema.php` dan `master.sql`.
+- **P2-02 (`QA-06`):** ✅ **Done** — Samakan kolasi `master_siswa.nisn` ke `utf8mb4_unicode_ci` di `master.sql`, `Student_nisn_schema.php` (tambah `applyCollationWithPdo()`), dan `Tenant_migration_runner.php` (langkah `20261209_master_siswa_nisn_collation`). 12 assertion baru. (commit 4b11ade, 2026-12-09)
 - **P2-03 (`BIZ-07`):** Upgrade skema GTK/Sekolah (`master_guru`, `sdm_pegawai_profil`, `setting.nsm`) + bangun `Gtk_standards_service` untuk EMIS/Dapodik PTK.
 - **P2-04 (`BIZ-08`):** ✅ **Done** — Snapshot `komisi_nominal_snapshot`, audit trail, dan izin keuangan pada payout referral PPDB. (commit b1c1224, 2026-12-09)
 - **P2-05 (`BIZ-09`):** State guard `reset_login` CBT (**FIXED & VERIFIED**); migrasi `cbt_durasi_siswa.id_durasi` & `kelas_siswa.id_kelas_siswa` ke `AUTO_INCREMENT`.
