@@ -271,9 +271,6 @@ class Api_v1_ppdb extends CI_Controller
             $this->sendError(404, 'NOT_FOUND', 'Calon pendaftar tidak ditemukan.');
         }
         if (!empty($before->id_siswa_migrasi)) {
-            $this->sendError(409, 'ALREADY_PROMOTED', 'Pendaftar sudah resmi menjadi peserta didik; status pembayaran tidak dapat diubah.');
-        }
-        if (!empty($before->id_siswa_migrasi)) {
             $this->sendError(409, 'ALREADY_PROMOTED', 'Pendaftar sudah resmi menjadi peserta didik; status seleksi tidak dapat diubah.');
         }
 
@@ -771,7 +768,7 @@ class Api_v1_ppdb extends CI_Controller
 
     public function referralMarkPaid()
     {
-        $this->requirePostPermission('kesiswaan', 'manage');
+        $this->requirePostPermission('keuangan', 'manage');
         $this->ensureReferralTable();
         $in = $this->getJsonInput();
         $pesertaId = (int)($in['peserta_id'] ?? 0);
@@ -782,8 +779,44 @@ class Api_v1_ppdb extends CI_Controller
         if (empty($row->id_siswa_migrasi)) {
             $this->sendError(409, 'NOT_PROMOTED', 'Komisi hanya dapat dicairkan setelah calon siswa resmi dipromosikan menjadi siswa.');
         }
-        $this->db->where('id', $pesertaId)->update('ppdb_peserta', ['komisi_status' => $status]);
-        $this->sendSuccess(['peserta_id' => $pesertaId, 'komisi_status' => $status], $status === 'dibayar' ? 'Komisi ditandai sudah dibayar.' : 'Status komisi dikembalikan ke layak cair.');
+
+        // Freeze komisi_nominal_snapshot: gunakan snapshot yang sudah ada,
+        // atau ambil dari ppdb_referrers dan bekukan sekarang.
+        $snapshotNominal = null;
+        $dbHasSnapshot = $this->db->field_exists('komisi_nominal_snapshot', 'ppdb_peserta');
+        if ($dbHasSnapshot) {
+            $snapshotNominal = isset($row->komisi_nominal_snapshot) && $row->komisi_nominal_snapshot !== null
+                ? (float)$row->komisi_nominal_snapshot
+                : null;
+            if ($snapshotNominal === null) {
+                // Freeze saat payout pertama
+                $referrer = $this->db->get_where('ppdb_referrers', ['id' => (int)$row->referrer_id])->row();
+                $snapshotNominal = $referrer ? (float)$referrer->komisi_nominal : 0.0;
+            }
+        }
+
+        $updateData = ['komisi_status' => $status];
+        if ($dbHasSnapshot && $snapshotNominal !== null) {
+            $updateData['komisi_nominal_snapshot'] = $snapshotNominal;
+        }
+        $this->db->where('id', $pesertaId)->update('ppdb_peserta', $updateData);
+
+        // Audit trail
+        $user = isset($this->authUser) ? $this->authUser : $this->requireAuth();
+        if (isset($this->ppdb_auth) && method_exists($this->ppdb_auth, 'audit')) {
+            $this->ppdb_auth->audit('ppdb_referral_payout', 'ppdb_peserta', $pesertaId, [
+                'komisi_status' => $status,
+                'komisi_nominal_snapshot' => $snapshotNominal,
+                'referrer_id' => (int)$row->referrer_id,
+                'actor_user_id' => (int)$user->id,
+                'permission_key' => 'keuangan.manage',
+            ]);
+        }
+
+        $this->sendSuccess(
+            ['peserta_id' => $pesertaId, 'komisi_status' => $status, 'komisi_nominal_snapshot' => $snapshotNominal],
+            $status === 'dibayar' ? 'Komisi ditandai sudah dibayar.' : 'Status komisi dikembalikan ke layak cair.'
+        );
     }
 
     /**

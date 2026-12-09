@@ -65,6 +65,7 @@ class Ppdb_referral_schema
                 'referral_code' => "ALTER TABLE `ppdb_peserta` ADD COLUMN `referral_code` VARCHAR(30) NULL DEFAULT NULL",
                 'referrer_id' => "ALTER TABLE `ppdb_peserta` ADD COLUMN `referrer_id` INT(11) UNSIGNED NULL DEFAULT NULL",
                 'komisi_status' => "ALTER TABLE `ppdb_peserta` ADD COLUMN `komisi_status` ENUM('belum', 'layak', 'dibayar') NOT NULL DEFAULT 'belum'",
+                'komisi_nominal_snapshot' => "ALTER TABLE `ppdb_peserta` ADD COLUMN `komisi_nominal_snapshot` DECIMAL(14,2) NULL DEFAULT NULL",
             ];
             foreach ($cols as $col => $ddl) {
                 if (!$hasColumn('ppdb_peserta', $col)) {

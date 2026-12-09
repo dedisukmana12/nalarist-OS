@@ -15,6 +15,7 @@
  *       /bantuan route, SettingsDropdown, WaffleLauncher CYCLE_GROUPS, SettingsModal POST endpoint.
  * - M6: saas_can_add_siswa 90%/110% boundaries, Keuangan_byog_service Midtrans/Duitku webhook signatures & mocked checkout,
  *       Saas_ai_service v2 schema + COGS calculation, Saas_backoffice_service pending_verification partner vetting.
+ * - M8: Domain portability (0 .duckdns.org literals) and unified 4-tier package catalog across seeder & docs.
  *
  * Run: php tests/test_p0_p1_sprint2_regression.php
  */
@@ -333,6 +334,355 @@ $boSrc = (string)file_get_contents(APPPATH . 'libraries/Saas_backoffice_service.
 $saasPubSrc = (string)file_get_contents(APPPATH . 'controllers/Api_v1_saas_public.php');
 $check('M6: Partner self-registration defaults to active=0 & pending_verification without auto-login', strpos($boSrc, "'pending_verification'") !== false && strpos($saasPubSrc, "'pending_verification'") !== false);
 $check('M6: Saas_backoffice_service::impersonationHmacKey uses NOS_IMPERSONATION_HMAC_SECRET & tenant binding', strpos($boSrc, 'NOS_IMPERSONATION_HMAC_SECRET') !== false && strpos($boSrc, 'saas-owner-impersonation-v1') !== false);
+
+echo "\n=== M8: Domain Portability & Unified 4-Tier Package Catalog (NOS-P0-11) ===\n";
+$duckdnsHits = [];
+$scanTargets = [
+    FCPATH . 'application',
+    FCPATH . 'frontend/src',
+    FCPATH . 'wa_bridge',
+    FCPATH . 'scripts',
+    FCPATH . 'index.php',
+    FCPATH . '.env.example',
+    FCPATH . '.github',
+    FCPATH . 'docs/SAAS_MASTER_CONTEXT.md',
+];
+$skipSubpaths = [
+    FCPATH . 'application/cache',
+    FCPATH . 'application/logs',
+    FCPATH . 'wa_bridge/node_modules',
+    FCPATH . 'wa_bridge/auth_info',
+    FCPATH . 'wa_bridge/bridge.log',
+];
+foreach ($scanTargets as $target) {
+    if (is_file($target)) {
+        $content = (string)file_get_contents($target);
+        if (stripos($content, '.duckdns.org') !== false) {
+            $duckdnsHits[] = substr($target, strlen(FCPATH));
+        }
+        continue;
+    }
+    if (!is_dir($target)) {
+        continue;
+    }
+    $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($target, FilesystemIterator::SKIP_DOTS));
+    foreach ($it as $file) {
+        /** @var SplFileInfo $file */
+        if (!$file->isFile()) {
+            continue;
+        }
+        $path = $file->getPathname();
+        $skip = false;
+        foreach ($skipSubpaths as $prefix) {
+            if ($path === $prefix || strpos($path, $prefix . '/') === 0) {
+                $skip = true;
+                break;
+            }
+        }
+        if ($skip) {
+            continue;
+        }
+        $content = (string)file_get_contents($path);
+        if (stripos($content, '.duckdns.org') !== false) {
+            $duckdnsHits[] = substr($path, strlen(FCPATH));
+        }
+    }
+}
+$check('M8: Zero .duckdns.org literals across source, scripts, config, CI & docs', count($duckdnsHits) === 0);
+if (count($duckdnsHits) > 0) {
+    echo "    Found .duckdns.org in: " . implode(', ', $duckdnsHits) . "\n";
+}
+
+require_once APPPATH . 'libraries/Saas_backoffice_service.php';
+$ci->db->inserts = [];
+$boProbe = (new ReflectionClass(Saas_backoffice_service::class))->newInstanceWithoutConstructor();
+$pBoCi = new ReflectionProperty(Saas_backoffice_service::class, 'ci');
+$pBoCi->setAccessible(true);
+$pBoCi->setValue($boProbe, $ci);
+$pBoMaster = new ReflectionProperty(Saas_backoffice_service::class, 'master');
+$pBoMaster->setAccessible(true);
+$pBoMaster->setValue($boProbe, $ci->db);
+$mSeed = new ReflectionMethod(Saas_backoffice_service::class, 'seedDefaultPackages');
+$mSeed->setAccessible(true);
+$mSeed->invoke($boProbe);
+
+$seededPackages = [];
+foreach ($ci->db->inserts as $ins) {
+    if ($ins[0] === 'saas_packages' && is_array($ins[1])) {
+        $seededPackages[$ins[1]['package_code'] ?? ''] = $ins[1];
+    }
+}
+$expectedCatalog = [
+    'rintisan' => ['monthly' => 250000, 'annual' => 2500000],
+    'tumbuh'   => ['monthly' => 450000, 'annual' => 4500000],
+    'maju'     => ['monthly' => 750000, 'annual' => 7500000],
+    'unggulan' => ['monthly' => 1200000, 'annual' => 12000000],
+];
+$seederMatches = count($seededPackages) === 4;
+foreach ($expectedCatalog as $code => $prices) {
+    if (!isset($seededPackages[$code])) {
+        $seederMatches = false;
+        break;
+    }
+    $pkg = $seededPackages[$code];
+    if ((int)($pkg['setup_fee'] ?? -1) !== 0
+        || (int)($pkg['setup_amount'] ?? -1) !== 0
+        || (int)($pkg['price_monthly'] ?? 0) !== $prices['monthly']
+        || (int)($pkg['price_annual'] ?? 0) !== $prices['annual']) {
+        $seederMatches = false;
+        break;
+    }
+}
+$check('M8: Saas_backoffice_service::seedDefaultPackages() seeds 4-tier catalog with setup_fee=0 and 250k/450k/750k/1.2jt', $seederMatches);
+
+$masterDoc = (string)file_get_contents(FCPATH . 'docs/SAAS_MASTER_CONTEXT.md');
+$docMatches = strpos($masterDoc, 'Setup Fee Rp 0') !== false
+    && preg_match('/`rintisan`.*250\.000\/bln.*2\.500\.000\/thn/', $masterDoc) === 1
+    && preg_match('/`tumbuh`.*450\.000\/bln.*4\.500\.000\/thn/', $masterDoc) === 1
+    && preg_match('/`maju`.*750\.000\/bln.*7\.500\.000\/thn/', $masterDoc) === 1
+    && preg_match('/`unggulan`.*1\.200\.000\/bln.*12\.000\.000\/thn/', $masterDoc) === 1;
+$check('M8: docs/SAAS_MASTER_CONTEXT.md matches unified 4-tier catalog & Rp 0 setup fee', $docMatches);
+
+echo "\n=== Gate 2 Code-Fix Regression Assertions ===\n";
+$check(
+    'G2: routes.php blocks case-insensitive (?i)install, (?i)welcome, (?i)ppdb/putusan_seleksi, (?i)eksekutif/save_intervensi & routes (?i)eksekutif',
+    ($route['(?i)install'] ?? '') === 'api_v1_public/legacyBlocked'
+    && ($route['(?i)welcome'] ?? '') === 'api_v1_public/legacyBlocked'
+    && ($route['(?i)ppdb/putusan_seleksi'] ?? '') === 'api_v1_public/legacyBlocked'
+    && ($route['(?i)eksekutif/save_intervensi'] ?? '') === 'api_v1_public/legacyBlocked'
+    && ($route['(?i)eksekutif'] ?? '') === 'appspa/legacyModuleRedirect/eksekutif'
+);
+$check(
+    'G2: Appspa::legacyModuleRedirect() supports keuangan-institusi and eksekutif',
+    preg_match('/function\s+legacyModuleRedirect\b[\s\S]*?(?=\n\s*(?:public|protected|private)\s+function\b|\z)/', $appspaSrc, $mLegacy) === 1
+    && strpos($mLegacy[0], "'keuangan-institusi' => 'app/keuangan-institusi'") !== false
+    && strpos($mLegacy[0], "'eksekutif' => 'app/eksekutif'") !== false
+);
+
+$usersCtrlSrc = (string)file_get_contents(APPPATH . 'controllers/Api_v1_users.php');
+$uMatchOk = preg_match('/function\s+update\b[\s\S]*?(?=\n\s*(?:public|protected|private)\s+function\b|\z)/', $usersCtrlSrc, $mUserUpdate) === 1;
+$posUser = $uMatchOk ? strpos($mUserUpdate[0], '$username =') : false;
+$posEmail = $uMatchOk ? strpos($mUserUpdate[0], '$email =') : false;
+$posFallback = $uMatchOk ? strpos($mUserUpdate[0], "if (\$email === '')") : false;
+$check(
+    'G2: Api_v1_users::update() assigns $username and $email before empty email fallback',
+    $posUser !== false && $posEmail !== false && $posFallback !== false && $posUser < $posFallback && $posEmail < $posFallback
+);
+
+require_once APPPATH . 'libraries/Public_security.php';
+$pubSec = new Public_security();
+$rejectedRelTraversal = false;
+try {
+    $pubSec->resolvePpdbPath('uploads/ppdb/./tenants/other/test.pdf');
+} catch (Public_exception $e) {
+    $rejectedRelTraversal = in_array($e->httpStatus(), [403, 404], true);
+}
+$check(
+    'G2: Public_security::resolvePpdbPath() rejects uploads/ppdb/./tenants/other/test.pdf with canonical tenants guard',
+    $rejectedRelTraversal
+    && strpos($pubSecSrc, '$legacyTenantsReal = realpath($legacyTenantsDir)') !== false
+    && strpos($pubSecSrc, 'strpos($absolute, $legacyTenantsDir . DIRECTORY_SEPARATOR) === 0') !== false
+);
+
+if (!function_exists('base_url')) {
+    function base_url($uri = '') {
+        return 'https://school.example.com/' . ltrim((string)$uri, '/');
+    }
+}
+$byog->capturedPosts = [];
+$byog->mockHttpResponse = ['statusCode' => '00', 'paymentUrl' => 'https://sandbox.duitku.com/pay/D123', 'reference' => 'D123'];
+$byog->checkout(['child' => (object)['id_siswa' => 5, 'nama' => 'Siswa Uji'], 'user_id' => 77, 'user' => (object)['email' => 'ortu@example.com', 'phone' => '08123456789']], ['tagihan_id' => 10, 'method' => 'qris', 'is_sandbox' => true]);
+$duitkuCbUrl = (string)($byog->capturedPosts[0]['payload']['callbackUrl'] ?? '');
+$check(
+    'G2: Keuangan_byog_service::checkout() Duitku callbackUrl uses api/v1/public/payment-webhook/duitku',
+    strpos($duitkuCbUrl, 'api/v1/public/payment-webhook/duitku') !== false
+    && strpos($duitkuCbUrl, 'payment/webhook') === false
+);
+
+$ppdbModelSrc = (string)file_get_contents(APPPATH . 'models/Ppdb_model.php');
+$check(
+    'G2: Ppdb_auth_pin_schema registered in Tenant_migration_runner & Ppdb_model uses auth_pin VARCHAR(255)',
+    is_file(APPPATH . 'libraries/Ppdb_auth_pin_schema.php')
+    && strpos($migRunnerSrc, "'20261208_ppdb_auth_pin_varchar'") !== false
+    && strpos($migRunnerSrc, 'Ppdb_auth_pin_schema::applyWithPdo') !== false
+    && strpos($ppdbModelSrc, '`auth_pin` VARCHAR(255) NOT NULL') !== false
+);
+
+$nisnSchemaSrc = (string)file_get_contents(APPPATH . 'libraries/Student_nisn_schema.php');
+$check(
+    'G2: Student_nisn_schema LPAD skips empty, 0, and TMP% rows',
+    strpos($nisnSchemaSrc, 'LPAD(TRIM(`nisn`), 10, \'0\')') !== false
+    && strpos($nisnSchemaSrc, "TRIM(`nisn`) <> ''") !== false
+    && strpos($nisnSchemaSrc, "TRIM(`nisn`) <> '0'") !== false
+    && strpos($nisnSchemaSrc, "NOT LIKE 'TMP%'") !== false
+);
+
+$landingSrc = (string)file_get_contents(APPPATH . 'views/saas/landing.php');
+$check(
+    'G2: saas/landing.php is 100% dynamic (uses .lp-grid-4, promo/strikethrough bindings & zero hardcoded prices/slugs)',
+    strpos($landingSrc, '.lp-grid-4') !== false
+    && strpos($landingSrc, 'data-base-mo=') !== false
+    && strpos($landingSrc, 'name="promo"') !== false
+    && strpos($landingSrc, "'rintisan'") === false
+    && strpos($landingSrc, "'tumbuh'") === false
+    && strpos($landingSrc, "'maju'") === false
+    && strpos($landingSrc, "'unggulan'") === false
+    && preg_match('/\b(250000|450000|750000|1200000)\b/', $landingSrc) === 0
+);
+
+echo "\n=== Dynamic Pricing, Promo & Special Price Engine Assertions ===\n";
+$boSrc = (string)file_get_contents(APPPATH . 'libraries/Saas_backoffice_service.php');
+$check(
+    'DP1: migratePackagesSchema() does not force-overwrite owner setup_fee/custom_domain/highlight edits',
+    strpos($boSrc, "UPDATE saas_packages SET setup_fee=0") === false
+    && strpos($boSrc, "UPDATE saas_packages SET include_custom_domain=1") === false
+    && strpos($boSrc, "UPDATE saas_packages SET is_highlighted=1") === false
+);
+
+$nowFixed = strtotime('2026-12-15 12:00:00');
+$basePkgRow = [
+    'package_code' => 'maju',
+    'package_name' => 'Paket Maju',
+    'price_monthly' => 750000,
+    'price_annual' => 7500000,
+    'setup_fee' => 1500000,
+    'is_public' => 1,
+    'promo_active' => 0,
+];
+$evalNormal = $boProbe->evaluatePackagePricing($basePkgRow, null, $nowFixed);
+$check(
+    'DP2: Normal package (promo_active=0) keeps base prices and promo_status=none',
+    $evalNormal['effective_price_monthly'] === 750000.0
+    && $evalNormal['effective_price_annual'] === 7500000.0
+    && $evalNormal['effective_setup_fee'] === 1500000.0
+    && $evalNormal['is_promo_effective'] === false
+    && $evalNormal['promo_status'] === 'none'
+);
+
+$publicPromoRow = array_merge($basePkgRow, [
+    'promo_active' => 1,
+    'promo_label' => 'Promo Launching',
+    'promo_code' => null,
+    'promo_price_monthly' => 500000,
+    'promo_price_annual' => 5000000,
+    'promo_setup_fee' => 0,
+    'promo_start_at' => '2026-12-01 00:00:00',
+    'promo_end_at' => '2026-12-31 23:59:59',
+]);
+$evalPubPromo = $boProbe->evaluatePackagePricing($publicPromoRow, null, $nowFixed);
+$check(
+    'DP3: Active public promo applies promo monthly/annual/0-setup and computes discount %',
+    $evalPubPromo['is_promo_effective'] === true
+    && $evalPubPromo['promo_status'] === 'active'
+    && $evalPubPromo['base_price_monthly'] === 750000.0
+    && $evalPubPromo['effective_price_monthly'] === 500000.0
+    && $evalPubPromo['effective_price_annual'] === 5000000.0
+    && $evalPubPromo['effective_setup_fee'] === 0.0
+    && $evalPubPromo['discount_percent_monthly'] === 33
+);
+
+$evalScheduled = $boProbe->evaluatePackagePricing($publicPromoRow, null, strtotime('2026-11-20 10:00:00'));
+$check(
+    'DP4: Future scheduled promo keeps base prices until promo_start_at',
+    $evalScheduled['is_promo_effective'] === false
+    && $evalScheduled['promo_status'] === 'scheduled'
+    && $evalScheduled['effective_price_monthly'] === 750000.0
+    && $evalScheduled['effective_setup_fee'] === 1500000.0
+);
+
+$evalExpired = $boProbe->evaluatePackagePricing($publicPromoRow, null, strtotime('2027-01-05 10:00:00'));
+$check(
+    'DP5: Expired promo automatically reverts to base prices after promo_end_at',
+    $evalExpired['is_promo_effective'] === false
+    && $evalExpired['promo_status'] === 'expired'
+    && $evalExpired['effective_price_monthly'] === 750000.0
+    && $evalExpired['effective_setup_fee'] === 1500000.0
+);
+
+$codePromoRow = array_merge($publicPromoRow, ['promo_code' => 'LAUNCH50']);
+$evalNoCode = $boProbe->evaluatePackagePricing($codePromoRow, null, $nowFixed);
+$evalWithCode = $boProbe->evaluatePackagePricing($codePromoRow, 'launch50', $nowFixed);
+$check(
+    'DP6: Code-gated promo stays base without code and unlocks case-insensitively with matching code',
+    $evalNoCode['is_promo_effective'] === false
+    && $evalNoCode['promo_status'] === 'code_required'
+    && $evalNoCode['effective_price_monthly'] === 750000.0
+    && $evalWithCode['is_promo_effective'] === true
+    && $evalWithCode['code_matched'] === true
+    && $evalWithCode['effective_price_monthly'] === 500000.0
+);
+
+$privateSpecialRow = array_merge($publicPromoRow, [
+    'package_code' => 'vip-yayasan',
+    'is_public' => 0,
+    'promo_code' => 'VIPDEAL',
+]);
+$evalPrivHidden = $boProbe->evaluatePackagePricing($privateSpecialRow, null, $nowFixed);
+$evalPrivUnlocked = $boProbe->evaluatePackagePricing($privateSpecialRow, 'VIPDEAL', $nowFixed);
+$check(
+    'DP7: Private special package (is_public=0) requires matching promo_code to unlock',
+    $evalPrivHidden['is_public'] === false
+    && $evalPrivHidden['code_matched'] === false
+    && $evalPrivUnlocked['is_public'] === false
+    && $evalPrivUnlocked['code_matched'] === true
+    && $evalPrivUnlocked['is_promo_effective'] === true
+);
+
+$check(
+    'DP8: Appspa::publicRedirect() preserves query string (?promo=...&ref=...) on redirect',
+    preg_match('/function\s+publicRedirect\b[\s\S]*?QUERY_STRING/', $appspaSrc) === 1
+);
+
+$ppdbCtrlSrc = (string)file_get_contents(APPPATH . 'controllers/Api_v1_ppdb.php');
+$decideOk = preg_match('/function\s+decideSelection\b[\s\S]*?(?=\n\s*(?:public|protected|private)\s+function\b|\z)/', $ppdbCtrlSrc, $mDecide) === 1;
+$check(
+    'G2: Api_v1_ppdb::decideSelection() has single id_siswa_migrasi guard emitting status seleksi message',
+    $decideOk
+    && substr_count($mDecide[0], 'id_siswa_migrasi') === 1
+    && strpos($mDecide[0], 'status seleksi') !== false
+);
+
+echo "\n=== NOS-P2-04: Referral Payout Snapshot, Audit Trail & Permission ===\n";
+$referralSchemaSrc = (string)file_get_contents(APPPATH . 'libraries/Ppdb_referral_schema.php');
+
+// (a) Payout endpoint uses keuangan.manage, not kesiswaan.manage
+$check(
+    'P2-04(a): referralMarkPaid uses keuangan.manage, not kesiswaan.manage',
+    preg_match("/function\\s+referralMarkPaid\\b[\\s\\S]*?(?=\\n\\s*(?:public|protected|private)\\s+function\\b|\\z)/",
+        $ppdbCtrlSrc, $mMarkPaid) === 1
+    && strpos($mMarkPaid[0], "requirePostPermission('keuangan', 'manage')") !== false
+    && strpos($mMarkPaid[0], "requirePostPermission('kesiswaan', 'manage')") === false
+);
+
+// (b) Schema adds komisi_nominal_snapshot column to ppdb_peserta
+$check(
+    'P2-04(b): Ppdb_referral_schema adds komisi_nominal_snapshot column to ppdb_peserta',
+    strpos($referralSchemaSrc, 'komisi_nominal_snapshot') !== false
+);
+
+// (b2) referralMarkPaid freezes snapshot from referrer at first payout
+$check(
+    'P2-04(b2): referralMarkPaid reads existing snapshot or freezes from referrer at first payout',
+    preg_match("/function\\s+referralMarkPaid\\b[\\s\\S]*?(?=\\n\\s*(?:public|protected|private)\\s+function\\b|\\z)/",
+        $ppdbCtrlSrc, $mMarkPaid2) === 1
+    && strpos($mMarkPaid2[0], 'komisi_nominal_snapshot') !== false
+    && strpos($mMarkPaid2[0], 'snapshotNominal') !== false
+);
+
+// (c) Audit log recorded via ppdb_auth->audit
+$check(
+    'P2-04(c): referralMarkPaid records audit trail via ppdb_auth->audit',
+    preg_match("/function\\s+referralMarkPaid\\b[\\s\\S]*?(?=\\n\\s*(?:public|protected|private)\\s+function\\b|\\z)/",
+        $ppdbCtrlSrc, $mMarkPaid3) === 1
+    && strpos($mMarkPaid3[0], "ppdb_auth->audit") !== false
+    && strpos($mMarkPaid3[0], "'ppdb_referral_payout'") !== false
+);
+
+// (d) Migration runner registers 20261209_ppdb_referral_snapshot
+$check(
+    'P2-04(d): Tenant_migration_runner registers 20261209_ppdb_referral_snapshot step',
+    strpos($migRunnerSrc, '20261209_ppdb_referral_snapshot') !== false
+);
 
 echo "\n== SPRINT 2 REGRESSION SUMMARY: {$pass} passed, {$fail} failed ==\n";
 exit($fail === 0 ? 0 : 1);

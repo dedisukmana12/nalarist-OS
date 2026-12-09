@@ -11,6 +11,7 @@ require_once __DIR__ . '/Auth_reset_schema.php';
 require_once __DIR__ . '/Ppdb_referral_schema.php';
 require_once __DIR__ . '/Student_nisn_schema.php';
 require_once __DIR__ . '/Cbt_rapor_bridge_schema.php';
+require_once __DIR__ . '/Ppdb_auth_pin_schema.php';
 
 /**
  * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
@@ -144,6 +145,8 @@ class Tenant_migration_runner
             '20261208_master_siswa_nisn_varchar' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyWithPdo($p, $do); },
             '20261208_cbt_bank_id_rm_tp' => static function (PDO $p, bool $do) { return Cbt_rapor_bridge_schema::applyWithPdo($p, $do); },
             '20261208_master_siswa_nisn_nullable' => static function (PDO $p, bool $do) { return Student_nisn_schema::applyNullableWithPdo($p, $do); },
+            '20261208_ppdb_auth_pin_varchar' => static function (PDO $p, bool $do) { return Ppdb_auth_pin_schema::applyWithPdo($p, $do); },
+            '20261209_ppdb_referral_snapshot' => static function (PDO $p, bool $do) { return Ppdb_referral_schema::applyWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {
