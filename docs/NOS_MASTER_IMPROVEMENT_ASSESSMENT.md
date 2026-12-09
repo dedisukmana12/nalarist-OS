@@ -158,7 +158,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 - **P2-03 (`BIZ-07`):** Upgrade skema GTK/Sekolah (`master_guru`, `sdm_pegawai_profil`, `setting.nsm`) + bangun `Gtk_standards_service` untuk EMIS/Dapodik PTK.
 - **P2-04 (`BIZ-08`):** ✅ **Done** — Snapshot `komisi_nominal_snapshot`, audit trail, dan izin keuangan pada payout referral PPDB. (commit b1c1224, 2026-12-09)
 - **P2-05 (`BIZ-09`):** State guard `reset_login` CBT (**FIXED & VERIFIED**); migrasi `cbt_durasi_siswa.id_durasi` & `kelas_siswa.id_kelas_siswa` ke `AUTO_INCREMENT`.
-- **P2-06 (`UX-08`/`UX-09`):** `useFocusTrap` WCAG 2.2 pada semua modal/drawer, skip-to-content `AppShell`, dan konsolidasi `ReferralSummaryView`.
+- **P2-06 (`UX-08`/`UX-09`):** ✅ **Done** — `useFocusTrap` WCAG 2.2 pada semua modal/drawer (`Dialog`, `CommandPalette`, `SettingsModal`, `TriPanelWorkspace`), skip-to-content link di `AppShell`, `aria-label` drawer mobile, dan close button drawer `44×44px`. (commits 2ea4c9e + 0e3bc49, 2026-12-09)
 - **P2-07 (`APP-08`/`APP-09`/`QA-08`):** Perbaiki drift dokumentasi (`PHASE1_INTEGRATION_IMPLEMENTATION.md`, discovery matrix) & standarisasi exception handler `Api_v1_controller_trait`.
 - **P2-08 (`SEC-09`):** ✅ Done — Cookie `SameSite=Lax`, `sess_regenerate_destroy=TRUE`, perluas `Audit_logger` ke Auth/IAM/Rapor.
 - **P2-09 (`QA-07`):** Tambah `vitest` + `@testing-library/react` dan ESLint di `frontend/`.

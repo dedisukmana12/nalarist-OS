@@ -8,13 +8,13 @@
 
 ## 1. Pointer Aktif & Baseline Terverifikasi
 
-- **NEXT_UP:** `STEP-04` (`NOS-P2-06` — Aksesibilitas WCAG 2.2: tambah `useFocusTrap` pada `Dialog`/`CommandPalette`/`SettingsModal`, skip-to-content link di `AppShell`, dan `aria-label` drawer mobile `TriPanelWorkspace`)
+- **NEXT_UP:** `STEP-05` (`NOS-P2-09` — Tambah `vitest` + `@testing-library/react` smoke tests dan ESLint di `frontend/`)
 - **Terakhir Diperbarui:** `2026-12-09` (Antigravity)
 - **Status Baseline Terverifikasi:**
   - `php -l` (`application/`, `tests/`, `scripts/`): **PASS (0 error)**
   - `node --check wa_bridge/server.js`: **PASS**
   - Frontend build (`npm --prefix frontend run build`): **PASS** (`tsc --noEmit && vite build`, 1.851 modul, bundle `app/` sinkron)
-  - Pure-CLI Automated & Regression Suites: **PASS — 253 passed, 0 failed** (10 suites)
+  - Pure-CLI Automated & Regression Suites: **PASS — 275+ passed, 0 failed** (12 suites)
   - Hardcoded domain sementara & hardcoded pricing fallback: **0 pelanggaran**
 
 ---
@@ -26,7 +26,7 @@
 | **STEP-01** | `NOS-P2-04` | ✅ **DONE** | Freeze `komisi_nominal_snapshot` pada payout referral PPDB, tambah audit trail, dan pindahkan otorisasi payout ke izin keuangan (`keuangan.manage`) alih-alih `kesiswaan.manage`. | `application/controllers/Api_v1_ppdb.php`, `application/libraries/Ppdb_referral_schema.php`, `application/libraries/Tenant_migration_runner.php`, `tests/test_p0_p1_sprint2_regression.php` | ✅ Lulus — 83 assertions, verify_nos.sh EXIT 0 |
 | **STEP-02** | `NOS-P2-02` | ✅ **DONE** | Samakan kolasi `master_siswa.nisn` (`utf8mb4_unicode_ci` vs `utf8mb4_general_ci`) antara `Student_nisn_schema.php` dan `master.sql` agar join/index konsisten. | `application/libraries/Student_nisn_schema.php`, `assets/app/db/master.sql`, `application/libraries/Tenant_migration_runner.php`, `tests/test_nisn_collation_schema.php`, `scripts/verify_nos.sh` | ✅ Lulus — 12 assertion baru (243+ total), verify_nos.sh EXIT 0 |
 | **STEP-03** | `NOS-P2-08` | ✅ **DONE** | Hardening cookie `SameSite=Lax` & `sess_regenerate_destroy=TRUE` di `application/config/config.php` serta perluasan cakupan `Audit_logger` pada Auth/IAM/Rapor. | `application/config/config.php`, `application/libraries/Auth_service.php`, `application/libraries/Rapor_service.php`, `application/controllers/Api_v1_users.php`, `tests/test_step03_session_audit_hardening.php` | ✅ Lulus — 22 assertion baru (275+ total), verify_nos.sh EXIT 0 |
-| **STEP-04** | `NOS-P2-06` | `READY` | Aksesibilitas WCAG 2.2: tambah `useFocusTrap` pada `Dialog`/`CommandPalette`/`SettingsModal`, skip-to-content link di `AppShell`, dan `aria-label` drawer mobile `TriPanelWorkspace`. | `frontend/src/components/ui/`, `frontend/src/app/AppShell.tsx`, `frontend/src/app/CommandPalette.tsx`, `frontend/src/components/layout/TriPanelWorkspace.tsx` | Keyboard focus terperangkap rapi di modal, skip link aktif, `verify_nos.sh` (termasuk `npm run build`) lulus. |
+| **STEP-04** | `NOS-P2-06` | ✅ **DONE** | Aksesibilitas WCAG 2.2: tambah `useFocusTrap` pada `Dialog`/`CommandPalette`/`SettingsModal`, skip-to-content link di `AppShell`, dan `aria-label` drawer mobile `TriPanelWorkspace`. | `frontend/src/components/ui/`, `frontend/src/app/AppShell.tsx`, `frontend/src/app/CommandPalette.tsx`, `frontend/src/components/layout/TriPanelWorkspace.tsx` | ✅ Lulus — `verify_nos.sh` EXIT 0 (12 suite, 275+ assertion) |
 | **STEP-05** | `NOS-P2-09` | `READY` | Tambah `vitest` + `@testing-library/react` smoke tests (termasuk test render dinamis promo `SaasLandingPage` & sanitasi `sanitize.ts`) dan ESLint di `frontend/`. | `frontend/package.json`, `frontend/vitest.config.ts`, `frontend/src/**/*.test.tsx`, `scripts/verify_nos.sh`, `.github/workflows/ci.yml` | `npm --prefix frontend test` & lint berjalan bersih dan terhubung ke `verify_nos.sh` + CI. |
 | **STEP-06** | `NOS-P2-01` | `READY` | Audit & hapus dead code frontend `frontend/src/features/cbt_v2/` yang tidak terhubung ke router (pertahankan `tests/cbt_v2/Cbt_question_model_test.php` yang masih diuji CI). | `frontend/src/features/cbt_v2/`, `frontend/src/app/App.tsx` | Zero import mati, build SPA bersih, semua test CI termasuk `Cbt_question_model_test.php` tetap lulus. |
 | **STEP-07** | `NOS-P2-03` | `READY` | Upgrade skema GTK/Sekolah (`master_guru`, `sdm_pegawai_profil`, `setting.nsm`) melalui `Tenant_migration_runner` + bangun `Gtk_standards_service` untuk ekspor EMIS/Dapodik PTK. | `application/libraries/Tenant_migration_runner.php`, `application/libraries/Gtk_standards_service.php`, `tests/` | Migrasi idempoten terdaftar, unit test pemetaan GTK/NSM lulus, `verify_nos.sh` lulus. |
@@ -61,24 +61,47 @@ Item berikut membutuhkan akses server produksi, domain komersial, kredensial eks
 | `2026-12-09` | Antigravity | **Dynamic Pricing, Promo & Special Price Engine (Zero Hardcode):** kolom promo & `is_public` di `saas_packages`, hapus overwrite paksa di `migratePackagesSchema()`, `evaluatePackagePricing()` + `publicCatalog(?promo=)`, zero hardcode harga/slug di `landing.php` & `SaasLandingPage.tsx`, input kode promo + harga coret + salin link promo di Cockpit, preservasi query string di `Appspa::publicRedirect()`, `saas_leads.promo_code`. | `253/253` assertions PASS + `app/` build PASS |
 | `2026-12-09` | Antigravity | **Cross-IDE Engineering Standard & Anti-Stuck Kit:** `AGENTS.md`, `scripts/verify_nos.sh`, `docs/EXECUTION_STATE.md`, `.github/copilot-instructions.md`, `.github/instructions/nos-{backend-php,frontend-spa}.instructions.md`, `.kiro/steering/execution-protocol.md`, serta perbaikan steering Kiro yang usang. | `bash scripts/verify_nos.sh` EXIT 0 |
 | `2026-12-09` | Kiro | **NOS-P2-02 Samakan Kolasi master_siswa.nisn:** `assets/app/db/master.sql` tambah `CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci` eksplisit pada kolom `nisn`; `Student_nisn_schema.php` tambah `applyCollationWithPdo()` idempoten; `Tenant_migration_runner.php` daftarkan `20261209_master_siswa_nisn_collation`; buat `tests/test_nisn_collation_schema.php` (12 assertion pure-CLI baru); tambahkan suite ke `scripts/verify_nos.sh` (11 suite total). | `bash scripts/verify_nos.sh` EXIT 0 (11 suite, 243+ assertion) |
-| `2026-12-09` | Kiro | **NOS-P2-08 Session Hardening & Audit Event Coverage:** `config.php` set `sess_regenerate_destroy = TRUE`; `Auth_service` tambah `auditEvent()` helper + emit `auth.login`, `auth.login_failed`, `auth.password_reset` tanpa mencatat password/token; `Api_v1_users` load `Audit_logger` di constructor + emit `iam.user_created` & `iam.user_updated` pada create/update; `Rapor_service` load `Audit_logger` + emit `rapor.lock`/`rapor.unlock` di `setLock()` (internal `rapor_input_audit` tetap terjaga); buat `tests/test_step03_session_audit_hardening.php` (22 assertion pure-CLI); tambah suite ke `scripts/verify_nos.sh` (12 suite total). | `bash scripts/verify_nos.sh` EXIT 0 (12 suite, 275+ assertion) |
+| `2026-12-09` | Kiro | **NOS-P2-08 Session Hardening & Audit Event Coverage:** `config.php` set `sess_regenerate_destroy = TRUE`; `Auth_service` tambah `auditEvent()` helper + emit `auth.login`, `auth.login_failed`, `auth.password_reset` tanpa mencatat password/token; `Api_v1_users` load `Audit_logger` di constructor + emit `iam.user_created` & `iam.user_updated` pada create/update; `Rapor_service` load `Audit_logger` + emit `rapor.lock`/`rapor.unlock` di `setLock()` (internal `rapor_input_audit` tetap terjaga); buat `tests/test_step03_session_audit_hardening.php` (22 assertion pure-CLI); tambah suite ke `scripts/verify_nos.sh` (12 suite total). **`auth.logout` ditambahkan di 4 callsite:** `Auth.php::logout()`, `Api_v1.php::enforceImpersonationExpiry()`, `Appspa.php`, `Api_v1_public.php`. | `bash scripts/verify_nos.sh` EXIT 0 (12 suite, 275+ assertion) |
 | `2026-12-09` | Kiro | **NOS-P2-04 Referral Payout Snapshot & Governance:** `Ppdb_referral_schema` tambah `komisi_nominal_snapshot DECIMAL(14,2)` di `ppdb_peserta`; `Tenant_migration_runner` daftarkan `20261209_ppdb_referral_snapshot`; `Api_v1_ppdb::referralMarkPaid` ubah permission ke `keuangan.manage`, freeze snapshot dari `ppdb_referrers` saat payout pertama, tambah `ppdb_auth->audit('ppdb_referral_payout')`; 5 assertion baru di `test_p0_p1_sprint2_regression.php` (83 total, naik dari 78). | `bash scripts/verify_nos.sh` EXIT 0 |
+| `2026-12-09` | Kiro | **NOS-P2-06 Aksesibilitas WCAG 2.2:** Buat hook `frontend/src/hooks/useFocusTrap.ts`; pasang skip-to-content link di `AppShell.tsx`; tambah `aria-label` drawer mobile + `useFocusTrap` di `TriPanelWorkspace.tsx`, `Dialog.tsx`, `CommandPalette.tsx`, `SettingsModal.tsx`; perbaiki review finding B-01 (drawer kiri/kanan `TriPanelWorkspace`, close button `44×44px`). | `bash scripts/verify_nos.sh` EXIT 0 (12 suite, 275+ assertion) |
+
+## 6. Dokumen Referensi Wajib Sebelum Mengerjakan Apapun
+
+Setiap agent di IDE manapun **wajib membaca ketiga dokumen ini** sebelum mulai:
+
+| Dokumen | Tujuan |
+|---|---|
+| `docs/EXECUTION_STATE.md` (file ini) | Posisi `NEXT_UP` saat ini & baseline terverifikasi |
+| `docs/ARCHITECTURAL_DECISIONS.md` | Keputusan final yang **tidak boleh diubah** tanpa otorisasi Founder |
+| `.kiro/steering/skill-activation-protocol.md` | Skill wajib per fase & tipe pekerjaan |
+
+> **Urutan baca:** `EXECUTION_STATE.md` → `ARCHITECTURAL_DECISIONS.md` → aktivasi skill sesuai tipe step → baru mulai.
 
 ---
 
-## 6. Prompt Estafet Siap Pakai (Copy-Paste saat Ganti IDE)
+## 7. Prompt Estafet Siap Pakai (Copy-Paste saat Ganti IDE)
 
 ### Untuk VS Code GitHub Copilot (Agent Mode)
 ```text
-Baca AGENTS.md, docs/EXECUTION_STATE.md, dan docs/SAAS_MASTER_CONTEXT.md terlebih dahulu.
+Baca AGENTS.md, docs/EXECUTION_STATE.md, docs/ARCHITECTURAL_DECISIONS.md, dan docs/SAAS_MASTER_CONTEXT.md terlebih dahulu.
 Kerjakan TEPAT SATU langkah NEXT_UP di docs/EXECUTION_STATE.md (jangan mengerjakan item OPS/FOUNDER-GATED).
+Aktifkan skill yang sesuai tipe step dari .kiro/steering/skill-activation-protocol.md sebelum mulai.
 Ikuti semua invarian DB-per-tenant (NOS_TENANT_DB, BUKAN WHERE school_id), RBAC/SoD UU PDP, dan zero hardcoded pricing/domain.
 Tambahkan regression test untuk perubahanmu, jalankan `bash scripts/verify_nos.sh` sampai EXIT 0 (maksimal 2 percobaan per error; jika masih buntu catat di bagian BLOCKED lalu berhenti bersih), kemudian perbarui docs/EXECUTION_STATE.md dan docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md.
 ```
 
 ### Untuk Kiro IDE
 ```text
-Ikuti steering `.kiro/steering/execution-protocol.md` bersama `AGENTS.md` dan `docs/EXECUTION_STATE.md`.
-Ambil TEPAT SATU langkah `NEXT_UP` dari `docs/EXECUTION_STATE.md`.
-Implementasikan secara atomik, tambahkan unit/regression test CLI, jalankan `bash scripts/verify_nos.sh` sampai semua gate PASS (EXIT 0), lalu update `docs/EXECUTION_STATE.md` (pindahkan ke DONE dan majukan `NEXT_UP`) serta status backlog di `docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md`.
+Baca docs/EXECUTION_STATE.md, docs/ARCHITECTURAL_DECISIONS.md, dan AGENTS.md.
+Ambil TEPAT SATU langkah NEXT_UP dari docs/EXECUTION_STATE.md.
+Aktifkan skill yang sesuai tipe step dari .kiro/steering/skill-activation-protocol.md sebelum mulai.
+Implementasikan secara atomik, tambahkan unit/regression test CLI, jalankan `bash scripts/verify_nos.sh` sampai semua gate PASS (EXIT 0), lalu update docs/EXECUTION_STATE.md (pindahkan ke DONE dan majukan NEXT_UP) serta status backlog di docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md dan docs/ARCHITECTURAL_DECISIONS.md jika ada keputusan baru.
+```
+
+### Untuk Antigravity / Cursor / Claude Code
+```text
+Baca docs/EXECUTION_STATE.md, docs/ARCHITECTURAL_DECISIONS.md, AGENTS.md, dan docs/SAAS_MASTER_CONTEXT.md.
+Kerjakan TEPAT SATU langkah NEXT_UP. Aktifkan skill dari .kiro/steering/skill-activation-protocol.md sesuai tipe step.
+Jangan ubah keputusan yang sudah tercatat di docs/ARCHITECTURAL_DECISIONS.md tanpa otorisasi Founder.
+Jalankan `bash scripts/verify_nos.sh` sampai EXIT 0, lalu perbarui docs/EXECUTION_STATE.md, docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md, dan docs/ARCHITECTURAL_DECISIONS.md (jika ada ADR baru).
 ```
