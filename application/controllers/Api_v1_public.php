@@ -326,6 +326,83 @@ class Api_v1_public extends CI_Controller
         $this->respond(function () use ($token) { return $this->public_service->verifySurat((string)$token); }, 'Verifikasi surat.');
     }
 
+    /**
+     * GET /api/v1/public/branding
+     * No authentication required (public endpoint for APK bootstrapping).
+     * Returns tenant branding data with Android-specific fields from DB,
+     * falling back gracefully if Android branding columns don't exist yet.
+     */
+    public function brandingV1()
+    {
+        try {
+            $setting = $this->db->order_by('id_setting')->limit(1)->get('setting')->row();
+            if (!$setting) {
+                $this->sendError(503, 'SETTING_NOT_FOUND', 'Data pengaturan sekolah tidak tersedia.');
+            }
+
+            // Determine academic period
+            $this->load->model('Periode_akademik_model', 'periode_akademik');
+            $periode   = $this->periode_akademik->getPeriodeAktif();
+            $tahunAjaran = '';
+            $semester    = '';
+            if (is_array($periode)) {
+                $tahunAjaran = (string)($periode['tahun_ajaran'] ?? '');
+                $semester    = (string)($periode['semester'] ?? '');
+            }
+
+            // Android branding columns with graceful fallback if migration has not run yet
+            $warnaPrimer        = '#0F5132';
+            $warnaAksen         = '#059669';
+            $androidAppName     = null;
+            $androidBuildEnabled = 0;
+
+            try {
+                $cols = $this->db->query("SHOW COLUMNS FROM `setting` LIKE 'warna_primer'")->row();
+                if ($cols) {
+                    $warnaPrimer        = !empty($setting->warna_primer)        ? (string)$setting->warna_primer        : $warnaPrimer;
+                    $warnaAksen         = !empty($setting->warna_aksen)         ? (string)$setting->warna_aksen         : $warnaAksen;
+                    $androidAppName     = isset($setting->android_app_name)     ? ($setting->android_app_name ?: null)  : null;
+                    $androidBuildEnabled = isset($setting->android_build_enabled) ? (int)$setting->android_build_enabled : 0;
+                }
+            } catch (Throwable $e) {
+                // Columns not yet migrated — use defaults already set above
+                log_message('debug', 'brandingV1: Android branding columns not yet migrated, using defaults.');
+            }
+
+            // Build logo URL
+            $baseUrl = defined('NOS_PLATFORM_URL') ? rtrim((string)NOS_PLATFORM_URL, '/') : '';
+            $logoUrl = '';
+            if (!empty($setting->logo_kiri)) {
+                $raw = (string)$setting->logo_kiri;
+                // If it's already a full URL or base64, use as-is; otherwise prefix base URL
+                if (strncmp($raw, 'http', 4) === 0 || strncmp($raw, 'data:', 5) === 0) {
+                    $logoUrl = $raw;
+                } else {
+                    $logoUrl = $baseUrl . '/' . ltrim($raw, '/');
+                }
+            }
+
+            $this->sendSuccess([
+                'nama_sekolah'           => (string)($setting->sekolah ?? ''),
+                'nama_aplikasi'          => (string)($setting->nama_aplikasi ?? ''),
+                'kode_sekolah'           => (string)($setting->kode_sekolah ?? ''),
+                'npsn'                   => (string)($setting->npsn ?? ''),
+                'jenjang'                => (int)($setting->jenjang ?? 0),
+                'logo_url'               => $logoUrl,
+                'warna_primer'           => $warnaPrimer,
+                'warna_aksen'            => $warnaAksen,
+                'android_app_name'       => $androidAppName,
+                'android_build_enabled'  => $androidBuildEnabled,
+                'tahun_ajaran'           => $tahunAjaran,
+                'semester'               => $semester,
+                'server_time'            => date('c'),
+            ], 'Branding sekolah.');
+        } catch (Throwable $e) {
+            log_message('error', 'brandingV1: ' . $e->getMessage());
+            $this->sendError(500, 'INTERNAL_ERROR', 'Data branding gagal dimuat.');
+        }
+    }
+
     public function paymentWebhook($provider = '')
     {
         $this->requirePost();

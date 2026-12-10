@@ -235,6 +235,11 @@ $route['api/v1/impersonate/consume'] = 'api_v1/impersonate_consume';
 $route['api/v1/mobile/device/register'] = 'api_v1_mobile/register';
 $route['api/v1/mobile/device/guard'] = 'api_v1_mobile/guard';
 
+// Android APK Bearer-token auth (WF-04) — no Ion Auth session required
+$route['api/v1/auth/login'] = 'Api_v1_auth/login';
+$route['api/v1/auth/refresh'] = 'Api_v1_auth/refresh';
+$route['api/v1/auth/logout'] = 'Api_v1_auth/logout';
+
 // Modern SaaS Owner Backoffice — separate 3-role internal session
 $route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
 $route['api/v1/saasowner/forgot-password/request'] = 'api_v1_saasowner/forgotPasswordRequest';
@@ -491,6 +496,7 @@ $route['api/v1/webprofile/posts/delete'] = 'api_v1_webprofile/deletePost';
 $route['api/v1/webprofile/sitemap'] = 'api_v1_webprofile/sitemap';
 
 // Modern Public API v1 — Batch 11 (no Ion Auth; CI3 CSRF remains enabled for writes)
+$route['api/v1/public/branding'] = 'Api_v1_public/brandingV1';
 $route['api/v1/public/portal'] = 'api_v1_public/portal';
 $route['api/v1/public/portal/post/(:any)'] = 'api_v1_public/portalPost/$1';
 $route['api/v1/public/sitemap'] = 'api_v1_public/sitemap';

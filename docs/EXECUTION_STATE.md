@@ -113,3 +113,25 @@ Kerjakan TEPAT SATU langkah NEXT_UP. Aktifkan skill dari .kiro/steering/skill-ac
 Jangan ubah keputusan yang sudah tercatat di docs/ARCHITECTURAL_DECISIONS.md tanpa otorisasi Founder.
 Jalankan `bash scripts/verify_nos.sh` sampai EXIT 0, lalu perbarui docs/EXECUTION_STATE.md, docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md, dan docs/ARCHITECTURAL_DECISIONS.md (jika ada ADR baru).
 ```
+
+---
+
+## 7. Android Workstream (WF-02) — Separate Stream
+
+> **Workstream ini dipisahkan dari 10 step utama di atas.** WF-02 adalah workstream Android App Factory
+> yang berjalan paralel. Jangan campur dengan antrean NEXT_UP utama di bagian 2.
+
+### WF-02 Status
+
+| Step | Workstream ID | Status | Ringkasan | File Diubah | Verifikasi |
+|---|---|---|---|---|---|
+| **WF-02-S1** | Android Backend Foundation | ✅ **DONE** | Migrasi branding (`Android_branding_schema`) + build tracking (`Android_build_schema`) + auth token (`Mobile_auth_schema`) di tenant & master DB; endpoint `GET /api/v1/public/branding`; controller `Api_v1_auth` + `Mobile_auth_service`; 36 assertion baru (17 suite total). | `application/libraries/Android_branding_schema.php`, `application/libraries/Android_build_schema.php`, `application/libraries/Mobile_auth_schema.php`, `application/libraries/Mobile_auth_service.php`, `application/controllers/Api_v1_auth.php`, `application/controllers/Api_v1_public.php` (+brandingV1), `application/libraries/Tenant_migration_runner.php`, `application/libraries/Saas_backoffice_service.php`, `application/config/routes.php`, `tests/test_android_wf02_backend.php`, `scripts/verify_nos.sh` | ✅ `bash scripts/verify_nos.sh` EXIT 0 (17 suite, 391+ assertions) |
+
+### WF-02 NEXT_UP
+
+| Step | Status | Prasyarat |
+|---|---|---|
+| **WF-03** (Backend: build trigger, status polling, download URL) | PROPOSED | WF-02-S1 selesai ✅ |
+| **WF-04** (Frontend: Owner Cockpit — Android build trigger UI) | PROPOSED | WF-03 |
+| **WF-05** (Android project setup: Kotlin + Compose + Material 3) | PROPOSED | WF-02-S1 selesai ✅ |
+| **WF-06** (CI: GitHub Actions `android-build.yml`) | BLOCKED (OPS/FOUNDER-GATED) | R2 creds + GitHub PAT |

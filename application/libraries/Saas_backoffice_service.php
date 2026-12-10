@@ -1,6 +1,7 @@
 <?php
 defined('BASEPATH') OR exit('No direct script access allowed');
 require_once __DIR__ . '/Nos_intelligence_prompt_catalog.php';
+require_once __DIR__ . '/Android_build_schema.php';
 
 class Saas_backoffice_service
 {
@@ -38,7 +39,12 @@ class Saas_backoffice_service
     {
         $this->ensureMasterSchemaVersionTable();
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-        if ($version && (int)$version->version >= 14) return;
+        if ($version && (int)$version->version >= 14) {
+            // Also run incremental post-v14 schema upgrades (each is independently idempotent).
+            $this->ensureYayasanGroupSchema();
+            $this->ensureAndroidBuildSchema();
+            return;
+        }
         $lockName='nos_saas_backoffice_schema';
         $lock=$this->master->query('SELECT GET_LOCK(?, 30) acquired',[$lockName])->row();
         if(!$lock||(int)$lock->acquired!==1)throw new RuntimeException('Lock migrasi skema SaaS backoffice tidak tersedia.');
@@ -5876,6 +5882,40 @@ class Saas_backoffice_service
         $this->master->replace('saas_master_schema_versions', [
             'component' => 'backoffice',
             'version' => 15,
+            'applied_at' => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    /**
+     * ensureAndroidBuildSchema — adds Android build tracking columns to saas_tenants.
+     *
+     * Idempotent; uses version 16 of the backoffice schema version table.
+     * Calls Android_build_schema::applyAndroidBuildColumnsWithPdo() with a PDO
+     * connection to nos_saas_master (NOT a tenant DB).
+     */
+    public function ensureAndroidBuildSchema(): void
+    {
+        $this->ensureMasterSchemaVersionTable();
+        $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
+        if ($version && (int)$version->version >= 16) return;
+
+        $host = defined('NOS_DB_HOST') ? NOS_DB_HOST : 'localhost';
+        $user = defined('NOS_DB_USER') ? NOS_DB_USER : 'nos_app';
+        $pass = defined('NOS_DB_PASS') ? NOS_DB_PASS : '';
+        $db   = defined('NOS_MASTER_DB') ? NOS_MASTER_DB : 'nos_saas_master';
+
+        $pdo = new PDO(
+            "mysql:host={$host};dbname={$db};charset=utf8mb4",
+            $user, $pass,
+            [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]
+        );
+
+        Android_build_schema::applyAndroidBuildColumnsWithPdo($pdo, true);
+
+        // Bump schema version to 16
+        $this->master->replace('saas_master_schema_versions', [
+            'component'  => 'backoffice',
+            'version'    => 16,
             'applied_at' => date('Y-m-d H:i:s'),
         ]);
     }
