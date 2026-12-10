@@ -272,6 +272,52 @@ ADR-014 (NISN sintetis `TMP*` tidak boleh bocor ke ekspor resmi) diperluas ke se
 
 ---
 
+## SAAS COCKPIT & YAYASAN
+
+### ADR-024 — Preset Modul Good/Better/Best: Hanya Update `module_flags_json`, Tidak Menyentuh Harga
+**Tanggal:** 2026-12-10 | **Status: Final** | **Implementasi:** STEP-10/NOS-P3-02
+
+`applyModulePreset()` di `Saas_backoffice_service` hanya mengupdate kolom `module_flags_json` pada `saas_packages`. Kolom harga (`price_monthly`, `price_annual`, `setup_fee`, dll.) **dilarang** disentuh oleh operasi preset.
+
+**Alasan:** Preset modul adalah konfigurasi fitur, bukan keputusan harga. Harga ditetapkan Owner secara terpisah (ADR-003). Mencampur keduanya dalam satu operasi akan menimpa perubahan harga yang sudah dilakukan Owner.
+
+**Implementasi:**
+- `getModulePresets()` mengembalikan 3 tier (good/better/best) yang diturunkan dari `schoolModuleCatalog()` — hanya berisi konfigurasi flag modul, tanpa nilai harga apapun.
+- `applyModulePreset()` melakukan `UPDATE saas_packages SET module_flags_json = ? WHERE id = ?` — tidak ada kolom harga dalam UPDATE ini.
+- `ModulePresetSelector` menampilkan `ConfirmDialog` dengan pesan eksplisit: *"Harga paket tidak akan berubah. Hanya flag modul yang diperbarui."*
+
+**Yang dilarang:**
+- Meng-hardcode harga di dalam definisi preset Good/Better/Best.
+- Operasi `applyModulePreset` menyentuh kolom `price_monthly`, `price_annual`, `setup_fee`, atau kolom harga lain.
+
+**Referensi:** `application/libraries/Saas_backoffice_service.php::getModulePresets()`, `::applyModulePreset()`, `frontend/src/features/saasowner/SaasOwnerPage.tsx` (ModulePresetSelector)
+
+---
+
+### ADR-025 — Yayasan Rollup: Query Per Unit via Koneksi PDO Terpisah, Skip-on-Error, Owner-Only
+**Tanggal:** 2026-12-10 | **Status: Final** | **Implementasi:** STEP-10/NOS-P3-01
+
+`getYayasanRollup()` di `Saas_backoffice_service` mengambil data agregat lintas unit Yayasan dengan cara:
+1. Iterasi `foreach` per tenant yang tergabung di Yayasan.
+2. Setiap unit dibuka koneksi PDO **terpisah dan baru** ke database `nos_t_{kode}` miliknya.
+3. Jika koneksi atau query gagal (`catch (Throwable $e)`), unit tersebut ditandai `status = 'unreachable'` dan di-log — tidak melempar exception ke atas.
+4. Agregat total dihitung dari unit yang berhasil di-query saja.
+
+**Alasan:** ADR-001 melarang query lintas-DB (JOIN atau subquery antar database). Pola satu koneksi per unit adalah satu-satunya cara mematuhi ADR-001 sekaligus mendukung rollup lintas unit Yayasan. Skip-on-error memastikan satu unit yang tidak tersedia tidak memblokir laporan unit lain.
+
+**Pembatasan akses:**
+- Seluruh endpoint Yayasan (`listYayasan`, `createYayasan`, `assignTenantYayasan`, `yayasanRollup`) hanya dapat diakses oleh role `owner`.
+- `YayasanRollupPanel` di frontend hanya di-render ketika `actor.role === 'owner'`.
+
+**Yang dilarang:**
+- Cross-DB JOIN atau subquery yang merujuk `nos_t_{kode}.*` dari koneksi tenant lain.
+- Menerima `db_name` dari request klien untuk memilih unit (ADR-001).
+- Mengekspos endpoint Yayasan ke role selain `owner`.
+
+**Referensi:** `application/libraries/Saas_backoffice_service.php::getYayasanRollup()`, `application/controllers/Api_v1_saasowner.php` (yayasan endpoints), `frontend/src/features/saasowner/SaasOwnerPage.tsx` (YayasanRollupPanel)
+
+---
+
 ## CHANGELOG ADR
 
 | Tanggal | ADR | Perubahan | Oleh |
@@ -282,3 +328,4 @@ ADR-014 (NISN sintetis `TMP*` tidak boleh bocor ke ekspor resmi) diperluas ke se
 | 2026-12-09 | ADR-004, ADR-007, ADR-008, ADR-009, ADR-010, ADR-011 | Diperbarui dengan implementasi aktual STEP-01/02/03 | Kiro |
 | 2026-12-09 | ADR-017 | Status `Active` → `Implemented`; tambah referensi file STEP-04/NOS-P2-06 | Kiro |
 | 2026-12-09 | ADR-020, ADR-021, ADR-022, ADR-023 | GTK schema: NSM/NUPTK validation, TMP* filter extension, sdm_pegawai_profil non-step | Kiro |
+| 2026-12-10 | ADR-024, ADR-025 | STEP-10 NOS-P3-02: Preset modul Good/Better/Best hanya update module_flags_json (tidak sentuh harga); STEP-10 NOS-P3-01: Yayasan Rollup query per unit via PDO terpisah, skip-on-error, owner-only | Kiro |

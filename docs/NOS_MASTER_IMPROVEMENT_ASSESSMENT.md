@@ -162,8 +162,8 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
 - **P2-07 (`APP-08`/`APP-09`/`QA-08`):** ✅ **Done** — Hapus semua klaim `WHERE school_id = ?` dari `PHASE1_INTEGRATION_IMPLEMENTATION.md`; ganti dengan penjelasan DB-per-Tenant (NOS_TENANT_DB). Tambah `handleException()` ke `Api_v1_controller_trait` (duck-type domain exception, log 500, signatures tidak berubah). 15 assertion baru. (commit 4594ddd, 2026-12-09)
 - **P2-08 (`SEC-09`):** ✅ Done — Cookie `SameSite=Lax`, `sess_regenerate_destroy=TRUE`, perluas `Audit_logger` ke Auth/IAM/Rapor.
 - **P2-09 (`QA-07`):** ✅ **Done** — Tambah `vitest@2.1.9` + `@testing-library/react@16` + `eslint@9.14` di `frontend/`; 3 test suites (12 assertions: `sanitize.test.ts`, `Button.test.tsx`, `SaasLandingPage.test.tsx`); `verify_nos.sh` diperluas ke 7 gates; CI diperluas dengan step lint & test. (2026-12-09)
-- **P3-01 (`COM-07`):** Isolasi template DB `nos_template` (bukan clone `nos_staging`) & bangun **Yayasan Executive Rollup Portal** lintas unit.
-- **P3-02 (`COM-08`):** Repackaging tier Good-Better-Best (`module_flags_json`) & messaging landing page berbasis 4 outcome terverifikasi (PPDB Referral, Double-Lock/Radar KBM, 4-Wakamad PKKM + RDM, Managed AI).
+- **P3-01 (`COM-07`):** ✅ **Done** — Bangun Yayasan Executive Rollup Portal (skema v15: `yayasan_id` + `saas_yayasan_groups`, query unit per unit via PDO terpisah, unreachable→skip), 4 endpoint owner-only di `Api_v1_saasowner`, `YayasanRollupPanel` (tab owner-only), 14 assertion baru. (commit 4588fcb, 2026-12-09)
+- **P3-02 (`COM-08`):** ✅ **Done** — Preset modul Good/Better/Best (`module_flags_json`) di Cockpit: `getModulePresets()` tanpa hardcode harga, `applyModulePreset()` hanya update `module_flags_json` (ADR-003 compliant), `ModulePresetSelector` dengan ConfirmDialog + WCAG 44px + warning harga tidak berubah. 15 assertion baru. (commit 4588fcb, 2026-12-09)
 
 ---
 
@@ -184,7 +184,7 @@ Namun, investigasi paralel enam spesialis menemukan **12 masalah kritis (`P0`)**
    - Vetting partner `pending_verification` (`NOS-P0-10`), `max_siswa` cap + billing cron (`NOS-P1-15`), logging token/COGS AI (`NOS-P1-17`), adapter BYOG Midtrans & Duitku (`NOS-P1-16`), serta penyatuan katalog 4-tier `setup_fee = 0` + parameterisasi `.duckdns.org` ke `.env` (`NOS-P0-11`).
 4. **Sprint 3 — Pre-Launch Ops & Pre-Scale Modernization (`OPEN` — Pre-Launch & P2/P3):**
    - Cutover DNS/VPS domain komersial (`NOS-P0-11`), eksekusi live-DB `NOS_TEST_DB` (`NOS-P1-14`) & billing cron dry-run (`NOS-P1-15`), pengisian key merchant sekolah BYOG (`NOS-P1-16`).
-   - Migrasi sisa `uploads/` non-PPDB ke storage privat (`NOS-P1-03`), ekstraksi 57 file `ensureTables()` (`NOS-P1-01`), de-obfuscation model `goto` pasca-live-DB CI (`NOS-P1-02`), WCAG focus trap (`NOS-P2-06`), dan Yayasan Rollup + repackaging (`NOS-P3-01`, `NOS-P3-02`).
+   - Migrasi sisa `uploads/` non-PPDB ke storage privat (`NOS-P1-03`), ekstraksi 57 file `ensureTables()` (`NOS-P1-01`), de-obfuscation model `goto` pasca-live-DB CI (`NOS-P1-02`), WCAG focus trap (`NOS-P2-06` ✅), dan Yayasan Rollup + repackaging (`NOS-P3-01` ✅, `NOS-P3-02` ✅).
 
 ---
 
