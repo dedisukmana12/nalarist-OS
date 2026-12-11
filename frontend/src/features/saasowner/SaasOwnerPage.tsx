@@ -4,6 +4,7 @@ import { Activity, BarChart3, Blocks, Building2, Camera, Check, Copy, CreditCard
 import { apiDownload, apiFetch, apiUpload } from '../../lib/api-client'
 import EkosistemPdpPanel from './EkosistemPdpPanel'
 import AddonPlugPlayPanel from './AddonPlugPlayPanel'
+import { AndroidBuildCard } from './AndroidBuildCard'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
 
 type Role='owner'|'accounting'|'staff_ops'
@@ -422,6 +423,7 @@ function MonitoringSekolahPanel({role,initialView,moduleCatalog}:{role:Role;init
   const [actionNotice,setActionNotice]=useState('')
   const [modModalTenant,setModModalTenant]=useState<TenantMonitoringRow|null>(null)
   const [modDraft,setModDraft]=useState<Record<string,boolean>>({})
+  const [androidKode,setAndroidKode]=useState<string|null>(null)
   useEffect(()=>{setView(initialView);setPage(1)},[initialView])
   const mon=useQuery({
     queryKey:['saasowner-tenant-monitoring',view,q,page],
@@ -480,7 +482,8 @@ function MonitoringSekolahPanel({role,initialView,moduleCatalog}:{role:Role;init
       <div className="divide-y divide-slate-800">
         {items.map(t=>{
           const selectedAction=actionDrafts[t.id]??(t.status==='expired'?'terminate':(t.status==='trial'?'active':t.status))
-          return <div key={t.id} className="flex flex-col gap-3 py-3.5 text-xs lg:flex-row lg:items-center lg:justify-between">
+          return <div key={t.id} className="flex flex-col gap-3 py-3.5 text-xs">
+            <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="min-w-0 flex-1 space-y-1">
               <div className="flex flex-wrap items-center gap-2">
                 <b className="text-sm text-white">{t.nama_sekolah}</b>
@@ -496,6 +499,7 @@ function MonitoringSekolahPanel({role,initialView,moduleCatalog}:{role:Role;init
             <div className="flex flex-wrap items-center gap-2">
               <TenantActions tenantId={t.id} primaryDomain={t.primary_domain} owner={role==='owner'} reason="Tindak lanjut Monitoring Sekolah & EWS"/>
               {role==='owner'&&<Button size="sm" variant="outline" className="h-9 rounded-xl px-3 text-xs" onClick={()=>{setModModalTenant(t);setModDraft(t.module_flags??{})}}>⚙️ Modul {t.has_module_overrides?'(Custom)':'(On/Off)'}</Button>}
+              {role==='owner'&&<Button size="sm" variant="outline" className="h-9 rounded-xl px-3 text-xs" onClick={()=>setAndroidKode(prev=>prev===t.kode_tenant?null:t.kode_tenant)}>📱 Build APK</Button>}
               {role==='owner'&&<div className="flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 p-1">
                 <Select className={`${ownerSelectClass} h-8 rounded-lg text-xs`} value={selectedAction} onChange={e=>setActionDrafts(prev=>({...prev,[t.id]:e.target.value}))}>
                   <option value="active">🟢 Aktif (On)</option>
@@ -511,6 +515,8 @@ function MonitoringSekolahPanel({role,initialView,moduleCatalog}:{role:Role;init
                 }}>Terapkan</Button>
               </div>}
             </div>
+            </div>
+            {role==='owner'&&androidKode===t.kode_tenant&&<AndroidBuildCard kode={t.kode_tenant}/>}
           </div>
         })}
         {!mon.isLoading&&items.length===0&&<div className="py-6 text-center text-xs text-slate-400">Tidak ada sekolah yang cocok dengan filter ini.</div>}
