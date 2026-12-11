@@ -19,9 +19,15 @@ class BrandingRepository(private val brandingService: BrandingService) {
     suspend fun fetchBranding(): Result<BrandingData> = runCatching {
         try {
             brandingService.getBrandingV1().data
-        } catch (e: Exception) {
-            // Fallback to legacy endpoint when v1 is not yet available
-            brandingService.getBrandingLegacy().data
+        } catch (e: retrofit2.HttpException) {
+            // Only fall back to legacy on 404 — v1 endpoint exists (WF-02).
+            // Any other HTTP error (500, 403, etc.) is re-thrown so callers can handle it.
+            if (e.code() == 404) {
+                brandingService.getBrandingLegacy().data
+            } else {
+                throw e
+            }
         }
+        // Network errors (IOException) propagate as-is via runCatching.
     }
 }

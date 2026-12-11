@@ -389,7 +389,7 @@ jobs:
         env:
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           TENANT_CODE: ${{ inputs.tenant_code }}
           PACKAGE_ID_PREFIX: ${{ inputs.package_id_prefix }}
       - name: Upload to R2
@@ -404,7 +404,7 @@ jobs:
 | `ANDROID_KEYSTORE_BASE64` | Keystore file dikodekan base64 |
 | `ANDROID_KEY_ALIAS` | Alias key di dalam keystore |
 | `ANDROID_KEY_PASSWORD` | Password key |
-| `ANDROID_STORE_PASSWORD` | Password keystore |
+| `ANDROID_KEYSTORE_PASSWORD` | Password keystore |
 | `CF_R2_ACCESS_KEY_ID` | Cloudflare R2 access key [BLOCKED] |
 | `CF_R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key [BLOCKED] |
 | `CF_ACCOUNT_ID` | Cloudflare account ID [BLOCKED] |

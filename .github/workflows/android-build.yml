@@ -108,11 +108,19 @@ jobs:
         env:
           NOS_CALLBACK_URL: ${{secrets.NOS_CALLBACK_URL}}
           NOS_CALLBACK_SECRET: ${{secrets.NOS_CALLBACK_SECRET}}
+          TENANT_CODE: ${{github.event.inputs.tenant_code}}
+          VERSION_NAME: ${{github.event.inputs.version_name}}
         run: |
+          # Build JSON safely via jq — prevents injection via tenant_code or version_name
+          PAYLOAD=$(jq -n \
+            --arg tenant_code "$TENANT_CODE" \
+            --arg version_name "$VERSION_NAME" \
+            --arg status "ready" \
+            '{tenant_code: $tenant_code, version_name: $version_name, status: $status}')
           curl -X POST "$NOS_CALLBACK_URL" \
             -H "Content-Type: application/json" \
             -H "X-NOS-Build-Secret: $NOS_CALLBACK_SECRET" \
-            -d "{ \"tenant_code\": \"${{github.event.inputs.tenant_code}}\", \"version_name\": \"${{github.event.inputs.version_name}}\", \"status\": \"ready\" }"
+            -d "$PAYLOAD"
 
       - name: Cleanup keystore
         if: always()
