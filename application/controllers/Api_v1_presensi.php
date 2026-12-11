@@ -526,4 +526,62 @@ class Api_v1_presensi extends CI_Controller
         $this->presensi->triggerBackgroundWaWorker();
         $this->sendSuccess(['count' => $count], "{$count} pesan dijadwalkan ulang.");
     }
+
+    // -------------------------------------------------------------------------
+    // Mobile API — Radar KBM (WF-04)
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/v1/presensi/kbm/radar?jam_ke={1-10}
+     *
+     * Real-time KBM class radar for the current school day.
+     * Requires Bearer token or session auth; role must be guru or piket.
+     *
+     * @return void
+     */
+    public function radarKbm(): void
+    {
+        $user = $this->requireAuth();
+
+        // Role check: guru or piket (can_override includes pimpinan/TU/kesiswaan/admin/BK)
+        $isGuru  = $this->api_policy->can('presensi', 'checkin', $user);
+        $isPiket = $this->canOverride($user);
+        if (!$isGuru && !$isPiket) {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya guru atau petugas piket yang dapat mengakses radar KBM.');
+        }
+
+        $jamKe = max(1, (int)($this->input->get('jam_ke') ?: 1));
+        if ($jamKe > 10) $jamKe = 10;
+
+        $p     = $this->periode();
+        $today = date('Y-m-d');
+
+        $radar = $this->presensi->getRadarKbmLive($p['id_tp'], $p['id_smt'], $today, $jamKe);
+
+        // Map cards to the specified response format
+        $data = [];
+        foreach ($radar['cards'] ?? [] as $card) {
+            $status    = 'kosong';
+            $namaGuru  = null;
+
+            if (!empty($card->jurnal)) {
+                $statusJurnal = strtolower((string)($card->jurnal->status_jurnal ?? ''));
+                if ($statusJurnal === 'izin' || $statusJurnal === 'izin_tugas') {
+                    $status = 'ijin';
+                } else {
+                    $status   = 'ada_guru';
+                    $namaGuru = (string)($card->jurnal->nama_guru ?? null) ?: null;
+                }
+            }
+
+            $data[] = [
+                'id_kelas'   => (int)($card->id_kelas   ?? 0),
+                'nama_kelas' => (string)($card->nama_kelas ?? ''),
+                'status'     => $status,
+                'nama_guru'  => $namaGuru,
+            ];
+        }
+
+        $this->sendSuccess($data, 'Radar KBM berhasil dimuat.');
+    }
 }

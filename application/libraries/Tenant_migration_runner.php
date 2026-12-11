@@ -15,6 +15,7 @@ require_once __DIR__ . '/Ppdb_auth_pin_schema.php';
 require_once __DIR__ . '/Gtk_schema.php';
 require_once __DIR__ . '/Android_branding_schema.php';
 require_once __DIR__ . '/Mobile_auth_schema.php';
+require_once __DIR__ . '/Mobile_device_schema.php';
 
 /**
  * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
@@ -155,6 +156,10 @@ class Tenant_migration_runner
             '20261209_gtk_setting_nsm' => static function (PDO $p, bool $do) { return Gtk_schema::applyNsmColumnWithPdo($p, $do); },
             '20261210_android_branding_columns' => static function (PDO $p, bool $do) { return Android_branding_schema::applyBrandingColumnsWithPdo($p, $do); },
             '20261210_mobile_auth_tokens' => static function (PDO $p, bool $do) { return Mobile_auth_schema::applyMobileAuthTokensWithPdo($p, $do); },
+            '20261210_mobile_device_tokens' => static function (PDO $p, bool $do) {
+                if ($do) Mobile_device_schema::applyMobileDeviceTokensTableWithPdo($p);
+                return [$do ? 'APPLIED mobile_device_tokens' : 'WOULD APPLY mobile_device_tokens'];
+            },
         ];
 
         foreach ($steps as $key => $runner) {

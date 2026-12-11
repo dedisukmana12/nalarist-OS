@@ -131,11 +131,96 @@ trait Api_v1_controller_trait
         return true;
     }
 
+    /**
+     * Verify a Bearer token from the Authorization header and populate $this->mobile_user.
+     * Returns 401 JSON and exits if the token is absent or invalid.
+     *
+     * Sets $this->mobile_user = decoded payload array (user_id, role, tenant_db, iat, exp).
+     */
+    protected function requireMobileAuth(): void
+    {
+        $authHeader = (string)$this->input->get_request_header('Authorization', true);
+        if (strncmp($authHeader, 'Bearer ', 7) !== 0) {
+            $this->sendError(401, 'UNAUTHENTICATED', 'Bearer token tidak ditemukan di header Authorization.');
+        }
+        $token = substr($authHeader, 7);
+        try {
+            if (!class_exists('Mobile_auth_service', false)) {
+                require_once APPPATH . 'libraries/Mobile_auth_service.php';
+            }
+            $svc = new Mobile_auth_service();
+            $payload = $svc->verifyAccessToken($token);
+        } catch (RuntimeException $e) {
+            $code = $e->getMessage();
+            if ($code === 'TOKEN_EXPIRED') {
+                $this->sendError(401, 'TOKEN_EXPIRED', 'Access token telah kedaluwarsa.');
+            }
+            if ($code === 'TENANT_MISMATCH') {
+                $this->sendError(403, 'TENANT_MISMATCH', 'Token tidak valid untuk tenant ini.');
+            }
+            $this->sendError(401, 'UNAUTHENTICATED', 'Bearer token tidak valid atau expired.');
+        } catch (Throwable $e) {
+            log_message('error', 'requireMobileAuth: ' . $e->getMessage());
+            $this->sendError(401, 'UNAUTHENTICATED', 'Bearer token tidak valid atau expired.');
+        }
+        // Store payload so controller methods can access user identity
+        // Trait cannot declare instance properties; controllers must declare: protected $mobile_user = null;
+        $this->mobile_user = $payload;
+    }
+
+    /**
+     * Dual-auth requireAuth(): tries Bearer token first, then falls back to Ion Auth session.
+     *
+     * - If Authorization: Bearer {token} header is present, verifies via Mobile_auth_service
+     *   and loads the matching user row from DB, sets $this->authUser.
+     * - Otherwise falls back to Ion Auth session cookie (backward compatible with web SPA).
+     */
     protected function requireAuth()
     {
         if ($this->authUser !== null) {
             return $this->authUser;
         }
+
+        // --- Bearer token path ---
+        $authHeader = (string)$this->input->get_request_header('Authorization', true);
+        if (strncmp($authHeader, 'Bearer ', 7) === 0) {
+            $token = substr($authHeader, 7);
+            try {
+                if (!class_exists('Mobile_auth_service', false)) {
+                    require_once APPPATH . 'libraries/Mobile_auth_service.php';
+                }
+                $svc = new Mobile_auth_service();
+                $payload = $svc->verifyAccessToken($token);
+            } catch (RuntimeException $e) {
+                $code = $e->getMessage();
+                if ($code === 'TOKEN_EXPIRED') {
+                    $this->sendError(401, 'TOKEN_EXPIRED', 'Access token telah kedaluwarsa.');
+                }
+                if ($code === 'TENANT_MISMATCH') {
+                    $this->sendError(403, 'TENANT_MISMATCH', 'Token tidak valid untuk tenant ini.');
+                }
+                $this->sendError(401, 'UNAUTHENTICATED', 'Bearer token tidak valid.');
+            } catch (Throwable $e) {
+                log_message('error', 'requireAuth Bearer: ' . $e->getMessage());
+                $this->sendError(401, 'UNAUTHENTICATED', 'Bearer token tidak valid.');
+            }
+
+            $userId = (int)($payload['user_id'] ?? 0);
+            if ($userId <= 0) {
+                $this->sendError(401, 'UNAUTHENTICATED', 'Token payload tidak valid.');
+            }
+            $user = $this->db->get_where('users', ['id' => $userId])->row();
+            if (!$user || (int)($user->active ?? 0) !== 1) {
+                $this->sendError(403, 'FORBIDDEN', 'Akun pengguna tidak aktif.');
+            }
+            // Also expose as mobile_user for controllers that need the raw payload
+            if (property_exists($this, 'mobile_user')) {
+                $this->mobile_user = $payload;
+            }
+            return $this->authUser = $user;
+        }
+
+        // --- Session cookie path (Ion Auth — backward compatible with web SPA) ---
         if (!$this->ion_auth->logged_in()) {
             $this->sendError(401, 'UNAUTHENTICATED', 'Sesi login telah berakhir.');
         }

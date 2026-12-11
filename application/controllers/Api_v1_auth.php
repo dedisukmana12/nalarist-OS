@@ -26,6 +26,9 @@ class Api_v1_auth extends CI_Controller
     use Api_v1_controller_trait;
 
     protected $jsonBody = null;
+    /** @var array|null Populated by requireMobileAuth() */
+    protected $mobile_user = null;
+    protected $authUser = null;
 
     // -------------------------------------------------------------------------
     // Public endpoints (no prior auth required)
@@ -168,5 +171,156 @@ class Api_v1_auth extends CI_Controller
             log_message('error', 'Api_v1_auth::logout — ' . $e->getMessage());
             $this->sendError(500, 'INTERNAL_ERROR', 'Proses logout gagal.');
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // FCM device token management (WF-04)
+    // -------------------------------------------------------------------------
+
+    /**
+     * POST /api/v1/auth/device/register
+     * Header: Authorization: Bearer <access_token>
+     * Body:   { "fcm_token": "...", "device_info": "Android 14 / Pixel 7" }
+     *
+     * Upserts a device token record for the authenticated user.
+     * Identity is taken exclusively from the Bearer token payload (ADR-001).
+     */
+    public function deviceRegister(): void
+    {
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+        }
+
+        $this->requireMobileAuth();
+
+        $input      = $this->getJsonInput();
+        $fcmToken   = trim((string)($input['fcm_token']   ?? ''));
+        $deviceInfo = trim((string)($input['device_info'] ?? ''));
+
+        if ($fcmToken === '') {
+            $this->sendError(422, 'VALIDATION_ERROR', 'fcm_token wajib diisi.');
+        }
+        if (strlen($fcmToken) > 500) {
+            $this->sendError(422, 'VALIDATION_ERROR', 'fcm_token tidak boleh lebih dari 500 karakter.');
+        }
+
+        $userId   = (int)($this->mobile_user['user_id'] ?? 0);
+        $appRole  = (string)($this->mobile_user['role']   ?? 'siswa');
+        $tenantDb = defined('NOS_TENANT_DB') ? (string)NOS_TENANT_DB : '';
+
+        // Normalise role to valid ENUM values
+        if (!in_array($appRole, ['siswa', 'guru', 'orangtua'], true)) {
+            $appRole = 'siswa';
+        }
+
+        // Upsert: if the same user+token already exists, refresh updated_at and clear revoked_at.
+        $existing = $this->db
+            ->get_where('mobile_device_tokens', ['user_id' => $userId, 'fcm_token' => $fcmToken])
+            ->row();
+
+        if ($existing) {
+            $this->db->where('id', (int)$existing->id)->update('mobile_device_tokens', [
+                'device_info' => $deviceInfo,
+                'app_role'    => $appRole,
+                'tenant_db'   => $tenantDb,
+                'updated_at'  => date('Y-m-d H:i:s'),
+                'revoked_at'  => null,
+            ]);
+        } else {
+            $this->db->insert('mobile_device_tokens', [
+                'user_id'     => $userId,
+                'fcm_token'   => $fcmToken,
+                'device_info' => $deviceInfo,
+                'app_role'    => $appRole,
+                'tenant_db'   => $tenantDb,
+                'created_at'  => date('Y-m-d H:i:s'),
+                'updated_at'  => date('Y-m-d H:i:s'),
+            ]);
+        }
+
+        $this->sendSuccess([], 'Token perangkat berhasil didaftarkan.', [], 200);
+    }
+
+    /**
+     * DELETE /api/v1/auth/device/unregister
+     * Header: Authorization: Bearer <access_token>
+     * Body:   { "fcm_token": "..." }  (optional — omit to revoke all devices for this user)
+     */
+    public function deviceUnregister(): void
+    {
+        if ($this->input->method() !== 'delete') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode DELETE.');
+        }
+
+        $this->requireMobileAuth();
+
+        $input    = $this->getJsonInput();
+        $fcmToken = trim((string)($input['fcm_token'] ?? ''));
+        $userId   = (int)($this->mobile_user['user_id'] ?? 0);
+
+        $this->db->where('user_id', $userId);
+        if ($fcmToken !== '') {
+            $this->db->where('fcm_token', $fcmToken);
+        }
+        $this->db->update('mobile_device_tokens', ['revoked_at' => date('Y-m-d H:i:s')]);
+
+        $this->sendSuccess([], 'Token perangkat berhasil dicabut.', [], 200);
+    }
+
+    // -------------------------------------------------------------------------
+    // Authenticated user profile (WF-04)
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/v1/auth/me
+     * Header: Authorization: Bearer <access_token>
+     *
+     * Returns basic profile data for the authenticated user.
+     * Never returns password, password hash, remember_code, or other sensitive fields.
+     */
+    public function me(): void
+    {
+        $this->requireMobileAuth();
+
+        $userId = (int)($this->mobile_user['user_id'] ?? 0);
+
+        $user = $this->db->get_where('users', ['id' => $userId])->row();
+        if (!$user) {
+            $this->sendError(404, 'NOT_FOUND', 'Pengguna tidak ditemukan.');
+        }
+
+        // Load group names via Ion Auth or direct query
+        $groups = [];
+        try {
+            if (!isset($this->ion_auth)) {
+                $this->load->library('ion_auth');
+            }
+            $groupRows = $this->ion_auth->get_users_groups($userId)->result();
+            if (is_array($groupRows)) {
+                foreach ($groupRows as $g) {
+                    $groups[] = (string)($g->name ?? '');
+                }
+            }
+        } catch (Throwable $e) {
+            // Fallback: direct query
+            $groupRows = $this->db
+                ->select('g.name')
+                ->from('groups g')
+                ->join('users_groups ug', 'ug.group_id = g.id', 'inner')
+                ->where('ug.user_id', $userId)
+                ->get()->result();
+            foreach ($groupRows as $g) {
+                $groups[] = (string)($g->name ?? '');
+            }
+        }
+
+        $this->sendSuccess([
+            'user_id'      => $userId,
+            'username'     => (string)($user->username   ?? ''),
+            'display_name' => (string)($user->first_name ?? ''),
+            'role'         => (string)($this->mobile_user['role'] ?? ''),
+            'groups'       => $groups,
+            'tenant_db'    => defined('NOS_TENANT_DB') ? (string)NOS_TENANT_DB : '',
+        ], 'Profil pengguna berhasil dimuat.', [], 200);
     }
 }

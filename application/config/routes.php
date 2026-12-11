@@ -240,6 +240,17 @@ $route['api/v1/auth/login'] = 'Api_v1_auth/login';
 $route['api/v1/auth/refresh'] = 'Api_v1_auth/refresh';
 $route['api/v1/auth/logout'] = 'Api_v1_auth/logout';
 
+// WF-04: FCM device registration + profile
+$route['api/v1/auth/device/register'] = 'Api_v1_auth/deviceRegister';
+$route['api/v1/auth/device/unregister'] = 'Api_v1_auth/deviceUnregister';
+$route['api/v1/auth/me'] = 'Api_v1_auth/me';
+
+// WF-04: Guru endpoints
+$route['api/v1/guru/jadwal'] = 'Api_v1_guru/jadwal';
+
+// WF-04: Radar KBM modern
+$route['api/v1/presensi/kbm/radar'] = 'Api_v1_presensi/radarKbm';
+
 // Modern SaaS Owner Backoffice — separate 3-role internal session
 $route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
 $route['api/v1/saasowner/forgot-password/request'] = 'api_v1_saasowner/forgotPasswordRequest';
