@@ -39,7 +39,7 @@ class AuthRepository(
 ) {
     suspend fun login(username: String, password: String): Result<LoginResponse> = runCatching {
         val response = authService.login(LoginRequest(username, password))
-        tokenManager.saveTokens(response.access_token, response.refresh_token)
+        tokenManager.saveToken(response.access_token, response.refresh_token, response.expires_in, response.role)
         response
     }
 

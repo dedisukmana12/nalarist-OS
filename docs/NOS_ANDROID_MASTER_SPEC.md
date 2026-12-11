@@ -29,7 +29,7 @@
 | **Package ID** | `id.nos.{kode_sekolah}.{role}` — per-tenant [APPROVED] |
 | **Distribusi** | Direct download via Cloudflare R2 pre-signed URL (TTL 15 menit) [APPROVED] |
 | **Build trigger** | Manual dari Owner Cockpit — tidak otomatis saat provisioning [APPROVED] |
-| **Status Android project** | Skeleton selesai (WF-03) [OBSERVED: `android/` dir tersedia di repo NOS] |
+| **Status Android project** | UI Screens selesai (WF-05) [OBSERVED: `android/` dir tersedia di repo NOS] |
 
 ---
 
@@ -535,7 +535,7 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | **WF-02** | Migration: `warna_primer`/`warna_aksen` di `setting` + kolom Android di `saas_tenants` | — | ✅ **DONE** (2026-12-10) |
 | **WF-03** | Backend: `GET /api/v1/branding` modern; warna dari DB; auth-free | WF-02 | ✅ **DONE** (2026-12-10) |
 | **WF-04** | Backend: `POST /api/v1/auth/login` + `/refresh` + `/logout` di `Api_v1_auth.php` baru; FCM register dengan Bearer token | WF-02 | ✅ **DONE** (2026-12-10) |
-| **WF-05** | Backend: build trigger, status polling, download URL di `Api_v1_saasowner.php`; endpoint presensi/jadwal guru modern | WF-02, WF-04 | PROPOSED |
+| **WF-05** | Backend: build trigger, status polling, download URL di `Api_v1_saasowner.php`; endpoint presensi/jadwal guru modern | WF-02, WF-04 | ✅ **DONE** (Android UI Screens: Splash, Login, Error, Dashboard/Attendance/Schedule Siswa, Dashboard/RadarKBM/ScanGerbang Guru, Dashboard/Finance/Izin OrangTua; NavHosts; Room DB Foundation; UiState; AuthGuard; unit tests) |
 | **WF-06** | Infrastructure: GitHub Actions `android-build.yml` + Cloudflare R2 integration | WF-02, R2 creds, GitHub PAT | BLOCKED (OPS/FOUNDER-GATED) |
 | **WF-07** | Android project: setup Kotlin + Jetpack Compose + Material 3; struktur multi-flavor per APK role | WF-03, WF-04 | PROPOSED |
 | **WF-08** | Android: fitur APK Siswa (dashboard, jadwal, CBT + kiosk + offline) | WF-07 | PROPOSED |

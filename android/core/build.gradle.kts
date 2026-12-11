@@ -46,5 +46,11 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
+    implementation(libs.navigation.compose)
+    implementation(libs.lifecycle.viewmodel.compose)
+    implementation(libs.datastore.preferences)
     kapt(libs.hilt.compiler)
+    kapt(libs.room.compiler)
+    testImplementation(libs.mockk)
+    testImplementation(libs.coroutines.test)
 }
