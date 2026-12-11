@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { Bell, BookOpen, Download, Home, LogOut, Megaphone, Menu, MessageCircle, MonitorCheck, Moon, ShieldAlert, Sun as SunIcon, Wallet } from 'lucide-react'
+import { Bell, BookOpen, Download, Home, LogOut, Megaphone, Menu, MessageCircle, MessageSquare, MonitorCheck, Moon, ShieldAlert, Sun as SunIcon, Wallet } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Card, CardHeader, EmptyState } from '../../components/ui/ui'
@@ -15,12 +15,14 @@ import { ParentServicesPage } from './ParentServices'
 import { ParentAdmissionPage } from './ParentAdmission'
 import type { ParentChild, ParentOverview } from './types'
 import { ParentSafetyPanel } from '../portal/SafetyPanels'
+import { MessengerPage } from '../messenger/MessengerPage'
 
 const nav = [
   { key: '', label: 'Beranda', icon: Home },
   { key: 'akademik', label: 'Akademik', icon: BookOpen },
   { key: 'ujian', label: 'Ujian', icon: MonitorCheck },
   { key: 'keuangan', label: 'Keuangan', icon: Wallet },
+  { key: 'pesan', label: 'Pesan', icon: MessageSquare },
   { key: 'layanan', label: 'NOS Care', icon: MessageCircle },
   { key: 'pengumuman', label: 'Info', icon: Megaphone },
   { key: 'ppdb', label: 'PPDB', icon: Bell },
@@ -51,7 +53,7 @@ export default function OrangtuaPortal({ boot }: { boot: BootstrapData }) {
   if (childrenQuery.error) return <PortalError message={(childrenQuery.error as Error).message} onRetry={() => void childrenQuery.refetch()} />
   if (!activeChild) return <div className="mx-auto mt-16 max-w-lg"><Card className="p-6 text-center"><EmptyState title="Belum ada anak terhubung" description="Hubungi admin/tata usaha untuk menautkan akun orang tua ke data siswa." /></Card></div>
 
-  const mobilePrimaryKeys = new Set(['', 'akademik', 'keuangan', 'layanan'])
+  const mobilePrimaryKeys = new Set(['', 'akademik', 'keuangan', 'pesan', 'layanan'])
   const mobilePrimaryNav = nav.filter((item) => mobilePrimaryKeys.has(item.key))
   const mobileSecondaryNav = nav.filter((item) => !mobilePrimaryKeys.has(item.key))
   const isMoreActive = mobileSecondaryNav.some((item) => item.key === section)
@@ -72,10 +74,11 @@ export default function OrangtuaPortal({ boot }: { boot: BootstrapData }) {
           {section === 'ujian' && <ParentExamsPage childId={activeChild.id_siswa} />}
           {section === 'keuangan' && <ParentFinancePage childId={activeChild.id_siswa} />}
           {section === 'layanan' && <ParentServicesPage childId={activeChild.id_siswa} />}
+          {section === 'pesan' && <MessengerPage />}
           {section === 'ppdb' && <ParentAdmissionPage />}
           {section === 'keselamatan' && <ParentSafetyPanel childId={activeChild.id_siswa} />}
           {section === 'pengumuman' && (announcements.isLoading ? <PortalLoading /> : announcements.error ? <PortalError message={(announcements.error as Error).message} /> : <Card><CardHeader className="flex items-center gap-2"><Megaphone size={16} /> Pengumuman Sekolah</CardHeader><div className="divide-y divide-[var(--border)]">{(announcements.data ?? []).map((item) => <div key={item.id_post} className="p-4"><div className="text-xs text-[var(--muted)]">{formatDate(item.tanggal)}</div><p className="mt-1 whitespace-pre-line text-sm">{item.text}</p></div>)}{(announcements.data?.length ?? 0) === 0 && <EmptyState title="Belum ada pengumuman" />}</div></Card>)}
-          {!['', 'akademik', 'ujian', 'keuangan', 'layanan', 'pengumuman', 'ppdb', 'keselamatan'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/orangtua' + childSuffix)}>Kembali ke Beranda</button>} />}
+          {!['', 'akademik', 'ujian', 'keuangan', 'layanan', 'pesan', 'pengumuman', 'ppdb', 'keselamatan'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/orangtua' + childSuffix)}>Kembali ke Beranda</button>} />}
         </main>
       </div>
       {moreOpen && (

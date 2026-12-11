@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   Award, BookOpen, Building2, CalendarRange, Database, FileText, Globe2, Handshake,
-  HeartHandshake, Landmark, LayoutDashboard, Library, Megaphone, MonitorCheck, QrCode, Settings,
+  HeartHandshake, Landmark, LayoutDashboard, Library, Megaphone, MessageSquare, MonitorCheck, QrCode, Settings,
   Sparkles, Trophy, UserPlus, Users, Wallet,
 } from 'lucide-react'
 import type { BootstrapData, ModulePermission, PermissionModule } from '../types/api'
@@ -45,6 +45,7 @@ export const navigationGroups: NavigationGroup[] = [
     description: 'Kegiatan belajar dan layanan sekolah',
     items: [
       { module: 'presensi', path: '/presensi', label: 'Presensi & Radar KBM', description: 'Kehadiran, izin, gerbang, dan WhatsApp', keywords: ['absen', 'hadir', 'izin', 'gerbang', 'wa', 'radar'], icon: QrCode },
+      { module: 'presensi', path: '/pesan', label: '💬 Pesan', description: 'Direct message wali kelas ↔ orang tua', keywords: ['pesan', 'chat', 'messenger', 'wali kelas', 'orang tua', 'dm'], icon: MessageSquare },
       { module: 'bk', path: '/bk', label: 'Bimbingan Konseling', description: 'Konseling, disiplin, dan prestasi siswa', keywords: ['bk', 'konseling', 'disiplin', 'prestasi', 'rahasia'], icon: HeartHandshake },
       { module: 'kesiswaan', path: '/kesiswaan', label: 'Kesiswaan & Talenta', description: 'OSIM, layanan, dan proker siswa', keywords: ['osis', 'osim', 'talenta', 'layanan', 'ekstra'], icon: Trophy },
       { module: 'perpustakaan', path: '/perpustakaan', label: 'E-Perpustakaan', description: 'Katalog dan sirkulasi perpustakaan', keywords: ['buku', 'peminjaman', 'sirkulasi', 'katalog'], icon: Library },

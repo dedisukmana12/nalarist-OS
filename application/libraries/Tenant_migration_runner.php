@@ -16,6 +16,7 @@ require_once __DIR__ . '/Gtk_schema.php';
 require_once __DIR__ . '/Android_branding_schema.php';
 require_once __DIR__ . '/Mobile_auth_schema.php';
 require_once __DIR__ . '/Mobile_device_schema.php';
+require_once __DIR__ . '/Messenger_schema.php';
 
 /**
  * Tenant_migration_runner — Central, idempotent multi-tenant schema migration runner.
@@ -160,6 +161,9 @@ class Tenant_migration_runner
                 if ($do) Mobile_device_schema::applyMobileDeviceTokensTableWithPdo($p);
                 return [$do ? 'APPLIED mobile_device_tokens' : 'WOULD APPLY mobile_device_tokens'];
             },
+            '20261211_messenger_rooms' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerRoomsWithPdo($p, $do); },
+            '20261211_messenger_messages' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerMessagesWithPdo($p, $do); },
+            '20261211_messenger_room_members' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerRoomMembersWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {

@@ -11,6 +11,7 @@ import { Skeleton } from '../components/ui/ui'
 
 const AiStudioPage = lazy(() => import('../features/ai-studio/AiStudioPage'))
 const PresensiPage = lazy(() => import('../features/presensi/PresensiPage'))
+const MessengerPage = lazy(() => import('../features/messenger/MessengerPage').then((m) => ({ default: m.MessengerPage })))
 const SdmPage = lazy(() => import('../features/sdm/SdmPage'))
 const ElearningPage = lazy(() => import('../features/elearning/ElearningPage'))
 const KeuanganPage = lazy(() => import('../features/keuangan/KeuanganPage'))
@@ -83,6 +84,10 @@ function AuthenticatedApp() {
         <Route
           path="presensi"
           element={guarded('presensi', <Suspense fallback={<PageFallback />}><PresensiPage boot={data} /></Suspense>)}
+        />
+        <Route
+          path="pesan"
+          element={guarded('presensi', <Suspense fallback={<PageFallback />}><MessengerPage /></Suspense>)}
         />
         <Route
           path="sdm"

@@ -1082,6 +1082,12 @@ $route['api/v1/rapor/print/report-class'] = 'api_v1_rapor_cetak/reportClass';
 $route['api/v1/rapor/print/leger'] = 'api_v1_rapor_cetak/leger';
 $route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 
+// Messenger API — MVP Tahap 2: Direct Message Wali Kelas ↔ Orang Tua
+$route['api/v1/messenger/rooms'] = 'api_v1_messenger/rooms';
+$route['api/v1/messenger/rooms/(:num)/messages/send'] = 'api_v1_messenger/sendRoomMessage/$1';
+$route['api/v1/messenger/rooms/(:num)/messages'] = 'api_v1_messenger/roomMessages/$1';
+$route['api/v1/messenger/rooms/(:num)/read'] = 'api_v1_messenger/readRoom/$1';
+
 // WF-06: Android App Factory — Tenant Branding & Package Generation
 $route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';
 $route['api/v1/saasowner/tenants/(:any)/android-build/retry'] = 'Api_v1_saasowner/retryAndroidBuild/$1';
