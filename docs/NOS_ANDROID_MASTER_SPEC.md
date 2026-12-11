@@ -293,8 +293,8 @@ Endpoint berikut harus dibuat di backend sebelum APK bisa berfungsi penuh.
 | `POST /api/v1/mobile/fcm/register` | P1 | WF-04 | FCM register dengan Bearer token auth |
 | `GET /api/v1/presensi/radar/{jam_ke}` | P1 | WF-05 | Radar KBM modern (ada di lama: `/api/guru/radar_kbm/{jam_ke}`) |
 | `GET /api/v1/guru/jadwal` | P1 | WF-05 | Jadwal mengajar modern (ada di lama: `/api/guru/jadwal/{id_guru}`) |
-| `POST /api/v1/saasowner/tenants/{id}/android-build` | P1 | WF-05 | Trigger build APK dari cockpit [APPROVED ADR-030] |
-| `GET /api/v1/saasowner/tenants/{id}/android-status` | P1 | WF-05 | Polling status build |
+| `POST /api/v1/saasowner/tenants/{kode_tenant}/android-build` | P1 | WF-06 | ✅ **DONE** — `triggerAndroidBuild` in `Api_v1_saasowner.php`; owner auth, 409 guard, GH Actions dispatch via `NOS_GH_PAT_ANDROID_BUILD`, audit log [OBSERVED] |
+| `GET /api/v1/saasowner/tenants/{kode_tenant}/android-build/status` | P1 | WF-06 | ✅ **DONE** — `androidBuildStatus` in `Api_v1_saasowner.php`; owner auth, pre-signed R2 URL TTL 900s [OBSERVED] |
 | `GET /api/v1/saasowner/tenants/{id}/android-download` | P1 | WF-05 | Generate signed URL download APK per role |
 | `POST /api/v1/siswa/offline/sync` | P2 | WF-08 | Batch upload jawaban CBT + presensi offline |
 | Push notification (FCM send) | P2 | WF-08 | FCM send ke device; perlu evaluasi Firebase Admin SDK [UNKNOWN] |
@@ -309,7 +309,7 @@ Endpoint berikut harus dibuat di backend sebelum APK bisa berfungsi penuh.
 Owner klik "Build APK" di /app/saasowner
   │
   ▼
-POST /api/v1/saasowner/tenants/{id}/android-build [PROPOSED]
+POST /api/v1/saasowner/tenants/{id}/android-build [OBSERVED]
   │  Body: { "roles": ["siswa", "guru", "orangtua"] }
   │
   ▼
@@ -334,7 +334,7 @@ GitHub Actions runner [APPROVED ADR-027]:
   7. Callback ke NOS: set android_build_status = 'ready', android_apk_url_* = R2 path
   │
   ▼
-Owner polling GET /api/v1/saasowner/tenants/{id}/android-status [PROPOSED]
+Owner polling GET /api/v1/saasowner/tenants/{id}/android-status [OBSERVED]
   ← { "build_status": "ready", "completed_at": "...", "apk_urls": { "siswa": "...", "guru": "...", "orangtua": "..." } }
 ```
 
@@ -344,7 +344,7 @@ Owner polling GET /api/v1/saasowner/tenants/{id}/android-status [PROPOSED]
 Owner klik "Download APK Siswa"
   │
   ▼
-GET /api/v1/saasowner/tenants/{id}/android-download?role=siswa [PROPOSED]
+GET /api/v1/saasowner/tenants/{id}/android-download?role=siswa [OBSERVED]
   │
   ▼
 Backend:
@@ -536,7 +536,7 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | **WF-03** | Backend: `GET /api/v1/branding` modern; warna dari DB; auth-free | WF-02 | ✅ **DONE** (2026-12-10) |
 | **WF-04** | Backend: `POST /api/v1/auth/login` + `/refresh` + `/logout` di `Api_v1_auth.php` baru; FCM register dengan Bearer token | WF-02 | ✅ **DONE** (2026-12-10) |
 | **WF-05** | Backend: build trigger, status polling, download URL di `Api_v1_saasowner.php`; endpoint presensi/jadwal guru modern | WF-02, WF-04 | ✅ **DONE** (Android UI Screens: Splash, Login, Error, Dashboard/Attendance/Schedule Siswa, Dashboard/RadarKBM/ScanGerbang Guru, Dashboard/Finance/Izin OrangTua; NavHosts; Room DB Foundation; UiState; AuthGuard; unit tests) |
-| **WF-06** | Infrastructure: GitHub Actions `android-build.yml` + Cloudflare R2 integration | WF-02, R2 creds, GitHub PAT | BLOCKED (OPS/FOUNDER-GATED) |
+| **WF-06** | Infrastructure: GitHub Actions `android-build.yml` + Cloudflare R2 integration | WF-02, R2 creds, GitHub PAT | ✅ **DONE** (2026-12-10) |
 | **WF-07** | Android project: setup Kotlin + Jetpack Compose + Material 3; struktur multi-flavor per APK role | WF-03, WF-04 | PROPOSED |
 | **WF-08** | Android: fitur APK Siswa (dashboard, jadwal, CBT + kiosk + offline) | WF-07 | PROPOSED |
 | **WF-09** | Android: fitur APK Guru (scanner gerbang, check-in KBM, radar, jadwal) | WF-07 | PROPOSED |
@@ -544,7 +544,24 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 
 ---
 
-## 13. Known Gaps & Open Items
+## 12a. WF-06 Status
+
+> **Diimplementasikan:** 2026-12-10 oleh Kiro wf-coder.
+
+| Komponen | Status |
+|---|---|
+| `Android_tenant_config_service.php` (`normalizePackageSegment`, `generateApplicationId`, `validateTenantBrandingForBuild`, `getBuildConfig`) | [OBSERVED] |
+| Build trigger endpoint `POST /api/v1/saasowner/tenants/{kode_tenant}/android-build` (owner auth, 409 guard, GH Actions dispatch via `NOS_GH_PAT_ANDROID_BUILD`, audit log) | [OBSERVED] |
+| Build status endpoint `GET /api/v1/saasowner/tenants/{kode_tenant}/android-build/status` (owner auth, pre-signed R2 URL TTL 900s) | [OBSERVED] |
+| Build callback endpoint `POST /api/v1/public/android/build-callback` (HMAC-SHA256 `NOS_CALLBACK_SECRET`) | [OBSERVED] |
+| Per-tenant `applicationId(role)` in `TenantConfig.kt`, wired to 3 `build.gradle.kts` | [OBSERVED] |
+| Dynamic `resValue app_name` with per-role defaults | [OBSERVED] |
+| `upload_apk_to_r2.py` updated (correct R2 path, stdout URL lines, exit 1 on failure) | [OBSERVED] |
+| `tests/test_android_wf06_tenant_config.php` with ≥20 assertions | [OBSERVED] |
+
+---
+
+
 
 | ID | Item | Status | Keterangan |
 |---|---|---|---|
