@@ -1081,6 +1081,11 @@ $route['api/v1/rapor/print/report-class'] = 'api_v1_rapor_cetak/reportClass';
 $route['api/v1/rapor/print/leger'] = 'api_v1_rapor_cetak/leger';
 $route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 
+// WF-06: Android App Factory — Tenant Branding & Package Generation
+$route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';
+$route['api/v1/saasowner/tenants/(:any)/android-build'] = 'Api_v1_saasowner/triggerAndroidBuild/$1';
+$route['api/v1/public/android/build-callback'] = 'Api_v1_public/androidBuildCallback';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

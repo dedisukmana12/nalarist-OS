@@ -200,6 +200,7 @@ $config['csrf_exclude_uris'] = array(
     'api/v1/auth/login',    // Mobile Bearer-token auth — Android client has no browser session, CSRF cannot be supplied (B-01)
     'api/v1/auth/refresh',  // Mobile token refresh — same reason
     'api/v1/auth/logout',   // Mobile token logout — same reason
+    'api/v1/public/android/build-callback', // WF-06 build callback — server-to-server HMAC-SHA256, no browser session
     'api/(?!v1/)(.*)' // legacy Android API (Bearer); /api/v1/* (web session) MUST keep CSRF
 );
 

@@ -7,7 +7,12 @@ Expects env vars:
   TENANT_CODE, VERSION_NAME
 
 APKs are stored at:
-  builds/{tenant_code}/{role}/{version_name}/{apk_filename}
+  builds/{tenant_code}/{role}/{version_name}/nos-{role}-{tenant_code}-{version_name}.apk
+
+After each successful upload prints:
+  APK_URL_{ROLE_UPPER}=builds/{tenant_code}/{role}/{version_name}/nos-{role}-{tenant_code}-{version_name}.apk
+
+Exits with code 1 if any upload fails.
 """
 
 import os
@@ -15,6 +20,7 @@ import sys
 import pathlib
 import boto3
 from botocore.config import Config
+
 
 def main() -> int:
     account_id   = os.environ["R2_ACCOUNT_ID"]
@@ -48,19 +54,29 @@ def main() -> int:
             success = False
             continue
 
-        # Rename to spec naming: nos-{role}-{tenant_code}-{version_name}.apk
+        # R2 path: builds/{tenant_code}/{role}/{version_name}/nos-{role}-{tenant_code}-{version_name}.apk
         dest_filename = f"nos-{role}-{tenant_code}-{version_name}.apk"
         key = f"builds/{tenant_code}/{role}/{version_name}/{dest_filename}"
         print(f"Uploading {apk_path} -> s3://{bucket}/{key}")
-        s3.upload_file(
-            str(apk_path),
-            bucket,
-            key,
-            ExtraArgs={"ContentType": "application/vnd.android.package-archive"},
-        )
-        print(f"  OK: {key}")
+        try:
+            s3.upload_file(
+                str(apk_path),
+                bucket,
+                key,
+                ExtraArgs={"ContentType": "application/vnd.android.package-archive"},
+            )
+            print(f"  OK: {key}")
+            # Print machine-readable output for CI step capture
+            print(f"APK_URL_{role.upper()}={key}")
+        except Exception as exc:
+            print(f"[ERROR] Upload failed for role={role}: {exc}", file=sys.stderr)
+            success = False
 
-    return 0 if success else 1
+    if not success:
+        print("[ERROR] One or more APK uploads failed.", file=sys.stderr)
+        return 1
+
+    return 0
 
 
 if __name__ == "__main__":

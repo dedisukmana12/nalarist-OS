@@ -922,6 +922,15 @@ class Saas_backoffice_service
         if(!in_array($role,$allowed,true))throw new RuntimeException('FORBIDDEN');
     }
 
+    /**
+     * Expose the master DB connection for controllers that need direct access
+     * (e.g. WF-06 Android build status updates on saas_tenants).
+     */
+    public function getMasterDb(): object
+    {
+        return $this->master;
+    }
+
     public function actorHasPermission(object $actor,string $permission): bool
     {
         if(strtolower((string)$actor->role)==='owner')return true;

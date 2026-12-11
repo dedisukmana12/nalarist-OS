@@ -143,6 +143,9 @@ class Api_v1_saasowner extends CI_Controller
             'createYayasan'=>['owner'],
             'assignTenantYayasan'=>['owner'],
             'yayasanRollup'=>['owner'],
+            // WF-06 Android Build
+            'triggerAndroidBuild'=>['owner'],
+            'androidBuildStatus'=>['owner'],
         ];
 
         $methodPermissions=[
@@ -744,5 +747,244 @@ class Api_v1_saasowner extends CI_Controller
             else { $this->db->insert('saas_pdp_ropa_logs', $payload); $id = (int)$this->db->insert_id(); }
             return array_merge(['id' => $id], $payload);
         }, 'Catatan RoPA Kepatuhan PSE/UU PDP disimpan.', 201);
+    }
+
+    // =========================================================================
+    // WF-06: Android App Factory — Tenant Branding & Package Generation
+    // =========================================================================
+
+    /**
+     * POST /api/v1/saasowner/tenants/{kode_tenant}/android-build
+     * Owner-only. Trigger a GitHub Actions android-build.yml workflow_dispatch for the given tenant.
+     */
+    public function triggerAndroidBuild(string $kodeTenant = ''): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function () use ($actor, $kodeTenant) {
+            require_once APPPATH . 'libraries/Android_tenant_config_service.php';
+            $this->load->library('Android_tenant_config_service', null, 'android_tenant_config');
+
+            // Resolve tenant DB from nos_saas_master.saas_tenants
+            $tenantRow = $this->saas_backoffice->getMasterDb()
+                ->get_where('saas_tenants', ['kode_tenant' => $kodeTenant])
+                ->row();
+            if (!$tenantRow) {
+                $this->sendError(404, 'TENANT_NOT_FOUND', "Tenant '{$kodeTenant}' tidak ditemukan.");
+                return;
+            }
+            $tenantDb = (string)$tenantRow->db_name;
+
+            // Validate branding completeness
+            $validation = $this->android_tenant_config->validateTenantBrandingForBuild($tenantDb);
+            if (!$validation['valid']) {
+                $this->output->set_status_header(422);
+                $this->sendError(422, 'BRANDING_INCOMPLETE', 'Branding belum lengkap.', $validation['errors']);
+                return;
+            }
+
+            // Check for existing active build
+            $activeBuild = $this->saas_backoffice->getMasterDb()
+                ->where('kode_tenant', $kodeTenant)
+                ->where_in('android_build_status', ['pending', 'building'])
+                ->get('saas_tenants')
+                ->row();
+            if ($activeBuild) {
+                $this->output->set_status_header(409);
+                $this->sendError(409, 'BUILD_IN_PROGRESS', 'Build sedang berjalan.');
+                return;
+            }
+
+            // Build config
+            $versionName = date('Y.m.d');
+            $versionCode = time();
+            $config = $this->android_tenant_config->getBuildConfig($tenantDb, $versionName, $versionCode);
+
+            // Trigger GitHub Actions
+            $ghPat   = (string)getenv('NOS_GH_PAT_ANDROID_BUILD');
+            $ghOwner = (string)getenv('NOS_GH_OWNER');
+            $ghRepo  = (string)getenv('NOS_GH_REPO');
+
+            if ($ghPat !== '' && $ghOwner !== '' && $ghRepo !== '') {
+                $apiUrl  = "https://api.github.com/repos/{$ghOwner}/{$ghRepo}/actions/workflows/android-build.yml/dispatches";
+                $payload = json_encode([
+                    'ref'    => 'main',
+                    'inputs' => [
+                        'tenant_code'              => $config['tenant_code'],
+                        'app_name'                 => $config['app_name'],
+                        'version_name'             => $config['version_name'],
+                        'version_code'             => (string)$config['version_code'],
+                        'application_id_siswa'     => $config['application_id_siswa'],
+                        'application_id_guru'      => $config['application_id_guru'],
+                        'application_id_orangtua'  => $config['application_id_orangtua'],
+                        'primary_color'            => $config['primary_color'],
+                        'logo_url'                 => $config['logo_url'],
+                    ],
+                ], JSON_UNESCAPED_SLASHES);
+
+                $ch = curl_init($apiUrl);
+                curl_setopt_array($ch, [
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_POST           => true,
+                    CURLOPT_POSTFIELDS     => $payload,
+                    CURLOPT_HTTPHEADER     => [
+                        'Accept: application/vnd.github+json',
+                        'Authorization: Bearer ' . $ghPat,
+                        'Content-Type: application/json',
+                        'User-Agent: NOS-Android-Build/1.0',
+                        'X-GitHub-Api-Version: 2022-11-28',
+                    ],
+                    CURLOPT_TIMEOUT        => 15,
+                ]);
+                $rawResp  = curl_exec($ch);
+                $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+                $curlErr  = curl_error($ch);
+                curl_close($ch);
+
+                if ($curlErr !== '' || $httpCode < 200 || $httpCode >= 300) {
+                    $errMsg = $curlErr !== '' ? $curlErr : "GitHub API returned HTTP {$httpCode}: " . (string)$rawResp;
+                    $this->sendError(502, 'GITHUB_API_ERROR', 'Build trigger ke GitHub gagal: ' . $errMsg);
+                    return;
+                }
+            }
+
+            // Update build status to pending
+            $this->saas_backoffice->getMasterDb()
+                ->where('kode_tenant', $kodeTenant)
+                ->update('saas_tenants', [
+                    'android_build_status'       => 'pending',
+                    'android_build_requested_at' => date('Y-m-d H:i:s'),
+                ]);
+
+            // Audit log
+            $this->saas_backoffice->audit(
+                $actor,
+                'android.build_requested',
+                'tenant',
+                $kodeTenant,
+                'Build APK Android diminta untuk tenant ' . $kodeTenant,
+                ['version_name' => $versionName, 'version_code' => $versionCode]
+            );
+
+            return ['status' => true, 'message' => 'Build dimulai', 'build_status' => 'pending'];
+        }, 'Build APK Android dimulai.');
+    }
+
+    /**
+     * GET /api/v1/saasowner/tenants/{kode_tenant}/android-build/status
+     * Owner-only. Fetch current build status and optionally pre-signed R2 download URLs.
+     */
+    public function androidBuildStatus(string $kodeTenant = ''): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->respond(function () use ($actor, $kodeTenant) {
+            $tenantRow = $this->saas_backoffice->getMasterDb()
+                ->select('android_build_status, android_apk_url_siswa, android_apk_url_guru, android_apk_url_orangtua')
+                ->get_where('saas_tenants', ['kode_tenant' => $kodeTenant])
+                ->row();
+
+            if (!$tenantRow) {
+                $this->sendError(404, 'TENANT_NOT_FOUND', "Tenant '{$kodeTenant}' tidak ditemukan.");
+                return;
+            }
+
+            $buildStatus = (string)($tenantRow->android_build_status ?? 'none');
+            $downloadUrls = null;
+
+            if ($buildStatus === 'ready') {
+                $urlSiswa    = (string)($tenantRow->android_apk_url_siswa    ?? '');
+                $urlGuru     = (string)($tenantRow->android_apk_url_guru     ?? '');
+                $urlOrangtua = (string)($tenantRow->android_apk_url_orangtua ?? '');
+
+                $r2Endpoint  = (string)getenv('NOS_R2_ENDPOINT');
+                $r2AccessKey = (string)getenv('NOS_R2_ACCESS_KEY_ID');
+                $r2Secret    = (string)getenv('NOS_R2_SECRET_ACCESS_KEY');
+                $r2Bucket    = (string)getenv('NOS_R2_BUCKET_NAME');
+
+                if ($r2Endpoint !== '' && $r2AccessKey !== '' && $r2Secret !== '' && $r2Bucket !== '') {
+                    $downloadUrls = [
+                        'siswa'    => $urlSiswa    !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlSiswa, 900)    : null,
+                        'guru'     => $urlGuru     !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlGuru, 900)     : null,
+                        'orangtua' => $urlOrangtua !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlOrangtua, 900) : null,
+                    ];
+                } else {
+                    $downloadUrls = [
+                        'siswa'    => $urlSiswa    !== '' ? $urlSiswa    : null,
+                        'guru'     => $urlGuru     !== '' ? $urlGuru     : null,
+                        'orangtua' => $urlOrangtua !== '' ? $urlOrangtua : null,
+                    ];
+                }
+            }
+
+            return ['status' => true, 'data' => ['build_status' => $buildStatus, 'download_urls' => $downloadUrls]];
+        }, 'Status build APK Android dimuat.');
+    }
+
+    /**
+     * Generate a pre-signed AWS Signature v4 URL for a Cloudflare R2 object.
+     * TTL is in seconds.
+     */
+    private function generateR2PresignedUrl(
+        string $endpoint,
+        string $accessKey,
+        string $secret,
+        string $bucket,
+        string $objectKey,
+        int $ttl
+    ): string {
+        $objectKey = ltrim($objectKey, '/');
+        $host      = parse_url(rtrim($endpoint, '/'), PHP_URL_HOST) ?: $endpoint;
+        $region    = 'auto';
+        $service   = 's3';
+        $now       = time();
+        $date      = gmdate('Ymd', $now);
+        $datetime  = gmdate('Ymd\THis\Z', $now);
+
+        $credentialScope = "{$date}/{$region}/{$service}/aws4_request";
+        $credential      = "{$accessKey}/{$credentialScope}";
+
+        $canonicalUri     = '/' . rawurlencode($bucket) . '/' . implode('/', array_map('rawurlencode', explode('/', $objectKey)));
+        $canonicalHeaders = "host:{$host}\n";
+        $signedHeaders    = 'host';
+
+        $queryParams = [
+            'X-Amz-Algorithm'     => 'AWS4-HMAC-SHA256',
+            'X-Amz-Credential'    => $credential,
+            'X-Amz-Date'          => $datetime,
+            'X-Amz-Expires'       => (string)$ttl,
+            'X-Amz-SignedHeaders' => $signedHeaders,
+        ];
+        ksort($queryParams);
+        $canonicalQuery = http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
+
+        $canonicalRequest = implode("\n", [
+            'GET',
+            $canonicalUri,
+            $canonicalQuery,
+            $canonicalHeaders,
+            $signedHeaders,
+            'UNSIGNED-PAYLOAD',
+        ]);
+
+        $stringToSign = implode("\n", [
+            'AWS4-HMAC-SHA256',
+            $datetime,
+            $credentialScope,
+            hash('sha256', $canonicalRequest),
+        ]);
+
+        $signingKey = hash_hmac('sha256', 'aws4_request',
+            hash_hmac('sha256', $service,
+                hash_hmac('sha256', $region,
+                    hash_hmac('sha256', $date, 'AWS4' . $secret, true),
+                true),
+            true),
+        true);
+
+        $signature = hash_hmac('sha256', $stringToSign, $signingKey);
+        $queryParams['X-Amz-Signature'] = $signature;
+        ksort($queryParams);
+
+        return rtrim($endpoint, '/') . '/' . $bucket . '/' . $objectKey . '?' . http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
     }
 }

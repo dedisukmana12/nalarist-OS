@@ -65,6 +65,7 @@ SUITES=(
   "tests/test_saas_module_presets.php"
   "tests/test_saas_yayasan_rollup.php"
   "tests/test_android_wf02_backend.php"
+  "tests/test_android_wf06_tenant_config.php"
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do

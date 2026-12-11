@@ -421,4 +421,97 @@ class Api_v1_public extends CI_Controller
             $this->sendError(500,'SETTLEMENT_FAILED','Settlement pembayaran gagal diproses.');
         }
     }
+
+    // =========================================================================
+    // WF-06: Android Build Callback (server-to-server, no session required)
+    // =========================================================================
+
+    /**
+     * POST /api/v1/public/android/build-callback
+     * Called by GitHub Actions CI after a build completes.
+     * Verifies HMAC-SHA256 of raw request body via X-NOS-Build-Secret header.
+     * No session or CSRF required (excluded in config.php csrf_exclude_uris).
+     */
+    public function androidBuildCallback(): void
+    {
+        $this->requirePost();
+
+        // Read raw body for HMAC verification
+        $rawBody = file_get_contents('php://input');
+        $rawBody = ($rawBody !== false) ? $rawBody : '';
+
+        $callbackSecret = (string)getenv('NOS_CALLBACK_SECRET');
+        $headerSig      = (string)$this->input->get_request_header('X-NOS-Build-Secret', true);
+
+        // Fail-closed: if secret is missing or header absent, reject immediately
+        if ($callbackSecret === '' || $headerSig === '') {
+            $this->sendError(401, 'UNAUTHENTICATED', 'Build callback tidak terotorisasi.');
+            return;
+        }
+
+        $expected = hash_hmac('sha256', $rawBody, $callbackSecret);
+        if (!hash_equals($expected, $headerSig)) {
+            $this->sendError(401, 'INVALID_SIGNATURE', 'Tanda tangan build callback tidak valid.');
+            return;
+        }
+
+        $in = json_decode($rawBody, true);
+        if (!is_array($in)) {
+            $this->sendError(400, 'INVALID_PAYLOAD', 'Payload JSON tidak valid.');
+            return;
+        }
+
+        $tenantCode   = trim((string)($in['tenant_code']   ?? ''));
+        $versionName  = trim((string)($in['version_name']  ?? ''));
+        $status       = trim((string)($in['status']        ?? ''));
+        $apkUrls      = is_array($in['apk_urls'] ?? null) ? $in['apk_urls'] : [];
+        $errorMessage = isset($in['error_message']) ? (string)$in['error_message'] : null;
+
+        if (!in_array($status, ['ready', 'failed'], true)) {
+            $this->sendError(400, 'INVALID_STATUS', "Status tidak valid: '{$status}'. Harus 'ready' atau 'failed'.");
+            return;
+        }
+        if ($tenantCode === '') {
+            $this->sendError(400, 'MISSING_TENANT_CODE', 'Field tenant_code wajib diisi.');
+            return;
+        }
+
+        try {
+            require_once APPPATH . 'libraries/Saas_backoffice_service.php';
+            $saasBackoffice = new Saas_backoffice_service();
+            $masterDb = $saasBackoffice->getMasterDb();
+
+            // Build the update payload
+            $updateData = [
+                'android_build_status'       => $status,
+                'android_build_completed_at' => date('Y-m-d H:i:s'),
+            ];
+
+            if ($status === 'ready') {
+                if (!empty($apkUrls['siswa']))    $updateData['android_apk_url_siswa']    = (string)$apkUrls['siswa'];
+                if (!empty($apkUrls['guru']))     $updateData['android_apk_url_guru']     = (string)$apkUrls['guru'];
+                if (!empty($apkUrls['orangtua'])) $updateData['android_apk_url_orangtua'] = (string)$apkUrls['orangtua'];
+            } elseif ($status === 'failed' && $errorMessage !== null) {
+                $updateData['android_build_error'] = mb_substr($errorMessage, 0, 65535);
+            }
+
+            $masterDb->where('kode_tenant', $tenantCode)->update('saas_tenants', $updateData);
+
+            // Audit log via Audit_logger (master-scoped is not applicable here — use Saas_backoffice audit)
+            $event = ($status === 'ready') ? 'android.build_completed' : 'android.build_failed';
+            $saasBackoffice->audit(
+                null,
+                $event,
+                'tenant',
+                $tenantCode,
+                "Build APK Android {$status} untuk tenant {$tenantCode}",
+                ['version_name' => $versionName, 'status' => $status]
+            );
+
+            $this->sendSuccess(['status' => true], 'Build callback diproses.');
+        } catch (Throwable $e) {
+            log_message('error', 'androidBuildCallback: ' . $e->getMessage());
+            $this->sendError(500, 'INTERNAL_ERROR', 'Build callback gagal diproses.');
+        }
+    }
 }

@@ -14,7 +14,7 @@ android {
     compileSdk = 35
 
     defaultConfig {
-        applicationId = "id.nos.${tenant.tenantCode}.siswa"
+        applicationId = TenantConfig.fromProperties(project).applicationId("siswa")
         minSdk = 26
         targetSdk = 35
         versionCode = tenant.versionCode
