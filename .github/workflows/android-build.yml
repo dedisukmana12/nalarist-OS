@@ -104,6 +104,7 @@ jobs:
           python3 .github/scripts/upload_apk_to_r2.py
 
       - name: Notify NOS Backend
+        continue-on-error: true
         env:
           NOS_CALLBACK_URL: ${{secrets.NOS_CALLBACK_URL}}
           NOS_CALLBACK_SECRET: ${{secrets.NOS_CALLBACK_SECRET}}

@@ -48,7 +48,9 @@ def main() -> int:
             success = False
             continue
 
-        key = f"builds/{tenant_code}/{role}/{version_name}/{apk_path.name}"
+        # Rename to spec naming: nos-{role}-{tenant_code}-{version_name}.apk
+        dest_filename = f"nos-{role}-{tenant_code}-{version_name}.apk"
+        key = f"builds/{tenant_code}/{role}/{version_name}/{dest_filename}"
         print(f"Uploading {apk_path} -> s3://{bucket}/{key}")
         s3.upload_file(
             str(apk_path),

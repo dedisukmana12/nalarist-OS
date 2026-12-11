@@ -66,5 +66,5 @@ dependencies {
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
     implementation(libs.hilt.android)
-    kapt(libs.hilt.android)
+    kapt(libs.hilt.compiler)
 }

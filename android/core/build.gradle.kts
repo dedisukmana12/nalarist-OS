@@ -46,5 +46,5 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.hilt.android)
     implementation(libs.coil.compose)
-    kapt(libs.hilt.android)
+    kapt(libs.hilt.compiler)
 }

@@ -11,9 +11,11 @@ import java.util.concurrent.TimeUnit
  * baseUrl is supplied at construction time from TenantConfig — never hardcoded.
  */
 object ApiClient {
-    fun create(baseUrl: String, authInterceptor: AuthInterceptor): Retrofit {
+    fun create(baseUrl: String, authInterceptor: AuthInterceptor, debug: Boolean = false): Retrofit {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BODY
+            // Only log full request/response bodies (including auth headers) in debug builds.
+            // Release builds default to NONE to prevent token leakage via logcat.
+            level = if (debug) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE
         }
         val client = OkHttpClient.Builder()
             .addInterceptor(authInterceptor)
