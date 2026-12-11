@@ -10,6 +10,7 @@ require_once __DIR__ . '/../libraries/Demo_school_seeder_service.php';
 require_once __DIR__ . '/../libraries/Legacy_garuda_migrator_service.php';
 require_once __DIR__ . '/../libraries/Fcm_push_service.php';
 require_once __DIR__ . '/../libraries/Maintenance_automation_service.php';
+require_once __DIR__ . '/../libraries/Android_build_job_service.php';
 
 class Api_v1_saasowner extends CI_Controller
 {
@@ -146,6 +147,8 @@ class Api_v1_saasowner extends CI_Controller
             // WF-06 Android Build
             'triggerAndroidBuild'=>['owner'],
             'androidBuildStatus'=>['owner'],
+            // WF-07 Android Build Worker
+            'retryAndroidBuild'=>['owner'],
         ];
 
         $methodPermissions=[
@@ -986,5 +989,124 @@ class Api_v1_saasowner extends CI_Controller
         ksort($queryParams);
 
         return rtrim($endpoint, '/') . '/' . $bucket . '/' . $objectKey . '?' . http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
+    }
+
+    /**
+     * POST /api/v1/saasowner/tenants/{kode}/android-build/retry
+     * Owner-only. Reset a failed build back to 'none' and re-trigger GitHub Actions.
+     */
+    public function retryAndroidBuild(string $kode = ''): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+
+        // 1. Validate input
+        if (!preg_match('/^[a-z0-9]+$/i', $kode)) {
+            $this->sendError(422, 'INVALID_INPUT', 'Kode tenant tidak valid.');
+            return;
+        }
+
+        // 2. Load job service and reset status (only if 'failed')
+        $jobService = new Android_build_job_service();
+        try {
+            $jobService->resetForRetry($kode);
+        } catch (RuntimeException $e) {
+            if ($e->getMessage() === 'BUILD_NOT_FAILED') {
+                $this->sendError(422, 'BUILD_NOT_FAILED', 'Build hanya bisa di-retry jika status adalah failed.');
+                return;
+            }
+            throw $e;
+        }
+
+        // 3. Load tenant config and get build parameters
+        require_once APPPATH . 'libraries/Android_tenant_config_service.php';
+        $configService = new Android_tenant_config_service();
+
+        // Resolve tenant DB from nos_saas_master.saas_tenants
+        $tenantRow = $this->saas_backoffice->getMasterDb()
+            ->get_where('saas_tenants', ['kode_tenant' => $kode])
+            ->row();
+        if (!$tenantRow) {
+            $this->sendError(422, 'CONFIG_ERROR', 'Konfigurasi build tidak valid: tenant tidak ditemukan.');
+            return;
+        }
+        $tenantDb = (string)$tenantRow->db_name;
+
+        try {
+            $versionName = date('Y.m.d');
+            $versionCode = time();
+            $buildConfig = $configService->getBuildConfig($tenantDb, $versionName, $versionCode);
+        } catch (Exception $e) {
+            $this->sendError(422, 'CONFIG_ERROR', 'Konfigurasi build tidak valid: ' . $e->getMessage());
+            return;
+        }
+
+        // 4. Trigger GitHub Actions (same pattern as triggerAndroidBuild)
+        $ghPat   = (string)getenv('NOS_GH_PAT_ANDROID_BUILD');
+        $ghOwner = (string)getenv('NOS_GH_OWNER');
+        $ghRepo  = (string)getenv('NOS_GH_REPO');
+
+        if ($ghPat !== '' && $ghOwner !== '' && $ghRepo !== '') {
+            $dispatchUrl = "https://api.github.com/repos/{$ghOwner}/{$ghRepo}/actions/workflows/android-build.yml/dispatches";
+            $payload = json_encode([
+                'ref'    => 'main',
+                'inputs' => [
+                    'tenant_code'              => $buildConfig['tenant_code'],
+                    'app_name'                 => $buildConfig['app_name'],
+                    'version_name'             => $buildConfig['version_name'],
+                    'version_code'             => (string)$buildConfig['version_code'],
+                    'application_id_siswa'     => $buildConfig['application_id_siswa'],
+                    'application_id_guru'      => $buildConfig['application_id_guru'],
+                    'application_id_orangtua'  => $buildConfig['application_id_orangtua'],
+                    'primary_color'            => $buildConfig['primary_color'],
+                    'logo_url'                 => $buildConfig['logo_url'],
+                ],
+            ], JSON_UNESCAPED_SLASHES);
+
+            $ch = curl_init($dispatchUrl);
+            curl_setopt_array($ch, [
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_POST           => true,
+                CURLOPT_POSTFIELDS     => $payload,
+                CURLOPT_HTTPHEADER     => [
+                    'Accept: application/vnd.github+json',
+                    'Authorization: Bearer ' . $ghPat,
+                    'Content-Type: application/json',
+                    'User-Agent: NOS-Android-Build/1.0',
+                    'X-GitHub-Api-Version: 2022-11-28',
+                ],
+                CURLOPT_TIMEOUT        => 15,
+            ]);
+            $rawResp  = curl_exec($ch);
+            $httpCode = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $curlErr  = curl_error($ch);
+            curl_close($ch);
+
+            if ($curlErr !== '' || $httpCode < 200 || $httpCode >= 300) {
+                $errMsg = $curlErr !== '' ? $curlErr : "GitHub API returned HTTP {$httpCode}: " . (string)$rawResp;
+                $this->sendError(502, 'GITHUB_API_ERROR', 'Build trigger ke GitHub gagal: ' . $errMsg);
+                return;
+            }
+        }
+
+        // 5. Set status back to 'pending'
+        $this->saas_backoffice->getMasterDb()
+            ->where('kode_tenant', $kode)
+            ->update('saas_tenants', [
+                'android_build_status'       => 'pending',
+                'android_build_requested_at' => date('Y-m-d H:i:s'),
+            ]);
+
+        // 6. Audit log
+        $this->saas_backoffice->audit(
+            $actor,
+            'android.build_retry',
+            'tenant',
+            $kode,
+            'Build APK Android di-retry untuk tenant ' . $kode,
+            ['version_name' => $versionName ?? '']
+        );
+
+        $this->sendSuccess(['message' => 'Build retry berhasil diinisiasi.', 'tenant_code' => $kode]);
     }
 }

@@ -1083,6 +1083,7 @@ $route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 
 // WF-06: Android App Factory — Tenant Branding & Package Generation
 $route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';
+$route['api/v1/saasowner/tenants/(:any)/android-build/retry'] = 'Api_v1_saasowner/retryAndroidBuild/$1';
 $route['api/v1/saasowner/tenants/(:any)/android-build'] = 'Api_v1_saasowner/triggerAndroidBuild/$1';
 $route['api/v1/public/android/build-callback'] = 'Api_v1_public/androidBuildCallback';
 

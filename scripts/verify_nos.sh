@@ -17,6 +17,7 @@ export NOS_WA_BRIDGE_SECRET="${NOS_WA_BRIDGE_SECRET:-ci-wa-bridge-secret-32-byte
 echo "============================================================"
 echo " NOS VERIFICATION GATE ($([ "$QUICK_MODE" -eq 1 ] && echo "QUICK" || echo "FULL"))"
 echo " Root: $ROOT_DIR"
+echo " Scope: lint, pure-CLI suites, frontend build/unit/lint; excludes browser E2E and DB integration."
 echo "============================================================"
 
 echo "[1/7] PHP syntax lint (application/, tests/, scripts/)..."
@@ -66,6 +67,8 @@ SUITES=(
   "tests/test_saas_yayasan_rollup.php"
   "tests/test_android_wf02_backend.php"
   "tests/test_android_wf06_tenant_config.php"
+  "tests/test_android_wf07_build_worker.php"
+  "tests/test_test_db_helper_safety.php"
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do
@@ -75,12 +78,15 @@ for suite in "${SUITES[@]}"; do
 done
 echo "  PASS: All ${#SUITES[@]} pure-CLI test suites exited 0."
 
+echo "[4b/7] Frontend post-build permission regression..."
+bash tests/test_frontend_post_build_permissions.sh
+
 if [[ "$QUICK_MODE" -eq 1 ]]; then
-  echo "[5/7] Frontend build SKIPPED (--quick mode). Run without --quick before closing any step."
+  echo "[5/7] Frontend build SKIPPED (--quick mode)."
 else
   echo "[5/7] Frontend TypeScript typecheck & Vite production build..."
   npm --prefix "$ROOT_DIR/frontend" run build
-  echo "  PASS: Frontend build synced to /var/www/nos/app/."
+  echo "  PASS: Frontend build synced to $ROOT_DIR/app/."
 
   echo "[6/7] Frontend unit tests (vitest)..."
   npm --prefix "$ROOT_DIR/frontend" test
@@ -92,5 +98,10 @@ else
 fi
 
 echo "============================================================"
-echo " ALL NOS VERIFICATION GATES PASSED"
+if [[ "$QUICK_MODE" -eq 1 ]]; then
+  echo " PARTIAL: QUICK CODE/CLI GATES PASSED; frontend build/tests/lint were skipped."
+else
+  echo " ALL DECLARED CODE/CLI/FRONTEND GATES PASSED"
+fi
+echo " Browser E2E and DB integration were not run by this gate; report them separately."
 echo "============================================================"

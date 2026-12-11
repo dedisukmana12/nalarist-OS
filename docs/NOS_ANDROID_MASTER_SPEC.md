@@ -537,7 +537,7 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | **WF-04** | Backend: `POST /api/v1/auth/login` + `/refresh` + `/logout` di `Api_v1_auth.php` baru; FCM register dengan Bearer token | WF-02 | ✅ **DONE** (2026-12-10) |
 | **WF-05** | Backend: build trigger, status polling, download URL di `Api_v1_saasowner.php`; endpoint presensi/jadwal guru modern | WF-02, WF-04 | ✅ **DONE** (Android UI Screens: Splash, Login, Error, Dashboard/Attendance/Schedule Siswa, Dashboard/RadarKBM/ScanGerbang Guru, Dashboard/Finance/Izin OrangTua; NavHosts; Room DB Foundation; UiState; AuthGuard; unit tests) |
 | **WF-06** | Infrastructure: GitHub Actions `android-build.yml` + Cloudflare R2 integration | WF-02, R2 creds, GitHub PAT | ✅ **DONE** (2026-12-10) |
-| **WF-07** | Android project: setup Kotlin + Jetpack Compose + Material 3; struktur multi-flavor per APK role | WF-03, WF-04 | PROPOSED |
+| **WF-07** | Build Worker & Job Orchestration: state machine, retry endpoint, CI validation | WF-06 | ✅ **IN_PROGRESS** (2026-12-11) |
 | **WF-08** | Android: fitur APK Siswa (dashboard, jadwal, CBT + kiosk + offline) | WF-07 | PROPOSED |
 | **WF-09** | Android: fitur APK Guru (scanner gerbang, check-in KBM, radar, jadwal) | WF-07 | PROPOSED |
 | **WF-10** | Android: fitur APK Orang Tua (presensi, nilai, keuangan, izin) | WF-07 | PROPOSED |
@@ -558,6 +558,24 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | Dynamic `resValue app_name` with per-role defaults | [OBSERVED] |
 | `upload_apk_to_r2.py` updated (correct R2 path, stdout URL lines, exit 1 on failure) | [OBSERVED] |
 | `tests/test_android_wf06_tenant_config.php` with ≥20 assertions | [OBSERVED] |
+
+---
+
+## 12b. WF-07 Status
+
+> **Diimplementasikan:** 2026-12-11 oleh Kiro wf-coder.
+
+| Komponen | Status |
+|---|---|
+| `Android_build_job_service.php` (state machine NONE→pending→building→ready/failed, PDO master connection, `getBuildStatus`, `markBuilding`, `markReady`, `markFailed`, `resetForRetry`, `isActiveBuild`) | [OBSERVED] |
+| Retry endpoint `POST /api/v1/saasowner/tenants/{kode}/android-build/retry` (owner-only, resets failed build, re-triggers GH Actions, audit event `android.build_retry`) | [OBSERVED] |
+| `validate` job + `needs: validate` in `android-build.yml` (input validation before build) | [OBSERVED] |
+| `Verify APK outputs` step in `android-build.yml` (checks APK existence and size) | [OBSERVED] |
+| `Notify NOS Backend on failure` step (if: failure(), continue-on-error, curl POST to NOS_CALLBACK_URL) | [OBSERVED] |
+| ProGuard rules for all 3 app modules (`proguard-rules.pro` with Retrofit, Hilt, data class keep rules) | [OBSERVED] |
+| Route `api/v1/saasowner/tenants/(:any)/android-build/retry` | [OBSERVED] |
+| `NOS_CALLBACK_SECRET` & `NOS_CALLBACK_URL` as OPS-GATED item in `docs/EXECUTION_STATE.md` | [OBSERVED] |
+| `tests/test_android_wf07_build_worker.php` (32 assertions: state machine logic, routes, ProGuard, workflow changes) | [OBSERVED] |
 
 ---
 
