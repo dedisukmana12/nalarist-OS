@@ -72,9 +72,15 @@ SUITES=(
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do
-  OUT="$(php "$suite")"
-  SUITE_PASS=$(echo "$OUT" | grep -Eo '([0-9]+ passed|Passed:[[:space:]]*[0-9]+)' | tail -n1 || true)
-  echo "  PASS: $suite (${SUITE_PASS:-OK})"
+  if OUT="$(php "$suite" 2>&1)"; then
+    SUITE_PASS=$(echo "$OUT" | grep -Eo '([0-9]+ passed|Passed:[[:space:]]*[0-9]+)' | tail -n1 || true)
+    echo "  PASS: $suite (${SUITE_PASS:-OK})"
+  else
+    SUITE_EXIT=$?
+    echo "$OUT"
+    echo "  FAIL: $suite (exit $SUITE_EXIT)"
+    exit "$SUITE_EXIT"
+  fi
 done
 echo "  PASS: All ${#SUITES[@]} pure-CLI test suites exited 0."
 

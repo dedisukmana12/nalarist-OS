@@ -44,6 +44,23 @@ Sebelum dan sesudah mengedit kode, evaluasi perubahan melalui 6 lensa berikut:
 5. **Kualitas & Regresi:** Tambahkan atau perbarui automated test untuk setiap perubahan; **dilarang** menyatakan `PASS` tanpa menjalankan gerbang verifikasi aktual.
 6. **Produk & Komersial:** Semua harga/promo/paket fleksibel dari DB, nol klaim SLA/marketing yang dikarang, selaras dengan keputusan Founder di `docs/SAAS_MASTER_CONTEXT.md`.
 
+## 2.1 Gerbang Bukti & Keselamatan Pengujian (WAJIB SEMUA AGEN)
+
+Aturan ini berlaku untuk seluruh agen dan IDE. Instruksi khusus agen tidak boleh melemahkan aturan ini.
+
+1. **Status tes harus tepat:**
+   - `PASS WITH EVIDENCE`: tes benar-benar dijalankan dan hasil aktual sesuai ekspektasi.
+   - `FAIL`: tes dijalankan dan gagal.
+   - `BLOCKED`: prasyarat tidak tersedia atau tes dilewati.
+   - `NOT RUN`: tes belum dijalankan.
+   - Jika ada tes wajib yang `BLOCKED`, hasil keseluruhan **bukan** `PASS` dan tidak boleh disebut siap rilis.
+2. **Jangan menyamakan exit code dengan cakupan:** `EXIT 0`, build hijau, lint, tes unit, atau `verify_nos.sh` hanya membuktikan pemeriksaan yang benar-benar tercantum dan dijalankan. `verify_nos.sh` bukan browser E2E atau tes integrasi DB.
+3. **Definisi E2E:** Klaim browser E2E hanya boleh dibuat setelah alur aktual pengguna dijalankan melalui UI/browser hingga API, otorisasi/logika bisnis, penyimpanan atau hasil eksternal yang sesuai, lalu hasilnya terlihat kembali di UI. Tes unit, mock, inspeksi kode, atau manipulasi SQL langsung bukan E2E.
+4. **Bukti wajib untuk setiap laporan tes:** catat commit, lingkungan (tanpa secret), perintah, tes yang dijalankan, jumlah lulus/gagal/dilewati, serta log/screenshot yang relevan. Tes yang dilewati wajib disebut `BLOCKED`; jangan menyembunyikannya dalam ringkasan “0 error”.
+5. **DB dan efek samping:** tes yang menulis data hanya boleh memakai `NOS_TEST_DB` yang diberikan eksplisit pada proses dan bernama dengan prefix `nos_test_` atau `nos_ci_`, melalui `tests/helpers/test_db_helper.php`. Nama DB dari `.env` tidak boleh menjadi target tes. DB `nos_t_*`, `nos_staging`, `nos_saas_master`, dan DB sistem selalu terlarang. **Tidak ada flag override** untuk pengecualian ini. Jika isolasi tidak terbukti, hentikan tes dan laporkan `BLOCKED`.
+6. **Aksi nyata wajib persetujuan:** deploy, migrasi/DDL, perubahan data klien, restart layanan, pembayaran, pesan/notifikasi, dan penghapusan data memerlukan persetujuan eksplisit serta lingkungan aman yang sesuai. Jangan pernah meminta kredensial pengguna melalui chat; pengguna memasukkannya langsung pada UI yang berwenang.
+7. **Keputusan rilis:** jangan menyatakan `READY` hanya dari gerbang kode. Laporkan sisa risiko, bukti E2E dan human acceptance secara terpisah; tindakan produksi tetap menunggu persetujuan pemilik yang berwenang.
+
 ---
 
 ## 3. Protokol Maju Bertahap & Anti-Stuck (6-Step Loop)
@@ -68,7 +85,7 @@ Agar setiap sesi di IDE mana pun selalu menghasilkan progres nyata tanpa berputa
 
 | Kebutuhan | Path / Perintah |
 |---|---|
-| Gerbang verifikasi penuh (Lint + JS + Domain Guard + 10 CLI Suites + Vite Build) | `bash /var/www/nos/scripts/verify_nos.sh` |
+| Gerbang kode (Lint + JS + Domain Guard + CLI Suites + Vite + Frontend Tests; bukan E2E) | `bash /var/www/nos/scripts/verify_nos.sh` |
 | Verifikasi cepat backend saja (tanpa Vite build) | `bash /var/www/nos/scripts/verify_nos.sh --quick` |
 | Papan progres & antrean langkah (`NEXT_UP`) | `docs/EXECUTION_STATE.md` |
 | Keputusan arsitektur & bisnis Founder | `docs/SAAS_MASTER_CONTEXT.md` |
@@ -83,5 +100,5 @@ Agar setiap sesi di IDE mana pun selalu menghasilkan progres nyata tanpa berputa
 Baca `AGENTS.md`, `docs/EXECUTION_STATE.md`, dan `docs/SAAS_MASTER_CONTEXT.md`.
 Kerjakan TEPAT SATU langkah `NEXT_UP` di `docs/EXECUTION_STATE.md` sesuai protokol 6-step Anti-Stuck.
 Ikuti semua invarian DB-per-tenant, RBAC/SoD UU PDP, zero hardcoded pricing/domain, dan tambahkan test regresi.
-Setelah selesai, jalankan `bash /var/www/nos/scripts/verify_nos.sh` sampai EXIT 0, lalu perbarui `docs/EXECUTION_STATE.md` dan status backlog terkait di `docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md`.
+Setelah selesai, jalankan `bash /var/www/nos/scripts/verify_nos.sh`, laporkan cakupan dan tes yang `BLOCKED` secara eksplisit (EXIT 0 bukan bukti E2E), lalu perbarui `docs/EXECUTION_STATE.md` dan status backlog terkait di `docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md`.
 ```

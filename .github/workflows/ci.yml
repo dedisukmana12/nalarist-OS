@@ -42,6 +42,7 @@ jobs:
           php tests/test_six_specialist_p0_p1_regression.php
           php tests/test_p0_p1_sprint2_regression.php
           php tests/cbt_v2/Cbt_question_model_test.php
+          php tests/test_test_db_helper_safety.php
 
   frontend-and-node:
     name: Node 22 Frontend Build & WA Bridge Syntax
@@ -64,6 +65,9 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
+      - name: Test post-build permissions under restrictive umask
+        run: bash tests/test_frontend_post_build_permissions.sh
 
       - name: Typecheck and build frontend
         working-directory: frontend

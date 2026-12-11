@@ -10,6 +10,14 @@ Ikuti seluruh aturan otoritatif di [AGENTS.md](../AGENTS.md), [docs/EXECUTION_ST
 - **Zero Hardcode Harga & Domain:** Harga paket, promo terjadwal/voucher (`?promo=KODE`), dan paket spesial privat (`is_public = 0`) 100% dari `nos_saas_master.saas_packages` via `Saas_backoffice_service::evaluatePackagePricing()` & `publicCatalog()`. Semua URL/domain wajib dibaca dari `.env` (0 literal domain sementara/hardcoded).
 - **Batas Sistem:** Jangan sentuh `/var/www/garuda-cbt`, jangan restart `nginx`/`php8.1-fpm`/`mariadb`, dan jangan mutasi DB live `nos_t_demo`.
 
+## Gerbang Bukti Pengujian (Wajib)
+- Ikuti bagian **Gerbang Bukti & Keselamatan Pengujian** di `AGENTS.md`; aturan yang sama berlaku untuk semua agen.
+- `EXIT 0`, build, lint, tes unit, dan `verify_nos.sh` hanya membuktikan pemeriksaan yang tercantum. Itu bukan bukti browser E2E.
+- Klaim E2E `PASS` memerlukan alur UI/browser → API/logika bisnis → hasil tersimpan/terlihat kembali, dengan bukti aktual. SQL langsung, mock, atau source inspection bukan E2E.
+- Bila ada prasyarat atau tes yang dilewati, tandai `BLOCKED`; jangan meringkasnya sebagai “0 error” atau “semua lulus”.
+- Tes penulisan DB hanya di `NOS_TEST_DB` eksplisit dengan prefix `nos_test_`/`nos_ci_`, melalui `tests/helpers/test_db_helper.php`. Nama DB dari `.env` tidak diterima; DB demo/tenant/staging/master tidak boleh menjadi target skrip tes.
+- Deploy, migrasi, restart, perubahan data klien, notifikasi, dan transaksi nyata tidak boleh dilakukan tanpa persetujuan eksplisit.
+
 ## 2. Protokol Eksekusi Maju Bertahap (Anti-Stuck)
 1. **Kerjakan TEPAT 1 langkah `NEXT_UP`** dari `docs/EXECUTION_STATE.md` per sesi (jangan kerjakan antrean `OPS / FOUNDER-GATED`).
 2. **Inspeksi kode & skema aktual terlebih dahulu** sebelum mengedit; jangan mengandalkan asumsi.

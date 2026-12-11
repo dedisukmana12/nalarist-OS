@@ -33,7 +33,7 @@ Seluruh host dan URL dibaca dari `.env` (jangan pernah meng-hardcode domain seme
 ## Key Files
 - **Backend:** `application/core/Saas_bootstrap.php`, `application/config/routes.php`, `application/controllers/Appspa.php`, `application/controllers/Api_v1*.php`, `application/libraries/*_service.php`, `application/libraries/*_authorization.php`.
 - **Frontend:** `frontend/src/app/App.tsx`, `frontend/src/features/saasowner/SaasOwnerPage.tsx`, `frontend/src/features/public/SaasLandingPage.tsx`, `frontend/src/features/{siswa,orangtua}/*.tsx`.
-- **Verification Gate:** `bash /var/www/nos/scripts/verify_nos.sh`
+- **Verification Gate:** `bash /var/www/nos/scripts/verify_nos.sh` (gerbang kode/CLI/frontend, bukan browser E2E atau DB integration; ikuti aturan bukti lintas agen di `AGENTS.md`).
 
 ## Development Guidelines
 - **Backend API baru:** Buat di `application/controllers/Api_v1_<domain>.php` (`use Api_v1_controller_trait;`), logika bisnis di `libraries/<Domain>_service.php`, otorisasi di `libraries/<Domain>_authorization.php`, dan daftarkan route eksplisit di `application/config/routes.php`. **Jangan edit 53 controller legacy terobfuskasi `goto`.**

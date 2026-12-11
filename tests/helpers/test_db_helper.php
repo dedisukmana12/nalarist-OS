@@ -2,8 +2,7 @@
 /**
  * Isolated Test Database Helper (NOS-P1-14)
  *
- * Resolves NOS_TEST_DB and fails closed against protected databases
- * (nos_t_demo, nos_staging, nos_saas_master) unless NOS_ALLOW_DEMO_DB=1.
+ * Resolves NOS_TEST_DB and fails closed against protected databases.
  */
 
 require_once __DIR__ . '/env_loader.php';
@@ -23,15 +22,16 @@ function nos_test_env(string $key, ?array $envFileVars = null): string
     return isset($envFileVars[$key]) ? trim((string)$envFileVars[$key]) : '';
 }
 
-function nos_test_db_name(?array $envFileVars = null): string
+function nos_test_db_name(): string
 {
-    return nos_test_env('NOS_TEST_DB', $envFileVars);
+    $value = getenv('NOS_TEST_DB');
+    return is_string($value) ? trim($value) : '';
 }
 
 function nos_is_protected_db(string $dbName): bool
 {
     $normalized = strtolower(trim($dbName));
-    if ($normalized === '') {
+    if (!preg_match('/^nos_(test|ci)_[a-z0-9_]+$/D', $normalized)) {
         return true;
     }
     return in_array($normalized, ['nos_t_demo', 'nos_staging', 'nos_saas_master', 'mysql', 'information_schema', 'performance_schema', 'sys'], true);
@@ -40,14 +40,14 @@ function nos_is_protected_db(string $dbName): bool
 function nos_assert_safe_test_db(?string $dbName = null): string
 {
     $env = load_nos_env('/var/www/nos/.env');
-    $resolved = $dbName !== null ? trim($dbName) : nos_test_db_name($env);
+    $resolved = $dbName !== null ? trim($dbName) : nos_test_db_name();
 
     if ($resolved === '') {
-        throw new RuntimeException('NOS_TEST_DB is not set. Provision an isolated test database and set NOS_TEST_DB before running DB integration tests.');
+        throw new RuntimeException('NOS_TEST_DB is not explicitly set in the process environment. Provision an isolated test database before running DB integration tests.');
     }
 
-    if (nos_is_protected_db($resolved) && nos_test_env('NOS_ALLOW_DEMO_DB', $env) !== '1') {
-        throw new RuntimeException("Refusing to run integration tests against protected database '{$resolved}'. Set NOS_TEST_DB to a dedicated test database (or set NOS_ALLOW_DEMO_DB=1 explicitly).");
+    if (nos_is_protected_db($resolved)) {
+        throw new RuntimeException('Refusing database target: NOS_TEST_DB must be explicitly set to a dedicated nos_test_* or nos_ci_* database.');
     }
 
     return $resolved;

@@ -1,8 +1,12 @@
-#!/bin/bash
+#!/usr/bin/env bash
 # Post-build hook for NOS frontend
 # Runs after successful npm run build
 
-set -e
+set -euo pipefail
+
+HOOK_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT_DIR="$(cd -- "$HOOK_DIR/../.." && pwd)"
+cd "$ROOT_DIR"
 
 echo "📦 Post-build verification..."
 echo ""
@@ -13,8 +17,9 @@ YELLOW='\033[1;33m'
 RED='\033[0;31m'
 NC='\033[0m'
 
-BUILD_DIR="app/assets"
-INDEX_HTML="app/index.html"
+APP_DIR="app"
+BUILD_DIR="$APP_DIR/assets"
+INDEX_HTML="$APP_DIR/index.html"
 
 # 1. Check if build directory exists
 if [ ! -d "$BUILD_DIR" ]; then
@@ -26,14 +31,14 @@ fi
 ASSET_COUNT=$(find "$BUILD_DIR" -type f | wc -l)
 echo -e "${YELLOW}→${NC} Generated $ASSET_COUNT asset files"
 
-if [ $ASSET_COUNT -lt 50 ]; then
+if (( ASSET_COUNT < 50 )); then
     echo -e "${RED}✗ Warning: Expected 100+ assets, found only $ASSET_COUNT${NC}"
 fi
 
 # 3. Check main bundle size
-if [ -f "$BUILD_DIR/index-"*.js ]; then
-    MAIN_BUNDLE=$(find "$BUILD_DIR" -name "index-*.js" -type f | head -1)
-    BUNDLE_SIZE=$(du -h "$MAIN_BUNDLE" | cut -f1)
+MAIN_BUNDLE="$(find "$BUILD_DIR" -maxdepth 1 -name 'index-*.js' -type f -print -quit)"
+if [[ -n "$MAIN_BUNDLE" ]]; then
+    BUNDLE_SIZE="$(du -h "$MAIN_BUNDLE" | cut -f1)"
     echo -e "${YELLOW}→${NC} Main bundle: $BUNDLE_SIZE"
 fi
 
@@ -53,20 +58,21 @@ fi
 
 # 5. Fix permissions
 echo -e "${YELLOW}→${NC} Fixing file permissions..."
-find "$BUILD_DIR" -type f -exec chmod 644 {} \;
-find "$BUILD_DIR" -type d -exec chmod 755 {} \;
-chmod 644 "$INDEX_HTML"
-chmod 755 "app"
+find "$APP_DIR" -type f -exec chmod 644 {} +
+find "$APP_DIR" -type d -exec chmod 755 {} +
 
 echo -e "${GREEN}✓ Permissions fixed${NC}"
 
-# 6. Verify assets are readable
-if [ -r "$INDEX_HTML" ] && [ -r "$BUILD_DIR" ]; then
-    echo -e "${GREEN}✓ All assets readable by web server${NC}"
-else
+# 6. Verify every generated file and directory has web-server-readable permissions
+BAD_FILE="$(find "$APP_DIR" -type f ! -perm 0644 -print -quit)"
+BAD_DIR="$(find "$APP_DIR" -type d ! -perm 0755 -print -quit)"
+if [[ -n "$BAD_FILE" || -n "$BAD_DIR" ]]; then
     echo -e "${RED}✗ Permission issues detected${NC}"
+    [[ -z "$BAD_FILE" ]] || echo "  File: $BAD_FILE"
+    [[ -z "$BAD_DIR" ]] || echo "  Directory: $BAD_DIR"
     exit 1
 fi
+echo -e "${GREEN}✓ All generated files are 644 and directories are 755${NC}"
 
 echo ""
 echo -e "${GREEN}✓ Post-build verification complete!${NC}"

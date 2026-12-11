@@ -1,7 +1,8 @@
 #!/bin/bash
 #
 # CBT V2 Test Suite Runner
-# Runs all tests: Unit, Integration, Performance, TypeScript
+# Runs unit, DB integration, performance, and TypeScript checks.
+# Returns 77 when any DB-backed test is skipped for missing prerequisites.
 #
 # Usage: bash tests/cbt_v2/run_all_tests.sh
 #
@@ -96,12 +97,24 @@ echo "Skipped: $TESTS_SKIPPED"
 echo "Failed:  $TESTS_FAILED"
 echo ""
 
-if [ $TESTS_FAILED -eq 0 ] && [ $TESTS_PASSED -gt 0 ]; then
-    echo -e "${GREEN}✅ ALL EXECUTED TESTS PASSED (Skipped: $TESTS_SKIPPED)${NC}"
-    echo ""
-    exit 0
-else
+if [ $TESTS_FAILED -gt 0 ]; then
     echo -e "${RED}❌ TEST SUITE FAILED${NC}"
     echo ""
     exit 1
 fi
+
+if [ $TESTS_SKIPPED -gt 0 ]; then
+    echo -e "${YELLOW}⏸ TEST SUITE BLOCKED: prerequisites missing; skipped tests are not passing${NC}"
+    echo ""
+    exit 77
+fi
+
+if [ $TESTS_PASSED -gt 0 ]; then
+    echo -e "${GREEN}✅ ALL TESTS PASSED (no skips)${NC}"
+    echo ""
+    exit 0
+fi
+
+echo -e "${RED}❌ NO TESTS EXECUTED${NC}"
+echo ""
+exit 1

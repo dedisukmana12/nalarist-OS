@@ -21,10 +21,18 @@ Setiap implementasi wajib lulus pemeriksaan 6 sudut pandang:
 5. **Quality & Regression:** Wajib tambah assertion test CLI + lulus `bash scripts/verify_nos.sh` (`EXIT 0`).
 6. **Product & Commercial:** Harga/promo dinamis, nol klaim SLA/marketing yang dikarang.
 
+### 2.1 Gerbang Bukti Pengujian (Wajib)
+- `verify_nos.sh` adalah gerbang kode/CLI/frontend, **bukan** bukti browser E2E atau integrasi DB. EXIT 0 hanya berlaku pada tes yang benar-benar dijalankan.
+- Istilah E2E hanya untuk alur UI/browser → API → otorisasi/logika bisnis → hasil tersimpan/terlihat kembali di UI. SQL langsung, mock, build, dan unit test tidak boleh dilabeli E2E.
+- Laporkan `PASS WITH EVIDENCE`, `FAIL`, `BLOCKED`, dan `NOT RUN` secara terpisah. Satu tes wajib yang dilewati membuat keseluruhan hasil parsial/blocked, bukan “semua lulus”.
+- Catat commit, lingkungan nonrahasia, perintah, jumlah tes pass/fail/skip, dan bukti yang dapat ditelusuri. Jangan pernah menyembunyikan skip dalam klaim “0 error”.
+- Tes DB hanya dengan `NOS_TEST_DB` eksplisit pada proses, bernama `nos_test_*` atau `nos_ci_*`, melalui `tests/helpers/test_db_helper.php`. Nama DB dari `.env`, database tenant/demo, staging, master, dan database sistem dilarang untuk skrip tes. Tidak ada override.
+- Deploy, migrasi, restart layanan, perubahan data, pembayaran, dan notifikasi nyata memerlukan persetujuan eksplisit. Jika keamanan atau cakupan tes tidak dapat dibuktikan, berhenti dan laporkan `BLOCKED`.
+
 ## 3. Protokol Maju Bertahap (6-Step Anti-Stuck Loop)
 1. **Orient:** Baca `docs/EXECUTION_STATE.md`. Ambil **TEPAT 1** langkah `NEXT_UP` berstatus `READY`. Abaikan antrean `OPS / FOUNDER-GATED`.
 2. **Inspect:** Baca file target & test terkait secara read-only sebelum mengedit.
 3. **Implement:** Edit minimal, bersih, sesuai invarian, dan tambahkan automated test di `tests/`.
-4. **Verify:** Jalankan `bash /var/www/nos/scripts/verify_nos.sh` (`--quick` saat iterasi backend, penuh sebelum selesai).
+4. **Verify:** Jalankan `bash /var/www/nos/scripts/verify_nos.sh` (`--quick` saat iterasi backend, penuh sebelum selesai), lalu laporkan cakupan sebenarnya; EXIT 0 tidak menyatakan E2E atau kesiapan rilis.
 5. **Circuit Breaker (Maksimal 2 Percobaan):** Jika error yang sama gagal setelah 2 percobaan, **BERHENTI** mengulang. Kembalikan perubahan parsial jika test merah, catat detail error & hipotesis di bagian `BLOCKED` pada `docs/EXECUTION_STATE.md`, lalu lanjut ke langkah `READY` berikutnya atau lapor Founder.
 6. **Checkpoint:** Setelah `verify_nos.sh` lulus `EXIT 0`, catat di `DONE` pada `docs/EXECUTION_STATE.md`, majukan `NEXT_UP`, dan perbarui status ringkas di `docs/NOS_MASTER_IMPROVEMENT_ASSESSMENT.md`.

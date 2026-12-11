@@ -7,9 +7,11 @@
   - PHP syntax lint bersih pada `application/`, `tests/`, `scripts/`
   - `node --check wa_bridge/server.js` bersih
   - Zero literal domain sementara di kode/template/steering
-  - Seluruh 10 suite pure-CLI unit & regression test lulus `0 failed` (253+ assertions)
-  - `npm --prefix frontend run build` (`tsc --noEmit && vite build`) lulus & bundle `app/` sinkron
-- [ ] Permission direktori `app/`: `644` untuk file, `755` untuk direktori.
+  - Seluruh 20 suite pure-CLI unit & regression test lulus `0 failed`
+  - `npm --prefix frontend run build` (typecheck, Vite, lalu lifecycle `postbuild`) lulus & bundle `app/` sinkron
+- [ ] Lifecycle `postbuild` memastikan seluruh file `app/` berizin `644` dan seluruh direktori `755`.
+- [ ] Jangan anggap gate di atas sebagai E2E atau persetujuan rilis. E2E browser dan integrasi DB harus dilaporkan terpisah dengan bukti; yang dilewati berstatus `BLOCKED`.
+- [ ] Tes DB hanya memakai `NOS_TEST_DB` eksplisit dengan prefix `nos_test_`/`nos_ci_` lewat `tests/helpers/test_db_helper.php`; database demo/tenant, staging, master, dan database sistem tidak boleh disentuh skrip tes.
 
 ## 2. Environment & Domain Cutover (`.env` — Zero Hardcode)
 - [ ] Pastikan seluruh secret di `.env` terisi unik (non-default): `NOS_APP_ENCRYPTION_KEY`, `NOS_PDP_ENCRYPTION_KEY`, `NOS_IMPERSONATION_HMAC_SECRET`, `NOS_WA_BRIDGE_SECRET`.

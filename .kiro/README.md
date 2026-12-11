@@ -107,14 +107,13 @@ bash .kiro/hooks/pre-commit.sh
 ```
 
 ### post-build.sh
-Dijalankan setelah `npm run build`:
+Dijalankan otomatis oleh lifecycle `postbuild` setelah `npm run build` berhasil:
 - ✓ Verify build artifacts exist
-- ✓ Check asset count (100+)
+- ✓ Check asset count
 - ✓ Validate index.html
-- ✓ Fix file permissions
-- ✓ Verify web server readability
+- ✓ Normalize semua file output ke `644` dan direktori ke `755`
 
-**Jalankan manual:**
+**Jalankan manual hanya untuk diagnosis:**
 ```bash
 bash .kiro/hooks/post-build.sh
 ```
@@ -140,13 +139,10 @@ bash .kiro/hooks/post-build.sh
 5. Build frontend
    npm run build
 
-6. Post-build verification
-   bash .kiro/hooks/post-build.sh
-
-7. Test routing
+6. Test routing
    /routing-test all
 
-8. Push to production
+7. Push to production
    git push origin feature/xyz
 ```
 
@@ -162,7 +158,7 @@ bash .kiro/hooks/post-build.sh
    /routing-test public-routes
 
 4. Build if frontend changed
-   npm run build && bash .kiro/hooks/post-build.sh
+   npm run build
 ```
 
 #### Troubleshoot Routing
@@ -201,7 +197,7 @@ Commit to git
     ↓
 Build frontend (npm run build)
     ↓
-Run post-build hook
+Automatic postbuild lifecycle hook
     ↓
 Run routing tests (/routing-test)
     ↓

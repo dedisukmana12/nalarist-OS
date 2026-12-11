@@ -318,6 +318,157 @@ ADR-014 (NISN sintetis `TMP*` tidak boleh bocor ke ekspor resmi) diperluas ke se
 
 ---
 
+## ANDROID APP FACTORY
+
+### ADR-026 — Android UI: Kotlin + Jetpack Compose + Material 3
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Semua APK NOS Android menggunakan Kotlin + Jetpack Compose + Material 3 sebagai baseline. XML Views tidak digunakan untuk komponen baru — Google telah menetapkan Compose First sejak Mei 2026.
+
+**Ketentuan:**
+- `minSdk`: 26 (Android 8.0)
+- `targetSdk`: mengikuti Play Store requirement aktif
+- Komponen baru wajib menggunakan Jetpack Compose; XML Views hanya boleh dipertahankan jika mewarisi komponen pihak ketiga yang belum mendukung Compose
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §8 ADR-026`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-027 — Android Build Worker: GitHub Actions (Branch Terpercaya, Permission Minimal)
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Build APK dijalankan oleh GitHub Actions pada branch terpercaya, di-trigger secara manual dari backend NOS via GitHub Actions REST API.
+
+**Ketentuan:**
+- Trigger: `POST /repos/{owner}/{repo}/actions/workflows/{id}/dispatches` dipanggil dari backend NOS (bukan dari klien/APK)
+- Branch terpercaya: hanya `main` atau `release/*`
+- Permission workflow: `contents: read`; runner tidak menerima kredensial database tenant (NOS_DB_HOST, NOS_DB_PASS, dsb.)
+- Signing key: satu shared keystore disimpan sebagai GitHub Encrypted Secret (base64-encoded)
+
+**Yang dilarang:**
+- Menerima `tenant_id` atau `db_name` dari input workflow dispatch (ADR-001)
+- Menyimpan signing key di repository atau di database
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §8 ADR-027`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-028 — Android Artifact Storage: Cloudflare R2 (Private Bucket)
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+APK yang telah dikompilasi disimpan di Cloudflare R2 private bucket. `storage/android-builds/` di VPS hanya fallback sementara jika integrasi R2 belum tersedia — bukan target arsitektur jangka panjang.
+
+**Ketentuan:**
+- Bucket: private; path `builds/{tenant_code}/{apk_role}/{version}/nos-{role}-{tenant_code}-{version}.apk`
+- Download: pre-signed URL dengan TTL 15 menit; URL tidak permanen/publik
+- Cloudflare R2 credentials (bucket name, access key, secret key, account ID) hanya dari `.env` atau GitHub Secrets — tidak di-commit ke repo
+
+**Yang dilarang:**
+- URL APK permanen atau publik
+- Menyimpan APK di direktori webroot yang bisa diakses tanpa autentikasi
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §8 ADR-028`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-029 — Android Package Identity: Per-Tenant
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Setiap tenant memiliki `applicationId` APK yang unik dan stabil.
+
+**Ketentuan:**
+- Format: `id.nos.{kode_sekolah}.{role}` — contoh: `id.nos.mabojongjati.siswa`
+- Tiga APK per tenant: `.siswa`, `.guru`, `.orangtua`
+- `applicationId` harus stabil untuk memungkinkan update APK tenant yang sama via install langsung
+- `{kode_sekolah}` diambil dari `saas_tenants.kode_tenant` di `nos_saas_master`
+
+**Yang dilarang:**
+- Satu APK universal dengan runtime white-label (bertentangan dengan per-tenant package identity)
+- Mengubah `applicationId` APK yang sudah didistribusikan ke tenant aktif
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §9 item 1`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-030 — Android Build Trigger: Manual dari Owner Cockpit
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Build APK tidak otomatis saat provisioning tenant baru. Owner harus memulai build secara eksplisit dari Owner Cockpit.
+
+**Ketentuan:**
+- Trigger endpoint: `POST /api/v1/saasowner/tenants/{id}/android-build` di `Api_v1_saasowner.php` (belum ada — perlu dibuat)
+- Hanya role `owner` yang dapat memulai build
+- Status build dicatat di `saas_tenants.android_build_status`: `none` → `pending` → `building` → `ready` / `failed`
+
+**Alasan:** Menghindari build otomatis untuk tenant trial yang mungkin tidak jadi aktif; menghemat GitHub Actions quota.
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §9 item 3`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-031 — Android Signing: Shared Keystore di GitHub Secrets
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Satu shared keystore digunakan untuk menandatangani semua APK NOS, disimpan sebagai GitHub Encrypted Secret.
+
+**Ketentuan:**
+- Satu keystore untuk semua APK NOS (semua tenant, semua role)
+- Disimpan sebagai `ANDROID_KEYSTORE_BASE64` di GitHub Encrypted Secrets (base64-encoded)
+- `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`, `ANDROID_STORE_PASSWORD` sebagai Secrets terpisah
+- Tidak di-commit ke repo; tidak disimpan di database; tidak diekspos via API
+
+**Alasan:** Distribusi APK menggunakan direct download (ADR-028, bukan Play Store) — satu shared keystore cukup untuk memastikan integritas dan autentisitas APK tanpa kompleksitas key management per-tenant.
+
+**Yang dilarang:**
+- Menyimpan keystore di database atau filesystem yang bisa diakses via web
+- Menyimpan signing key sebagai kolom di `saas_tenants` atau tabel lainnya
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §9 item 4`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-032 — Android Offline Support: CBT + Presensi
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+APK mendukung mode offline terbatas untuk CBT dan presensi.
+
+**Scope offline (write diizinkan):**
+- CBT: soal di-cache di Room DB lokal, jawaban disimpan lokal saat jaringan putus, di-sync saat online
+- Presensi: check-in gerbang dan KBM saat jaringan putus, disimpan ke antrian Room DB lokal, di-sync saat online
+
+**Bukan scope offline:**
+- Nilai rapor, keuangan, pengumuman, data master siswa — read-only cache saja, tidak ada offline write
+- Pembuatan akun, provisioning, administrasi
+
+**Implementasi Android:**
+- Room database lokal dengan tabel `cbt_offline_answers` dan `attendance_offline_queue`
+- WorkManager untuk background sync saat koneksi kembali
+- Conflict resolution: server-wins untuk CBT (jawaban dikunci setelah dikirim); last-write-wins untuk presensi
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §9 item 6`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
+### ADR-033 — Android Kiosk CBT: Best-Effort `startLockTask()`
+**Tanggal:** 2026-12-10 | **Status: APPROVED (Founder)**
+
+Kiosk mode CBT diimplementasikan menggunakan `startLockTask()` Android native tanpa MDM/Device Owner enrollment.
+
+**Ketentuan:**
+- Implementasi: `Activity.startLockTask()` dipanggil saat sesi CBT dimulai; `Activity.stopLockTask()` saat selesai
+- Tidak membutuhkan Device Owner Policy Controller atau MDM enrollment
+- Pelanggaran kiosk dicatat via `POST /api/v1/siswa/cbt/violation` (endpoint sudah ada di `Api_v1_siswa.php`)
+
+**Keterbatasan yang diketahui (bukan bug — accepted by Founder):**
+- User dengan developer options aktif atau aksesibilitas tinggi dapat bypass `startLockTask()` tanpa Device Owner
+- Pelanggaran dapat dicatat tapi tidak dapat dicegah sepenuhnya secara teknis tanpa MDM
+
+**Alasan:** Simplifikasi dari MDM/Device Owner yang memerlukan enrollment per perangkat; best-effort dinilai cukup untuk konteks sekolah dengan pengawasan fisik pengawas ujian.
+
+**Referensi:** `docs/NOS_ANDROID_WF01_AUDIT.md §9 item 10`, `docs/NOS_ANDROID_MASTER_SPEC.md`
+
+---
+
 ## CHANGELOG ADR
 
 | Tanggal | ADR | Perubahan | Oleh |
@@ -329,3 +480,4 @@ ADR-014 (NISN sintetis `TMP*` tidak boleh bocor ke ekspor resmi) diperluas ke se
 | 2026-12-09 | ADR-017 | Status `Active` → `Implemented`; tambah referensi file STEP-04/NOS-P2-06 | Kiro |
 | 2026-12-09 | ADR-020, ADR-021, ADR-022, ADR-023 | GTK schema: NSM/NUPTK validation, TMP* filter extension, sdm_pegawai_profil non-step | Kiro |
 | 2026-12-10 | ADR-024, ADR-025 | STEP-10 NOS-P3-02: Preset modul Good/Better/Best hanya update module_flags_json (tidak sentuh harga); STEP-10 NOS-P3-01: Yayasan Rollup query per unit via PDO terpisah, skip-on-error, owner-only | Kiro |
+| 2026-12-10 | ADR-026 s/d ADR-033 | WF-01 Phase 2: Android App Factory — UI (Kotlin+Compose+M3), Build Worker (GitHub Actions), Artifact Storage (Cloudflare R2), Package Identity (per-tenant), Build Trigger (manual dari cockpit), Signing (shared keystore di GitHub Secrets), Offline Support (CBT+presensi), Kiosk CBT (best-effort startLockTask) | Kiro |
