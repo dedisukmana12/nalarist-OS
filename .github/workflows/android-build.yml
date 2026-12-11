@@ -1,0 +1,118 @@
+name: Android Build
+on:
+  workflow_dispatch:
+    inputs:
+      tenant_code:
+        description: 'Tenant code (e.g. mabojongjati)'
+        required: true
+      base_url:
+        description: 'Tenant base URL (e.g. https://mabojongjati.nos.id)'
+        required: true
+      app_name_siswa:
+        description: 'App name for Siswa APK'
+        required: true
+        default: 'NOS Siswa'
+      app_name_guru:
+        description: 'App name for Guru APK'
+        required: true
+        default: 'NOS Guru'
+      app_name_orangtua:
+        description: 'App name for Orang Tua APK'
+        required: true
+        default: 'NOS Orang Tua'
+      version_name:
+        description: 'Version name (e.g. 1.0.0)'
+        required: true
+        default: '1.0.0'
+      version_code:
+        description: 'Version code (integer)'
+        required: true
+        default: '1'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Decode keystore
+        run: |
+          echo "${{secrets.ANDROID_KEYSTORE_BASE64}}" | base64 -d > android/keystore.jks
+
+      - name: Build Siswa APK
+        working-directory: android
+        run: |
+          ./gradlew :app-siswa:assembleRelease \
+            -PTENANT_CODE="${{github.event.inputs.tenant_code}}" \
+            -PBASE_URL="${{github.event.inputs.base_url}}" \
+            -PAPP_NAME_SISWA="${{github.event.inputs.app_name_siswa}}" \
+            -PVERSION_NAME="${{github.event.inputs.version_name}}" \
+            -PVERSION_CODE="${{github.event.inputs.version_code}}" \
+            -PKEYSTORE_PATH="../keystore.jks" \
+            -PKEYSTORE_PASSWORD="${{secrets.ANDROID_KEYSTORE_PASSWORD}}" \
+            -PKEY_ALIAS="${{secrets.ANDROID_KEY_ALIAS}}" \
+            -PKEY_PASSWORD="${{secrets.ANDROID_KEY_PASSWORD}}"
+
+      - name: Build Guru APK
+        working-directory: android
+        run: |
+          ./gradlew :app-guru:assembleRelease \
+            -PTENANT_CODE="${{github.event.inputs.tenant_code}}" \
+            -PBASE_URL="${{github.event.inputs.base_url}}" \
+            -PAPP_NAME_GURU="${{github.event.inputs.app_name_guru}}" \
+            -PVERSION_NAME="${{github.event.inputs.version_name}}" \
+            -PVERSION_CODE="${{github.event.inputs.version_code}}" \
+            -PKEYSTORE_PATH="../keystore.jks" \
+            -PKEYSTORE_PASSWORD="${{secrets.ANDROID_KEYSTORE_PASSWORD}}" \
+            -PKEY_ALIAS="${{secrets.ANDROID_KEY_ALIAS}}" \
+            -PKEY_PASSWORD="${{secrets.ANDROID_KEY_PASSWORD}}"
+
+      - name: Build Orang Tua APK
+        working-directory: android
+        run: |
+          ./gradlew :app-orangtua:assembleRelease \
+            -PTENANT_CODE="${{github.event.inputs.tenant_code}}" \
+            -PBASE_URL="${{github.event.inputs.base_url}}" \
+            -PAPP_NAME_ORANGTUA="${{github.event.inputs.app_name_orangtua}}" \
+            -PVERSION_NAME="${{github.event.inputs.version_name}}" \
+            -PVERSION_CODE="${{github.event.inputs.version_code}}" \
+            -PKEYSTORE_PATH="../keystore.jks" \
+            -PKEYSTORE_PASSWORD="${{secrets.ANDROID_KEYSTORE_PASSWORD}}" \
+            -PKEY_ALIAS="${{secrets.ANDROID_KEY_ALIAS}}" \
+            -PKEY_PASSWORD="${{secrets.ANDROID_KEY_PASSWORD}}"
+
+      - name: Upload to R2
+        env:
+          R2_ACCOUNT_ID: ${{secrets.R2_ACCOUNT_ID}}
+          R2_ACCESS_KEY_ID: ${{secrets.R2_ACCESS_KEY_ID}}
+          R2_SECRET_ACCESS_KEY: ${{secrets.R2_SECRET_ACCESS_KEY}}
+          R2_BUCKET_NAME: ${{secrets.R2_BUCKET_NAME}}
+          TENANT_CODE: ${{github.event.inputs.tenant_code}}
+          VERSION_NAME: ${{github.event.inputs.version_name}}
+        run: |
+          pip install boto3
+          python3 .github/scripts/upload_apk_to_r2.py
+
+      - name: Notify NOS Backend
+        env:
+          NOS_CALLBACK_URL: ${{secrets.NOS_CALLBACK_URL}}
+          NOS_CALLBACK_SECRET: ${{secrets.NOS_CALLBACK_SECRET}}
+        run: |
+          curl -X POST "$NOS_CALLBACK_URL" \
+            -H "Content-Type: application/json" \
+            -H "X-NOS-Build-Secret: $NOS_CALLBACK_SECRET" \
+            -d "{ \"tenant_code\": \"${{github.event.inputs.tenant_code}}\", \"version_name\": \"${{github.event.inputs.version_name}}\", \"status\": \"ready\" }"
+
+      - name: Cleanup keystore
+        if: always()
+        run: rm -f android/keystore.jks

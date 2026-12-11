@@ -2,8 +2,8 @@
 
 > **Dokumen ini adalah panduan implementasi lengkap untuk Android Studio.**  
 > Simpan sebagai `NOS_BACKEND_SPEC.md` di root project Android Studio Anda.  
-> **Versi:** 2.0 — Ditulis ulang berdasarkan audit WF-01 (`docs/NOS_ANDROID_WF01_AUDIT.md`) dan keputusan final Founder.  
-> **Tanggal:** 2026-12-10  
+> **Versi:** 2.1 — Diperbarui dengan Android project skeleton (WF-03) dan daftar GitHub Secrets.  
+> **Tanggal:** 2026-12-10 (diperbarui WF-03)  
 >
 > **Label status:**
 > - `[OBSERVED]` — Terverifikasi dari inspeksi kode aktual
@@ -29,7 +29,7 @@
 | **Package ID** | `id.nos.{kode_sekolah}.{role}` — per-tenant [APPROVED] |
 | **Distribusi** | Direct download via Cloudflare R2 pre-signed URL (TTL 15 menit) [APPROVED] |
 | **Build trigger** | Manual dari Owner Cockpit — tidak otomatis saat provisioning [APPROVED] |
-| **Status Android project** | Belum ada — greenfield [OBSERVED: tidak ada `android/` dir di repo NOS] |
+| **Status Android project** | Skeleton selesai (WF-03) [OBSERVED: `android/` dir tersedia di repo NOS] |
 
 ---
 
@@ -573,6 +573,28 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | AC-07 | Build pipeline menggunakan GitHub Actions + Cloudflare R2 | [BLOCKED] menunggu G-01, G-02 |
 | AC-08 | Tidak ada domain literal yang hardcoded di APK — base URL dari konfigurasi runtime | [APPROVED] |
 | AC-09 | Semua request APK mematuhi ADR-001 (tidak menerima tenant_id dari input) dan ADR-003 (tidak ada hardcode domain/harga) | [APPROVED] |
+
+---
+
+## 15. GitHub Secrets yang Dibutuhkan
+
+Secrets berikut harus dikonfigurasi di GitHub repository sebelum workflow `android-build.yml` dapat berjalan.  
+**Semua item ini berstatus `OPS/FOUNDER-GATED, belum ada`** — tidak boleh dikerjakan di sesi coding biasa.
+
+| Secret Name | Isi | Status |
+|---|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Keystore file dikodekan base64 | OPS/FOUNDER-GATED, belum ada |
+| `ANDROID_KEYSTORE_PASSWORD` | Password keystore | OPS/FOUNDER-GATED, belum ada |
+| `ANDROID_KEY_ALIAS` | Alias key di dalam keystore | OPS/FOUNDER-GATED, belum ada |
+| `ANDROID_KEY_PASSWORD` | Password key | OPS/FOUNDER-GATED, belum ada |
+| `R2_ACCOUNT_ID` | Cloudflare account ID | OPS/FOUNDER-GATED, belum ada |
+| `R2_ACCESS_KEY_ID` | Cloudflare R2 access key | OPS/FOUNDER-GATED, belum ada |
+| `R2_SECRET_ACCESS_KEY` | Cloudflare R2 secret key | OPS/FOUNDER-GATED, belum ada |
+| `R2_BUCKET_NAME` | Nama bucket R2 untuk menyimpan APK | OPS/FOUNDER-GATED, belum ada |
+| `NOS_CALLBACK_URL` | URL webhook callback ke backend NOS setelah build selesai | OPS/FOUNDER-GATED, belum ada |
+| `NOS_CALLBACK_SECRET` | Secret header `X-NOS-Build-Secret` untuk verifikasi callback | OPS/FOUNDER-GATED, belum ada |
+
+> **Catatan:** Secret `ANDROID_STORE_PASSWORD` yang ada di spec lama (§8.4) telah diganti dengan `ANDROID_KEYSTORE_PASSWORD` agar konsisten dengan nama parameter Gradle (`KEYSTORE_PASSWORD`) di `android-build.yml`.
 
 ---
 
