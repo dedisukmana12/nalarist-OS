@@ -6,11 +6,14 @@ import EkosistemPdpPanel from './EkosistemPdpPanel'
 import AddonPlugPlayPanel from './AddonPlugPlayPanel'
 import { AndroidBuildCard } from './AndroidBuildCard'
 import { Badge, Button, Card, CardHeader, Input, Select, Textarea } from '../../components/ui/ui'
+import { QrCodeView } from '../presensi/PresensiShared'
 
 type Role='owner'|'accounting'|'staff_ops'
 const ownerSelectClass='border-slate-700 bg-slate-900 text-slate-100 [color-scheme:dark] [&>option]:bg-slate-900 [&>option]:text-slate-100'
 interface Actor {id:number;role:Role;nama:string;avatar_url?:string;permissions?:Record<string,boolean>}
 interface OwnerWhatsappUser {id:number;username:string;nama:string;role:Role;whatsapp:string}
+interface OwnerRecoveryRequest {state:'pairing'|'otp_sent';qr?:string|null;challenge_token?:string}
+interface OwnerRecoveryStatus {state:'pairing'|'connecting'|'otp_sent';qr?:string|null}
 interface TenantSummary {id:number;kode_tenant:string;nama_sekolah:string;status:string;primary_domain:string|null}
 const uatChecklistItems=[
   'Akses Link Domain Sekolah, SSL HTTPS & Login Multi-Peran',
@@ -97,13 +100,17 @@ export default function SaasOwnerPage(){
   const [showPassword,setShowPassword]=useState(false)
   const [loginError,setLoginError]=useState('')
   const [forgotOpen,setForgotOpen]=useState(false)
-  const [forgotStep,setForgotStep]=useState<1|2>(1)
+  const [forgotStep,setForgotStep]=useState<'request'|'pairing'|'otp'>('request')
   const [forgotUsername,setForgotUsername]=useState('')
   const [forgotWhatsapp,setForgotWhatsapp]=useState('')
   const [forgotOtp,setForgotOtp]=useState('')
   const [forgotNewPassword,setForgotNewPassword]=useState('')
   const [forgotShowPassword,setForgotShowPassword]=useState(false)
   const [forgotNotice,setForgotNotice]=useState('')
+  const [forgotChallengeToken,setForgotChallengeToken]=useState('')
+  const [forgotQr,setForgotQr]=useState('')
+  const [forgotBridgeState,setForgotBridgeState]=useState<'connecting'|'qr_ready'|'error'>('connecting')
+  const [forgotBridgeError,setForgotBridgeError]=useState('')
   const [tab,setTab]=useState<string|null>(null)
   const [keuanganInitialSubTab,setKeuanganInitialSubTab]=useState<string>('')
   const [monitoringInitialView,setMonitoringInitialView]=useState<'active'|'churn_risk'|'expiring'|'all'>('active')
@@ -118,8 +125,34 @@ export default function SaasOwnerPage(){
   const helpdeskSummary=useQuery({queryKey:['saasowner-helpdesk',''],queryFn:async()=> (await apiFetch<{items:Record<string,unknown>[]}>('/saasowner/helpdesk')).data.items,enabled:logged&&canSeeHelpdesk})
   const partnerSummary=useQuery({queryKey:['saasowner-partners'],queryFn:async()=> (await apiFetch<{items:Partner[]}>('/saasowner/partners')).data.items,enabled:logged&&canSeePartners})
   const login=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/login',{method:'POST',body:{username,password},redirectOnUnauthorized:false}),onSuccess:(r)=>{setLoginError('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})},onError:(err)=>{setLoginError((err as Error).message)}})
-  const requestPasswordReset=useMutation({mutationFn:()=>apiFetch<{sent:boolean}>('/saasowner/forgot-password/request',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp},redirectOnUnauthorized:false}),onSuccess:r=>{setForgotStep(2);setForgotNotice(r.message)},onError:()=>setForgotNotice('')})
-  const resetPassword=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/forgot-password/reset',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp,otp:forgotOtp,new_password:forgotNewPassword},redirectOnUnauthorized:false}),onSuccess:()=>{setForgotOpen(false);setForgotStep(1);setForgotNotice('');setForgotOtp('');setForgotNewPassword('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
+  const requestPasswordReset=useMutation({mutationFn:()=>apiFetch<OwnerRecoveryRequest>('/saasowner/forgot-password/request',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp},redirectOnUnauthorized:false}),onSuccess:r=>{
+    if(r.data.state==='otp_sent'){setForgotNotice('Kode OTP terkirim ke WhatsApp Owner terdaftar.');setForgotStep('otp');return}
+    setForgotNotice(r.message)
+    if(!r.data.challenge_token){setForgotBridgeError('Sesi pemulihan tidak dapat disiapkan. Mulai ulang proses.');setForgotStep('pairing');return}
+    setForgotChallengeToken(r.data.challenge_token);setForgotQr(r.data.qr??'');setForgotBridgeState(r.data.qr?'qr_ready':'connecting');setForgotBridgeError('');setForgotStep('pairing')
+  },onError:()=>setForgotNotice('')})
+  const resetPassword=useMutation({mutationFn:()=>apiFetch<{actor:Actor}>('/saasowner/forgot-password/reset',{method:'POST',body:{username:forgotUsername,whatsapp:forgotWhatsapp,otp:forgotOtp,new_password:forgotNewPassword},redirectOnUnauthorized:false}),onSuccess:()=>{setForgotOpen(false);setForgotStep('request');setForgotNotice('');setForgotOtp('');setForgotNewPassword('');setForgotChallengeToken('');setForgotQr('');setLogged(true);qc.invalidateQueries({queryKey:['saasowner-bootstrap']})}})
+  useEffect(()=>{
+    if(!forgotOpen||forgotStep!=='pairing'||!forgotChallengeToken)return
+    let active=true
+    let timer:ReturnType<typeof window.setTimeout>|undefined
+    const poll=async()=>{
+      try{
+        const response=await apiFetch<OwnerRecoveryStatus>('/saasowner/forgot-password/status',{method:'POST',body:{challenge_token:forgotChallengeToken},redirectOnUnauthorized:false})
+        if(!active)return
+        if(response.data.state==='otp_sent'){
+          setForgotBridgeError('');setForgotNotice('Kode OTP terkirim ke WhatsApp Owner terdaftar.');setForgotStep('otp');setForgotQr('');return
+        }
+        setForgotBridgeState(response.data.state==='pairing'?(response.data.qr?'qr_ready':'connecting'):'connecting');setForgotQr(response.data.qr??'')
+        timer=window.setTimeout(()=>void poll(),2000)
+      }catch(error){
+        if(!active)return
+        setForgotBridgeState('error');setForgotBridgeError((error as Error).message)
+      }
+    }
+    void poll()
+    return()=>{active=false;if(timer)window.clearTimeout(timer)}
+  },[forgotChallengeToken,forgotOpen,forgotStep])
   useEffect(()=>{if(!logged){void apiFetch<Bootstrap>('/saasowner/bootstrap',{redirectOnUnauthorized:false}).then(()=>setLogged(true)).catch(()=>{})}},[logged])
   if(!logged){
     return <main className="min-h-screen bg-slate-950 p-4 text-slate-100">
@@ -135,13 +168,19 @@ export default function SaasOwnerPage(){
             </div>
             {(loginError||login.error)&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{loginError||(login.error as Error).message}</div>}
             <Button className="w-full" disabled={login.isPending||!username||!password} onClick={()=>login.mutate()}><LockKeyhole size={14}/> Masuk Cockpit</Button>
-            <button type="button" className="w-full text-center text-sm font-medium text-teal-300 hover:text-teal-200" onClick={()=>{setForgotUsername(username);setForgotOpen(!forgotOpen);setForgotStep(1);setForgotNotice('')}}>Lupa Password?</button>
+            <button type="button" className="w-full text-center text-sm font-medium text-teal-300 hover:text-teal-200" onClick={()=>{setForgotUsername(username);setForgotOpen(!forgotOpen);setForgotStep('request');setForgotNotice('');setForgotChallengeToken('');setForgotQr('');setForgotBridgeState('connecting');setForgotBridgeError('');setForgotOtp('');setForgotNewPassword('');requestPasswordReset.reset();resetPassword.reset()}}>Lupa Password?</button>
             {forgotOpen&&<div className="space-y-3 rounded-xl border border-slate-700 bg-slate-950 p-4">
-              <div className="font-semibold">{forgotStep===1?'Reset password via WhatsApp':'Masukkan kode OTP'}</div>
-              {forgotStep===1?<>
+              <div className="font-semibold">{forgotStep==='request'?'Pulihkan akses Owner':forgotStep==='pairing'?'Tautkan WhatsApp khusus NOS':'Masukkan kode OTP'}</div>
+              {forgotStep==='request'?<>
                 <Input value={forgotUsername} onChange={e=>setForgotUsername(e.target.value)} autoComplete="username" placeholder="Username internal"/>
                 <Input value={forgotWhatsapp} onChange={e=>setForgotWhatsapp(e.target.value)} autoComplete="tel" placeholder="Nomor WhatsApp terdaftar (62851... / 0851...)"/>
-                <Button className="w-full" disabled={requestPasswordReset.isPending||!forgotUsername.trim()||!forgotWhatsapp.trim()} onClick={()=>{setForgotNotice('');requestPasswordReset.mutate()}}>{requestPasswordReset.isPending?'Mengirim kode…':'Kirim Kode OTP WhatsApp'}</Button>
+                <Button className="w-full" disabled={requestPasswordReset.isPending||!forgotUsername.trim()||!forgotWhatsapp.trim()} onClick={()=>{setForgotNotice('');requestPasswordReset.mutate()}}>{requestPasswordReset.isPending?'Memeriksa kanal WhatsApp…':'Lanjutkan pemulihan'}</Button>
+              </>:forgotStep==='pairing'?<>
+                <p className="text-sm text-slate-300">Gunakan WhatsApp khusus platform NOS untuk memindai QR ini. Jangan bagikan QR kepada orang lain. Setelah perangkat terhubung, OTP akan dikirim ke nomor WhatsApp Owner yang terdaftar.</p>
+                {forgotQr?<div className="flex justify-center rounded-lg bg-white p-3"><QrCodeView text={forgotQr} size={240} ariaLabel="QR penautan WhatsApp khusus NOS"/></div>:<div role="status" aria-live="polite" className="rounded-lg bg-slate-900 p-4 text-center text-sm text-slate-300">{forgotBridgeState==='connecting'?'Menyiapkan koneksi WhatsApp dan QR…':'Menunggu koneksi WhatsApp…'}</div>}
+                {forgotBridgeError&&<div role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{forgotBridgeError}</div>}
+                <p aria-live="polite" className="text-xs text-slate-400">{forgotBridgeState==='connecting'?'Status: sedang menghubungkan perangkat.':forgotBridgeState==='qr_ready'?'Status: QR siap dipindai.':'Status: koneksi belum tersedia.'}</p>
+                <button type="button" className="min-h-11 w-full text-center text-sm text-slate-300 hover:text-white" onClick={()=>{setForgotStep('request');setForgotChallengeToken('');setForgotQr('');setForgotBridgeState('connecting');setForgotBridgeError('');setForgotNotice('')}}>Mulai ulang proses</button>
               </>:<>
                 <p className="text-xs text-slate-400">{forgotNotice||'Masukkan kode 6 digit yang dikirim ke WhatsApp terdaftar.'}</p>
                 <Input value={forgotOtp} onChange={e=>setForgotOtp(e.target.value.replace(/\D/g,'').slice(0,6))} inputMode="numeric" autoComplete="one-time-code" placeholder="Kode OTP 6 digit"/>
@@ -150,7 +189,7 @@ export default function SaasOwnerPage(){
                   <button type="button" onClick={()=>setForgotShowPassword(!forgotShowPassword)} aria-label={forgotShowPassword?'Sembunyikan password baru':'Tampilkan password baru'} className="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 hover:text-slate-200"><span className="sr-only">{forgotShowPassword?'Sembunyikan password baru':'Tampilkan password baru'}</span>{forgotShowPassword?<EyeOff size={16}/>:<Eye size={16}/>}</button>
                 </div>
                 <Button className="w-full" disabled={resetPassword.isPending||forgotOtp.length!==6||forgotNewPassword.length<8} onClick={()=>resetPassword.mutate()}>{resetPassword.isPending?'Mereset password…':'Reset Password & Masuk'}</Button>
-                <button type="button" className="w-full text-center text-xs text-slate-400 hover:text-slate-200" onClick={()=>{setForgotStep(1);setForgotNotice('');setForgotOtp('')}}>Kirim ulang / ubah nomor</button>
+                <button type="button" className="min-h-11 w-full text-center text-xs text-slate-400 hover:text-slate-200" onClick={()=>{setForgotStep('request');setForgotNotice('');setForgotOtp('');setForgotChallengeToken('');setForgotQr('');setForgotBridgeState('connecting');setForgotBridgeError('');requestPasswordReset.reset();resetPassword.reset()}}>Kirim ulang / ubah nomor</button>
               </>}
               {(requestPasswordReset.error||resetPassword.error)&&<div className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-300">{((resetPassword.error||requestPasswordReset.error) as Error).message}</div>}
             </div>}
