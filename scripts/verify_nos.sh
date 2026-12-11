@@ -70,6 +70,7 @@ SUITES=(
   "tests/test_android_wf06_tenant_config.php"
   "tests/test_android_wf07_build_worker.php"
   "tests/test_android_wf08_storage.php"
+  "tests/test_android_wf11_gaps.php"
   "tests/test_test_db_helper_safety.php"
 )
 TOTAL_PASSED=0

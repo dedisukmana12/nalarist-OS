@@ -3,6 +3,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
 
 require_once __DIR__ . '/../libraries/Tenant_migration_runner.php';
 require_once __DIR__ . '/../libraries/Api_v1_controller_trait.php';
+require_once __DIR__ . '/../libraries/Public_exception.php';
 require_once __DIR__ . '/../libraries/Saas_backoffice_service.php';
 require_once __DIR__ . '/../libraries/Saas_accounting_service.php';
 require_once __DIR__ . '/../libraries/Saas_legal_doc_service.php';
@@ -843,8 +844,8 @@ class Api_v1_saasowner extends CI_Controller
 
             // Trigger GitHub Actions
             $ghPat   = (string)getenv('NOS_GH_PAT_ANDROID_BUILD');
-            $ghOwner = (string)getenv('NOS_GH_OWNER');
-            $ghRepo  = (string)getenv('NOS_GH_REPO');
+            $ghOwner = (string)(getenv('NOS_GH_OWNER') ?: getenv('GITHUB_REPO_OWNER'));
+            $ghRepo  = (string)(getenv('NOS_GH_REPO')  ?: getenv('GITHUB_REPO_NAME'));
 
             if ($ghPat !== '' && $ghOwner !== '' && $ghRepo !== '') {
                 $apiUrl  = "https://api.github.com/repos/{$ghOwner}/{$ghRepo}/actions/workflows/android-build.yml/dispatches";
@@ -982,6 +983,56 @@ class Api_v1_saasowner extends CI_Controller
     }
 
     /**
+     * GET /api/v1/saasowner/tenants/{kode_tenant}/android-build/download?role=siswa|guru|orangtua
+     * Owner-only. Generate a fresh pre-signed download URL for the specified APK role.
+     */
+    public function androidBuildDownload(string $kodeTenant = ''): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->respond(function () use ($actor, $kodeTenant) {
+            $role = (string)$this->input->get('role');
+            $validRoles = ['siswa', 'guru', 'orangtua'];
+            if (!in_array($role, $validRoles, true)) {
+                $this->sendError(422, 'INVALID_ROLE', 'Role tidak valid. Gunakan: siswa, guru, atau orangtua.');
+                return;
+            }
+
+            $urlColumn = 'android_apk_url_' . $role;
+            $tenantRow = $this->saas_backoffice->getMasterDb()
+                ->select("android_build_status, {$urlColumn}")
+                ->get_where('saas_tenants', ['kode_tenant' => $kodeTenant])
+                ->row();
+
+            if (!$tenantRow) {
+                $this->sendError(404, 'TENANT_NOT_FOUND', "Tenant '{$kodeTenant}' tidak ditemukan.");
+                return;
+            }
+
+            $buildStatus = (string)($tenantRow->android_build_status ?? 'none');
+            if ($buildStatus !== 'ready') {
+                $this->sendError(409, 'BUILD_NOT_READY', 'Build belum selesai.');
+                return;
+            }
+
+            $urlKey = (string)($tenantRow->$urlColumn ?? '');
+            if ($urlKey === '') {
+                $this->sendError(404, 'URL_NOT_FOUND', 'URL APK untuk role ini belum tersedia.');
+                return;
+            }
+
+            $ttl = 900; // 15 minutes
+            $r2Service = new R2_storage_service();
+            if ($r2Service->isConfigured() && $r2Service->validateObjectKey($urlKey)) {
+                $url = $r2Service->generatePresignedUrl($urlKey, $ttl);
+            } else {
+                $url = $urlKey;
+            }
+
+            return ['url' => $url, 'expires_at' => time() + $ttl];
+        }, 'URL unduhan APK dimuat.');
+    }
+
+    /**
      * POST /api/v1/saasowner/tenants/{kode}/android-build/retry
      * Owner-only. Reset a failed build back to 'none' and re-trigger GitHub Actions.
      */
@@ -1034,8 +1085,8 @@ class Api_v1_saasowner extends CI_Controller
 
         // 4. Trigger GitHub Actions (same pattern as triggerAndroidBuild)
         $ghPat   = (string)getenv('NOS_GH_PAT_ANDROID_BUILD');
-        $ghOwner = (string)getenv('NOS_GH_OWNER');
-        $ghRepo  = (string)getenv('NOS_GH_REPO');
+        $ghOwner = (string)(getenv('NOS_GH_OWNER') ?: getenv('GITHUB_REPO_OWNER'));
+        $ghRepo  = (string)(getenv('NOS_GH_REPO')  ?: getenv('GITHUB_REPO_NAME'));
 
         if ($ghPat !== '' && $ghOwner !== '' && $ghRepo !== '') {
             $dispatchUrl = "https://api.github.com/repos/{$ghOwner}/{$ghRepo}/actions/workflows/android-build.yml/dispatches";

@@ -58,7 +58,7 @@ export function AndroidBuildCard({ kode }: { kode: string }) {
   const statusQuery = useQuery({
     queryKey,
     queryFn: async () =>
-      (await apiFetch<BuildState>(`/saasowner/tenants/${kode}/android-build`)).data,
+      (await apiFetch<BuildState>(`/saasowner/tenants/${kode}/android-build/status`)).data,
     staleTime: 0,
   })
 

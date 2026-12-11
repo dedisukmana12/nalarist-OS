@@ -254,6 +254,7 @@ $route['api/v1/presensi/kbm/radar'] = 'Api_v1_presensi/radarKbm';
 // Modern SaaS Owner Backoffice — separate 3-role internal session
 $route['api/v1/saasowner/login'] = 'api_v1_saasowner/login';
 $route['api/v1/saasowner/forgot-password/request'] = 'api_v1_saasowner/forgotPasswordRequest';
+$route['api/v1/saasowner/forgot-password/status'] = 'api_v1_saasowner/forgotPasswordStatus';
 $route['api/v1/saasowner/forgot-password/reset'] = 'api_v1_saasowner/forgotPasswordReset';
 $route['api/v1/saasowner/bootstrap'] = 'api_v1_saasowner/bootstrap';
 $route['api/v1/saasowner/audit-logs'] = 'api_v1_saasowner/auditLogs';
@@ -1084,6 +1085,7 @@ $route['api/v1/rapor/export/rdm'] = 'api_v1_rapor_cetak/exportRdm';
 // WF-06: Android App Factory — Tenant Branding & Package Generation
 $route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';
 $route['api/v1/saasowner/tenants/(:any)/android-build/retry'] = 'Api_v1_saasowner/retryAndroidBuild/$1';
+$route['api/v1/saasowner/tenants/(:any)/android-build/download'] = 'Api_v1_saasowner/androidBuildDownload/$1';
 $route['api/v1/saasowner/tenants/(:any)/android-build'] = 'Api_v1_saasowner/triggerAndroidBuild/$1';
 $route['api/v1/public/android/build-callback'] = 'Api_v1_public/androidBuildCallback';
 
