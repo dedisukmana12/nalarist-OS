@@ -140,7 +140,13 @@ Jalankan `bash scripts/verify_nos.sh` sampai EXIT 0, lalu perbarui docs/EXECUTIO
 
 | Step | Status | Prasyarat |
 |---|---|---|
-| **WF-03** (Backend: build trigger, status polling, download URL) | PROPOSED | WF-02-S1 selesai ✅ |
-| **WF-04** (Frontend: Owner Cockpit — Android build trigger UI) | PROPOSED | WF-03 |
+| **WF-03** (Android Skeleton + CI Pipeline) | ✅ **DONE** | WF-02-S1 |
+| **WF-04** (Mobile API Contract — FCM, Bearer auth, guru jadwal, radar KBM) | ✅ **DONE** | WF-03 |
+| **WF-05** (Android UI Screens — login, dashboard per role) | PROPOSED | WF-04 |
+| **WF-06** (Tenant Branding & Package Generation) | PROPOSED | WF-05 |
+| **WF-07** (Build Worker & Job Orchestration) | PROPOSED | WF-06 |
+| **WF-08** (Signing & Artifact Storage) | ⏸ OPS-GATED (keystore belum dibuat) | WF-07 |
+| **WF-09** (Owner Cockpit Integration) | PROPOSED | WF-08 |
+| **WF-10** (End-to-End Verification) | PROPOSED | WF-09 |
 | **WF-05** (Android project setup: Kotlin + Compose + Material 3) | PROPOSED | WF-02-S1 selesai ✅ |
 | **WF-06** (CI: GitHub Actions `android-build.yml`) | BLOCKED (OPS/FOUNDER-GATED) | R2 creds + GitHub PAT |
