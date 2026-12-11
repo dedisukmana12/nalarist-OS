@@ -537,7 +537,7 @@ APK: activity.stopLockTask()  ← perangkat keluar kiosk mode
 | **WF-04** | Backend: `POST /api/v1/auth/login` + `/refresh` + `/logout` di `Api_v1_auth.php` baru; FCM register dengan Bearer token | WF-02 | ✅ **DONE** (2026-12-10) |
 | **WF-05** | Backend: build trigger, status polling, download URL di `Api_v1_saasowner.php`; endpoint presensi/jadwal guru modern | WF-02, WF-04 | ✅ **DONE** (Android UI Screens: Splash, Login, Error, Dashboard/Attendance/Schedule Siswa, Dashboard/RadarKBM/ScanGerbang Guru, Dashboard/Finance/Izin OrangTua; NavHosts; Room DB Foundation; UiState; AuthGuard; unit tests) |
 | **WF-06** | Infrastructure: GitHub Actions `android-build.yml` + Cloudflare R2 integration | WF-02, R2 creds, GitHub PAT | ✅ **DONE** (2026-12-10) |
-| **WF-07** | Build Worker & Job Orchestration: state machine, retry endpoint, CI validation | WF-06 | ✅ **IN_PROGRESS** (2026-12-11) |
+| **WF-07** | Build Worker & Job Orchestration: state machine, retry endpoint, CI validation | WF-06 | ✅ **DONE** (2026-12-11) |
 | **WF-08** | Android: fitur APK Siswa (dashboard, jadwal, CBT + kiosk + offline) | WF-07 | PROPOSED |
 | **WF-09** | Android: fitur APK Guru (scanner gerbang, check-in KBM, radar, jadwal) | WF-07 | PROPOSED |
 | **WF-10** | Android: fitur APK Orang Tua (presensi, nilai, keuangan, izin) | WF-07 | PROPOSED |
