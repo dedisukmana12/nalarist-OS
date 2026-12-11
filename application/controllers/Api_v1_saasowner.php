@@ -1006,16 +1006,17 @@ class Api_v1_saasowner extends CI_Controller
             return;
         }
 
-        // 2. Load job service and reset status (only if 'failed')
+        // 2. Load job service and verify current status is 'failed' before touching DB
         $jobService = new Android_build_job_service();
         try {
-            $jobService->resetForRetry($kode);
+            $currentStatus = $jobService->getBuildStatus($kode);
         } catch (RuntimeException $e) {
-            if ($e->getMessage() === 'BUILD_NOT_FAILED') {
-                $this->sendError(422, 'BUILD_NOT_FAILED', 'Build hanya bisa di-retry jika status adalah failed.');
-                return;
-            }
-            throw $e;
+            $this->sendError(422, 'TENANT_NOT_FOUND', 'Tenant tidak ditemukan: ' . $kode);
+            return;
+        }
+        if ($currentStatus['status'] !== 'failed') {
+            $this->sendError(422, 'BUILD_NOT_FAILED', 'Build hanya bisa di-retry jika status adalah failed.');
+            return;
         }
 
         // 3. Load tenant config and get build parameters
