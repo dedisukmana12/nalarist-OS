@@ -260,6 +260,8 @@ class Messenger_service
      */
     public function markRead(int $roomId, int $memberId, string $memberType): bool
     {
+        $this->assertMembership($roomId, $memberId, $memberType);
+
         $this->db->query(
             'UPDATE nos_messages
              SET read_at = NOW()
