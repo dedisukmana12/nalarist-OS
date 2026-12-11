@@ -11,7 +11,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  * and is NOT registered in Tenant_migration_runner (which only handles per-tenant DBs).
  *
  * Columns added to saas_tenants:
- *   android_build_status        ENUM('none','pending','building','ready','failed')
+ *   android_build_status        ENUM('none','pending','building','ready','failed','artifact_deleted')
  *   android_build_requested_at  DATETIME NULL
  *   android_build_completed_at  DATETIME NULL
  *   android_apk_url_siswa       TEXT NULL
@@ -19,6 +19,9 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *   android_apk_url_orangtua    TEXT NULL
  *   android_build_version       VARCHAR(20) NULL
  *   android_build_error         TEXT NULL
+ *   apk_sha256_siswa            VARCHAR(64) NULL
+ *   apk_sha256_guru             VARCHAR(64) NULL
+ *   apk_sha256_orangtua         VARCHAR(64) NULL
  */
 class Android_build_schema
 {
@@ -44,7 +47,7 @@ class Android_build_schema
         $actions = [];
 
         $columnsToAdd = [
-            'android_build_status'       => "`android_build_status` ENUM('none','pending','building','ready','failed') NOT NULL DEFAULT 'none' COMMENT 'Status build APK Android'",
+            'android_build_status'       => "`android_build_status` ENUM('none','pending','building','ready','failed','artifact_deleted') NOT NULL DEFAULT 'none' COMMENT 'Status build APK Android'",
             'android_build_requested_at' => '`android_build_requested_at` DATETIME NULL COMMENT \'Waktu permintaan build APK\'',
             'android_build_completed_at' => '`android_build_completed_at` DATETIME NULL COMMENT \'Waktu build APK selesai\'',
             'android_apk_url_siswa'      => '`android_apk_url_siswa` TEXT NULL COMMENT \'Path R2 APK Siswa\'',
@@ -52,6 +55,9 @@ class Android_build_schema
             'android_apk_url_orangtua'   => '`android_apk_url_orangtua` TEXT NULL COMMENT \'Path R2 APK Orang Tua\'',
             'android_build_version'      => '`android_build_version` VARCHAR(20) NULL COMMENT \'Versi build APK terakhir\'',
             'android_build_error'        => '`android_build_error` TEXT NULL COMMENT \'Pesan error build terakhir jika gagal\'',
+            'apk_sha256_siswa'           => '`apk_sha256_siswa` VARCHAR(64) NULL COMMENT \'SHA-256 checksum APK Siswa\'',
+            'apk_sha256_guru'            => '`apk_sha256_guru` VARCHAR(64) NULL COMMENT \'SHA-256 checksum APK Guru\'',
+            'apk_sha256_orangtua'        => '`apk_sha256_orangtua` VARCHAR(64) NULL COMMENT \'SHA-256 checksum APK Orang Tua\'',
         ];
 
         foreach ($columnsToAdd as $col => $ddl) {

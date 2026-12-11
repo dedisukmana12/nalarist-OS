@@ -2,8 +2,8 @@
 
 > **Dokumen ini adalah panduan implementasi lengkap untuk Android Studio.**  
 > Simpan sebagai `NOS_BACKEND_SPEC.md` di root project Android Studio Anda.  
-> **Versi:** 2.1 — Diperbarui dengan Android project skeleton (WF-03) dan daftar GitHub Secrets.  
-> **Tanggal:** 2026-12-10 (diperbarui WF-03)  
+> **Versi:** 2.2 — Diperbarui dengan WF-08 (R2 pre-signed URL service, SHA-256 checksums, artifact retention).  
+> **Tanggal:** 2026-12-11 (diperbarui WF-08)  
 >
 > **Label status:**
 > - `[OBSERVED]` — Terverifikasi dari inspeksi kode aktual
@@ -29,7 +29,7 @@
 | **Package ID** | `id.nos.{kode_sekolah}.{role}` — per-tenant [APPROVED] |
 | **Distribusi** | Direct download via Cloudflare R2 pre-signed URL (TTL 15 menit) [APPROVED] |
 | **Build trigger** | Manual dari Owner Cockpit — tidak otomatis saat provisioning [APPROVED] |
-| **Status Android project** | UI Screens selesai (WF-05) [OBSERVED: `android/` dir tersedia di repo NOS] |
+| **Status Android project** | UI Screens selesai (WF-05), WF-08 storage & security selesai [OBSERVED: `android/` dir tersedia di repo NOS] |
 
 ---
 

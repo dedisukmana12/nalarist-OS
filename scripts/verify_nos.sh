@@ -65,9 +65,11 @@ SUITES=(
   "tests/test_step08_exception_handler_trait.php"
   "tests/test_saas_module_presets.php"
   "tests/test_saas_yayasan_rollup.php"
+  "tests/test_owner_recovery_bridge.php"
   "tests/test_android_wf02_backend.php"
   "tests/test_android_wf06_tenant_config.php"
   "tests/test_android_wf07_build_worker.php"
+  "tests/test_android_wf08_storage.php"
   "tests/test_test_db_helper_safety.php"
 )
 TOTAL_PASSED=0

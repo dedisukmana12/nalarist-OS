@@ -467,6 +467,11 @@ class Api_v1_public extends CI_Controller
         $apkUrls      = is_array($in['apk_urls'] ?? null) ? $in['apk_urls'] : [];
         $errorMessage = isset($in['error_message']) ? (string)$in['error_message'] : null;
 
+        // Extract SHA-256 checksums (optional fields)
+        $sha256Siswa    = isset($in['apk_sha256_siswa'])    ? trim((string)$in['apk_sha256_siswa'])    : null;
+        $sha256Guru     = isset($in['apk_sha256_guru'])     ? trim((string)$in['apk_sha256_guru'])     : null;
+        $sha256Orangtua = isset($in['apk_sha256_orangtua']) ? trim((string)$in['apk_sha256_orangtua']) : null;
+
         if (!in_array($status, ['ready', 'failed'], true)) {
             $this->sendError(400, 'INVALID_STATUS', "Status tidak valid: '{$status}'. Harus 'ready' atau 'failed'.");
             return;
@@ -493,6 +498,17 @@ class Api_v1_public extends CI_Controller
                 if (!empty($apkUrls['orangtua'])) $updateData['android_apk_url_orangtua'] = (string)$apkUrls['orangtua'];
             } elseif ($status === 'failed' && $errorMessage !== null) {
                 $updateData['android_build_error'] = mb_substr($errorMessage, 0, 65535);
+            }
+
+            // Store SHA-256 checksums when provided; validate format (64 lowercase hex chars)
+            foreach (['siswa' => $sha256Siswa, 'guru' => $sha256Guru, 'orangtua' => $sha256Orangtua] as $role => $sha256) {
+                if ($sha256 !== null) {
+                    if (!preg_match('/^[0-9a-f]{64}$/', $sha256)) {
+                        $this->sendError(400, 'INVALID_SHA256', "SHA-256 tidak valid untuk role {$role}: harus 64 karakter hex lowercase.");
+                        return;
+                    }
+                    $updateData["apk_sha256_{$role}"] = $sha256;
+                }
             }
 
             $masterDb->where('kode_tenant', $tenantCode)->update('saas_tenants', $updateData);

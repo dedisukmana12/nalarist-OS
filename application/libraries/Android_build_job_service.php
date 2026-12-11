@@ -8,7 +8,7 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  *   NONE → pending → building → ready / failed → (resetForRetry → none)
  *
  * Column names used (added by Android_build_schema via Saas_backoffice_service::ensureMasterSchema()):
- *   android_build_status        ENUM('none','pending','building','ready','failed')
+ *   android_build_status        ENUM('none','pending','building','ready','failed','artifact_deleted')
  *   android_apk_url_siswa       TEXT NULL
  *   android_apk_url_guru        TEXT NULL
  *   android_apk_url_orangtua    TEXT NULL
@@ -199,5 +199,72 @@ class Android_build_job_service
         }
 
         return in_array((string)$row['android_build_status'], ['pending', 'building'], true);
+    }
+
+    // -------------------------------------------------------------------------
+    // Artifact Retention Policy
+    // -------------------------------------------------------------------------
+
+    /**
+     * List all builds older than $retentionDays with status 'ready'.
+     *
+     * This method is used for R2 storage cleanup planning — it does NOT delete
+     * any artifacts. Call markArtifactDeleted() after the R2 object has been
+     * removed externally.
+     *
+     * @param int $retentionDays Number of days to retain artifacts (default 90).
+     * @return array<int,array{kode_tenant:string,version_name:string,created_at:string}>
+     *         Each element has at minimum: kode_tenant, version_name, created_at.
+     */
+    public function listExpiredBuilds(int $retentionDays = 90): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT kode_tenant,
+                    android_build_version  AS version_name,
+                    android_build_completed_at AS created_at
+             FROM saas_tenants
+             WHERE android_build_status = 'ready'
+               AND android_build_completed_at < DATE_SUB(NOW(), INTERVAL :days DAY)"
+        );
+        $stmt->execute([':days' => (int)$retentionDays]);
+
+        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        if (!is_array($rows)) {
+            return [];
+        }
+
+        // Normalise: ensure required keys are always present as strings
+        $result = [];
+        foreach ($rows as $row) {
+            $result[] = [
+                'kode_tenant'  => (string)($row['kode_tenant']  ?? ''),
+                'version_name' => (string)($row['version_name'] ?? ''),
+                'created_at'   => (string)($row['created_at']   ?? ''),
+            ];
+        }
+        return $result;
+    }
+
+    /**
+     * Mark a tenant's APK artifact as deleted by setting apk_status to 'artifact_deleted'.
+     *
+     * Call this after the corresponding R2 object has been successfully removed.
+     * No-op if the tenant/version does not exist in the table.
+     *
+     * @param string $kodeTenant  Tenant code.
+     * @param string $versionName Version string (matched against android_build_version).
+     */
+    public function markArtifactDeleted(string $kodeTenant, string $versionName): void
+    {
+        $stmt = $this->pdo->prepare(
+            "UPDATE saas_tenants
+             SET android_build_status = 'artifact_deleted'
+             WHERE kode_tenant            = :kode
+               AND android_build_version  = :version"
+        );
+        $stmt->execute([
+            ':kode'    => $kodeTenant,
+            ':version' => $versionName,
+        ]);
     }
 }

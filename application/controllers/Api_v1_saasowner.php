@@ -11,6 +11,7 @@ require_once __DIR__ . '/../libraries/Legacy_garuda_migrator_service.php';
 require_once __DIR__ . '/../libraries/Fcm_push_service.php';
 require_once __DIR__ . '/../libraries/Maintenance_automation_service.php';
 require_once __DIR__ . '/../libraries/Android_build_job_service.php';
+require_once __DIR__ . '/../libraries/R2_storage_service.php';
 
 class Api_v1_saasowner extends CI_Controller
 {
@@ -38,7 +39,7 @@ class Api_v1_saasowner extends CI_Controller
     protected function authorizeEndpointRole(): void
     {
         $method=(string)$this->router->fetch_method();
-        if(in_array($method,['login','forgotPasswordRequest','forgotPasswordReset'],true))return;
+        if(in_array($method,['login','forgotPasswordRequest','forgotPasswordStatus','forgotPasswordReset'],true))return;
 
         $roles=[
             'bootstrap'=>['owner','accounting','staff_ops'],
@@ -287,8 +288,45 @@ class Api_v1_saasowner extends CI_Controller
     {
         $this->requirePost();$in=$this->getJsonInput();
         $this->respondPasswordReset(function()use($in){
-            return$this->saas_backoffice->requestOwnerPasswordReset((string)($in['username']??''),(string)($in['whatsapp']??''),(string)$this->input->ip_address());
-        },'Jika data akun cocok, kode OTP telah dikirim ke WhatsApp terdaftar.',201);
+            $result=$this->saas_backoffice->requestOwnerPasswordReset((string)($in['username']??''),(string)($in['whatsapp']??''),(string)$this->input->ip_address());
+            if(($result['state']??'')==='pairing'){
+                $challengeToken=bin2hex(random_bytes(32));
+                $this->session->sess_regenerate(true);
+                $this->session->set_userdata([
+                    'saas_owner_reset_challenge_hash'=>hash('sha256',$challengeToken),
+                    'saas_owner_reset_owner_id'=>(int)$result['owner_user_id'],
+                    'saas_owner_reset_expires_at'=>time()+300,
+                    'saas_owner_reset_otp_sent'=>false,
+                ]);
+                unset($result['owner_user_id']);
+                $result['challenge_token']=$challengeToken;
+            }
+            return$result;
+        },'Ikuti langkah pada layar untuk menautkan WhatsApp khusus NOS.',201);
+    }
+
+    public function forgotPasswordStatus()
+    {
+        $this->requirePost();$in=$this->getJsonInput();
+        $this->respondPasswordReset(function()use($in){
+            $challengeToken=(string)($in['challenge_token']??'');
+            $storedHash=(string)$this->session->userdata('saas_owner_reset_challenge_hash');
+            $expiresAt=(int)$this->session->userdata('saas_owner_reset_expires_at');
+            $ownerUserId=(int)$this->session->userdata('saas_owner_reset_owner_id');
+            if($challengeToken===''||$storedHash===''||$ownerUserId<1||!hash_equals($storedHash,hash('sha256',$challengeToken))){
+                throw new Public_exception('Sesi pemulihan tidak valid. Mulai ulang proses.',401,'OWNER_RECOVERY_CHALLENGE_INVALID');
+            }
+            if($expiresAt<time()){
+                $this->session->unset_userdata(['saas_owner_reset_challenge_hash','saas_owner_reset_owner_id','saas_owner_reset_expires_at','saas_owner_reset_otp_sent']);
+                throw new Public_exception('Waktu pemulihan habis. Mulai ulang proses.',410,'OWNER_RECOVERY_CHALLENGE_EXPIRED');
+            }
+            if($this->session->userdata('saas_owner_reset_otp_sent')){
+                return['state'=>'otp_sent'];
+            }
+            $result=$this->saas_backoffice->pollOwnerPasswordResetBridge($ownerUserId);
+            if(($result['state']??'')==='otp_sent')$this->session->set_userdata('saas_owner_reset_otp_sent',true);
+            return$result;
+        },'Status pemulihan diperbarui.');
     }
 
     public function forgotPasswordReset()
@@ -875,14 +913,19 @@ class Api_v1_saasowner extends CI_Controller
 
     /**
      * GET /api/v1/saasowner/tenants/{kode_tenant}/android-build/status
-     * Owner-only. Fetch current build status and optionally pre-signed R2 download URLs.
+     * Owner-only. Fetch current build status and fresh pre-signed R2 download URLs.
+     *
+     * When status is 'ready':
+     *   - If R2_storage_service::isConfigured() → generate fresh pre-signed URLs (TTL 15 min)
+     *   - Otherwise → fall back to static URLs stored in DB
+     * Response always includes download_expires_at (Unix timestamp 15 minutes from now).
      */
     public function androidBuildStatus(string $kodeTenant = ''): void
     {
         $actor = $this->requireBackofficeRole(['owner']);
         $this->respond(function () use ($actor, $kodeTenant) {
             $tenantRow = $this->saas_backoffice->getMasterDb()
-                ->select('android_build_status, android_apk_url_siswa, android_apk_url_guru, android_apk_url_orangtua')
+                ->select('android_build_status, android_build_version, android_apk_url_siswa, android_apk_url_guru, android_apk_url_orangtua')
                 ->get_where('saas_tenants', ['kode_tenant' => $kodeTenant])
                 ->row();
 
@@ -891,26 +934,33 @@ class Api_v1_saasowner extends CI_Controller
                 return;
             }
 
-            $buildStatus = (string)($tenantRow->android_build_status ?? 'none');
+            $buildStatus  = (string)($tenantRow->android_build_status   ?? 'none');
+            $versionName  = (string)($tenantRow->android_build_version   ?? '');
             $downloadUrls = null;
+            $downloadExpiresAt = null;
 
             if ($buildStatus === 'ready') {
+                $ttl = 900; // 15 minutes
+                $downloadExpiresAt = time() + $ttl;
+
                 $urlSiswa    = (string)($tenantRow->android_apk_url_siswa    ?? '');
                 $urlGuru     = (string)($tenantRow->android_apk_url_guru     ?? '');
                 $urlOrangtua = (string)($tenantRow->android_apk_url_orangtua ?? '');
 
-                $r2Endpoint  = (string)getenv('NOS_R2_ENDPOINT');
-                $r2AccessKey = (string)getenv('NOS_R2_ACCESS_KEY_ID');
-                $r2Secret    = (string)getenv('NOS_R2_SECRET_ACCESS_KEY');
-                $r2Bucket    = (string)getenv('NOS_R2_BUCKET_NAME');
+                $r2Service = new R2_storage_service();
 
-                if ($r2Endpoint !== '' && $r2AccessKey !== '' && $r2Secret !== '' && $r2Bucket !== '') {
+                if ($r2Service->isConfigured()) {
+                    // Generate fresh pre-signed URLs via R2_storage_service
                     $downloadUrls = [
-                        'siswa'    => $urlSiswa    !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlSiswa, 900)    : null,
-                        'guru'     => $urlGuru     !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlGuru, 900)     : null,
-                        'orangtua' => $urlOrangtua !== '' ? $this->generateR2PresignedUrl($r2Endpoint, $r2AccessKey, $r2Secret, $r2Bucket, $urlOrangtua, 900) : null,
+                        'siswa'    => ($urlSiswa    !== '' && $r2Service->validateObjectKey($urlSiswa))
+                                        ? $r2Service->generatePresignedUrl($urlSiswa, $ttl)    : null,
+                        'guru'     => ($urlGuru     !== '' && $r2Service->validateObjectKey($urlGuru))
+                                        ? $r2Service->generatePresignedUrl($urlGuru, $ttl)     : null,
+                        'orangtua' => ($urlOrangtua !== '' && $r2Service->validateObjectKey($urlOrangtua))
+                                        ? $r2Service->generatePresignedUrl($urlOrangtua, $ttl) : null,
                     ];
                 } else {
+                    // Fall back to static URLs stored in DB
                     $downloadUrls = [
                         'siswa'    => $urlSiswa    !== '' ? $urlSiswa    : null,
                         'guru'     => $urlGuru     !== '' ? $urlGuru     : null,
@@ -919,76 +969,16 @@ class Api_v1_saasowner extends CI_Controller
                 }
             }
 
-            return ['status' => true, 'data' => ['build_status' => $buildStatus, 'download_urls' => $downloadUrls]];
+            return [
+                'status' => true,
+                'data'   => [
+                    'build_status'       => $buildStatus,
+                    'version_name'       => $versionName,
+                    'download_urls'      => $downloadUrls,
+                    'download_expires_at'=> $downloadExpiresAt,
+                ],
+            ];
         }, 'Status build APK Android dimuat.');
-    }
-
-    /**
-     * Generate a pre-signed AWS Signature v4 URL for a Cloudflare R2 object.
-     * TTL is in seconds.
-     */
-    private function generateR2PresignedUrl(
-        string $endpoint,
-        string $accessKey,
-        string $secret,
-        string $bucket,
-        string $objectKey,
-        int $ttl
-    ): string {
-        $objectKey = ltrim($objectKey, '/');
-        $host      = parse_url(rtrim($endpoint, '/'), PHP_URL_HOST) ?: $endpoint;
-        $region    = 'auto';
-        $service   = 's3';
-        $now       = time();
-        $date      = gmdate('Ymd', $now);
-        $datetime  = gmdate('Ymd\THis\Z', $now);
-
-        $credentialScope = "{$date}/{$region}/{$service}/aws4_request";
-        $credential      = "{$accessKey}/{$credentialScope}";
-
-        $canonicalUri     = '/' . rawurlencode($bucket) . '/' . implode('/', array_map('rawurlencode', explode('/', $objectKey)));
-        $canonicalHeaders = "host:{$host}\n";
-        $signedHeaders    = 'host';
-
-        $queryParams = [
-            'X-Amz-Algorithm'     => 'AWS4-HMAC-SHA256',
-            'X-Amz-Credential'    => $credential,
-            'X-Amz-Date'          => $datetime,
-            'X-Amz-Expires'       => (string)$ttl,
-            'X-Amz-SignedHeaders' => $signedHeaders,
-        ];
-        ksort($queryParams);
-        $canonicalQuery = http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
-
-        $canonicalRequest = implode("\n", [
-            'GET',
-            $canonicalUri,
-            $canonicalQuery,
-            $canonicalHeaders,
-            $signedHeaders,
-            'UNSIGNED-PAYLOAD',
-        ]);
-
-        $stringToSign = implode("\n", [
-            'AWS4-HMAC-SHA256',
-            $datetime,
-            $credentialScope,
-            hash('sha256', $canonicalRequest),
-        ]);
-
-        $signingKey = hash_hmac('sha256', 'aws4_request',
-            hash_hmac('sha256', $service,
-                hash_hmac('sha256', $region,
-                    hash_hmac('sha256', $date, 'AWS4' . $secret, true),
-                true),
-            true),
-        true);
-
-        $signature = hash_hmac('sha256', $stringToSign, $signingKey);
-        $queryParams['X-Amz-Signature'] = $signature;
-        ksort($queryParams);
-
-        return rtrim($endpoint, '/') . '/' . $bucket . '/' . $objectKey . '?' . http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
     }
 
     /**

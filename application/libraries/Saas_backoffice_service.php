@@ -734,45 +734,46 @@ class Saas_backoffice_service
         return$user;
     }
 
-    protected function queueOwnerPasswordResetMessage(object $user,string $otp): void
+    protected function ownerRecoveryBridge(): WhatsappGateway
     {
-        $payload=[
-            'tujuan'=>(string)$user->normalized_whatsapp,
-            'nama_penerima'=>(string)$user->nama,
-            'pesan'=>'Kode reset password SaaS Cockpit Anda: '.$otp.'. Kode berlaku 10 menit dan jangan bagikan kepada siapa pun.',
-            'jenis'=>'saas_owner_password_reset',
-            'status'=>'antri',
-            'jadwal_kirim'=>date('Y-m-d H:i:s'),
-            'priority'=>1,
-        ];
-        $insert=function($database)use($payload):bool{
-            foreach(['tujuan','pesan','status','jadwal_kirim']as$required)if(!$database->field_exists($required,'wa_outbox'))return false;
-            $fields=$database->list_fields('wa_outbox');
-            $row=array_intersect_key($payload,array_flip($fields));
-            return(bool)$database->insert('wa_outbox',$row);
-        };
-        $queue=$this->ci->db;
-        if($queue->table_exists('wa_outbox')&&$queue->field_exists('tujuan','wa_outbox')){
-            if(!$insert($queue))throw new RuntimeException('Pesan WhatsApp gagal masuk antrean.');
-            return;
+        require_once __DIR__ . '/WhatsappGateway.php';
+        return new WhatsappGateway();
+    }
+
+    protected function issueOwnerPasswordResetOtp(object $user,string $whatsapp,WhatsappGateway $bridge): void
+    {
+        $otp=(string)random_int(100000,999999);
+        $this->master->trans_begin();
+        try{
+            if(!$this->master->where('owner_user_id',(int)$user->id)->where('used_at IS NULL',null,false)->update('saas_owner_password_resets',['used_at'=>date('Y-m-d H:i:s')]))throw new RuntimeException('Kode reset lama gagal dinonaktifkan.');
+            if(!$this->master->insert('saas_owner_password_resets',[
+                'owner_user_id'=>(int)$user->id,
+                'otp_hash'=>password_hash($otp,PASSWORD_DEFAULT),
+                'attempts'=>0,
+                'expires_at'=>date('Y-m-d H:i:s',time()+600),
+            ]))throw new RuntimeException('Kode reset gagal disiapkan.');
+            $resetId=(int)$this->master->insert_id();
+            if($resetId<1||$this->master->trans_status()===false)throw new RuntimeException('Kode reset gagal disimpan.');
+            if(!$this->master->trans_commit())throw new RuntimeException('Kode reset gagal disimpan.');
+        }catch(Throwable$e){
+            $this->master->trans_rollback();
+            throw$e;
         }
 
-        $tenants=$this->master->where('status','active')->order_by('id','ASC')->get('saas_tenants')->result();
-        $host=defined('NOS_DB_HOST')?NOS_DB_HOST:'localhost';
-        $dbUser=defined('NOS_DB_USER')?NOS_DB_USER:'nos_app';
-        $dbPass=defined('NOS_DB_PASS')?NOS_DB_PASS:'';
-        foreach($tenants as$tenant){
-            $databaseName=(string)($tenant->db_name??'');
-            if(!preg_match('/^[a-zA-Z0-9_]+$/',$databaseName))continue;
-            $tenantDb=$this->ci->load->database(['dsn'=>'','hostname'=>$host,'username'=>$dbUser,'password'=>$dbPass,'database'=>$databaseName,'dbdriver'=>'mysqli','dbprefix'=>'','pconnect'=>false,'db_debug'=>false,'char_set'=>'utf8mb4','dbcollat'=>'utf8mb4_unicode_ci'],true);
-            if(!$tenantDb->table_exists('wa_outbox')||!$tenantDb->field_exists('tujuan','wa_outbox'))continue;
-            if(!$tenantDb->table_exists('wa_config'))continue;
-            $waConfig=$tenantDb->get_where('wa_config',['id'=>1])->row();
-            if(!$waConfig||(string)($waConfig->mode??'')!=='self_hosted_bridge')continue;
-            if(!$insert($tenantDb))throw new RuntimeException('Pesan WhatsApp gagal masuk antrean tenant aktif.');
-            return;
+        try{
+            $bridge->sendOwnerRecoveryOtp(
+                $whatsapp,
+                'Kode reset password SaaS Cockpit Anda: '.$otp.'. Berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun.'
+            );
+        }catch(RuntimeException$e){
+            if(!$this->master->where('id',$resetId)->update('saas_owner_password_resets',['used_at'=>date('Y-m-d H:i:s')])){
+                throw new RuntimeException('Pengiriman OTP gagal dan kode gagal dinonaktifkan.');
+            }
+            $this->audit(null,'owner_password_reset_otp_delivery_failed','saas_owner_user',(string)$user->id,'',['role'=>(string)$user->role]);
+            log_message('error','SaaS owner recovery OTP delivery failed: '.$e->getMessage());
+            throw new Public_exception('Kode OTP belum terkirim. Periksa koneksi WhatsApp khusus NOS lalu coba kembali.',503,'OWNER_RECOVERY_SEND_FAILED');
         }
-        throw new RuntimeException('Antrean WhatsApp tidak tersedia pada tenant aktif yang terhubung ke WA Bridge.');
+        $this->audit(null,'owner_password_reset_otp_sent','saas_owner_user',(string)$user->id,'',['role'=>(string)$user->role]);
     }
 
     public function requestOwnerPasswordReset(string $username,string $whatsapp,string $ip): array
@@ -783,27 +784,44 @@ class Saas_backoffice_service
         $normalized=$this->normalizeWhatsapp($whatsapp);
         if($normalized===null)throw new RuntimeException('Format nomor WhatsApp tidak valid.');
         $user=$this->findActiveOwnerByWhatsapp($username,$normalized);
-        $user->normalized_whatsapp=$normalized;
-
-        $otp=(string)random_int(100000,999999);
-        $now=date('Y-m-d H:i:s');
-        $this->master->trans_begin();
+        $bridge=$this->ownerRecoveryBridge();
         try{
-            $this->master->where('owner_user_id',(int)$user->id)->where('used_at IS NULL',null,false)->update('saas_owner_password_resets',['used_at'=>$now]);
-            if(!$this->master->insert('saas_owner_password_resets',[
-                'owner_user_id'=>(int)$user->id,
-                'otp_hash'=>password_hash($otp,PASSWORD_DEFAULT),
-                'attempts'=>0,
-                'expires_at'=>date('Y-m-d H:i:s',time()+600),
-            ]))throw new RuntimeException('Kode reset gagal disiapkan.');
-            $this->queueOwnerPasswordResetMessage($user,$otp);
-            if($this->master->trans_status()===false)throw new RuntimeException('Permintaan reset password gagal disimpan.');
-            $this->master->trans_commit();
-        }catch(Throwable$e){
-            $this->master->trans_rollback();
-            throw$e;
+            $status=$bridge->ownerRecoveryBridgeStatus();
+            if(!in_array($status['state'],['connecting','qr_ready'],true)){
+                $bridge->startOwnerRecoveryBridge();
+                $status=$bridge->ownerRecoveryBridgeStatus();
+            }
+        }catch(RuntimeException$e){
+            log_message('error','SaaS owner recovery bridge startup failed: '.$e->getMessage());
+            throw new Public_exception('Kanal WhatsApp khusus NOS belum siap. Coba lagi atau muat ulang halaman.',503,'OWNER_RECOVERY_BRIDGE_UNAVAILABLE');
         }
-        return['sent'=>true];
+        if($status['state']==='connected'){
+            $this->issueOwnerPasswordResetOtp($user,$normalized,$bridge);
+            return['state'=>'otp_sent'];
+        }
+        return['state'=>'pairing','qr'=>$status['qr']??null,'owner_user_id'=>(int)$user->id];
+    }
+
+    public function pollOwnerPasswordResetBridge(int $ownerUserId): array
+    {
+        $user=$this->master->get_where('saas_owner_users',['id'=>$ownerUserId,'active'=>1])->row();
+        if(!$user)throw new Public_exception('Akun pemulihan tidak lagi aktif. Mulai ulang proses.',401,'OWNER_RECOVERY_CHALLENGE_INVALID');
+        $whatsapp=$this->normalizeWhatsapp((string)($user->whatsapp??''));
+        if($whatsapp===null)throw new Public_exception('Nomor WhatsApp akun Owner belum terdaftar.',422,'OWNER_RECOVERY_CONTACT_MISSING');
+        $bridge=$this->ownerRecoveryBridge();
+        try{
+            $status=$bridge->ownerRecoveryBridgeStatus();
+        }catch(RuntimeException$e){
+            log_message('error','SaaS owner recovery bridge status failed: '.$e->getMessage());
+            throw new Public_exception('Status koneksi WhatsApp khusus NOS tidak tersedia.',503,'OWNER_RECOVERY_BRIDGE_UNAVAILABLE');
+        }
+        if($status['state']==='connected'){
+            $this->issueOwnerPasswordResetOtp($user,$whatsapp,$bridge);
+            return['state'=>'otp_sent'];
+        }
+        if($status['state']==='qr_ready')return['state'=>'pairing','qr'=>$status['qr']];
+        if($status['state']==='connecting')return['state'=>'connecting'];
+        throw new Public_exception('Koneksi WhatsApp belum berhasil. Mulai ulang proses pemulihan.',503,'OWNER_RECOVERY_BRIDGE_DISCONNECTED');
     }
 
     public function resetOwnerPassword(array $input): array
@@ -5906,7 +5924,7 @@ class Saas_backoffice_service
     {
         $this->ensureMasterSchemaVersionTable();
         $version = $this->master->get_where('saas_master_schema_versions', ['component' => 'backoffice'])->row();
-        if ($version && (int)$version->version >= 16) return;
+        if ($version && (int)$version->version >= 17) return;
 
         $host = defined('NOS_DB_HOST') ? NOS_DB_HOST : 'localhost';
         $user = defined('NOS_DB_USER') ? NOS_DB_USER : 'nos_app';
@@ -5921,10 +5939,10 @@ class Saas_backoffice_service
 
         Android_build_schema::applyAndroidBuildColumnsWithPdo($pdo, true);
 
-        // Bump schema version to 16
+        // Bump schema version to 17 (adds apk_sha256_* columns)
         $this->master->replace('saas_master_schema_versions', [
             'component'  => 'backoffice',
-            'version'    => 16,
+            'version'    => 17,
             'applied_at' => date('Y-m-d H:i:s'),
         ]);
     }
