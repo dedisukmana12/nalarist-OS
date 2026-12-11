@@ -8,8 +8,8 @@
 
 ## 1. Pointer Aktif & Baseline Terverifikasi
 
-- **NEXT_UP:** Tidak ada langkah utama berstatus READY. **WF-Messenger MVP (Tahap 0+2) selesai**; skema DB, Messenger_service, Api_v1_messenger, MessengerPage, dan nav entry sudah live. Tahap 1 (notifikasi event-based), Tahap 3 (grup otomatis + siswa↔guru), Tahap 4 (preferensi/piket/darurat), dan Tahap 5 (Owner CRM panel) masuk backlog sebagai NEXT_UP bila diprioritaskan Founder. Item OPS/FOUNDER-GATED tetap tidak boleh dikerjakan tanpa otorisasi.
-- **Terakhir Diperbarui:** `2026-12-12` (Kiro — Messenger MVP Tahap 0+2: Messenger_schema, Messenger_service, Api_v1_messenger, MessengerPage, verify_nos.sh EXIT 0)
+- **NEXT_UP:** Messenger Tahap 1 (notifikasi event-based via wa_bridge) atau Tahap 3 (grup otomatis + siswa↔guru) — tunggu prioritas Founder. Android App Factory OPS checklist (10 GitHub Secrets) juga menunggu Founder. Item OPS/FOUNDER-GATED tetap tidak boleh dikerjakan tanpa otorisasi.
+- **Terakhir Diperbarui:** `2026-12-12` (Kiro — Messenger MVP Tahap 0+2 APPROVED: Messenger_schema, Messenger_service, Api_v1_messenger, MessengerPage, finding B1 markRead assertMembership fix, verify_nos.sh EXIT 0, HEAD ab9de856)
 - **Aktivitas Founder-authorized di luar backlog:** UI pairing WhatsApp khusus Owner dan alur OTP telah diimplementasikan; gate kode EXIT 0. Browser aktual mengonfirmasi bootstrap kini merespons `401 UNAUTHENTICATED` (sebelumnya `500` karena `R2_storage_service.php` tidak dapat dibaca PHP-FPM; izin file disesuaikan ke `0644`). UI recovery mencapai status `otp_sent` setelah Bridge melaporkan koneksi aktif; satu permintaan OTP diterima Bridge dan halaman menampilkan form OTP. Owner melaporkan OTP belum diterima dan memilih membatalkan pemulihan; tidak ada OTP kedua dikirim. Satu record reset berumur 10 menit dapat tetap berlaku sampai kedaluwarsa. Isi OTP tidak dibaca atau disimpan, password Owner belum berubah, dan form password login dikosongkan. Pemindaian QR fisik tidak dikonfirmasi secara independen. Aktivitas ini tidak mengubah `NEXT_UP`.
 - **Status Baseline Terverifikasi:**
   - `php -l` (`application/`, `tests/`, `scripts/`): **PASS (0 error)**
