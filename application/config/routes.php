@@ -1089,6 +1089,9 @@ $route['api/v1/messenger/rooms/(:num)/messages'] = 'api_v1_messenger/roomMessage
 $route['api/v1/messenger/rooms/(:num)/read'] = 'api_v1_messenger/readRoom/$1';
 $route['api/v1/messenger/sync-rooms']['post'] = 'api_v1_messenger/syncRooms';
 $route['api/v1/messenger/archive-year']['post'] = 'api_v1_messenger/archiveYear';
+// Messenger API — Tahap 4: Preferensi Individual
+$route['api/v1/messenger/preferences']['GET'] = 'Api_v1_messenger/getPreferences';
+$route['api/v1/messenger/preferences']['POST'] = 'Api_v1_messenger/savePreferences';
 
 // WF-06: Android App Factory — Tenant Branding & Package Generation
 $route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';

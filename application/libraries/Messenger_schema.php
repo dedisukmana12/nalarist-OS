@@ -164,6 +164,46 @@ class Messenger_schema
     }
 
     /**
+     * Step 20261214_messenger_preferences:
+     * Creates nos_messenger_preferences — per-user notification preferences.
+     * Idempotent: uses CREATE TABLE IF NOT EXISTS.
+     */
+    public static function applyMessengerPreferencesWithPdo(PDO $pdo, bool $apply): array
+    {
+        $actions = [];
+
+        if (self::tableExists($pdo, 'nos_messenger_preferences')) {
+            $actions[] = 'OK nos_messenger_preferences already exists';
+            return $actions;
+        }
+
+        $sql = "CREATE TABLE IF NOT EXISTS `nos_messenger_preferences` (
+            `id`                   INT NOT NULL AUTO_INCREMENT,
+            `user_id`              INT NOT NULL,
+            `member_type`          ENUM('guru','siswa','orangtua','admin') NOT NULL,
+            `notif_enabled`        TINYINT(1) NOT NULL DEFAULT 1,
+            `notif_jam_mulai`      TIME NOT NULL DEFAULT '06:00:00',
+            `notif_jam_selesai`    TIME NOT NULL DEFAULT '21:00:00',
+            `emergency_bypass`     TINYINT(1) NOT NULL DEFAULT 1,
+            `diluar_jam_dialihkan` TINYINT(1) NOT NULL DEFAULT 0,
+            `created_at`           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at`           TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uk_user_member` (`user_id`, `member_type`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+          COMMENT='Per-user notification preferences for Messenger (Tahap 4)'";
+
+        if (!$apply) {
+            $actions[] = 'WOULD CREATE TABLE nos_messenger_preferences';
+            return $actions;
+        }
+
+        $pdo->exec($sql);
+        $actions[] = 'APPLIED CREATE TABLE nos_messenger_preferences';
+        return $actions;
+    }
+
+    /**
      * Step 20261213_messenger_rooms_archived_at:
      * Adds archived_at TIMESTAMP NULL DEFAULT NULL to nos_message_rooms.
      * Idempotent: checks information_schema before ALTER TABLE.

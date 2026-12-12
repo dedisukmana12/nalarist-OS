@@ -76,6 +76,7 @@ SUITES=(
   "tests/test_fcm_push_service.php"
   "tests/test_messenger_tahap1_presensi.php"
   "tests/test_messenger_tahap3_grup.php"
+  "tests/test_messenger_tahap4_preferensi.php"
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do

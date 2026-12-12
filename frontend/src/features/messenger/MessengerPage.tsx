@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, MessageCircle, MessageSquare, Send, Users } from 'lucide-react'
+import { AlertTriangle, MessageCircle, MessageSquare, Send, Settings, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import { EmptyState } from '../../components/ui/ui'
 import { cn } from '../../lib/utils'
@@ -39,8 +39,18 @@ interface Message {
   read_at: string | null
 }
 
+interface NotifPreferences {
+  notif_enabled: number
+  notif_jam_mulai: string
+  notif_jam_selesai: string
+  emergency_bypass: number
+  diluar_jam_dialihkan: number
+}
+
 interface MessengerPageProps {
   tahunAjaran?: string
+  /** If true, show 'Alihkan ke piket' toggle (guru only) */
+  isGuru?: boolean
 }
 
 // ---------------------------------------------------------------------------
@@ -156,7 +166,14 @@ function MessageBubble({
       )}
     >
       <div className="mb-0.5 flex items-center gap-2 text-[11px] font-semibold text-[var(--muted)]">
-        {isEmergency && <AlertTriangle size={12} className="text-red-500" aria-label="Pesan darurat" />}
+        {isEmergency && (
+          <>
+            <AlertTriangle size={12} className="text-red-500" aria-label="Pesan darurat" />
+            <span className="rounded bg-red-500 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-white">
+              DARURAT
+            </span>
+          </>
+        )}
         {/* In group rooms, always show sender name/label */}
         <span>{isGroup ? (msg.sender_name ?? senderLabel(msg.sender_type)) : senderLabel(msg.sender_type)}</span>
         <span>·</span>
@@ -171,14 +188,205 @@ function MessageBubble({
 }
 
 // ---------------------------------------------------------------------------
+// PreferencesPanel
+// ---------------------------------------------------------------------------
+
+function PreferencesPanel({ isGuru, onClose }: { isGuru: boolean; onClose: () => void }) {
+  const [form, setForm] = useState<NotifPreferences>({
+    notif_enabled: 1,
+    notif_jam_mulai: '06:00',
+    notif_jam_selesai: '21:00',
+    emergency_bypass: 1,
+    diluar_jam_dialihkan: 0,
+  })
+  const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
+  const [errors, setErrors] = useState<Partial<Record<keyof NotifPreferences, string>>>({})
+
+  const prefsQuery = useQuery({
+    queryKey: ['messenger-preferences'],
+    queryFn: async () => {
+      const res = await apiFetch<{ data: NotifPreferences }>('/messenger/preferences')
+      return res.data.data
+    },
+  })
+
+  useEffect(() => {
+    if (prefsQuery.data) {
+      const d = prefsQuery.data
+      setForm({
+        notif_enabled: d.notif_enabled,
+        notif_jam_mulai: (d.notif_jam_mulai ?? '06:00:00').slice(0, 5),
+        notif_jam_selesai: (d.notif_jam_selesai ?? '21:00:00').slice(0, 5),
+        emergency_bypass: d.emergency_bypass,
+        diluar_jam_dialihkan: d.diluar_jam_dialihkan,
+      })
+    }
+  }, [prefsQuery.data])
+
+  function validate(): boolean {
+    const errs: Partial<Record<keyof NotifPreferences, string>> = {}
+    const timeRe = /^\d{2}:\d{2}$/
+    if (!timeRe.test(form.notif_jam_mulai)) errs.notif_jam_mulai = 'Format jam tidak valid (HH:MM)'
+    if (!timeRe.test(form.notif_jam_selesai)) errs.notif_jam_selesai = 'Format jam tidak valid (HH:MM)'
+    setErrors(errs)
+    return Object.keys(errs).length === 0
+  }
+
+  async function handleSave() {
+    if (!validate()) return
+    setStatus('loading')
+    try {
+      await apiFetch('/messenger/preferences', {
+        method: 'POST',
+        body: {
+          notif_enabled: form.notif_enabled,
+          notif_jam_mulai: form.notif_jam_mulai,
+          notif_jam_selesai: form.notif_jam_selesai,
+          emergency_bypass: form.emergency_bypass,
+          diluar_jam_dialihkan: form.diluar_jam_dialihkan,
+        },
+      })
+      setStatus('success')
+    } catch {
+      setStatus('error')
+    }
+  }
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Preferensi Notifikasi"
+      className="absolute right-0 top-full z-20 mt-1 w-80 rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 shadow-lg"
+    >
+      <h3 className="mb-3 text-sm font-bold text-[var(--text)]">⚙️ Preferensi Notifikasi</h3>
+
+      {prefsQuery.isLoading && (
+        <p className="text-xs text-[var(--muted)]">Memuat preferensi…</p>
+      )}
+
+      {!prefsQuery.isLoading && (
+        <div className="flex flex-col gap-3">
+          {/* Toggle: Aktifkan notifikasi */}
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2">
+            <span className="text-sm text-[var(--text)]">Aktifkan notifikasi</span>
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={form.notif_enabled === 1}
+              onChange={(e) => setForm((f) => ({ ...f, notif_enabled: e.target.checked ? 1 : 0 }))}
+              aria-label="Aktifkan notifikasi"
+            />
+          </label>
+
+          {/* Jam mulai */}
+          <div>
+            <label htmlFor="pref-jam-mulai" className="mb-1 block text-xs font-medium text-[var(--muted)]">
+              Jam mulai notifikasi
+            </label>
+            <input
+              id="pref-jam-mulai"
+              type="time"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
+              value={form.notif_jam_mulai}
+              onChange={(e) => setForm((f) => ({ ...f, notif_jam_mulai: e.target.value }))}
+              aria-label="Jam mulai notifikasi"
+            />
+            {errors.notif_jam_mulai && (
+              <p role="alert" className="mt-1 text-xs text-red-600">{errors.notif_jam_mulai}</p>
+            )}
+          </div>
+
+          {/* Jam selesai */}
+          <div>
+            <label htmlFor="pref-jam-selesai" className="mb-1 block text-xs font-medium text-[var(--muted)]">
+              Jam selesai notifikasi
+            </label>
+            <input
+              id="pref-jam-selesai"
+              type="time"
+              className="w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal-500 min-h-[44px]"
+              value={form.notif_jam_selesai}
+              onChange={(e) => setForm((f) => ({ ...f, notif_jam_selesai: e.target.value }))}
+              aria-label="Jam selesai notifikasi"
+            />
+            {errors.notif_jam_selesai && (
+              <p role="alert" className="mt-1 text-xs text-red-600">{errors.notif_jam_selesai}</p>
+            )}
+          </div>
+
+          {/* Toggle: Mode darurat selalu masuk */}
+          <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2">
+            <span className="text-sm text-[var(--text)]">Mode darurat selalu masuk</span>
+            <input
+              type="checkbox"
+              className="h-4 w-4"
+              checked={form.emergency_bypass === 1}
+              onChange={(e) => setForm((f) => ({ ...f, emergency_bypass: e.target.checked ? 1 : 0 }))}
+              aria-label="Mode darurat selalu masuk"
+            />
+          </label>
+
+          {/* Toggle: Alihkan ke piket (guru only) */}
+          {isGuru && (
+            <label className="flex min-h-[44px] cursor-pointer items-center justify-between gap-2">
+              <span className="text-sm text-[var(--text)]">Alihkan ke piket jika di luar jam</span>
+              <input
+                type="checkbox"
+                className="h-4 w-4"
+                checked={form.diluar_jam_dialihkan === 1}
+                onChange={(e) => setForm((f) => ({ ...f, diluar_jam_dialihkan: e.target.checked ? 1 : 0 }))}
+                aria-label="Alihkan ke piket jika di luar jam"
+              />
+            </label>
+          )}
+
+          {/* Save button */}
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={status === 'loading'}
+            aria-label="Simpan preferensi"
+            className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-teal-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-teal-700 disabled:opacity-50"
+          >
+            {status === 'loading' ? 'Menyimpan…' : 'Simpan'}
+          </button>
+
+          {status === 'success' && (
+            <p role="status" className="text-center text-xs text-green-600">
+              Preferensi berhasil disimpan.
+            </p>
+          )}
+          {status === 'error' && (
+            <p role="alert" className="text-center text-xs text-red-600">
+              Gagal menyimpan. Coba lagi.
+            </p>
+          )}
+        </div>
+      )}
+
+      <button
+        type="button"
+        onClick={onClose}
+        className="mt-3 w-full rounded-lg border border-[var(--border)] px-3 py-2 text-xs text-[var(--muted)] hover:bg-[var(--hover)] min-h-[44px]"
+        aria-label="Tutup panel preferensi"
+      >
+        Tutup
+      </button>
+    </div>
+  )
+}
+
+// ---------------------------------------------------------------------------
 // MessengerPage
 // ---------------------------------------------------------------------------
 
-export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
+export function MessengerPage({ tahunAjaran, isGuru = false }: MessengerPageProps) {
   const qc = useQueryClient()
   const [selectedRoomId, setSelectedRoomId] = useState<number | null>(null)
   const [messageBody, setMessageBody] = useState('')
   const [isEmergency, setIsEmergency] = useState(false)
+  const [showPrefs, setShowPrefs] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
   const tahun = tahunAjaran ?? ''
@@ -265,7 +473,21 @@ export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
       {/* Sidebar — room list */}
       <aside className="flex w-72 shrink-0 flex-col border-r border-[var(--border)] bg-[var(--surface)]">
         <div className="border-b border-[var(--border)] px-4 py-3">
-          <h2 className="text-sm font-bold text-[var(--text)]">💬 Pesan</h2>
+          <div className="relative flex items-center justify-between">
+            <h2 className="text-sm font-bold text-[var(--text)]">💬 Pesan</h2>
+            <button
+              type="button"
+              onClick={() => setShowPrefs((v) => !v)}
+              aria-label="Preferensi notifikasi"
+              aria-expanded={showPrefs}
+              className="flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg text-[var(--muted)] hover:bg-[var(--hover)] focus:outline-none focus-visible:ring-2 focus-visible:ring-teal-500 transition"
+            >
+              <Settings size={16} aria-hidden="true" />
+            </button>
+            {showPrefs && (
+              <PreferencesPanel isGuru={isGuru} onClose={() => setShowPrefs(false)} />
+            )}
+          </div>
         </div>
 
         <div

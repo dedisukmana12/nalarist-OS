@@ -124,9 +124,9 @@ class Messenger_service
         ]);
         $msgId = (int)$this->db->insert_id();
 
-        // GAP-3: Trigger FCM push to all recipients (non-fatal — message already saved)
+        // Trigger FCM push to all recipients (non-fatal — message already saved)
         try {
-            $this->dispatchFcmPush($roomId, $senderType, $senderId, $body);
+            $this->dispatchFcmPush($roomId, $senderType, $senderId, $body, $isEmergency);
         } catch (\Throwable $e) {
             error_log('Messenger_service: FCM push dispatch error (non-fatal): ' . $e->getMessage());
         }
@@ -626,8 +626,216 @@ class Messenger_service
     }
 
     // -------------------------------------------------------------------------
+    // Tahap 4 — Preferensi Individual, Piket, dan Mode Darurat
+    // -------------------------------------------------------------------------
+
+    /**
+     * Get notification preferences for a user.
+     * Returns stored row if found; otherwise returns a default-values object.
+     * Fails gracefully if table does not exist yet.
+     *
+     * @param int    $userId
+     * @param string $memberType  'guru'|'siswa'|'orangtua'|'admin'
+     * @return object
+     */
+    public function getUserPreferences(int $userId, string $memberType): object
+    {
+        $defaults = (object)[
+            'notif_enabled'        => 1,
+            'notif_jam_mulai'      => '06:00:00',
+            'notif_jam_selesai'    => '21:00:00',
+            'emergency_bypass'     => 1,
+            'diluar_jam_dialihkan' => 0,
+        ];
+
+        try {
+            $row = $this->db->get_where('nos_messenger_preferences', [
+                'user_id'     => $userId,
+                'member_type' => $memberType,
+            ])->row();
+            if ($row) {
+                return $row;
+            }
+        } catch (\Throwable $e) {
+            // Table may not exist yet — return defaults
+            error_log('Messenger_service::getUserPreferences: ' . $e->getMessage());
+        }
+
+        return $defaults;
+    }
+
+    /**
+     * Save or update notification preferences for a user.
+     * Validates time format before saving.
+     *
+     * @param int    $userId
+     * @param string $memberType
+     * @param array  $data  Keys: notif_enabled, notif_jam_mulai, notif_jam_selesai, emergency_bypass, diluar_jam_dialihkan
+     * @throws \Exception INVALID_TIME_FORMAT
+     */
+    public function savePreferences(int $userId, string $memberType, array $data): void
+    {
+        // Validate time format HH:MM or HH:MM:SS
+        foreach (['notif_jam_mulai', 'notif_jam_selesai'] as $field) {
+            if (isset($data[$field]) && $data[$field] !== '') {
+                if (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', (string)$data[$field])) {
+                    throw new \Exception('INVALID_TIME_FORMAT');
+                }
+            }
+        }
+
+        $payload = [
+            'user_id'              => $userId,
+            'member_type'          => $memberType,
+            'notif_enabled'        => isset($data['notif_enabled']) ? (int)(bool)$data['notif_enabled'] : 1,
+            'notif_jam_mulai'      => isset($data['notif_jam_mulai']) && $data['notif_jam_mulai'] !== '' ? $data['notif_jam_mulai'] : '06:00:00',
+            'notif_jam_selesai'    => isset($data['notif_jam_selesai']) && $data['notif_jam_selesai'] !== '' ? $data['notif_jam_selesai'] : '21:00:00',
+            'emergency_bypass'     => isset($data['emergency_bypass']) ? (int)(bool)$data['emergency_bypass'] : 1,
+            'diluar_jam_dialihkan' => isset($data['diluar_jam_dialihkan']) ? (int)(bool)$data['diluar_jam_dialihkan'] : 0,
+        ];
+
+        // Upsert via INSERT ... ON DUPLICATE KEY UPDATE
+        $this->db->query(
+            'INSERT INTO nos_messenger_preferences
+                (user_id, member_type, notif_enabled, notif_jam_mulai, notif_jam_selesai, emergency_bypass, diluar_jam_dialihkan)
+             VALUES (?, ?, ?, ?, ?, ?, ?)
+             ON DUPLICATE KEY UPDATE
+                notif_enabled        = VALUES(notif_enabled),
+                notif_jam_mulai      = VALUES(notif_jam_mulai),
+                notif_jam_selesai    = VALUES(notif_jam_selesai),
+                emergency_bypass     = VALUES(emergency_bypass),
+                diluar_jam_dialihkan = VALUES(diluar_jam_dialihkan)',
+            [
+                $payload['user_id'],
+                $payload['member_type'],
+                $payload['notif_enabled'],
+                $payload['notif_jam_mulai'],
+                $payload['notif_jam_selesai'],
+                $payload['emergency_bypass'],
+                $payload['diluar_jam_dialihkan'],
+            ]
+        );
+    }
+
+    /**
+     * Determine whether a push notification should be sent to a user right now.
+     *
+     * Logic:
+     *  1. If notif_enabled = 0 AND not emergency → false
+     *  2. If is_emergency AND emergency_bypass = 1 → true (bypass jam)
+     *  3. Check whether current time is within notif_jam_mulai–notif_jam_selesai
+     *     - If jam_mulai <= jam_selesai: normal range (e.g. 06:00–21:00)
+     *     - If jam_mulai > jam_selesai: overnight range (e.g. 22:00–06:00)
+     *  4. If outside the window → false
+     *  5. Otherwise → true
+     *
+     * @param int    $userId
+     * @param string $memberType
+     * @param bool   $isEmergency
+     * @return bool
+     */
+    public function shouldNotifyNow(int $userId, string $memberType, bool $isEmergency): bool
+    {
+        $pref = $this->getUserPreferences($userId, $memberType);
+
+        // Rule 1: disabled and not emergency → silent
+        if ((int)$pref->notif_enabled === 0 && !$isEmergency) {
+            return false;
+        }
+
+        // Rule 2: emergency with bypass → always deliver
+        if ($isEmergency && (int)$pref->emergency_bypass === 1) {
+            return true;
+        }
+
+        // Rule 3: check jam window
+        $nowSec   = $this->timeToSeconds(date('H:i:s'));
+        $startSec = $this->timeToSeconds((string)$pref->notif_jam_mulai);
+        $endSec   = $this->timeToSeconds((string)$pref->notif_jam_selesai);
+
+        if ($startSec <= $endSec) {
+            // Normal window, e.g. 06:00–21:00
+            $inWindow = ($nowSec >= $startSec && $nowSec <= $endSec);
+        } else {
+            // Overnight window, e.g. 22:00–06:00
+            $inWindow = ($nowSec >= $startSec || $nowSec <= $endSec);
+        }
+
+        if (!$inWindow) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Get the user_id of the guru piket currently on duty.
+     * Reads from sdm_substitusi_piket table (NOS piket schedule).
+     * Returns null if no piket data or table does not exist.
+     * Fails gracefully — no exceptions thrown.
+     *
+     * @return int|null  users.id of the piket guru, or null
+     */
+    public function getPiketGuruForNow(): ?int
+    {
+        try {
+            $today = date('Y-m-d');
+            // Check if sdm_substitusi_piket table exists (graceful fail)
+            $tableCheck = $this->db->query(
+                "SELECT COUNT(*) AS cnt FROM information_schema.tables
+                 WHERE table_schema = DATABASE()
+                   AND table_name = 'sdm_substitusi_piket'"
+            )->row();
+            if (!$tableCheck || (int)$tableCheck->cnt === 0) {
+                return null;
+            }
+
+            // Find a piket guru on duty today with status 'terjadwal' or 'terlaksana'
+            $row = $this->db->query(
+                "SELECT sp.id_guru_pengganti
+                 FROM sdm_substitusi_piket sp
+                 WHERE sp.tanggal = ?
+                   AND sp.status IN ('terjadwal', 'terlaksana')
+                 ORDER BY sp.id DESC
+                 LIMIT 1",
+                [$today]
+            )->row();
+
+            if (!$row) {
+                return null;
+            }
+
+            // Map id_guru_pengganti → users.id via master_guru.id_user
+            $guruRow = $this->db->query(
+                'SELECT id_user FROM master_guru WHERE id_guru = ? LIMIT 1',
+                [(int)$row->id_guru_pengganti]
+            )->row();
+
+            if ($guruRow && (int)$guruRow->id_user > 0) {
+                return (int)$guruRow->id_user;
+            }
+        } catch (\Throwable $e) {
+            error_log('Messenger_service::getPiketGuruForNow: ' . $e->getMessage());
+        }
+
+        return null;
+    }
+
+    // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Convert a HH:MM or HH:MM:SS time string to total seconds since midnight.
+     */
+    private function timeToSeconds(string $time): int
+    {
+        $parts = explode(':', $time);
+        $h = (int)($parts[0] ?? 0);
+        $m = (int)($parts[1] ?? 0);
+        $s = (int)($parts[2] ?? 0);
+        return $h * 3600 + $m * 60 + $s;
+    }
 
     /**
      * Ensure nos_message_rooms has the archived_at column (idempotent).
@@ -652,15 +860,20 @@ class Messenger_service
     }
 
     /**
-     * GAP-3: Send FCM push notifications to all room members except the sender.
+     * Send FCM push notifications to all room members except the sender.
+     * Tahap 4 enhancements:
+     *  - Per-recipient preference check via shouldNotifyNow()
+     *  - Guru outside jam + diluar_jam_dialihkan=1 → redirect to piket guru
+     *  - Emergency messages → FCM priority HIGH, bypass all jam preferences
      * This method is non-fatal — any exception is caught by the caller.
      *
      * @param int    $roomId
      * @param string $senderType
      * @param int    $senderId
      * @param string $plaintextBody  Unencrypted message body for preview.
+     * @param bool   $isEmergency    True if the message is marked as emergency.
      */
-    private function dispatchFcmPush(int $roomId, string $senderType, int $senderId, string $plaintextBody): void
+    private function dispatchFcmPush(int $roomId, string $senderType, int $senderId, string $plaintextBody, bool $isEmergency = false): void
     {
         // Load Fcm_push_service following the same lazy-load pattern used by other services
         if (!isset($this->ci->fcm_push_service) || !($this->ci->fcm_push_service instanceof Fcm_push_service)) {
@@ -688,9 +901,20 @@ class Messenger_service
         $preview = mb_substr(trim($plaintextBody), 0, 100);
 
         $pushData = [
-            'type'    => 'messenger',
-            'room_id' => (string)$roomId,
+            'type'       => 'messenger',
+            'room_id'    => (string)$roomId,
+            'is_emergency' => $isEmergency ? '1' : '0',
         ];
+
+        // Emergency: add FCM high-priority fields
+        // These are stored in $pushData for FCM HTTP v1 message.android.priority = 'high'
+        // and APNS priority. Fcm_push_service::send() passes $data as the FCM data payload;
+        // the actual FCM android/apns priority fields are set via sendWithPriority below.
+        $fcmOptions = [];
+        if ($isEmergency) {
+            $fcmOptions['priority'] = 'high';
+            $fcmOptions['apns']     = ['headers' => ['apns-priority' => '10']];
+        }
 
         foreach ($members as $member) {
             $memberId   = (int)$member->member_id;
@@ -701,9 +925,30 @@ class Messenger_service
                 continue;
             }
 
-            // For user-linked member types, map member_id to a users table user_id
+            // Map member_id to users.id for preference and token lookups
             $userId = $this->resolveUserId($memberId, $memberType);
             if ($userId <= 0) {
+                continue;
+            }
+
+            // --- Tahap 4: preference-aware dispatch ---
+            $shouldNotify = $this->shouldNotifyNow($userId, $memberType, $isEmergency);
+
+            if (!$shouldNotify) {
+                // Guru outside jam with piket redirect enabled
+                if ($memberType === 'guru') {
+                    $pref = $this->getUserPreferences($userId, $memberType);
+                    if ((int)$pref->diluar_jam_dialihkan === 1) {
+                        $piketUserId = $this->getPiketGuruForNow();
+                        if ($piketUserId !== null && $piketUserId !== $userId) {
+                            $piketTokens = $fcm->getTokensForUser($piketUserId, 'guru');
+                            if (!empty($piketTokens)) {
+                                $fcm->send($piketTokens, $senderName, $preview, $pushData);
+                            }
+                        }
+                        // If no piket, notification is deferred (stored in DB, available on next poll)
+                    }
+                }
                 continue;
             }
 

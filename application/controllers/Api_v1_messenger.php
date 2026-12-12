@@ -161,6 +161,60 @@ class Api_v1_messenger extends CI_Controller
     }
 
     // -------------------------------------------------------------------------
+    // GET /api/v1/messenger/preferences
+    // POST /api/v1/messenger/preferences
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/v1/messenger/preferences
+     * Returns the notification preferences for the authenticated user.
+     */
+    public function getPreferences(): void
+    {
+        $user = $this->requireAuth();
+        [$userId, $memberType] = $this->resolvePreferenceIdentity($user);
+
+        $this->handleException(function () use ($userId, $memberType) {
+            $prefs = $this->messenger->getUserPreferences($userId, $memberType);
+            return ['data' => $prefs];
+        });
+    }
+
+    /**
+     * POST /api/v1/messenger/preferences
+     * Save or update notification preferences for the authenticated user.
+     *
+     * Body (all optional):
+     *   notif_enabled        (0|1)
+     *   notif_jam_mulai      (HH:MM)
+     *   notif_jam_selesai    (HH:MM)
+     *   emergency_bypass     (0|1)
+     *   diluar_jam_dialihkan (0|1)
+     */
+    public function savePreferences(): void
+    {
+        $this->enforceTenantWritePolicy();
+        $user = $this->requireAuth();
+        [$userId, $memberType] = $this->resolvePreferenceIdentity($user);
+
+        $input = $this->getJsonInput();
+
+        // Validate time fields if provided
+        foreach (['notif_jam_mulai', 'notif_jam_selesai'] as $field) {
+            if (isset($input[$field]) && $input[$field] !== '') {
+                if (!preg_match('/^\d{2}:\d{2}(:\d{2})?$/', (string)$input[$field])) {
+                    $this->sendError(422, 'VALIDATION_ERROR', "Format {$field} tidak valid, gunakan HH:MM.");
+                }
+            }
+        }
+
+        $this->handleException(function () use ($userId, $memberType, $input) {
+            $this->messenger->savePreferences($userId, $memberType, $input);
+            return ['ok' => true];
+        });
+    }
+
+    // -------------------------------------------------------------------------
     // POST /api/v1/messenger/sync-rooms
     // -------------------------------------------------------------------------
 
@@ -219,6 +273,30 @@ class Api_v1_messenger extends CI_Controller
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Resolve user ID and member_type for preference lookups.
+     * For guru: returns [users.id, 'guru'] — preferences keyed by users.id, not id_guru.
+     * For all other types: same as resolveCallerIdentity but maps everything to users.id.
+     *
+     * @return array{int, string}  [$userId, $memberType]
+     */
+    private function resolvePreferenceIdentity($user): array
+    {
+        $context = $this->api_policy->forUser($user);
+        $role    = (string)($context['role'] ?? 'siswa');
+
+        if ($role === 'guru' || in_array($role, ['ktu', 'tu', 'kesiswaan', 'bk', 'bendahara', 'pengawas', 'komite'], true)) {
+            return [(int)$user->id, 'guru'];
+        }
+        if ($role === 'admin') {
+            return [(int)$user->id, 'admin'];
+        }
+        if ($role === 'orangtua') {
+            return [(int)$user->id, 'orangtua'];
+        }
+        return [(int)$user->id, 'siswa'];
+    }
 
     /**
      * Resolve the authenticated user's numeric ID and type (guru/orangtua/admin/siswa).

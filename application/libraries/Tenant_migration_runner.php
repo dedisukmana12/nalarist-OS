@@ -165,6 +165,7 @@ class Tenant_migration_runner
             '20261211_messenger_messages' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerMessagesWithPdo($p, $do); },
             '20261211_messenger_room_members' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerRoomMembersWithPdo($p, $do); },
             '20261213_messenger_rooms_archived_at' => static function (PDO $p, bool $do) { return Messenger_schema::applyArchivedAtColumnWithPdo($p, $do); },
+            '20261214_messenger_preferences' => static function (PDO $p, bool $do) { return Messenger_schema::applyMessengerPreferencesWithPdo($p, $do); },
         ];
 
         foreach ($steps as $key => $runner) {
