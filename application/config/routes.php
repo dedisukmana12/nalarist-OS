@@ -1100,6 +1100,11 @@ $route['api/v1/saasowner/tenants/(:any)/android-build/download'] = 'Api_v1_saaso
 $route['api/v1/saasowner/tenants/(:any)/android-build'] = 'Api_v1_saasowner/triggerAndroidBuild/$1';
 $route['api/v1/public/android/build-callback'] = 'Api_v1_public/androidBuildCallback';
 
+// Messenger Tahap 5 — Owner CRM Panel
+$route['api/v1/saasowner/crm/moments']['GET']       = 'Api_v1_saasowner/crmMoments';
+$route['api/v1/saasowner/crm/actions']['POST']      = 'Api_v1_saasowner/crmActions';
+$route['api/v1/saasowner/crm/history/(:num)']['GET'] = 'Api_v1_saasowner/crmHistory/$1';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

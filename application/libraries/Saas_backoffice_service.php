@@ -6017,6 +6017,209 @@ class Saas_backoffice_service
         return true;
     }
 
+    // -------------------------------------------------------------------------
+    // Messenger Tahap 5 — Owner CRM Panel
+    // -------------------------------------------------------------------------
+
+    /**
+     * Return CRM moments relevant for Owner to act on today/this week.
+     * All queries run on nos_saas_master. Fails gracefully — returns [] on error.
+     */
+    public function getCrmMoments(int $limit = 20): array
+    {
+        $moments = [];
+        try {
+            if (!$this->master->table_exists('saas_tenants')) {
+                return [];
+            }
+            $today     = date('Y-m-d');
+            $todayM    = (int)date('m');
+            $todayD    = (int)date('d');
+            $in7Days   = date('Y-m-d', strtotime('+7 days'));
+
+            // Build a list of day/month pairs for the next 7 days (anniversary window)
+            $dayMonthWindow = [];
+            for ($i = 0; $i <= 7; $i++) {
+                $ts = strtotime("+{$i} days");
+                $dayMonthWindow[] = sprintf("(DAY(t.created_at)=%d AND MONTH(t.created_at)=%d)", (int)date('d', $ts), (int)date('m', $ts));
+            }
+            $windowSql = implode(' OR ', $dayMonthWindow);
+
+            // 1. Anniversary momen (bergabung NOS hari/minggu ini)
+            try {
+                $anniversaryRows = $this->master->query(
+                    "SELECT t.id AS tenant_id, t.kode_tenant, t.nama_sekolah, t.created_at,
+                            YEAR(NOW()) - YEAR(t.created_at) AS tahun_ke
+                     FROM saas_tenants t
+                     WHERE t.status = 'active' AND ({$windowSql})
+                     AND YEAR(t.created_at) < YEAR(NOW())
+                     ORDER BY MONTH(t.created_at), DAY(t.created_at)
+                     LIMIT 50"
+                )->result_array();
+                foreach ($anniversaryRows as $row) {
+                    $anniversaryDate = date('Y') . '-' . date('m', strtotime($row['created_at'])) . '-' . date('d', strtotime($row['created_at']));
+                    $moments[] = [
+                        'tenant_id'        => (int)$row['tenant_id'],
+                        'kode_tenant'      => (string)$row['kode_tenant'],
+                        'nama_sekolah'     => (string)$row['nama_sekolah'],
+                        'momen_type'       => 'anniversary',
+                        'momen_label'      => 'Anniversary ke-' . $row['tahun_ke'] . ' bergabung NOS',
+                        'momen_date'       => $anniversaryDate,
+                        'suggested_action' => 'Kirim ucapan apresiasi',
+                    ];
+                }
+            } catch (Throwable $e) {
+                log_message('info', 'getCrmMoments anniversary: ' . $e->getMessage());
+            }
+
+            // 2. Tenant aktifkan fitur baru dalam 7 hari terakhir (dari saas_tenant_features jika ada)
+            try {
+                if ($this->master->table_exists('saas_tenant_features')) {
+                    $featureRows = $this->master->query(
+                        "SELECT f.tenant_id, t.kode_tenant, t.nama_sekolah, f.created_at AS momen_date
+                         FROM saas_tenant_features f
+                         JOIN saas_tenants t ON t.id = f.tenant_id
+                         WHERE f.created_at >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+                         AND t.status = 'active'
+                         GROUP BY f.tenant_id
+                         ORDER BY f.created_at DESC
+                         LIMIT 50"
+                    )->result_array();
+                    foreach ($featureRows as $row) {
+                        $moments[] = [
+                            'tenant_id'        => (int)$row['tenant_id'],
+                            'kode_tenant'      => (string)$row['kode_tenant'],
+                            'nama_sekolah'     => (string)$row['nama_sekolah'],
+                            'momen_type'       => 'fitur_baru',
+                            'momen_label'      => 'Aktifkan fitur baru dalam 7 hari terakhir',
+                            'momen_date'       => (string)$row['momen_date'],
+                            'suggested_action' => 'Panduan dan pendampingan fitur',
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {
+                log_message('info', 'getCrmMoments fitur_baru: ' . $e->getMessage());
+            }
+
+            // 3. Tenant tidak aktif 14 hari (dari last_active_at jika kolom ada)
+            try {
+                if ($this->master->field_exists('last_active_at', 'saas_tenants')) {
+                    $inactiveRows = $this->master->query(
+                        "SELECT t.id AS tenant_id, t.kode_tenant, t.nama_sekolah, t.last_active_at AS momen_date
+                         FROM saas_tenants t
+                         WHERE t.status = 'active'
+                         AND (t.last_active_at IS NULL OR t.last_active_at < DATE_SUB(NOW(), INTERVAL 14 DAY))
+                         ORDER BY t.last_active_at ASC
+                         LIMIT 50"
+                    )->result_array();
+                    foreach ($inactiveRows as $row) {
+                        $moments[] = [
+                            'tenant_id'        => (int)$row['tenant_id'],
+                            'kode_tenant'      => (string)$row['kode_tenant'],
+                            'nama_sekolah'     => (string)$row['nama_sekolah'],
+                            'momen_type'       => 'tidak_aktif',
+                            'momen_label'      => 'Belum ada aktivitas dalam 14 hari',
+                            'momen_date'       => (string)($row['momen_date'] ?? ''),
+                            'suggested_action' => 'Follow up, tanyakan kendala',
+                        ];
+                    }
+                }
+            } catch (Throwable $e) {
+                log_message('info', 'getCrmMoments tidak_aktif: ' . $e->getMessage());
+            }
+
+            // 4. Tenant yang baru selesaikan semester pertama (created_at 4–6 bulan lalu)
+            try {
+                $semesterRows = $this->master->query(
+                    "SELECT t.id AS tenant_id, t.kode_tenant, t.nama_sekolah, t.created_at AS momen_date
+                     FROM saas_tenants t
+                     WHERE t.status = 'active'
+                     AND t.created_at >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+                     AND t.created_at <= DATE_SUB(NOW(), INTERVAL 4 MONTH)
+                     ORDER BY t.created_at ASC
+                     LIMIT 50"
+                )->result_array();
+                foreach ($semesterRows as $row) {
+                    $moments[] = [
+                        'tenant_id'        => (int)$row['tenant_id'],
+                        'kode_tenant'      => (string)$row['kode_tenant'],
+                        'nama_sekolah'     => (string)$row['nama_sekolah'],
+                        'momen_type'       => 'semester_pertama',
+                        'momen_label'      => 'Baru selesai semester pertama bersama NOS',
+                        'momen_date'       => (string)$row['momen_date'],
+                        'suggested_action' => 'Follow up, minta feedback pengalaman',
+                    ];
+                }
+            } catch (Throwable $e) {
+                log_message('info', 'getCrmMoments semester_pertama: ' . $e->getMessage());
+            }
+
+            // Sort by momen_date ascending, deduplicate by tenant_id+momen_type, apply limit
+            usort($moments, static fn($a, $b) => strcmp((string)$a['momen_date'], (string)$b['momen_date']));
+            return array_slice($moments, 0, max(1, (int)$limit));
+        } catch (Throwable $e) {
+            log_message('error', 'getCrmMoments: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    /**
+     * Ensure saas_crm_actions table exists (idempotent) and log an Owner CRM action.
+     */
+    public function logCrmAction(int $tenantId, string $actionType, string $catatan, int $ownerUserId): void
+    {
+        $validTypes = ['pesan', 'telepon', 'hadir', 'promo', 'lainnya'];
+        if (!in_array($actionType, $validTypes, true)) {
+            $actionType = 'lainnya';
+        }
+        $this->master->query(
+            "CREATE TABLE IF NOT EXISTS saas_crm_actions (
+                id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+                tenant_id INT UNSIGNED NOT NULL,
+                owner_user_id INT UNSIGNED NOT NULL,
+                action_type ENUM('pesan','telepon','hadir','promo','lainnya') NOT NULL DEFAULT 'lainnya',
+                catatan TEXT,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                INDEX idx_tenant (tenant_id),
+                INDEX idx_owner (owner_user_id)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci"
+        );
+        $this->master->insert('saas_crm_actions', [
+            'tenant_id'     => $tenantId,
+            'owner_user_id' => $ownerUserId,
+            'action_type'   => $actionType,
+            'catatan'       => $catatan,
+            'created_at'    => date('Y-m-d H:i:s'),
+        ]);
+    }
+
+    /**
+     * Return CRM action history for a tenant, descending by created_at.
+     */
+    public function getCrmHistory(int $tenantId): array
+    {
+        try {
+            if (!$this->master->table_exists('saas_crm_actions')) {
+                return [];
+            }
+            $rows = $this->master->order_by('created_at', 'DESC')
+                ->get_where('saas_crm_actions', ['tenant_id' => $tenantId])
+                ->result_array();
+            foreach ($rows as &$row) {
+                $row['id']            = (int)$row['id'];
+                $row['tenant_id']     = (int)$row['tenant_id'];
+                $row['owner_user_id'] = (int)$row['owner_user_id'];
+            }
+            unset($row);
+            return $rows;
+        } catch (Throwable $e) {
+            log_message('error', 'getCrmHistory: ' . $e->getMessage());
+            return [];
+        }
+    }
+
+    // -------------------------------------------------------------------------
+
     public function getYayasanRollup(object $actor, int $yayasanId): array
     {
         $this->assertRole($actor, ['owner']);

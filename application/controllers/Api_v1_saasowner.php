@@ -151,6 +151,10 @@ class Api_v1_saasowner extends CI_Controller
             'androidBuildStatus'=>['owner'],
             // WF-07 Android Build Worker
             'retryAndroidBuild'=>['owner'],
+            // Messenger Tahap 5 — Owner CRM Panel
+            'crmMoments'=>['owner'],
+            'crmActions'=>['owner'],
+            'crmHistory'=>['owner'],
         ];
 
         $methodPermissions=[
@@ -1150,5 +1154,43 @@ class Api_v1_saasowner extends CI_Controller
         );
 
         $this->sendSuccess(['message' => 'Build retry berhasil diinisiasi.', 'tenant_code' => $kode]);
+    }
+
+    // -------------------------------------------------------------------------
+    // Messenger Tahap 5 — Owner CRM Panel
+    // -------------------------------------------------------------------------
+
+    public function crmMoments(): void
+    {
+        $this->requireBackofficeRole(['owner']);
+        $limit = max(1, min(100, (int)($this->input->get('limit') ?: 20)));
+        $this->respond(function () use ($limit) {
+            return ['data' => $this->saas_backoffice->getCrmMoments($limit)];
+        }, 'Momen CRM dimuat.');
+    }
+
+    public function crmActions(): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function () use ($actor) {
+            $in         = $this->getJsonInput();
+            $tenantId   = (int)($in['tenant_id'] ?? 0);
+            $actionType = (string)($in['action_type'] ?? 'lainnya');
+            $catatan    = (string)($in['catatan'] ?? '');
+            if ($tenantId <= 0) {
+                throw new RuntimeException('tenant_id wajib diisi.');
+            }
+            $this->saas_backoffice->logCrmAction($tenantId, $actionType, $catatan, (int)$actor->id);
+            return ['success' => true];
+        }, 'Tindakan CRM dicatat.');
+    }
+
+    public function crmHistory($tenantId = 0): void
+    {
+        $this->requireBackofficeRole(['owner']);
+        $this->respond(function () use ($tenantId) {
+            return ['data' => $this->saas_backoffice->getCrmHistory((int)$tenantId)];
+        }, 'Riwayat CRM dimuat.');
     }
 }

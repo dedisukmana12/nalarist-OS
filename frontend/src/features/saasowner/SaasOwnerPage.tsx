@@ -236,6 +236,7 @@ export default function SaasOwnerPage(){
     {id:'yayasan',title:'Yayasan Executive Rollup',description:'Lihat ringkasan siswa aktif dan tagihan lintas unit sekolah per yayasan/grup.',icon:Landmark,badge:'GRUP',allowed:actor.role==='owner'},
     {id:'audit',title:'Audit Log Keamanan',description:'Telusuri jejak aksi, perubahan, aktor, dan aktivitas keuangan.',icon:FileText,badge:String(boot.data.overview.audit_logs?.length??0),allowed:canAccounting&&hasPerm('audit.view')},
     {id:'teknis',title:'Cockpit Teknis & Kesehatan Server',description:'Pantau telemetri server, koneksi database, disk, WA Bridge, dan log error.',icon:Activity,badge:'LIVE',allowed:actor.role==='owner'},
+    {id:'crm_momen',title:'🎯 Momen CRM',description:'Momen tepat untuk menyentuh sekolah — anniversary, semester pertama, fitur baru, dan tenant tidak aktif.',icon:HeartHandshake,badge:'CRM',allowed:actor.role==='owner'},
     {id:'account',title:'Akun & Profil Saya',description:'Kelola foto profil, password, alamat, rekening bank pribadi/perusahaan, dan akun internal.',icon:UserCog,badge:actor.role==='owner'?'PRO':'AKUN',allowed:true},
   ]
   const activeMenu=tabs.find(item=>item.id===tab&&item.allowed)
@@ -308,6 +309,7 @@ export default function SaasOwnerPage(){
           {tab==='yayasan'&&actor.role==='owner'&&<YayasanRollupPanel tenants={boot.data.overview.tenants}/>}
           {tab==='teknis'&&actor.role==='owner'&&<TeknisPanel tenants={boot.data.overview.tenants}/>}
           {tab==='account'&&<AccountProfilePanel role={actor.role} initialProfile={boot.data.overview.my_profile}/>}
+          {tab==='crm_momen'&&actor.role==='owner'&&<OwnerCrmMomenPanel/>}
         </section>}
       </div>
     </main>
@@ -3320,7 +3322,230 @@ function ModulePresetSelector({packageId, onPresetApplied}:{packageId:number; on
     </div>
   )
 }
+// -------------------------------------------------------------------------
+// Messenger Tahap 5 — Owner CRM Momen Panel
+// -------------------------------------------------------------------------
 
+interface CrmMomen {
+  tenant_id: number
+  kode_tenant: string
+  nama_sekolah: string
+  momen_type: string
+  momen_label: string
+  momen_date: string
+  suggested_action: string
+}
+
+interface CrmAction {
+  id: number
+  tenant_id: number
+  owner_user_id: number
+  action_type: string
+  catatan: string
+  created_at: string
+}
+
+const CRM_ACTION_ICONS: Record<string, string> = {
+  pesan: '✉️',
+  telepon: '📞',
+  hadir: '🤝',
+  promo: '🎁',
+  lainnya: '📝',
+}
+const CRM_ACTION_LABELS: Record<string, string> = {
+  pesan: 'Catat Pesan',
+  telepon: 'Catat Telepon',
+  hadir: 'Catat Hadir',
+  promo: 'Catat Promo',
+}
+
+function OwnerCrmMomenPanel() {
+  const qc = useQueryClient()
+  const momens = useQuery({
+    queryKey: ['saasowner-crm-moments'],
+    queryFn: async () => (await apiFetch<{ data: CrmMomen[] }>('/saasowner/crm/moments')).data.data ?? [],
+  })
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalTenant, setModalTenant] = useState<CrmMomen | null>(null)
+  const [modalType, setModalType] = useState<string>('pesan')
+  const [modalCatatan, setModalCatatan] = useState('')
+  const [toast, setToast] = useState('')
+  const [expandedTenant, setExpandedTenant] = useState<number | null>(null)
+
+  const historyQuery = useQuery({
+    queryKey: ['saasowner-crm-history', expandedTenant],
+    queryFn: async () => {
+      if (!expandedTenant) return []
+      return (await apiFetch<{ data: CrmAction[] }>(`/saasowner/crm/history/${expandedTenant}`)).data.data ?? []
+    },
+    enabled: expandedTenant !== null,
+  })
+
+  const logAction = useMutation({
+    mutationFn: () =>
+      apiFetch('/saasowner/crm/actions', {
+        method: 'POST',
+        body: { tenant_id: modalTenant?.tenant_id, action_type: modalType, catatan: modalCatatan },
+      }),
+    onSuccess: () => {
+      setModalOpen(false)
+      setModalCatatan('')
+      setToast('Tindakan berhasil dicatat!')
+      void qc.invalidateQueries({ queryKey: ['saasowner-crm-history', modalTenant?.tenant_id] })
+      setTimeout(() => setToast(''), 3000)
+    },
+  })
+
+  function openModal(momen: CrmMomen, type: string) {
+    setModalTenant(momen)
+    setModalType(type)
+    setModalCatatan('')
+    setModalOpen(true)
+  }
+
+  const momenTypeColors: Record<string, string> = {
+    anniversary: 'border-amber-500/40 bg-amber-950/30',
+    fitur_baru: 'border-teal-500/40 bg-teal-950/30',
+    tidak_aktif: 'border-red-500/40 bg-red-950/30',
+    semester_pertama: 'border-violet-500/40 bg-violet-950/30',
+  }
+  const momenTypeEmoji: Record<string, string> = {
+    anniversary: '🎂',
+    fitur_baru: '✨',
+    tidak_aktif: '⚠️',
+    semester_pertama: '🎓',
+  }
+
+  return (
+    <div className="space-y-5">
+      {toast && (
+        <div role="status" aria-live="polite" className="rounded-xl border border-teal-500/40 bg-teal-950/40 px-4 py-3 text-sm font-medium text-teal-200">
+          {toast}
+        </div>
+      )}
+
+      {momens.isLoading && (
+        <p className="text-sm text-slate-400">Memuat momen CRM…</p>
+      )}
+      {momens.isError && (
+        <div role="alert" className="rounded-xl border border-red-700/60 bg-red-950/40 p-3 text-sm text-red-200">
+          Gagal memuat momen: {(momens.error as Error).message}
+        </div>
+      )}
+
+      {momens.data && momens.data.length === 0 && (
+        <div className="rounded-2xl border border-slate-700 bg-slate-900/60 py-14 text-center">
+          <p className="text-3xl">🎉</p>
+          <p className="mt-3 text-base font-semibold text-slate-200">Tidak ada momen spesial minggu ini.</p>
+          <p className="mt-1 text-sm text-slate-400">Semua sekolah sedang berjalan lancar!</p>
+        </div>
+      )}
+
+      {(momens.data ?? []).map((momen) => (
+        <div
+          key={`${momen.tenant_id}-${momen.momen_type}`}
+          className={`rounded-2xl border p-5 ${momenTypeColors[momen.momen_type] ?? 'border-slate-700 bg-slate-900/60'}`}
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2">
+                <span className="text-xl" aria-hidden="true">{momenTypeEmoji[momen.momen_type] ?? '📌'}</span>
+                <span className="text-sm font-bold text-slate-100">{momen.nama_sekolah}</span>
+                <span className="rounded-full bg-slate-800 px-2 py-0.5 text-[11px] font-semibold text-slate-300">{momen.kode_tenant}</span>
+              </div>
+              <p className="mt-1 text-sm text-slate-300">{momen.momen_label}</p>
+              <p className="mt-0.5 text-xs text-slate-400">Saran: <span className="text-teal-300">{momen.suggested_action}</span></p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {Object.entries(CRM_ACTION_LABELS).map(([type, label]) => (
+                <button
+                  key={type}
+                  type="button"
+                  aria-label={`${CRM_ACTION_ICONS[type]} ${label} untuk ${momen.nama_sekolah}`}
+                  onClick={() => openModal(momen, type)}
+                  className="flex min-h-[44px] min-w-[44px] items-center gap-1.5 rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-xs font-semibold text-slate-100 transition hover:border-teal-500/60 hover:bg-slate-700"
+                >
+                  <span aria-hidden="true">{CRM_ACTION_ICONS[type]}</span>
+                  {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="mt-3">
+            <button
+              type="button"
+              onClick={() => setExpandedTenant(expandedTenant === momen.tenant_id ? null : momen.tenant_id)}
+              className="text-xs font-semibold text-teal-400 hover:text-teal-300"
+              aria-expanded={expandedTenant === momen.tenant_id}
+            >
+              {expandedTenant === momen.tenant_id ? '▾ Sembunyikan riwayat' : '▸ Lihat riwayat tindakan'}
+            </button>
+            {expandedTenant === momen.tenant_id && (
+              <div className="mt-3 space-y-2">
+                {historyQuery.isLoading && <p className="text-xs text-slate-400">Memuat riwayat…</p>}
+                {historyQuery.isError && <p className="text-xs text-red-300">Gagal memuat riwayat.</p>}
+                {historyQuery.data && historyQuery.data.length === 0 && (
+                  <p className="text-xs text-slate-500">Belum ada riwayat tindakan.</p>
+                )}
+                {(historyQuery.data ?? []).map((item) => (
+                  <div key={item.id} className="flex items-start gap-2 rounded-lg border border-slate-700 bg-slate-900 px-3 py-2">
+                    <span className="text-sm" aria-hidden="true">{CRM_ACTION_ICONS[item.action_type] ?? '📝'}</span>
+                    <div className="min-w-0 flex-1">
+                      <span className="text-xs font-semibold capitalize text-slate-200">{item.action_type}</span>
+                      {item.catatan && <p className="mt-0.5 text-xs text-slate-400">{item.catatan}</p>}
+                      <p className="mt-0.5 text-[11px] text-slate-500">{item.created_at}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      ))}
+
+      {modalOpen && modalTenant && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`Catat ${modalType} untuk ${modalTenant.nama_sekolah}`}
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4"
+          onClick={() => setModalOpen(false)}
+        >
+          <div
+            className="w-full max-w-md rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <h4 className="text-base font-bold">
+              {CRM_ACTION_ICONS[modalType]} {CRM_ACTION_LABELS[modalType] ?? 'Catat Tindakan'}
+            </h4>
+            <p className="mt-1 text-sm text-slate-300">{modalTenant.nama_sekolah}</p>
+            <label htmlFor="crm-catatan" className="mt-4 block text-xs font-semibold text-slate-300">
+              Catatan (opsional)
+            </label>
+            <textarea
+              id="crm-catatan"
+              className="mt-1 w-full rounded-xl border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100 placeholder-slate-500 focus:border-teal-500 focus:outline-none"
+              rows={3}
+              placeholder="Tuliskan catatan singkat…"
+              value={modalCatatan}
+              onChange={(e) => setModalCatatan(e.target.value)}
+            />
+            {logAction.error && (
+              <p role="alert" className="mt-2 text-sm text-red-300">{(logAction.error as Error).message}</p>
+            )}
+            <div className="mt-4 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setModalOpen(false)}>Batal</Button>
+              <Button disabled={logAction.isPending} onClick={() => logAction.mutate()} className="min-h-[44px]">
+                {logAction.isPending ? 'Menyimpan…' : 'Simpan'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 // ============================================================================
 // NOS-P3-02: YayasanRollupPanel — executive rollup per yayasan group
 // ============================================================================
