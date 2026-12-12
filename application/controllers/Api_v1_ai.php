@@ -318,16 +318,16 @@ class Api_v1_ai extends CI_Controller
         try {
             $this->load->library('Ryu_service', null, 'ryu');
             $this->load->library('Ai_quota_service', null, 'ryu_quota_ctrl');
-            $response  = $this->ci->ryu->ask($message, $context, $role, $namaSekolah);
+            $response  = $this->ryu->ask($message, $context, $role, $namaSekolah);
             $tenantId  = 0;
             $kode      = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : '';
             if ($kode !== '') {
-                $masterRow = $this->ci->ryu_quota_ctrl->getQuotaUsage(0, '');
+                $masterRow = $this->ryu_quota_ctrl->getQuotaUsage(0, '');
                 // Re-resolve tenant id via Ryu_service internal (not exposed; use direct approach)
             }
             $quotaRemaining = 0;
             try {
-                $quotaRemaining = $this->ci->ryu_quota_ctrl->getRemainingQuota(0);
+                $quotaRemaining = $this->ryu_quota_ctrl->getRemainingQuota(0);
             } catch (Throwable $e) { /* non-fatal */ }
             $this->sendSuccess(['response' => $response, 'quota_remaining' => $quotaRemaining]);
         } catch (Throwable $e) {
@@ -349,7 +349,7 @@ class Api_v1_ai extends CI_Controller
             $tenantId = 0;
             $kode     = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : '';
             if ($kode !== '') {
-                $master = $this->ci->ryu_q->master ?? null;
+                $master = $this->ryu_q->master ?? null;
                 if ($master) {
                     $row = $master->get_where('saas_tenants', ['kode_tenant' => $kode])->row();
                     if ($row) {
@@ -357,7 +357,7 @@ class Api_v1_ai extends CI_Controller
                     }
                 }
             }
-            $quota = $this->ci->ryu_quota_q->getQuotaUsage($tenantId);
+            $quota = $this->ryu_quota_q->getQuotaUsage($tenantId);
             $this->sendSuccess(['quota' => $quota]);
         } catch (Throwable $e) {
             log_message('error', 'Api_v1_ai::ryuQuota error: ' . $e->getMessage());

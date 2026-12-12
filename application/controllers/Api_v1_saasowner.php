@@ -1207,7 +1207,7 @@ class Api_v1_saasowner extends CI_Controller
         $this->requireBackofficeRole(['owner']);
         $this->respond(function () use ($tenantId) {
             $this->load->library('Ai_quota_service', null, 'ryu_quota_owner');
-            $quota = $this->ci->ryu_quota_owner->getQuotaUsage((int)$tenantId);
+            $quota = $this->ryu_quota_owner->getQuotaUsage((int)$tenantId);
             return ['quota' => $quota, 'tenant_id' => (int)$tenantId];
         }, 'Kuota RYU tenant dimuat.');
     }
@@ -1232,8 +1232,8 @@ class Api_v1_saasowner extends CI_Controller
                 throw new RuntimeException('tokens harus lebih dari 0.');
             }
             $this->load->library('Ai_quota_service', null, 'ryu_quota_topup');
-            $this->ci->ryu_quota_topup->topupQuota($tenantId, $tokens, (int)$actor->id);
-            $newQuota = $this->ci->ryu_quota_topup->getQuotaUsage($tenantId);
+            $this->ryu_quota_topup->topupQuota($tenantId, $tokens, (int)$actor->id);
+            $newQuota = $this->ryu_quota_topup->getQuotaUsage($tenantId);
             return ['success' => true, 'new_total' => $newQuota['total']];
         }, 'Topup kuota RYU berhasil.');
     }
