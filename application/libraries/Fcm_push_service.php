@@ -116,7 +116,7 @@ class Fcm_push_service
         $jwt = $sigInput . '.' . $this->base64urlEncode($signature);
 
         $postBody = http_build_query([
-            'grant_type' => 'urn:ietf:params:oauth2:jwt-bearer',
+            'grant_type' => 'urn:ietf:params:oauth2:grant-type:jwt-bearer',
             'assertion'  => $jwt,
         ]);
 
@@ -162,13 +162,13 @@ class Fcm_push_service
     {
         $tokens = [];
 
-        // Query fcm_device_tokens
+        // Query fcm_device_tokens — no member_type column exists in this table;
+        // token scope is by user_id alone (matches the register() insert shape).
         try {
             if ($this->ci->db->table_exists('fcm_device_tokens')) {
                 $rows = $this->ci->db
                     ->select('device_token')
                     ->where('user_id', $userId)
-                    ->where('member_type', $memberType)
                     ->get('fcm_device_tokens')
                     ->result();
                 foreach ($rows as $r) {
