@@ -685,13 +685,18 @@ class Presensi_model extends CI_Model
         if (!empty($toggle[$event]) && $policy && (int)$policy->{$toggle[$event]} !== 1) {
             return 0;
         }
+        $setting = $this->db->get('setting')->row();
+        $ts = isset($vars['ts']) ? (int)$vars['ts'] : time();
+
+        // ---- FCM push ke orang tua (non-fatal, orthogonal terhadap WA template) ----
+        // Dipanggil sebelum guard WA template agar FCM tetap berjalan meski template WA kosong.
+        $this->dispatchPresensiEventFcm($student, $event, $toggle, $policy, $setting, $ts, $vars);
+
         $cfg = $this->getWaConfig();
         $tpl = $cfg ? (string)$cfg->{$tplField[$event]} : '';
         if ($tpl === '') {
             return 0;
         }
-        $setting = $this->db->get('setting')->row();
-        $ts = isset($vars['ts']) ? (int)$vars['ts'] : time();
         $map = [
             '{nama}' => $student->nama, '{nis}' => $student->nis, '{kelas}' => $student->nama_kelas ?: '-',
             '{sekolah}' => $setting && $setting->sekolah ? $setting->sekolah : 'madrasah',
@@ -705,9 +710,6 @@ class Presensi_model extends CI_Model
             $this->enqueueWa($r['phone'], $r['name'], $pesan, 'presensi_' . $event, $student->id_siswa, null, $refId);
             $n++;
         }
-
-        // ---- FCM push ke orang tua (non-fatal, ikuti toggle yang sama dengan WA) ----
-        $this->dispatchPresensiEventFcm($student, $event, $toggle, $policy, $setting, $ts, $vars);
 
         return $n;
     }

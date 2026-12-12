@@ -23,6 +23,7 @@
  * 18.  dispatchGuruKelasKosongFcm called from sendTeacherEmptyClassReminder
  * 19.  getTokensForUser called with 'guru' role in guru FCM dispatch
  * 20.  WA outbox logic is untouched (enqueueWa still present in enqueueStudentEventWa)
+ * 21.  dispatchPresensiEventFcm is called BEFORE the WA-template empty guard (B1 fix)
  *
  * Run: php tests/test_messenger_tahap1_presensi.php
  */
@@ -165,6 +166,13 @@ $check('19. getTokensForUser called with \'guru\' role in dispatchGuruKelasKoson
 // ---- 20. WA logic untouched — enqueueWa still called in enqueueStudentEventWa ----
 $check('20. WA logic preserved: enqueueWa still called inside enqueueStudentEventWa',
     strpos($enqueueBody, '$this->enqueueWa(') !== false);
+
+// ---- 21. B1 fix: dispatchPresensiEventFcm appears before 'if ($tpl === \'\')' guard ----
+// FCM must fire even when WA template is empty; the call must precede the WA-template guard.
+$fcmCallPos   = strpos($enqueueBody, 'dispatchPresensiEventFcm');
+$tplGuardPos  = strpos($enqueueBody, "if (\$tpl === '')");
+$check('21. dispatchPresensiEventFcm called before WA-template empty guard (B1 fix)',
+    $fcmCallPos !== false && $tplGuardPos !== false && $fcmCallPos < $tplGuardPos);
 
 echo "\n";
 $total = $pass + $fail;
