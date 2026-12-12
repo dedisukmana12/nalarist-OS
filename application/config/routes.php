@@ -1087,6 +1087,8 @@ $route['api/v1/messenger/rooms'] = 'api_v1_messenger/rooms';
 $route['api/v1/messenger/rooms/(:num)/messages/send'] = 'api_v1_messenger/sendRoomMessage/$1';
 $route['api/v1/messenger/rooms/(:num)/messages'] = 'api_v1_messenger/roomMessages/$1';
 $route['api/v1/messenger/rooms/(:num)/read'] = 'api_v1_messenger/readRoom/$1';
+$route['api/v1/messenger/sync-rooms']['post'] = 'api_v1_messenger/syncRooms';
+$route['api/v1/messenger/archive-year']['post'] = 'api_v1_messenger/archiveYear';
 
 // WF-06: Android App Factory — Tenant Branding & Package Generation
 $route['api/v1/saasowner/tenants/(:any)/android-build/status'] = 'Api_v1_saasowner/androidBuildStatus/$1';

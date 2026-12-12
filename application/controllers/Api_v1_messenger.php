@@ -161,6 +161,62 @@ class Api_v1_messenger extends CI_Controller
     }
 
     // -------------------------------------------------------------------------
+    // POST /api/v1/messenger/sync-rooms
+    // -------------------------------------------------------------------------
+
+    /**
+     * Trigger automatic group room sync for the active tahun ajaran.
+     * Only admin / kepala sekolah (role='admin') may call this.
+     */
+    public function syncRooms(): void
+    {
+        $this->enforceTenantWritePolicy();
+        $user = $this->requireAuth();
+        $context = $this->api_policy->forUser($user);
+
+        if ((string)($context['role'] ?? '') !== 'admin') {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya admin/kepala sekolah yang dapat melakukan sinkronisasi grup kelas.');
+        }
+
+        $tahunAjaran = $this->resolveTahunAjaran();
+
+        $this->handleException(function () use ($tahunAjaran) {
+            $this->messenger->syncClassRooms($tahunAjaran);
+            return ['message' => 'Sinkronisasi grup kelas berhasil.'];
+        });
+    }
+
+    // -------------------------------------------------------------------------
+    // POST /api/v1/messenger/archive-year
+    // -------------------------------------------------------------------------
+
+    /**
+     * Archive all rooms for a given tahun ajaran.
+     * Only admin may call this. Body: { tahun_ajaran: "2025/2026" }
+     */
+    public function archiveYear(): void
+    {
+        $this->enforceTenantWritePolicy();
+        $user = $this->requireAuth();
+        $context = $this->api_policy->forUser($user);
+
+        if ((string)($context['role'] ?? '') !== 'admin') {
+            $this->sendError(403, 'FORBIDDEN', 'Hanya admin yang dapat mengarsipkan room tahun ajaran.');
+        }
+
+        $input       = $this->getJsonInput();
+        $tahunAjaran = trim((string)($input['tahun_ajaran'] ?? ''));
+        if ($tahunAjaran === '') {
+            $this->sendError(422, 'VALIDATION_ERROR', 'tahun_ajaran wajib diisi.');
+        }
+
+        $this->handleException(function () use ($tahunAjaran) {
+            $this->messenger->archiveRoomsForYear($tahunAjaran);
+            return ['message' => "Room tahun ajaran {$tahunAjaran} berhasil diarsipkan."];
+        });
+    }
+
+    // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
 

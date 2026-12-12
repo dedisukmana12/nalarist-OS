@@ -162,4 +162,45 @@ class Messenger_schema
         $actions[] = 'APPLIED CREATE TABLE nos_message_room_members';
         return $actions;
     }
+
+    /**
+     * Step 20261213_messenger_rooms_archived_at:
+     * Adds archived_at TIMESTAMP NULL DEFAULT NULL to nos_message_rooms.
+     * Idempotent: checks information_schema before ALTER TABLE.
+     */
+    public static function applyArchivedAtColumnWithPdo(PDO $pdo, bool $apply): array
+    {
+        $actions = [];
+
+        if (!self::tableExists($pdo, 'nos_message_rooms')) {
+            $actions[] = 'SKIPPED: nos_message_rooms does not exist yet';
+            return $actions;
+        }
+
+        // Check if column already exists
+        $stmt = $pdo->prepare(
+            "SELECT COUNT(*) FROM information_schema.columns
+             WHERE table_schema = DATABASE()
+               AND table_name = 'nos_message_rooms'
+               AND column_name = 'archived_at'"
+        );
+        $stmt->execute();
+        if ((int)$stmt->fetchColumn() > 0) {
+            $actions[] = 'OK archived_at column already exists on nos_message_rooms';
+            return $actions;
+        }
+
+        if (!$apply) {
+            $actions[] = 'WOULD ADD COLUMN archived_at to nos_message_rooms';
+            return $actions;
+        }
+
+        $pdo->exec(
+            "ALTER TABLE `nos_message_rooms`
+             ADD COLUMN `archived_at` TIMESTAMP NULL DEFAULT NULL
+             COMMENT 'Set when this room is archived at year-end'"
+        );
+        $actions[] = 'APPLIED ADD COLUMN archived_at to nos_message_rooms';
+        return $actions;
+    }
 }
