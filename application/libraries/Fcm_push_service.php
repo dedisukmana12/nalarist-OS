@@ -218,10 +218,12 @@ class Fcm_push_service
      * @param string[] $deviceIds
      * @param string   $title
      * @param string   $body
-     * @param array    $data   Key-value pairs (values will be cast to string per FCM spec).
+     * @param array    $data         Key-value pairs (values will be cast to string per FCM spec).
+     * @param bool     $highPriority When true, adds android.priority='high' and APNS priority=10.
+     *                               Used for Mode Darurat (emergency) messages per FCM HTTP v1 spec.
      * @return array{success: bool, sent: array, failed: array, error?: string}
      */
-    public function send(array $deviceIds, string $title, string $body, array $data = []): array
+    public function send(array $deviceIds, string $title, string $body, array $data = [], bool $highPriority = false): array
     {
         if (!$this->configured) {
             return ['success' => false, 'sent' => [], 'failed' => [], 'error' => 'FCM_NOT_CONFIGURED'];
@@ -272,6 +274,13 @@ class Fcm_push_service
                     'data' => $stringData,
                 ],
             ];
+
+            // Mode Darurat: inject FCM HTTP v1 high-priority fields so devices
+            // in Do Not Disturb mode still receive and ring for emergency messages.
+            if ($highPriority) {
+                $payload['message']['android'] = ['priority' => 'high'];
+                $payload['message']['apns']    = ['headers' => ['apns-priority' => '10']];
+            }
 
             $ch = curl_init($endpoint);
             curl_setopt_array($ch, [

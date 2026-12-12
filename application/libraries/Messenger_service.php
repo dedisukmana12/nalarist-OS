@@ -642,8 +642,8 @@ class Messenger_service
     {
         $defaults = (object)[
             'notif_enabled'        => 1,
-            'notif_jam_mulai'      => '06:00:00',
-            'notif_jam_selesai'    => '21:00:00',
+            'notif_jam_mulai'      => $this->getDefaultJamMulai(),
+            'notif_jam_selesai'    => $this->getDefaultJamSelesai(),
             'emergency_bypass'     => 1,
             'diluar_jam_dialihkan' => 0,
         ];
@@ -688,8 +688,8 @@ class Messenger_service
             'user_id'              => $userId,
             'member_type'          => $memberType,
             'notif_enabled'        => isset($data['notif_enabled']) ? (int)(bool)$data['notif_enabled'] : 1,
-            'notif_jam_mulai'      => isset($data['notif_jam_mulai']) && $data['notif_jam_mulai'] !== '' ? $data['notif_jam_mulai'] : '06:00:00',
-            'notif_jam_selesai'    => isset($data['notif_jam_selesai']) && $data['notif_jam_selesai'] !== '' ? $data['notif_jam_selesai'] : '21:00:00',
+            'notif_jam_mulai'      => isset($data['notif_jam_mulai']) && $data['notif_jam_mulai'] !== '' ? $data['notif_jam_mulai'] : $this->getDefaultJamMulai(),
+            'notif_jam_selesai'    => isset($data['notif_jam_selesai']) && $data['notif_jam_selesai'] !== '' ? $data['notif_jam_selesai'] : $this->getDefaultJamSelesai(),
             'emergency_bypass'     => isset($data['emergency_bypass']) ? (int)(bool)$data['emergency_bypass'] : 1,
             'diluar_jam_dialihkan' => isset($data['diluar_jam_dialihkan']) ? (int)(bool)$data['diluar_jam_dialihkan'] : 0,
         ];
@@ -826,6 +826,33 @@ class Messenger_service
     // -------------------------------------------------------------------------
 
     /**
+     * Return the system-default jam mulai for notifications.
+     * Reads NOS_MESSENGER_DEFAULT_JAM_MULAI from environment; falls back to '06:00:00'.
+     * This avoids hardcoding per-school operating hours in PHP source.
+     */
+    private function getDefaultJamMulai(): string
+    {
+        $v = (string)(getenv('NOS_MESSENGER_DEFAULT_JAM_MULAI') ?: ($_ENV['NOS_MESSENGER_DEFAULT_JAM_MULAI'] ?? ''));
+        if ($v !== '' && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $v)) {
+            return $v;
+        }
+        return '06:00:00';
+    }
+
+    /**
+     * Return the system-default jam selesai for notifications.
+     * Reads NOS_MESSENGER_DEFAULT_JAM_SELESAI from environment; falls back to '21:00:00'.
+     */
+    private function getDefaultJamSelesai(): string
+    {
+        $v = (string)(getenv('NOS_MESSENGER_DEFAULT_JAM_SELESAI') ?: ($_ENV['NOS_MESSENGER_DEFAULT_JAM_SELESAI'] ?? ''));
+        if ($v !== '' && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $v)) {
+            return $v;
+        }
+        return '21:00:00';
+    }
+
+    /**
      * Convert a HH:MM or HH:MM:SS time string to total seconds since midnight.
      */
     private function timeToSeconds(string $time): int
@@ -907,9 +934,9 @@ class Messenger_service
         ];
 
         // Emergency: add FCM high-priority fields
-        // These are stored in $pushData for FCM HTTP v1 message.android.priority = 'high'
-        // and APNS priority. Fcm_push_service::send() passes $data as the FCM data payload;
-        // the actual FCM android/apns priority fields are set via sendWithPriority below.
+        // These are stored in $fcmOptions and passed to Fcm_push_service::send() as $highPriority.
+        // FCM HTTP v1: message.android.priority = 'high' and APNS priority = 10 are injected
+        // inside send() when $highPriority=true, ensuring devices in DND mode still ring.
         $fcmOptions = [];
         if ($isEmergency) {
             $fcmOptions['priority'] = 'high';
@@ -943,7 +970,7 @@ class Messenger_service
                         if ($piketUserId !== null && $piketUserId !== $userId) {
                             $piketTokens = $fcm->getTokensForUser($piketUserId, 'guru');
                             if (!empty($piketTokens)) {
-                                $fcm->send($piketTokens, $senderName, $preview, $pushData);
+                                $fcm->send($piketTokens, $senderName, $preview, $pushData, $isEmergency);
                             }
                         }
                         // If no piket, notification is deferred (stored in DB, available on next poll)
@@ -957,7 +984,7 @@ class Messenger_service
                 continue;
             }
 
-            $fcmRes = $fcm->send($tokens, $senderName, $preview, $pushData);
+            $fcmRes = $fcm->send($tokens, $senderName, $preview, $pushData, $isEmergency);
             if (!empty($fcmRes['error'])) {
                 error_log('Messenger_service: FCM send returned error=' . $fcmRes['error'] . ' for room=' . $roomId . ' member=' . $memberId);
             }

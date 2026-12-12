@@ -44,6 +44,10 @@
  * 38.  Messenger_schema applyMessengerPreferencesWithPdo is idempotent (early-return when table exists)
  * 39.  FCM payload emergency path contains 'priority' => 'high' code
  * 40.  FCM payload emergency path contains 'apns' code
+ * 41.  dispatchFcmPush actually passes isEmergency to send() (call-site not dead code) [Finding 1 fix]
+ * 42.  Fcm_push_service::send() has $highPriority param and injects android.priority high [Finding 1 fix]
+ * 43.  getUserPreferences uses getDefaultJamMulai() helper, not hardcoded time [Finding 2 fix]
+ * 44.  getDefaultJamMulai reads NOS_MESSENGER_DEFAULT_JAM_MULAI env var [Finding 2 fix]
  *
  * Run: php tests/test_messenger_tahap4_preferensi.php
  */
@@ -229,7 +233,6 @@ $check('25. Messenger_service dispatchFcmPush checks shouldNotifyNow',
 $check('26. Messenger_service dispatchFcmPush handles piket redirect (diluar_jam_dialihkan)',
     strpos($svcCode, 'diluar_jam_dialihkan') !== false &&
     strpos($svcCode, 'getPiketGuruForNow') !== false);
-
 // --- 27–29: Controller methods ---
 $check('27. Api_v1_messenger has getPreferences method',
     strpos($ctrlCode, 'function getPreferences') !== false);
@@ -266,11 +269,29 @@ $check('37. Messenger_service has timeToSeconds helper method',
 $check('38. Messenger_schema applyMessengerPreferencesWithPdo has early-return when table exists',
     strpos($schemCode, 'nos_messenger_preferences already exists') !== false);
 
-// --- 39–40: FCM emergency payload ---
+// --- 39–42: FCM emergency payload — call-site verification ---
 $check('39. Messenger_service FCM emergency payload contains priority high code',
     strpos($svcCode, "fcmOptions['priority'] = 'high'") !== false);
 $check('40. Messenger_service FCM emergency payload contains apns code',
     strpos($svcCode, "'apns'") !== false);
+// Verify the call site actually passes $isEmergency to Fcm_push_service::send()
+// (not dead code — see Finding 1 fix).
+$check('41. Messenger_service send() call passes isEmergency as highPriority (not dead code)',
+    strpos($svcCode, 'send($tokens, $senderName, $preview, $pushData, $isEmergency)') !== false ||
+    strpos($svcCode, '$fcm->send($tokens, $senderName, $preview, $pushData, $isEmergency)') !== false);
+// Verify Fcm_push_service::send() signature accepts $highPriority parameter
+$fcmSvcPath = APPPATH . 'libraries/Fcm_push_service.php';
+$fcmSvcCode = is_file($fcmSvcPath) ? file_get_contents($fcmSvcPath) : '';
+$check('42. Fcm_push_service::send() has $highPriority parameter and injects android.priority high',
+    strpos($fcmSvcCode, 'highPriority') !== false &&
+    strpos($fcmSvcCode, "'android.priority'" ) !== false ||
+    (strpos($fcmSvcCode, 'highPriority') !== false &&
+     strpos($fcmSvcCode, "'priority' => 'high'") !== false));
+// Verify getUserPreferences uses env-based defaults (Finding 2 fix)
+$check('43. Messenger_service getUserPreferences uses getDefaultJamMulai() helper (not hardcoded)',
+    strpos($svcCode, 'getDefaultJamMulai()') !== false);
+$check('44. Messenger_service has getDefaultJamMulai helper reading env NOS_MESSENGER_DEFAULT_JAM_MULAI',
+    strpos($svcCode, 'NOS_MESSENGER_DEFAULT_JAM_MULAI') !== false);
 
 // --- Summary ---
 echo "\n";
