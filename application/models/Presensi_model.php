@@ -705,7 +705,117 @@ class Presensi_model extends CI_Model
             $this->enqueueWa($r['phone'], $r['name'], $pesan, 'presensi_' . $event, $student->id_siswa, null, $refId);
             $n++;
         }
+
+        // ---- FCM push ke orang tua (non-fatal, ikuti toggle yang sama dengan WA) ----
+        $this->dispatchPresensiEventFcm($student, $event, $toggle, $policy, $setting, $ts, $vars);
+
         return $n;
+    }
+
+    /**
+     * Kirim FCM push notification ke orang tua untuk event presensi.
+     * Fail-graceful: error log saja, tidak gagalkan pencatatan presensi.
+     */
+    private function dispatchPresensiEventFcm($student, string $event, array $toggle, $policy, $setting, int $ts, array $vars): void
+    {
+        try {
+            $CI = get_instance();
+            if ($CI === null) {
+                return;
+            }
+            $CI->load->library('fcm_push_service');
+
+            $namaSekolah = ($setting && !empty($setting->sekolah)) ? $setting->sekolah : 'Sekolah';
+            $nama        = $student->nama;
+            $jam         = date('H:i', $ts);
+            $menit       = (string)($vars['menit'] ?? 0);
+            $mapel       = (string)($vars['mapel'] ?? '-');
+
+            $fcmBodies = [
+                'masuk_tepat'  => "Ananda {$nama} telah tiba di sekolah pukul {$jam} WIB \xe2\x9c\x93",
+                'masuk_telat'  => "Ananda {$nama} terlambat {$menit} menit (tiba pukul {$jam} WIB)",
+                'pulang'       => "Ananda {$nama} telah meninggalkan sekolah pukul {$jam} WIB",
+                'izin_pulang'  => "Ananda {$nama} izin pulang lebih awal pukul {$jam} WIB",
+                'cutoff_alfa'  => "Ananda {$nama} belum tercatat hadir hingga pukul {$jam} WIB",
+                'bolos_kbm'    => "Ananda {$nama} tidak hadir di jam pelajaran {$mapel}",
+            ];
+
+            if (!isset($fcmBodies[$event])) {
+                return;
+            }
+
+            // Ikuti toggle yang sama dengan WA; cutoff_alfa tidak punya toggle (selalu kirim jika ada token)
+            if (!empty($toggle[$event]) && $policy && (int)$policy->{$toggle[$event]} !== 1) {
+                return;
+            }
+
+            $fcmBody = $fcmBodies[$event];
+            $fcmData = [
+                'type'      => 'presensi',
+                'event'     => $event,
+                'id_siswa'  => (string)(int)$student->id_siswa,
+            ];
+
+            // Ambil user_id orang tua dari parent_siswa
+            $parentRows = $this->db->select('ps.user_id')
+                ->from('parent_siswa ps')
+                ->where('ps.id_siswa', (int)$student->id_siswa)
+                ->order_by('ps.is_primary', 'DESC')
+                ->get()->result();
+
+            foreach ($parentRows as $p) {
+                $userId = (int)$p->user_id;
+                if ($userId <= 0) {
+                    continue;
+                }
+                $tokens = $CI->fcm_push_service->getTokensForUser($userId, 'orangtua');
+                if (empty($tokens)) {
+                    continue;
+                }
+                $CI->fcm_push_service->send($tokens, $namaSekolah, $fcmBody, $fcmData);
+            }
+        } catch (\Throwable $e) {
+            error_log('Presensi_model::dispatchPresensiEventFcm warning: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Kirim FCM push notification ke wali kelas saat kelas kosong.
+     * Fail-graceful: error log saja, tidak gagalkan operasi.
+     */
+    public function dispatchGuruKelasKosongFcm($idGuru, string $namaKelas, string $jam, $policy, $setting): void
+    {
+        try {
+            if ($policy && (int)$policy->notif_guru_kelas_kosong !== 1) {
+                return;
+            }
+            $CI = get_instance();
+            if ($CI === null) {
+                return;
+            }
+            $CI->load->library('fcm_push_service');
+
+            $namaSekolah = ($setting && !empty($setting->sekolah)) ? $setting->sekolah : 'Sekolah';
+
+            // Ambil id_user guru dari master_guru
+            $guruRow = $this->db->select('id_user')->get_where('master_guru', ['id_guru' => (int)$idGuru])->row();
+            if (!$guruRow || (int)$guruRow->id_user <= 0) {
+                return;
+            }
+            $guruUserId = (int)$guruRow->id_user;
+            $tokens = $CI->fcm_push_service->getTokensForUser($guruUserId, 'guru');
+            if (empty($tokens)) {
+                return;
+            }
+            $body = "Kelas {$namaKelas} kosong pada jam {$jam}";
+            $CI->fcm_push_service->send($tokens, $namaSekolah, $body, [
+                'type'       => 'kelas_kosong',
+                'id_guru'    => (string)(int)$idGuru,
+                'nama_kelas' => $namaKelas,
+            ]);
+        } catch (\Throwable $e) {
+            error_log('Presensi_model::dispatchGuruKelasKosongFcm warning: ' . $e->getMessage());
+        }
     }
 
     // ================================================== FASE 2 — GATE ENGINE
@@ -1816,6 +1926,17 @@ class Presensi_model extends CI_Model
             $phone = '6281200000000'; // fallback log target bila nomor HP guru belum diisi di master_guru
         }
         $idWa = $this->enqueueWa($phone, $target->nama_guru, $pesan, 'pengingat_guru_kosong', null, (int)$target->id_guru, (int)$idKelas);
+
+        // ---- FCM push ke guru (non-fatal, ikuti toggle notif_guru_kelas_kosong) ----
+        $setting = $this->db->get('setting')->row();
+        $this->dispatchGuruKelasKosongFcm(
+            (int)$target->id_guru,
+            (string)$target->nama_kelas,
+            (string)$jamKe,
+            $policy,
+            $setting
+        );
+
         return [
             'status'  => true,
             'id_wa'   => $idWa,
