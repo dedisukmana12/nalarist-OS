@@ -9,7 +9,7 @@
 ## 1. Pointer Aktif & Baseline Terverifikasi
 
 - **NEXT_UP:** Messenger Tahap 3 (grup otomatis + siswa↔guru) — tunggu prioritas Founder. Android App Factory OPS checklist (10 GitHub Secrets) juga menunggu Founder. Item OPS/FOUNDER-GATED tetap tidak boleh dikerjakan tanpa otorisasi.
-- **Terakhir Diperbarui:** `2026-12-13` (Kiro — Messenger Tahap 1 FCM push presensi DONE: dispatchPresensiEventFcm + dispatchGuruKelasKosongFcm di Presensi_model, test_messenger_tahap1_presensi.php 20 assertions, verify_nos.sh EXIT 0, HEAD TBD)
+- **Terakhir Diperbarui:** `2026-12-13` (Kiro — Messenger Tahap 1 FCM push presensi DONE: dispatchPresensiEventFcm + dispatchGuruKelasKosongFcm di Presensi_model, test_messenger_tahap1_presensi.php 20 assertions, verify_nos.sh EXIT 0, HEAD a51f967e)
 - **Aktivitas Founder-authorized di luar backlog:** UI pairing WhatsApp khusus Owner dan alur OTP telah diimplementasikan; gate kode EXIT 0. Browser aktual mengonfirmasi bootstrap kini merespons `401 UNAUTHENTICATED` (sebelumnya `500` karena `R2_storage_service.php` tidak dapat dibaca PHP-FPM; izin file disesuaikan ke `0644`). UI recovery mencapai status `otp_sent` setelah Bridge melaporkan koneksi aktif; satu permintaan OTP diterima Bridge dan halaman menampilkan form OTP. Owner melaporkan OTP belum diterima dan memilih membatalkan pemulihan; tidak ada OTP kedua dikirim. Satu record reset berumur 10 menit dapat tetap berlaku sampai kedaluwarsa. Isi OTP tidak dibaca atau disimpan, password Owner belum berubah, dan form password login dikosongkan. Pemindaian QR fisik tidak dikonfirmasi secara independen. Aktivitas ini tidak mengubah `NEXT_UP`.
 - **Status Baseline Terverifikasi:**
   - `php -l` (`application/`, `tests/`, `scripts/`): **PASS (0 error)**
