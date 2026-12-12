@@ -1,0 +1,11 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    "Missing gradlew and Gradle wrapper — android/gradlew, android/gradlew.bat, and android/gradle/wrapper/ are absent; the CI ./gradlew invocations will fail on first run. Commit the generated wrapper files from `gradle wrapper`.",
+    "Missing NosApp Application class — all three AndroidManifest.xml files reference android:name='.NosApp' but no NosApp.kt exists in any app module. Hilt requires @HiltAndroidApp on the Application class; without it the build will not compile.",
+    "Callback JSON injection via tenant_code — the curl -d payload is assembled by bash string interpolation. A tenant_code containing quotes or braces malforms the JSON. Use jq to build the payload safely.",
+    "Branding fallback masks all v1 errors, not just 404 — BrandingRepository catches every exception from getBrandingV1() and silently falls back to the legacy endpoint. Should be tightened to HttpException(404) only, especially since the v1 endpoint is already deployed.",
+    "Stale ANDROID_STORE_PASSWORD in §8.4 — the spec's §8.4 table still lists ANDROID_STORE_PASSWORD while the workflow and §15 use ANDROID_KEYSTORE_PASSWORD. Update §8.4 so operators reading it configure the correct secret name."
+  ],
+  "reviewDoc": "/var/www/nos/.agents/tasks/wf03-android-skeleton/review.md"
+}

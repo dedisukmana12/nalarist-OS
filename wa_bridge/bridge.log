@@ -1,2 +1,123 @@
 [NOS WA Bridge] Listening on http://127.0.0.1:3105
 [NOS Multi-Tenant WA Bridge] Listening on http://127.0.0.1:3105
+Closing session: SessionEntry {
+  _chains: {
+    BemaPajMzhzF68o6cxRbYEQrG7cmkWTxGlJa33qwUj4Z: { chainKey: [Object], chainType: 2, messageKeys: {} },
+    'BQURFrhhOyGXbBhe9/BLCigfCiOj6hmPYkEtn5ECnKFx': { chainKey: [Object], chainType: 1, messageKeys: {} }
+  },
+  registrationId: 1299347949,
+  currentRatchet: {
+    ephemeralKeyPair: {
+      pubKey: <Buffer 05 05 11 16 b8 61 3b 21 97 6c 18 5e f7 f0 4b 0a 28 1f 0a 23 a3 ea 19 8f 62 41 2d 9f 91 02 9c a1 71>,
+      privKey: <Buffer 58 c4 e1 2c d4 1d 28 14 0e 3f 75 be 1f 27 05 fc da 55 38 36 73 49 b9 84 5b 93 5c d1 af 35 5e 73>
+    },
+    lastRemoteEphemeralKey: <Buffer 05 e9 9a 3d a8 cc ce 1c c5 eb ca 3a 73 14 5b 60 44 2b 1b b7 26 91 64 f1 1a 52 5a df 7a b0 52 3e 19>,
+    previousCounter: 0,
+    rootKey: <Buffer a4 53 9f b9 b5 a3 f0 ee 8b bb cf 6d 9a 00 e0 51 f0 d3 b5 17 fd 4d cd bc dc 14 52 97 e5 a8 25 8a>
+  },
+  indexInfo: {
+    baseKey: <Buffer 05 dd b6 e7 b6 b6 fe 32 ed 1d d3 ff 3c 70 e9 ec 1c c6 9a c0 f5 04 2b e9 65 cc 08 8d 6c 9d ce 23 2d>,
+    baseKeyType: 2,
+    closed: -1,
+    used: 1796979627923,
+    created: 1796979627923,
+    remoteIdentityKey: <Buffer 05 19 ff 78 c0 b4 c2 ab 33 bb 58 ab c3 c2 d2 7a 75 d9 cd f8 46 aa 64 53 e0 41 c3 78 ad 0e b0 3b 2e>
+  }
+}
+Closing session: SessionEntry {
+  _chains: {
+    'BUgFYjGjIud6Y5PrJec+R1VO9Ecpvo7CvuFCcmzp12wk': { chainKey: [Object], chainType: 2, messageKeys: {} },
+    'BXL3JTtp3b1acZZvE2A+fO015S+KffghEmn+XDf5RBE7': { chainKey: [Object], chainType: 1, messageKeys: {} }
+  },
+  registrationId: 1299347949,
+  currentRatchet: {
+    ephemeralKeyPair: {
+      pubKey: <Buffer 05 72 f7 25 3b 69 dd bd 5a 71 96 6f 13 60 3e 7c ed 35 e5 2f 8a 7d f8 21 12 69 fe 5c 37 f9 44 11 3b>,
+      privKey: <Buffer 38 18 17 1c e9 db bd b6 46 be a1 0a b6 d0 b5 49 ec 6d b6 26 26 fd 92 69 41 c7 ab 23 83 fc d5 51>
+    },
+    lastRemoteEphemeralKey: <Buffer 05 48 05 62 31 a3 22 e7 7a 63 93 eb 25 e7 3e 47 55 4e f4 47 29 be 8e c2 be e1 42 72 6c e9 d7 6c 24>,
+    previousCounter: 0,
+    rootKey: <Buffer 2c 38 f7 a8 43 de 5c 42 8f c2 85 7c ab be 3a 60 7c 92 bc 5e 5d 2f 1c f4 b1 43 fa b6 8d ab 30 83>
+  },
+  indexInfo: {
+    baseKey: <Buffer 05 a9 91 b5 73 23 88 74 4c e0 3b 43 35 bf 18 4d d2 bd 4f 7d 8b 2d fc 56 c9 36 57 dd 1c 4e 32 f8 09>,
+    baseKeyType: 1,
+    closed: -1,
+    used: 1796980023028,
+    created: 1796979854995,
+    remoteIdentityKey: <Buffer 05 19 ff 78 c0 b4 c2 ab 33 bb 58 ab c3 c2 d2 7a 75 d9 cd f8 46 aa 64 53 e0 41 c3 78 ad 0e b0 3b 2e>
+  }
+}
+Failed to decrypt message with any known session...
+Session error:MessageCounterError: Key used already or never filled MessageCounterError: Key used already or never filled
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:236:19)
+    at SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:40)
+    at 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:39)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Session error:Error: Bad MAC Error: Bad MAC
+    at Object.verifyMAC (/var/www/nos/wa_bridge/node_modules/libsignal/src/crypto.js:87:15)
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:250:16)
+    at async SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:29)
+    at async 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:28)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Session error:Error: Bad MAC Error: Bad MAC
+    at Object.verifyMAC (/var/www/nos/wa_bridge/node_modules/libsignal/src/crypto.js:87:15)
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:250:16)
+    at async SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:29)
+    at async 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:28)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Failed to decrypt message with any known session...
+Session error:MessageCounterError: Key used already or never filled MessageCounterError: Key used already or never filled
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:236:19)
+    at SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:40)
+    at 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:39)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Session error:Error: Bad MAC Error: Bad MAC
+    at Object.verifyMAC (/var/www/nos/wa_bridge/node_modules/libsignal/src/crypto.js:87:15)
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:250:16)
+    at async SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:29)
+    at async 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:28)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Session error:Error: Bad MAC Error: Bad MAC
+    at Object.verifyMAC (/var/www/nos/wa_bridge/node_modules/libsignal/src/crypto.js:87:15)
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:250:16)
+    at async SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:29)
+    at async 179985235079175_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:28)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Failed to decrypt message with any known session...
+Session error:MessageCounterError: Key used already or never filled MessageCounterError: Key used already or never filled
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:236:19)
+    at SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:40)
+    at 196632847093824_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:39)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)
+Closing open session in favor of incoming prekey bundle
+Closing session: SessionEntry {
+  _chains: {
+    BYX34V09OZtJ4e2dFFQ4woJSBBIGzH2kgRRZJZJu4Zkq: { chainKey: [Object], chainType: 2, messageKeys: {} },
+    BS4dndVDp3dBdfTw8CTZVmq0fBZEEmrOAGTsWUncvdNO: { chainKey: [Object], chainType: 1, messageKeys: {} }
+  },
+  registrationId: 1776860704,
+  currentRatchet: {
+    ephemeralKeyPair: {
+      pubKey: <Buffer 05 2e 1d 9d d5 43 a7 77 41 75 f4 f0 f0 24 d9 56 6a b4 7c 16 44 12 6a ce 00 64 ec 59 49 dc bd d3 4e>,
+      privKey: <Buffer b0 9d ef be c9 67 9d e4 ef 09 c0 96 4b a1 e4 1d 1a 13 9a 2a 28 6c 68 a0 e4 6b 95 ba 4b 57 01 77>
+    },
+    lastRemoteEphemeralKey: <Buffer 05 85 f7 e1 5d 3d 39 9b 49 e1 ed 9d 14 54 38 c2 82 52 04 12 06 cc 7d a4 81 14 59 25 92 6e e1 99 2a>,
+    previousCounter: 1,
+    rootKey: <Buffer 17 66 43 59 e6 db 45 c4 49 45 b4 ba c3 3b fd cf c5 e6 65 3c 31 da 1e da 9a 90 d8 2f b5 ab db 91>
+  },
+  indexInfo: {
+    baseKey: <Buffer 05 a3 71 11 73 0e 99 50 3c 53 de 52 3d 0c 76 1c 58 b7 00 d8 48 56 72 db b4 37 38 4c 0e 34 36 e6 4b>,
+    baseKeyType: 1,
+    closed: -1,
+    used: 1796990661148,
+    created: 1796979855252,
+    remoteIdentityKey: <Buffer 05 b2 f2 31 a3 c3 51 4b c6 65 eb 69 18 50 14 76 77 23 02 f3 99 44 27 4e 80 3f 13 82 2f a4 2a 31 6e>
+  }
+}
+Failed to decrypt message with any known session...
+Session error:MessageCounterError: Key used already or never filled MessageCounterError: Key used already or never filled
+    at SessionCipher.doDecryptWhisperMessage (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:236:19)
+    at SessionCipher.decryptWithSessions (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:147:40)
+    at 160387618078841_1.0 [as awaitable] (/var/www/nos/wa_bridge/node_modules/libsignal/src/session_cipher.js:171:39)
+    at async _asyncQueueExecutor (/var/www/nos/wa_bridge/node_modules/libsignal/src/queue_job.js:20:29)

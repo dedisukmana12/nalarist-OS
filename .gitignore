@@ -38,3 +38,7 @@ uploads/ai_studio/tenants/*
 !uploads/ai_studio/tenants/.gitkeep
 uploads/profiles/siswa/*
 !uploads/profiles/siswa/.gitkeep
+node_modules
+node_modules
+android/**/google-services.json
+storage/firebase-service-account.json

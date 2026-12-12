@@ -1,0 +1,15 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "B-01",
+      "file": "application/config/config.php",
+      "line": 194,
+      "title": "Auth POST endpoints blocked by CI3 CSRF middleware",
+      "description": "api/v1/auth/login, api/v1/auth/refresh, and api/v1/auth/logout are POST endpoints under /api/v1/* which CI3 CSRF protection covers. The csrf_exclude_uris list comment reads '/api/v1/* (web session) MUST keep CSRF', and the three new routes are absent from that list. A mobile client POSTing with no browser session cannot supply a CSRF cookie or token, so CI3 returns a 403 HTML error before the controller runs. The analogous saasowner/login route is explicitly excluded for the same reason.",
+      "consequence": "All three mobile auth endpoints are unreachable from an Android client in production. Every login/refresh/logout request fails with a CI3 CSRF error.",
+      "correction": "Add 'api/v1/auth/login', 'api/v1/auth/refresh', and 'api/v1/auth/logout' to the csrf_exclude_uris array in application/config/config.php."
+    }
+  ],
+  "reviewDoc": "/var/www/nos/.agents/tasks/android-wf02/review.md"
+}

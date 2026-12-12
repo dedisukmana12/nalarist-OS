@@ -10,6 +10,8 @@ defined('BASEPATH') OR exit('No direct script access allowed');
  */
 class WhatsappGateway
 {
+    private const OWNER_RECOVERY_BRIDGE_TENANT = 'nos_owner_recovery';
+
     protected $CI;
 
     public function __construct()
@@ -46,16 +48,26 @@ class WhatsappGateway
             $secret = trim((string)(getenv('NOS_WA_BRIDGE_SECRET') ?: getenv('WA_BRIDGE_SECRET') ?: ($cfg->bridge_secret ?? '')));
         }
         if ($secret === '') {
-            static $dotenv = null;
-            if ($dotenv === null) {
-                $envPath = FCPATH . '.env';
-                $dotenv = is_file($envPath) ? parse_ini_file($envPath, false, INI_SCANNER_RAW) : [];
-                if (!is_array($dotenv)) $dotenv = [];
-            }
-            $secret = trim((string)($dotenv['NOS_WA_BRIDGE_SECRET'] ?? $dotenv['WA_BRIDGE_SECRET'] ?? ''));
+            $envPath = FCPATH . '.env';
+            $contents = is_readable($envPath) ? file_get_contents($envPath) : false;
+            if ($contents !== false) $secret = self::extractBridgeSecretFromEnv($contents);
         }
-        if ($secret === '') throw new RuntimeException('Secret WA Bridge belum dikonfigurasi.');
+        if (strlen($secret) < 16) throw new RuntimeException('Secret WA Bridge belum dikonfigurasi dengan benar.');
         return $secret;
+    }
+
+    protected static function extractBridgeSecretFromEnv(string $contents): string
+    {
+        if (!preg_match('/^\s*(?:export\s+)?(?:NOS_WA_BRIDGE_SECRET|WA_BRIDGE_SECRET)\s*=\s*(.*?)\s*$/m', $contents, $match)) {
+            return '';
+        }
+        $secret = trim((string)$match[1]);
+        if (strlen($secret) >= 2
+            && (($secret[0] === '"' && substr($secret, -1) === '"')
+                || ($secret[0] === "'" && substr($secret, -1) === "'"))) {
+            $secret = substr($secret, 1, -1);
+        }
+        return trim($secret);
     }
 
     private function bridgeHeaders($cfg = null, bool $json = false)
@@ -63,6 +75,90 @@ class WhatsappGateway
         $headers = ['X-Bridge-Secret: ' . $this->bridgeSecret($cfg)];
         if ($json) $headers[] = 'Content-Type: application/json';
         return $headers;
+    }
+
+    private function ownerRecoveryBridgeConfig(): object
+    {
+        $host = trim((string)(getenv('NOS_WA_BRIDGE_HOST') ?: getenv('WA_BRIDGE_HOST') ?: '127.0.0.1'));
+        $port = (int)(getenv('NOS_WA_BRIDGE_PORT') ?: getenv('WA_BRIDGE_PORT') ?: 3105);
+        if (!preg_match('/^[a-zA-Z0-9._:-]+$/', $host) || $port < 1 || $port > 65535) {
+            throw new RuntimeException('Alamat WA Bridge tidak valid.');
+        }
+        return (object)['bridge_host' => $host, 'bridge_port' => $port];
+    }
+
+    protected function ownerRecoveryBridgeRequest(string $method, string $endpoint, array $payload = []): array
+    {
+        if (!function_exists('curl_init')) throw new RuntimeException('cURL tidak tersedia untuk WA Bridge.');
+        $cfg = $this->ownerRecoveryBridgeConfig();
+        $ch = curl_init($this->bridgeBaseUrl($cfg) . $endpoint);
+        if ($ch === false) throw new RuntimeException('Koneksi ke WA Bridge gagal disiapkan.');
+        $options = [
+            CURLOPT_CUSTOMREQUEST => $method,
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_CONNECTTIMEOUT => 3,
+            CURLOPT_TIMEOUT => 8,
+            CURLOPT_HTTPHEADER => $this->bridgeHeaders($cfg, $method !== 'GET'),
+        ];
+        if ($method !== 'GET') {
+            $options[CURLOPT_POSTFIELDS] = json_encode($payload, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        }
+        curl_setopt_array($ch, $options);
+        $raw = curl_exec($ch);
+        $code = (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        if ($raw === false) throw new RuntimeException('WA Bridge tidak merespons.');
+        $data = json_decode((string)$raw, true);
+        return ['http_status' => $code, 'data' => is_array($data) ? $data : []];
+    }
+
+    public function ownerRecoveryBridgeStatus(): array
+    {
+        $response = $this->ownerRecoveryBridgeRequest(
+            'GET',
+            '/status?tenant=' . rawurlencode(self::OWNER_RECOVERY_BRIDGE_TENANT)
+        );
+        $data = $response['data'] ?? [];
+        if ((int)($response['http_status'] ?? 0) !== 200 || empty($data['ok'])) {
+            throw new RuntimeException('Status kanal pemulihan WhatsApp tidak tersedia.');
+        }
+        $state = (string)($data['state'] ?? '');
+        if (!in_array($state, ['idle', 'connecting', 'qr_ready', 'connected', 'disconnected'], true)) {
+            throw new RuntimeException('Status kanal pemulihan WhatsApp tidak valid.');
+        }
+        $qr = null;
+        if ($state === 'qr_ready') {
+            if (!is_string($data['qr'] ?? null) || trim($data['qr']) === '' || strlen($data['qr']) > 4096) {
+                throw new RuntimeException('QR kanal pemulihan WhatsApp tidak valid.');
+            }
+            $qr = $data['qr'];
+        }
+        return ['state' => $state, 'qr' => $qr];
+    }
+
+    public function startOwnerRecoveryBridge(): void
+    {
+        $response = $this->ownerRecoveryBridgeRequest('POST', '/connect', [
+            'tenant' => self::OWNER_RECOVERY_BRIDGE_TENANT,
+        ]);
+        if ((int)($response['http_status'] ?? 0) !== 200 || empty($response['data']['ok'])) {
+            throw new RuntimeException('Kanal pemulihan WhatsApp gagal dimulai.');
+        }
+    }
+
+    public function sendOwnerRecoveryOtp(string $phone, string $message): void
+    {
+        if (!preg_match('/^628[0-9]{7,12}$/', $phone) || trim($message) === '') {
+            throw new RuntimeException('Tujuan atau isi kode OTP tidak valid.');
+        }
+        $response = $this->ownerRecoveryBridgeRequest('POST', '/send', [
+            'tenant' => self::OWNER_RECOVERY_BRIDGE_TENANT,
+            'to' => $phone,
+            'message' => $message,
+        ]);
+        if ((int)($response['http_status'] ?? 0) !== 200 || empty($response['data']['ok'])) {
+            throw new RuntimeException('WA Bridge gagal mengirim kode OTP.');
+        }
     }
 
     public function getBridgeStatus()
