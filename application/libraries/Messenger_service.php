@@ -5,6 +5,10 @@ if (!class_exists('Pdp_crypto', false)) {
     require_once __DIR__ . '/Pdp_crypto.php';
 }
 
+if (!class_exists('Fcm_push_service', false)) {
+    require_once __DIR__ . '/Fcm_push_service.php';
+}
+
 /**
  * Messenger_service — Business logic for NOS Messenger MVP (Tahap 2).
  *
@@ -118,6 +122,13 @@ class Messenger_service
             'read_at'      => null,
         ]);
         $msgId = (int)$this->db->insert_id();
+
+        // GAP-3: Trigger FCM push to all recipients (non-fatal — message already saved)
+        try {
+            $this->dispatchFcmPush($roomId, $senderType, $senderId, $body);
+        } catch (\Throwable $e) {
+            error_log('Messenger_service: FCM push dispatch error (non-fatal): ' . $e->getMessage());
+        }
 
         $msg = $this->db->get_where('nos_messages', ['id' => $msgId])->row();
         if (!$msg) {
@@ -345,6 +356,116 @@ class Messenger_service
     // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * GAP-3: Send FCM push notifications to all room members except the sender.
+     * This method is non-fatal — any exception is caught by the caller.
+     *
+     * @param int    $roomId
+     * @param string $senderType
+     * @param int    $senderId
+     * @param string $plaintextBody  Unencrypted message body for preview.
+     */
+    private function dispatchFcmPush(int $roomId, string $senderType, int $senderId, string $plaintextBody): void
+    {
+        // Load Fcm_push_service following the same lazy-load pattern used by other services
+        if (!isset($this->ci->fcm_push_service) || !($this->ci->fcm_push_service instanceof Fcm_push_service)) {
+            $this->ci->load->library('fcm_push_service');
+        }
+        /** @var Fcm_push_service $fcm */
+        $fcm = $this->ci->fcm_push_service;
+
+        // Fetch all room members except the sender
+        $members = $this->db
+            ->select('member_id, member_type')
+            ->from('nos_message_room_members')
+            ->where('room_id', $roomId)
+            ->get()
+            ->result();
+
+        if (empty($members)) {
+            return;
+        }
+
+        // Resolve sender display name for push title
+        $senderName = $this->resolveSenderName($senderType, $senderId);
+
+        // Message preview: first 100 chars of plaintext
+        $preview = mb_substr(trim($plaintextBody), 0, 100);
+
+        $pushData = [
+            'type'    => 'messenger',
+            'room_id' => (string)$roomId,
+        ];
+
+        foreach ($members as $member) {
+            $memberId   = (int)$member->member_id;
+            $memberType = (string)$member->member_type;
+
+            // Skip the sender
+            if ($memberId === $senderId && $memberType === $senderType) {
+                continue;
+            }
+
+            // For user-linked member types, map member_id to a users table user_id
+            $userId = $this->resolveUserId($memberId, $memberType);
+            if ($userId <= 0) {
+                continue;
+            }
+
+            $tokens = $fcm->getTokensForUser($userId, $memberType);
+            if (empty($tokens)) {
+                continue;
+            }
+
+            $fcmRes = $fcm->send($tokens, $senderName, $preview, $pushData);
+            if (!empty($fcmRes['error'])) {
+                error_log('Messenger_service: FCM send returned error=' . $fcmRes['error'] . ' for room=' . $roomId . ' member=' . $memberId);
+            }
+        }
+    }
+
+    /**
+     * Resolve a display name for the sender.
+     * Falls back to 'Pesan Baru' if not resolvable.
+     */
+    private function resolveSenderName(string $senderType, int $senderId): string
+    {
+        try {
+            if ($senderType === 'guru') {
+                $row = $this->db->select('nama_guru')->get_where('master_guru', ['id_guru' => $senderId])->row();
+                if ($row && !empty($row->nama_guru)) return (string)$row->nama_guru;
+            }
+            // For orangtua, siswa, admin — look up in users table
+            $row = $this->db->select('nama')->get_where('users', ['id' => $senderId])->row();
+            if ($row && !empty($row->nama)) return (string)$row->nama;
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+        return 'Pesan Baru';
+    }
+
+    /**
+     * Map a messenger member (by member_type + member_id) to a users.id
+     * so we can look up FCM tokens by user_id.
+     * Returns 0 if the mapping cannot be resolved.
+     */
+    private function resolveUserId(int $memberId, string $memberType): int
+    {
+        try {
+            if ($memberType === 'orangtua' || $memberType === 'siswa' || $memberType === 'admin') {
+                // For these types, member_id is already users.id
+                return $memberId;
+            }
+            if ($memberType === 'guru') {
+                $row = $this->db->select('id_user')->get_where('master_guru', ['id_guru' => $memberId])->row();
+                if ($row && !empty($row->id_user)) return (int)$row->id_user;
+            }
+        } catch (\Throwable $e) {
+            // non-fatal
+        }
+        return 0;
+    }
 
     /**
      * Decrypt a stored body; returns plaintext or the original value on failure.

@@ -183,6 +183,38 @@ $check('29. Messenger_service sendMessage validates body length 5000',
 $check('30. Tenant_migration_runner require_once includes Messenger_schema.php',
     strpos($runnerCode, "Messenger_schema.php'") !== false || strpos($runnerCode, 'Messenger_schema.php"') !== false);
 
+// --- 31. FCM failure does not throw in sendMessage (non-fatal try/catch present) ---
+$check('31. Messenger_service::sendMessage wraps FCM dispatch in try/catch (non-fatal)',
+    strpos($svcCode, 'dispatchFcmPush') !== false &&
+    strpos($svcCode, "try {\n            \$this->dispatchFcmPush") !== false ||
+    // Also accept inline whitespace variations
+    (strpos($svcCode, 'dispatchFcmPush') !== false &&
+     preg_match('/try\s*\{[^}]*dispatchFcmPush/', $svcCode) === 1));
+
+// --- 32. FCM dispatch uses getTokensForUser and send ---
+$check('32. Messenger_service dispatchFcmPush calls getTokensForUser and send',
+    strpos($svcCode, 'getTokensForUser') !== false &&
+    strpos($svcCode, '->send(') !== false);
+
+// --- 33. Messenger_service loads Fcm_push_service (GAP-3 integration) ---
+$check('33. Messenger_service references fcm_push_service for push dispatch',
+    strpos($svcCode, 'fcm_push_service') !== false);
+
+// --- 34. SiswaPortal.tsx includes MessengerPage import ---
+$siswaPortalPath = FCPATH . 'frontend/src/features/siswa/SiswaPortal.tsx';
+$siswaPortalCode = is_file($siswaPortalPath) ? file_get_contents($siswaPortalPath) : '';
+$check('34. SiswaPortal.tsx imports MessengerPage',
+    strpos($siswaPortalCode, 'MessengerPage') !== false);
+
+// --- 35. SiswaPortal.tsx renders MessengerPage for pesan section ---
+$check('35. SiswaPortal.tsx renders MessengerPage when section === pesan',
+    strpos($siswaPortalCode, "section === 'pesan'") !== false &&
+    strpos($siswaPortalCode, '<MessengerPage') !== false);
+
+// --- 36. SiswaPortal.tsx navigation includes pesan tab ---
+$check('36. SiswaPortal.tsx nav array includes pesan key',
+    strpos($siswaPortalCode, "key: 'pesan'") !== false);
+
 echo "\n";
 $total = $pass + $fail;
 echo "{$pass} passed, {$fail} failed out of {$total} assertions.\n";

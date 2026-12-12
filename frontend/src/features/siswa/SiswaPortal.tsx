@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
-import { BookOpen, CalendarDays, ClipboardList, Home, LayoutDashboard, LogOut, Megaphone, MonitorCheck, Moon, ShieldAlert, Sun, UserRound } from 'lucide-react'
+import { BookOpen, CalendarDays, ClipboardList, Home, LayoutDashboard, LogOut, Megaphone, MessageSquare, MonitorCheck, Moon, ShieldAlert, Sun, UserRound } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
 import type { BootstrapData } from '../../types/api'
 import { Card, CardHeader, EmptyState } from '../../components/ui/ui'
@@ -14,12 +14,14 @@ import { SiswaProfile } from './SiswaProfile'
 import { SiswaExamRoom } from './SiswaExamRoom'
 import type { StudentDashboard } from './types'
 import { StudentSafetyPanel } from '../portal/SafetyPanels'
+import { MessengerPage } from '../messenger/MessengerPage'
 
 const nav = [
   { key: '', label: 'Beranda', icon: Home },
   { key: 'jadwal', label: 'Jadwal', icon: CalendarDays },
   { key: 'tugas', label: 'Tugas', icon: ClipboardList },
   { key: 'ujian', label: 'Ujian', icon: MonitorCheck },
+  { key: 'pesan', label: 'Pesan', icon: MessageSquare },
   { key: 'profil', label: 'Profil', icon: UserRound },
   { key: 'keselamatan', label: 'SOS & TPPK', icon: ShieldAlert },
 ] as const
@@ -50,9 +52,10 @@ export default function SiswaPortal({ boot }: { boot: BootstrapData }) {
           {(section === 'jadwal' || section === 'tugas') && <SiswaLearning key={section} initialTab={section} />}
           {section === 'ujian' && <SiswaExams />}
           {section === 'profil' && <SiswaProfile />}
+          {section === 'pesan' && <MessengerPage />}
           {section === 'keselamatan' && <StudentSafetyPanel />}
           {section === 'pengumuman' && (announcements.isLoading ? <PortalLoading /> : announcements.error ? <PortalError message={(announcements.error as Error).message} /> : <Card><CardHeader className="flex items-center gap-2"><Megaphone size={16} /> Pengumuman Sekolah</CardHeader><div className="divide-y divide-[var(--border)]">{(announcements.data ?? []).map((item) => <div key={item.id_post} className="p-4"><div className="text-xs text-[var(--muted)]">{formatDate(item.tanggal)}</div><p className="mt-1 whitespace-pre-line text-sm">{item.text}</p></div>)}{(announcements.data?.length ?? 0) === 0 && <EmptyState title="Belum ada pengumuman" />}</div></Card>)}
-          {!['', 'jadwal', 'tugas', 'ujian', 'profil', 'pengumuman', 'keselamatan'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/siswa')}>Kembali ke Beranda</button>} />}
+          {!['', 'jadwal', 'tugas', 'ujian', 'profil', 'pesan', 'pengumuman', 'keselamatan'].includes(section) && <EmptyState title="Halaman tidak ditemukan" action={<button className="text-sm font-bold text-teal-nos" onClick={() => navigate('/siswa')}>Kembali ke Beranda</button>} />}
         </main>
       </div>
       <nav aria-label="Navigasi Siswa" className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-5 border-t border-[var(--border)] bg-[var(--surface)] pb-[env(safe-area-inset-bottom)] lg:hidden">{mobilePrimaryNav.map((item) => { const Icon = item.icon; return <NavLink key={item.key} to={item.key ? `/siswa/${item.key}` : '/siswa'} end={!item.key} className={({ isActive }) => cn('flex min-h-[56px] flex-col items-center justify-center gap-1 py-2 text-[11px] font-bold', isActive ? 'text-teal-nos' : 'text-[var(--muted)]')}><Icon size={20} /> {item.label}</NavLink> })}</nav>

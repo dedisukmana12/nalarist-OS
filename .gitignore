@@ -42,3 +42,4 @@ node_modules
 node_modules
 android/**/google-services.json
 storage/firebase-service-account.json
+storage/fcm_token_cache.json
