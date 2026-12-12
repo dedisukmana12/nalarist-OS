@@ -1105,6 +1105,12 @@ $route['api/v1/saasowner/crm/moments']['GET']       = 'Api_v1_saasowner/crmMomen
 $route['api/v1/saasowner/crm/actions']['POST']      = 'Api_v1_saasowner/crmActions';
 $route['api/v1/saasowner/crm/history/(:num)']['GET'] = 'Api_v1_saasowner/crmHistory/$1';
 
+// RYU AI Companion — Fondasi
+$route['api/v1/ai/ryu/chat']['POST']                       = 'Api_v1_ai/ryuChat';
+$route['api/v1/ai/ryu/quota']['GET']                       = 'Api_v1_ai/ryuQuota';
+$route['api/v1/saasowner/ai/quota/topup']['POST']          = 'Api_v1_saasowner/aiQuotaTopup';
+$route['api/v1/saasowner/ai/quota/(:num)']['GET']          = 'Api_v1_saasowner/aiQuotaByTenant/$1';
+
 $route['404_override'] = 'auth';
 
 $route['translate_uri_dashes'] = FALSE;

@@ -1193,4 +1193,48 @@ class Api_v1_saasowner extends CI_Controller
             return ['data' => $this->saas_backoffice->getCrmHistory((int)$tenantId)];
         }, 'Riwayat CRM dimuat.');
     }
+
+    // -------------------------------------------------------------------------
+    // RYU AI Companion — Quota management (Owner only)
+    // -------------------------------------------------------------------------
+
+    /**
+     * GET /api/v1/saasowner/ai/quota/:tenant_id
+     * Owner auth required.
+     */
+    public function aiQuotaByTenant($tenantId = 0): void
+    {
+        $this->requireBackofficeRole(['owner']);
+        $this->respond(function () use ($tenantId) {
+            $this->load->library('Ai_quota_service', null, 'ryu_quota_owner');
+            $quota = $this->ci->ryu_quota_owner->getQuotaUsage((int)$tenantId);
+            return ['quota' => $quota, 'tenant_id' => (int)$tenantId];
+        }, 'Kuota RYU tenant dimuat.');
+    }
+
+    /**
+     * POST /api/v1/saasowner/ai/quota/topup
+     * Owner auth required.
+     * Body: { tenant_id: int, tokens: int, keterangan: string }
+     */
+    public function aiQuotaTopup(): void
+    {
+        $actor = $this->requireBackofficeRole(['owner']);
+        $this->requirePost();
+        $this->respond(function () use ($actor) {
+            $in       = $this->getJsonInput();
+            $tenantId = (int)($in['tenant_id'] ?? 0);
+            $tokens   = (int)($in['tokens'] ?? 0);
+            if ($tenantId <= 0) {
+                throw new RuntimeException('tenant_id wajib diisi.');
+            }
+            if ($tokens <= 0) {
+                throw new RuntimeException('tokens harus lebih dari 0.');
+            }
+            $this->load->library('Ai_quota_service', null, 'ryu_quota_topup');
+            $this->ci->ryu_quota_topup->topupQuota($tenantId, $tokens, (int)$actor->id);
+            $newQuota = $this->ci->ryu_quota_topup->getQuotaUsage($tenantId);
+            return ['success' => true, 'new_total' => $newQuota['total']];
+        }, 'Topup kuota RYU berhasil.');
+    }
 }

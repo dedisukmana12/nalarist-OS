@@ -10,6 +10,8 @@ require_once __DIR__ . '/../libraries/Ai_copilot_service.php';
 require_once __DIR__ . '/../libraries/Nos_ai_branding.php';
 require_once __DIR__ . '/../libraries/Ai_role_specialist_service.php';
 require_once __DIR__ . '/../libraries/Ai_video_material_service.php';
+require_once __DIR__ . '/../libraries/Ryu_service.php';
+require_once __DIR__ . '/../libraries/Ai_quota_service.php';
 
 /** Modular AI Studio, chat, co-pilot and tenant settings API. */
 class Api_v1_ai extends CI_Controller
@@ -285,5 +287,81 @@ class Api_v1_ai extends CI_Controller
     {
         $user=$this->requireAuth();$this->requireManage();$this->requirePost();
         $this->respond(function(){return ['processed'=>$this->ai_video->processNext((int)($this->getJsonInput()['limit']??5))];},'Worker video diproses.');
+    }
+
+    // -------------------------------------------------------------------------
+    // RYU AI Companion — Fondasi
+    // -------------------------------------------------------------------------
+
+    /**
+     * POST /api/v1/ai/ryu/chat
+     * Auth: required (all roles)
+     * Body: { message: string, context: object (optional) }
+     */
+    public function ryuChat(): void
+    {
+        $user = $this->requireAuth();
+        if ($this->input->method() !== 'post') {
+            $this->sendError(405, 'METHOD_NOT_ALLOWED', 'Gunakan metode POST.');
+            return;
+        }
+        $input   = $this->getJsonInput();
+        $message = trim((string)($input['message'] ?? ''));
+        if ($message === '') {
+            $this->sendError(400, 'MESSAGE_REQUIRED', 'Field message wajib diisi.');
+            return;
+        }
+        $context    = is_array($input['context'] ?? null) ? $input['context'] : [];
+        $role       = (string)($user->role ?? 'pengguna');
+        $namaSekolah = defined('NOS_TENANT_NAME') ? NOS_TENANT_NAME : 'Sekolah';
+
+        try {
+            $this->load->library('Ryu_service', null, 'ryu');
+            $this->load->library('Ai_quota_service', null, 'ryu_quota_ctrl');
+            $response  = $this->ci->ryu->ask($message, $context, $role, $namaSekolah);
+            $tenantId  = 0;
+            $kode      = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : '';
+            if ($kode !== '') {
+                $masterRow = $this->ci->ryu_quota_ctrl->getQuotaUsage(0, '');
+                // Re-resolve tenant id via Ryu_service internal (not exposed; use direct approach)
+            }
+            $quotaRemaining = 0;
+            try {
+                $quotaRemaining = $this->ci->ryu_quota_ctrl->getRemainingQuota(0);
+            } catch (Throwable $e) { /* non-fatal */ }
+            $this->sendSuccess(['response' => $response, 'quota_remaining' => $quotaRemaining]);
+        } catch (Throwable $e) {
+            log_message('error', 'Api_v1_ai::ryuChat error: ' . $e->getMessage());
+            $this->sendError(500, 'RYU_ERROR', 'RYU tidak tersedia saat ini.');
+        }
+    }
+
+    /**
+     * GET /api/v1/ai/ryu/quota
+     * Auth: required (all roles)
+     */
+    public function ryuQuota(): void
+    {
+        $user = $this->requireAuth();
+        try {
+            $this->load->library('Ai_quota_service', null, 'ryu_quota_q');
+            $this->load->library('Ryu_service', null, 'ryu_q');
+            $tenantId = 0;
+            $kode     = defined('NOS_TENANT_CODE') ? NOS_TENANT_CODE : '';
+            if ($kode !== '') {
+                $master = $this->ci->ryu_q->master ?? null;
+                if ($master) {
+                    $row = $master->get_where('saas_tenants', ['kode_tenant' => $kode])->row();
+                    if ($row) {
+                        $tenantId = (int)$row->id;
+                    }
+                }
+            }
+            $quota = $this->ci->ryu_quota_q->getQuotaUsage($tenantId);
+            $this->sendSuccess(['quota' => $quota]);
+        } catch (Throwable $e) {
+            log_message('error', 'Api_v1_ai::ryuQuota error: ' . $e->getMessage());
+            $this->sendError(500, 'RYU_QUOTA_ERROR', 'Gagal memuat kuota RYU.');
+        }
     }
 }

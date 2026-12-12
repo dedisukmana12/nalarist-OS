@@ -9,6 +9,7 @@ import SettingsDropdown from './SettingsDropdown'
 import SettingsModal, { type SettingsModalTab } from './SettingsModal'
 import { availableNavigation } from './navigation'
 import { canAccessModule } from './permissions'
+import { RyuWidget } from '../features/ai'
 
 function property(value: unknown, key: string): unknown {
   if (typeof value !== 'object' || value === null) return undefined
@@ -248,6 +249,8 @@ export default function AppShell({ boot }: { boot: BootstrapData }) {
           boot={boot}
         />
       )}
+
+      <RyuWidget />
     </div>
   )
 }
