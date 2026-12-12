@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { AlertTriangle, MessageCircle, Send } from 'lucide-react'
+import { AlertTriangle, MessageCircle, MessageSquare, Send, Users } from 'lucide-react'
 import { apiFetch } from '../../lib/api-client'
-import { Card, EmptyState } from '../../components/ui/ui'
+import { EmptyState } from '../../components/ui/ui'
 import { cn } from '../../lib/utils'
 
 // ---------------------------------------------------------------------------
@@ -32,6 +32,7 @@ interface Message {
   room_id: number
   sender_type: 'guru' | 'siswa' | 'orangtua' | 'admin'
   sender_id: number
+  sender_name?: string
   body: string
   is_emergency: number
   sent_at: string
@@ -62,6 +63,12 @@ function senderLabel(type: string): string {
   return map[type] ?? type
 }
 
+function contextLabel(contextType: string | null): string {
+  if (contextType === 'wali_kelas') return 'Wali Kelas'
+  if (contextType === 'mapel_kelas') return 'Guru Mapel'
+  return 'Grup'
+}
+
 // ---------------------------------------------------------------------------
 // RoomItem
 // ---------------------------------------------------------------------------
@@ -77,6 +84,7 @@ function RoomItem({
 }) {
   const preview = room.last_message?.body_preview ?? ''
   const truncated = preview.length > 60 ? preview.slice(0, 60) + '…' : preview
+  const isGroup = room.room_type === 'group'
 
   return (
     <button
@@ -89,11 +97,15 @@ function RoomItem({
       aria-pressed={selected}
     >
       <div className="flex items-start gap-2">
-        <MessageCircle size={16} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+        {isGroup ? (
+          <Users size={16} className="mt-0.5 shrink-0 text-indigo-500" aria-hidden="true" />
+        ) : (
+          <MessageCircle size={16} className="mt-0.5 shrink-0 text-teal-600" aria-hidden="true" />
+        )}
         <div className="min-w-0 flex-1">
           <div className="flex items-center justify-between gap-2">
             <span className="truncate text-sm font-semibold text-[var(--text)]">
-              {room.nama_room ?? `Ruang #${room.id}`}
+              {room.nama_room ?? (isGroup ? `Grup #${room.id}` : `Ruang #${room.id}`)}
             </span>
             {room.unread_count > 0 && (
               <span
@@ -104,6 +116,11 @@ function RoomItem({
               </span>
             )}
           </div>
+          {isGroup && (
+            <span className="text-[10px] font-medium text-indigo-500 uppercase tracking-wide">
+              {contextLabel(room.context_type)}
+            </span>
+          )}
           {truncated && (
             <p className="mt-0.5 truncate text-xs text-[var(--muted)]">{truncated}</p>
           )}
@@ -117,7 +134,15 @@ function RoomItem({
 // MessageBubble
 // ---------------------------------------------------------------------------
 
-function MessageBubble({ msg, isLast }: { msg: Message; isLast: boolean }) {
+function MessageBubble({
+  msg,
+  isLast,
+  isGroup,
+}: {
+  msg: Message
+  isLast: boolean
+  isGroup: boolean
+}) {
   const isEmergency = msg.is_emergency === 1
   const isRead = msg.read_at !== null
 
@@ -132,7 +157,8 @@ function MessageBubble({ msg, isLast }: { msg: Message; isLast: boolean }) {
     >
       <div className="mb-0.5 flex items-center gap-2 text-[11px] font-semibold text-[var(--muted)]">
         {isEmergency && <AlertTriangle size={12} className="text-red-500" aria-label="Pesan darurat" />}
-        <span>{senderLabel(msg.sender_type)}</span>
+        {/* In group rooms, always show sender name/label */}
+        <span>{isGroup ? (msg.sender_name ?? senderLabel(msg.sender_type)) : senderLabel(msg.sender_type)}</span>
         <span>·</span>
         <time dateTime={msg.sent_at}>{formatTime(msg.sent_at)}</time>
       </div>
@@ -228,6 +254,12 @@ export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
   const rooms = roomsQuery.data ?? []
   const messages = messagesQuery.data ?? []
 
+  const dmRooms = rooms.filter((r) => r.room_type === 'direct')
+  const groupRooms = rooms.filter((r) => r.room_type === 'group')
+
+  const selectedRoom = rooms.find((r) => r.id === selectedRoomId) ?? null
+  const isGroupRoom = selectedRoom?.room_type === 'group'
+
   return (
     <div className="flex h-[calc(100vh-10rem)] min-h-[400px] overflow-hidden rounded-xl border border-[var(--border)] bg-[var(--bg)]">
       {/* Sidebar — room list */}
@@ -244,17 +276,56 @@ export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
           {roomsQuery.isLoading && (
             <p className="p-4 text-xs text-[var(--muted)]">Memuat percakapan…</p>
           )}
+
+          {/* Group rooms section */}
+          {!roomsQuery.isLoading && groupRooms.length > 0 && (
+            <>
+              <div className="flex items-center gap-1.5 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-indigo-500">
+                <Users size={11} aria-hidden="true" />
+                Grup Kelas
+              </div>
+              {groupRooms.map((room) => (
+                <RoomItem
+                  key={room.id}
+                  room={room}
+                  selected={selectedRoomId === room.id}
+                  onClick={() => setSelectedRoomId(room.id)}
+                />
+              ))}
+            </>
+          )}
+
+          {/* Empty state for no group rooms */}
+          {!roomsQuery.isLoading && groupRooms.length === 0 && (
+            <div className="px-4 py-3">
+              <p className="text-xs text-[var(--muted)] italic">
+                Grup kelas Anda akan muncul di sini setelah admin melakukan sinkronisasi.
+              </p>
+            </div>
+          )}
+
+          {/* Direct message rooms section */}
+          {!roomsQuery.isLoading && dmRooms.length > 0 && (
+            <>
+              <div className="flex items-center gap-1.5 px-4 py-2 text-[10px] font-bold uppercase tracking-widest text-teal-600">
+                <MessageSquare size={11} aria-hidden="true" />
+                Pesan Langsung
+              </div>
+              {dmRooms.map((room) => (
+                <RoomItem
+                  key={room.id}
+                  room={room}
+                  selected={selectedRoomId === room.id}
+                  onClick={() => setSelectedRoomId(room.id)}
+                />
+              ))}
+            </>
+          )}
+
+          {/* Global empty state */}
           {!roomsQuery.isLoading && rooms.length === 0 && (
             <EmptyState title="Belum ada percakapan" />
           )}
-          {rooms.map((room) => (
-            <RoomItem
-              key={room.id}
-              room={room}
-              selected={selectedRoomId === room.id}
-              onClick={() => setSelectedRoomId(room.id)}
-            />
-          ))}
         </div>
       </aside>
 
@@ -266,6 +337,27 @@ export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
           </div>
         ) : (
           <>
+            {/* Thread header */}
+            {selectedRoom && (
+              <div className="border-b border-[var(--border)] bg-[var(--surface)] px-4 py-2.5 flex items-center gap-2">
+                {isGroupRoom ? (
+                  <Users size={16} className="text-indigo-500 shrink-0" aria-hidden="true" />
+                ) : (
+                  <MessageCircle size={16} className="text-teal-600 shrink-0" aria-hidden="true" />
+                )}
+                <div>
+                  <span className="text-sm font-semibold text-[var(--text)]">
+                    {selectedRoom.nama_room ?? (isGroupRoom ? `Grup #${selectedRoom.id}` : `Ruang #${selectedRoom.id}`)}
+                  </span>
+                  {isGroupRoom && (
+                    <span className="ml-2 text-[10px] font-medium text-indigo-500 uppercase tracking-wide">
+                      {contextLabel(selectedRoom.context_type)}
+                    </span>
+                  )}
+                </div>
+              </div>
+            )}
+
             {/* Message list */}
             <div
               className="flex-1 overflow-y-auto space-y-3 p-4"
@@ -284,6 +376,7 @@ export function MessengerPage({ tahunAjaran }: MessengerPageProps) {
                   key={msg.id}
                   msg={msg}
                   isLast={i === messages.length - 1}
+                  isGroup={isGroupRoom ?? false}
                 />
               ))}
               <div ref={messagesEndRef} />

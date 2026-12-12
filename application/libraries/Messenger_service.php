@@ -10,13 +10,14 @@ if (!class_exists('Fcm_push_service', false)) {
 }
 
 /**
- * Messenger_service — Business logic for NOS Messenger MVP (Tahap 2).
+ * Messenger_service — Business logic for NOS Messenger (Tahap 2 + Tahap 3).
  *
- * Scope: Direct Message Wali Kelas ↔ Orang Tua.
+ * Scope: Direct Message Wali Kelas ↔ Orang Tua, plus Grup Otomatis dari data akademik.
  * - All message bodies encrypted at rest via Pdp_crypto (enc:v2:), per UU PDP.
  * - Tenant-isolated: all queries run against $this->db (tenant's NOS_TENANT_DB).
  * - Room membership enforced before every read/write operation.
  * - Wali kelas authorization via master_kelas.guru_id + kelas_siswa + parent_siswa.
+ * - Group rooms created automatically from academic data (Tahap 3).
  */
 class Messenger_service
 {
@@ -286,7 +287,12 @@ class Messenger_service
 
     /**
      * Assert that a given member belongs to a room.
-     * Throws Exception('ACCESS_DENIED') if not a member.
+     * For group rooms, also enforces context-specific send authorization:
+     *  - Siswa: may only send in group rooms of their own class.
+     *  - Guru mapel: may only send in mapel_kelas rooms of classes they teach.
+     *  - Wali kelas: may send in all rooms of their class (wali_kelas + mapel_kelas).
+     *
+     * Throws Exception('ACCESS_DENIED') if not a member or authorization fails.
      *
      * @param int    $roomId
      * @param int    $memberId
@@ -295,6 +301,11 @@ class Messenger_service
      */
     protected function assertMembership(int $roomId, int $memberId, string $memberType): void
     {
+        $room = $this->db->get_where('nos_message_rooms', ['id' => $roomId])->row();
+        if (!$room) {
+            throw new Exception('ACCESS_DENIED');
+        }
+
         $exists = $this->db->get_where('nos_message_room_members', [
             'room_id'     => $roomId,
             'member_type' => $memberType,
@@ -303,6 +314,22 @@ class Messenger_service
 
         if (!$exists) {
             throw new Exception('ACCESS_DENIED');
+        }
+
+        // For group rooms, enforce additional send authorization
+        if ($room->room_type === 'group') {
+            $contextType = (string)($room->context_type ?? '');
+            $contextId   = (int)($room->context_id ?? 0);
+            $tahunAjaran = (string)($room->tahun_ajaran ?? '');
+
+            if ($memberType === 'siswa') {
+                // Siswa may only send in rooms of their own class
+                $this->assertSiswaInRoom($memberId, $contextId, $tahunAjaran);
+            } elseif ($memberType === 'guru' && $contextType === 'mapel_kelas') {
+                // Guru may only send in mapel_kelas rooms of classes they are assigned to
+                $this->assertGuruTeachesClass($memberId, $contextId, $tahunAjaran);
+            }
+            // Wali kelas (guru in wali_kelas room) + admin: no extra check — membership is sufficient
         }
     }
 
@@ -354,8 +381,275 @@ class Messenger_service
     }
 
     // -------------------------------------------------------------------------
+    // Tahap 3 — Grup otomatis dari data akademik
+    // -------------------------------------------------------------------------
+
+    /**
+     * Create or update group rooms for all active classes in a given tahun ajaran.
+     *
+     * For each active class:
+     *  - One "Wali Kelas {nama_kelas}" room (context_type='wali_kelas', room_type='group')
+     *    Members: wali kelas (guru, id_jabatan=4) + all active students in class + all registered parents.
+     *  - One "Guru Mapel {nama_kelas}" room (context_type='mapel_kelas', room_type='group')
+     *    Members: all teachers who teach the class (jabatan_guru, id_jabatan != 4, mapel_kelas not null) + all active students.
+     *
+     * Fail gracefully — sync failure on a class does not stop the rest.
+     *
+     * @param string $tahunAjaran  e.g. "2026/2027"
+     */
+    public function syncClassRooms(string $tahunAjaran): void
+    {
+        // Resolve active id_tp for the given tahun ajaran
+        $tp = $this->db->query(
+            'SELECT id_tp FROM master_tp WHERE tahun = ? ORDER BY id_tp DESC LIMIT 1',
+            [$tahunAjaran]
+        )->row();
+
+        if (!$tp) {
+            // Try active period as fallback
+            $tp = $this->db->query(
+                'SELECT id_tp FROM master_tp WHERE active = 1 ORDER BY id_tp DESC LIMIT 1'
+            )->row();
+        }
+
+        if (!$tp) {
+            error_log("Messenger_service::syncClassRooms: No master_tp found for tahun_ajaran={$tahunAjaran}");
+            return;
+        }
+
+        $idTp = (int)$tp->id_tp;
+
+        // Get all classes for this academic year
+        $classes = $this->db->query(
+            'SELECT mk.id_kelas, mk.nama_kelas, mk.guru_id
+             FROM master_kelas mk
+             WHERE mk.id_tp = ?
+             ORDER BY mk.id_kelas ASC',
+            [$idTp]
+        )->result();
+
+        if (empty($classes)) {
+            error_log("Messenger_service::syncClassRooms: No classes found for id_tp={$idTp}");
+            return;
+        }
+
+        foreach ($classes as $kelas) {
+            $kelasId   = (int)$kelas->id_kelas;
+            $namaKelas = (string)($kelas->nama_kelas ?? '');
+            $waliGuruId = (int)($kelas->guru_id ?? 0);
+
+            // --- Room 1: Wali Kelas room ---
+            try {
+                $waliRoomId = $this->getOrCreateClassRoom($kelasId, 'wali_kelas', $tahunAjaran, "Wali Kelas {$namaKelas}");
+
+                // Collect members: wali kelas (guru)
+                $members = [];
+                if ($waliGuruId > 0) {
+                    $members[] = ['user_id' => $waliGuruId, 'user_type' => 'guru'];
+                }
+                // Also add jabatan_guru wali kelas (id_jabatan=4) for this class
+                $waliRows = $this->db->query(
+                    'SELECT DISTINCT jg.id_guru FROM jabatan_guru jg
+                     WHERE jg.id_kelas = ? AND jg.id_tp = ? AND jg.id_jabatan = ?',
+                    [$kelasId, $idTp, 4]
+                )->result();
+                foreach ($waliRows as $wr) {
+                    $gid = (int)$wr->id_guru;
+                    if ($gid > 0 && !in_array(['user_id' => $gid, 'user_type' => 'guru'], $members, true)) {
+                        $members[] = ['user_id' => $gid, 'user_type' => 'guru'];
+                    }
+                }
+
+                // Active students in this class
+                $students = $this->db->query(
+                    'SELECT ks.id_siswa FROM kelas_siswa ks
+                     JOIN master_siswa ms ON ms.id_siswa = ks.id_siswa
+                     WHERE ks.id_kelas = ? AND ks.id_tp = ? AND ms.status = 1',
+                    [$kelasId, $idTp]
+                )->result();
+                foreach ($students as $st) {
+                    $sid = (int)$st->id_siswa;
+                    if ($sid > 0) {
+                        $members[] = ['user_id' => $sid, 'user_type' => 'siswa'];
+                    }
+                }
+
+                // Parents of those students (via parent_siswa)
+                if (!empty($students)) {
+                    $studentIds = array_map(static function ($s) { return (int)$s->id_siswa; }, $students);
+                    $parents = $this->db->query(
+                        'SELECT DISTINCT ps.user_id FROM parent_siswa ps WHERE ps.id_siswa IN (' . implode(',', $studentIds) . ')'
+                    )->result();
+                    foreach ($parents as $p) {
+                        $pid = (int)$p->user_id;
+                        if ($pid > 0) {
+                            $members[] = ['user_id' => $pid, 'user_type' => 'orangtua'];
+                        }
+                    }
+                }
+
+                $this->syncRoomMembers($waliRoomId, $members);
+            } catch (\Throwable $e) {
+                error_log("Messenger_service::syncClassRooms wali room kelas={$kelasId}: " . $e->getMessage());
+            }
+
+            // --- Room 2: Guru Mapel room ---
+            try {
+                $mapelRoomId = $this->getOrCreateClassRoom($kelasId, 'mapel_kelas', $tahunAjaran, "Guru Mapel {$namaKelas}");
+
+                // Collect members: all teachers teaching this class
+                $guruMapelRows = $this->db->query(
+                    'SELECT DISTINCT jg.id_guru FROM jabatan_guru jg
+                     WHERE jg.id_kelas = ? AND jg.id_tp = ?',
+                    [$kelasId, $idTp]
+                )->result();
+
+                $mapelMembers = [];
+                foreach ($guruMapelRows as $gm) {
+                    $gmid = (int)$gm->id_guru;
+                    if ($gmid > 0) {
+                        $mapelMembers[] = ['user_id' => $gmid, 'user_type' => 'guru'];
+                    }
+                }
+
+                // All active students in this class
+                $studentsMapel = $this->db->query(
+                    'SELECT ks.id_siswa FROM kelas_siswa ks
+                     JOIN master_siswa ms ON ms.id_siswa = ks.id_siswa
+                     WHERE ks.id_kelas = ? AND ks.id_tp = ? AND ms.status = 1',
+                    [$kelasId, $idTp]
+                )->result();
+                foreach ($studentsMapel as $st) {
+                    $sid = (int)$st->id_siswa;
+                    if ($sid > 0) {
+                        $mapelMembers[] = ['user_id' => $sid, 'user_type' => 'siswa'];
+                    }
+                }
+
+                $this->syncRoomMembers($mapelRoomId, $mapelMembers);
+            } catch (\Throwable $e) {
+                error_log("Messenger_service::syncClassRooms mapel room kelas={$kelasId}: " . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * Archive all rooms for a given tahun ajaran by setting archived_at = NOW().
+     * Idempotent: rooms already archived are not re-archived.
+     *
+     * @param string $tahunAjaran  e.g. "2025/2026"
+     */
+    public function archiveRoomsForYear(string $tahunAjaran): void
+    {
+        // Ensure archived_at column exists (idempotent via Messenger_schema)
+        $this->ensureArchivedAtColumn();
+
+        $this->db->query(
+            "UPDATE nos_message_rooms
+             SET archived_at = NOW()
+             WHERE tahun_ajaran = ? AND archived_at IS NULL",
+            [$tahunAjaran]
+        );
+    }
+
+    /**
+     * Find or create a group room for a class + context_type. Returns room_id.
+     * Idempotent: calling twice returns the same room_id.
+     *
+     * @param int    $kelasId
+     * @param string $contextType  'wali_kelas' | 'mapel_kelas'
+     * @param string $tahunAjaran
+     * @param string $namaRoom     Room display name (used only on creation)
+     * @return int   room_id
+     */
+    public function getOrCreateClassRoom(int $kelasId, string $contextType, string $tahunAjaran, string $namaRoom = ''): int
+    {
+        // Find existing room
+        $existing = $this->db->query(
+            'SELECT id FROM nos_message_rooms
+             WHERE room_type = ? AND context_type = ? AND context_id = ? AND tahun_ajaran = ?
+             LIMIT 1',
+            ['group', $contextType, $kelasId, $tahunAjaran]
+        )->row();
+
+        if ($existing) {
+            return (int)$existing->id;
+        }
+
+        // Create new group room
+        $this->db->insert('nos_message_rooms', [
+            'room_type'    => 'group',
+            'context_type' => $contextType,
+            'context_id'   => $kelasId,
+            'tahun_ajaran' => $tahunAjaran,
+            'nama_room'    => $namaRoom !== '' ? $namaRoom : null,
+            'created_at'   => date('Y-m-d H:i:s'),
+        ]);
+
+        return (int)$this->db->insert_id();
+    }
+
+    /**
+     * Synchronize room membership: add members not yet in the room.
+     * Uses INSERT IGNORE to avoid duplicate key errors.
+     * Does not remove existing members.
+     *
+     * @param int   $roomId
+     * @param array $members  Array of ['user_id' => int, 'user_type' => string]
+     */
+    public function syncRoomMembers(int $roomId, array $members): void
+    {
+        if (empty($members)) {
+            return;
+        }
+
+        // Deduplicate input list
+        $seen = [];
+        $unique = [];
+        foreach ($members as $m) {
+            $key = ((string)($m['user_type'] ?? '')) . ':' . ((int)($m['user_id'] ?? 0));
+            if (!isset($seen[$key]) && (int)($m['user_id'] ?? 0) > 0 && !empty($m['user_type'])) {
+                $seen[$key] = true;
+                $unique[] = $m;
+            }
+        }
+
+        $now = date('Y-m-d H:i:s');
+        foreach ($unique as $m) {
+            $this->db->query(
+                'INSERT IGNORE INTO nos_message_room_members
+                    (room_id, member_type, member_id, joined_at)
+                 VALUES (?, ?, ?, ?)',
+                [$roomId, (string)$m['user_type'], (int)$m['user_id'], $now]
+            );
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Private helpers
     // -------------------------------------------------------------------------
+
+    /**
+     * Ensure nos_message_rooms has the archived_at column (idempotent).
+     * Uses information_schema to check before ALTER TABLE.
+     */
+    private function ensureArchivedAtColumn(): void
+    {
+        $exists = (int)$this->db->query(
+            "SELECT COUNT(*) AS cnt FROM information_schema.columns
+             WHERE table_schema = DATABASE()
+               AND table_name = 'nos_message_rooms'
+               AND column_name = 'archived_at'",
+            []
+        )->row('cnt') > 0;
+
+        if (!$exists) {
+            $this->db->query(
+                "ALTER TABLE nos_message_rooms
+                 ADD COLUMN archived_at TIMESTAMP NULL DEFAULT NULL COMMENT 'Set when this room is archived at year-end'"
+            );
+        }
+    }
 
     /**
      * GAP-3: Send FCM push notifications to all room members except the sender.
@@ -465,6 +759,57 @@ class Messenger_service
             // non-fatal
         }
         return 0;
+    }
+
+    /**
+     * Assert that a siswa belongs to the given class (context_id = id_kelas) in this tahun ajaran.
+     * Throws ACCESS_DENIED if not.
+     */
+    private function assertSiswaInRoom(int $siswaId, int $kelasId, string $tahunAjaran): void
+    {
+        if ($kelasId <= 0) {
+            return; // No class context — allow (DM rooms have no context_id for class)
+        }
+        $tp = $this->db->query(
+            'SELECT id_tp FROM master_tp WHERE tahun = ? ORDER BY id_tp DESC LIMIT 1',
+            [$tahunAjaran]
+        )->row();
+        if (!$tp) {
+            return; // Cannot verify — allow (fail open to avoid blocking edge cases)
+        }
+        $row = $this->db->query(
+            'SELECT id FROM kelas_siswa WHERE id_kelas = ? AND id_tp = ? AND id_siswa = ? LIMIT 1',
+            [$kelasId, (int)$tp->id_tp, $siswaId]
+        )->row();
+        if (!$row) {
+            throw new Exception('ACCESS_DENIED');
+        }
+    }
+
+    /**
+     * Assert that a guru teaches (is assigned in jabatan_guru) the given class in this tahun ajaran.
+     * Throws ACCESS_DENIED if not.
+     */
+    private function assertGuruTeachesClass(int $guruId, int $kelasId, string $tahunAjaran): void
+    {
+        if ($kelasId <= 0) {
+            return;
+        }
+        $tp = $this->db->query(
+            'SELECT id_tp FROM master_tp WHERE tahun = ? ORDER BY id_tp DESC LIMIT 1',
+            [$tahunAjaran]
+        )->row();
+        if (!$tp) {
+            return;
+        }
+        $row = $this->db->query(
+            'SELECT id_jabatan_guru FROM jabatan_guru
+             WHERE id_guru = ? AND id_kelas = ? AND id_tp = ? LIMIT 1',
+            [$guruId, $kelasId, (int)$tp->id_tp]
+        )->row();
+        if (!$row) {
+            throw new Exception('ACCESS_DENIED');
+        }
     }
 
     /**
