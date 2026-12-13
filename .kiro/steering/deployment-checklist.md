@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # NOS Deployment Checklist Steering (Synced 2026-12-09)
 
 > **Catatan:** Item operasional server (DNS, SSL, restart service, migrasi produksi) termasuk antrean `OPS / FOUNDER-GATED` di `docs/EXECUTION_STATE.md` dan hanya dijalankan dengan otorisasi eksplisit Founder.

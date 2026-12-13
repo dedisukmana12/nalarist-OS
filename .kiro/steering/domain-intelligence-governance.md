@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # Domain Intelligence Governance
 
 Aturan yang selalu aktif untuk semua agen yang bekerja pada sistem intelligence NOS.

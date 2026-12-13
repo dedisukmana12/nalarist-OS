@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # Multi-Tenant Security & UU PDP Isolation — NOS Steering (Synced 2026-12-09)
 
 > **PENTING:** NOS menggunakan arsitektur **Database-per-Tenant (`nos_t_*`)**, BUKAN shared-table `WHERE school_id = ?`. Seluruh aturan di bawah ini mencerminkan implementasi aktual NOS.

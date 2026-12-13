@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # Skill Activation Protocol
 
 > **Aturan Wajib:** Setiap tugas mensyaratkan skill tertentu sebagai prasyarat — bukan opsional. Baca dan internalisasi skill yang relevan **sebelum** menulis satu baris kode atau rekomendasi apapun.

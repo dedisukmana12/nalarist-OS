@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # NOS Nalarist Operating System — Project Context (Synced 2026-12-09)
 
 > **Single Source of Truth:** Lihat juga `AGENTS.md`, `docs/SAAS_MASTER_CONTEXT.md`, dan `docs/EXECUTION_STATE.md`.

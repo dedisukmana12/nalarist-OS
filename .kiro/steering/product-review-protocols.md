@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # Product Review Protocols
 
 Prosedur standar dan format deliverable untuk review produk NOS.

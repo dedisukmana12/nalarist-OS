@@ -1,3 +1,7 @@
+---
+inclusion: always
+---
+
 # Workflow Resume Protocol — HARD RULE
 
 > **Berlaku untuk semua agent (wf-coder, wf-code-reviewer, orchestrator) di semua IDE.**
