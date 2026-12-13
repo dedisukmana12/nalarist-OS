@@ -1,0 +1,14 @@
+{
+    "tenant_id": null,
+    "db_name": "nos_saas_master",
+    "created_at": "2026-12-01 20:21:34",
+    "snapshot": "storage\/maintenance\/2026-12-01\/nos-saas-master-20261201-202134-cb9cc1ce.sql",
+    "mode": "mysqldump --single-transaction",
+    "snapshot_verified": true,
+    "size_bytes": 257699,
+    "sha256": "fe87fa98e15e1e70c450304116572e69205c0b8f7694b2f6959ad4f801a59514",
+    "storage": "local_only",
+    "retention_applied": false,
+    "restore_verified": false,
+    "r2_uploaded": false
+}
