@@ -21,6 +21,8 @@ interface ChatMessage {
   text: string
 }
 
+const FALLBACK_GREETING = 'Halo! Saya RYU, asisten AI NOS. Ada yang bisa saya bantu?'
+
 // ---------------------------------------------------------------------------
 // RyuWidget — floating chat button + drawer panel
 // ---------------------------------------------------------------------------
@@ -29,8 +31,10 @@ export default function RyuWidget() {
   const [open, setOpen] = useState(false)
   const [messages, setMessages] = useState<ChatMessage[]>([])
   const [input, setInput] = useState('')
+  const [greetingLoading, setGreetingLoading] = useState(false)
   const bottomRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const greetingFetchedRef = useRef(false)
   const qc = useQueryClient()
 
   // Fetch quota
@@ -42,6 +46,25 @@ export default function RyuWidget() {
     },
     staleTime: 60_000,
   })
+
+  // Fetch proactive greeting on mount (once only)
+  useEffect(() => {
+    if (greetingFetchedRef.current) return
+    greetingFetchedRef.current = true
+    setGreetingLoading(true)
+    apiFetch<{ greeting: string }>('/api/v1/ai/ryu/greeting')
+      .then((res) => {
+        const text = res.data?.greeting ?? FALLBACK_GREETING
+        setTimeout(() => {
+          setMessages([{ role: 'ryu', text }])
+          setGreetingLoading(false)
+        }, 500)
+      })
+      .catch(() => {
+        setMessages([{ role: 'ryu', text: FALLBACK_GREETING }])
+        setGreetingLoading(false)
+      })
+  }, [])
 
   // Send message mutation
   const sendMutation = useMutation({
@@ -178,7 +201,18 @@ export default function RyuWidget() {
               aria-live="polite"
               aria-label="Riwayat percakapan dengan RYU"
             >
-              {messages.length === 0 && (
+              {messages.length === 0 && greetingLoading && (
+                <div className="flex justify-start">
+                  <div className="bg-gray-100 dark:bg-gray-800 rounded-2xl rounded-bl-sm px-3 py-2 flex items-center gap-2">
+                    <div className="flex items-center gap-1" aria-label="RYU sedang menyiapkan sapaan">
+                      <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.3s]" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce [animation-delay:-0.15s]" />
+                      <div className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-bounce" />
+                    </div>
+                  </div>
+                </div>
+              )}
+              {messages.length === 0 && !greetingLoading && (
                 <div className="text-center text-sm text-gray-400 dark:text-gray-500 mt-8">
                   <p>👋 Halo! Saya RYU.</p>
                   <p className="mt-1">Tanyakan apa saja tentang kegiatan sekolah.</p>
@@ -192,6 +226,11 @@ export default function RyuWidget() {
                     msg.role === 'user' ? 'justify-end' : 'justify-start'
                   )}
                 >
+                  {msg.role === 'ryu' && (
+                    <div className="w-7 h-7 rounded-full bg-indigo-600 flex items-center justify-center text-white text-xs font-bold mr-2 flex-shrink-0 self-end">
+                      🤖
+                    </div>
+                  )}
                   <div
                     className={cn(
                       'max-w-[85%] rounded-2xl px-3 py-2 text-sm',

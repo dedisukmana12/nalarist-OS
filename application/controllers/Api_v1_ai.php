@@ -337,6 +337,27 @@ class Api_v1_ai extends CI_Controller
     }
 
     /**
+     * GET /api/v1/ai/ryu/greeting
+     * Auth: required (all roles)
+     */
+    public function ryuGreeting(): void
+    {
+        $user = $this->requireAuth();
+        try {
+            $this->load->library('Ryu_service', null, 'ryu_greet');
+            $role        = (string)($user->role ?? 'pengguna');
+            $userId      = (int)($user->id ?? 0);
+            $namaUser    = (string)($user->nama ?? $user->username ?? 'Pengguna');
+            $namaSekolah = defined('NOS_TENANT_NAME') ? NOS_TENANT_NAME : 'Sekolah';
+            $greeting    = $this->ryu_greet->getProactiveGreeting($role, $userId, $namaUser, $namaSekolah);
+            $this->sendSuccess(['greeting' => $greeting]);
+        } catch (Throwable $e) {
+            log_message('error', 'Api_v1_ai::ryuGreeting error: ' . $e->getMessage());
+            $this->sendError(500, 'RYU_GREETING_ERROR', 'RYU tidak tersedia saat ini.');
+        }
+    }
+
+    /**
      * GET /api/v1/ai/ryu/quota
      * Auth: required (all roles)
      */

@@ -151,7 +151,7 @@ $check('13. ask() contains quota-exhausted message string',
 // ---------------------------------------------------------------------------
 $check('14. buildSchoolContext method exists and returns array',
     strpos($ryuCode, 'function buildSchoolContext') !== false &&
-    strpos($ryuCode, "return ['role'") !== false);
+    (strpos($ryuCode, "return \$ctx") !== false || strpos($ryuCode, "return ['role'") !== false));
 
 // ---------------------------------------------------------------------------
 // 15–17. Migration SQL is idempotent (IF NOT EXISTS)

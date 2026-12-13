@@ -79,6 +79,7 @@ SUITES=(
   "tests/test_messenger_tahap4_preferensi.php"
   "tests/test_messenger_tahap5_crm.php"
   "tests/test_ryu_fondasi.php"
+  "tests/test_ryu_proaktif.php"
 )
 TOTAL_PASSED=0
 for suite in "${SUITES[@]}"; do
