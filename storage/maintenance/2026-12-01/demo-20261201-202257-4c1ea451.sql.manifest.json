@@ -1,0 +1,14 @@
+{
+    "tenant_id": 3,
+    "db_name": "nos_t_demo",
+    "created_at": "2026-12-01 20:22:57",
+    "snapshot": "storage\/maintenance\/2026-12-01\/demo-20261201-202257-4c1ea451.sql",
+    "mode": "mysqldump --single-transaction",
+    "snapshot_verified": true,
+    "size_bytes": 642759,
+    "sha256": "db4f6ca60ea2f69111142acc7ce78f1df65075aa3950e6e628e5792f9766a556",
+    "storage": "local_only",
+    "retention_applied": false,
+    "restore_verified": false,
+    "r2_uploaded": false
+}
